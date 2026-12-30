@@ -10,18 +10,12 @@ Both moves are ready made in [Choreograph](#choreograph-one-click-a-whole-motion
 <!--i:eti-file-plus-->
 ## Start from a motion starter
 
-Open a six second piece, change the words and pictures, then export.
+Open a short piece, change the words and pictures, then export.
 
-::: cards
-- <!--i:eti-type--> **[Editorial loop](/#/tool/design?template=motion-editorial-loop)** Type and a geometric mark that move gently.
-- <!--i:eti-layers--> **[Feature cards](/#/tool/design?template=motion-feature-loop)** Three cards assemble, hold and return.
-- <!--i:eti-image--> **[Photo title](/#/tool/design?template=motion-photo-loop)** A photo beside type you can edit.
-- <!--i:eti-sparkles--> **[Type snap](/#/tool/design?template=launch-snap)** Three lines of bold type snap into place.
-- <!--i:eti-images--> **[Feature stack](/#/tool/design?template=launch-cascade)** A title, then three feature cards.
-- <!--i:eti-repeat--> **[Assemble loop](/#/tool/design?template=launch-loop)** Type and ribbons assemble, hold and unwind.
+::: try radio-schedule seed-packets swim-loop
 :::
 
-The first three also have 4 and 8 second versions. In **Photo title**, use your own photo or a share link from [Lolly Darkroom](/info/darkroom.html).
+Three more: [Price steps](/#/tool/design?template=launch-cascade), [Shoe drop](/#/tool/design?template=launch-snap) and [Photo title](/#/tool/design?template=motion-photo-loop), which takes your own photo or a share link from [Lolly Darkroom](/info/darkroom.html).
 
 <!--i:eti-animation-->
 ## Move a box in four steps
@@ -242,7 +236,7 @@ Everything here runs on your device, and the file matches the preview.
 | **PNG** and other stills | The frame at the playhead, or [several frames](/info/exporting.html#stills-from-a-timed-composition) |
 | **SVG** or **PDF** | The frame at the playhead, as vector |
 
-A link holds the animation too, so the recipient opens the same move.
+A link includes the animation too, so the recipient sees the same move.
 
 ::: details What dotLottie keeps
 Position, scale, rotation and opacity stay as native animation on shapes, paths and still images. Shapes and paths also keep fill colour, stroke colour, stroke width, corner radius, path trim and curved motion paths. Springs are written as one value per frame.

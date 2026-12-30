@@ -46,11 +46,11 @@ they render, including the Lolly Work server.
   `CAP_SYS_ADMIN` and `CAP_SYS_CHROOT` inside that namespace only, so Chromium can sandbox
   itself under the RuntimeDefault seccomp profile on clusters where no node profile can be
   installed. It needs Kubernetes 1.33 or later, containerd 2.0 or later and kernel 6.3 or
-  later, and the worker refuses to start if the pod still shares the node's user namespace.
+  later, and the worker does not start if the pod still shares the node's user namespace.
   Off by default.
 - **Connector origins in the web app's policy.** `connectorOrigins` in the instance
-  configuration adds up to 32 exact HTTPS origins to the served web app's `connect-src` and
-  changes nothing else. Use it where the ingress cannot replace response headers; see
+  configuration adds up to 32 exact HTTPS origins to the served web app's `connect-src`
+  only. Use it where the ingress cannot replace response headers; see
   [configuration](configuration.md).
 - **Enterprise sign-in.** OIDC handling is stricter, and enterprise sessions gain scoped
   provider logout with back-channel logout endpoints; see
@@ -143,8 +143,8 @@ describe it as released.
 
 Engine and core versions describe their own contracts and are not reset to the product
 version, and Lolly's private workspace package version is separate from the desktop
-product version. `engine-pin.json` carries the exact Lolly origin, packed content hashes
-and schema hashes; `content-resolver-pin.json` carries the same resolver origin. The
+product version. `engine-pin.json` has the exact Lolly origin, packed content hashes
+and schema hashes; `content-resolver-pin.json` has the same resolver origin. The
 maintained producers generate both.
 
 The Lolly Work server uses that unmodified engine and core. The Chromium worker is a separate
@@ -166,7 +166,7 @@ writable collaboration owners or an anonymous private-file service.
 
 ### 1.1.0 migrations
 
-1.1.0 adds no SQL migration. The maintained history holds 56 files, through
+1.1.0 adds no SQL migration. The maintained history has 56 files, through
 `0066_catalog_delivery_sequence.sql`. Keep the generation and sequence tables, and do not
 reset their rows to make an old catalog look current.
 

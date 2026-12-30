@@ -1,51 +1,97 @@
 # Lolly para Desarrolladores
 
-La documentación técnica - para quien crea herramientas, integra Lolly en un pipeline, la autoaloja o extiende la plataforma.
+Crea archivos de Lolly desde un enlace, un script, la línea de comandos o un agente de IA.
 
-**Qué ganas tú con esto.** Crea una herramienta una vez y la petición deja de volver a ti. Ese típico «¿me puedes hacer un…?» que te come las tardes se convierte en una plantilla que otras personas rellenan por su cuenta - correctamente, sin que tengas que mediar. Tu trabajo es HTML/CSS/JS puro: versionado, diferenciable, revisable, y corre sobre un motor abierto sin ataduras a un proveedor, así que sigue siendo tuyo. Automatiza la tirada de producción y tu tiempo se dedica al problema interesante, no a la exportación número diez mil.
+::: try attendance-bars
+:::
 
-Lolly es un **motor** agnóstico de plataforma que ejecuta la misma ruta de renderizado en varios **shells** (PWA web, Tauri de escritorio/móvil, CLI, TUI). Las herramientas son **datos, no código empaquetado** - un manifiesto más una plantilla más hooks opcionales - así que las herramientas nuevas se publican sin necesidad de actualizar la app. Empieza por [Visión general](/info/overview.html) para la arquitectura, y luego sigue el recorrido que encaje con lo que estás construyendo.
+Este enlace abre el gráfico con tus propias cifras:
 
-¿Nuevo en la plataforma? El **[Inicio rápido](/info/quickstart.html)** prepara una marca y tu primer render antes de que profundices.
+```
+https://lolly.tools/t/chart?chartType=bar&data=City,Day,Night%0ABrisbane,4200,6100%0ADubai,3900,6800
+```
 
-## Comprende la arquitectura
+<!--i:eti-train-->
+## Cuatro formas de empezar
 
+::: cards
+- <!--i:eti-link--> **[Un enlace](/info/url-mode.html)** Todos los campos de una herramienta caben en la dirección. Sin instalación y sin cuenta.
+- <!--i:eti-keyboard--> **[La línea de comandos](/info/cli.html)** Crea un archivo o una carpeta de archivos en un script o una compilación.
+- <!--i:eti-chat--> **[Un agente de IA](/info/mcp.html)** Conecta un asistente y pide un gráfico, una acreditación o una presentación.
+- <!--i:eti-building--> **[El servidor de tu organización](/info/work-automation-api.html)** Envía tareas a la API de Lolly Work y recoge los archivos.
+:::
 
+Todas usan las mismas herramientas, así que un script y una persona obtienen el mismo archivo.
 
-- **[Visión general](/info/overview.html)** - por qué existe Lolly, la separación entre motor, shell y herramientas, el puente de capacidades, y los compromisos arquitectónicos ya asentados.
-- **[Tokens de Diseño](/info/design-tokens.html)** - el modelo de tokens DTCG en el que se expresan las marcas, y cómo los consumen las herramientas.
+<!--i:eti-hammer-->
+## Crea tu propia herramienta
 
-## Crea herramientas
+Una herramienta es una carpeta con una lista de campos, una plantilla y algo de CSS. Lolly dibuja el formulario, la vista previa y el menú de exportación.
 
-Cada control que ves aquí abajo se generó a partir de una entrada declarada en `tool.json`. Tú escribes la línea del manifiesto, el host dibuja el widget, y ese mismo modelo alimenta la CLI y la URL.
+::: steps
+- <!--i:eti-pen-tool--> **[Crea una herramienta](/info/authoring-tools.html)** Sigue la guía con un ejemplo que funciona.
+- <!--i:eti-chat--> **[O pídesela a un agente](/info/agents-make-tools.html)** El agente escribe la herramienta, comprueba los archivos y los empaqueta para que los abras.
+- <!--i:eti-file-plus--> **[Añade plantillas](/info/tool-starters.html)** Da a los demás ejemplos terminados desde los que empezar.
+:::
 
-![One declared input, one generated control: a url, a colour, a select, a number, a boolean](/t/url-shot?url=%2F%23%2Ftool%2Fwayfinding-signage%3Fkind%3Droom%26size%3Da3land%26heading%3DStudio%2520B%26roomNumber%3D03%26roomDetail%3DSound%2520check%2520until%252016.00%26eventName%3DForm%26signLook%3Datelier%26ground%3Dtint%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522midnight%2522%257D&width=1240&height=860&dpi=192&waitMs=2000&walker=1&format=svg&dark=1&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&drive=click%3A%23tool-inputs%20details%3Afirst-of-type%20%3E%20summary%3Bwait%3A500&filename=aud-manifest-controls)
+<!--i:eti-search-->
+## Todas las guías
 
-**[Lolly Chart](/info/chart.html)** · [`section`](/info/tool-inputs.html)
+::: cols
+## Enlaces y agentes
 
-- **[Creación de Herramientas](/info/authoring-tools.html)** - la guía completa: manifiesto, plantilla, estilos, hooks, composición y publicación.
-- **[Creación de Assets](/info/authoring-assets.html)** - assets del catálogo, niveles, locales, paletas, iconos personalizables y fuentes.
-- **[API de Host](/info/host-api.html)** - el puente de capacidades `HostV1` contra el que está escrita cada herramienta (la única API que ven las herramientas).
-- **[Modo URL](/info/url-mode.html)** - cada entrada como parámetro de URL; parámetros reservados, codificación compacta, enlaces empaquetados.
+- [Dibujar una imagen desde una dirección web](/info/render-from-url.html)
+- [Enlaces que hacen algo al abrirse](/info/url-export.html)
+- [Enlaces a lugares de la aplicación](/info/url-app-links.html)
+- [Agentes de IA](/info/ai-agents.html)
+- [Editar un documento abierto con un agente](/info/open-document-agents.html)
+- [Invitar a un agente a un documento compartido](/info/work-document-agents.html)
+- [Empezar por lo que debe hacer la pieza](/info/visual-intent.html)
+- [Skills de marca](/info/brand-skills.html)
 
-## Ejecuta e integra
+## Línea de comandos
 
-- **[CLI](/info/cli.html)** - renderizado headless; la misma ruta de renderizado que la GUI, controlada mediante argv `--foo=bar`.
-- **[TUI](/info/tui.html)** - el shell interactivo de terminal.
-- **[Servidor MCP](/info/mcp.html)** - el endpoint nativo que permite que un agente de IA descubra y ejecute herramientas.
-- **[Agentes de IA](/info/ai-agents.html)** - cómo controlar Lolly desde un modelo: una URL es la API.
-- **[Extensión de Chrome](/info/extension.html)** - captura una URL en vivo como asset reutilizable.
+- [Renderizar con la CLI](/info/cli-rendering.html)
+- [Archivos](/info/cli-files.html)
+- [Presentaciones](/info/cli-decks.html)
+- [Lotes y tareas](/info/cli-automation.html)
+- [Comprobar antes de publicar](/info/production-checks.html)
+- [Firmar desde el terminal](/info/cli-signing.html)
+- [La aplicación de terminal](/info/tui.html)
 
-## Publícalo y opéralo
+## Archivos del sistema de diseño
 
-- **[Guía de Compilación](/info/build-guide.html)** - compila cada objetivo: CLI, TUI, escritorio, móvil.
-- **[Despliegue](/info/deployment.html)** - la app web, las apps, y los servicios backend; dónde corre cada pieza.
-- **[Configuración](/info/configuration.html)** - perfiles, paquetes de marca, control de capacidades, feature flags, y validación del catálogo.
+- [Tokens de diseño](/info/design-tokens.html)
+- [Flujos de trabajo con tokens](/info/token-workflows.html)
+- [Paquetes de marca](/info/brand-pack.html)
+- [Recursos](/info/authoring-assets.html)
+- [Importar un diseño](/info/design-import.html)
+- [Configurar un sistema de diseño](/info/brand-studio.html)
 
-## Confianza y datos
+## Lolly Work
 
-**[Content Credentials](/info/creative-rights.html)** · [Lolly Verify](/#/verify)
+- [La API](/info/work-api.html)
+- [La línea de comandos lw](/info/work-cli.html)
+- [Plataformas de formación](/info/learning-integration.html)
+- [Subidas reanudables](/info/work-resumable-uploads.html)
 
-- **[Identidad de Content Credentials](/info/content-credentials-identity.html)** - firma emitida por una CA para C2PA en el dispositivo; contratos del motor y el runbook del operador.
-- **[Transferencia de Datos](/info/data-transfer.html)** - el paquete `lolly-backup`: envelope, integridad, y garantías entre shells.
-- **[Acerca de](/info/about.html)** - el proyecto, el límite de su licencia, y el repositorio.
+## Cómo está hecho Lolly
+
+- [Arquitectura](/info/overview.html)
+- [Restricciones](/info/constraints.html)
+- [Determinismo](/info/determinism.html)
+- [Reproducibilidad](/info/reproducibility.html)
+- [Obtener el código fuente](/info/contributing-setup.html)
+- [Guía de compilación](/info/build-guide.html)
+- [Perfiles y configuración](/info/configuration.html)
+- [Modelo de amenazas](/info/threat-model.html)
+
+## Referencia
+
+- [API del host](/info/host-api.html)
+- [Manifiesto de herramienta](/info/tool-manifest.html)
+- [Parámetros de URL reservados](/info/url-parameters.html)
+- [Referencia de la CLI](/info/cli-reference.html)
+- [Transferencia de datos](/info/data-transfer.html)
+- [Glosario](/info/glossary.html)
+:::

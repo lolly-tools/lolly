@@ -8,7 +8,7 @@ Write the requirements once as a small JSON file. Then check the file in any of 
 - in **[the terminal](#check-from-the-terminal-and-mcp)**, add `--production=checks.json` to `lolly inspect`, or to a render, which then writes the file only when every required check passes;
 - over **[MCP](#check-from-the-terminal-and-mcp)**, pass the same requirements to `lolly_inspect` or `lolly_render`.
 
-The checks measure the delivered bytes. They do not approve the design, confirm that a statement is true or say whether AI made the file. Ordinary exports are unchanged; only a render that asks for a production check is held to the requirements.
+The checks measure the delivered bytes. They do not approve the design, confirm that a statement is true or say whether AI made the file. Ordinary exports are unchanged; only a render that asks for a production check has to meet the requirements.
 
 ## Review a Design layout before download
 
@@ -22,7 +22,7 @@ Open **Production checks** in Design's export panel and choose Print, Vertical s
 
 Use **Show layer** to locate an object. For a low-contrast text layer or a right-to-left title, preview the proposed colour or direction, then choose **Apply and recheck**. **Undo change** restores the previous layout. Disabling a correction in the dialog leaves the finding visible. In Batch, repeated warnings appear together. For eligible raster rows, expand the sample before setting 300 DPI across the affected rows. The grid's Undo restores the previous settings. Raising output DPI cannot add detail to a small source image.
 
-**Make accessible version** prepares a separate, static HTML reading draft with large black text on white. Check the order and complete any prompts for missing visual descriptions, spoken words and captions. Keep the original alongside the draft. The draft does not carry the artwork or editable layer rules.
+**Make accessible version** prepares a separate, static HTML reading draft with large black text on white. Check the order and complete any prompts for missing visual descriptions, spoken words and captions. Keep the original alongside the draft. The draft does not include the artwork or editable layer rules.
 
 Choose **Record review** to add a note for this revision and destination. Choose the exported file to compare its measurable properties with the current settings. **Save evidence** before closing the dialog. The JSON keeps the layout revision, machine findings and author notes separate. A file comparison adds the digest of the selected bytes and the checks that ran. A matching size alone cannot prove that a file came from this layout. Reviewers still need the exact file, and delivery must repeat any required checks. A local note cannot grant approval or certify accessibility.
 
@@ -70,7 +70,7 @@ Production checks are for people who already have agreed requirements. For an or
 1. Add the finished file to Lolly Verify. If you added several, choose the file in the floating toolbar.
 2. Choose **Policy** from **More** in the toolbar to open **Production policy**.
 3. Choose a **Requirements** JSON file.
-4. Add a **Reference** only when the requirements name a comparison image. Its digest must match the one the requirements name.
+4. Add a **Reference** only when the requirements include a comparison image. Its digest must match the one in the requirements.
 5. Select **Check**. Expand a result to see the expected value, the measured value and the reason.
 6. Select **Report** inside Production policy for the detailed JSON.
 
@@ -100,7 +100,7 @@ Over MCP, `lolly_inspect` takes `file`, `production` and an optional base64 `pro
 <!--i:eti-images-->
 ## Compare with a reference image
 
-An optional `comparison` adds whole-image and region checks against a reference you supply separately, with `referenceSha256` naming its exact bytes:
+An optional `comparison` adds whole-image and region checks against a reference you supply separately, with the digest of its exact bytes in `referenceSha256`:
 
 ```json
 {
@@ -192,7 +192,7 @@ Pass it as `--production-repairs=repairs.json` on the CLI, `productionRepair` ov
 - <!--i:clock--> **Stop at the limit.** The plan's `maxAttempts`, which must be from zero to eight.
 :::
 
-A required `input` is protected whatever the plan says. A refused change to a protected input keeps the failed attempt's report. The loop cannot change its own contract.
+A required `input` is protected whatever the plan permits. A refused change to a protected input keeps the failed attempt's report. The loop cannot change its own contract.
 
 ::: warning Keep protected content out of the plan
 Never list protected copy, numbers or logos as permitted edits.
@@ -222,7 +222,7 @@ Install `pdfinfo`, `pdftotext` and `pdftoppm` for PDF readback in Node; a missin
 
 <a id="reusable-design-and-chart-requirements-sdk"></a>
 ::: details Reusable Lolly Design and Lolly Chart requirements (SDK)
-An `input` requirement points at a declared runtime input in `location`. Its `expected` value is the SHA-256 of canonical JSON, computed by the engine's `productionDigest(value)`: object keys are sorted, and array order, JSON types, whitespace inside strings, numbers and units are kept. Observations hold only digests of the requested values. Missing, duplicate, non-JSON or over-budget values stay undetermined, and the combined observed JSON budget is 1 MiB.
+An `input` requirement points at a declared runtime input in `location`. Its `expected` value is the SHA-256 of canonical JSON, computed by the engine's `productionDigest(value)`: object keys are sorted, and array order, JSON types, whitespace inside strings, numbers and units are kept. Observations contain only digests of the requested values. Missing, duplicate, non-JSON or over-budget values stay undetermined, and the combined observed JSON budget is 1 MiB.
 
 For example, a reusable Lolly Chart contract built from reviewed source values:
 
@@ -246,7 +246,7 @@ const contract = parseProductionContract({
 });
 ```
 
-Protect the fields that carry meaning: Lolly Chart's `data`, `hasHeader`, `delimiter`, `transpose`, `labelColumn`, `seriesColumns`, `yScaleType`, `yZero`, `yMax`, `numberFormat` and the axis titles, when they are part of the requirement. Keep numbers as numbers and booleans as booleans when hashing; CSV is kept as its exact input string. Changing data, units or scale to make a layout check pass is refused, even if a repair plan permits that input.
+Protect the fields that affect the meaning: Lolly Chart's `data`, `hasHeader`, `delimiter`, `transpose`, `labelColumn`, `seriesColumns`, `yScaleType`, `yZero`, `yMax`, `numberFormat` and the axis titles, when they are part of the requirement. Keep numbers as numbers and booleans as booleans when hashing; CSV is kept as its exact input string. Changing data, units or scale to make a layout check pass is refused, even if a repair plan permits that input.
 
 For reusable Lolly Design tools, list their declared copy, number or data inputs, and keep layout alternatives in the tool's **Share with rules** choices and the repair plan. Portable `.lolly` renders keep the tool's trust, input and format checks, and optional `sourceSha256` identifies the exact package bytes. One requirements file then serves every variant that keeps the protected inputs.
 
@@ -256,7 +256,7 @@ These observations come from the runtime at its export boundary, after export ho
 <!--i:eti-stamp-->
 ## Decisions and evidence
 
-A measurement report binds its checks to the file and contract digests, with source and context digests where they were observed. A local review record is separate and binds the exact report and finding fingerprints. Only a failed appearance check can carry a reasoned local exception; unknown coverage and structural or protected-content failures cannot be excepted.
+A measurement report binds its checks to the file and contract digests, with source and context digests where they were observed. A local review record is separate and binds the exact report and finding fingerprints. Only a failed appearance check can have a reasoned local exception; unknown coverage and structural or protected-content failures cannot be excepted.
 
 A local review records one person's decision, not an organisation's approval. In Lolly Work, decisions go through its authority adapter and its own approval policy, and a review supplied by a client does not grant governed delivery rights. A C2PA signature is not design approval either.
 

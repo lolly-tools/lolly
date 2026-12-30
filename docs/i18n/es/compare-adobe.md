@@ -1,8 +1,8 @@
 # Lolly y Adobe
 
-_Última comprobación: 28 de septiembre de 2026._
+Lolly puede convertir, exportar y firmar archivos, y crear gráficos de marca cotidianos, sin una cuenta de Creative Cloud. El retoque fotográfico detallado y las ilustraciones complejas siguen siendo cosa de Photoshop, Illustrator e InDesign.
 
-Si usas Photoshop, Illustrator o InDesign para los archivos del día a día, esta página indica qué tareas puede asumir Lolly y cuáles se quedan en Adobe.
+_Última comprobación: 28 de septiembre de 2026._
 
 <!--i:eti-award-->
 ## Lo que Adobe hace mejor

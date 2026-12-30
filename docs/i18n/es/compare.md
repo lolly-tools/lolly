@@ -1,19 +1,20 @@
 # Lolly en comparación, herramienta por herramienta
 
-Estas páginas indican si Lolly sustituye a otro producto, trabaja junto a él o no encaja con tu trabajo. Cada página empieza por lo que el otro producto hace mejor.
+Lolly crea archivos terminados que siguen tu marca, en tu propio dispositivo. Puede sustituir a algunas aplicaciones de diseño y trabaja junto a otras. Cada página de abajo empieza por lo que el otro producto hace mejor.
 
 _Última comprobación: 28 de septiembre de 2026._
 
 <!--i:eti-grid-->
 ## Compara por producto
 
-- [Lolly y Canva](/info/compare-canva.html) - plantillas, diseño cotidiano y producción compartida de contenido de marca.
-- [Lolly y Adobe](/info/compare-adobe.html) - edición, conversión, salida profesional y Content Credentials.
-- [Lolly y Figma](/info/compare-figma.html) - diseño, colaboración en vivo y producción de recursos reutilizables.
-- [Lolly y Penpot](/info/compare-penpot.html) - diseño de código abierto, tokens compartidos y trabajo de la organización.
+- [Lolly y Canva](/info/compare-canva.html) - plantillas, diseño cotidiano y producción de marca compartida.
+- [Lolly y Adobe](/info/compare-adobe.html) - edición, conversión, archivos profesionales y Content Credentials.
+- [Lolly y Figma](/info/compare-figma.html) - diseño, colaboración en directo y producción de recursos reutilizables.
+- [Lolly y Penpot](/info/compare-penpot.html) - diseño de código abierto, tokens compartidos y trabajo en organizaciones.
 - [Lolly y los portales de marca](/info/compare-brand-portals.html) - bibliotecas aprobadas, plantillas bloqueadas, identidad, revisión e informes.
 - [Lolly y las API de renderizado](/info/compare-render-apis.html) - generación automatizada en tu dispositivo, en CI o en tu propio servidor, y [cómo migrar](/info/work-move-from-render-api.html) desde Bannerbear o Placid.
-- [Lolly y los conversores de archivos en línea](/info/compare-converters.html) - conversión de formatos en tu propio dispositivo.
+- [Lolly y los convertidores de archivos en línea](/info/compare-converters.html) - conversión de formatos en tu propio dispositivo.
+- [Comparativa de MCP de diseño con IA](/info/create/compare-ai-design-mcps.html) - formatos de archivo, alojamiento, acceso de agentes y licencias de Lolly Tools e IMG.LY CoDesign.
 
 [Cómo se compara Lolly](/info/positioning.html) ofrece una vista función por función. Cada comparación está fechada. Una afirmación que ya no se ajuste a cualquiera de los productos necesita corregirse.
 
@@ -47,7 +48,7 @@ El uso independiente mantiene los archivos en el dispositivo. Elegir proyectos c
 
 Estos límites se aplican a todas las páginas de este conjunto:
 
-- **Las colaboraciones de Lolly Work se ejecutan actualmente en un solo nodo de servidor.** Su escala y su trayectoria operativa difieren de las de los productos alojados con muchos años de recorrido. [Estado y hoja de ruta de Lolly Work](/info/work-status.html) recoge los límites actuales.
-- **El sitio [lolly.work](https://lolly.work) es un entorno de pruebas de demostración.** Un despliegue duradero para una organización necesita almacenamiento persistente y un operador. [Instalar Lolly Work](/info/work-install.html) cubre ambos.
-- **No hay un coste de licencia de software por usuario** para Lolly ni para Lolly Work autoalojado. El alojamiento, el almacenamiento y las operaciones siguen teniendo un coste.
+- **Las colaboraciones de Lolly Work funcionan hoy en un solo nodo de servidor.** Su escala y su trayectoria son distintas de las de los productos alojados con muchos años de recorrido. [Estado y hoja de ruta de Lolly Work](/info/work-status.html) recoge los límites actuales.
+- **La [demo pública](/info/start/what-lolly-work-does-today.html#try-the-demo) es temporal.** Un despliegue duradero para una organización necesita almacenamiento persistente y alguien que lo gestione. [Instalar Lolly Work](/info/work-install.html) cubre ambas cosas.
+- **No hay coste de licencia de software por usuario** para Lolly ni para un Lolly Work autoalojado. El alojamiento, el almacenamiento y las operaciones siguen costando dinero.
 - **Una firma no implica un firmante de confianza.** Un verificador muestra al firmante como de confianza solo cuando confía en el certificado que firmó el archivo. [Identidad de Content Credentials](/info/content-credentials-identity.html) explica cómo.

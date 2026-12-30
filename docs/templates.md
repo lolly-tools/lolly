@@ -17,7 +17,7 @@ A template is a saved starting point for a tool, with every control filled in. S
 ::: cols
 ## A saved session
 
-One document you reopen, change and save again. It lives in [Lolly Projects](/info/find-your-work.html#find-something-you-saved).
+One document you reopen, change and save again. It is kept in [Lolly Projects](/info/find-your-work.html#find-something-you-saved).
 
 ## A template
 
@@ -25,10 +25,10 @@ Starts any number of new documents and does not change when they do. It appears 
 
 ## A .lolly file
 
-A file you hand to someone else ([Sharing your work](/info/using.html#sharing-your-work)). A template can become one, and one can carry a template.
+A file you hand to someone else ([Sharing your work](/info/using.html#sharing-your-work)). A template can become one, and one can include a template.
 :::
 
-Your saved templates and your choices about shipped ones are kept on your [profile](/info/profile.html), the on-device record that also has your name and starred tools. A profile backup carries them to another device. [Passing one on](#passing-one-on) covers sharing a single template.
+Your saved templates and your choices about shipped ones are kept on your [profile](/info/profile.html), the on-device record that also has your name and starred tools. A profile backup copies them to another device. [Passing one on](#passing-one-on) covers sharing a single template.
 
 <!--i:eti-file-plus-->
 ## Save one from a tool
@@ -70,7 +70,7 @@ Four places set the answer: the checkbox in the save dialog, the tile menu in th
 Three things the answer never changes:
 
 - **+ New** on a tool card always asks, even when you have set a template.
-- A link somebody sends you, or a command you type at the terminal, opens what the link or command says. Your starting point is a preference on this device and never changes what a shared link renders for anyone else.
+- A link somebody sends you, or a command you type at the terminal, opens what the link or command asks for. Your starting point is a preference on this device and never changes what a shared link renders for anyone else.
 - If the template is later deleted or hidden, the tool goes back to asking.
 
 <!--i:eti-sliders-->

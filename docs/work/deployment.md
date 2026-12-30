@@ -70,7 +70,7 @@ Edit `deploy/helm/values.yaml`. Its comments explain every value. The install co
 - **Secrets are never generated for you.** Every replica must sign and verify with
   the *same* `LW_SESSION_SECRET` and `LW_LINK_SECRET`, and both must survive rollouts.
   Generate them once, store them safely and rotate them only as planned.
-- **The migrate Job owns the schema.** With `migrate.enabled=true` the application
+- **The migrate Job updates the schema.** With `migrate.enabled=true` the application
   runs with `LW_AUTO_MIGRATE=false`. The pre-install and pre-upgrade Job applies
   migrations and must succeed before the application starts; startup refuses a
   pending schema.
@@ -94,7 +94,7 @@ Edit `deploy/helm/values.yaml`. Its comments explain every value. The install co
   preserving `Origin`, `Cookie` and `Sec-WebSocket-Protocol`) for both `/ws/collab/*` (live
   session rooms) and `/ws/workspace` (workspace browse presence, thread events and inbox badges)
   to the single application owner pod, with an idle read timeout above 60 seconds so 30-second
-  keepalive pings hold the socket open.
+  keepalive pings keep the socket open.
 - **Some secrets have no chart value of their own.** Supply them through `extraEnv`, for
   example `LW_RENDER_API_URL_SECRET` for the
   [render API migration](move-from-render-api.md)'s signed result URLs.

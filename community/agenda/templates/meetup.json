@@ -2,15 +2,16 @@
   "id": "meetup",
   "name": "Evening meetup",
   "category": "Meetup",
-  "description": "One evening, one room, four things on. No tracks to split.",
+  "description": "An A4 handout for one evening of talks and things to make.",
   "values": {
-    "title": "Riverside Front-End Meetup",
-    "subtitle": "Thursday at the old print works",
+    "title": "Backyard Science",
+    "subtitle": "A free night of talks and experiments at Wattle Street Library",
+    "pageSize": "a4-landscape",
     "layout": "list",
     "now": "",
-    "tz": "",
+    "tz": "Australia/Melbourne",
     "showSpeakers": true,
-    "showRooms": false,
+    "showRooms": true,
     "compact": false,
     "plenaryLabel": "",
     "nowLabel": "",
@@ -30,67 +31,111 @@
       ],
       "rows": [
         [
-          "2026-11-05",
-          "18:00",
-          "18:20",
-          "Doors, pizza and hellos",
-          "",
-          "",
-          "Ground floor",
-          "social",
-          "",
-          "agenda-meetup-1"
-        ],
-        [
-          "2026-11-05",
-          "18:20",
+          "2027-08-12",
+          "18:30",
           "18:50",
-          "Lightning talks",
-          "Five of you, five minutes each",
+          "Welcome and how the night works",
+          "Odile Marchetti",
           "",
-          "Ground floor",
+          "Reading Room",
           "session",
-          "Sign up on the board by the door",
-          "agenda-meetup-2"
+          "Doors open at 18:00, with soup in the foyer",
+          "backyard-science-01"
         ],
         [
-          "2026-11-05",
-          "18:50",
-          "19:35",
-          "Shipping on a Friday and sleeping on Saturday",
-          "Jonas Weber",
-          "",
-          "Ground floor",
+          "2027-08-12",
+          "19:00",
+          "19:45",
+          "Magpies know your face",
+          "Hana Kowalczyk",
+          "Talks",
+          "Reading Room",
           "session",
-          "",
-          "agenda-meetup-3"
+          "Ten years of watching one park",
+          "backyard-science-02"
         ],
         [
-          "2026-11-05",
-          "19:35",
-          "20:30",
-          "Drinks and carry on",
+          "2027-08-12",
+          "19:00",
+          "19:45",
+          "Build a shoebox seismograph",
+          "Tunde Bakare",
+          "Make",
+          "Workshop",
+          "workshop",
+          "Boxes and tape supplied",
+          "backyard-science-03"
+        ],
+        [
+          "2027-08-12",
+          "19:00",
+          "19:45",
+          "Night walk: owls and possums",
+          "Aroha Tamihana",
+          "Outside",
+          "Creek Path",
+          "session",
+          "Bring a torch and flat shoes",
+          "backyard-science-04"
+        ],
+        [
+          "2027-08-12",
+          "20:00",
+          "20:45",
+          "What lives in a teaspoon of soil",
+          "Priyanka Dutt",
+          "Talks",
+          "Reading Room",
+          "session",
+          "Look through the microscope after the talk",
+          "backyard-science-05"
+        ],
+        [
+          "2027-08-12",
+          "20:00",
+          "20:45",
+          "Take DNA from a strawberry",
+          "Lucas Fenn",
+          "Make",
+          "Workshop",
+          "workshop",
+          "You keep the DNA in a jar",
+          "backyard-science-06"
+        ],
+        [
+          "2027-08-12",
+          "20:00",
+          "20:45",
+          "The Moon through a big telescope",
+          "Declan Moy",
+          "Outside",
+          "Courtyard",
+          "session",
+          "A coat is a good idea",
+          "backyard-science-07"
+        ],
+        [
+          "2027-08-12",
+          "21:00",
+          "21:30",
+          "Questions and cake",
+          "All the speakers",
           "",
-          "",
-          "Ground floor",
+          "Foyer",
           "social",
-          "",
-          "agenda-meetup-4"
+          "Ask anyone about anything",
+          "backyard-science-08"
         ]
       ]
     },
-    "eventId": "meetup-2026"
+    "style": "orbit",
+    "strictPalette": true,
+    "backdrop": "clear",
+    "eventId": "backyard-science-2027",
+    "brandLogo": false
   },
-  "presets": [
-    {
-      "id": "board",
-      "name": "On the door",
-      "description": "The same evening as a screen in the entrance.",
-      "values": {
-        "layout": "board",
-        "now": "2026-11-05T18:35"
-      },
-      "kind": "retired"
-    }
-  ]
+  "gallerySize": {
+    "width": 1754,
+    "height": 1240
+  }
 }

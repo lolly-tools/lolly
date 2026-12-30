@@ -1,342 +1,286 @@
 # Lolly'yi kullanma
 
-Bir aracı aç, değiştirmene izin verdiği şeyleri değiştir, sonucu kaydet ve bağlantı veya dosya olarak paylaş.
+Bir araç aç, ayarlarını değiştir, işini kaydet ve bağlantı ya da dosya olarak paylaş. Hesap gerekmez.
 
-Her şey hesap gerektirmeden cihazında çalışır; ihtiyacın olan araçlar ve varlıklar indirildiğinde çevrimdışı da çalışır. Uygulamanın başlaması için WebGPU destekli bir tarayıcı veya uygulama gerekir. [Desteklenen ortamlar](/info/supported-environments.html), test edilen ortamları listeler.
-
-**Döngü**, dört adımda:
+![Grafik aracı: solda veriler ve denetimler, sağda gündüz ve gece katılımını gösteren bir çubuk grafik](/t/url-shot?url=%2F%23%2Ftool%2Fchart%3FchartType%3Dbar%26data%3DCity%252CDay%252CNight%250ABrisbane%252C4200%252C6100%250AGuangzhou%252C5100%252C7400%250ADubai%252C3900%252C6800%250APrague%252C4600%252C7000%26heading%3DNights%2520fill%2520up%2520first%26subheading%3DForm%25202027%252C%2520attendance%2520by%2520city%26showValues%3D1%26cornerRadius%3D10%26background%3D%257Bcolor.semantic.surface%257D%26transparentBg%3D0%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522spearmint%2522%257D&width=1240&height=780&dpi=192&waitMs=2500&walker=1&format=svg&dark=1&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=vt-tool-split-view)
 
 ::: steps
-- <!--i:eti-home--> **[Bir araç aç](#find-your-way-around)** Ana ekranda bir karta tıkla. Denetimler, canlı önizlemenin yanında yer alır.
-- <!--i:eti-sliders--> **[Girdileri değiştir](#change-what-the-tool-lets-you-change)** Yalnızca yazarın açık bıraktığı girdileri. Denetimini bulmak için tasarıma tıkla.
-- <!--i:eti-folder-plus--> **[İşini kaydet](#saving-continuing)** **Save**, işini My library içinde tutar ve Projects onu geri getirir.
-- <!--i:eti-link--> **[Tasarımı paylaş](#sharing-your-work)** Her girdiyi taşıyan bir bağlantı veya tek bir `.lolly` dosyası.
+- <!--i:eti-home--> **[Bir araç aç](#find-your-way-around)** Ana ekranda bir karta bas.
+- <!--i:eti-sliders--> **[Ayarları değiştir](#change-what-the-tool-lets-you-change)** Sen çalıştıkça önizleme değişir.
+- <!--i:eti-folder-plus--> **[İşini kaydet](#saving-continuing)** Projeler'den yeniden aç.
+- <!--i:eti-link--> **[Tasarımı paylaş](#sharing-your-work)** Bir bağlantı veya `.lolly` dosyası gönder.
+:::
+
+Bunlardan biriyle başla.
+
+::: try pull-quote studio-door-sign dubai-map
 :::
 
 <!--i:eti-home-->
 ## Yolunu bul
 
-::: figure using-app-map
-Ana ekran: üst kısımda dört sekme, en altta çubuk. Açık bir araç, denetimlerini canlı önizlemenin yanında gösterir.
+| Sekme | İçinde ne var |
+|---|---|
+| **Araçlar** | Yeni bir şey üreten araçlar |
+| **Yardımcı araçlar** | Bir dosyayı dönüştüren, denetleyen veya temizleyen araçlar |
+| **Varlıklar** | Logoların, görsellerin ve seslerin |
+| **Projeler** | Kaydettiğin işler |
+
+Sekmeler bilgisayarda üstte, telefonda alttadır. Avatar menünde **Aç**, **Ayarlar** ve bu kılavuzlar bulunur. [Arama](/info/search.html) araçları, varlıkları ve kaydettiğin işleri bulur, [Lolly'ye Sor](/info/ask.html) ise kılavuzlardan yanıt verir.
+
+::: details Izgarayı kendine göre düzenle
+- **Bir aracı favorilere ekle:** karta sağ tıkla ve **Favorilere ekle**'yi seç. Araç [ızgaranın üstünde](/info/favourites.html) büyük bir karo olarak görünür.
+- **Bir aracı gizle:** karta sağ tıkla ve **Aracı gizle**'yi seç. Geri getirmek için ızgaranın sonundaki **Gizli araçları göster**'e bas, karta sağ tıkla ve **Aracı göster**'i seç. Gizli bir araç bağlantıdan yine açılır.
+- **Yerleşimi değiştir:** **Görüntüleme seçenekleri**'nde **Izgara**, **Kart** ve **Liste**, kart boyutu, sıralama ve bir kategori filtresi var.
+- **Birden çok kart seç:** kartları işaretle, çevrelerine bir kutu çiz veya Shift ya da Cmd/Ctrl tuşunu basılı tutup tıkla. **Favori**, **Gizle**, **Çevrimdışı kullanılabilir** ve **Oturumları görüntüle** düğmelerinin olduğu bir çubuk belirir.
+- **Bir aracın kaydedilmiş işlerini gör:** karta sağ tıkla ve **N kayıtlı oturum** seçeneğini seç. Orada sildiğin işler Çöp kutusuna gider.
+
+**Varlıklar**'da **Çoğalt**, **İndir** ve **Sil** yalnızca seçtiğin her öğe kendi yüklemen olduğunda görünür.
 :::
-
-Ana ekranın üst kısmında dört sekme bulunur: **Tools**, **Utilities**, **Assets** ve **Projects**. Tools, üretmek için kullandığın araçlardır. Utilities, dosya dönüştürür, denetler veya temizler. Assets, kitaplığındır. Projects, kaydettiklerini saklar.
-
-Alttaki çubukta **Open**, **Settings**, arama alanı, Lolly Verify'a giden **Verify** kısayolu ve bu kılavuzları açan **Docs** bulunur. Çubuk, Tools, Utilities, Assets, Projects, Settings ve uygulama içi kılavuzlarda görünür; bir araç açıldığında gizlenir. [Lolly Search](/info/search.html), bu alandan araçlarını, kayıtlı işlerini, varlıklarını ve ayarlarını bulur. [Ask Lolly](/info/ask.html), yazdığın soruya bu kılavuzların ilgili bölümüyle yanıt verir.
-
-**Sana özel yap** · Bir renk seçin veya dosya içe aktarın. Proje davetiyle de başlayabilirsiniz.
-
-![Örnek gezinme ve New eylemi bulunan bir galeri kartı](/t/url-shot?url=%2F%23%2F&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone!important%7D&waitSelector=.gallery-view%5Bdata-shots-settled%5D&walker=1&format=svg&localize=1&dark=1&cropSelector=.gtile%5Bdata-tool-id%3D%22design%22%5D&filename=gallery&try=1)
-
-Her araç ikiye bölünmüş bir görünüm sunar: bir tarafta **denetimler**, diğer tarafta canlı **önizleme**. Bir denetimi değiştirdikçe önizleme güncellenir ve gördüğün şey dışa aktarılır.
-
-![Bir aracın bölünmüş görünümü - solda denetimler, sağda çizdiği canlı gruplandırılmış çubuk grafik](/t/url-shot?url=%2F%23%2Ftool%2Fchart%3FchartType%3Dbar%26data%3DCity%252CDay%252CNight%250ABrisbane%252C4200%252C6100%250AGuangzhou%252C5100%252C7400%250ADubai%252C3900%252C6800%250APrague%252C4600%252C7000%26heading%3DNights%2520fill%2520up%2520first%26subheading%3DForm%25202027%252C%2520attendance%2520by%2520city%26showValues%3D1%26cornerRadius%3D10%26background%3D%257Bcolor.semantic.surface%257D%26transparentBg%3D0%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522spearmint%2522%257D&width=1240&height=780&dpi=192&waitMs=2500&walker=1&format=svg&dark=1&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=vt-tool-split-view)
-
-**Lolly Design** bir istisnadır: sürüklediğin, yeniden boyutlandırdığın ve içine yazdığın kutulardan oluşan serbest bir tuvaldir; kendi üst çubuğu, zaman çizelgesi ve sunum denetimleri vardır. Kılavuzu, [Lolly Design: serbest tuval](/info/design.html) sayfasıdır.
 
 <!--i:eti-sliders-->
 ## Aracın değiştirmene izin verdiğini değiştir
 
-Araç, yalnızca değişmesi amaçlanan girdileri gösterir. Yazarı renkleri, düzeni, yazıyı ve mantığı sabitlemiştir; böylece işin onun kurallarına uyar. Girdiler arasında metin, sürgüler, renk seçiciler, açılır menüler, tarihler, görsel seçiciler ve yinelenen satır grupları vardır. Bazıları katlanabilir bölümlerde yer alır.
+Bir araç, onu yapan kişinin açık bıraktığı ayarları gösterir. Gerisi tasarım sistemine uyar.
 
-![Bir aracın denetimleri - bir metin alanı, renk düğmeleri ve bir sürgü; yazarın kilitlemeyi seçtiği diğer öğeler yok](/t/url-shot?url=%2F%23%2Ftool%2Fgradient%3Fcount%3D4%26color1%3D%2523fac044%26color2%3D%2523ef9275%26color3%3D%2523f39dbd%26color4%3D%25235fcaff%26blend%3Dnormal%26spread%3D95%26blur%3D14%26grain%3D20%26pos1.x%3D12%26pos1.y%3D88%26pos2.x%3D46%26pos2.y%3D62%26pos3.x%3D78%26pos3.y%3D40%26pos4.x%3D88%26pos4.y%3D6%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522morning%2522%257D&width=1440&height=900&dpi=192&waitMs=2500&cropSelector=%23tool-inputs&walker=1&format=svg&dark=1&css=%23tool-inputs%3Edetails%3Anot%28%3Afirst-of-type%29%7Bdisplay%3Anone%21important%7D&filename=use-tool-inputs)
+- **Bir ayarı bul:** tasarımın bir bölümüne tıkla, denetimi görünür olur.
+- **Baştan başla:** denetimlerin üstündeki **Değişiklikleri temizle** düğmesine bas.
+- **Renkleri değiştir:** **Tasarım sistemi** altında bir [renk varyantı](/info/colourways.html) ya da açık veya koyu görünümü seç.
 
-**Denetimini bulmak için tasarıma tıkla.** Önizlemedeki bir öğeye tıkladığında denetimi odaklanarak görünüme kayar. Yinelenen satır grubunda tıkladığın satır açılır.
+[Lolly Design](/info/design.html) farklı çalışır: serbest bir tuvalde sürükler, boyutlandırır ve yazarsın.
 
-**Clear changes**, denetimlerin üstünde yer alır ve her girdiyi varsayılan değerine döndürür.
+::: details Tasarım sistemi seçenekleri
+**Tasarım sistemi** bölümü yalnızca bu aracı değiştiren seçenekleri gösterir. Seçimin işle birlikte ve bağlantısında saklanır, uygulamanın kendi renkleri aynı kalır. Lolly Design'da seçenekler Denetçi'nin **Kanvas** sekmesindedir.
 
-**Tasarım sistemi seçimleri.** Tasarım sistemin birden fazla colourway, açık ve koyu görünüm veya başka bir tema seçeneği sunduğunda bunlar denetimlerin altındaki **Design system** bölümünde yer alır. Seçim, yalnızca bu aracı etkiliyorsa görünür; dolayısıyla bir dosya yardımcı aracı bu bölümü göstermez. Her colourway kendi renklerinde bir noktadır, açık ve koyu iki düğmedir ve diğer seçimlerin her biri bir listedir.
+Hem uygulamada hem yeni işlerde tek bir renk varyantı kullanmak için onu **Ayarlar → Görünüm** bölümünde seç ([Bir renk varyantını kendine uyarla](/info/colourways.html#make-a-colourway-your-own)).
+:::
 
-Seçim, bu çalışmaya aittir. Bağlantıyla ve kayıtlı oturumla taşınır. Tasarım sistemine bağlı her renk bu seçime uyar; uygulamanın kendi renkleri aynı kalır. Lolly Design, aynı seçimleri Inspector'ın **Canvas** sekmesinde sunar. Renkleri içeriğini oluşturan bir araç, kurallı colourway üzerinde kalabilir ve bu durumda colourway noktalarını göstermez. [Lolly Demo kullanımda](/info/lolly-demo-in-use.html#colourways-on-real-work), gerçek işlerde colourway'leri gösterir. Uygulamada ve her yeni çalışmada aynı colourway'i kullanmak için **Settings → Appearance** içinde seç ([Bir colourway'i kendine uyarla](/info/colourways.html#make-a-colourway-your-own)).
+::: details Önizlemeyi yakınlaştır ve kaydır
+![Profil menüsünün yanındaki tuval yakınlaştırma denetimleri](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&css=.stage-nav%7Bopacity%3A1!important%7D&cropSelector=.stage-nav&walker=1&format=svg&dark=1&filename=use-zoom-hud)
 
-### Önizlemeyi yakınlaştır ve kaydır
+- **Yakınlaştırma:** Cmd/Ctrl tuşunu basılı tutup kaydır, iki parmağını aç ya da `+` ve `−` tuşlarına bas. Ölçek seçmek için yüzdeye bas.
+- **Gezinme:** **Boşluk** tuşunu basılı tutup sürükle veya orta fare düğmesiyle sürükle. Dokunmatik ekranda parmağınla sürükle.
+- **Sayfayı sığdırma:** `0` veya `Shift+1` tuşlarına bas ya da iki kez dokun.
+- **%100 görme:** `1` veya `Shift+0` tuşlarına bas.
+- **Seçimi sığdırma:** `Shift+2` tuşlarına bas.
 
-- **Yakınlaştır:** Cmd/Ctrl ile kaydır veya izleme dörtgeninde sıkıştır; merkez işaretçindir. Klavyede `0` veya `Shift+1` tümünü sığdırır, `1` veya `Shift+0` %100'e ayarlar ve `Shift+2` seçimi sığdırır. `+` / `−`, işaretçi sahnenin üzerindeyse işaretçinin, değilse merkezin etrafında yakınlaştırır veya uzaklaştırır.
-- **Kaydır:** **Space** tuşunu basılı tutarak sürükle veya orta fare düğmesiyle sürükle. Normal tıklamalar, tasarımın parçalarına tıklamak için serbest kalır.
-- **Dokunma:** yakınlaştırmak için sıkıştır, kaydırmak için sürükle, sığdırmak için çift dokun.
-- **Tuval yakınlaştırma düzeyi**. Yakınlaştırma düzeyini değiştirmek veya tuvali pencereye sığdırmak için yüzdeyi seçin. %100 gerçek boyutu gösterir.
+Çıktı boyutu değişince sayfa yeniden ekrana sığar. Lolly Design'da **Tümünü sığdır** boşta duran katmanları da kapsar.
+:::
 
-Lolly Design'da **Fit all**, çalışma alanlarıyla serbest katmanları kapsar. Sayfa görünümün yarısını kaplayana kadar elle yakınlaştırma %20'nin altına inebilir. Kesin alt sınır, normal Fit ölçeğinin %5'i ile %2 mutlak yakınlaştırmadan daha düşük olanıdır.
+::: details Canlı kamera
+**Filtre** aracında, kamerası olan cihazlarda **Kamerayı kullan** düğmesi bulunur. Halftone, Dither veya Glitch gibi efektler kamera görüntüsünü izler. Sonucu kaydetmek için GIF, WebM veya MP4 dışa aktar.
 
-Çıktı boyutunu değiştirmek, görünümü her seferinde yeniden sığdırır.
-
-![Tuval yakınlaştırma düzeyi](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&css=.stage-nav%7Bopacity%3A1!important%7D&cropSelector=.stage-nav&walker=1&format=svg&dark=1&filename=use-zoom-hud)
+Görüntüler cihazında işlenir. **Kamerayı durdur** düğmesine bastığında veya araçtan çıktığında kamera durur. Tek bir fotoğraf için görsel seçicide **Kamera** düğmesine bas.
+:::
 
 ### Geri alma ve yineleme
 
-**Cmd/Ctrl-Z** bir adım geri, **Cmd/Ctrl-Shift-Z** (veya **Cmd/Ctrl-Y**) bir adım ileri gider. **Undo** ve **Redo** düğmeleri denetimlerin üstünde, Lolly Design'da ise üst çubukta bulunur. Yapılacak adımı kalmayan düğme soluklaşır. Her geri almanın hangi girdiyi geri yüklediğini söyleyen mesajda bir **Redo** düğmesi bulunur.
+Denetimlerin üstündeki **Geri al** düğmesine veya Cmd/Ctrl-Z tuşlarına bas. Yinelemek için **Yinele** düğmesine veya Cmd/Ctrl-Shift-Z tuşlarına bas. Lolly son 100 adımını, araçtan çıkana veya sayfayı yenileyene kadar tutar.
 
-- **Bir sürükleme tek adımdır.** Bir denetimde yarım saniye içinde tekrarlanan değişiklikler tek adımda birleşir.
-- **Son 100 adım saklanır.** Geri almadan sonra yapılan yeni bir düzenleme, ileri yığınını temizler.
-- **Metin kutusunda**, Cmd/Ctrl-Z karakter karakter alana aittir. Sürgüler, açılır menüler, renkler ve anahtarlarda Lolly devralır.
-- **Dosya seçmek**, dosya girdisinde bir adım sayılmaz; çünkü bu baytlar yalnızca o oturumda tutulur.
+::: details Geri al neleri kapsar
+- Bir sürükleme tek adımdır. Aynı denetimde yarım saniye içinde yaptığın değişiklikler de tek adım sayılır.
+- Geri aldıktan sonra yapılan yeni bir değişiklik, yineleyebileceğin adımları siler.
+- Metin kutusunda Cmd/Ctrl-Z metin üzerinde çalışır.
+- Dosya seçmek adım sayılmaz.
+- Bir [ortak çalışmada](/info/collaborate.html) yalnızca kendi değişikliklerini geri alırsın.
 
-Canlı bir [işbirliğinde](/info/collaborate.html), diğer cihazdan gelen değişiklik asla senin geri alma yığınına eklenmez. Geri alma, araçtan ayrılana veya sayfayı yeniden yükleyene kadar kullanılabilir. Daha eski değişiklikler için, çalışırken kaydeden araçlar önceki sürümleri **History** altında saklar ([Önceki bir sürüme dön](/info/find-your-work.html#go-back-to-an-earlier-version)).
-
-### Canlı kamera
-
-Kamera varsa **Filter** aracındaki efektler (Halftone, Scanline, Posterize, Voronoi, Duotone, Stretch, Misprint, Dither, ASCII art ve Glitch) **Go live** düğmesini gösterir. Açtığında efekt, web kameranın görüntüsünü kare kare izler. Hareket dışa aktarması, sonucu GIF, WebM veya MP4 olarak kaydeder. Kareler cihazında işlenir. Durdurduğunda veya araçtan çıktığında kamera hemen serbest bırakılır. Her görsel seçicide tek bir kare çekmek için **Take a photo** da bulunur.
+Daha eski değişiklikler için **Geçmiş** içinden [önceki bir sürümü](/info/find-your-work.html#go-back-to-an-earlier-version) aç.
+:::
 
 <!--i:eti-folder-plus-->
 ## Kaydetme & devam etme
 
-Çalışmanı saklamak için render hapında **Export** yanındaki tik işareti olan **Save** düğmesine bas. Yeni çalışma **My library** içine kaydedilir, önceden kaydettiğin çalışma bulunduğu yerde güncellenir ve hiçbir dosya indirilmez. Aynı **Save** düğmesi dışa aktarma panelinde de bulunur.
-
-Kaydedileceği yeri seçmek için dışa aktarma panelinde **Download** yanındaki **Save as** düğmesine bas. **Save to a project** altında **My library** seçimini koru veya bir proje seç (**＋ New project…** yeni bir proje oluşturur), ardından **Save** düğmesine bas. **Save as a template**, tasarımı yeni belgeler için başlangıç noktası olan bir [şablon](/info/templates.html) olarak saklar. Lolly Design'da **Save as**, Lolly menüsünde yer alır. Telefonda önce **•••**, ardından **File menu**, ardından **Save as** düğmesine bas.
-
-![İki parçalı render hapı: dışa aktarma panelini açan yukarı oklu Export ve bulunduğu yere kaydeden tik işaretli Save](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&css=%23tool-inputs%7Bdisplay%3Anone%7D&cropSelector=.render-pill&walker=1&format=svg&dark=1&filename=use-render-pill)
-
-::: timeline
-- <!--i:check--> Render hapında **Save** düğmesine veya proje seçmek için **Save as** düğmesine bas.
-- <!--i:folder--> Öğe **My library** içine veya seçtiğin projeye kaydedilir.
-- <!--i:home--> Daha sonra sol üstteki **Home** düğmesine bas ve **Projects** sekmesini aç.
-- <!--i:document--> Öğeyi aç. Tüm ayarlar geri gelir; yeniden değiştirmeye ve dışa aktarmaya hazırdır.
-:::
-
-Öğeler, dışa aktarma paneline yazdığın dosya adını veya ad yazmadıysan **QR Code** gibi kendi araçlarının adını alır. **Download** ile aldığın dosya bitmiş bir kopyadır. Daha sonra değiştirmek için Projects içindeki kayıtlı öğeyi aç.
+**Kaydet** düğmesine, yani **Dışa aktar**'ın yanındaki onay işaretine bas. Yeni işler **Projeler** içindeki **Kitaplığım**'a gider. Bütün ayarların yerindeyken devam etmek için oradan aç.
 
 ::: note Kayıtlar bu cihazda kalır
-[Sync](/info/sync.html) özelliğini açmadığın sürece kişisel kayıtların bu cihazda, kaydettiğin tarayıcı veya uygulamada kalır.
+[Sync](/info/sync.html)'i açmadıkça işin bu tarayıcıda veya uygulamada kalır.
 :::
 
-Bir şeyi beklediğin yerde bulamazsan [Çalışmanı bulma ve kurtarma](/info/find-your-work.html), kapanmış bir sekmeden silinmiş tarayıcı verilerine kadar tüm durumları ele alır.
+Bir şey eksikse [İşini bul ve kurtar](/info/find-your-work.html) sayfasına bak.
+
+::: details Projeye veya şablon olarak kaydet
+Bir proje seçmek için dışa aktarma panelinde **More ways to save and reuse** bölümünü aç ve **Save to Projects folder…** düğmesine bas. **＋ Yeni proje…** yeni bir proje oluşturur. Sonra **Kaydet**'e bas. **Şablon olarak kaydet**, [yeni belgeler için bir başlangıç noktası](/info/templates.html) oluşturur.
+
+Lolly Design'da **Farklı kaydet** Lolly menüsündedir. Telefonda **•••**, **Dosya menüsü**, ardından **Farklı kaydet**'e bas.
+
+İşin, dışa aktarma panelindeki dosya adını alır. Ad yazmadıysan aracın adını alır. **İndir** ile aldığın dosya bitmiş bir kopyadır; bir şeyi değiştirmek istediğinde kaydettiğin işi aç.
+:::
 
 ::: details Lolly Work ile ekip projeleri (isteğe bağlı)
-[Kuruluşun Lolly Work kullanıyorsa](/info/organisation.html) kuruluşun örneğinde oturum aç ve seninle paylaşılan oturumlar için **Projects → Team projects** bölümünü aç. Erişim ve saklama kurallarını kuruluş belirler; bu oturumları kuruluşun Lolly Work hizmeti saklar. Kuruluşun canlı düzenlemeye izin veriyorsa paylaşılan bir oturum açılırken canlı işbirliğine katılır. [Birlikte çalışma](/info/collaborate.html#collabs-through-lolly-work-optional) adımları açıklar.
+[Kuruluşun Lolly Work kullanıyorsa](/info/organisation.html) oturum aç ve seninle paylaşılan işler için **Projeler → Ekip projeleri** bölümünü aç. Erişimi kuruluş belirler ve bu işleri kuruluş saklar. Canlı düzenlemeye izin veriyorsa paylaşılan işler [canlı ortak çalışmada](/info/collaborate.html#collabs-through-lolly-work-optional) açılır.
 
-Kişisel kitaplığın ayrı kalır. Başka bir cihazda oturum açtığında ekip çalışmalarına erişirsin. Kişisel kayıtları taşımak için yine Sync veya yedek gerekir.
+Başka bir cihazda oturum açtığında ekibinin işlerini orada da görürsün. Kişisel kayıtların için yine Sync veya yedek gerekir.
 :::
 
 <!--i:eti-link-->
 ## Çalışmanı paylaşma
 
-Bir tasarımı bağlantı veya dosya olarak paylaş. Dışa aktarma denetimlerindeki **Share**, iki seçeneği de sunan bir iletişim kutusu açar. Projects içindeki kayıtlı bir oturumda **Share link**, o oturum için aynı iletişim kutusunu açar. Google Drive, Nextcloud, bir S3 bucket'ı, Dropbox veya OneDrive'a dosya gönderdikten sonra iletişim kutusu o hizmet üzerinden bir bağlantı da oluşturabilir ([Dosya dışa aktar](/info/exporting.html#how-export-works)).
+**Dışa aktar**, ardından **Paylaş** düğmesine bas. Projeler'de kayıtlı bir iş için **Bağlantıyı paylaş** seçeneğini kullan.
 
-::: cols
-## Bağlantı
+| | Bağlantı | `.lolly` dosyası |
+|---|---|---|
+| **Nerede açılır** | Herhangi bir tarayıcıda | Lolly'de |
+| **Ne içerir** | Ayarların ve metnin | Ayarların, metnin ve görsellerin |
+| **Ne içermez** | Cihazındaki görseller ve dosyalar, çok uzun metinler veya listeler | Lisanslı görseller; istersen ekleyebilirsin |
 
-- Her girdiyi adresin içinde taşır; böylece bağlantı tasarımı yeniden oluşturur.
-- Bu cihazdan eklediğin görselleri ve dosyaları, çok uzun metinleri ve çok büyük listeleri dışarıda bırakır.
-- Her tarayıcıda açılır; böylece bağlantıyı yer imlerine ekleyebilir, yapıştırabilir veya commit edebilirsin.
-
-## .lolly dosyası
-
-- Kayıtlı oturumu bu cihazdaki görseller ve dosyalarla birlikte taşır; aracı ve tasarım sistemini de taşıyabilir.
-- Dosyaları dahil etmeyi seçmediğin sürece lisanslı katalog çalışmalarını dışarıda bırakır.
-- Lolly'de açılır: çift tıkla, **Open** kullan veya uygulamaya bırak.
-:::
+İkisi de karşıdaki kişiye bir kopya verir. Birlikte düzenlemek için [Birlikte çalışmak](/info/collaborate.html) sayfasına bak.
 
 ### Bağlantı
 
-Bağlantı, iletişim kutusunun üstünde yer alır. Yanında **Copy** ve bağlantıyı QR Code aracında açan **QR** düğmesi bulunur. Bağlantının altındaki **Link options** şunları içerir:
+**Kopyala**'ya, QR kodu yapmak içinse **QR**'a bas. İletişim kutusu, bağlantının dışarıda bıraktığı her şeyi listeler.
 
-- **Open in the installed app**, tüm parametreleri koruyarak bağlantıyı Shortcuts, başlatıcılar ve otomasyon için bir `lolly://` adresine dönüştürür.
-- **Shortest link**, uzun bir tasarımı kısa bir belirteçte paketler ve kaç karakter kazanıldığını gösterir. Okunabilir biçim de kullanılabilir kalır.
-- **Password-protect this link**, bağlantıyı cihazında AES-256 ile şifreler. Parola hiçbir zaman bağlantının parçası olmaz.
-- **Pin this tool version**, `_v` bayrağını ekler; böylece sonraki bir araç güncellemesi bağlantının render ettiği sonucu değiştiremez.
-- **When the recipient opens the link…**, tam ekranı, dışa aktarma panelinin açık olmasını, açılışta indirmeyi (`&export`) veya panoya kopyalamayı (`&copy`) seçer.
-- **Copy credit**, bir gönderi veya slayt için bağlantıyla birlikte "Lolly ile yapıldı" açıklamasını kopyalar.
+::: details Bağlantı seçenekleri
+- **Open in the installed app** bir `lolly://` bağlantısı oluşturur. Karşıdaki kişide Lolly uygulaması olmalı.
+- **Shortest link** uzun bir bağlantıyı sıkıştırır.
+- **Password-protect this link** bağlantıyı cihazında AES-256 ile şifreler. Parolayı ayrıca gönder. Kaybolan parola kurtarılamaz.
+- **Pin this tool version** sonraki araç güncellemelerinin tasarımı değiştirmesini önler.
+- **When the recipient opens the link…** tasarımı tam ekranda açabilir, dışa aktarma panelini açabilir, indirmeyi başlatabilir veya sonucu kopyalayabilir.
+- **Krediyi kopyala** bağlantıyla birlikte bir "Made with Lolly" yazısı kopyalar.
 
-Bir araç adın gibi kişisel alanlar içeriyorsa **Review personal fields**, sen ilgili alanı işaretleyene kadar o alanı bağlantının dışında tutar. [URL modu](/info/url-mode.html), bir bağlantının taşıyabileceği her şeyi ele alır.
+**Review personal fields** adın gibi değerleri listeler. Sen işaretleyene kadar bağlantıya girmezler. Bağlantıyı alan herkes içindekileri okuyabilir.
 
-**İletişim kutusu, bağlantının neleri taşıyamadığını söyler.** Lolly bağlantıyı oluştururken adrese sığmayan her şeyi sayar. Bir şey dışarıda bırakıldıysa iletişim kutusu bunları listeler ve dosya seçeneğini gösterir. Yalnızca uzun olan bir bağlantı için karakter sayısını içeren daha hafif bir not gösterilir.
-
-**Bazı araçlarda bağlantı ürünün tamamıdır.** Jump Page, paylaşman için bağlantılarını tek sayfada toplar: bir profil bağlantısı, konuşma veya mağaza vitrini. Sayfanın kendisi bağlantıdır; bu yüzden hiçbir şey barındırılmaz ve sayfanın arkasında bir hesap bulunmaz. Ziyaretçi, kaydırdıkça her sahnede bir bağlantı olacak şekilde sayfayı tam genişlikte görür.
-
-![Düzenleyicide Jump Page: sayfanın üstünde başlık sahnesi, altında bağlantı sahneleri](/t/url-shot?url=%2F%23%2Ftool%2Fjump%3Ffull%26heading%3DFind%2520us%2520everywhere%26subheading%3DOne%2520link%2520for%2520everything.%26links%3DURL%252CName%252CEmoji%257Ehttps%25253A%25252F%25252Fexample.com%252CWebsite%252C%257Ehttps%25253A%25252F%25252Fexample.com%25252Fnews%252CNewsletter%252C%257Ehttps%25253A%25252F%25252Fexample.com%25252Fhello%252CSay%252520hello%252C&width=900&height=1300&dpi=96&waitMs=2000&cropSelector=%23tool-canvas&walker=1&format=svg&dark=1&filename=use-jump-page)
+[Atlama](/#/tool/jump) aracı bağlantılarından bir sayfa yapar ve bağlantının kendisi sayfadır, yani web sitesi gerekmez. [URL modu](/info/url-mode.html) bir bağlantının ayarlayabildiği her şeyi listeler. Google Drive gibi bağlı bir hizmete dosya gönderdikten sonra iletişim kutusu [orada bir bağlantı oluşturabilir](/info/exporting.html#copy-share-or-send).
+:::
 
 ::: details Lolly Work ile kuruluşun yönettiği bağlantılar
-Lolly Work, süre sonu, iptal veya parola gerektiren paylaşımlar için paylaşılan oturumlara, araçlara ve katalog varlıklarına yönetilen bağlantılar sunar. Bu bağlantılar kuruluşun hizmeti üzerinden çözümlenir ve kuruluşun erişim kurallarına uyar. Yukarıdaki kendi kendine yeten bağlantılardan ayrıdır. Birini iptal etmek, birinin daha önce indirdiği dosyayı geri alamaz. [Render ve paylaşım](/info/manage/sharing.html), bağlantı türlerini ve izinleri listeler.
+Lolly Work; süresi dolan, parola isteyen veya iptal edilebilen bağlantılar oluşturur. Bu bağlantılar kuruluşun erişim kurallarına uyar. Bağlantıyı iptal etmek, birinin önceden indirdiği dosyayı silmez. Bkz. [Render ve paylaşım](/info/manage/sharing.html).
 :::
 
 ### .lolly dosyası
 
-Share iletişim kutusunun **Editable file** bölümündeki **Download .lolly**, geçerli tasarımı tek bir dosya olarak yazar. Standart katalog çalışmaları, bu cihazdaki görseller ve dosyalarla birlikte dahil edilir. Güncelliğini yitirmiş veya kullanılamayan bir dosya, harici başvuru olarak kalır. Kaydetmeden önce iletişim kutusu dosyanın boyutunu, kaç dosya gömdüğünü, kaç dosyaya başvurduğunu ve aracın dahil olup olmadığını gösterir. Cihazında paylaşım menüsü varsa **Send to…**, dosyayı bu menüye aktarır (AirDrop, Android paylaşımı).
+Paylaş iletişim kutusunda **Düzenlenebilir dosya** bölümünü aç ve **.lolly indir** düğmesine bas. Karşıdaki kişi dosyayı Lolly'de **Aç** ile açar veya uygulamanın üstüne bırakır.
 
-**Projects** içindeki bir klasörün menüsünde bulunan **Download project (.lolly)**, klasörün tamamını yazar; böylece başka biri klasördeki her oturum üzerinde çalışmaya devam edebilir. Toplu işlem oturumları dışarıda bırakılır ve bildirim bunların sayısını belirtir. Aynı menüdeki **Download originals**, her öğenin ayrı bir dosya olduğu standart bir zip yazar.
-
-Dosya gönderilmeden önce üç şeye karar verirsin:
-
-- **Adının dahil olup olmayacağı.** Adın, e-posta adresin ve kuruluşun yalnızca [profilinde](/info/profile.html) **Use my details to create** açıkken yazılır. Kapalıyken dosya yalnızca Lolly ile yapıldığını ve ne zaman yapıldığını kaydeder.
-- **Dışarıda tutulan çalışmaların dahil olup olmayacağı.** Lisanslı ve markaya kilitli çalışmalar varsayılan olarak dışarıda kalır. Kayıtlı lisansını Lolly'nin henüz okuyamadığı katalog çalışmaları da dışarıda kalır. Tasarım bunlardan birini kullanıyorsa iletişim kutusu kaç tane olduğunu söyler ve *Download without them* veya *Include and download* seçeneklerini sunar. Bunları dahil etmek, dosyaları `.lolly` dosyasını açan kişiye verir. Hakları hakkında hiçbir kayıt bulunmayan katalog çalışmaları dosyayla birlikte gider; iletişim kutusu göndermeden önce kontrol edebilmen için her birini listeler. Dosyanın `CREDITS.txt` dosyası, nelerin taşındığını ve nelerin taşınmadığını nedenleriyle listeler. [Yaratıcı hakları ve atıflar](/info/creative-rights.html) kuralları açıklar.
-- **Aracın dahil olup olmayacağı.** **Include the tool**, aracın kendi dosyalarını paketler; böylece tasarım o aracın bulunmadığı bir cihazda açılır. Çatallanmış bir araç gibi özel araçlarda başlangıçta işaretlidir; imzalı katalogda listelenen araçlarda işaretli değildir. İmzalı kataloğu olmayan bir derlemede her araç özel sayılır.
-
-**Dosyayı açma.** Masaüstü ve mobil uygulamalarda bir `.lolly` dosyasına çift tıkla veya dokun, **Open with Lolly** seç ya da paylaşım menüsünden Lolly'ye gönder. Web uygulamasında **Open** düğmesine bas veya dosyayı Lolly'ye bırak. Her yöntem önce dosyanın bildirimini okur ve herhangi bir şey yazılmadan önce boyutunu, içeriğini ve ne yapılacağını gösterir.
-
-::: warning Bir araç kurulduğunda kodu çalışır
-Dosya, sende olmayan bir araç içeriyorsa **Trust this tool?** aracı ve yazarını gösterir ve açıldığında aracın kendi kodunun cihazında çalışacağını söyler. **Trust & install** işlemi sürdürür.
+::: warning Bir araç kurmak kodunu çalıştırır
+Bir `.lolly` dosyası araç içerebilir. **Bu araca güvenilsin mi?** penceresi aracı ve onu yapan kişiyi gösterir. Kodu, sen **Güven ve kur** düğmesine bastıktan sonra cihazında çalışır. Reddedersen iş Projeler'e kaydedilir ve aracı bekler.
 :::
 
-Reddedersen çalışma yine Projects içine kaydedilir ve aracı ekleyene kadar bekler. Kodu modül olarak dağıtılan bir araç henüz bu yolla kurulamaz ve aynı şekilde reddedilir.
+::: details Dosyaya neler girer
+İletişim kutusu boyutu, dosya sayısını ve aracın eklenip eklenmediğini gösterir.
 
-::: details .lolly neler içerir ve nasıl açılır
-`.lolly`, Lolly'nin paket uzantısıdır; `format` alanı ise `manifest.json` dosyasında paketin içeriğini belirtir:
+- **Adın, e-posta adresin ve kuruluşun** yalnızca [profilinde](/info/profile.html) **Oluşturmak için bilgilerimi kullan** açıkken eklenir.
+- **Lisanslı veya markaya kilitli görseller** ve Lolly'nin lisansını okuyamadığı görseller dışarıda kalır. İletişim kutusu kaç eserin dışarıda kaldığını gösterir ve **Include and download** seçeneğini sunar. Bu durumda dosyayı açan herkes onları alır.
+- **Hakları kaydedilmemiş görseller** eklenir ve iletişim kutusu kontrol edebilmen için her birini listeler. Dosyadaki `CREDITS.txt` [nelerin girdiğini ve girmediğini listeler](/info/creative-rights.html).
+- **Araç**, **Include the tool** işaretliyse eklenir. İmzalı katalogda olmayan bir araç için bu kutu baştan işaretlidir.
 
-- **Paylaşılan tasarım** (`lolly-share`), bir kayıtlı oturumu, gömülü dosyalarını ve hâlâ başvuru yoluyla çözümlenen her şey için bir makbuzu içerir. Aracı ve tasarım sistemini de içerebilir. Açıldığında yeni bir Project ekler ve hiçbir oturumun üzerine yazmaz.
-- **Paylaşılan proje** (`lolly-share`, türü `project`), Projects içindeki bir klasörü içerir: alt klasörlerini, içlerindeki her oturumu kartıyla birlikte ve orada saklanan görselleri. Açıldığında klasörün bir kopyasını ekler. Her oturum `sessions/<key>.json` olarak, kartı da `thumbs/` altında taşınır. Proje dosyaları çıkmadan önceki bir Lolly sürümü güncelleme yapmanı ister.
-- **Tasarım sistemi paketi** (`lolly-brand`), token'ları içerir; yazı tiplerini, logoları, yayımlanmış sürümleri ve saklanan kaynakları da içerebilir. Paket açıldığında ayrı, adlandırılmış bir tasarım sistemi eklenir ve bu sistem etkinleştirilir.
-- **Çalışma alanı veya örnek paketi**, tanımlanmış araçları, katalog varlıklarını ve isteğe bağlı olarak bir örnek adresini içeren bir `lolly-brand` paketidir. Yüklendiğinde önceden yüklenmiş tek çalışma alanı katmanının yerini alır; önizleme cihazın tamamını etkileyen bu değişiklikleri listeler.
-
-Tam cihaz yedeği bir `.lolly` değildir. `LollyTools-….zip` (biçim `lolly-backup`) olarak kalır ve **Settings → Storage → Import data…** üzerinden geri yüklenir. Zip olarak sıkıştırılmış bir araç klasörü de `.zip` olarak kalır. [Veri aktarımı](/info/data-transfer.html), biçimlerin başvuru kaynağıdır.
-
-Bir `.lolly`, standart bir zip dosyasıdır. İçine bakmak için adını `.zip` olarak değiştir. Kendi görsellerin `assets/uploads/`, katalog çalışmaları ise `assets/catalog/` altındadır. `manifest.json` her dosyayı listeler; README dosyanın ne olduğunu açıklar.
-
-macOS, Windows, Linux, iOS ve Android'in tümü bu biçimi kaydeder. Masaüstü dosya yöneticileri dosyayı bir Lolly belgesi olarak gösterir; GNOME Files, kayıtlı oturumun kendi küçük resmini de gösterebilir. Lolly Design System Setup üzerinden açarken paylaşılan tasarım bir tasarım sistemi içeriyorsa tasarım sistemi eylemi önerilir, ancak **Open shared design** hiçbir zaman gizlenmez.
-
-iOS veya Android'de başka bir uygulamadan aktarılan belge için sınır 48 MB'tır ve uygulama bunu belirtir. Aktarım, baytları uygulama sınırının ötesine kopyalar. Lolly içindeki **Open** için böyle bir sınır yoktur; daha büyük paketlerde onu kullan.
-
-Onayından sonra Lolly, paketi bir kez açar ve doğrular. Varlıklar kitaplığına gider; sağlama toplamıyla eşleştirildiğinden cihazda zaten bulunan dosya yeniden kullanılır. Oturumlar Projects içine yeni kimliklerle kaydedilir; bu yüzden aynı dosya iki kez açılabilir. Aracı eksik olan oturum orada bekler. 100 MB üzerindeki dosyalar büyük olarak işaretlenir; tarayıcı depolaması dosyanın gerektirdiğinden daha az boş alan bildirirse önizleme uyarır. Herhangi bir şey kalıcı olarak yazılmadan önce bütünlük denetimi kapsamındaki tüm parçalar kontrol edilir; hasarlı bir kopya hiçbir şey bırakmadan reddedilir.
+**Şuna gönder…** cihazının paylaşım sayfasını açar. Bütün bir projeyi göndermek için klasörün menüsünden **Projeyi indir (.lolly)** seçeneğini seç. Toplu iş oturumları dahil edilmez. **Orijinalleri indir** ayrı dosyaları bir ZIP'te toplar.
 :::
 
-Bağlantı da dosya da anlık bir kopya aktarır. Canlı düzenleme için [Birlikte çalışma](/info/collaborate.html), iki cihaz arasındaki özel işbirliklerini ve Lolly Work üzerinden isteğe bağlı iş işbirliklerini ele alır.
+::: details .lolly dosyasında ne var ve nasıl açılır
+Dosyaya çift tıkla veya dokun, **Open with Lolly** seçeneğini seç ya da paylaşım sayfasını kullan. Web uygulamasında **Aç**'a bas. Lolly herhangi bir şey kaydetmeden önce boyutu ve içeriği gösterir.
+
+- **Paylaşılan bir tasarım** Projeler'de yeni bir iş olarak açılır ve asla seninkinin yerine geçmez.
+- **Paylaşılan bir proje** klasörün kopyası olarak açılır. Lolly'nin eski bir sürümü önce güncellemeni isteyebilir.
+- **Bir tasarım sistemi paketi** bir tasarım sistemi ekler ve onu etkin yapar.
+- **Bir çalışma alanı veya örnek paketi**, daha önce yüklediğin çalışma alanı paketinin yerine geçer. Önizleme cihazda nelerin değişeceğini listeler.
+
+Lolly önce dosyanın her parçasını denetler ve bozuk dosyayı reddeder. 100 MB'tan büyük dosyalar büyük olarak işaretlenir. iOS ve Android'de başka bir uygulamadan gönderilen dosya en fazla 48 MB olabilir. Lolly içindeki **Aç** için böyle bir sınır yoktur. Bazı araçlar henüz dosyadan kurulamaz.
+
+`.lolly` dosyası sıradan bir ZIP'tir. Görsellerin `assets/uploads/` içinde, katalog görselleri `assets/catalog/` içindedir ve `manifest.json` her dosyayı listeler. Bildirimdeki `format` değeri tasarım veya proje için `lolly-share`, paket için `lolly-brand` olur. Tam yedek ayrı bir `LollyTools-….zip` dosyasıdır; onu **Ayarlar → Depolama** içindeki **Veri içe aktar…** geri yükler. Bkz. [Veri aktarımı](/info/data-transfer.html).
+:::
 
 <!--i:eti-images-->
 ## Assets - kitaplığın
 
-**Lolly Assets** (`#/a`), araçlarının kullanabileceği kaynakları içerir: türlerine göre gruplanmış marka logoları, görseller, ses ve hareketli içerikler ile kendi dosyaların. Yüklemelerin cihazında saklanır. Lolly Work kullanan bir kuruluş, kendi erişim kuralları kapsamında paylaşılan bir katalog da sağlayabilir ([Lolly'yi kuruluşunda kullan](/info/organisation.html)).
+**Varlıklar**'da tasarım sisteminin logoları, görselleri ve sesleri ile senin eklediğin dosyalar bulunur. Bir dosyayı her araçta kullanmak için yükleme alanına bırak.
 
-![Markanın renk örneklerini, yazı tiplerini ve kendi yüklemelerini gösteren Assets](/t/url-shot?url=%2F%23%2Fa%3Fsection%3Dswatches%2Cfonts&width=1440&height=900&dpi=96&waitMs=2400&css=.plat-swatch-grid~%2A%2C.cat-group%3Anot%28%5Bdata-group%3Dswatches%5D%2C%5Bdata-group%3Dfonts%5D%29%7Bdisplay%3Anone%7D&walker=1&format=svg&localize=1&dark=1&filename=assets)
+![Varlıklar: markanın renk örnekleri ve yazı tipleri ile kendi yüklemelerin](/t/url-shot?url=%2F%23%2Fa%3Fsection%3Dswatches%2Cfonts&width=1440&height=900&dpi=96&waitMs=2400&css=.plat-swatch-grid~%2A%2C.cat-group%3Anot%28%5Bdata-group%3Dswatches%5D%2C%5Bdata-group%3Dfonts%5D%29%7Bdisplay%3Anone%7D&walker=1&format=svg&localize=1&dark=1&filename=assets)
 
-- <!--i:upload--> **Dosyalarını içeri al.** Yükleme alanına bir görsel, SVG, ses klibi, video, Lottie, PDF veya PowerPoint sunumu bırak ya da seçmek için tıkla. Dosya hemen Assets içinde ve her aracın varlık seçicisinde görünür. Çok sayfalı bir PDF veya `.pptx`, hangi sayfa veya slaytları tutacağını sorar; her biri bir SVG varlığına dönüşür. Bir aracın içinden eklediğin görsel **My images** içinde değiştirilmeden saklanır; böylece üzerindeki Content Credential hâlâ doğrulanır. Yalnızca çok büyük dosyalarda yeniden boyutlandırmak isteyip istemediğin sorulur. **Settings → Storage**, **My images** içeriğinin ne kadar yer kapladığını gösterir. Cihazının depolama alanı dışında bir sınır yoktur. Yüklerken EXIF ve GPS verilerini kaldırmak için **Settings → Feature flags** altında **Strip metadata from uploads** seçeneğini aç. Content Credentials her iki durumda da korunur.
-- <!--i:star--> **Sık kullandıklarını favorilerine ekle.** Bir varlığa veya markanın renk örneğine yıldız ver; her seçicinin üstüne sabitlenir.
-- <!--i:folder--> **Düzenle.** Bir varlığı başka gruba taşı, kullanmadığın paylaşılan marka varlığını gizle (**Show hidden** geri getirir) veya kendi yüklemelerini sil. Projects içindekiyle aynı seçim çubuğu, seçimin tamamında işlem yapar.
-- <!--i:layers--> **Videoyu arka planından ayır.** Videonun ayrıntılarını aç veya bir varlık seçicisindeki kartına sağ tıkla ve **Remove background…** seç. **On-device model**, bir özneyi karmaşık bir sahneden ayırır. **Colour key**, yeşil perde gibi eşit aydınlatılmış bir arka planı kaldırır ve indirme gerektirmez. **Tolerance**, **Softness** ve **Spill removal** kenarını ayarlar. **Resolution** (360, 480, 720 veya 1080p; hiçbir zaman kaynağın üzerinde değil), ayrıntı ile hız arasındaki dengeyi belirler. Ayrılan görüntü, saydamlıklı animasyonlu WebP veya PNG olarak özgün dosyanın yanına kaydedilir. Kaynağın Content Credential bilgisi, bir bileşen olarak ayrılan görüntüye eşlik eder. [Bir kez üretilir, aynı şekilde render edilir](/info/ai-features.html), bunun neden sıradan bir düzenleme olarak kaldığını açıklar.
-
-### Paletini ve yazı tiplerini her yere taşı
-
-Assets içindeki **Swatches** paneli markanın renklerini gösterir: marka renklerini, eklediğin renkleri, renk rampalarını ve spektrumunu. Lolly'nin arayüz için tuttuğu rol renkleri (metin, yüzeyler, kenarlar, colourway ana renkleri ve başka adlar altındaki marka rengi kopyaları), panelin altındaki gri **Show colour roles** kartının arkasındadır.
-
-Her renk, diğer varlıklar gibi bir karttır. Ayrıntılarını açmak için birine tıkla, birkaçını seçip indir veya paletin tamamını diğer aracının okuyabildiği biçimde indir:
-
-- <!--i:code--> Stil sayfası veya derleme için **Design tokens (JSON)**, **CSS variables** ya da **CSS classes**. sRGB'den daha geniş bir renk, geniş değerini korur: CSS bu değeri hex'ten sonra tanımlar; JSON ise hex'i geniş renk, CMYK bileşimi ve spot mürekkeple birlikte saklar.
-- <!--i:palette--> Illustrator veya Photoshop için **Adobe Swatch Exchange (.ase)**. CMYK bileşimine kilitli bir renk, o CMYK renk örneği olarak; spot mürekkep, adlandırılmış spot renk örneği olarak; sRGB'den daha geniş bir renk ise Lab olarak gelir.
-- <!--i:pentool--> GIMP veya Inkscape için **GIMP palette (.gpl)** ve **SCSS variables**; ikisi de sRGB kullanır.
-
-![Swatches paneli - üstte beş palet indirme düğmesi, ardından her marka rengi için ayrıntılarını açan bir çip](/t/url-shot?url=%2F%23%2Fa%3Fsection%3Dswatches&width=1440&height=900&dpi=96&waitMs=1800&css=.cat-group%3Anot%28%5Bdata-group%3Dswatches%5D%29%7Bdisplay%3Anone%7D&cropSelector=%5Bdata-group%3Dswatches%5D&walker=1&format=svg&dark=1&filename=use-swatch-downloads)
-
-::: details Birkaç renk seç veya bir rengin ayrıntılarını aç
-Her karttaki noktayla renkleri seç: aradaki tüm renkleri seçmek için ikinci bir noktaya Shift ile tıkla, boşluklardan geçecek şekilde bir seçim kutusu sürükle veya bir kart odaktayken Cmd/Ctrl+A tuşlarına bas. Çubukta aynı altı biçimde **Download as…**, **Copy hex** ve **Favourite** bulunur. Sen biçim seçmeden önce menü, hiçbir biçimin tutamadığı renkleri (Transparent'ın rengi yoktur), geniş bir rengi sRGB yedek değeriyle kaydeden biçimleri (SCSS ve GIMP) ve CMYK ile spot değerlerini taşıyan biçimleri (JSON ve .ase) listeler. Tek renk üzerinde aynı işlemler için karta sağ tıkla.
-
-Bir rengin ayrıntıları, önizlemeyi o renkle doldurur ve **Linked values** (CMYK bileşimi veya spot mürekkebi, belirli bir renk uzayı veya baskı makinesi için tanımlanmış değerleri ve tasarım token'ı), **Every notation** (hex, OKLCH, Display-P3 ve diğerleri; her birinde kopyalama düğmesi bulunur), **Plotted on a colour space**, **Tones** ve **Readability** bölümlerini açar. Ok tuşları palette ilerler, **Copy link** rengi paylaşır ve **Open in Colour Lab** üzerinde çalışmaya devam etmen için rengi açar.
+::: details Bir görseli kırp, rötuşla veya büyüt
+Görseli **Varlıklar** içinde aç, **Düzenle**'ye bas ve **Kırp…**, **Rötuş…** ya da **Büyüt…** seçeneğini seç. Sonucu Varlıklar'da yeni bir dosya olarak kaydet veya kırpılmış halini indir. Orijinal olduğu gibi kalır.
 :::
 
-**Fonts** paneli, yerel olarak kurmak veya matbaaya vermek için her birinde **download** bulunan marka yazı tiplerini listeler.
+::: details Dosyalarını ekle, düzenle ve sakla
+- **Ekle:** görsel, SVG, ses, video, Lottie, PDF ve PowerPoint. PDF veya PowerPoint için sayfaları seç. Her biri bir SVG görsel olur.
+- **Orijinaller:** görseller **Görsellerim** içinde değiştirilmeden saklanır ve Content Credential doğrulaması bozulmaz. Çok büyük bir dosyada Lolly yeniden boyutlandırmadan önce sorar.
+- **Konum verileri:** yeni dosyalardan EXIF ve GPS verilerini kaldırmak için **Ayarlar → Ek seçenekler** bölümünde **Yüklemelerden meta verileri kaldır** ayarını aç. Content Credentials korunur.
+- **Düzen:** bir varlığı her seçicide başa almak için yıldızla, başka bir gruba taşı veya kendi yüklemelerini sil. Ortak bir varlığı gizleyebilirsin; **Gizlenenleri göster** onu geri getirir.
+- **Alan:** **Ayarlar → Depolama** dosyalarının ne kadar yer kapladığını gösterir. Tek sınır cihazının depolama alanıdır.
 
-<a id="give-your-other-apps-the-brand"></a>
+Lolly Work kullanan bir kuruluş [ortak bir katalog](/info/organisation.html) da sağlayabilir.
+:::
 
-### Tasarım uygulamaları
+::: details Videonun arka planını kaldır
+Bir videonun ayrıntılarını aç, arka planı kaldırma seçeneğini (**Arka plan kaldırılıyor…**) seç ve bir yöntem belirle:
 
-**Ayarlar → Bağlı hizmetler → Tasarım uygulamaları**
+- **Cihaz üzerinde model** karmaşık bir sahneden bir kişiyi veya nesneyi ayırır.
+- **Renk anahtarı** yeşil perde gibi düz bir arka planı kaldırır ve indirme gerektirmez. Kenarı **Tolerans**, **Yumuşaklık** ve **Renk sızıntısı giderme** ile ayarla.
 
-Marka renklerini paylaşmak için masaüstü uygulamasında ilgili programı etkinleştirin.
+**Çözünürlük** 360'tan 1080p'ye kadar çıkar ve kaynağın boyutunu geçmez. Düşük çözünürlük daha hızlıdır. Sonuç, orijinalin yanına kaydedilen saydam bir animasyonlu WebP veya PNG'dir.
+:::
 
-GIMP · Inkscape · Krita · LibreOffice · Blender
+::: details Paletini ve yazı tiplerini her yere götür
+Varlıklar'daki **Örnekler** bölümünde marka renklerin bulunur. Bütün paleti indir ya da birkaç renk seç ve format belirlemek için **Şu olarak indir…** düğmesine bas:
 
-<!--i:eti-grid-->
-## Izgarayı kendine göre düzenle
+- **Tasarım belirteçleri (JSON)**, **CSS değişkenleri** ve **CSS sınıfları** web siteleri içindir. Geniş gamlı renkleri korurlar. JSON'da CMYK değerleri ve spot mürekkepler de bulunur.
+- **Adobe Swatch Exchange (.ase)** Illustrator ve Photoshop içindir. CMYK değerlerini, spot mürekkepleri ve geniş gamlı renkleri korur.
+- **GIMP paleti (.gpl)** GIMP ve Inkscape içindir, **SCSS değişkenleri** ise stil sayfaları içindir. İkisi de yalnızca sRGB'dir.
 
-- <!--i:star--> **Kullandıklarını favorilerine ekle.** Bir karta sağ tıkla ve **Add to favourites** seç. Araç, ızgaranın üzerindeki şeritte büyük bir kartla yer alır. [Favorilerin](/info/favourites.html) bu şeridi ele alır.
-- <!--i:eyeoff--> **Hiç kullanmadığın aracı gizle.** Bir karta sağ tıkla veya birkaçını seç ve **Hide tool** seç. Araç ızgaradan ve ızgaraya yazarak bulabildiklerinden çıkar. Araç ızgaradan kalkar ve ızgaraya yazdığında artık eşleşmez. Sondaki gri **Show hidden tools (N)** kartı, gizli araçları yeniden soluk olarak gösterir; her birinin menüsünde **Unhide tool** bulunur. Gizleme yalnızca senin ızgaranı değiştirir: araç bir bağlantıdan veya yer iminden açılmaya devam eder.
-- <!--i:sliders--> **Düzeni kendin belirle.** **View options**, düzeni (**Grid**, **Card** veya **List**), kart boyutunu ve yoğunluğunu, sıralamayı ve kategori filtresini ayarlar.
+Menü, bir formatın saklayamadığı renkleri listeler. **Renk rollerini göster** Lolly'nin kendi arayüzünde kullandığı renkleri de ekler.
 
-![Gizli araçlar gösterildiğinde Tools ızgarasının sonu: soluk Wordmark kartı ve yanında onu yeniden görünür yapan, şimdi Hide hidden tools yazan gri kart](/t/url-shot?url=%2F%23%2F&width=1440&height=680&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone!important%7D&drive=click%3A.gtile--hiddenbox%3Bpress%3AEnd%3Bwait%3A800%3Bhover%3A.gtile--hiddenbox%3Bwait%3A300&waitSelector=.gallery-view%5Bdata-shots-settled%5D&walker=1&format=svg&rasterDpi=96&dark=1&filename=misc-hidden-tools)
-<!--
-SHOT NOTE (misc-hidden-tools): the trailing `press:End` is required. The
-hidden box and the revealed cards live at the very END of the grid, and
-clicking the box runs applyView(), which re-lays the grid out and drops the
-scroll back to the top - so without it the frame published the TOP of the
-gallery under a caption about its bottom. `press:` with no `on=` goes to the
-keyboard, and the End key with focus on the just-clicked box scrolls the
-document; the walker then anchors the body walk to that band.
-The tile reads "HIDE hidden tools" in the shot, not "Show" - it is a toggle and
-the recipe has just pressed the tile. The alt says so rather than quoting the resting
-label the prose above already gives.
-The recipe hides nothing itself. The lolly-demo catalog the captures pin
-ships Wordmark hidden (`defaultHiddenTools` in its assets index.json), so a
-fresh profile already has one hidden tool and the recipe only clicks the grey
-reveal tile (`.gtile--hiddenbox`, confirmed in gallery.ts). It used to tick
-the QR Code card and press the bulk bar's Hide button first; under lolly-demo
-that published Wordmark dimmed and QR Code not, under a caption naming QR
-Code, so the steps were dropped rather than relied on. QR Code was hidden
-in that run too: the End scroll had left the pointer over its card, and a
-hovered hidden card lifts its dimming (gallery.css), so it read as a normal
-tool. The closing `hover:` puts the pointer back on the reveal tile, which
-keeps every revealed card dimmed.
--->
+CMYK, spot ve diğer değerlerini görmek, bağlantısını kopyalamak veya **Colour Lab'da aç** düğmesine basmak için bir rengi aç. **Yazı tipleri** panelinde her marka yazı tipi için bir **indirme** düğmesi vardır.
+:::
 
-**Birden fazla kartta aynı anda işlem yap.** Her kartın onay kutusunu işaretle, boş alanda bir seçim kutusu sürükle veya Shift/Cmd ile tıkla; o görünümün izin verdiği işlemleri içeren bir çubuk açılır:
+::: details Markanı diğer uygulamalarına da ver
+**Ayarlar → Bağlı hizmetler → Tasarım uygulamaları** markanı diğer uygulamalara ekler.
 
-- **Tools ve Utilities:** Favourite, Hide, Available offline, **View sessions** (Projects içinde yalnızca o araçlarla yapılmış oturumları gösterir) ve tek bir kart için Copy link.
-- **Assets:** Her seçim için Favourite ve Hide. Duplicate, Download ve Delete yalnızca seçilen öğelerin tümü senin yüklemelerinse görünür; çünkü paylaşılan bir tasarım sistemi varlığı kalıcı bir sözleşmedir.
-- **Projects:** bkz. [Çalışmanı bulma ve kurtarma](/info/find-your-work.html#find-something-you-saved).
+- **Inkscape ve Krita** renkleri palet listesinde, logoları ve simgeleri **Symbols** panelinde alır.
+- **GIMP ve LibreOffice** renkleri palet listesinde alır.
+- **Blender** renkleri ve malzemeleri 3D görünümün kenar çubuğundaki **Lolly** sekmesinde alır.
 
-![İki araç için Available offline, View sessions, Favourite ve Hide sunan galeri seçim çubuğu](/t/url-shot?url=%2F%23%2F&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone%21important%7D&drive=click%3A%5Bdata-select%3D%22qr-code%22%5D%3Bclick%3A%5Bdata-select%3D%22gradient%22%5D&waitSelector=.gallery-view%5Bdata-shots-settled%5D&walker=1&format=svg&dark=1&filename=misc-bulkbar-gallery&cropSelector=.gallery-bulkbar)
-<!--
-SHOT NOTE (misc-bulkbar-gallery): drive targets `[data-select="qr-code"]` /
-`[data-select="gradient"]` - the `.tile-check[data-select="<ref>"]` checkbox button
-confirmed directly in views/gallery.ts's card markup (the same attribute
-cardMarkup gives every tile), so these two clicks tick both cards without
-opening either tool.
+Masaüstü uygulamasında bir uygulamayı aç konumuna getir; Lolly dosyalarını o uygulamanın klasörlerine ekler ve güncel tutar. Klasörlerinin oluşması için önce diğer uygulamayı bir kez aç. Lolly, değiştirdiğin veya sildiğin bir dosyanın üzerine yazmaz. Dosyaları kaldırmak için anahtarı kapat.
 
-SHOT NOTE (misc-sessions-by-tool, NOT PUBLISHED): the "View sessions" result
-had a recipe of its own (`/#/p?tools=qr-code,d3`, views/projects.ts's
-toolsBodyHtml()), dropped here because it has no `drive=` that can
-manufacture its own content - a saved session isn't a click away, it has to
-already exist, and build-docs-shots.ts gives every shot a fresh
-`browser.newContext()`. It would publish an empty list. Same dependency the
-`projects` shot (now on find-your-work.md) carries; revisit if the pipeline gains a
-storage-seeding hook.
--->
+Telefonda veya tablette **Paylaş**, dosyayı iPhone ve iPad'de Procreate, Affinity, Photoshop veya Illustrator'a, Android'de Krita'ya gönderir. Procreate paletinde ilk 30 rengin bulunur. Tarayıcıda aynı liste dosyaları indirir.
 
-**View sessions**, yalnızca bir şey seçiliyken görünür. Seçili olmayan tek bir karta sağ tıklayarak **N saved sessions** listesini aç: o aracın kayıtlı oturumları listelenir ve silinen oturum Trash'e taşınır.
+Bir paleti geri getirmek için `.gpl` veya `.ase` dosyasını tasarım sisteminin **Renkler** odasındaki renk alanına bırak.
+:::
 
 <!--i:eti-layers-->
 ## Telefonda
 
-Dar bir ekranda düzen tek sütuna dönüşür:
+Denetimler üstte, işin altta durur. Denetimleri uzatmak veya kısaltmak için tutamacı sürükle.
 
-- **Denetimler bir panele dönüşür** ve üstte yer alır; alt kenarında bir sürükleme tutamacı bulunur. **Kısa**, **yarım** veya **tam** görünüme oturtmak için tutamacı sürükle ya da daraltıp genişletmek için dokun. Önizleme alttaki alanı doldurur ve düzenlerken görünür kalır.
-- Yüzen **Export** düğmesi dışa aktarma panelini açar: biçim, boyut, kopyalama, kaydetme ve indirme. Paneli kapatmak için arka plana dokun.
+![Telefonda Quote aracı: denetimler görselin üstünde, Dışa aktar ve Kaydet en altta](/t/url-shot?url=%2F%23%2Ftool%2Fquote-card%3Fquote%3DSix%2520voices%252C%2520one%2520room%252C%2520no%2520amplification.%26phrase%3Done%2520room%26name%3DPhase%26role%3DPlaying%2520Form%2520at%252019.00%26layout%3Dtype%26ground%3Dlead%26size%3Dsquare%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522spring%2522%257D&width=430&height=900&dpi=192&waitMs=2200&walker=1&format=svg&dark=1&filename=vt-phone-quote)
 
-![Telefon genişliğinde bir ekranda araç - üstte panel olarak denetimler, alttaki önizlemeyi dolduran üretilmiş palet ve alt ortada yüzen render hapı](/t/url-shot?url=%2F%23%2Ftool%2Fcolor-palette%3Fseed%3Df97316%26harmony%3Dadjacent-3%26steps%3D9&width=430&height=900&dpi=192&waitMs=2200&walker=1&format=svg&dark=1&filename=vt-phone-palette)
+[iPhone](/info/iphone.html) ve [Android](/info/android.html) için ayrı birer kılavuz var.
 
-<!--i:eti-copy-->
-## Katlanabilir cihazlar ve iPhone Duo
-
-Katlanabilir bir cihazda, iPhone Duo'da veya kareye yakın bir dokunmatik ekranda Lolly, aracı iki bölmeye yerleştirir:
-
-- **Bir yanda denetimler, diğer yanda tuval.** Denetimler çizim yaptığın elden uzakta durur. **Settings → Accessibility** içinde **Dominant hand** seç veya denetimlerin üstündeki **Swap sides** düğmesine bas. Sağdan sola yazılan bir dilde taraflar tersine döner.
-- **Ayırıcı, menteşe hizasındadır.** Cihaz katlanma konumunu bildirdiğinde bölmeler kat yerinde buluşur; böylece hiçbir denetim veya çalışma kat çizgisine gelmez. Kesintisiz bir ekranda ayırıcıyı genişliğin üçte birine, yarısına veya üçte ikisine sürükle. Lolly, bu cihazda her görünüm için seçimini hatırlar.
-- **Masa üzerinde.** Cihaz yarı açıkken ve kat çizgisi ekranı yatay olarak bölerken tuval üst yarıda, denetimler kat yerinin altında durur. Sunum yaparken slayt üstte; notların, sonraki slayt ve **Back** ile **Next** altta yer alır. Sequence'te önizleme üstte, zaman çizelgesi alttadır.
-- **Lolly Design, Design System Setup ve Assets.** Lolly Design'da Inspector, katmanlar ve dışa aktarma paneli tuvalin yanındaki sekmelerdir. Araçlar, tuvalin dış kenarı boyunca çizim elinin altında durur. Araçlar sığmadığında sütun kaydırılır; oklu bir soluklaşma, kalan araçların hangi yönde olduğunu gösterir. Masa üzerinde araçlar tuvalin alt kenarında sıralanır. Lolly Design System Setup, Board'u bir yanda, açtığın odayı diğer yanda tutar. Assets içinde bir varlığın ayrıntıları kitaplığın yanında açılır; böylece sonraki dokunuş aynı yerde sonraki varlığı gösterir.
-- **Kat çizgisinde hiçbir şey yok.** Kat yeri bildirildiğinde iletişim kutusu denetimlerin bulunduğu sayfada açılır. Ana ekranın altındaki arama kutusu ve sonuçları da orada açılır. Düz ekranda bunlar ortada kalır.
-- **Katlamak hiçbir şeyi kaybettirmez.** Cihazı katlamak, açmak veya çevirmek belgeni, seçimini, yakınlaştırmayı ve yazdığın alanı korur; imleç yerinde kalır.
-
-Katlanabilir cihazın dış ekranı yukarıdaki telefon düzenini korur. Bölünmüş ekranın bir yarısındaki Lolly penceresi de aynı düzeni kullanır.
+::: details Katlanabilir telefonlar ve iPhone Duo
+Açık bir katlanabilir telefonda denetimler bir yarıda, işin diğer yarıda durur. Tarafı değiştirmek için **Tarafları değiştir** düğmesine bas veya **Ayarlar → Erişilebilirlik** bölümünde **Baskın el** ayarını seç. Sağdan sola yazılan dillerde taraflar aynalanır. Bkz. [iPhone Duo'da Lolly](/info/iphone-duo.html) ve [Android katlanabilirler](/info/android.html).
+:::
 
 <!--i:eti-smile-->
 ## Ayarlar, ses ve rahatlık
 
-Ana ekranın altındaki **Settings**, bilgilerini, tasarım sistemlerini, erişilebilirliği, depolamayı ve çevrimdışı indirmeleri içerir. [Lolly Ayarları](/info/dashboard.html) her sekmeyi açıklar.
+Avatar menünde **Ayarlar**'ı aç. [Lolly Ayarları](/info/dashboard.html) sayfası her seçeneği listeler.
 
-- **Bilgilerin ve profil fotoğrafın**, e-posta imzası veya yaka kartı gibi bunları kullanmak için yapılmış araçları doldurur. [Profiller](/info/profile.html) bunları ele alır.
-- **Accessibility**, rahatlık için dört anahtar sunar: **Reduce motion**, **Hide colourful previews**, **High contrast** ve **Large text**. Bunlar çalışmanın çevresindeki uygulamayı değiştirir; araç tuvalini veya dışa aktarılan dosyayı asla değiştirmez. Yanlarındaki **Dominant hand**, iki bölmeli düzende denetimlerin hangi tarafta yer alacağını seçer.
-- **Sound**, eylemlerin için hafif yardımcı sesler çalar; **Neurospicy Mode** ise sakin bir odaklanma parçası çalar. **Settings → Accessibility** veya profil menüsünden açana kadar ikisi de kapalıdır. Sound anahtarının altındaki **Sound shape** sürgüsü, sesleri yumuşak, yuvarlak damlalardan (Bouba) kuru tıkırtılara ve sürtünme seslerine (Kiki) taşır; ortada Lolly'nin çan sesleri bulunur. Neurospicy'nin parçaları, Lolly'nin ürettiği istasyonları içerir: **Lolly Sings** ve türleri ile üç **Lofi stations**. İstasyonlar çalarken sonsuz müzik üretir. Her birinde davul ve doku denetimleri (Lofi'de ruh hâli de), duyduğun melodiyi paylaşmak için bir bağlantı ve melodiyi varlıklarına kaydeden bir düğme bulunur. [Üretilen müzik](/info/generated-music.html), melodinin nasıl yapıldığını açıklar. Utilities altındaki **Music generator** (`#/music`), bir melodiyi şekillendirmeni sağlar.
-- **Available offline**, bağlantıyı kaybetmeden önce uygulamanın geri kalanını, araçlarını, kataloğu ve kılavuzları indirir. Lolly'yi web uygulaması olarak kurmak için tarayıcının kurulum düğmesini veya telefonda *Add to Home Screen* seçeneğini kullan. Kurulu uygulama tam ekran çalışır ve yeniden çevrimiçi olduğunda kendini günceller.
-- **Settings → Feature flags** altındaki **Performance UI**, uygulamaya çizimi daha az kaynak gerektiren daha sade bir görünüm verir. Araç tuvalleri ve dışa aktarmalar aynı kalır. Yavaş bir cihazda Lolly bu görünümü kendisi açar ve nedenini **Undo** ve **Keep** seçenekleriyle bildirir ([Performance UI](/info/configuration.html#curating-what-people-see)).
-- **Storage**, Lolly'nin bu cihazda neler tuttuğunu gösterir. [Tarayıcı verilerini silersen](/info/find-your-work.html#if-you-clear-your-browser-data), silme işleminin neleri kaldırdığını açıklar; [Gizlilik Politikası](/info/privacy.html) ise uygulamanın aldığı veya gönderdiği her şeyi listeler.
+- **Bilgilerin**; adını, iletişim bilgilerini ve portreni yaka kartı gibi araçlarda doldurur ([Profiller](/info/profile.html)).
+- **Erişilebilirlik** bölümünde **Reduce motion**, **Hide colourful previews**, **High contrast** ve **Large text** bulunur. Bunlar tasarımlarını ve dışa aktarımlarını asla değiştirmez.
+- **Ses** ve sakin bir odaklanma müziği olan **Neurospicy Modu**, sen açana kadar kapalıdır.
+- **Çevrimdışı kullanılabilir** bölümü uygulamayı, araçları ve kılavuzları bağlantısız kullanım için indirir.
 
-::: note Güncellemeden sonra bir görünüm yüklenmezse
-Güncellemeden hemen sonra boş bir panel veya "failed to fetch" mesajı genellikle sayfayı bir kez yeniden yükleyince düzelir. Kayıtlı çalışmaların, oturumların ve tasarım sistemlerin cihazında saklandığı için etkilenmez. Yalnızca ekleyip hiç kaydetmediğin bir görseli yeniden eklemen gerekebilir.
+::: details Web uygulamasını yükle ve çevrimdışı kullan
+Tarayıcının yükleme düğmesini, telefonda *Ana Ekrana Ekle* seçeneğini kullan. Uygulama bundan sonra tam ekran açılır ve çevrimiçi olduğunda kendini günceller. Bağlantın kesilmeden önce [gerekenleri indir](/info/dashboard.html#available-offline).
+
+Lolly için WebGPU destekleyen bir tarayıcı gerekir ([Desteklenen ortamlar](/info/supported-environments.html)). Yavaş bir cihazda [daha sade bir görünüme](/info/configuration.html#curating-what-people-see) geçer ve **Geri al** düğmesini sunar.
+:::
+
+::: details Uygulamayı güncelle
+Web uygulaması, çevrimiçiyken kendini günceller. Masaüstü uygulamasında **Ayarlar → Tercihler** altında **Uygulama güncellemeleri** bulunur. [Cihazında Lolly](/info/install.html) sayfasında her uygulamanın en yeni sürümü vardır.
+:::
+
+::: details Sesler ve odaklanma müziği
+**Sound shape**, sesleri yumuşak damlalardan kuru tıklamalara kadar değiştirir. Neurospicy Modu'nda Lolly'nin kendi istasyonları vardır: çalarken yeni müzik üreten **Lolly Sings** ve **Lofi stations**. Parçayı paylaşabilir veya varlıklarına kaydedebilirsin.
+
+Kendi müziğini yapmak için [Müzik üreteci](/#/music)'ni aç. Ayrıntılar [Üretilen müzik](/info/generated-music.html) sayfasında.
+:::
+
+::: details Güncellemeden sonra bir ekran açılmıyorsa
+Sayfayı bir kez yenile. Kaydettiğin işler ve tasarım sistemleri cihazında kalır. Kaydetmediğin bir görseli yeniden eklemen gerekebilir.
 :::
 
 <!--i:eti-map-pin-->
 ## Sırada nereye gitmeli
 
-- **[Lolly Design: serbest tuval](/info/design.html)**: tuval, şekiller, zaman çizelgesi ve slayt sunumu yapma.
-- **[Toplu işlem ve Lolly Multi-edit](/info/batch.html)**: bir tasarımın birçok sürümü veya birlikte düzenlenen birkaç kayıtlı tasarım.
-- **[Dosya dışa aktar](/info/exporting.html)**: biçim, boyut, baskı birimleri, saydamlık ve video seçme.
-- **[Tasarım içeri aktar](/info/design-import.html)**: Figma, Penpot, Illustrator, InDesign, Affinity veya DXF dosyasını Lolly Design'a getir ve düzenlemeye devam et.
-- **[Şablonlar](/info/templates.html)**: bir araç için kayıtlı başlangıç noktaları.
-- **[Geniş Renk ve HDR](/info/hdr-editing.html)**: Lolly Design ve Lolly Darkroom'da özgün görsel hassasiyetini koru.
-- **[Çalışmanı bulma ve kurtarma](/info/find-your-work.html)**: her şeyin nerede olduğu ve başka bir cihaza nasıl taşınacağı.
+- Format, boyut ve baskı için [Dosya dışa aktar](/info/exporting.html).
+- Tek bir tasarımdan [çok sayıda sürüm yap](/info/batch.html).
+- Figma, Illustrator veya başka bir uygulamadan [bir tasarım içe aktar](/info/design-import.html).
+- [Şablondan başla](/info/templates.html).

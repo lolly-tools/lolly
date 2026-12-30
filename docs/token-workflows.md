@@ -48,7 +48,7 @@ In the TUI, press `t` in the **System** view. The inspector reads the design sys
 
 A content profile is read-only here. If another shell changes the system after the review starts, the review stores nothing and shows the current choices again.
 
-Agents call `lolly_inspect_tokens` on the MCP server for the same report as JSON. It reads the server's design system (the one `lolly://design-context` describes), or a `tokens` document given with the call. `selection` takes the `_themes` object and `theme` takes one theme name. The answer holds the effective and stored choices, a `preview` flag, the diagnostics, a page of tokens and, with `token`, a trace in both directions: up to `depth` steps (8 by default, at most 16) and at most 200 tokens each way. With Beacon as `tokens`, `selection: {"appearance": "night"}` and `token: "border.exampleOutline"` return the night border, which reads `color.semantic.primary` and `stroke.exampleWidth`.
+Agents call `lolly_inspect_tokens` on the MCP server for the same report as JSON. It reads the server's design system (the one `lolly://design-context` describes), or a `tokens` document given with the call. `selection` takes the `_themes` object and `theme` takes one theme name. The answer has the effective and stored choices, a `preview` flag, the diagnostics, a page of tokens and, with `token`, a trace in both directions: up to `depth` steps (8 by default, at most 16) and at most 200 tokens each way. With Beacon as `tokens`, `selection: {"appearance": "night"}` and `token: "border.exampleOutline"` return the night border, which reads `color.semantic.primary` and `stroke.exampleWidth`.
 
 ::: note What the counts cover
 Counts in the Tokens room, the TUI and MCP cover token references and declared roles inside the token document. Tool hooks and other documents are not counted. [Find what uses a token](#find-what-uses-a-token) looks further when you ask.
@@ -60,7 +60,7 @@ Counts in the Tokens room, the TUI and MCP cover token references and declared r
 Each imported theme group has its own control, using the source's group names and theme ids, or the theme name when the source has no id. A choice can belong to the design system or to one document.
 
 - **For the design system.** Preview a choice in the Tokens room. Previewing writes nothing. **Use these choices for this system** creates a review. **Apply reviewed change** commits the choices through Lolly Design System Setup's usual saving and undo.
-- **For one document.** A Lolly Design document's theme rows change only that document. The choice is saved with the document as `__tokenSelection`, travels in its link as `_themes` and returns when the document reopens. The design system's stored choices stay as they were, and other documents keep their own.
+- **For one document.** A Lolly Design document's theme rows change only that document. The choice is saved with the document as `__tokenSelection`, is added to its link as `_themes` and returns when the document reopens. The design system's stored choices stay as they were, and other documents keep their own.
 
 A session's choices go wherever the session is drawn: a [Lolly multi-edit](/info/batch.html#edit-several-saved-designs-together) card, a [Lolly batch](/info/batch.html#make-many-versions-of-one-design) row and the batch CSV's `_themes` column, a Lolly Design document export and every tool link [composed](/info/url-mode.html#tool-composition-portable-embed-url) inside the document. [Colourways](/info/colourways.html) covers choosing a lead colour for a piece.
 
@@ -72,9 +72,9 @@ lolly qr-code --url=https://example.com --_themes='{"appearance":"night","densit
 The app's own light or dark appearance and your accessibility preferences stay separate from these design choices.
 
 ::: details When a tool asks for one theme by name
-A tool can ask for one theme by name, as in `host.tokens.colors({ theme: 'light' })`. That request picks the theme in the group that declares it, and every other group keeps its choice. For each of those groups the order is: its entry in an explicit `selection` when one is given (a given selection replaces the document's stored choices whole), otherwise the document's stored choice; then `activeThemes`; then the group's canonical option. A hook that asks for light therefore still draws the piece's colourway. Engine versions before 1.265 reset every other group to its first option on such a request. A theme name that no group declares is reported and changes nothing else.
+A tool can ask for one theme by name, as in `host.tokens.colors({ theme: 'light' })`. That request picks the theme in its own group, and every other group keeps its choice. For each of those groups the order is: its entry in an explicit `selection` when one is given (a given selection replaces the document's stored choices whole), otherwise the document's stored choice; then `activeThemes`; then the group's canonical option. A hook that asks for light therefore still draws the piece's colourway. Engine versions before 1.265 reset every other group to its first option on such a request. A theme name that is in no group is reported and changes nothing.
 
-Documents store the design system's choices in `$metadata.activeThemeSelection`, render links use `_themes` (a JSON object in the reserved underscore namespace) and sessions carry `__tokenSelection`.
+Documents store the design system's choices in `$metadata.activeThemeSelection`, render links use `_themes` (a JSON object in the reserved underscore namespace) and sessions store `__tokenSelection`.
 :::
 
 <!--i:eti-link-->
@@ -124,12 +124,12 @@ Linking clears size, weight, tracking and font overrides inside the linked parag
 **Token formats.** Typography, shadow, border, transition and gradient composites accept bounded nested aliases in the [supported composite fields](https://www.designtokens.org/tr/2025.10/format/#composite-types). An incompatible reference type stays visible in the inspector. Unknown token types, `$ref` and `$extends` are kept as source data and reported where unsupported.
 :::
 
-**In links,** typed references travel as `_ref.<inputId>` with a plain companion value for older hosts. Literal text such as `{title}` stays literal. Colour links keep their own form ([Design Tokens](/info/design-tokens.html#the-value-model-reference-cached-value)). A custom value keeps its remembered link in `_restore.<inputId>` and in the saved session.
+**In links,** typed references are written as `_ref.<inputId>` with a plain companion value for older hosts. Literal text such as `{title}` stays literal. Colour links keep their own form ([Design Tokens](/info/design-tokens.html#the-value-model-reference-cached-value)). A custom value keeps its remembered link in `_restore.<inputId>` and in the saved session.
 
 <!--i:eti-copy-->
 ## Link many documents at once
 
-Batch and Lolly Multi-edit can link one token across many rows or sessions. In Lolly Batch, open a column's **Fill** popover. Number, text and choice columns have a **Design token** section beside the fill value. In Lolly Multi-edit, each session card has the same **Input actions** menu as a tool sidebar and acts on that session only. The **Shared** card's menu reaches every session that declares the input.
+Batch and Lolly Multi-edit can link one token across many rows or sessions. In Lolly Batch, open a column's **Fill** popover. Number, text and choice columns have a **Design token** section beside the fill value. In Lolly Multi-edit, each session card has the same **Input actions** menu as a tool sidebar and acts on that session only. The **Shared** card's menu reaches every session that has the input.
 
 Choosing a token opens a review before anything changes. Each row or session shows its current value and the value it would get, resolved in that document's own theme choices and checked against its own input.
 
@@ -142,7 +142,7 @@ Choosing a token opens a review before anything changes. Each row or session sho
 In the Batch grid, a linked cell is shaded and its accessible name includes the token path. Typing, picking, pasting or filling over a linked cell makes a custom value that remembers the link, as in a tool sidebar.
 
 ::: warning Copying cells drops the link
-Cell copy and CSV export carry the value shown, not the link.
+Cell copy and CSV export use the value shown, not the link.
 :::
 
 Rows opened from saved sessions keep the session's theme choices and links, and render with those choices.
@@ -164,7 +164,7 @@ A token edit, a system switch or a change to a referenced resource in the meanti
 
 When a production host is available, the review can render one existing poster, title slide, content slide or Lolly Chart before and after. Renders run one at a time, with a cancel and a deadline. The shared comparison controls handle alignment and the noise threshold. A result describes those two outputs, not every theme combination or every document.
 
-Registered recipes generate colour ramps, pixel spacing scales and modular type scales. A recipe's settings, version, outputs and overrides travel in the Lolly extension. Its outputs stay ordinary DTCG tokens that older readers can use. Regenerating keeps recorded local overrides and refuses to overwrite a hand-made token.
+Registered recipes generate colour ramps, pixel spacing scales and modular type scales. A recipe's settings, version, outputs and overrides are stored in the Lolly extension. Its outputs stay ordinary DTCG tokens that older readers can use. Regenerating keeps recorded local overrides and does not overwrite a hand-made token.
 
 ```sh
 lolly system diff incoming.tokens.json --file=local.tokens.json --json
@@ -177,7 +177,7 @@ lolly system sync incoming.tokens.json --base=earlier.tokens.json --revision=rel
 ::: details Fonts in a published version
 New font pins made when you publish a version locally record family, weight, slant and subset. Replacing or deleting a pinned face keeps its exact bytes in the existing copy-on-write store. Web rendering uses separate release family names for CSS and vector shaping. The Node resolver checks the pinned bytes and supplies variable weights and subset fallback faces.
 
-Missing or changed bytes for these pins fail visibly. Portable snapshots keep the family names as authored. Worker rendering uses a separate release projection. Earlier pins that only recorded names keep their old behaviour. The guarantee covers declared local faces you pinned. It does not promise identical raster bytes across platforms or pin every platform font.
+Missing or changed bytes for these pins fail visibly. Portable snapshots keep the family names as authored. Worker rendering uses a separate release projection. Earlier pins that only recorded names keep their old behaviour. The guarantee covers declared local faces you pinned. It does not cover identical raster bytes across platforms or every platform font.
 :::
 
 <!--i:eti-search-->
@@ -188,7 +188,7 @@ The inspector's **Used by** list covers references inside the token document. Be
 - **A saved session counts** when one of its inputs, Lolly Design layer properties, rich-text run colours or composed paragraph settings links the token. A session that keeps a custom value but remembers the link is counted separately. Sessions in the Trash, project templates and discarded drafts are left out.
 - **A tool counts** when the token is the default of a colour or number input or block field, or a value in one of its examples.
 
-Counts cover direct links only. A session that links another token which reads the selected one is counted under that other token, which **Used by** shows. Each count says how many sessions or tools were read. Anything that could not be read or fell past the size limits is reported as not counted, not as zero.
+Counts cover direct links only. A session that links another token which reads the selected one is counted under that other token, which **Used by** shows. Each count shows how many sessions or tools were read. Anything that could not be read or fell past the size limits is reported as not counted, not as zero.
 
 Shared projects, other devices, earlier versions in History, the defaults of tools added from files and values that hooks compute are outside the check. A result describes this device at the time shown. When saved sessions change afterwards, the section notes the change and offers **Check again**. Sessions record which design system was active when they were saved. The result separates sessions saved with this system from those saved with another.
 

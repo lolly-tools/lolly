@@ -1,8 +1,8 @@
 # Lolly och renderings-API:er
 
-_Senast kontrollerat: 5 november 2026._
+Lolly gör bilder från mallar på din egen dator, i CI eller på en server som du styr över. Du kan använda det i stället för ett hostat API som Bannerbear eller Placid. [Flytta från ett värdbaserat render-API](/info/work-move-from-render-api.html) har stegen.
 
-Om du genererar bilder från mallar via ett API säger den här sidan vad som ändras när du kör produktionen på din egen enhet, i CI eller på en server du kontrollerar. [Flytta från ett hostat renderings-API](/info/work-move-from-render-api.html) ger stegen.
+_Senast kontrollerat: 5 november 2026._
 
 <!--i:eti-award-->
 ## Vad hostade renderings-API:er gör bättre
@@ -19,11 +19,11 @@ Om det är det upplägget du vill ha är de tjänsterna ett bra val.
 <!--i:eti-home-->
 ## Vad egen drift ger dig
 
-- **Ditt innehåll stannar i dina system.** Indata, tillgångar och utdata finns på infrastruktur du har valt. Rendering på en enhet eller i CI behöver ingen tjänst.
-- **Reglerna finns i verktyget.** Färger, typsnitt, logotyper och låsta indata kommer från ditt [designsystem](/info/brand-studio.html), så den som anropar kan bara ändra det du tillåter. [Lolly Work](/info/compare.html#what-runs-where) tillämpar verktygssynlighet och indatapolicyer på varje begäran.
-- **Samma verktyg överallt.** Ett verktyg renderar från samma indata på en bärbar dator, i ett CI-jobb eller på en server. Människor kan redigera samma verktyg i appen.
+- **Ditt innehåll stannar i dina system.** Indata, tillgångar och utdata lagras på infrastruktur som du har valt. Rendering på en enhet eller i CI kräver ingen tjänst.
+- **Reglerna finns i verktyget.** Färger, typografi, logotyper och låsta fält kommer från ditt [designsystem](/info/brand-studio.html), så den som anropar kan bara ändra det du tillåter. [Lolly Work](/info/compare.html#what-runs-where) tillämpar synlighet för verktyg och regler för fält på varje begäran.
+- **Samma verktyg överallt.** Ett verktyg renderar från samma indata på en bärbar dator, i ett CI-jobb eller på en server. Man kan redigera samma verktyg i appen.
 - **Dokumentation som du behåller.** [Renderingskvitton](/info/work-renders.html#evidence-and-identity), en granskningslogg och Content Credentials där du konfigurerar en signeringsidentitet.
-- **Öppen källkod och ingen förbrukningsdebitering.** Du kör koden och betalar bara för din egen infrastruktur.
+- **Öppen källkod och ingen mätare.** Du kör koden och betalar bara för din egen infrastruktur.
 
 Du tar över det arbete som de tjänsterna gör åt dig. En varaktig server behöver en beständig databas och lagring för utdata. Verktyg som behöver en webbläsare behöver Chromium-arbetaren. [Installera Lolly Work](/info/work-install.html) beskriver båda.
 

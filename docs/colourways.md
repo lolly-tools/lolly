@@ -37,16 +37,16 @@ In **Settings → Appearance**, **Your colourway** shows the design system's col
 - The app's accent, favicon and logo tint take your colourway on this device, in light and dark.
 - Each new piece you start uses your colourway and stores that choice, as if you had picked the dot in the tool's sidebar. This applies to a tool opened fresh, a new Lolly Design document and a template. A piece you already started keeps its colourway when you later choose another.
 
-The row appears only when the active design system has more than one colourway. Your profile keeps one choice per design system, and a backup or Sync carries the choices with the rest of your profile. Picking the canonical colourway stores nothing, so you follow whatever the design system makes canonical later. If the design system drops the colourway you chose, the app and new work go back to the canonical one.
+The row appears only when the active design system has more than one colourway. Your profile keeps one choice per design system, and a backup or Sync includes the choices with the rest of your profile. Picking the canonical colourway stores nothing, so you follow whatever the design system makes canonical later. If the design system drops the colourway you chose, the app and new work go back to the canonical one.
 
 ::: details Pieces your choice leaves alone
 Your choice never changes a piece whose colours are already set:
 
-- a saved session, and a link or a copy that carries a colourway;
+- a saved session, and a link or a copy with a colourway;
 - a link with input values, since someone already made that piece. Without a colourway in the link, the piece opens in the canonical colourway;
 - a scripted export (`export=`), a framed tool (`iframe`), a `full` view, a presentation and a collaboration;
 - a tool whose manifest ignores colourways ([Tools that keep their own colours](#tools-that-keep-their-own-colours));
-- the command line, the TUI and the MCP server, which hold no personal choice and draw the canonical colourway unless a link or `--_themes` asks for another.
+- the command line, the TUI and the MCP server, which have no personal choice and draw the canonical colourway unless a link or `--_themes` asks for another.
 :::
 
 An export started in your colourway records that colourway in its [design-system record](/info/exporting.html#the-design-system-record), as a sidebar pick does.
@@ -73,13 +73,13 @@ Some tools that draw several colours at once use the whole family: every colourw
 | Mesh Gradient | **Shuffle colours** draws on the leads before the rest of the design system. |
 | The visualiser's colour schemes | One scheme per colourway, in the design system's order, named after the colourway, with the partner as the counterpoint. When a lead is too dark or too grey, the partner fills the field instead. |
 | Audio and text covers in Assets and the picker | The leads come first in the colours the covers are drawn from. |
-| Icon colours and photo washes in Assets and the picker | One choice per colourway, after **Original**, named after the colourway. A two-colour icon takes the colourway's lighter lead as its accent and the deeper lead as its base when the deeper lead holds as an outline on the surface; otherwise the more vivid lead and the colourway's text colour. A photo takes a gradient map from a dark tone through the lead to a pale tint of the lead. A design system with no colourways offers neither strip. |
+| Icon colours and photo washes in Assets and the picker | One choice per colourway, after **Original**, named after the colourway. A two-colour icon takes the colourway's lighter lead as its accent and the deeper lead as its base when the deeper lead works as an outline on the surface; otherwise the more vivid lead and the colourway's text colour. A photo takes a gradient map from a dark tone through the lead to a pale tint of the lead. A design system with no colourways offers neither strip. |
 | Icons set to Auto | The piece's own colourway, in its pairing for the ground under the icon: the light pairing above on a light ground, and on a dark ground or a photograph the dark look's lead as the outline with the colourway's partner or text colour as the accent. |
 | Certificate | Celebration's printed confetti and the falling pieces of the **Confetti** motion use the piece's accent and partner, then the other colourways' leads. |
 
 When a piece's colourway or look changes, Lolly Chart, Mesh Gradient and Lolly Filter read their design-system colours again as the tool redraws, and every input keeps its value. Covers belong to the app: they list the same leads whatever colourway a piece uses, in the app's own light or dark appearance.
 
-The family holds one colour per colourway. On a design system with [colour roles](/info/brand-studio.html#colour-roles-what-the-colours-are-called), each member is the role read as the lead colour in that colourway. A role read by name only never joins the family, so no tool draws the role until someone chooses the role in a colour field or picks Lolly Chart's colour roles palette.
+The family has one colour per colourway. On a design system with [colour roles](/info/brand-studio.html#colour-roles-what-the-colours-are-called), each member is the role read as the lead colour in that colourway. A role read by name only never joins the family, so no tool draws the role until someone chooses the role in a colour field or picks Lolly Chart's colour roles palette.
 
 A design system with one colourway, or none, has no family, and these tools draw unchanged. Tool authors reach the family through the canvas variables `--brand-lead-1` onwards and a colour input's `"palette": "colourway-leads"` option; [Templates and rendering](/info/tool-rendering.html#design-system-colours-in-templates-and-styles) and [Tool inputs](/info/tool-inputs.html) cover both.
 :::
@@ -107,7 +107,7 @@ Eight pieces from Lolly Demo under each rule, picked by the engine.
 ::: details The five rules
 | Rule | Picks |
 | --- | --- |
-| `canonical` | The canonical colourway, every time |
+| `canonical` | Always the canonical colourway |
 | `cycle` | The next colourway in order for each piece, canonical first |
 | `by-key` | A fixed colourway for each value of a field, such as a speaker or a product, from a hash of the value |
 | `shuffle` | A seeded random order that uses every colourway once before any repeats |
@@ -136,7 +136,7 @@ Three things are not in the room yet and are written in the token file: the orde
 
 A colourway can also be written by hand, by a script or with the engine's colourway functions, and imported like any other token file.
 
-A colourway is a theme group of kind `colourway` ([Design Tokens](/info/design-tokens.html#what-a-theme-group-means) covers kinds). It cannot override `color.semantic.primary`: token sets apply in set order, not group by group, so a colourway set placed after the light and dark sets would give both looks the same primary. Instead each colourway holds its colours per look, and the light and dark sets link the role slots to those colours.
+A colourway is a theme group of kind `colourway` ([Design Tokens](/info/design-tokens.html#what-a-theme-group-means) covers kinds). It cannot override `color.semantic.primary`: token sets apply in set order, not group by group, so a colourway set placed after the light and dark sets would give both looks the same primary. Instead each colourway has its colours per look, and the light and dark sets link the role slots to those colours.
 
 ::: details Lolly Demo's file, trimmed to two colourways
 ```json
@@ -163,29 +163,29 @@ A colourway is a theme group of kind `colourway` ([Design Tokens](/info/design-t
 ```
 :::
 
-The path segment after `color.colourway` is the look's theme id (`light`, `dark`). Every colourway re-points `primary`, `on-primary` and `secondary`. A colourway can also re-point `surface` for a tinted background; then every look links its surface the same way, and the other colourways keep their own. Slots no colourway re-points, such as `text`, `muted` and `edge`, stay ordinary values in the light and dark sets. A design system with colour roles holds each role's colour per colourway in the same sets ([Colour roles in each colourway](#colour-roles-in-each-colourway)). `com.suse.lolly` is Lolly's vendor extension key, written in the reverse-domain form DTCG asks for. Token files already carry the key, so the key does not change.
+The path segment after `color.colourway` is the look's theme id (`light`, `dark`). Every colourway re-points `primary`, `on-primary` and `secondary`. A colourway can also re-point `surface` for a tinted background; then every look links its surface the same way, and the other colourways keep their own. Slots no colourway re-points, such as `text`, `muted` and `edge`, stay ordinary values in the light and dark sets. A design system with colour roles keeps each role's colour per colourway in the same sets ([Colour roles in each colourway](#colour-roles-in-each-colourway)). `com.suse.lolly` is Lolly's vendor extension key, written in the reverse-domain form DTCG asks for. Existing token files use the key, so the key does not change.
 
 ::: details Naming rules for colourways
 A colourway id may not repeat any other theme id in the file, so `light` and `dark` are never colourway ids. A colourway name may not repeat any other theme's id or name, in any case, and has at most 80 characters (`MAX_COLOURWAY_NAME`), because a theme request matches by name: a colourway called Light would answer every request for the light look. The same rules apply to the canonical colourway that `liftToColourways` creates.
 
-A group can carry a `rotation` rule and each option a date `window` (`{ "from": "2026-12-01", "to": "2026-12-31" }`, inclusive ISO dates, read by `by-date`). [Design Tokens](/info/design-tokens.html#what-a-theme-group-means) lists every field.
+A group can have a `rotation` rule and each option a date `window` (`{ "from": "2026-12-01", "to": "2026-12-31" }`, inclusive ISO dates, read by `by-date`). [Design Tokens](/info/design-tokens.html#what-a-theme-group-means) lists every field.
 :::
 
-A colourway can carry its own mark and face. Its set re-points `asset.logo.<variant>` to an identity's marks (`"horizontal-primary": { "$value": "{asset.logo.coral.horizontal-primary}" }`) and can set `font.display` or another font slot. A `logo-surface` house rule may then list `{asset.logo.horizontal-primary}` rather than an asset id, and each piece reads the list in its own colourway, so one layout carries each colourway's mark. The rule's `never` list keeps a mark off a ground of a stated colour (`[{ "mark": "{asset.logo.horizontal-primary-reverse}", "on": ["{color.brand.coral}"] }]`), and the mark set to follow its surface takes the next mark the list allows. The rule's `scope.modes` limits it to the looks it names. A face a colourway sets is painted on the piece's canvas in the app and in the terminal, and draws once its font file is in the design system.
+A colourway can have its own mark and face. Its set re-points `asset.logo.<variant>` to an identity's marks (`"horizontal-primary": { "$value": "{asset.logo.coral.horizontal-primary}" }`) and can set `font.display` or another font slot. A `logo-surface` house rule may then list `{asset.logo.horizontal-primary}` rather than an asset id, and each piece reads the list in its own colourway, so one layout shows each colourway's mark. The rule's `never` list keeps a mark off a ground of a stated colour (`[{ "mark": "{asset.logo.horizontal-primary-reverse}", "on": ["{color.brand.coral}"] }]`), and the mark set to follow its surface takes the next mark the list allows. The rule's `scope.modes` limits it to the looks it names. A face a colourway sets is painted on the piece's canvas in the app and in the terminal, and draws once its font file is in the design system.
 
 Imported files often encode colourways another way, such as overriding the semantic slots in each colourway set. Choosing a colourway still works on such files, and so do the colourway helpers, which read the slots through the resolver. Only the shape above can be converted and edited by the engine's colourway functions.
 
 ::: details For tool and script authors: the engine's colourway functions
-`engine/src/colourway.ts` holds the pure helpers. `liftToColourways` converts a single-lead system into one with a canonical colourway, and refuses the edit unless every token in every look resolves exactly as before. `addColourway` adds one. `colourwayFamily` lists every colourway's colour for a role, canonical first. `pickColourway` applies a rule, and `withColourway` merges a pick into a theme selection. `deriveColourwaySlots` in `engine/src/brand-derive.ts` gives a new lead's primary, on-primary and secondary for one look, with the same values a design system derived from that colour would use.
+`engine/src/colourway.ts` has the pure helpers. `liftToColourways` converts a single-lead system into one with a canonical colourway, and refuses the edit unless every token in every look resolves exactly as before. `addColourway` adds one. `colourwayFamily` lists every colourway's colour for a role, canonical first. `pickColourway` applies a rule, and `withColourway` merges a pick into a theme selection. `deriveColourwaySlots` in `engine/src/brand-derive.ts` gives a new lead's primary, on-primary and secondary for one look, with the same values a design system derived from that colour would use.
 
 Five more functions edit the colourways a file already has. `renameColourway` changes a colourway's display name and never its id, because pieces store the id. `reorderColourways` puts them in a new order with the canonical one first. `setCanonicalColourway` makes another colourway canonical and moves it first. `duplicateColourway` copies one under a new id and name. `removeColourway` removes any colourway except the canonical one, and clears any stored choice of that colourway.
 
-Each function works on a copy, resolves every token under every choice of look and colourway before and after, and refuses the edit with reasons when a remaining choice would draw something different. Two changes are intended: after `setCanonicalColourway`, a piece that chose no colourway draws the new canonical one, and after `removeColourway`, a piece that stored the removed colourway draws the canonical one. `colourwaysEditable` says whether a file's colourways can be edited this way, and why not. The Colours room's colourway controls call these functions, and Lolly Design System Setup's **Rebuild palette** keeps every colourway ([Lolly Design System Setup](/info/brand-studio.html#rebuild-the-whole-palette)).
+Each function works on a copy, resolves every token under every choice of look and colourway before and after, and refuses the edit with reasons when a remaining choice would draw something different. Two changes are intended: after `setCanonicalColourway`, a piece that chose no colourway draws the new canonical one, and after `removeColourway`, a piece that stored the removed colourway draws the canonical one. `colourwaysEditable` reports whether a file's colourways can be edited this way, and why not. The Colours room's colourway controls call these functions, and Lolly Design System Setup's **Rebuild palette** keeps every colourway ([Lolly Design System Setup](/info/brand-studio.html#rebuild-the-whole-palette)).
 :::
 
 ### Colour roles in each colourway
 
-A design system with [colour roles](/info/brand-studio.html#colour-roles-what-the-colours-are-called) holds every role's colour in every colourway, for each look, beside the slots. The record at `$extensions["com.suse.lolly"].brandSystem` lists the roles with `"group": "colourway"` in the brand's order, and its bindings say which slot each role fills. The example is Wefthouse, an invented textile brand, trimmed to one colourway and its light look.
+A design system with [colour roles](/info/brand-studio.html#colour-roles-what-the-colours-are-called) has every role's colour in every colourway, for each look, beside the slots. The record at `$extensions["com.suse.lolly"].brandSystem` lists the roles with `"group": "colourway"` in the brand's order, and its bindings give the slot each role fills. The example is Wefthouse, an invented textile brand, trimmed to one colourway and its light look.
 
 ::: details The Wefthouse token file
 ```json
@@ -221,12 +221,12 @@ A design system with [colour roles](/info/brand-studio.html#colour-roles-what-th
 ```
 :::
 
-- **Values.** A role's colour lives at `color.colourway.<look>.<id>` in each colourway's set, and `color.semantic.<id>` in each look links to that colour. So `{color.semantic.main}` in a colour field and `--brand-main` on a canvas follow the piece's colourway and look, as the lead colour does.
+- **Values.** A role's colour is at `color.colourway.<look>.<id>` in each colourway's set, and `color.semantic.<id>` in each look links to that colour. So `{color.semantic.main}` in a colour field and `--brand-main` on a canvas follow the piece's colourway and look, as the lead colour does.
 - **Bindings.** A slot a role fills is an alias to that role inside every colourway's set: here `primary` reads Main and `secondary` reads Accent. Everything that reads a slot works unchanged. Moving a binding rewrites those aliases and never a value. A role whose id is a slot's own name, such as `primary`, is that slot and needs no alias.
 - **On-colours.** Lolly works out the colour that sits on each role, per look and colourway, by the rule it uses for the colour on the lead, and marks it `colourRole.derived`. An on-colour the file states with no mark wins and stays.
-- **Nothing missing.** Every colourway holds a colour for every role. Adding a colourway, or duplicating one that lacks a role, copies the role's colour from the canonical colourway, and adding a role with no colours of its own copies the partner colour. Each copy is marked `colourRole.seeded` until someone chooses, and Lolly Design System Setup shows such a value as **Copied**. A dark value can follow the light one with an alias such as `{color.colourway.light.supporting}`, which the room shows as **Same as light**.
+- **Nothing missing.** Every colourway has a colour for every role. Adding a colourway, or duplicating one that lacks a role, copies the role's colour from the canonical colourway, and adding a role with no colours of its own copies the partner colour. Each copy is marked `colourRole.seeded` until someone chooses, and Lolly Design System Setup shows such a value as **Copied**. A dark value can follow the light one with an alias such as `{color.colourway.light.supporting}`, which the room shows as **Same as light**.
 
-A design system that declares no colour roles holds none of this, and every colourway function writes its file with no role data. Exported files record the design system, its version and the theme choices, and nothing about roles.
+A design system with no colour roles has none of this, and every colourway function writes its file with no role data. Exported files record the design system, its version and the theme choices, and nothing about roles.
 
 <!--i:eti-folder-move-->
 ## Colourways in Penpot

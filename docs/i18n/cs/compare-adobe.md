@@ -1,8 +1,8 @@
 # Lolly a Adobe
 
-_Poslední kontrola: 28. září 2026._
+Lolly umí převádět, exportovat a podepisovat soubory a vytvářet běžnou grafiku značky bez účtu Creative Cloud. Podrobné úpravy fotek a složitá grafika zůstávají na Photoshopu, Illustratoru a InDesignu.
 
-Pokud pro běžné soubory používáš Photoshop, Illustrator nebo InDesign, tato stránka říká, které úkoly může převzít Lolly a které zůstávají u Adobe.
+_Poslední kontrola: 28. září 2026._
 
 <!--i:eti-award-->
 ## Co Adobe zvládá lépe

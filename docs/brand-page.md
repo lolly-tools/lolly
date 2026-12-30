@@ -1,6 +1,6 @@
 # Brand pages
 
-A brand page is one folder with your logos, colours, fonts, rules and examples. People use the page as a press kit. AI agents and other tools read the files beside the page.
+A brand page is one folder with your logos, colours, fonts and rules. People use the page as a press kit. AI agents and other tools read the files beside the page.
 
 [See the Lolly Demo brand page](/brand/lolly-demo/). These pieces use the same design system:
 
@@ -28,7 +28,6 @@ lolly system publish --out=./brand-page --origin=https://example.com/brand/acme
 ::: details What is in the folder
 - `index.html`: the page for people, in light and dark. `index.md` is the same page in Markdown.
 - `logos/` and `fonts/`: the files whose rights allow publishing.
-- `examples/`: pieces drawn with the design system, as SVG.
 - `tokens/`: the design system as [DTCG tokens](/info/design-tokens.html), with a copy for each colourway and mode.
 - `DESIGN.md`: the default colourway and mode in the [DESIGN.md](https://github.com/google-labs-code/design.md) format, version `alpha`. `design/` has one for each colourway and mode.
 - `AGENTS.md`: text to copy into a project, so an agent there follows the brand.

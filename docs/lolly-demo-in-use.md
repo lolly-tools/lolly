@@ -6,7 +6,10 @@ Where you see Lolly Demo in your pieces, in the app and in the files you export.
 
 Pick a colourway for each piece in the tool's **Design system** section.
 
-::: try look-spearmint look-morning look-spring look-beach look-afternoon look-midnight
+::: try photo-spearmint photo-morning photo-spring
+:::
+
+::: try photo-beach photo-afternoon photo-midnight
 :::
 
 ## In the app

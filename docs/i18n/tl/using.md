@@ -1,342 +1,286 @@
 # Paggamit ng Lolly
 
-Magbukas ng tool, baguhin ang pinapayagan nitong baguhin mo, i-save ang resulta at ibahagi ito bilang link o file.
+Magbukas ng tool, baguhin ang mga setting nito, i-save ang gawa mo at ibahagi ito bilang link o file. Hindi mo kailangan ng account.
 
-Sa device mo tumatakbo ang lahat nang walang account, at gumagana ito offline kapag na-download na ang kailangan mong mga tool at asset. Para magsimula, kailangan ng app ng browser o app na may WebGPU. Nakalista sa [Mga sinusuportahang environment](/info/supported-environments.html) ang mga nasubukan na.
-
-**Ang siklo**, sa apat na hakbang:
+![Ang Chart tool: nasa kaliwa ang data at mga control, at nasa kanan ang bar chart ng mga dumalo sa araw at gabi](/t/url-shot?url=%2F%23%2Ftool%2Fchart%3FchartType%3Dbar%26data%3DCity%252CDay%252CNight%250ABrisbane%252C4200%252C6100%250AGuangzhou%252C5100%252C7400%250ADubai%252C3900%252C6800%250APrague%252C4600%252C7000%26heading%3DNights%2520fill%2520up%2520first%26subheading%3DForm%25202027%252C%2520attendance%2520by%2520city%26showValues%3D1%26cornerRadius%3D10%26background%3D%257Bcolor.semantic.surface%257D%26transparentBg%3D0%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522spearmint%2522%257D&width=1240&height=780&dpi=192&waitMs=2500&walker=1&format=svg&dark=1&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=vt-tool-split-view)
 
 ::: steps
-- <!--i:eti-home--> **[Magbukas ng tool](#find-your-way-around)** I-click ang card sa home screen. Nasa tabi ng live preview ang mga kontrol.
-- <!--i:eti-sliders--> **[Baguhin ang mga input](#change-what-the-tool-lets-you-change)** Ang mga input lang na pinayagang baguhin ng may-akda. I-click ang design para mahanap ang kontrol nito.
-- <!--i:eti-folder-plus--> **[I-save ang gawa mo](#saving-continuing)** Itinatago ito ng **Save** sa My library, at ibinabalik ito ng Projects.
-- <!--i:eti-link--> **[Ibahagi ang design](#sharing-your-work)** Isang link na dala ang bawat input, o isang `.lolly` file.
+- <!--i:eti-home--> **[Magbukas ng tool](#find-your-way-around)** Pindutin ang card sa home screen.
+- <!--i:eti-sliders--> **[Baguhin ang mga setting](#change-what-the-tool-lets-you-change)** Nagbabago ang preview habang nagtatrabaho ka.
+- <!--i:eti-folder-plus--> **[I-save ang gawa mo](#saving-continuing)** Buksan ulit ito mula sa Mga Project.
+- <!--i:eti-link--> **[Ibahagi ang design](#sharing-your-work)** Magpadala ng link o ng `.lolly` file.
+:::
+
+Magsimula sa isa sa mga ito.
+
+::: try pull-quote studio-door-sign dubai-map
 :::
 
 <!--i:eti-home-->
 ## Kilalanin ang paligid
 
-::: figure using-app-map
-Ang home screen: apat na tab sa bandang itaas at ang bar sa pinakababa. Kapag bukas ang tool, nasa tabi ng live preview ang mga kontrol nito.
+| Tab | Ano ang naroon |
+|---|---|
+| **Mga Tool** | Mga tool na gumagawa ng bago |
+| **Mga Utility** | Mga tool na nagko-convert, nagche-check o naglilinis ng file |
+| **Mga asset** | Mga logo, larawan at tunog mo |
+| **Mga Project** | Mga na-save mong gawa |
+
+Nasa itaas ang mga tab kapag nasa computer at nasa ibaba kapag nasa phone. Nasa menu ng avatar mo ang **Buksan**, **Mga Setting** at ang mga gabay na ito. Nahahanap ng [Maghanap](/info/search.html) ang mga tool, asset at na-save na gawa, at sinasagot ng [Tanungin si Lolly](/info/ask.html) ang mga tanong mula sa mga gabay.
+
+::: details Ayusin ang grid ayon sa gusto mo
+- **Gawing paborito ang tool:** i-right-click ang card at piliin ang **Idagdag sa favourites**. Magkakaroon ang tool ng malaking tile [sa itaas ng grid](/info/favourites.html).
+- **Itago ang tool:** i-right-click ang card at piliin ang **Itago ang tool**. Para ibalik ang tool, pindutin ang **Show hidden tools** sa dulo ng grid, i-right-click ang card at piliin ang **I-unhide ang tool**. Bumubukas pa rin mula sa link ang nakatagong tool.
+- **Palitan ang layout:** nasa **Mga opsyon sa pagtingin** ang **Grid**, **Card** at **Listahan**, ang laki ng card, ang pagkakasunod at ang filter ng kategorya.
+- **Pumili ng ilang card:** i-check ang mga ito, mag-drag ng kahon sa paligid ng mga ito, o pindutin nang matagal ang Shift o Cmd/Ctrl at mag-click. Lalabas ang bar na may **Favourite**, **Itago**, **Magagamit offline** at **Tingnan ang mga session**.
+- **Tingnan ang na-save na gawa mula sa isang tool:** i-right-click ang card at piliin ang **N saved sessions**. Napupunta sa Trash ang gawang dine-delete mo roon.
+
+Sa **Mga asset**, lumalabas ang **I-duplicate**, **I-download** at **I-delete** kapag sarili mong upload ang bawat napiling item.
 :::
-
-Nasa itaas ng home screen ang apat na tab: **Tools**, **Utilities**, **Assets** at **Projects**. Sa Tools ka gumagawa. Nagko-convert, nagche-check o naglilinis ng file ang Utilities. Library mo ang Assets. Nasa Projects ang mga na-save mo.
-
-Nasa bar sa ibaba ang **Open**, **Settings**, search field, **Verify** shortcut sa Lolly Verify at **Docs**, na nagbubukas ng mga gabay na ito. Makikita ang bar sa Tools, Utilities, Assets, Projects, Settings at mga gabay sa app, at nakatago ito kapag bukas na ang tool. Hinahanap ng [Lolly Search](/info/search.html) ang mga tool, na-save na gawa, asset at setting mo mula sa field na iyon. Sinasagot ng [Ask Lolly](/info/ask.html) ang tanong na tinype mo gamit ang katugmang seksyon sa mga gabay na ito.
-
-**Gawin itong sa'yo** · Pumili ng kulay o mag-import ng file. Maaari ka ring magsimula sa imbitasyon sa proyekto.
-
-![Isang gallery card na may halimbawang navigation at aksyong New](/t/url-shot?url=%2F%23%2F&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone!important%7D&waitSelector=.gallery-view%5Bdata-shots-settled%5D&walker=1&format=svg&localize=1&dark=1&cropSelector=.gtile%5Bdata-tool-id%3D%22design%22%5D&filename=gallery&try=1)
-
-Split view ang bawat tool: nasa isang panig ang mga **kontrol** at nasa kabila ang live na **preview**. Nag-a-update ang preview habang binabago mo ang kontrol, at ang nakikita mo ang ie-export.
-
-![Ang split view ng tool - ang control stack sa kaliwa, at sa kanan ang live na grouped bar chart na iginuguhit nito](/t/url-shot?url=%2F%23%2Ftool%2Fchart%3FchartType%3Dbar%26data%3DCity%252CDay%252CNight%250ABrisbane%252C4200%252C6100%250AGuangzhou%252C5100%252C7400%250ADubai%252C3900%252C6800%250APrague%252C4600%252C7000%26heading%3DNights%2520fill%2520up%2520first%26subheading%3DForm%25202027%252C%2520attendance%2520by%2520city%26showValues%3D1%26cornerRadius%3D10%26background%3D%257Bcolor.semantic.surface%257D%26transparentBg%3D0%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522spearmint%2522%257D&width=1240&height=780&dpi=192&waitMs=2500&walker=1&format=svg&dark=1&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=vt-tool-split-view)
-
-Naiiba ang **Lolly Design**: isang malayang canvas ng mga kahon na dina-drag, nire-resize at tina-typan mo, na may sarili nitong top bar, timeline at mga kontrol para sa deck. Ang gabay nito ay [Lolly Design: ang malayang canvas](/info/design.html).
 
 <!--i:eti-sliders-->
 ## Baguhin ang pinapayagan ng tool
 
-Mga input lang na nilalayong magbago ang ipinapakita ng tool. Itinakda na ng may-akda ang mga kulay, layout, type at logic, kaya sumusunod ang gawa mo sa mga patakaran niya. Kabilang sa mga input ang text, mga slider, color picker, dropdown, petsa, image picker at umuulit na row group. Nasa mga natitiklop na seksyon ang ilan.
+Ipinapakita ng tool ang mga setting na iniwang bukas ng gumawa nito. Sumusunod sa design system mo ang natitira.
 
-![Ang control stack ng tool - isang text field, mga colour trigger at slider at wala nang iba dahil ni-lock ng may-akda ang lahat ng iba pa](/t/url-shot?url=%2F%23%2Ftool%2Fgradient%3Fcount%3D4%26color1%3D%2523fac044%26color2%3D%2523ef9275%26color3%3D%2523f39dbd%26color4%3D%25235fcaff%26blend%3Dnormal%26spread%3D95%26blur%3D14%26grain%3D20%26pos1.x%3D12%26pos1.y%3D88%26pos2.x%3D46%26pos2.y%3D62%26pos3.x%3D78%26pos3.y%3D40%26pos4.x%3D88%26pos4.y%3D6%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522morning%2522%257D&width=1440&height=900&dpi=192&waitMs=2500&cropSelector=%23tool-inputs&walker=1&format=svg&dark=1&css=%23tool-inputs%3Edetails%3Anot%28%3Afirst-of-type%29%7Bdisplay%3Anone%21important%7D&filename=use-tool-inputs)
+- **Maghanap ng setting:** mag-click ng bahagi ng design, at lilitaw ang control nito.
+- **Magsimula ulit:** pindutin ang **I-clear ang mga pagbabago** sa itaas ng mga control.
+- **Baguhin ang mga kulay:** pumili ng [colourway](/info/colourways.html), o ng maliwanag o madilim, sa ilalim ng **Design system**.
 
-**I-click ang design para mahanap ang kontrol nito.** I-click ang elemento sa preview at mag-i-scroll papasok sa view ang kontrol nito nang may focus. Sa umuulit na row group, bubukas ang row na na-click mo.
+Iba ang [Lolly Design](/info/design.html): nagda-drag, nagre-resize at nagta-type ka sa malayang canvas.
 
-Ibinabalik ang bawat input sa default nito ng **Clear changes**, na nasa itaas ng mga kontrol.
+::: details Mga pagpipilian sa design system
+Ipinapakita ng seksyong **Design system** ang mga pagpipilian lang na nagpapabago sa tool na ito. Naka-save ang napili mo kasama ng gawa at nasa link nito, at hindi nagbabago ang sariling mga kulay ng app. Sa Lolly Design, nasa tab na **Canvas** ng Inspector ang mga pagpipilian.
 
-**Mga pagpipilian sa design system.** Kung may higit sa isang colourway, light at dark na itsura o iba pang pagpipilian sa theme ang design system mo, nasa seksyong **Design system** sa ilalim ng mga kontrol ang mga ito. May lumalabas na pagpipilian kung may binabago lang ito sa tool na ito, kaya walang seksyon sa file utility. Isang tuldok sa sarili nitong mga kulay ang bawat colourway, dalawang button ang light at dark at isang listahan ang anumang ibang pagpipilian.
+Para gumamit ng iisang colourway sa app at sa bagong gawa, piliin ito sa **Mga Setting → Hitsura** ([Gawing sa iyo ang colourway](/info/colourways.html#make-a-colourway-your-own)).
+:::
 
-Para sa pirasong ito ang pinili mo. Kasama ito sa link at sa na-save na session. Sinusunod ito ng bawat kulay na naka-link sa design system, at nananatiling gaya ng dati ang mga kulay ng app mismo. Makikita ang parehong mga pagpipilian sa **Canvas** tab ng Inspector sa Lolly Design. Puwedeng manatili sa canonical na colourway ang tool na ang mga kulay ang mismong nilalaman nito, at wala itong ipapakitang mga colourway dot. Makikita ang mga colourway sa totoong gawa sa [Paggamit ng Lolly Demo](/info/lolly-demo-in-use.html#colourways-on-real-work). Para gumamit ng isang colourway sa app at sa bawat bagong piraso, piliin ito sa **Settings → Appearance** ([Gawing sarili mo ang isang colourway](/info/colourways.html#make-a-colourway-your-own)).
+::: details I-zoom at igalaw ang preview
+![Mga control sa pag-zoom ng canvas sa tabi ng profile menu](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&css=.stage-nav%7Bopacity%3A1!important%7D&cropSelector=.stage-nav&walker=1&format=svg&dark=1&filename=use-zoom-hud)
 
-### I-zoom at i-pan ang preview
+- **Mag-zoom:** pindutin nang matagal ang Cmd/Ctrl at mag-scroll, mag-pinch, o pindutin ang `+` at `−`. Pindutin ang porsyento para pumili ng laki.
+- **Gumalaw:** pindutin nang matagal ang **Space** at mag-drag, o mag-drag gamit ang gitnang button ng mouse. Sa touch screen, mag-drag lang.
+- **Pagkasyahin ang pahina:** pindutin ang `0` o `Shift+1`, o mag-double tap.
+- **Tingnan sa 100%:** pindutin ang `1` o `Shift+0`.
+- **Pagkasyahin ang napili:** pindutin ang `Shift+2`.
 
-- **Zoom:** Mag-Cmd/Ctrl-scroll o mag-pinch sa trackpad, na nakasentro sa pointer mo. Sa keyboard, pinagkakasya ng `0` o `Shift+1` ang lahat, itinatakda ng `1` o `Shift+0` ang 100% at pinagkakasya ng `Shift+2` ang seleksyon. Nag-zoom ang `+` / `−` sa paligid ng pointer kapag nasa stage ang pointer, at sa paligid ng gitna kung wala roon.
-- **Pan:** Hawakan ang **Space** at mag-drag, o mag-drag gamit ang middle mouse button. Magagamit pa rin ang mga karaniwang click para i-click ang mga bahagi ng design.
-- **Touch:** Mag-pinch para mag-zoom, mag-drag para mag-pan at mag-double-tap para magkasya.
-- **Zoom ng canvas**. Piliin ang porsiyento para baguhin ang zoom o pagkasyahin ang canvas sa window. Piliin ang 100% para sa aktuwal na laki.
+Kapag nagbago ang laki ng output, muling pinagkakasya ang pahina sa view. Sa Lolly Design, kasama sa **I-fit lahat** ang mga layer na wala sa artboard.
+:::
 
-Sa Lolly Design, saklaw ng **Fit all** ang mga artboard at malalayang layer. Puwedeng bumaba sa 20% ang mano-manong zoom hanggang mapuno ng page ang kalahati ng view. Ang mismong hangganan ay ang mas mababa sa 5% ng karaniwang Fit scale at 2% absolute zoom.
+::: details Live na camera
+May **Gamitin ang camera** ang tool na **Filter** sa device na may camera. Sinusundan ng effect, tulad ng Halftone, Dither o Glitch, ang nakikita ng camera. Mag-export ng GIF, WebM o MP4 para i-record ang resulta.
 
-Sa tuwing binabago ang laki ng output, bumabalik ang view sa sukat na kasya ang lahat.
-
-![Zoom ng canvas](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&css=.stage-nav%7Bopacity%3A1!important%7D&cropSelector=.stage-nav&walker=1&format=svg&dark=1&filename=use-zoom-hud)
+Sa device mo pinoproseso ang mga larawan. Humihinto ang camera kapag pinindot mo ang **Itigil ang camera** o umalis ka sa tool. Para sa isang kuha lang, pindutin ang **Camera** sa image picker.
+:::
 
 ### Undo at redo
 
-Umaatras ang **Cmd/Ctrl-Z** at sumusulong ang **Cmd/Ctrl-Shift-Z** (o **Cmd/Ctrl-Y**). Nasa itaas ng mga kontrol ang mga button na **Undo** at **Redo**, o nasa top bar sa Lolly Design. Nagiging abo ang bawat button kapag wala na itong natitirang hakbang. May mensaheng nagsasabi kung aling input ang naibalik ng bawat undo, kasama ang **Redo** button.
+Pindutin ang **I-undo** sa itaas ng mga control, o ang Cmd/Ctrl-Z. Para gawin ulit, pindutin ang **I-redo** o ang Cmd/Ctrl-Shift-Z. Itinatago ng Lolly ang huling 100 hakbang mo hanggang umalis ka sa tool o mag-reload.
 
-- **Isang hakbang ang isang drag.** Nagiging iisang hakbang ang paulit-ulit na pagbabago sa isang kontrol sa loob ng kalahating segundo.
-- **Pinapanatili ang huling 100 hakbang.** Nililinis ng bagong edit pagkatapos ng undo ang forward stack.
-- **Sa text box**, para sa field ang Cmd/Ctrl-Z, paisa-isang character. Lolly ang humahawak sa mga slider, dropdown, kulay at switch.
-- **Ang pagpili ng file** sa file input ay hindi isang hakbang, dahil para sa session na ito lang hinahawakan ang mga byte na iyon.
+::: details Ano ang sakop ng I-undo
+- Isang hakbang ang isang drag. Isang hakbang din ang mga pagbabago sa iisang control sa loob ng kalahating segundo.
+- Kapag nagbago ka ulit pagkatapos mag-undo, mawawala ang mga hakbang na puwede mo sanang i-redo.
+- Sa text box, sa text gumagana ang Cmd/Ctrl-Z.
+- Hindi hakbang ang pagpili ng file.
+- Sa [collab](/info/collaborate.html), sariling mga pagbabago mo lang ang naa-undo mo.
 
-Sa live na [pagtutulungan](/info/collaborate.html), hindi kailanman napupunta sa undo stack mo ang pagbabagong galing sa kabilang device. Magagamit ang undo hanggang umalis ka sa tool o mag-reload. Para sa mas lumang pagbabago, pinapanatili ng mga tool na nagse-save habang gumagawa ka ang mga naunang bersyon sa ilalim ng **History** ([Bumalik sa naunang bersyon](/info/find-your-work.html#go-back-to-an-earlier-version)).
-
-### Live na camera
-
-May **Go live** button ang mga epekto ng **Filter** tool (Halftone, Scanline, Posterize, Voronoi, Duotone, Stretch, Misprint, Dither, ASCII art at Glitch) kapag may magagamit na camera. I-on ito at susundan ng epekto ang bawat frame ng webcam mo. Nire-record ng motion export ang resulta bilang GIF, WebM o MP4. Sa device mo pinoproseso ang mga frame. Agad na binibitawan ang camera kapag huminto ka o lumabas sa tool. May **Take a photo** rin ang bawat image picker para sa iisang frame.
+Para sa mas lumang pagbabago, buksan ang [naunang bersyon](/info/find-your-work.html#go-back-to-an-earlier-version) sa **Kasaysayan**.
+:::
 
 <!--i:eti-folder-plus-->
 ## Pag-save & pagpapatuloy
 
-Para maingatan ang gawa mo, pindutin ang **Save**, ang tsek sa tabi ng **Export** sa render pill. Napupunta ang bagong gawa sa **My library**, ina-update sa kasalukuyang lokasyon ang dati nang na-save na gawa at walang dina-download. May parehong **Save** button sa export panel.
-
-Para piliin ang paglalagyan, pindutin ang **Save as** sa tabi ng **Download** sa export panel. Sa ilalim ng **Save to a project**, panatilihing napili ang **My library** o pumili ng project (gumagawa ng bago ang **＋ New project…**), saka pindutin ang **Save**. Iniingatan ng **Save as a template** ang design bilang [template](/info/templates.html), isang panimula para sa mga bagong dokumento. Sa Lolly Design, nasa Lolly menu ang **Save as**. Sa phone, pindutin ang **•••**, saka **File menu**, saka **Save as**.
-
-![Ang render pill na may dalawang bahagi: Export, na may pataas na arrow na nagbubukas ng export panel, at Save, na may tsek na nagse-save sa kasalukuyang lokasyon](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&css=%23tool-inputs%7Bdisplay%3Anone%7D&cropSelector=.render-pill&walker=1&format=svg&dark=1&filename=use-render-pill)
-
-::: timeline
-- <!--i:check--> Pindutin ang **Save** sa render pill, o **Save as** para pumili ng project.
-- <!--i:folder--> Napupunta ang item sa **My library**, o sa pinili mong project.
-- <!--i:home--> Sa susunod, pindutin ang **Home** sa kaliwang itaas at buksan ang **Projects** tab.
-- <!--i:document--> Buksan ang item. Nakabalik ang bawat setting, handang baguhin at i-export muli.
-:::
-
-Ginagamit ng mga item ang pangalan ng file na tinype mo sa export panel, o kung wala, ang pangalan ng tool nito, gaya ng **QR Code**. Ang file mula sa **Download** ay isang tapos na kopya. Para baguhin ito sa susunod, buksan ang naka-save na item sa Projects.
+Pindutin ang **I-save**, ang tsek sa tabi ng **I-export**. Napupunta ang bagong gawa sa **Aking library** sa **Mga Project**. Buksan ito roon para magpatuloy, na nasa lugar pa ang bawat setting.
 
 ::: note Nananatili sa device na ito ang mga na-save
-Nananatili sa device na ito ang mga personal na na-save, sa browser o app kung saan ka nag-save, maliban kung i-on mo ang [Sync](/info/sync.html).
+Nananatili sa browser o app na ito ang gawa mo maliban kung i-on mo ang [Sync](/info/sync.html).
 :::
 
-Kung wala ang isang bagay sa inaasahan mong lokasyon, sakop ng [Hanapin at bawiin ang gawa mo](/info/find-your-work.html) ang bawat kaso, mula sa naisara na tab hanggang sa naburang browser data.
+Kung may nawawala, tingnan ang [Hanapin at bawiin ang gawa mo](/info/find-your-work.html).
+
+::: details Mag-save sa project o bilang template
+Buksan ang **More ways to save and reuse** sa export panel at pindutin ang **Save to Projects folder…** para pumili ng project. Gumagawa ng bago ang **＋ Bagong project…**. Pagkatapos ay pindutin ang **I-save**. Gumagawa ang **I-save bilang template** ng [simula para sa mga bagong dokumento](/info/templates.html).
+
+Sa Lolly Design, nasa Lolly menu ang **I-save bilang**. Sa phone, pindutin ang **•••**, **File menu**, pagkatapos ay **I-save bilang**.
+
+Ang pangalan ng file sa export panel ang magiging pangalan ng gawa mo, o ang pangalan ng tool kung wala kang tinype. Tapos na kopya ang file mula sa **I-download**, kaya buksan ang na-save na gawa kapag may gusto kang baguhin.
+:::
 
 ::: details Mga team project sa Lolly Work (opsyonal)
-Kung [gumagamit ng Lolly Work ang organisasyon mo](/info/organisation.html), mag-sign in sa instance nito at buksan ang **Projects → Team projects** para sa mga session na ibinahagi sa iyo. Itinatakda ng organisasyon ang access at retention, at iniimbak ng serbisyo nitong Lolly Work ang mga session na iyon. Kapag pinapayagan ng organisasyon mo ang live editing, sumasali ang shared session sa live collab nito sa pagbukas. Ipinapaliwanag ng [Pagtutulungan](/info/collaborate.html#collabs-through-lolly-work-optional) ang mga hakbang.
+Kung [gumagamit ng Lolly Work ang organisasyon mo](/info/organisation.html), mag-sign in at buksan ang **Mga Project → Mga team project** para sa gawang ibinahagi sa iyo. Ang organisasyon ang nagtatakda ng access at nag-iimbak ng gawang iyon. Kung pinapayagan nito ang live na pag-edit, bubukas ang shared na gawa sa isang [live na collab](/info/collaborate.html#collabs-through-lolly-work-optional).
 
-Nananatiling hiwalay ang personal mong library. Kapag nag-sign in ka sa ibang device, makukuha mo ang gawa ng team. Kailangan pa rin ng Sync o backup para mailipat ang mga personal na na-save.
+Kapag nag-sign in ka sa ibang device, makikita roon ang gawa ng team mo. Sync o backup pa rin ang kailangan ng mga personal mong save.
 :::
 
 <!--i:eti-link-->
 ## Pagbabahagi ng gawa mo
 
-Magbahagi ng design bilang link o file. Binubuksan ng **Share** sa mga kontrol sa export ang dialog na nag-aalok ng pareho. Binubuksan ng **Share link** sa naka-save na session sa Projects ang parehong dialog para sa session na iyon. Pagkatapos mong magpadala ng file sa Google Drive, Nextcloud, S3 bucket, Dropbox o OneDrive, puwede ring gumawa ang dialog ng link sa pamamagitan ng serbisyong iyon ([Mag-export ng file](/info/exporting.html#how-export-works)).
+Pindutin ang **I-export**, pagkatapos ay ang **Ibahagi**. Para sa na-save na gawa sa Mga Project, gamitin ang **Ibahagi ang link**.
 
-::: cols
-## Isang link
+| | Link | `.lolly` file |
+|---|---|---|
+| **Saan bumubukas** | Kahit anong browser | Lolly |
+| **Ang laman** | Mga setting at text mo | Mga setting, text at larawan mo |
+| **Ang hindi kasama** | Mga larawan at file mula sa device mo, at napakahabang text o listahan | Art na may lisensya, na puwede mong piliing isama |
 
-- Dala ang bawat input sa address, kaya nalilikha muli ng link ang design.
-- Hindi kasama ang mga larawan at file na idinagdag mo mula sa device na ito, napakahabang text at napakalaking listahan.
-- Bumubukas sa anumang browser, kaya puwede mong i-bookmark, i-paste o i-commit ang link.
-
-## Isang .lolly file
-
-- Dala ang naka-save na session kasama ang mga larawan at file sa device na ito, at puwede ring dalhin ang tool at design system.
-- Hindi isinasama ang lisensyadong catalogue art maliban kung piliin mong isama ang mga file.
-- Bumubukas sa Lolly: i-double-click ito, gamitin ang **Open** o i-drop ito sa app.
-:::
+Parehong kopya ang ibinibigay ng mga ito sa kausap mo. Para sabay na mag-edit, tingnan ang [Pagtutulungan](/info/collaborate.html).
 
 ### Ang link
 
-Nasa itaas ng dialog ang link, kasama ang **Copy** at isang **QR** button na nagbubukas ng QR Code tool gamit ang link. Sa ilalim ng link, laman ng **Link options** ang:
+Pindutin ang **Kopyahin**, o ang **QR** para gumawa ng QR code. Inililista ng dialog ang anumang hindi kasama sa link.
 
-- Ginagawang `lolly://` address ng **Open in the installed app** ang link para sa Shortcuts, mga launcher at automation, nang walang binabagong parameter.
-- Sinisiksik ng **Shortest link** ang mahabang design sa isang compact na token at ipinapakita kung ilang character ang natipid. Available pa rin ang nababasang anyo.
-- Ine-encrypt ng **Password-protect this link** ang link sa device mo gamit ang AES-256. Hindi kailanman bahagi ng link ang password.
-- Idinaragdag ng **Pin this tool version** ang `_v` flag, kaya hindi mababago ng susunod na update ng tool ang nire-render ng link.
-- Pinipili ng **When the recipient opens the link…** ang fullscreen, ang nakabukas nang export panel, ang pag-download sa pagbukas (`&export`) o ang pagkopya sa clipboard (`&copy`).
-- Kinokopya ng **Copy credit** ang caption na "Made with Lolly" kasama ang link, para sa post o slide.
+::: details Mga opsyon ng link
+- **Open in the installed app:** gumagawa ng `lolly://` na link. Kailangan ng kausap mo ang Lolly app.
+- **Pinakamaikling link:** pinapaikli ang mahabang link.
+- **Password-protect this link:** ine-encrypt ang link sa device mo gamit ang AES-256. Ipadala nang hiwalay ang password. Hindi na mababawi ang nawalang password.
+- **Pin this tool version:** hindi mababago ng mga susunod na update ng tool ang design.
+- **When the recipient opens the link…** puwedeng buksan ang design nang full screen, buksan ang export panel, magsimula ng download o kopyahin ang resulta.
+- **Kopyahin ang credit:** kinokopya ang caption na “Made with Lolly” kasama ang link.
 
-Kapag may mga personal na field ang tool, gaya ng pangalan mo, hindi isinasama ng **Review personal fields** ang bawat isa sa link hanggang lagyan mo ng tsek ang field na iyon. Sakop ng [URL mode](/info/url-mode.html) ang lahat ng puwedeng dalhin ng link.
+Inililista ng **Review personal fields** ang mga value tulad ng pangalan mo. Wala ang mga ito sa link hangga't hindi mo tsine-check. Mababasa ng sinumang may hawak ng link ang laman nito.
 
-**Sinasabi ng dialog kung ano ang hindi kayang dalhin ng link.** Binibilang ng Lolly ang anumang hindi kasya sa address habang binubuo nito ang link. Kung may hindi naisama, inililista ng dialog ang mga iyon at itinuturo ang opsyon na file. Mas banayad na paalala kasama ang bilang ng character ang nakukuha ng link na mahaba lang.
-
-**Sa ilang tool, ang link na ang buong produkto.** Pinagsasama ng Jump Page ang mga link mo sa iisang page na maipapamahagi: isang bio link, talk o shop front. Ang page mismo ang link, kaya walang hino-host at walang account sa likod ng page. Nakikita ng bisita ang page sa buong lapad, isang link bawat scene habang nag-i-scroll.
-
-![Jump Page sa editor: ang heading scene sa itaas ng page, kasama ang mga link scene sa ilalim nito](/t/url-shot?url=%2F%23%2Ftool%2Fjump%3Ffull%26heading%3DFind%2520us%2520everywhere%26subheading%3DOne%2520link%2520for%2520everything.%26links%3DURL%252CName%252CEmoji%257Ehttps%25253A%25252F%25252Fexample.com%252CWebsite%252C%257Ehttps%25253A%25252F%25252Fexample.com%25252Fnews%252CNewsletter%252C%257Ehttps%25253A%25252F%25252Fexample.com%25252Fhello%252CSay%252520hello%252C&width=900&height=1300&dpi=96&waitMs=2000&cropSelector=%23tool-canvas&walker=1&format=svg&dark=1&filename=use-jump-page)
+Gumagawa ang [Jump](/#/tool/jump) ng pahina ng mga link mo, at ang link na mismo ang pahina, kaya hindi mo kailangan ng website. Inililista ng [URL mode](/info/url-mode.html) ang lahat ng puwedeng itakda ng link. Pagkatapos mong magpadala ng file sa nakakonektang serbisyo tulad ng Google Drive, puwedeng [gumawa ng link doon](/info/exporting.html#copy-share-or-send) ang dialog.
+:::
 
 ::: details Mga link na pinamamahalaan ng organisasyon sa Lolly Work
-Para sa pagbabahaging nangangailangan ng expiry, pagbawi o password, nag-aalok ang Lolly Work ng mga managed link sa mga shared session, tool at catalogue asset. Dumadaan ang mga ito sa serbisyo ng organisasyon at sumusunod sa mga patakaran nito sa access. Hiwalay ang mga ito sa mga link sa itaas na dala na ang lahat ng kailangan. Hindi mababawi ng pagpapawalang-bisa sa isang link ang file na na-download na ng iba. Inililista ng [Pag-render at pagbabahagi](/info/manage/sharing.html) ang mga uri ng link at pahintulot.
+Gumagawa ang Lolly Work ng mga link na puwedeng mag-expire, humingi ng password o bawiin. Sinusunod ng mga ito ang mga panuntunan sa access ng organisasyon. Hindi naaalis ng pagbawi sa link ang file na na-download na ng iba. Tingnan ang [Magbahagi ng mga render at link](/info/manage/sharing.html).
 :::
 
 ### Ang .lolly file
 
-**Download .lolly**, sa seksyong **Editable file** ng Share dialog, ang nagsusulat ng kasalukuyang design bilang iisang file. Kasama ang karaniwang catalogue art sa mga larawan at file mula sa device na ito. Nananatiling external reference ang lipas o hindi available na file. Bago mag-save, ipinapakita ng dialog ang laki ng file, kung ilang file ang naka-embed, ilan ang nire-reference at kung kasama ang tool. Kung may share sheet ang device mo, ipinapasa ng **Send to…** ang file sa share sheet (AirDrop, isang Android share).
-
-**Download project (.lolly)**, sa menu ng folder sa **Projects**, ang nagsusulat ng buong folder para maipagpatuloy ng iba ang bawat session sa folder. Hindi isinasama ang mga batch session, at sinasabi ng abiso kung ilan ang mga ito. Isinusulat ng **Download originals**, sa parehong menu, ang isang karaniwang zip na may hiwalay na file para sa bawat item.
-
-Bago ipadala ang file, tatlong bagay ang pagpapasyahan mo:
-
-- **Kung isasama ang pangalan mo.** Isinusulat lang ang pangalan, email at organisasyon mo kapag naka-on ang **Use my details to create** sa [profile mo](/info/profile.html). Kapag naka-off ito, itinatala lang ng file na ginawa ito gamit ang Lolly, at kung kailan.
-- **Kung isasama ang art na hindi karaniwang isinasama.** Hindi kasama bilang default ang lisensyadong art at art na naka-lock sa brand, pati ang catalogue work na hindi pa mabasa ng Lolly ang nakatalang lisensya. Kung may ginagamit ang design, sinasabi ng dialog kung ilan at iniaalok ang *Download without them* o *Include and download*. Kapag isinama ang mga ito, ibinibigay ang mga file sa sinumang magbubukas ng `.lolly`. Isinasama ang catalogue work na walang nakatalang impormasyon sa mga karapatan nito, at inililista ng dialog ang bawat isa para masuri mo bago ipadala. Inililista ng `CREDITS.txt` ng file ang mga naisama at hindi naisama, kasama ang dahilan. Ipinapaliwanag ng [Mga karapatan at credit sa malikhaing gawa](/info/creative-rights.html) ang mga patakaran.
-- **Kung isasama ang tool.** Ipinapaloob ng **Include the tool** ang sariling mga file ng tool, para mabuksan ang design sa device na walang tool na iyon. Naka-tsek ito sa simula para sa custom na tool, gaya ng fork, at walang tsek para sa tool na nakalista sa signed catalogue. Sa build na walang signed catalogue, itinuturing na custom ang bawat tool.
-
-**Pagbukas ng file.** Sa mga desktop at mobile app, i-double-click o i-tap ang `.lolly`, piliin ang **Open with Lolly** o ipadala ito sa Lolly mula sa share sheet. Sa web app, pindutin ang **Open** o i-drop ang file sa Lolly. Sa bawat paraan, binabasa muna ang manifest ng file at ipinapakita ang laki, nilalaman at kung ano ang mangyayari bago magsulat ng anuman.
+Sa dialog ng Ibahagi, buksan ang **Na-eedit na file** at pindutin ang **I-download ang .lolly**. Binubuksan ng kausap mo ang file gamit ang **Buksan** sa Lolly, o idina-drop ito sa app.
 
 ::: warning Pinapatakbo ng pag-install ng tool ang code nito
-Kung may dalang tool ang file na wala ka pa, ipinapakita ng **Trust this tool?** ang tool at may-akda nito, at sinasabing pinapatakbo ng pagbukas nito ang sariling code ng tool sa device mo. Itinutuloy ito ng **Trust & install**.
+Puwedeng may kasamang tool ang `.lolly` file. Ipinapakita ng **Tiwalaan ang tool na ito?** ang tool at ang gumawa nito. Tumatakbo sa device mo ang code nito pagkatapos mong pindutin ang **Tiwalaan at i-install**. Kung tumanggi ka, mase-save ang gawa sa Mga Project at hihintayin nito ang tool.
 :::
 
-Kung tumanggi ka, sine-save pa rin ang gawa sa Projects at naghihintay hanggang idagdag mo ang tool. Hindi pa mai-install sa ganitong paraan ang tool na ang code ay ipinapamahagi bilang module, at tinatanggihan ito sa parehong paraan.
+::: details Ano ang nasa loob ng file
+Ipinapakita ng dialog ang laki, ang bilang ng mga file at kung kasama ang tool.
 
-::: details Ano ang laman ng .lolly at paano ito binubuksan
-Ang `.lolly` ang extension ng bundle ng Lolly, at sinasabi ng `format` sa `manifest.json` nito kung ano ang nasa loob:
+- Isinasama lang ang **pangalan, email at organisasyon mo** kapag naka-on ang **Gamitin ang aking mga detalye para gumawa** sa [profile mo](/info/profile.html).
+- Hindi isinasama ang **art na may lisensya o naka-lock sa brand**, at ang art na hindi mabasa ng Lolly ang lisensya. Ipinapakita ng dialog kung ilang gawa ang hindi isinama at iniaalok ang **Include and download**. Kapag isinama mo, mapupunta ang mga iyon sa sinumang magbubukas ng file.
+- Isinasama ang **art na walang nakatalang karapatan**, at inililista ng dialog ang bawat gawa para mache-check mo. [Inililista ng `CREDITS.txt` sa loob ng file kung ano ang isinama at ang hindi](/info/creative-rights.html).
+- Isinasama ang **tool** kapag naka-check ang **Include the tool**. Naka-check na ito sa simula para sa tool na wala sa signed na catalog.
 
-- May isang naka-save na session, mga naka-embed na file nito at resibo para sa anumang nakukuha pa rin sa pamamagitan ng reference ang isang **shared design** (`lolly-share`). Puwede rin nitong dalhin ang tool at design system. Nagdaragdag ng bagong Project ang pagbukas nito at hindi kailanman pinapatungan ang isang session.
-- May folder mula sa Projects ang isang **shared project** (`lolly-share`, kind `project`): mga sub-folder nito, bawat session sa mga iyon kasama ang tile nito at ang mga larawang naka-file doon. Nagdaragdag ng kopya ng folder ang pagbukas nito. Dala ang bawat session bilang `sessions/<key>.json` kasama ang tile nito sa ilalim ng `thumbs/`. Hihilingin ng Lolly na mas luma kaysa sa mga project file na mag-update ka.
-- May mga token ang isang **design-system pack** (`lolly-brand`) at puwedeng may mga font, logo, nai-publish na bersyon at pinanatiling resource. Nagdaragdag ng hiwalay na pinangalanang design system ang pagbukas sa pack at ginagawa itong aktibo.
-- Ang **workspace o instance pack** ay isang `lolly-brand` na may mga nakadeklarang tool, catalogue asset at opsyonal na instance address. Pinapalitan ng pag-load nito ang iisang workspace overlay na na-load dati, at inililista ng preview ang mga epektong iyon sa buong device.
-
-Hindi `.lolly` ang buong backup ng device. Nananatili itong `LollyTools-….zip` (format na `lolly-backup`) at nire-restore sa **Settings → Storage → Import data…**. Nananatiling `.zip` din ang naka-zip na folder ng tool. Ang [Paglilipat ng data](/info/data-transfer.html) ang sanggunian para sa mga format.
-
-Karaniwang zip ang isang `.lolly`. Palitan ang pangalan nito ng `.zip` para makita ang nasa loob. Nasa ilalim ng `assets/uploads/` ang sarili mong mga larawan at nasa `assets/catalog/` ang catalogue art. Inililista ng `manifest.json` ang bawat file, at sinasabi ng README kung ano ang file.
-
-Nirerehistro ng macOS, Windows, Linux, iOS at Android ang format. Ipinapakita ng mga desktop file manager ang file bilang Lolly document, at kayang ipakita ng GNOME Files ang sariling thumbnail ng naka-save na session. Kapag binuksan mula sa Lolly Design System Setup, inirerekomenda ang aksyon para sa design system kung may dala nito ang shared design, pero hindi kailanman itinatago ang **Open shared design**.
-
-Sa iOS o Android, hanggang 48 MB lang ang dokumentong ipinapasa mula sa ibang app, at sinasabi ito ng app. Kinokopya ng pagpapasa ang mga byte nito sa kabilang app. Walang ganitong limitasyon ang **Open** sa loob ng Lolly, kaya gamitin ito para sa mas malaking bundle.
-
-Pagkatapos mong kumpirmahin, isang beses na ine-extract at bine-verify ng Lolly ang bundle. Napupunta ang mga asset sa library mo at itinutugma ayon sa checksum para magamit muli ang file na nasa device na. Napupunta ang mga session sa Projects na may mga bagong id, kaya puwedeng buksan nang dalawang beses ang parehong file. Naghihintay doon ang session na wala pa ang tool. Minamarkahang malaki ang mga file na lampas 100 MB, at nagbababala ang preview kapag mas kaunti ang iniulat na libreng espasyo ng browser storage kaysa sa kailangan ng file. Sinusuri ang bawat bahaging sakop ng integrity check bago itala ang anuman, at tinatanggihan ang sirang kopya nang walang naiiwan.
+Binubuksan ng **I-send sa…** ang share sheet ng device mo. Para magpadala ng buong project, piliin ang **I-download ang project (.lolly)** sa menu ng folder. Hindi isinasama ang mga session ng Batch. Gumagawa ang **I-download ang mga orihinal** ng ZIP ng magkakahiwalay na file.
 :::
 
-Parehong nagpapasa ng snapshot ang link at file. Para sa live editing, sakop ng [Pagtutulungan](/info/collaborate.html) ang mga pribadong collab sa pagitan ng dalawang device at mga opsyonal na collab sa trabaho sa pamamagitan ng Lolly Work.
+::: details Ano ang laman ng .lolly file, at paano ito buksan
+I-double click o i-tap ang file, piliin ang **Open with Lolly** o gamitin ang share sheet. Sa web app, pindutin ang **Buksan**. Ipinapakita ng Lolly ang laki at laman bago ito mag-save ng kahit ano.
+
+- Bumubukas ang **ibinahaging design** bilang bagong gawa sa Mga Project, at hindi kailanman pinapalitan ang sa iyo.
+- Bumubukas ang **ibinahaging project** bilang kopya ng folder. Kung mas luma ang Lolly mo, baka hilingin nitong mag-update ka muna.
+- Nagdaragdag ang **pack ng design system** ng isang design system at ginagawa itong aktibo.
+- Pinapalitan ng **pack ng workspace o instance** ang workspace pack na na-load mo dati. Inililista ng preview kung ano ang magbabago sa device.
+
+Tsine-check muna ng Lolly ang bawat bahagi ng file at tinatanggihan ang sira. Minamarkahang malaki ang mga file na lampas sa 100 MB. Sa iOS at Android, hanggang 48 MB ang file na galing sa ibang app. Walang ganitong limitasyon ang **Buksan** sa loob ng Lolly. May ilang tool na hindi pa mai-install mula sa file.
+
+Karaniwang ZIP ang `.lolly` file. Nasa `assets/uploads/` ang mga larawan mo, nasa `assets/catalog/` ang art mula sa catalog, at inililista ng `manifest.json` ang bawat file. `lolly-share` ang `format` sa manifest para sa design o project at `lolly-brand` para sa pack. Hiwalay na `LollyTools-….zip` ang buong backup, at ibinabalik ng **I-import ang data…** sa **Mga Setting → Imbakan** ang file na iyon. Tingnan ang [Paglilipat ng data](/info/data-transfer.html).
+:::
 
 <!--i:eti-images-->
 ## Assets - ang library mo
 
-**Lolly Assets** (`#/a`) ang may mga magagamit ng mga tool mo: mga logo ng brand, larawan, audio at motion na nakapangkat ayon sa uri, at sarili mong mga file. Nakaimbak sa device mo ang mga upload mo. Puwede ring magbigay ang organisasyong gumagamit ng Lolly Work ng shared catalogue sa ilalim ng sarili nitong mga patakaran sa access ([Gamitin ang Lolly sa organisasyon mo](/info/organisation.html)).
+Nasa **Mga asset** ang mga logo, larawan at tunog ng design system mo, at ang mga file na idinaragdag mo. Mag-drop ng file sa upload area para magamit ito sa kahit anong tool.
 
-![Assets, kasama ang mga swatch at font ng brand at sarili mong mga upload](/t/url-shot?url=%2F%23%2Fa%3Fsection%3Dswatches%2Cfonts&width=1440&height=900&dpi=96&waitMs=2400&css=.plat-swatch-grid~%2A%2C.cat-group%3Anot%28%5Bdata-group%3Dswatches%5D%2C%5Bdata-group%3Dfonts%5D%29%7Bdisplay%3Anone%7D&walker=1&format=svg&localize=1&dark=1&filename=assets)
+![Mga asset, kasama ang mga swatch at font ng brand at ang sarili mong mga upload](/t/url-shot?url=%2F%23%2Fa%3Fsection%3Dswatches%2Cfonts&width=1440&height=900&dpi=96&waitMs=2400&css=.plat-swatch-grid~%2A%2C.cat-group%3Anot%28%5Bdata-group%3Dswatches%5D%2C%5Bdata-group%3Dfonts%5D%29%7Bdisplay%3Anone%7D&walker=1&format=svg&localize=1&dark=1&filename=assets)
 
-- <!--i:upload--> **Ipasok ang mga file mo.** Mag-drop ng larawan, SVG, audio clip, video, Lottie, PDF o PowerPoint deck sa upload area, o mag-click para pumili. Agad na lumalabas ang file sa Assets at sa asset picker ng bawat tool. Itatanong ng PDF na maraming page o ng `.pptx` kung aling mga page o slide ang itatago, at nagiging SVG asset ang bawat isa. Iniingatan nang walang pagbabago sa **My images** ang larawang idinagdag mo sa loob ng tool, kaya nabe-verify pa rin ang Content Credential nito. Napakalaking file lang ang nagtatanong kung ire-resize. Ipinapakita ng **Settings → Storage** kung gaano karami ang laman ng **My images**. Walang limitasyon bukod sa storage ng device mo. Para alisin ang EXIF at GPS data sa pag-upload, i-on ang **Strip metadata from uploads** sa ilalim ng **Settings → Feature flags**. Pinananatili ang Content Credentials sa alinmang pagpipilian.
-- <!--i:star--> **Gawing favourite ang madalas mong gamitin.** Lagyan ng star ang asset o swatch ng brand at mapi-pin ito sa itaas ng bawat picker.
-- <!--i:folder--> **Mag-ayos.** Ilipat ang asset sa ibang grupo, itago ang shared brand asset na hindi mo ginagamit (ibinabalik ito ng **Show hidden**) o burahin ang sarili mong mga upload. Gumagana sa buong seleksyon ang parehong selection bar na nasa Projects.
-- <!--i:layers--> **Alisin ang background ng video.** Buksan ang mga detalye ng video, o i-right-click ang card nito sa asset picker, at piliin ang **Remove background…**. Inihihiwalay ng **On-device model** ang subject mula sa masalimuot na scene. Inaalis ng **Colour key** ang backdrop na pantay ang ilaw gaya ng green screen at hindi ito nangangailangan ng download. Inaayos ng **Tolerance**, **Softness** at **Spill removal** ang gilid nito. Ipinagpapalit ng **Resolution** (360, 480, 720 o 1080p, hindi kailanman mas mataas sa source) ang detalye para sa bilis. Ang cut-out ay animated WebP o PNG na may transparency, na naka-save sa tabi ng orihinal. Sumasama sa cut-out ang Content Credential ng source bilang ingredient. Ipinapaliwanag ng [Isang beses binuo, pareho ang render](/info/ai-features.html) kung bakit nananatili itong karaniwang edit.
-
-### Dalhin ang palette at mga font mo kahit saan
-
-Ipinapakita ng **Swatches** panel sa Assets ang mga kulay ng brand mo: mga brand colour nito, mga kulay na idinagdag mo, mga ramp nito at spectrum. Nasa likod ng abong **Show colour roles** card sa ibaba ng panel ang mga role colour na inilalaan ng Lolly para sa interface (text, mga surface, gilid, pangunahing kulay ng colourway at mga kopya ng kulay ng brand sa ibang pangalan).
-
-Card ang bawat kulay tulad ng ibang asset. I-click ang isa para buksan ang mga detalye nito, pumili ng ilan para i-download ang mga iyon o i-download ang buong palette sa format na nababasa ng iba mong tool:
-
-- <!--i:code--> **Design tokens (JSON)**, **CSS variables** o **CSS classes**, para sa stylesheet o build. Pinananatili ng kulay na mas malawak kaysa sa sRGB ang malawak na value nito: itinatakda ito ng CSS pagkatapos ng hex, at pinananatili ng JSON ang hex kasama ang malawak na kulay, CMYK build at spot ink.
-- <!--i:palette--> **Adobe Swatch Exchange (.ase)**, para sa Illustrator o Photoshop. Dumarating ang kulay na naka-lock sa CMYK build bilang CMYK swatch na iyon, ang spot ink bilang pinangalanang spot swatch at ang kulay na mas malawak kaysa sa sRGB bilang Lab.
-- <!--i:pentool--> **GIMP palette (.gpl)**, para sa GIMP o Inkscape, at **SCSS variables**, parehong nasa sRGB.
-
-![Ang Swatches panel - ang limang button sa pag-download ng palette sa itaas, saka ang bawat kulay ng brand bilang chip na nagbubukas ng mga detalye nito](/t/url-shot?url=%2F%23%2Fa%3Fsection%3Dswatches&width=1440&height=900&dpi=96&waitMs=1800&css=.cat-group%3Anot%28%5Bdata-group%3Dswatches%5D%29%7Bdisplay%3Anone%7D&cropSelector=%5Bdata-group%3Dswatches%5D&walker=1&format=svg&dark=1&filename=use-swatch-downloads)
-
-::: details Pumili ng maraming kulay o buksan ang mga detalye ng isang kulay
-Pumili ng mga kulay gamit ang tuldok sa bawat card: mag-Shift-click sa pangalawang tuldok para piliin ang lahat ng nasa pagitan, mag-drag ng kahon sa mga puwang o pindutin ang Cmd/Ctrl+A habang naka-focus ang isang card. Iniaalok ng bar ang **Download as…** sa parehong anim na format, **Copy hex** at **Favourite**. Bago ka pumili ng format, inililista ng menu ang anumang kulay na hindi kayang ilaman ng kahit anong format (walang kulay ang Transparent), kung aling mga format ang nagse-save ng malawak na kulay bilang sRGB fallback nito (SCSS at GIMP) at kung alin ang may dalang mga CMYK at spot value (JSON at .ase). I-right-click ang card para sa parehong mga aksyon sa iisang kulay.
-
-Pinupuno ng mga detalye ng kulay ang preview ng kulay na iyon at inilalabas ang **Linked values** (CMYK build o spot ink nito, anumang value na ginawa para sa partikular na space o press at ang design token nito), **Every notation** (hex, OKLCH, Display-P3 at iba pa, bawat isa ay may copy button), **Plotted on a colour space**, **Tones** at **Readability**. Lumilipat sa palette ang mga arrow key, ibinabahagi ng **Copy link** ang kulay at binubuksan ng **Open in Colour Lab** ang kulay para maipagpatuloy ang paggawa.
+::: details Mag-crop, mag-retouch o magpalaki ng larawan
+Buksan ang larawan sa **Mga asset**, pindutin ang **I-edit** at piliin ang **I-crop…**, **Mag-retouch…** o **I-upscale…**. I-save ang resulta bilang bagong file sa Mga asset, o i-download ang crop. Hindi nagbabago ang orihinal.
 :::
 
-Inililista ng **Fonts** panel ang mga face ng brand mo na may **download** para sa bawat isa, para i-install sa device o ibigay sa print shop.
+::: details Magdagdag, mag-ayos at mag-imbak ng mga file mo
+- **Magdagdag:** mga larawan, SVG, tunog, video, Lottie, PDF at PowerPoint. Para sa PDF o PowerPoint, piliin ang mga pahina. Nagiging SVG na larawan ang bawat isa.
+- **Mga orihinal:** itinatago ang mga larawan nang walang pagbabago sa **Aking mga image**, at nabeberipika pa rin ang Content Credential. Kapag napakalaki ng file, magtatanong ang Lolly bago nito paliitin.
+- **Data ng lokasyon:** para alisin ang EXIF at GPS data sa mga bagong file, i-on ang **Alisin ang metadata sa mga upload** sa **Mga Setting → Karagdagang opsyon**. Pinapanatili ang mga Content Credential.
+- **Mag-ayos:** lagyan ng star ang asset para mauna ito sa bawat picker, ilipat ito sa ibang grupo o i-delete ang sarili mong mga upload. Puwede mong itago ang shared asset, at ibinabalik ito ng **Show hidden**.
+- **Espasyo:** ipinapakita ng **Mga Setting → Imbakan** kung gaano kalaking espasyo ang gamit ng mga file mo. Storage lang ng device mo ang limitasyon.
 
-<a id="give-your-other-apps-the-brand"></a>
+Puwede ring magbigay ng [shared na catalog](/info/organisation.html) ang organisasyong may Lolly Work.
+:::
 
-### Mga design app
+::: details Alisin ang background ng video
+Buksan ang mga detalye ng video, piliin ang **Tinatanggal ang background…** at pumili ng paraan:
 
-**Mga Setting → Mga nakakonektang serbisyo → Mga design app**
+- Ginugupit ng **On-device na model** ang tao o bagay mula sa magulong eksena.
+- Inaalis ng **Colour key** ang simpleng background tulad ng green screen, at walang kailangang i-download. Ayusin ang gilid gamit ang **Tolerance**, **Softness** at **Pag-alis ng spill**.
 
-I-on ang programa sa desktop app para ipadala rito ang mga kulay ng tatak.
+Mula 360 hanggang 1080p ang **Resolution**, hanggang sa laki ng pinagmulan. Mas mabilis kapag mas mababa. Animated WebP o PNG na may transparency ang resulta, na naka-save sa tabi ng orihinal.
+:::
 
-GIMP · Inkscape · Krita · LibreOffice · Blender
+::: details Dalhin kahit saan ang palette at mga font mo
+Sa Mga asset, nasa **Swatches** ang mga kulay ng brand mo. I-download ang buong palette, o pumili ng ilang kulay at pindutin ang **I-download bilang…** para pumili ng format:
 
-<!--i:eti-grid-->
-## Iangkop ang grid sa iyo
+- Para sa mga website ang **Design tokens (JSON)**, **Mga CSS variable** at **Mga CSS class**. Pinapanatili ng mga ito ang malalawak na kulay. Nasa JSON din ang mga CMYK value at spot ink.
+- Para sa Illustrator at Photoshop ang **Adobe Swatch Exchange (.ase)**. Pinapanatili nito ang mga CMYK value, spot ink at malalawak na kulay.
+- Para sa GIMP at Inkscape ang **GIMP palette (.gpl)**, at para sa mga stylesheet ang **Mga SCSS variable**. sRGB lang ang dalawang ito.
 
-- <!--i:star--> **Gawing favourite ang ginagamit mo.** I-right-click ang card at piliin ang **Add to favourites**. Nagkakaroon ang tool ng malaking tile sa strip sa itaas ng grid. Sakop ng [Mga favourite mo](/info/favourites.html) ang strip.
-- <!--i:eyeoff--> **Itago ang tool na hindi mo ginagamit.** I-right-click ang card, o pumili ng marami, at piliin ang **Hide tool**. Nawawala ito sa grid at sa mga resulta ng tina-type sa grid. Nawawala ang tool sa grid at hindi na tumutugma kapag nagta-type ka sa grid. Ipinapakitang muli ng abong **Show hidden tools (N)** tile sa dulo ang mga nakatagong tool nang madilim, at bawat isa ay may **Unhide tool** sa menu nito. Grid mo lang ang binabago ng pagtatago: bumubukas pa rin ang tool mula sa link o bookmark.
-- <!--i:sliders--> **I-layout ayon sa gusto mo.** Itinatakda ng **View options** ang layout (**Grid**, **Card** o **List**), laki at siksik ng mga card, pagkakasunod-sunod at category filter.
+Inililista ng menu ang anumang kulay na hindi kayang iimbak ng isang format. Idinaragdag ng **Show colour roles** ang mga kulay na ginagamit ng Lolly sa interface nito.
 
-![Ang dulo ng Tools grid na ipinapakita ang mga nakatagong tool: ang madilim na Wordmark card, at sa tabi nito ang abong tile na nagpakitang muli rito, na ngayon ay may label na Hide hidden tools](/t/url-shot?url=%2F%23%2F&width=1440&height=680&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone!important%7D&drive=click%3A.gtile--hiddenbox%3Bpress%3AEnd%3Bwait%3A800%3Bhover%3A.gtile--hiddenbox%3Bwait%3A300&waitSelector=.gallery-view%5Bdata-shots-settled%5D&walker=1&format=svg&rasterDpi=96&dark=1&filename=misc-hidden-tools)
-<!--
-SHOT NOTE (misc-hidden-tools): the trailing `press:End` is required. The
-hidden box and the revealed cards live at the very END of the grid, and
-clicking the box runs applyView(), which re-lays the grid out and drops the
-scroll back to the top - so without it the frame published the TOP of the
-gallery under a caption about its bottom. `press:` with no `on=` goes to the
-keyboard, and the End key with focus on the just-clicked box scrolls the
-document; the walker then anchors the body walk to that band.
-The tile reads "HIDE hidden tools" in the shot, not "Show" - it is a toggle and
-the recipe has just pressed the tile. The alt says so rather than quoting the resting
-label the prose above already gives.
-The recipe hides nothing itself. The lolly-demo catalog the captures pin
-ships Wordmark hidden (`defaultHiddenTools` in its assets index.json), so a
-fresh profile already has one hidden tool and the recipe only clicks the grey
-reveal tile (`.gtile--hiddenbox`, confirmed in gallery.ts). It used to tick
-the QR Code card and press the bulk bar's Hide button first; under lolly-demo
-that published Wordmark dimmed and QR Code not, under a caption naming QR
-Code, so the steps were dropped rather than relied on. QR Code was hidden
-in that run too: the End scroll had left the pointer over its card, and a
-hovered hidden card lifts its dimming (gallery.css), so it read as a normal
-tool. The closing `hover:` puts the pointer back on the reveal tile, which
-keeps every revealed card dimmed.
--->
+Buksan ang kulay para makita ang CMYK, spot at iba pang value nito, magkopya ng link o pindutin ang **Buksan sa Colour Lab**. May **download** ang panel na **Mga Font** para sa bawat font ng brand.
+:::
 
-**Kumilos sa maraming card nang sabay-sabay.** Lagyan ng tsek ang checkbox ng bawat card, mag-drag ng selection box sa bakanteng espasyo o mag-Shift/Cmd-click, at lalabas ang bar na may mga pinapayagan ng view na iyon:
+::: details Dalhin ang brand sa iba mong app
+Idinaragdag ng **Mga Setting → Mga nakakonektang serbisyo → Mga design app** ang brand mo sa ibang app.
 
-- **Tools at Utilities:** Favourite, Hide, Available offline, **View sessions** (Projects, na ipinapakita lang ang mga session na ginawa gamit ang mga tool na iyon) at Copy link para sa iisang card.
-- **Assets:** Favourite at Hide para sa anumang seleksyon. Lumalabas lang ang Duplicate, Download at Delete kapag bawat napiling item ay isa sa sarili mong mga upload, dahil permanenteng kasunduan ang isang shared asset ng design system.
-- **Projects:** tingnan ang [Hanapin at bawiin ang gawa mo](/info/find-your-work.html#find-something-you-saved).
+- Nakukuha ng **Inkscape at Krita** ang mga kulay, logo at icon, sa listahan ng palette at sa panel na **Symbols**.
+- Nakukuha ng **GIMP at LibreOffice** ang mga kulay, sa listahan ng palette.
+- Nakukuha ng **Blender** ang mga kulay at material, sa tab na **Lolly** ng sidebar ng 3D view.
 
-![Ang selection bar ng gallery para sa dalawang tool, na nag-aalok ng Available offline, View sessions, Favourite at Hide](/t/url-shot?url=%2F%23%2F&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone%21important%7D&drive=click%3A%5Bdata-select%3D%22qr-code%22%5D%3Bclick%3A%5Bdata-select%3D%22gradient%22%5D&waitSelector=.gallery-view%5Bdata-shots-settled%5D&walker=1&format=svg&dark=1&filename=misc-bulkbar-gallery&cropSelector=.gallery-bulkbar)
-<!--
-SHOT NOTE (misc-bulkbar-gallery): drive targets `[data-select="qr-code"]` /
-`[data-select="gradient"]` - the `.tile-check[data-select="<ref>"]` checkbox button
-confirmed directly in views/gallery.ts's card markup (the same attribute
-cardMarkup gives every tile), so these two clicks tick both cards without
-opening either tool.
+Sa desktop app, i-on ang isang app at idaragdag ng Lolly ang mga file nito sa mga folder ng app na iyon at pananatilihing updated ang mga ito. Buksan muna nang isang beses ang app na iyon para magkaroon ng mga folder. Hindi pinapalitan ng Lolly ang file na binago o dinelete mo. I-off ang switch para alisin ang mga file.
 
-SHOT NOTE (misc-sessions-by-tool, NOT PUBLISHED): the "View sessions" result
-had a recipe of its own (`/#/p?tools=qr-code,d3`, views/projects.ts's
-toolsBodyHtml()), dropped here because it has no `drive=` that can
-manufacture its own content - a saved session isn't a click away, it has to
-already exist, and build-docs-shots.ts gives every shot a fresh
-`browser.newContext()`. It would publish an empty list. Same dependency the
-`projects` shot (now on find-your-work.md) carries; revisit if the pipeline gains a
-storage-seeding hook.
--->
+Sa phone o tablet, ipinapadala ng **Ibahagi** ang file sa Procreate, Affinity, Photoshop o Illustrator sa iPhone at iPad, at sa Krita sa Android. Nasa Procreate palette ang unang 30 kulay mo. Sa browser, dina-download ng parehong listahan ang mga file.
 
-**View sessions** ay lumalabas lang kapag may napili. I-right-click ang iisang card na hindi napili para sa **N saved sessions**: listahan ng mga naka-save na session ng tool na iyon, kung saan inililipat sa Trash ang session kapag binura.
+Para ibalik ang palette, mag-drop ng `.gpl` o `.ase` file sa colour field sa bahaging **Mga Kulay** ng design system mo.
+:::
 
 <!--i:eti-layers-->
 ## Sa phone
 
-Sa makitid na screen, nagiging iisang column ang layout:
+Nasa itaas ang mga control at nasa ibaba ang gawa mo. I-drag ang hawakan para pataasin o paikliin ang mga control.
 
-- Ang **mga kontrol ay nagiging sheet** sa itaas na may drag grip sa ibabang gilid. I-drag ang grip para lumipat sa **peek**, **half** o **full**, o i-tap ito para tiklupin at palawakin. Pinupuno ng preview ang espasyo sa ibaba at nananatiling nakikita habang nag-e-edit ka.
-- Isang lumulutang na **Export** button ang nagbubukas ng export sheet: format, laki, pagkopya, pag-save at pag-download. I-tap ang backdrop para isara ang sheet.
+![Ang tool na Quote sa phone, nasa itaas ng larawan ang mga kontrol at nasa ibaba ang Export at Save](/t/url-shot?url=%2F%23%2Ftool%2Fquote-card%3Fquote%3DSix%2520voices%252C%2520one%2520room%252C%2520no%2520amplification.%26phrase%3Done%2520room%26name%3DPhase%26role%3DPlaying%2520Form%2520at%252019.00%26layout%3Dtype%26ground%3Dlead%26size%3Dsquare%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522spring%2522%257D&width=430&height=900&dpi=192&waitMs=2200&walker=1&format=svg&dark=1&filename=vt-phone-quote)
 
-![Isang tool sa screen na kasinglapad ng phone - ang mga kontrol bilang sheet sa itaas, ang nabuong palette na pumupuno sa preview sa ibaba at ang render pill na lumulutang sa gitna sa ibaba](/t/url-shot?url=%2F%23%2Ftool%2Fcolor-palette%3Fseed%3Df97316%26harmony%3Dadjacent-3%26steps%3D9&width=430&height=900&dpi=192&waitMs=2200&walker=1&format=svg&dark=1&filename=vt-phone-palette)
+May gabay para sa [iPhone](/info/iphone.html) at may gabay para sa [Android](/info/android.html).
 
-<!--i:eti-copy-->
-## Mga foldable at iPhone Duo
-
-Sa foldable, iPhone Duo o touch screen na halos parisukat, inilalatag ng Lolly ang tool sa dalawang pane:
-
-- **Mga kontrol sa isang panig, canvas sa kabila.** Malayo ang mga kontrol sa kamay na ginagamit mo sa pagguhit. Piliin ang **Dominant hand** sa **Settings → Accessibility**, o pindutin ang **Swap sides** sa itaas ng mga kontrol. Sa wikang binabasa mula kanan pakaliwa, nagbabaligtad ang mga panig.
-- **Ang divider ang bisagra.** Kapag iniulat ng device ang tupi nito, nagtatagpo ang mga pane sa tupi para walang kontrol o artwork sa mismong tupi. Sa tuloy-tuloy na screen, i-drag ang divider sa sangkatlo, kalahati o dalawang-katlo ng lapad. Tinatandaan ng Lolly ang pinili mo para sa bawat view sa device na ito.
-- **Sa mesa.** Kapag kalahating bukas ang device at pahalang sa screen ang tupi, nasa itaas na kalahati ang canvas at nasa ibaba ng tupi ang mga kontrol. Kapag nagpe-present ka, nasa itaas ang slide, at nasa ibaba ang mga tala mo, ang susunod na slide at **Back** at **Next**. Sa Sequence, nasa itaas ang preview at nasa ibaba ang timeline.
-- **Lolly Design, Design System Setup at Assets.** Sa Lolly Design, mga tab sa tabi ng canvas ang inspector, mga layer at export panel. Nasa panlabas na gilid ng canvas ang mga tool, sa tapat ng kamay mong pangguhit. Kapag hindi kasya ang mga tool, nag-i-scroll ang column at ipinapakita ng kupas na bahagi na may arrow kung saang direksyon ang iba pa. Sa mesa, nasa ibaba ng canvas ang mga tool. Pinananatili ng Lolly Design System Setup ang Board sa isang panig at ang silid na binubuksan mo sa kabila. Sa Assets, bumubukas sa tabi ng library ang mga detalye ng asset, kaya ipinapakita ng susunod na tap ang susunod na asset sa parehong lugar.
-- **Walang nasa tupi.** Kapag iniulat ang tupi, bumubukas ang dialog sa page na may mga kontrol. Ganoon din ang search box sa ibaba ng home screen at ang mga resulta nito. Sa flat na screen, nananatili ang mga ito sa gitna.
-- **Walang nawawala sa pagtiklop.** Pinananatili ng pagtiklop, pagbuka o pag-ikot ng device ang dokumento mo, seleksyon, zoom at field kung saan ka nagta-type, kasama ang posisyon ng cursor.
-
-Pinananatili ng panlabas na screen ng foldable ang layout sa phone na nasa itaas, pati ng Lolly window sa isang kalahati ng split screen.
+::: details Mga foldable at iPhone Duo
+Sa nakabukas na foldable, nasa isang kalahati ang mga control at nasa kabila ang gawa mo. Para magpalit ng panig, pindutin ang **Pagpalitin ang mga gilid**, o itakda ang **Nangingibabaw na kamay** sa **Mga Setting → Accessibility**. Nakabaligtad ang mga panig sa wikang kanan pakaliwa ang basa. Tingnan ang [Lolly sa iPhone Duo](/info/iphone-duo.html) at [Mga Android foldable](/info/android.html).
+:::
 
 <!--i:eti-smile-->
 ## Mga setting, tunog at ginhawa
 
-**Settings**, sa ibaba ng home screen, ang may mga detalye mo, mga design system, accessibility, storage at mga offline download. Inilalarawan ng [Lolly Settings](/info/dashboard.html) ang bawat tab.
+Buksan ang **Mga Setting** sa menu ng avatar mo. Inililista ng [Mga Setting ng Lolly](/info/dashboard.html) ang bawat opsyon.
 
-- **Ang mga detalye at headshot mo** ay pumupuno sa anumang tool na ginawa para gamitin ang mga ito, gaya ng email signature o badge. Sakop ang mga ito ng [Mga profile](/info/profile.html).
-- May apat na switch para sa ginhawa ang **Accessibility**: **Reduce motion**, **Hide colourful previews**, **High contrast** at **Large text**. Binabago ng mga ito ang app sa paligid ng gawa mo, hindi kailanman ang canvas ng tool o export. Sa tabi ng mga ito, pinipili ng **Dominant hand** kung saang panig ilalagay ang mga kontrol sa dalawang pane.
-- Nagpapatugtog ang **Sound** ng mahihinang tunog na gumagabay sa mga aksyon mo, at nagpapatugtog ang **Neurospicy Mode** ng kalmadong track para makatulong sa pagtuon. Parehong naka-off hanggang i-on mo sa **Settings → Accessibility** o sa profile menu. Inililipat ng **Sound shape** slider sa ilalim ng Sound switch ang mga tunog mula sa malalambot at bilog na patak (Bouba) hanggang sa tuyong mga tik at kalmot (Kiki), na nasa gitna ang mga chime ng Lolly. Kasama sa mga track ng Neurospicy ang mga generated station ng Lolly: **Lolly Sings** at ang mga genre nito, at tatlong **Lofi stations**. Gumagawa ang mga station ng walang katapusang musika habang tumutugtog. May mga kontrol ang bawat isa para sa drums at texture (at mood, sa Lofi), link para ibahagi ang himig na naririnig mo at button na nagse-save ng himig sa mga asset mo. Ipinapaliwanag ng [Binuong musika](/info/generated-music.html) kung paano ginagawa ang himig. Hinahayaan ka ng **Music generator** sa Utilities (`#/music`) na bumuo ng isa.
-- Dina-download ng **Available offline** ang natitirang bahagi ng app, mga tool mo, catalogue at mga gabay bago mawala ang koneksyon. Para i-install ang Lolly bilang web app, gamitin ang install button ng browser mo, o *Add to Home Screen* sa phone. Tumatakbo nang full screen ang naka-install na app at kusang nag-a-update kapag online ka na ulit.
-- Binibigyan ng **Performance UI**, sa ilalim ng **Settings → Feature flags**, ang app ng mas simpleng itsura na mas magaan iguhit. Nananatiling pareho ang mga canvas ng tool at export. Sa mabagal na device, kusang ino-on ng Lolly ang itsurang ito at sinasabi kung bakit, kasama ang **Undo** at **Keep** ([Performance UI](/info/configuration.html#curating-what-people-see)).
-- Ipinapakita ng **Storage** ang iniingatan ng Lolly sa device na ito. Ipinapaliwanag ng [Kung buburahin mo ang data ng browser mo](/info/find-your-work.html#if-you-clear-your-browser-data) kung ano ang inaalis ng pagbura, at inililista ng [Patakaran sa Privacy](/info/privacy.html) ang lahat ng kinukuha o ipinapadala ng app.
+- Pinupunan ng **Ang iyong mga detalye** ang pangalan, contact details at headshot mo sa mga tool tulad ng badge ([Mga Profile](/info/profile.html)).
+- Nasa **Accessibility** ang **Bawasan ang motion**, **Itago ang makukulay na preview**, **High contrast** at **Large text**. Hindi kailanman binabago ng mga ito ang mga design o export mo.
+- Naka-off ang **Tunog** at ang **Neurospicy Mode**, isang kalmadong focus track, hangga't hindi mo ino-on.
+- Dina-download ng **Magagamit offline** ang app, mga tool at mga gabay para magamit nang walang koneksyon.
 
-::: note Kung hindi ma-load ang view pagkatapos ng update
-Karaniwang nawawala sa isang reload ang blangkong panel o mensaheng "failed to fetch" kaagad pagkatapos ng update. Hindi naaapektuhan ang mga naka-save mong gawa, session at design system, dahil nakaimbak ang mga ito sa device mo. Larawang idinagdag mo pero hindi kailanman na-save lang ang maaaring kailangang idagdag muli.
+::: details I-install ang web app at gamitin ito offline
+Gamitin ang install button ng browser mo, o ang *Add to Home Screen* sa phone. Mula noon, bumubukas ang app nang full screen at nag-a-update ito kapag online ka. Bago ka mawalan ng koneksyon, [i-download ang kailangan mo](/info/dashboard.html#available-offline).
+
+Kailangan ng Lolly ang browser na may WebGPU ([Mga sinusuportahang environment](/info/supported-environments.html)). Sa mabagal na device, ino-on nito ang [mas simpleng hitsura](/info/configuration.html#curating-what-people-see) at iniaalok ang **I-undo**.
+:::
+
+::: details I-update ang app
+Kusang nag-a-update ang web app kapag online ka. Ang desktop app ay may **Mga update ng app** sa **Mga Setting → Mga preference**. Nasa [Lolly sa device mo](/info/install.html) ang pinakabagong bersyon ng bawat app.
+:::
+
+::: details Mga tunog at focus music
+Binabago ng **Sound shape** ang mga tunog, mula sa malalambot na patak hanggang sa tuyong tik. May sariling mga istasyon ng Lolly ang Neurospicy Mode, ang **Lolly Sings** at **Lofi stations**, na gumagawa ng bagong musika habang tumutugtog. Puwede mong ibahagi ang tugtog o i-save ito sa mga asset mo.
+
+Para gumawa ng sarili mo, buksan ang [Music generator](/#/music). Nasa [Nabuong musika](/info/generated-music.html) ang mga detalye.
+:::
+
+::: details Kung hindi mag-load ang isang view pagkatapos ng update
+I-reload ang pahina nang isang beses. Nananatili sa device mo ang na-save na gawa at mga design system mo. Baka kailangan mong idagdag ulit ang larawang hindi pa na-save.
 :::
 
 <!--i:eti-map-pin-->
 ## Saan susunod
 
-- **[Lolly Design: ang malayang canvas](/info/design.html)**: ang canvas, mga hugis, timeline at pagpe-present ng deck.
-- **[Batch at Lolly Multi-edit](/info/batch.html)**: maraming bersyon ng iisang design, o maraming naka-save na design na sabay na ine-edit.
-- **[Mag-export ng file](/info/exporting.html)**: pagpili ng format, laki, mga unit sa print, transparency at video.
-- **[Mag-import ng design](/info/design-import.html)**: magpasok ng Figma, Penpot, Illustrator, InDesign, Affinity o DXF file sa Lolly Design at ipagpatuloy ang pag-edit.
-- **[Mga template](/info/templates.html)**: mga naka-save na panimula para sa tool.
-- **[Wide Colour at HDR](/info/hdr-editing.html)**: panatilihin ang orihinal na precision ng larawan sa Lolly Design at Lolly Darkroom.
-- **[Hanapin at bawiin ang gawa mo](/info/find-your-work.html)**: kung nasaan ang lahat at kung paano ito ililipat sa ibang device.
+- [Mag-export ng file](/info/exporting.html) para sa format, laki at print.
+- [Gumawa ng maraming bersyon](/info/batch.html) ng isang design.
+- [Mag-import ng design](/info/design-import.html) mula sa Figma, Illustrator o iba pang app.
+- [Magsimula sa template](/info/templates.html).

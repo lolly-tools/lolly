@@ -39,13 +39,13 @@ A first-time content team can roll out a reliable matrix in five small steps. St
 Pick who sets the visual rules and what changes from piece to piece:
 
 - **From any Lolly tool:** Open a tool such as Quote Card, Link Card, Announcement or Audiogram. Dial in your brand look (use **Compare** in the Design System panel to preview every colourway and light or dark mode side by side), open **Export**, and press **Make many versions**. Lolly opens `#/batch` with your exact settings in Row 1.
-- **From a custom Lolly Design master:** Lay out your master in **[Lolly Design](/info/design.html)** and give editable layers clear field names (`headline`, `shortHeadline`, `speaker`, `role`, `date`). Define named **size sets** (such as `social-square`, `social-portrait`, `story` and `social-landscape`) in **[Lolly Design System Setup](/info/brand-studio.html)** so one master stages every aspect ratio cleanly.
+- **From a custom Lolly Design master:** Lay out your master in **[Lolly Design](/info/design.html)** and give editable layers clear field names (`headline`, `shortHeadline`, `speaker`, `role`, `date`). Define named **size sets** (such as `social-square`, `social-portrait`, `story` and `social-landscape`) in **[Lolly Design System Setup](/info/brand-studio.html)** so one master covers every aspect ratio.
 
 - **From a talk, podcast or interview:** Choose **More actions** then **Start from a recording** in `#/batch`. Lolly finds the passages worth sharing on your device and adds the ones you keep as Quote and Audiogram rows. See [Start from a recording](/info/batch.html#start-from-a-recording).
 
 ### Step 2: Structure one clean story table
 
-Instead of duplicating a row for every size, keep **one row per story or scheduled drop** and let columns (or a Campaign Plan) carry the axes. Copy this starter table into Google Sheets, Airtable or Excel to try your own copy:
+Instead of duplicating a row for every size, keep **one row per story or scheduled drop** and use columns (or a Campaign Plan) for the axes. Copy this starter table into Google Sheets, Airtable or Excel to try your own copy:
 
 | `story` | `headline` | `shortHeadline` | `channel` | `locale` | `colourway` | `publishAt` | `postCopy` | `ctaUrl` |
 |---|---|---|---|---|---|---|---|---|
@@ -56,7 +56,7 @@ Instead of duplicating a row for every size, keep **one row per story or schedul
 To bring your table into `#/batch`:
 
 - **Paste or import a file:** Drag a `.csv` or `.xlsx` onto the Batch grid, or paste cells straight from your spreadsheet.
-- **Connect a live source:** Choose **More actions** then **Connect sheet** to bind a **Google Sheet** or **Airtable** base, table and view. Lolly records a snapshot digest of the table: when a writer updates three headlines tomorrow, Lolly highlights the changed rows (`v1` to `v2`) so you re-render and re-approve only what moved. Optional writeback columns write render status and delivery links back to your sheet.
+- **Connect a live source:** Choose **More actions** then **Connect sheet** to bind a **Google Sheet** or **Airtable** base, table and view. Lolly records a snapshot digest of the table: when a writer updates three headlines tomorrow, Lolly highlights the changed rows (`v1` to `v2`) so you re-render and re-approve only what changed. Optional writeback columns write render status and delivery links back to your sheet.
 
 ### Step 3: Combine several tools with a Campaign Plan (BOM)
 
@@ -70,7 +70,7 @@ In Lolly, a **Campaign Bill of Materials (BOM)** (`CampaignBomV1`) links those s
 
 **Keep the recipe while the campaign changes.** A bill of materials (BOM) describes inputs, steps and combinations. A render URL describes one request. Preparing a list of addresses does not fetch them. An approved file is a separate record. Keep its bytes and release packet when the exact edition matters.
 
-[Try the festival planner](/info/#on-demand). Ten venues and twelve placements give 120 distinct QR destinations. If you request twelve, 108 remain unrequested. That count says nothing about tokens or server time. A link preview can fetch a file, a repeat request can hit a cache and a changed design can require a fresh render.
+[Try the festival planner](/info/#on-demand). Ten venues and twelve placements give 120 distinct QR destinations. If you request twelve, 108 remain unrequested. That count does not include tokens or server time. A link preview can fetch a file, a repeat request can hit a cache and a changed design can require a fresh render.
 
 1. Download the campaign BOM and the corresponding Work URL paths. Both cover the whole plan. Inspect the JSON with `lolly bom preview form-tour.bom.json --json` or load it in **Campaign plan (BOM)** in [Batch](/#/batch).
 2. Change the sample destinations and expand the plan again. For this single-step example, take each expanded cell's `values.url`, URL-encode it and set it as the `url` parameter of `/render/qr-code.svg` on your Work instance. Keep paths as text until needed. A raw render request does not run a whole BOM or follow later edits to a saved JSON file.
@@ -119,7 +119,7 @@ Open [Exceptions](#3-exceptions) before rendering. Use **Comment** on a flagged 
 
 Use the [Calendar](#4-calendar) to set dates. Open a row to edit its caption, alt text, campaign link and embargo. **Copy social pack** prepares the post for manual publishing. With Lolly Work connected, use **Schedule in Work** or **Post now** for a configured destination.
 
-For a file-based handoff, the CLI campaign renderer writes a `*.packet.json` file beside each deliverable. The packet identifies the rendered file by its SHA-256 digest and carries the campaign metadata for that version.
+For a file-based handoff, the CLI campaign renderer writes a `*.packet.json` file beside each deliverable. The packet identifies the rendered file by its SHA-256 digest and includes the campaign metadata for that version.
 
 <!--i:eti-clipboard-->
 ## First-week rollout checklist for a content team

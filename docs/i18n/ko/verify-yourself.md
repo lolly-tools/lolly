@@ -7,22 +7,22 @@
 <!--i:eti-clock-->
 ## 10초 만에 작동 확인하기
 
-[`/verify`](/#/verify)를 열고 페이지에 파일을 끌어다 놓으세요. 업로드도 계정도 없고 서버를 기다릴 필요도 없어요. 여기서는 AI에 대한 우리의 입장에 나오는 [생성된 퀸즐랜드 폭풍 이미지](/info/ai-stance.html)를 확인해요. Gemini가 생성한 이미지를 Lolly가 열고 표시를 붙이고 변환했어요. 모든 배지는 파일 자체의 바이트로 기기에서 계산됐어요.
+[`/verify`](/#/verify)를 열고 페이지에 파일을 끌어다 놓으세요. 업로드도 계정도 없고 서버를 기다릴 필요도 없어요. 여기서는 AI에 대한 우리의 입장에 나오는 [생성된 퀸즐랜드 폭풍 이미지](/info/ai-stance.html)를 확인해요. Gemini가 생성한 이미지를 Lolly가 열고 표시를 붙이고 변환했어요. 결과의 모든 내용은 파일 자체의 바이트를 바탕으로 기기에서 알아냈어요.
 
-![휴대폰 너비 화면의 Lolly Verify. 폭풍 이미지 아래로 초록색 Made with Lolly 판정과 자격 증명 유지, 바이트 변경 없음 배지가 쌓여 있어요](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=440&height=1500&dpi=192&waitMs=6000&waitSelector=.valid-steps&walker=1&format=svg&rasterDpi=96&cropSelector=.valid-top&dark=1&filename=cc-verify-mobile)
+![휴대폰의 Lolly Verify. 폭풍 이미지는 Lolly로 만들었고, 서명된 뒤 바뀌지 않았으며, AI로 만들었다고 선언되어 있어요](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=440&height=1500&dpi=192&waitMs=6000&waitSelector=.valid-steps&walker=1&format=svg&rasterDpi=96&css=.vf-body%7Bdisplay%3Anone%21important%7D&cropSelector=.valid-result&dark=1&filename=cc-verify-mobile)
 
-판정은 몇 개의 배지로 표시되며 각각 독립적인 사실을 나타내요.
+먼저 여섯 가지 답이 나오고, 하나하나 따로 확인돼요.
 
-- <!--i:lock--> **Made with Lolly**: 자격 증명이 온전하게 유지돼요. *그리고* Lolly 내보내기를 기록하고 있어요.
-- <!--i:seal--> **The credential is intact**: 서명된 C2PA 매니페스트가 파싱되며 자체 클레임 서명이 검증돼요.
-- <!--i:hash--> **The bytes have not changed**: 파일 해시가 여전히 서명 당시와 일치해요. 픽셀 하나만 바꿔도 이 배지가 바뀌어요.
-- <!--i:sparkle--> **GEN AI**: 기계가 이 픽셀을 만들었으며 파일이 그 사실을 밝히고 있어요. Lolly는 그 사실을 숨기지 않고 선언을 읽어 보여줘요.
+- <!--i:seal--> **자격 증명**: 서명이 유효하고, 서명한 뒤로 파일의 바이트가 바뀌지 않았어요. 픽셀 하나만 고쳐도 이 답은 달라져요.
+- <!--i:sliders--> **제작 도구**: 파일에 기록된 소프트웨어예요. 여기서는 Google의 생성기와 Lolly예요.
+- <!--i:sparkle--> **AI**: 파일이 이 그림은 기계가 만들었다고 선언해요.
+- <!--i:document--> **라이선스**, **개인 데이터**, **숨겨진 콘텐츠**: 이 파일에서는 아무것도 발견되지 않았어요.
 
-전체 기록은 파일과 함께 옮겨져요. 여기에는 아홉 단계가 남아 있어요. Google이 이미지를 생성하고 워터마크를 넣으며 기록한 다섯 단계, 그다음 Lolly가 이 페이지의 사본을 열고 표시를 붙이고 변환하며 기록한 네 단계예요. Lolly Verify는 바이트에서 직접 이 기록을 읽어 타임라인으로 그려요.
+기록 전체가 파일 안에 있어요. 여기에는 아홉 단계가 있어요. 처음 다섯 단계는 Google이 이미지를 생성하고 워터마크를 넣으면서 기록했고, 다음 네 단계는 Lolly가 이 페이지의 사본을 열고, 표시하고, 변환하면서 기록했어요. **Credential journey**를 열면 타임라인으로 볼 수 있어요.
 
-![Lolly Verify가 폭풍 이미지에서 읽어 낸 변경 기록. Google이 기록한 다섯 단계와 그다음 Lolly의 네 단계가 이 페이지의 WebP로 끝나요](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=1440&height=1400&dpi=192&waitMs=6000&walker=1&format=svg&cropSelector=.valid-steps&dark=1&filename=ai-stance-change-history)
+![Lolly Verify가 폭풍 이미지에서 읽어 낸 변경 기록. Google이 기록한 다섯 단계와 그다음 Lolly의 네 단계가 이 페이지의 WebP로 끝나요](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=1440&height=1400&dpi=192&waitMs=6000&walker=1&format=svg&waitSelector=.valid-steps&drive=click%3A.valid-steps%20%3E%20summary%3Bwait%3A600&css=.valid-steps-list%7Bmax-height%3Anone%21important%7D.valid-steps%7Bpadding%3A16px%7D&cropSelector=.valid-steps&dark=1&filename=ai-stance-change-history)
 
-아래 확인은 그 시연을 뒷받침하는 보장이며, 하나하나 재현할 수 있어요. [Content Credentials](/info/content-credentials-identity.html)에서 모든 판정을 설명해요.
+아래 확인은 그 시연을 뒷받침하는 보장이며, 하나하나 재현할 수 있어요. [Content Credentials](/info/content-credentials-identity.html)에서 모든 결과를 설명해요.
 
 <!--i:eti-globe-->
 ## 별도 도구 없이 브라우저에서
@@ -38,11 +38,12 @@
 ::: details Network 탭에 그 밖에 나타날 수 있는 것
 일부 기능은 사용할 때만 네트워크에 접속하며, 각각 같은 탭에서 볼 수 있어요.
 
-- Lolly Design System Setup에서 **Google Font**를 추가하면, 처음 가져오기 전에 한 번 표시되는 동의 대화상자로 이를 알린 뒤 Google에서 그 글꼴 모음 하나를 가져와요.
-- **ICC 인쇄 프로필 프리셋**을 클릭하면 color.org의 ICC 공개 레지스트리에서 그 프로필을 가져와요.
-- 선택적인 내장 **라디오**를 재생하면 방송국에서 스트리밍해요.
-- **Meeting Planner**에 위치를 입력하면 open-meteo의 지오코딩 서비스에서 좌표와 시간대를 도시마다 한 번 조회해요(응답은 기기에 저장돼요). 입력하는 필드에 이 사실이 표시돼요.
-- **Lolly URL Screenshot**은 입력한 주소를 불러오며 그 과정을 볼 수 있어요.
+- Lolly Design System Setup에서 **Google 글꼴**을 추가하면 그 글꼴 하나를 Google에서 가져와요. 처음 가져오기 전에 동의를 묻는 대화상자가 한 번 나와요.
+- **ICC 인쇄 프로파일 프리셋**을 클릭하면 color.org에 있는 ICC 공개 레지스트리에서 그 프로파일을 가져와요.
+- 선택 기능인 내장 **라디오**를 재생하면 방송국에서 스트리밍해요.
+- **회의 플래너**에 장소를 입력하면 open-meteo의 지오코딩 서비스에서 좌표와 시간대를 도시마다 한 번 찾아요(답은 기기에 저장돼요). 입력하는 칸에 메모가 있어요.
+- **Lolly 스트리트 맵**에서 기본으로 든 도심 열두 곳이 아닌 장소를 보면 지도의 그 부분을 openfreemap.org에서 지역마다 한 번 다운로드해요(기기에 저장돼요). ‘도시’ 칸에 메모가 있어요.
+- **Lolly URL 스크린샷**은 입력한 주소를 불러오고, 그 과정이 눈에 보여요.
 
 네트워크 기능을 선언한 도구는 매니페스트의 허용 목록에 있는 호스트에서만 가져올 수 있고, 이 확인은 실패하면 차단해요. 현재 배포된 도구 중 이를 선언한 것은 없으므로 브라우저가 강제하는 Content-Security-Policy가 위 목록을 해당 호스트로 제한해요. [개인정보 처리방침](/info/privacy.html)에 정책 갱신과 활성화된 보고 같은 관리형 인스턴스의 트래픽을 포함해 이 모든 것의 공식 표가 있어요.
 :::
@@ -50,7 +51,7 @@
 <!--i:eti-code-->
 ## 터미널에서
 
-**6. 렌더 엔드포인트는 공개 데이터로만 응답해요.** 입력한 값을 URL에 넣는 유일한 서버 기능인 핫링크 렌더링이 여기서 운영되고 있어요. [개인정보 처리방침](/info/privacy.html)에서 링크에 넣는 입력값에 이것이 무엇을 의미하는지 설명해요.
+**6. 렌더 엔드포인트는 공개 데이터로만 답해요.** 입력한 값이 URL에 들어가는 서버 기능은 핫링크 렌더링 하나이고, 이 사이트에서 작동하고 있어요. 링크에 넣는 입력값이 어떻게 다뤄지는지는 [개인정보 처리방침](/info/privacy.html)에서 설명해요.
 
 ```bash
 curl -s -o /dev/null -w '%{http_code}\n' 'https://lolly.tools/tool/qr-code.svg?url=test'
@@ -111,14 +112,14 @@ CA는 단기 작업 상태는 보관해요. 요청 제한 버킷은 해당 시�
 <!--i:eti-flask-->
 ## 테스트로 강제해요
 
-위의 소스 확인은 일회성 감사가 아니에요. 테스트 모음에 고정돼 있어서 모르는 사이에 무력해질 수 없어요. [`tests/no-trackers.test.ts`](https://github.com/lolly-tools/lolly/blob/main/tests/no-trackers.test.ts)는 위 스캔보다 더 긴 추적기 이름 목록을 확인하며 다음 경우 빌드를 실패시켜요.
+위의 소스 확인은 테스트 모음에도 있어요. [`tests/no-trackers.test.ts`](https://github.com/lolly-tools/lolly/blob/main/tests/no-trackers.test.ts)는 위의 검색보다 더 긴 추적기 이름 목록을 확인하고, 다음 중 하나라도 있으면 빌드를 실패시켜요.
 
 - 앱, 엔진, 서버, 확장 프로그램, 도구 팩 코드에 걸쳐 스캔하는 배포 소스 어디에든 분석 또는 추적 SDK가 나타나는 경우
 - 그 소스에 제삼자 DNS-over-HTTPS 리졸버가 나타나는 경우
 - 소스 **또는** 생성된 서버 번들에 CA 발급 로그가 다시 나타나는 경우
 - 개인정보 처리방침에서 법적으로 필요한 명시 사항(이름이 명시된 개인정보처리자, 법적 근거, 불만을 제기할 권리)이 빠지는 경우
 
-복제한 저장소에서 직접 실행하세요(Node 22.18 이상, 이 파일에는 `pnpm install`이 필요하지 않아요).
+복제한 저장소에서 직접 실행해 보세요(Node 22, 24, 26. 이 파일에는 `pnpm install`이 필요 없어요).
 
 ```bash
 node --test tests/no-trackers.test.ts

@@ -1,8 +1,8 @@
 # LollyとAdobe
 
-_最終確認日: 2026年9月28日。_
+Lollyは、Creative Cloudのアカウントなしで、ファイルの変換、書き出し、署名、日常的なブランドのグラフィック制作ができます。細かな写真編集や複雑なアートワークには、Photoshop、Illustrator、InDesignが向いています。
 
-日常のファイル作成にPhotoshop、Illustrator、InDesignを使っている場合、このページでは、Lollyに任せられる作業と、Adobeで行う作業を説明します。
+_最終確認日: 2026年9月28日。_
 
 <!--i:eti-award-->
 ## Adobeが優れている点

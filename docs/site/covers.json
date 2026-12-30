@@ -51,7 +51,7 @@
       "hue": 233.2,
       "name": "Lolly QR code",
       "href": "#/tool/qr-code",
-      "promise": "A QR code in your colours and shapes, from a link, a card or a Wi-Fi network",
+      "promise": "A QR code in your colours, for a link, a contact card or a Wi-Fi network",
       "alt": "A QR code for lolly.tools with leaf-shaped corners, rounded modules shading from ink to violet and the Lolly mark in the middle, in a Scan me badge on pale cyan, exported as SVG"
     },
     {
@@ -142,7 +142,7 @@
       "name": "Utilities",
       "href": "#/utilities",
       "promise": "Lolly Scan, Lolly Verify, Lolly Redact, Lolly Unpack and the everyday file jobs, in the app",
-      "alt": "The Utilities shelf in slate and violet, with Verify & Inspect, Unpack, Compare and Spreadsheet among the tiles, captured as vector"
+      "alt": "The Utilities page, with Lolly Verify, Unpack, Compare and Spreadsheet among the tiles"
     }
   ]
 }

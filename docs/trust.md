@@ -21,7 +21,7 @@ Lolly makes your files on your own device. These guides explain how that works a
 
 Drop a file on [Lolly Verify](/#/verify). The check runs on your device.
 
-![Lolly Verify with a storm picture made by AI. The credential is intact and the file is unchanged](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=1240&height=940&dpi=192&waitMs=6000&waitSelector=.valid-steps&walker=1&format=svg&rasterDpi=96&cropSelector=.valid-top&dark=1&filename=cc-verify-masthead)
+![Lolly Verify with a storm picture made by AI. The credential is intact and the file is unchanged](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=1240&height=940&dpi=192&waitMs=6000&waitSelector=.valid-steps&walker=1&format=svg&rasterDpi=96&css=.vf-body%7Bdisplay%3Anone%21important%7D&cropSelector=.valid-result&dark=1&filename=cc-verify-masthead)
 
 [What Lolly Verify checks](/info/what-verify-checks.html) explains each result.
 

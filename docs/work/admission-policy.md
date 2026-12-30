@@ -9,7 +9,7 @@ To run Kubewarden itself and rehearse in audit mode first, read
 
 Three files in the lolly-work repository make up the set:
 
-| File | What it holds |
+| File | Contents |
 |---|---|
 | [`deploy/kubewarden/lolly-work-requirements.json`](https://github.com/lolly-tools/lolly-work/blob/main/deploy/kubewarden/lolly-work-requirements.json) | What Lolly Work's pods need, generated from the Helm chart's templates, the render worker's egress rule and the release workflow |
 | [`deploy/kubewarden/policies.yaml`](https://github.com/lolly-tools/lolly-work/blob/main/deploy/kubewarden/policies.yaml) | 13 `ClusterAdmissionPolicy` objects that admit those pods and refuse everything else |
@@ -101,7 +101,7 @@ The requirements file lists every range.
 | `lolly-work-seccomp` | `seccomp-psp` v1.0.16 | `RuntimeDefault`, or `Localhost` with `lolly/chromium.json` |
 | `lolly-work-apparmor` | `cel-policy` v1.6.6 | Unset, `RuntimeDefault`, or `Localhost` with `lolly-chromium`, in the field and in the older annotation |
 | `lolly-work-image-sources` | `trusted-repos` v2.1.7 | Only the two Lolly Work images |
-| `lolly-work-image-signatures` | `verify-image-signatures` v1.0.14 | Both images carry a signature from the release workflow; each pod runs the digest that was verified |
+| `lolly-work-image-signatures` | `verify-image-signatures` v1.0.14 | Both images have a signature from the release workflow; each pod runs the digest that was verified |
 
 Every module is pinned by tag and digest in `policies.yaml`. Two policies mutate pods:
 `lolly-work-user-group` fills an unset container UID or GID with 1000, and
@@ -150,7 +150,7 @@ A Policy Server that takes longer than its evaluation limit, 2 seconds by defaul
 refuses the request without deciding anything. Kubewarden words that as "exceeded the
 allowed execution time" or as a refusal "without explanation". The preflight asks
 again, up to three times, and prints `TIMEOUT` when no decision came. A timeout points
-to a Policy Server short of CPU, most often just after it restarted, and says nothing
+to a Policy Server short of CPU, most often just after it restarted, and gives no information
 about the pod.
 
 ::: check A clean preflight
@@ -179,9 +179,9 @@ upgrade. Setup then shows one line under its remaining deployment checks:
 > pods admitted, 9 of 9 test pods refused. This is the record your platform team made
 > with the preflight, not a live reading.
 
-The record holds Kubewarden's version, each policy's name, module, mode and state, the
+The record lists Kubewarden's version, each policy's name, module, mode and state, the
 pods it admitted and the test pods it refused with the policy that refused each. It
-holds names and fixed words only, never a webhook's message.
+has names and fixed words only, never a webhook's message.
 
 | The line shows | When |
 |---|---|

@@ -69,7 +69,7 @@ A team profile file does not give anyone membership or replace a work account. *
 - **Capabilities** - the features and tools in the app.
 - **Content profile** - a build setting that chooses the tools and catalogue of a deployment. See the [Glossary](/info/glossary.html).
 - **`profile` in a link** - the [colour profile](/info/url-parameters.html#print) of an export.
-- **Verified identity** - an optional certificate that connects your email to your signed exports. **Use my details to create** decides whether it is embedded. See [Content Credentials](/info/content-credentials-identity.html).
+- **Verified identity** - an optional certificate that connects your email to your signed exports. **Use my details to create** sets whether it is embedded. See [Content Credentials](/info/content-credentials-identity.html).
 
 Tool authors can read about [`bindToProfile`](/info/tool-inputs.html#bindtoprofile) and [`host.profile`](/info/host-api.html#host-profile).
 :::

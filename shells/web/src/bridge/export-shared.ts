@@ -386,6 +386,9 @@ export interface DtoRenderOpts {
     transformOrigin: string;
     width: string;
     height: string;
+    // `none` when the element's own limit would shrink the box already measured.
+    maxWidth?: string;
+    maxHeight?: string;
     background?: string;
     // Neutralised when rasterising a positioned child in isolation (renderRecord):
     // an object's own left/top/margin would otherwise offset it out of its bitmap.

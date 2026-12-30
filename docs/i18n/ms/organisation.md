@@ -1,49 +1,40 @@
 # Gunakan Lolly di organisasi anda
 
-Organisasi anda boleh menjalankan Lolly sendiri: apl yang sama, dengan alat dan sistem reka bentuk yang dipilihnya. Ketahui cara mengaksesnya, log masuk dan apa yang berubah.
-
-Untuk merancang persediaan organisasi, [Gunakan Lolly dengan DAM sedia ada anda](/info/use-with-dam.html) menerangkan cara pustaka yang diluluskan boleh kekal di tempatnya sementara orang membuat kandungan dalam Lolly. [Kedaulatan kandungan](/info/content-sovereignty.html) menerangkan kawalan yang lebih luas terhadap penciptaan, tadbir urus, penyimpanan dan kebolehpindahan.
-
-::: note Apa yang anda perlukan daripada organisasi anda
-Alamat web Lolly organisasi, atau fail persediaan `.lolly` yang dibuat oleh organisasi anda. lolly.tools sahaja tidak menyambung kepada organisasi.
-:::
+Organisasi anda boleh menjalankan Lolly sendiri, dengan alat, sistem reka bentuk dan projek kongsinya sendiri. Minta alamat web, pautan jemputan atau fail persediaan `.lolly` daripada orang yang mengendalikan Lolly organisasi anda.
 
 <!--i:eti-globe-->
 ## Dalam pelayar
 
-Buka alamat yang diberikan oleh organisasi anda. Jika halaman meminta anda log masuk, tekan **Sign in** dan ikuti halaman log masuk yang dibukanya. Selepas itu, Lolly berfungsi seperti biasa, dengan alat dan sistem reka bentuk organisasi anda.
+Buka alamat itu dan tekan **Log masuk**. Lolly kemudian dibuka dengan alat dan sistem reka bentuk organisasi anda.
 
-Anda juga boleh bermula daripada lolly.tools: buka paparan **Settings** dan pada kad **Lolly instance** tekan **Open a workspace**, masukkan alamat dan tekan **Open this instance**. Pelayar beralih ke alamat organisasi anda sendiri, kerana pelayar tidak boleh memuatkan alat Lolly lain daripada lolly.tools.
+Dari lolly.tools, buka **Tetapan → Workspace**, masukkan alamat dan tekan **Sambung**. Pelayar anda beralih ke alamat organisasi anda sendiri.
 
-![Kad Lolly instance dalam Settings, tempat anda membuka ruang kerja organisasi atau mengubah sumber alat untuk apl](/t/url-shot?url=%2F%23%2Fsettings%3Ffocus%3Dinstance-section&width=1440&height=1400&dpi=192&waitMs=2000&format=svg&cropSelector=%23instance-section&walker=1&dark=1&filename=org-instance-card)
+![Tab Workspace dalam Tetapan, dengan medan untuk alamat organisasi anda](/t/url-shot?url=%2F%23%2Fsettings%3Ffocus%3Dinstance-section&width=1440&height=1400&dpi=192&waitMs=2000&format=svg&cropSelector=%23instance-section&walker=1&dark=1&filename=org-instance-card)
 
 <!--i:eti-monitor-->
 ## Dalam apl desktop atau mudah alih
 
-Apl bermula dengan alat yang disertakan bersamanya. Untuk menyambung, buka paparan **Settings** dan tekan **Change** pada kad **Lolly instance**. Helaian itu bertanya **Where should Lolly get its tools?**
+::: steps
+- <!--i:sliders--> **Buka Tetapan → Workspace.** Masukkan alamat organisasi anda, seperti `lolly.example.com`, atau tampal pautan jemputan. Tekan **Sambung**.
+- <!--i:people--> **Semak namanya.** Aplikasi menunjukkan siapa yang mengendalikan alamat itu. Tekan **Continue to sign in**, atau **Guna instans ini** jika tiada log masuk.
+- <!--i:lock--> **Log masuk dan luluskan kod.** Projek kongsi, fail dan sistem reka bentuk anda kemudian dimuatkan.
+:::
 
-1. Pilih **Connect to a Lolly instance**.
-2. Masukkan alamat web organisasi anda dan tekan **Check & connect**.
-3. Tekan **Use this instance**. Skrin seterusnya, **Import your data (optional)**, memindahkan kerja tersimpan daripada sandaran Lolly. Tekan **Skip** jika anda tiada sandaran.
-4. Log masuk jika apl meminta anda berbuat demikian.
+Jika anda telah log masuk pada peranti lain, buka alamat yang tertera pada skrin di sana dan masukkan kod. Kod itu sah kira-kira sepuluh minit.
 
-Alat daripada instans yang disambungkan berjalan dengan tahap kepercayaan yang sama seperti alat apl sendiri, jadi sambung hanya kepada instans yang anda percayai. Organisasi anda mungkin menghantar fail persediaan `.lolly` yang menyambungkan apl untuk anda.
+Sambung hanya ke organisasi yang anda percayai, kerana alatnya berjalan dalam aplikasi anda. Pada iPhone dan iPad, alat yang hanya ada pada organisasi anda dibuka dalam pelayar.
 
-Untuk bertukar kemudian, gunakan **Change** sekali lagi, atau **Leave** pada kad yang sama.
-
-### Log masuk dengan kod
-
-Dalam apl desktop dan mudah alih, skrin log masuk turut menawarkan kod ringkas apabila Lolly organisasi anda menyokong log masuk dengan kod. Tekan **Open sign-in in browser**, log masuk dan luluskan kod di sana. Atau buka alamat yang ditunjukkan oleh skrin pada telefon atau komputer tempat anda sudah log masuk, kemudian masukkan kod. Kod itu sah selama kira-kira sepuluh minit.
+Untuk beralih ke organisasi lain, gunakan **Tukar** pada tab yang sama.
 
 <!--i:eti-sliders-->
 ## Apa yang berbeza di sana
 
-- **Sesetengah kawalan ditetapkan untuk anda.** Kawalan yang ditadbir oleh organisasi anda memaparkan **Managed by** dan nama organisasi, atau **Managed by your organisation**. Kawalan yang ditetapkan tidak boleh diubah dan menu mungkin hanya menawarkan sebahagian pilihannya. Sesetengah kawalan disembunyikan. Konsol organisasi anda merekodkan peraturan yang menetapkan sesuatu kawalan dan sebabnya. Tanya pihak yang menjalankan Lolly organisasi anda.
-- **Sesetengah sistem reka bentuk dikunci.** Sistem reka bentuk yang dibekalkan oleh organisasi anda memaparkan mangga dan kekal baca sahaja. Untuk mencuba perubahan, buat salinan boleh sunting dalam **Settings → Preferences → Design systems**.
-- **Hanya alatnya disenaraikan.** Alat yang tidak ditawarkan oleh organisasi anda tidak ditunjukkan.
-- **Projek dikongsi.** Jika organisasi anda berkongsi projek dengan anda, **Projects** memaparkan jubin **Team projects**. Sesi ini berada pada pelayan organisasi. Buka sesi untuk mengerjakannya, atau mulakan [kolaborasi kerja](/info/collaborate.html#collabs-through-lolly-work-optional) daripada **Share** apabila tersedia.
-- **Sesetengah eksport mungkin memerlukan kelulusan.** Apabila organisasi anda meminta kelulusan, **Request approval** menggantikan **Download** dan alat mungkin menawarkan lebih sedikit format.
-- **Skrin utama anda mungkin dibuka pada templat.** Jika organisasi anda menerbitkan templat untuk anda, seperti yang mungkin dilakukannya untuk syarikat rakan kongsi, skrin utama anda dibuka pada templat itu dan bukannya ucapan lawatan pertama. Setiap templat ialah satu kad, dengan **Your copy** untuk meneruskan kerja dan **New version** apabila templat berubah. Lihat [Templat rakan kongsi](/info/work-partner-templates.html).
+- **Sesetengah kawalan ditetapkan untuk anda.** Cari **Diurus oleh** dan nama organisasi.
+- **Sesetengah sistem reka bentuk dikunci.** Untuk mencuba perubahan, buat salinan yang boleh disunting dalam **Tetapan → Pilihan → Sistem reka bentuk**.
+- **Anda melihat alat organisasi anda.** Alat lain tidak disenaraikan.
+- **Projek mempunyai jubin Projek pasukan.** Buka projek untuk bekerja pada salinan kongsi, atau [sunting bersama secara langsung](/info/collaborate.html#collabs-through-lolly-work-optional).
+- **Sesetengah eksport memerlukan kelulusan.** Butangnya kemudian menjadi **Minta kelulusan** dan bukan **Muat turun**.
+- **Skrin utama anda mungkin dibuka pada templat.** Tekan **Salinan anda** untuk bermula daripada satu templat. **Versi baharu** muncul apabila templat berubah. Lihat [Templat rakan kongsi](/info/work-partner-templates.html).
 
 ### Apa kekal di mana
 
@@ -52,49 +43,45 @@ Dalam apl desktop dan mudah alih, skrin log masuk turut menawarkan kod ringkas a
 
 - Simpanan anda sendiri, melainkan anda menghidupkan [Sync](/info/sync.html)
 - Sistem reka bentuk yang anda buat sendiri
-- Apa-apa yang anda buat dan muat turun
+- Fail yang anda muat turun
 
 ## Pada pelayan organisasi anda
 
-- Identiti log masuk dan maklumat peranti anda
-- Projek pasukan, sesi dikongsi dan suntingan langsung dalam kolaborasi kerja
-- Aset yang anda muat naik ke pustaka dikongsi
-- Permintaan kelulusan dan penghantaran yang diluluskan
-- Log log masuk anda dan apa yang anda lakukan di sana
+- Log masuk anda serta nama dan jenis peranti anda
+- Projek pasukan dan penyuntingan bersama
+- Fail yang anda tambah ke pustaka kongsi
+- Permintaan kelulusan dan fail yang diluluskan
+- Rekod log masuk dan tindakan kongsi anda
+- Kiraan alat yang anda guna dan fail yang anda eksport, melainkan organisasi anda mematikannya
 :::
 
-Apabila ruang kerja disambungkan, baris privasi pada skrin pertama apl menyatakan perkara yang sama. Apl Lolly sendiri tidak menghantar peristiwa penggunaan ke ruang kerja. [Privasi](/info/privacy.html#organisation-services-with-lolly-work) menyenaraikan apa yang disimpan oleh pelayan dan siapa yang mengawal data itu.
+[Privasi](/info/privacy.html#organisation-services-with-lolly-work) mengandungi senarai penuh dan menerangkan siapa yang mengawal data itu.
 
 <!--i:eti-building-->
 ## Apa yang ditambah oleh Lolly Work
 
-Pelayan organisasi anda menjalankan **Lolly Work**, perisian organisasi daripada projek sumber terbuka yang sama. Apl tidak memerlukan akaun kerja mahupun Lolly Work apabila anda menggunakannya sendiri.
+Pelayan organisasi anda menjalankan **Lolly Work**, perisian organisasi daripada projek sumber terbuka yang sama. Anda tidak memerlukan akaun kerja untuk menggunakan Lolly sendiri.
 
 ::: details Apa yang boleh ditambah oleh Lolly Work
-Organisasi anda mengehoskan [Lolly Work](https://github.com/lolly-tools/lolly-work) bersama Lolly dan memilih ciri yang hendak dihidupkan:
+Organisasi anda memilih yang mana untuk dihidupkan:
 
-- **Log masuk dan akses.** Log masuk tunggal organisasi, kebenaran berasaskan kumpulan dan medan profil diurus. Pentadbir boleh menyediakan dan menyahaktifkan akaun melalui SCIM.
-- **Kerja dikongsi.** Projek pasukan, sesi dikongsi dan [kolaborasi kerja](/info/collaborate.html#collabs-through-lolly-work-optional), dengan penyuntingan langsung melalui pelayan organisasi.
-- **Pustaka aset dikongsi.** Aset yang dimuat naik, koleksi dan pustaka yang disambungkan, dengan peraturan akses, versi dan semakan.
-- **Semakan dan penghantaran.** Langkah kelulusan, pautan diurus dengan tamat tempoh atau pembatalan serta penghantaran ke destinasi yang dibenarkan oleh organisasi.
-- **Pentadbiran.** Rekod audit tindakan yang ditadbir dan pelaporan penggunaan mengikut dasar telemetri instans untuk klien yang menghantar peristiwa penggunaan. Apl Lolly sendiri tidak menghantar sebarang peristiwa penggunaan pada masa ini.
+- **Log masuk dan akses** melalui akaun dan kumpulan organisasi anda sendiri.
+- **Kerja bersama:** projek pasukan dan penyuntingan langsung.
+- **Pustaka kongsi** untuk fail dan koleksi, dengan versi dan semakan.
+- **Semakan dan penghantaran:** langkah kelulusan, dan pautan yang boleh luput atau dihentikan.
+- **Pentadbiran:** log audit dan carta penggunaan.
 :::
 
-Untuk menyediakan perkhidmatan, mulakan dengan [Atur guna](/info/deployment.html#organisation-services-with-lolly-work). Demo awam di [lolly.work](https://lolly.work) ialah persekitaran uji kaji. Gunakan alamat organisasi anda sendiri untuk kerja yang perlu anda simpan.
+Untuk menyediakan pelayan, mulakan dengan [Deployment](/info/operate.html). Untuk melihat-lihat dahulu, buka [demo awam](/info/start/what-lolly-work-does-today.html#try-the-demo). Demo itu ditetapkan semula secara berkala, jadi jangan masukkan kerja sebenar.
 
 <!--i:eti-palette-->
 ## Jenama organisasi lain
 
-Rakan kongsi, klien atau penaja mungkin menghantar jenama mereka kepada anda sebagai fail sistem reka bentuk (`.lolly`) dan bukannya alamat. Membuka fail itu tidak menyambungkan apl kepada apa-apa. Fail itu menambah sistem reka bentuk mereka di samping sistem anda sendiri pada peranti ini. Fail persediaan daripada organisasi anda sendiri menyambungkan apl kepada Lolly organisasi. Sebelum apa-apa berubah, pratonton menunjukkan apa yang akan berlaku apabila fail dibuka. [Bekerja dengan rakan kongsi](/info/partners.html) meliputi kedua-dua pihak yang bekerja menggunakan jenama organisasi lain.
+Rakan kongsi atau pelanggan mungkin menghantar jenama mereka sebagai fail `.lolly`. Buka fail itu untuk menambah sistem reka bentuk mereka di sebelah sistem anda sendiri pada peranti ini. Pratonton menunjukkan apa yang akan berubah dahulu. Lihat [Bekerja dengan rakan kongsi](/info/partners.html).
 
 <!--i:eti-unlink-->
 ## Meninggalkan instans
 
-**Leave**, pada kad **Lolly instance** dalam **Settings**, membuang sistem reka bentuk, alat dan katalog organisasi anda. Kerja anda sendiri kekal. Apa-apa yang anda buat dengan alatnya tidak akan dibuka semula sehingga anda menyambung semula. Jika Lolly organisasi anda menawarkannya, **Sign out everywhere** pada kad yang sama menamatkan sesi anda pada setiap peranti, termasuk peranti ini.
+**Tinggalkan**, dalam **Tetapan → Workspace**, membuang sistem reka bentuk, alat dan katalog organisasi anda. Kerja anda sendiri kekal, tetapi karya yang dibuat dengan alat organisasi tidak dapat dibuka lagi sehingga anda menyambung semula. **Log keluar di mana-mana** menamatkan sesi anda pada setiap peranti.
 
-Apa-apa yang anda simpan ke organisasi kekal dengan organisasi, tertakluk pada dasar akses dan pengekalannya. Meninggalkan instans atau mengosongkan peranti ini tidak memadamkan salinan pada pelayan itu. Dalam pelayar pada alamat organisasi anda sendiri, tiada instans untuk ditinggalkan: buka alamat lain.
-
-<!--i:eti-help-->
-## Siapa yang boleh ditanya
-
-Organisasi anda menentukan apa yang sampai ke pelayannya, siapa yang boleh melihat projek dikongsinya dan tetapan yang dikunci. Tanya pihak yang menjalankan Lolly organisasi anda. [Privasi](/info/privacy.html) meliputi apa yang dilakukan oleh Lolly sendiri dengan data anda.
+Fail yang anda simpan ke organisasi kekal pada pelayannya. Meninggalkan organisasi tidak memadamnya. Dalam pelayar di alamat organisasi anda, buka alamat lain untuk keluar.

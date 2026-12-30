@@ -3,7 +3,7 @@
 Lolly signs a file on your device, with the device's own key or with a certificate from a certificate authority. For what a reader sees, start with [Content Credentials](/info/content-credentials-identity.html) and [What Lolly Verify checks](/info/what-verify-checks.html). To deploy the CA, the canonical runbook is the [CA README](https://github.com/lolly-tools/lolly/blob/main/services/ca/README.md).
 
 ::: note Versions and line numbers
-CA-issued signing first shipped at engine 1.11, and the capability bridge only grows, so everything here still holds. The verifier reads C2PA 1.x and 2.x claims, and Lolly writes 2.x by default. Read the live `ENGINE_VERSION` in `engine/src/version.ts` and `engine/CHANGELOG.md` rather than a number pinned here. Source line numbers are left out because they drift: search for the named symbol.
+CA-issued signing first shipped at engine 1.11, and the capability bridge only grows, so everything here still applies. The verifier reads C2PA 1.x and 2.x claims, and Lolly writes 2.x by default. Read the live `ENGINE_VERSION` in `engine/src/version.ts` and `engine/CHANGELOG.md` rather than a number pinned here. Source line numbers are left out because they drift: search for the named symbol.
 :::
 
 <!--i:eti-layers-->
@@ -11,26 +11,26 @@ CA-issued signing first shipped at engine 1.11, and the capability bridge only g
 
 ![From device key to verified signer: the device holds a non-extractable key, the person signs in with a provider that verifies their email, and the CA service checks a CSR and proof of possession. A legacy root or a managed Vault intermediate signs a short-lived certificate kept on the device, which signs each export; a verifier checks the export against pinned trust anchors, and in managed mode against the revocation list.](/info/diagrams/concepts/signing-architecture.svg)
 
-The device generates a WebCrypto P-256 keypair, non-extractable, kept in IndexedDB (`shells/web/src/bridge/identity.ts`). To enrol, it opens the provider's sign-in in a popup, sends a CSR with a proof of possession to the CA, and caches the certificate it gets back. While that certificate is valid, `signer()` returns `{ sign, chain }`, the export path calls `embedC2pa(…, { signer })` and the verify path calls `verifyC2pa(…, { trustAnchors })`. The CA's key lives in the host's environment store, or behind Vault in managed mode.
+The device generates a WebCrypto P-256 keypair, non-extractable, kept in IndexedDB (`shells/web/src/bridge/identity.ts`). To enrol, it opens the provider's sign-in in a popup, sends a CSR with a proof of possession to the CA, and caches the certificate it gets back. While that certificate is valid, `signer()` returns `{ sign, chain }`, the export path calls `embedC2pa(…, { signer })` and the verify path calls `verifyC2pa(…, { trustAnchors })`. The CA's key is in the host's environment store, or behind Vault in managed mode.
 
-**Enrolment belongs to the app; signing reached the bridge later.** No tool can start, observe or inspect enrolment. There is no `host.identity`: the Settings view owns the flow, and the ordinary export path uses the signer inside the shell's own export code.
+**Enrolment belongs to the app; signing reached the bridge later.** No tool can start, observe or inspect enrolment. There is no `host.identity`: the Settings view runs the flow, and the ordinary export path uses the signer inside the shell's own export code.
 
-What *is* on the bridge is `host.c2pa.sign` (v1.85, widened in v1.104). It is optional and additive, and **not** gated by a `capabilities` flag, so a tool feature-detects `host.c2pa?.sign`. It exists for the case where the tool, not the export pipeline, authors the output file: a redaction that must ship as a new work rather than carry the unredacted original as an ingredient, or an authorship claim stamped onto a file the person brought in.
+What *is* on the bridge is `host.c2pa.sign` (v1.85, widened in v1.104). It is optional and additive, and **not** gated by a `capabilities` flag, so a tool feature-detects `host.c2pa?.sign`. It exists for the case where the tool, not the export pipeline, authors the output file: a redaction that must ship as a new work rather than include the unredacted original as an ingredient, or an authorship claim stamped onto a file the person brought in.
 
 It routes to the shell's `signFreshC2pa`, which asks `host.identity.signer()` first. So **it signs with the enrolled identity when a valid certificate is cached**, and falls back to the ephemeral key otherwise. Everything stays on the device.
 
-A hook that calls it can therefore put the person's CA-verified identity onto bytes of its own choosing. That is the point of the API, because the tool *is* the author here, so **tool review is the control**: the same control that covers a `{{{x}}}` in a template. Three shipping tools call `host.c2pa.sign`: `community/redact`, `community/claim` and `community/sign`.
+A hook that calls it can therefore put the person's CA-verified identity onto bytes of its own choosing. The tool *is* the author here, so **tool review is the control**, as it is for a `{{{x}}}` in a template. Two listed tools call `host.c2pa.sign`: `community/redact` and `community/pages`. The retired `community/claim` and `community/sign` do too.
 
-Its companion `host.c2pa.readIngredients` (v1.104) reads every manifest a file already has and packages each one as an ingredient, so a tool that signs an existing file carries those credentials forward instead of orphaning them. `claim` and `sign` use the companion too. The engine side stays ordinary options (`opts.signer`, `opts.trustAnchors`) on existing pure functions.
+Its companion `host.c2pa.readIngredients` (v1.104) reads every manifest a file already has and packages each one as an ingredient, so a tool that signs an existing file keeps those credentials instead of orphaning them. `pages`, `claim` and `sign` use the companion too. The engine side stays ordinary options (`opts.signer`, `opts.trustAnchors`) on existing pure functions.
 
 <!--i:eti-user-check-->
 ## Why the certificate identifies a person, not the app
 
-Lolly's engine and shells are open source. Once the code is public, "made with Lolly" can never be a *cryptographic* claim: anyone can fork the repository and emit bit-identical manifests. No certificate scheme fixes that, because the thing being attested, the software, is copyable by design.
+Lolly's engine and shells are open source. Once the code is public, "made with Lolly" can never be a *cryptographic* claim: anyone can fork the repository and emit bit-identical manifests. No certificate scheme fixes that, because the software it would attest can be copied.
 
-So the certificate attests **who signed, not which app signed**. Its Subject Alternative Name carries the OIDC-verified email. A fork cannot impersonate a Lolly user. It can only obtain certificates for its own users under this issuance policy, or run its own CA, whose root is not the Lolly root. The "Lolly" generator name in the manifest stays self-asserted, and Lolly Verify keeps that distinction: "Made with Lolly" is the maker's claim, while "Verified" is the cryptographic one.
+So the certificate attests **who signed, not which app signed**. Its Subject Alternative Name contains the OIDC-verified email. A fork cannot impersonate a Lolly user. It can only obtain certificates for its own users under this issuance policy, or run its own CA, whose root is not the Lolly root. The "Lolly" generator name in the manifest stays self-asserted, and Lolly Verify keeps that distinction: "Made with Lolly" is the maker's claim, while "Verified" is the cryptographic one.
 
-This follows Kerckhoffs's principle as Sigstore's Fulcio and Let's Encrypt practise it: **the repository holds no secrets, only protocol and public anchors.** The CA certificate is public, committed and served. The CA private key lives only in the host's environment store or a KMS. The device key is generated locally and cannot be exported.
+This follows Kerckhoffs's principle as Sigstore's Fulcio and Let's Encrypt practise it: **the repository has no secrets, only protocol and public anchors.** The CA certificate is public, committed and served. The CA private key is only in the host's environment store or a KMS. The device key is generated locally and cannot be exported.
 
 <!--i:eti-code-->
 ## Engine contracts
@@ -39,7 +39,7 @@ This follows Kerckhoffs's principle as Sigstore's Fulcio and Let's Encrypt pract
 
 ### `engine/src/x509.ts`: DER and X.509
 
-A pure module shared by the ephemeral path, the CA service and the tests. No DOM, `globalThis.crypto` only. It owns the DER writer helpers (`der`, `derSeq`, `derSet`, `derOctet`, `derUint`, `derOid`, `derTime`, `ecdsaRawToDer`) and `generateSigner`. `c2pa.ts` re-imports them with **byte-identical output**, so the existing C2PA test suite is the regression harness. It also exports:
+A pure module shared by the ephemeral path, the CA service and the tests. No DOM, `globalThis.crypto` only. It has the DER writer helpers (`der`, `derSeq`, `derSet`, `derOctet`, `derUint`, `derOid`, `derTime`, `ecdsaRawToDer`) and `generateSigner`. `c2pa.ts` re-imports them with **byte-identical output**, so the existing C2PA test suite is the regression harness. It also exports:
 
 ```js
 export function pemToDer(pem)                      // -> Uint8Array
@@ -55,7 +55,7 @@ export async function issueLeafCert({
 })  // -> Uint8Array cert DER
 ```
 
-**The leaf profile must stay compatible with c2pa-rs**, which hard-fails otherwise. The subject MUST carry an `O=` attribute. The EKU MUST be id-kp-emailProtection (`1.3.6.1.5.5.7.3.4`); anyEKU is rejected. keyUsage is digitalSignature, critical. SKI and AKI are present, and the SAN rfc822Name is the verified email. The serial is random, with the ephemeral path's stable-width trick.
+**The leaf profile must stay compatible with c2pa-rs**, which hard-fails otherwise. The subject MUST have an `O=` attribute. The EKU MUST be id-kp-emailProtection (`1.3.6.1.5.5.7.3.4`); anyEKU is rejected. keyUsage is digitalSignature, critical. SKI and AKI are present, and the SAN rfc822Name is the verified email. The serial is random, with the ephemeral path's stable-width trick.
 
 ### `engine/src/c2pa.ts`
 
@@ -76,9 +76,9 @@ Two passes stay safe: the chain bytes are captured once per embed, so they are b
 
 ### `engine/src/c2pa-approval.ts`
 
-`recordApprovalInCredential(reviewed, format, { approvalId, decidedAt, signer })` adds a signed update over a reviewed file. The update's manifest takes the reviewed credential as its one `parentOf` ingredient, records `c2pa.opened` then `c2pa.published`, and carries the `tools.lolly.approval` assertion: `{ version: 1, approvalId, decidedAt, reviewedSha256 }`. The writer refuses any other field and refuses a record with no credentialed parent. PNG, JPEG, SVG and PDF have an update route. A PDF gets one more incremental revision, and the reviewed file stays an exact prefix.
+`recordApprovalInCredential(reviewed, format, { approvalId, decidedAt, signer })` adds a signed update over a reviewed file. The update's manifest takes the reviewed credential as its one `parentOf` ingredient, records `c2pa.opened` then `c2pa.published`, and includes the `tools.lolly.approval` assertion: `{ version: 1, approvalId, decidedAt, reviewedSha256 }`. The writer refuses any other field and refuses a record with no credentialed parent. PNG, JPEG, SVG and PDF have an update route. A PDF gets one more incremental revision, and the reviewed file stays an exact prefix.
 
-It returns `recorded` only after a readback: `verifyC2pa` finds an intact credential holding that record, and `artworkUnchanged` finds the bytes outside the credential equal. Anything else is `not-recorded` with a reason, and the caller keeps the reviewed bytes. `verifyC2pa` reports the record as `approval`, beside `state`. An update's export facts (`environment`, `author`, `rights`, AI disclosures) are read from its parent once the parent matches the hash the update signed. A parent that does not match fails `ingredient.manifest.mismatch`. `tests/c2pa-approval-record.test.ts` has the proofs, cross-checked with `c2patool`.
+It returns `recorded` only after a readback: `verifyC2pa` finds an intact credential with that record, and `artworkUnchanged` finds the bytes outside the credential equal. Anything else is `not-recorded` with a reason, and the caller keeps the reviewed bytes. `verifyC2pa` reports the record as `approval`, beside `state`. An update's export facts (`environment`, `author`, `rights`, AI disclosures) are read from its parent once the parent matches the hash the update signed. A parent that does not match fails `ingredient.manifest.mismatch`. `tests/c2pa-approval-record.test.ts` has the proofs, cross-checked with `c2patool`.
 
 ### `engine/src/c2pa-verify.ts`
 
@@ -102,7 +102,7 @@ How the report becomes the verdict the `/verify` view shows:
 
 The enrolment protocol, the managed chain and the revocation list, shared by the app, the CA service and the verifier. `createEnrollmentCsr` builds the app's empty-subject P-256 PKCS#10 CSR, and `enrollmentProofMessage` is the message its proof of possession signs. The CA checks both with `verifyEnrollmentRequest`. For managed mode, `validateEnrollmentChain` checks an issued chain against its enrolment policy (pinned issuer and roots, email, policy OID and maximum lifetime), `validateEnrollmentCrl` checks a revocation list's signature, issuer and age, and `validateManagedCredential` combines them with the parsed trust bundle (`parseEnrollmentTrustBundle`) for the verifier. `revocationProofMessage` is what a device signs to revoke its own certificate.
 
-`opts.intent` adds the `tools.lolly.intent` assertion (CBOR, version 1) for a render that started from an intent, after every other assertion, so a manifest without one keeps its exact bytes. `checkedIntentRecord` is the one definition of what it may hold, used by the writer and the reader, and it refuses any other field, so free text can only arrive as a fingerprint. `intentRecordFor` in `engine/src/intent-record.ts` builds the record from a resolution, and `confirmIntentRecord` decides "recorded" from a readback. The verifier reads the record only from a credential that verifies, and any recorded prompt words carry a `promptNote` that labels them as data. A browser-tier PDF saved without a credential has a cross-reference stream, so `classicPdfForStamp` in `packages/node-shell/src/pdf-classic.ts` saves it with a classic table before the Node stamp.
+`opts.intent` adds the `tools.lolly.intent` assertion (CBOR, version 1) for a render that started from an intent, after every other assertion, so a manifest without one keeps its exact bytes. `checkedIntentRecord` is the one definition of what it may contain, used by the writer and the reader, and it refuses any other field, so free text can only arrive as a fingerprint. `intentRecordFor` in `engine/src/intent-record.ts` builds the record from a resolution, and `confirmIntentRecord` returns "recorded" only after a readback. The verifier reads the record only from a credential that verifies, and any recorded prompt words have a `promptNote` that labels them as data. A browser-tier PDF saved without a credential has a cross-reference stream, so `classicPdfForStamp` in `packages/node-shell/src/pdf-classic.ts` saves it with a classic table before the Node stamp.
 
 ### `lolly validate`
 
@@ -120,21 +120,17 @@ The default anchor set is the **Lolly CA root plus the vendored C2PA known-certi
 
 The Verify view runs several checks around the credential, described for readers on [What Lolly Verify checks](/info/what-verify-checks.html). Each is a pure, DOM-free module in the engine or a shell library, fed a decoded RGBA buffer or the raw file bytes by the shell. None is a bridge capability, and none uploads anything. The opt-in deep scan's one-time model download is the only network touch, from the same origin on the web and from the model host `lolli.li` in the desktop and mobile apps, and it never sends the file.
 
-Each read has its own surface in the view, catalogued in the component library next to the source that defines each surface. Here is the verdict-hero entry, with the verdict states it covers and the `valid.ts` source behind them:
-
-![The component-library entry for the verify hero - the verdict states it covers (Made with Lolly, Verified, broken) beside the valid.ts source that defines them](/t/url-shot?url=%2F%23%2Fcomponents&width=1200&height=1400&dpi=192&waitMs=2400&walker=1&format=svg&cropSelector=%23cl-verify-valid%20.cl-card&dark=1&filename=ce-verify-card)
-
 ### `engine/src/pixel-watermark.ts`: the Lolly Imprint
 
 A block-DCT spread-spectrum watermark (Cox, Kilian, Leighton and Shamoon) on the same 8×8 grid JPEG's own DCT uses, so it survives recompression. `embedWatermark(rgba, opts)` adds a fixed ±1 chip to mid-band luma coefficients, scaled by a perceptual mask. `detectWatermark(rgba, {width, height})` correlates and returns a presence score (`DetectResult`). `canCarryWatermark(w, h)` rules out images too small to hold the mark (`MIN_IMPRINT_BLOCKS`). It records presence only, with no payload.
 
-**Its security rests on obscurity, not a hardened defence.** The chip key ships in this public source, so someone who reads it can subtract the mark. It is honest cover against casual re-encoding and stripping, framed exactly like the self-signed on-device C2PA key.
+**Its security rests on obscurity, not a hardened defence.** The chip key ships in this public source, so someone who reads it can subtract the mark. It protects only against casual re-encoding and stripping, like the self-signed on-device C2PA key.
 
 The shell embeds it two ways: through the standalone raster encoders' `opts.imprint` branch, and through `imprintEmbedCanvas`, which bakes the mark into each Lolly-rendered raster as it is composited into a PDF page or PPTX slide. A pure-vector page marks nothing, and the C2PA claim depends on whether a mark was actually applied, so it never over-claims. On by default; `?imprint=0` opts out.
 
 ### `engine/src/steganalysis.ts`: LSB chi-square
 
-`analyzeLsb(rgba, {width, height})` runs a chi-square test on pixel-pair LSB statistics and returns a likelihood that the image hides LSB-embedded data. It is a heuristic, shown in amber and never as a cryptographic verdict. The view renders it as an `LSB steganography likely` pip plus an `LSB analysis` metadata row.
+`analyzeLsb(rgba, {width, height})` runs a chi-square test on pixel-pair LSB statistics and returns a likelihood that the image hides LSB-embedded data. It is a heuristic, shown in amber and never as a cryptographic verdict. The view shows `LSB steganography likely`, with an `LSB analysis` row in the metadata.
 
 ### `engine/src/file-metadata.ts`: appended payloads
 
@@ -144,7 +140,7 @@ The shell embeds it two ways: through the standalone raster encoders' `opts.impr
 
 `verifySeal(bytes, resolveKey?)` parses a hackerfactor [SEAL](https://github.com/hackerfactor/SEAL) record and verifies its signature over the covered byte ranges. The `resolveKey` resolver is optional and supplied by the shell. **The Verify view passes none**, so it makes no network request and a DNS-keyed record reports "no key resolver". It is the only caller today: `lolly validate`, the TUI and MCP do not check SEAL.
 
-**SEAL is a byte-signature format, not a pixel watermark and not Meta's Content Seal, despite the shared word.** A key the file itself carries gives an internally consistent but unattributed result. A key resolved from DNS would give domain attribution (`Signed by <domain> (SEAL)`, proving control of the domain, not a CA-verified legal identity), but no shell supplies a resolver yet.
+**SEAL is a byte-signature format, not a pixel watermark and not Meta's Content Seal, despite the shared word.** A key in the file itself gives an internally consistent but unattributed result. A key resolved from DNS would give domain attribution (`Signed by <domain> (SEAL)`, proving control of the domain, not a CA-verified legal identity), but no shell supplies a resolver yet.
 
 ### Deep scan: `trustmark.ts` and `contentseal.ts`
 
@@ -155,7 +151,7 @@ TrustMark's *write* side is one switch in the export panel, off by default for t
 <!--i:eti-pin-->
 ## Trust anchors
 
-Trusted verification is live. The pinned Lolly root ships as a real PEM in `shells/web/src/ca-root.ts` (`CA_ROOT_PEM`, public by design) and is also served at `/api/ca/root.pem`. The verifier also bundles the public C2PA and CAI trust anchors (`engine/src/c2pa-trust.ts`), so third-party credentials (camera makers, Adobe, Google's C2PA root, Truepic-signed OpenAI output and others) resolve to their real issuer. Presence in a list never trusts on its own: a trusted verdict needs the chain to actually verify and no other check to fail.
+Trusted verification is live. The pinned Lolly root ships as a real PEM in `shells/web/src/ca-root.ts` (`CA_ROOT_PEM`, meant to be public) and is also served at `/api/ca/root.pem`. The verifier also bundles the public C2PA and CAI trust anchors (`engine/src/c2pa-trust.ts`), so third-party credentials (camera makers, Adobe, Google's C2PA root, Truepic-signed OpenAI output and others) resolve to their real issuer. Presence in a list never trusts on its own: a trusted verdict needs the chain to actually verify and no other check to fail.
 
 <!--i:eti-stamp-->
 ## CA service (`services/ca/`)
@@ -173,7 +169,7 @@ The service has two issuer modes. **Legacy root** (`CA_ISSUER_MODE=legacy-root`,
 
 | Route | Purpose |
 |---|---|
-| `GET /api/ca/health` | Liveness plus `configured` (which OIDC providers this deployment actually has credentials for) and the issuer mode. The Settings view builds its provider buttons from this, so a deployment with no OIDC app says so instead of offering a button that would return 501 |
+| `GET /api/ca/health` | Liveness plus `configured` (which OIDC providers this deployment actually has credentials for) and the issuer mode. The Settings view builds its provider buttons from this, so a deployment with no OIDC app shows a note instead of a button that would return 501 |
 | `GET /api/ca/root.pem` | The public Lolly root, for `c2patool --trust_anchors` and for people |
 | `GET /api/ca/auth/:provider?origin=` | Starts OIDC (`suse`, `github` or `google`): sets an HMAC state cookie and redirects to the provider |
 | `GET /api/ca/callback/:provider` | Code exchange, then the verified email, then a 10-minute **enrolment token**. Returns a tiny page that `postMessage`s the token to `origin` and closes |
@@ -217,19 +213,19 @@ Everything below appears as one card in the export panel: the C2PA switch with i
 
 ![The Content claims card as the shell assembles it, with one switch per provenance mechanism rather than a single blanket toggle](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools%26format%3Dpng%26options%26c2pa%3D90%26imprint%3D1&width=1440&height=900&dpi=192&waitMs=2200&walker=1&format=svg&css=%23tool-inputs%2C%23sidebar-utils%7Bdisplay%3Anone%7D&cropSelector=.export-protection&dark=1&filename=cc-export-protection)
 
-- `shells/web/src/bridge/identity.ts` is the identity manager: `status()`, `enroll(provider)` (popup, `postMessage`, proof of possession and the certificate cache), `signer()` (null unless a valid certificate is cached) and `forget()`. The keypair and certificate live in a dedicated IndexedDB store; CryptoKey objects structured-clone into IndexedDB natively.
+- `shells/web/src/bridge/identity.ts` is the identity manager: `status()`, `enroll(provider)` (popup, `postMessage`, proof of possession and the certificate cache), `signer()` (null unless a valid certificate is cached) and `forget()`. The keypair and certificate are in a dedicated IndexedDB store; CryptoKey objects structured-clone into IndexedDB natively.
 - The export path passes `signer` into `embedC2pa*` when one is available, one line at the existing call site. The ephemeral fallback is the engine default.
 - **Settings** has a **Content Credentials** section (the old `/profile` route still opens the section). It shows the enrolment status ("Signing as andy@… via GitHub - renews Jul 10"), a button for each provider the deployment configures, Renew, Forget this device and, on a managed deployment, Revoke certificate.
 - `/verify` passes the pinned root and the bundled public anchors as `trustAnchors` and renders the trusted state: the shield turns green with an identity, and the facts show the verified email and issuer.
 
 The enrolment card is where the certificate lifetime is chosen, before any popup opens.
 
-![The Content Credentials section of Settings, expanded from the link, on a deployment with no OIDC app wired up: one line says so in place of the lifetime picker and the provider buttons](/t/url-shot?url=%2F%23%2Fprofile%3Ffocus%3Didentity-section&width=1440&height=1400&dpi=192&waitMs=2600&format=svg&cropSelector=%23identity-section&walker=1&dark=1&filename=ce-identity-enrolment)
+![The Content Credentials section of Settings, expanded from the link, on a deployment with no OIDC app wired up: a one-line note replaces the lifetime picker and the provider buttons](/t/url-shot?url=%2F%23%2Fprofile%3Ffocus%3Didentity-section&width=1440&height=1400&dpi=192&waitMs=2600&format=svg&cropSelector=%23identity-section&walker=1&dark=1&filename=ce-identity-enrolment)
 
 <!--i:eti-cpu-->
 ## Run the CA
 
-The [CA README](https://github.com/lolly-tools/lolly/blob/main/services/ca/README.md) is the operator runbook: [hosted identity](https://github.com/lolly-tools/lolly/blob/main/services/ca/README.md#deploy-and-maintain-hosted-identity) for provider clients, the verified-email policy, secrets, upgrades and rotation, and [managed intermediate enrolment](https://github.com/lolly-tools/lolly/blob/main/services/ca/README.md#managed-intermediate-enrollment) for a Vault deployment, which holds no root key in the service.
+The [CA README](https://github.com/lolly-tools/lolly/blob/main/services/ca/README.md) is the operator runbook: [hosted identity](https://github.com/lolly-tools/lolly/blob/main/services/ca/README.md#deploy-and-maintain-hosted-identity) for provider clients, the verified-email policy, secrets, upgrades and rotation, and [managed intermediate enrolment](https://github.com/lolly-tools/lolly/blob/main/services/ca/README.md#managed-intermediate-enrollment) for a Vault deployment, which keeps no root key in the service.
 
 To try the whole loop locally, with no secrets thanks to the development provider:
 
@@ -250,7 +246,7 @@ pnpm run dev:web        # Vite proxies /api/ca → :8787
 
 The full register is the [Threat Model](/info/threat-model.html).
 
-- **The repository is public.** It holds no secrets, and the root certificate is public by design.
+- **The repository is public.** It has no secrets, and the root certificate is meant to be public.
 - **Device key theft.** The key cannot be exported, so even injected script can at worst *use* it while the page is open, and only within the certificate's lifetime. In legacy mode, expiry is the only recall. Managed mode adds revocation authorised by the device, through the issuer's revocation list, which reaches a client that was offline once its cached list expires.
 - **CA key theft.** Catastrophic for trust, as with any CA. Legacy mode keeps the root key in the host's environment store. Managed mode is designed to keep the intermediate key in an HSM or KMS behind Vault, with the root offline, and the service never holds either key. Short leaf lifetimes bound how long a misissued certificate stays usable.
 - **Fork abuse.** Forks can request certificates only through this OIDC-gated, origin-allowlisted, rate-limited endpoint, and only for identities they actually control.

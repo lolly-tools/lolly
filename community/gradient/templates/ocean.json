@@ -2,27 +2,58 @@
   "id": "ocean",
   "name": "Ocean",
   "category": "Background",
-  "description": "Cool blues and sea green for calm, spacious backdrops.",
+  "description": "Deep blue water with light breaking through sea green.",
   "values": {
-    "count": 3,
-    "color1": "#38bdf8",
-    "color2": "#0e7490",
-    "color3": "#a5f3fc",
+    "count": 6,
+    "mode": "blend",
     "blend": "normal",
-    "spread": 90,
-    "blur": 14,
-    "grain": 15,
-    "grainBlend": "soft-light"
+    "blur": 0,
+    "grain": 8,
+    "grainBlend": "soft-light",
+    "spread": 80,
+    "color1": "#021a3a",
+    "color2": "#0a5fa8",
+    "color3": "#0e8fc0",
+    "color4": "#1cc0c4",
+    "color5": "#0b7f9c",
+    "color6": "#b4f5e4",
+    "pos1": {
+      "x": 66,
+      "y": 92
+    },
+    "pos2": {
+      "x": 98,
+      "y": 28
+    },
+    "pos3": {
+      "x": 62,
+      "y": 22
+    },
+    "pos4": {
+      "x": 28,
+      "y": 26
+    },
+    "pos5": {
+      "x": 6,
+      "y": 100
+    },
+    "pos6": {
+      "x": 3,
+      "y": 38
+    }
   },
   "presets": [
     {
       "id": "deep-water",
       "name": "Deep water",
-      "description": "Dark navy and teal well below the surface.",
+      "description": "Navy and teal well below the surface.",
       "values": {
-        "color1": "#0c4a6e",
-        "color2": "#1e3a8a",
-        "color3": "#155e75"
+        "color1": "#010a1c",
+        "color2": "#052a57",
+        "color3": "#07507f",
+        "color4": "#0c6d88",
+        "color5": "#064158",
+        "color6": "#3fb0b4"
       },
       "kind": "retired"
     },
@@ -31,9 +62,12 @@
       "name": "Lagoon",
       "description": "Bright turquoise over pale shallows.",
       "values": {
-        "color1": "#2dd4bf",
-        "color2": "#38bdf8",
-        "color3": "#d1fae5"
+        "color1": "#0a7f9e",
+        "color2": "#19b2c4",
+        "color3": "#3fd0c6",
+        "color4": "#86e8d2",
+        "color5": "#35c0c0",
+        "color6": "#f3fbe4"
       },
       "kind": "retired"
     },
@@ -42,11 +76,12 @@
       "name": "Storm",
       "description": "Grey swell with a cold blue break.",
       "values": {
-        "color1": "#334155",
-        "color2": "#0ea5e9",
-        "color3": "#94a3b8",
-        "grain": 55,
-        "blur": 6
+        "color1": "#121b27",
+        "color2": "#2c4157",
+        "color3": "#45617c",
+        "color4": "#7395ac",
+        "color5": "#38506a",
+        "color6": "#d5e4ea"
       },
       "kind": "retired"
     }

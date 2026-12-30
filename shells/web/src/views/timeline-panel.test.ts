@@ -6805,6 +6805,22 @@ test('a seek made before the first paint is applied when the content paints', ()
   } finally { h.teardown(); }
 });
 
+test('a bar built before the first paint takes its words from the box once that is on the canvas', async () => {
+  // A shared video link opens the panel first. The bars read "Box" and stayed grey
+  // until an edit, because nothing asked again after the canvas had drawn.
+  const h = mount([clip('one', 0, 3)]);
+  try {
+    const label = (): string => h.canvasEl.ownerDocument!.querySelector('[data-id="one"] .tl-clip-label')?.textContent ?? '';
+    const before = label();
+    paintSequence(h, 3000, { one: { 'data-t-start': '0', 'data-t-dur': '3000' } });
+    painted(h, 'one').innerHTML = '<div class="lolly-box-text">Three days to go</div>';
+    h.canvasEl.dispatchEvent(new dom.window.CustomEvent('lolly-canvas-painted'));
+    await frames(2);
+    assert.notEqual(before, 'Three days to go', 'precondition: the empty canvas had no words to read');
+    assert.equal(label(), 'Three days to go');
+  } finally { h.teardown(); }
+});
+
 // ── plans/179 T11: honest labels ─────────────────────────────────────────────
 
 test('a bar/chip says what it IS - never a bare "Clip"', () => {

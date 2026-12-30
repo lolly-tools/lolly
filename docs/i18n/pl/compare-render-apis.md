@@ -1,8 +1,8 @@
 # Lolly i API renderowania
 
-_Ostatnio sprawdzono: 5 listopada 2026._
+Lolly tworzy obrazy z szablonów na Twoim własnym komputerze, w CI lub na serwerze pod Twoją kontrolą. Możesz używać jej zamiast hostowanego API, takiego jak Bannerbear lub Placid. Kroki opisuje [Przejdź z hostowanego API renderującego](/info/work-move-from-render-api.html).
 
-Jeśli generujesz obrazy z szablonów przez API, ta strona opisuje, co się zmienia, gdy uruchamiasz taką produkcję na własnym urządzeniu, w CI lub na kontrolowanym przez siebie serwerze. [Przejście z hostowanego API renderowania](/info/work-move-from-render-api.html) podaje kolejne kroki.
+_Ostatnio sprawdzono: 5 listopada 2026._
 
 <!--i:eti-award-->
 ## Co hostowane API renderowania robią lepiej
@@ -19,11 +19,11 @@ Jeśli takiego rozwiązania szukasz, te usługi są dobrym wyborem.
 <!--i:eti-home-->
 ## Co daje własny hosting
 
-- **Twoje treści zostają w Twoich systemach.** Dane wejściowe, zasoby i wyniki znajdują się na wybranej przez Ciebie infrastrukturze. Renderowanie na urządzeniu lub w CI nie wymaga usługi.
-- **Reguły są w narzędziu.** Kolory, typografia, logotypy i zablokowane dane wejściowe pochodzą z Twojego [systemu projektowego](/info/brand-studio.html), więc wywołujący może zmienić tylko to, na co pozwalasz. [Lolly Work](/info/compare.html#what-runs-where) stosuje widoczność narzędzi i polityki danych wejściowych do każdego żądania.
-- **To samo narzędzie wszędzie.** Narzędzie renderuje z tych samych danych wejściowych na laptopie, w zadaniu CI lub na serwerze. Ludzie mogą edytować to samo narzędzie w aplikacji.
-- **Zapisy pozostają u Ciebie.** [Potwierdzenia renderowania](/info/work-renders.html#evidence-and-identity), ślad audytowy i Content Credentials tam, gdzie skonfigurujesz tożsamość podpisującą.
-- **Otwarty kod i brak opłat za użycie.** Uruchamiasz kod i płacisz tylko za własną infrastrukturę.
+- **Twoje treści zostają w Twoich systemach.** Dane wejściowe, zasoby i wyniki są na wybranej przez Ciebie infrastrukturze. Renderowanie na urządzeniu lub w CI nie wymaga żadnej usługi.
+- **Reguły są w narzędziu.** Kolory, pismo, logotypy i zablokowane dane wejściowe pochodzą z Twojego [systemu projektowego](/info/brand-studio.html), więc wywołujący może zmienić tylko to, na co pozwalasz. [Lolly Work](/info/compare.html#what-runs-where) stosuje do każdego żądania widoczność narzędzi i zasady danych wejściowych.
+- **To samo narzędzie wszędzie.** Narzędzie renderuje z tych samych danych na laptopie, w zadaniu CI i na serwerze. To samo narzędzie można edytować w aplikacji.
+- **Zapisy, które zachowujesz.** [Potwierdzenia renderowania](/info/work-renders.html#evidence-and-identity), ślad audytu, a tam, gdzie skonfigurujesz tożsamość do podpisywania, także Content Credentials.
+- **Open source i bez licznika.** Kod uruchamiasz samodzielnie i płacisz tylko za własną infrastrukturę.
 
 Przejmujesz pracę, którą te usługi wykonują za Ciebie. Trwały serwer wymaga trwałej bazy danych i magazynu wyników. Narzędzia wymagające przeglądarki potrzebują procesu roboczego Chromium. [Instalacja Lolly Work](/info/work-install.html) opisuje oba wymagania.
 

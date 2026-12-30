@@ -1,15 +1,15 @@
 # Hoe Lolly werkt
 
-Een Lolly-tool bevat de regels voor één soort bestand: de lay-out, de typografie, de kleuren en welke onderdelen anderen mogen wijzigen. Jij, een collega, een script of een AI-agent vult de velden in en elk bestand volgt die regels.
+Een Lolly-tool bevat de regels voor één soort bestand: de lay-out, de typografie, de kleuren en welke onderdelen anderen mogen wijzigen. Jij, een collega, een script of een AI-agent vult de velden in, en elk bestand volgt die regels.
 
 <!--i:eti-repeat-->
 ## Eén tool, jouw regels, veel bestanden
 
-De merkregels zitten in de tool. Stel de tool één keer in en elke uitvoer krijgt dezelfde typografie, kleur en tussenruimte, van één kaart tot een spreadsheet met rijen in twaalf talen.
+Stel de tool één keer in. Elk bestand krijgt dan dezelfde letter, kleur en witruimte, van één kaart tot een spreadsheet vol rijen in een tiental talen.
 
-![Een woordmerktool met één ingevuld veld: typografie, kleur en tussenruimte zijn vastgelegd toen de tool werd gemaakt](/info/shots/aud-rules-in-the-tool.svg)
+![De tool Wordmark met Form getypt in het tekstvak en het voltooide roze woordmerk naast de bediening](/info/shots/aud-rules-in-the-tool.svg)
 
-Wie het honderdste bestand maakt, typt alleen de woorden. Jij bepaalt hoe het werk wordt gecontroleerd en wie dat doet. Met Lolly hoef je minder te controleren en maak je het volgende bestand sneller.
+Wie het honderdste bestand maakt, typt alleen de tekst, dus er is minder te controleren.
 
 <!--i:eti-users-->
 ## Wie met een tool werkt
@@ -19,28 +19,26 @@ Drie rollen binnen een organisatie werken aan één campagnekaart.
 ![Een ontwerper legt de regels eenmalig vast in een tool; een ontwikkelaar voert hem uit via een script en iedereen kan de velden invullen; beide leveren afgeronde bestanden op](/info/diagrams/concepts/asset-relay.svg)
 
 ::: timeline
-- <!--i:pentool--> **Een ontwerper legt de regels vast.** Die maakt de kaart in Lolly Design met de typografie en kleuren van het merk en kiest vervolgens welke velden openblijven. Dat gebeurt één keer, zodat niemand de kaart nog handmatig hoeft te lokaliseren.
-- <!--i:code--> **Een ontwikkelaar schaalt de tool op.** Dezelfde tool draait elke nacht in een script via de opdrachtregel. Een actueel diagram of een nieuwe taalversie verschijnt zonder dat iemand het ontwerp opnieuw opent.
-- <!--i:people--> **Iedereen kan hem invullen.** Een verkoper in een vliegtuig, zonder netwerk en zonder ontwerpopleiding, opent de tool en maakt de kaart voor de vergadering van morgen.
+- <!--i:pentool--> **Een ontwerper bepaalt de regels.** Die maakt de kaart op in Lolly Design met de letters en kleuren van het merk en kiest daarna welke velden open blijven. Dat hoeft maar één keer.
+- <!--i:code--> **Een ontwikkelaar schaalt de tool op.** Dezelfde tool draait via de opdrachtregel in een nachtelijk script. Elke ochtend staat er een nieuwe grafiek of taalversie klaar.
+- <!--i:people--> **Iedereen kan de tool invullen.** Een verkoper in het vliegtuig, zonder netwerk en zonder ontwerpopleiding, opent de tool en maakt de kaart voor de afspraak van morgen.
 :::
 
 Het actuele diagram van de ontwikkelaar is een render zoals deze, gemaakt met een gegevensstring en een paar instellingen:
 
-![Een gestapeld vlakdiagram met een titel en drie reeksen in banden met een koel palet, waarbij assen, legenda en titel door het sjabloon zijn geplaatst in plaats van met de hand](/t/url-shot?url=%2F%23%2Ftool%2Fchart%3FchartType%3Darea%26stackMode%3Dstacked%26palette%3Dcool%26heading%3DProduct%2520mix%2520by%2520quarter%26full&width=1440&height=900&dpi=192&waitMs=2600&walker=1&format=svg&cropSelector=%23tool-canvas&dark=1&filename=ov2-lifecycle-chart)
-
-Dat de verkoper maar een minuut nodig heeft, komt door de regels van de ontwerper en het script van de ontwikkelaar. Elke rol werkt met dezelfde tool.
+![Een gestapeld vlakdiagram met titel, drie reeksen in een koel palet, assen en een legenda](/t/url-shot?url=%2F%23%2Ftool%2Fchart%3FchartType%3Darea%26stackMode%3Dstacked%26palette%3Dcool%26heading%3DProduct%2520mix%2520by%2520quarter%26full&width=1440&height=900&dpi=192&waitMs=2600&walker=1&format=svg&cropSelector=%23tool-canvas&dark=1&filename=ov2-lifecycle-chart)
 
 <!--i:eti-train-->
 ## Vier routes naar een bestand
 
 Elke route gebruikt dezelfde engine met dezelfde tool, dus het bestand dat een script maakt, komt overeen met het voorbeeld dat je in de app ziet.
 
-![URL-parameters en opdrachtregelargumenten worden hetzelfde invoermodel en gaan door één gedeelde runtime en exportbrug](/info/diagrams/concepts/one-render-path.svg)
+Elk besturingselement hieronder is gegenereerd uit een gedeclareerde input in `tool.json`. Jij schrijft de manifest-regel, de host tekent de widget, en hetzelfde model stuurt de CLI en de URL.
 
-- <!--i:people--> **In de app, één tegelijk.** Open een tool, vul de velden in en druk op **Export**. [Je eerste bestand maken](/info/make-something.html) begeleidt je daarbij.
-- <!--i:layers--> **In de app, veel tegelijk.** [Lolly Batch](/info/batch.html#make-many-versions-of-one-design) (`#/batch`) neemt een geplakte of geïmporteerde tabel en rendert één afgerond bestand per rij.
-- <!--i:cpu--> **Vanuit een script of een AI-agent.** De [CLI](/info/cli.html) voert een tool zonder grafische interface uit en via de [MCP-server](/info/mcp.html) kan een agent tools ontdekken en uitvoeren. Een link naar een tool bevat ook de invoer, dus een link is een volledige aanvraag.
-- <!--i:server--> **Via de server van je organisatie.** [Lolly Work](/info/organisation.html) rendert op de server volgens het aanmeld- en toolbeleid van je organisatie, bewaart taken die hervat kunnen worden en houdt de uitvoer beschikbaar voor downloaden of goedgekeurde bezorging.
+- <!--i:people--> **In de app, één voor één.** Open een tool, vul de velden in en druk op **Exporteren**. [Je eerste bestand maken](/info/make-something.html) loopt een voorbeeld met je door.
+- <!--i:layers--> **In de app, veel tegelijk.** [Lolly Batch](/info/batch.html#make-many-versions-of-one-design) (`#/batch`) neemt een geplakte of geïmporteerde tabel en rendert één kant-en-klaar bestand per rij.
+- <!--i:cpu--> **Vanuit een script of een AI-agent.** De [CLI](/info/cli.html) draait een tool zonder scherm, en via de [MCP-server](/info/mcp.html) kan een agent tools vinden en uitvoeren. Een link naar een tool bevat ook de invoer.
+- <!--i:server--> **Via de server van je organisatie.** [Lolly Work](/info/organisation.html) rendert op de server volgens het aanmeld- en toolbeleid van je organisatie, bewaart taken die het kan hervatten en houdt de uitvoer klaar om te downloaden of na goedkeuring te leveren.
 
 Welke route een taak kan gebruiken, hangt af van de formaten van de tool en de mogelijkheden van de host. Sommige formaten hebben een browser nodig, dus de opdrachtregel draagt ze over aan een browserlaag. [Renderen met de CLI](/info/cli-rendering.html) vermeldt welke formaten waar worden gerenderd.
 

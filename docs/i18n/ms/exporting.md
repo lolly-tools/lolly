@@ -1,280 +1,231 @@
 # Eksport fail
 
-Tekan **Export**, separuh kiri pil **Export | Save**, pilih format di sebelah nama fail dan tekan **Download**. Fail dibuat pada peranti anda.
+Tekan **Eksport**, pilih format dan tekan **Muat turun**. Lolly membuat fail itu pada peranti anda.
 
-Fail mengandungi apa yang anda lihat pada kanvas. Menu format hanya menyenaraikan apa yang boleh dibuat alat ini dalam pelayar ini.
+![Poster peta jalan Brisbane dalam skema warna Beach, dengan panel eksport terbuka di sebelah poster: nama fail, format, saiz dan rekod skema warna](/t/url-shot?url=%2F%23%2Ftool%2Fstreet-map%3Fcity%3DBrisbane%26view%3D0.35%252C292.5%252C292.5%252C900%252C900%26frame%3Dposter%26heading%3DBrisbane%26subheading%3DForm%252017.07.27%26background%3D%2523f2e1bf%26roadColor%3D%257Bcolor.semantic.secondary%257D%26waterColor%3D%257Bcolor.semantic.primary%257D%26majorRoadWeight%3D5%26minorRoadWeight%3D2%26waterWeight%3D14%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522beach%2522%257D%26filename%3Dform-poster%26options&width=1240&height=800&dpi=192&waitMs=3500&format=svg&walker=1&dark=1&css=%23tool-inputs%7Bdisplay%3Anone%21important%7D%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&drive=click%3A.export-protection%20.protection-head%3Bwait%3A400&filename=export-panel)
 
-Kebanyakan tugas memerlukan salah satu daripada tiga format:
+<!--i:eti-checklist-->
+## Eksport dalam empat langkah
 
-| Untuk | Pilih | Sebab |
-|---|---|---|
-| Skrin, mesej atau slaid | **PNG** | Setiap apl boleh membukanya, dan ia mengekalkan latar belakang lutsinar apabila alat menawarkannya |
-| Halaman siap, atau apa-apa yang dicetak | **PDF** | Saiz halaman sebenar yang tercetak seperti rupanya; **Print PDF**, apabila alat menawarkannya, ialah versi CMYK untuk mesin cetak |
-| Karya seni yang mesti kekal tajam pada sebarang saiz | **SVG** | Bentuk vektor |
-
-::: check Semak fail pada saiz yang akan digunakan
-Sebelum anda menghantar fail, buka pada skrin yang menjadi tujuannya atau cetak pada saiz sebenarnya.
+::: steps
+- <!--i:eti-upload--> **Tekan Eksport** Butang ini ialah separuh kiri pil **Eksport | Simpan**. Pada telefon, cari butang **Eksport**.
+- <!--i:eti-file--> **[Pilih format](#pick-a-format)** Menunya di sebelah nama fail.
+- <!--i:eti-crop--> **[Tetapkan saiz](#size-and-print-units)** Gunakan piksel untuk skrin dan milimeter untuk cetakan.
+- <!--i:eti-download--> **Tekan Muat turun** Kemudian [cari fail itu](/info/find-your-work.html#find-a-file-you-downloaded) dalam folder muat turun anda.
 :::
 
-::: details Kelulusan dan penghantaran dengan Lolly Work (pilihan)
-[Organisasi yang menjalankan Lolly Work](/info/organisation.html) boleh memilih format dan tetapan eksport yang dilihat ahlinya. Apabila kelulusan diperlukan, **Request approval** menggantikan **Download**. Ikuti dasar yang ditunjukkan instans anda.
+Buka salah satu daripada ini dan eksport satu salinan.
 
-Lolly Work juga boleh menghantar fail ke destinasi S3, WebDAV dan HTTP yang dikonfigurasi, dengan langkah kelulusan, resit penghantaran dan rekod audit. Penghantaran itu menghantar fail ke perkhidmatan organisasi. Muat turun biasa kekal pada peranti anda. Destinasi Send peribadi dan penghantaran organisasi dikonfigurasi secara berasingan.
-
-Pengendali menyediakan ini dengan [panduan penghantaran organisasi](/info/work-delivery.html). Untuk render pelayan dan kelompok yang beratur, lihat [Kelompok dan automasi CLI](/info/cli-automation.html#organisation-jobs-with-lolly-work).
+::: try doors-post business-card build-week
 :::
-
-<!--i:eti-cpu-->
-## Cara eksport berfungsi
-
-Tiga laluan menghasilkan fail. Kebanyakan alat **merender kanvas**. Format teks dan data (HTML, Markdown, TXT, JSON, CSV, ICS, VCF) **dijana daripada kandungan alat**. Utiliti privasi seperti *Lolly Strip Hidden Data* **mengubah fail yang anda pilih** pada peranti anda. Hasilnya tiada kanvas, tera air atau metadata tambahan.
-
-![Tiga laluan eksport bertemu pada fail siap: render kanvas, jana teks atau data daripada kandungan, atau ubah fail pilihan pada peranti.](/info/diagrams/concepts/three-export-paths.svg)
-
-Pengarang alat memilih tindakan yang ditawarkan panel eksport. Set lalai ialah Copy, Download dan Save.
-
-- <!--i:download--> **Download** menyimpan fail. Jika anda tidak menjumpainya selepas itu, lihat [Cari fail yang anda muat turun](/info/find-your-work.html#find-a-file-you-downloaded).
-- <!--i:photos--> **Copy** meletakkan imej pada papan keratan anda. Apabila pelayar tidak boleh menyalin imej, Copy memuat turun fail sebaliknya dan memberitahu anda.
-- <!--i:folder--> **Save** menyimpan reka bentuk semasa dalam Projects dan tidak pernah memuat turun fail. **Save as**, di sebelah **Download**, bertanya tempatnya (lihat [Menyimpan dan menyambung](/info/using.html#saving-continuing)).
-- <!--i:link--> **Share** membuka dialog Share: pautan yang menghasilkan semula reka bentuk, togol semasa lawatan (skrin penuh, panel eksport, muat turun atau salin semasa dibuka) dan **Shortest link** pilihan yang memuatkan keadaan ke dalam token padat (lihat [Mod URL](/info/url-mode.html)).
-
-**Send to**, kad dalam panel eksport, menghantar fail ke perkhidmatan yang anda sambungkan. Selepas penghantaran ke Google Drive, Nextcloud, bucket S3, Dropbox atau OneDrive, **Create a share link** boleh membuat pautan di sana tanpa muat naik kedua. Bahagian **Share through your cloud** dalam dialog Share menghantar fail `.lolly` dan membuat pautannya dalam satu langkah. Panel pautan menunjukkan siapa yang boleh membuka pautan, tempat fail disimpan dan masa pautan tamat tempoh. **Links you've shared**, dalam dialog Share, membolehkan anda berhenti berkongsi. Pautan Nextcloud boleh mempunyai kata laluan dan tarikh tamat tempoh. Pautan S3 bertahan 1 hingga 7 hari dan tidak boleh dihentikan lebih awal. Lolly tidak menyimpan salinan fail atau token daftar masuk pada pelayan. [Privasi](/info/privacy.html#every-network-request-the-app-can-make) menyenaraikan perkara yang diterima setiap perkhidmatan.
-
-![Panel eksport - format, saiz dan tindakan Copy / Download / Save / Share](/t/url-shot?url=%2F%23%2Ftool%2Fstreet-map%3Fcity%3DBrisbane%26view%3D0.35%252C292.5%252C292.5%252C900%252C900%26frame%3Dposter%26heading%3DBrisbane%26subheading%3DForm%252017.07.27%26background%3D%2523f2e1bf%26roadColor%3D%257Bcolor.semantic.secondary%257D%26waterColor%3D%257Bcolor.semantic.primary%257D%26majorRoadWeight%3D5%26minorRoadWeight%3D2%26waterWeight%3D14%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522beach%2522%257D%26filename%3Dform-poster%26options&width=1240&height=800&dpi=192&waitMs=3500&format=svg&walker=1&dark=1&css=%23tool-inputs%7Bdisplay%3Anone%21important%7D%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&drive=click%3A.export-protection%20.protection-head%3Bwait%3A400&filename=export-panel)
-
-Apabila reka bentuk membenamkan render alat lain, seperti kotak imej Lolly Design yang memegang pautan QR Code, eksport induk melukis render bersarang itu. Ia kekal vektor dalam SVG dan PDF dan dirasterkan dalam PNG, JPG dan WebP. Render terbenam tidak mendapat tera air atau asal-usul sendiri; hanya fail siap yang mendapatnya. Eksport HTML, Markdown dan TXT tidak boleh memegang render tergubah.
 
 <!--i:eti-file-->
 ## Pilih format
 
-Nama fail dan menu format terletak bersama sebagai satu pasangan `name.format`, di bawah **Download**.
-
-![Medan nama fail bergabung dengan pemilih format, jadi eksport dibaca sebagai satu pasangan name.format](/t/url-shot?url=%2F%23%2Ftool%2Fstreet-map%3Fcity%3DBrisbane%26view%3D0.35%252C292.5%252C292.5%252C900%252C900%26frame%3Dposter%26heading%3DBrisbane%26subheading%3DForm%252017.07.27%26background%3D%2523f2e1bf%26roadColor%3D%257Bcolor.semantic.primary%257D%26waterColor%3D%2523ef9275%26majorRoadWeight%3D5%26minorRoadWeight%3D2%26waterWeight%3D8%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522afternoon%2522%257D%26filename%3Dform-poster%26format%3Dpdf%26options&width=1440&height=900&dpi=192&waitMs=2000&format=svg&cropSelector=.filename-extension&walker=1&dark=1&css=.filename-extension%7Bpadding%3A14px%2060px%2014px%2018px%21important%3Bbox-sizing%3Aborder-box%7D&filename=exp-format-picker)
-
-Mulakan dari tempat fail itu akan pergi. Setiap kad menyenaraikan format yang sesuai untuk destinasi itu.
+| Untuk | Pilih |
+|---|---|
+| Skrin, mesej atau slaid | **PNG** |
+| Halaman, atau apa-apa yang anda cetak | **PDF** |
+| Logo yang mesti kekal tajam pada sebarang saiz | **SVG** |
 
 ::: figure exporting-format-chooser
-Enam destinasi dan format yang sesuai untuk setiap satu.
+Format bagi setiap jenis kegunaan.
 :::
 
-Logotaip yang ditetapkan dalam muka taip sistem reka bentuk anda dieksport sebagai SVG dengan setiap huruf sebagai laluan bergaris luar. Fail kekal tajam pada sebarang saiz.
-
-Teks dalam bahasa lain bergantung pada fon yang anda ada. Apabila fon dalam sistem reka bentuk anda mempunyai huruf itu, SVG dan PDF melukisnya sebagai garis luar, dibentuk dan mengikut susunan bacaan, termasuk baris kanan ke kiri. Apabila tiada satu pun yang mempunyainya, Lolly menggunakan [fon sandaran](/info/fallback-fonts.html), dan kad eksport menunjukkan fon itu. Teks yang tidak diliputi mana-mana fon sandaran kekal sebagai teks langsung dalam SVG, dilukis oleh fon pemapar sendiri. Dalam PDF, EPS atau WMF, dan dalam EMF dengan **Outline fonts** hidup, teks itu menjadi gambar. Perkataan itu kelihatan seperti pada halaman tetapi tidak boleh dipilih atau dicari. Kad eksport menyenaraikan tulisan itu. Tambah fon dengan huruf tersebut untuk mengekalkannya sebagai teks vektor.
-
-![Logotaip garis halus dengan jarak huruf lebar berbunyi Aurora, jenis karya vektor tulen yang dimaksudkan oleh baris SVG dalam jadual](/t/url-shot?url=%2F%23%2Ftool%2Fgrowth%3FseedShape%3Dring%26symmetry%3Dradial-6%26seed%3D27%26density%3D34%26steps%3D150%26weight%3D7%26color1%3D%25237476e0%26color2%3D%2523b6f1f1%26color3%3D%2523fdec9e%26background%3D%252309141a%26_themes%3D%257B%2522%2522%253A%2522dark%2522%252C%2522colourway%2522%253A%2522midnight%2522%257D%26full&width=1240&height=560&dpi=192&waitMs=5000&cropSelector=%23tool-canvas&walker=1&format=svg&filename=vt-wordmark-vector)
-
 ::: details Setiap format dan kegunaannya
-| Anda mahu | Gunakan | Sebab |
-|---|---|---|
-| Logo tajam atau karya seni yang boleh diskalakan | **SVG** | Vektor: boleh diskala, kecil dan boleh disunting; kesan yang tidak dapat dilukis oleh eksport vektor dibenamkan sebagai imej |
-| Vektor untuk apl Office dan Windows | **EMF** | Ditampal sebagai vektor boleh sunting ke dalam PowerPoint dan Word, dengan teks langsung; Google Drive membukanya dalam Google Drawings |
-| Vektor untuk apl cetakan dan reka bentuk | **EPS**, atau **EPS (CMYK)** | Vektor PostScript untuk Illustrator dan aliran kerja mesin cetak |
-| Vektor untuk mesin pemotong | **DXF** | Pemotong laser, plotter vinil dan CNC: laluan garis luar dalam milimeter |
-| Dek slaid boleh sunting | **PowerPoint** (PPTX) | Teks dan bentuk boleh sunting asli, dengan imej dan vektor kekal boleh diekstrak |
-| Dokumen teks boleh sunting | **Word** (DOCX) atau **OpenDocument** (ODT) | Perenggan dan tajuk yang boleh terus disunting oleh pemproses perkataan (Lolly Doc Studio) |
-| Reka letak untuk InDesign | **InDesign IDML (static subset)** | Teks, segi empat, bujur dan imej, satu hamparan bagi setiap artboard (Lolly Design) |
-| Dokumen Penpot boleh sunting | **Penpot** | Papan, bentuk, teks dan token berpaut |
-| Foto atau imej serba guna | **PNG** (tanpa kehilangan) atau **JPG** (lebih kecil) | Raster sejagat |
-| Imej moden yang lebih kecil | **WebP** atau **AVIF** | Mampatan lebih baik, dengan ketelusan |
-| Cetakan | **PDF**, atau **Print PDF** (CMYK) | Saiz halaman sebenar; CMYK untuk mesin cetak |
-| Raster cetakan untuk mesin cetak | **Print TIFF** (CMYK) | Piksel DeviceCMYK untuk RIP |
-| Beranimasi untuk web | **GIF** | Dimainkan di mana-mana; fail lebih besar |
-| Beranimasi dengan warna penuh dan ketelusan sebenar | **APNG** | PNG beranimasi: tiada had palet |
-| Beranimasi, fail terkecil | **Animated WebP** | Warna penuh dan ketelusan, lebih kecil daripada GIF atau APNG |
-| Vektor beranimasi yang boleh diskalakan | **Animated SVG** | Serba lengkap; berulang dalam pelayar atau `<img>`, pada sebarang saiz (Lottie Ad) |
-| Animasi yang kekal boleh disunting | **dotLottie** | Bentuk, laluan dan kunci transformasi luar daripada garis masa Lolly Design |
-| Penyerahan kepada Premiere | **Premiere XML + media** | Klip bermasa dan media asal untuk Premiere (Lolly Design) |
-| Video untuk media sosial dan perkongsian | **MP4** atau **WebM** | Kualiti terbaik untuk saiz fail (lihat [Video](#video)) |
-| Kapsyen | **SRT** atau **VTT** | Teks bermasa untuk pemain video (Captions, Audiogram dan Record) |
-| Kapsyen siaran | **TTML** atau **SCC** | Teks bermasa IMSC1.1, atau kapsyen pop-on CEA-608 (Captions; lihat [Kapsyen siaran](#broadcast-captions)) |
-| Kursus latihan | **SCORM (LMS)** | Laman web, pakej SCORM atau xAPI yang mempunyai versi (lihat [SCORM](#scorm-course-packages)) |
-| Teks kaya atau tandatangan e-mel | **HTML** | Ditampal dengan pemformatan ke dalam klien e-mel |
-| Animasi yang dimainkan dalam pelayar | **HTML** | Pemain dalam satu fail, daripada garis masa Lolly Design atau Snippet (lihat [Video](#video)) |
-| Kandungan biasa | **MD** atau **TXT** | Teks sahaja |
-| Acara kalendar | **ICS** | Diimport ke dalam mana-mana apl kalendar |
-| Kad kenalan | **VCF** | Diimport ke dalam buku alamat |
-| Data berstruktur untuk diimport semula | **JSON** atau **CSV** | Mengeksport dan mengimport semula kandungan alat |
-| Favicon | **ICO** | Ikon laman pelbagai saiz; **ZIP** menghimpunkan beberapa format |
+- **PNG**, **JPG**: gambar untuk mana-mana aplikasi. Fail JPG lebih kecil, dan PNG tidak kehilangan kualiti
+- **WebP**, **AVIF**: gambar yang lebih kecil untuk laman web
+- **SVG**: logo atau lukisan pada sebarang saiz. Kesan yang tidak dapat dilukis oleh SVG dimasukkan sebagai gambar
+- **EMF**: lukisan untuk PowerPoint, Word atau Google Drawings, dengan teks yang boleh anda sunting
+- **EPS**, **EPS (CMYK)**: lukisan untuk Illustrator atau kedai cetak
+- **DXF**: garisan potong untuk pemotong laser, plotter vinil atau mesin CNC
+- **PDF**: halaman yang dicetak pada saiz sebenarnya
+- **Print PDF**, **Print TIFF**: fail CMYK untuk mesin cetak
+- **PowerPoint**, **Word**, **OpenDocument**: slaid dan dokumen yang boleh disunting orang
+- **Penpot**, **InDesign IDML (static subset)**: susun atur untuk dibuka dalam Penpot atau InDesign
+- **MP4**, **WebM**: video
+- **GIF**, **APNG**, **WebP Animasi**: gambar bergerak tanpa bunyi
+- **Animated SVG**: lukisan bergerak yang berulang pada sebarang saiz (Lottie Ad)
+- **dotLottie**, **Premiere XML + media**: garis masa Lolly Design untuk alat Lottie atau Premiere
+- **MP3**, **WAV**, **M4A**, **Opus**: bunyi tanpa gambar
+- **SRT**, **VTT**: kapsyen untuk pemain video
+- **TTML**, **SCC**: [kapsyen untuk siaran](#broadcast-captions)
+- **HTML**: e-mel, tandatangan e-mel, halaman web atau animasi yang dimainkan dalam pelayar
+- **MD**, **TXT**: teks biasa
+- **ICS**, **VCF**: acara kalendar atau kad kenalan
+- **CSV**, **JSON**: data untuk digunakan semula
+- **SCORM (LMS)**: [kursus latihan](#scorm-course-packages)
+- **ICO**: favicon atau ikon aplikasi dalam beberapa saiz
+- **ZIP**: beberapa fail bersama, seperti [e-mel dengan gambarnya](/info/create/email.html)
+
+[Setiap format yang boleh dibuka dan dibuat oleh Lolly](/info/formats.html) mempunyai kad bagi setiap satunya.
+:::
+
+::: details Teks dalam bahasa lain
+Apabila sesuatu fon dalam sistem reka bentuk anda mempunyai huruf itu, SVG dan PDF melukisnya sebagai garis luar. Apabila tiada fon yang mempunyainya, Lolly menggunakan [fon sandaran](/info/fallback-fonts.html), dan panel eksport menunjukkan yang mana satu.
+
+Teks yang tidak disokong oleh mana-mana fon menjadi gambar dalam PDF, EPS atau WMF, dan orang tidak boleh memilih atau mencari perkataan itu. Dalam SVG, perkataan itu kekal sebagai teks langsung. Panel eksport menyenaraikan skripnya. Tambah fon dengan huruf itu untuk mengekalkan perkataan sebagai teks vektor.
+:::
+
+::: details Alat di dalam reka bentuk
+Kotak imej dalam Lolly Design boleh menunjukkan alat lain, seperti carta. Carta itu kekal sebagai vektor dalam SVG dan PDF, dan menjadi piksel dalam PNG, JPG dan WebP. Fail HTML, Markdown dan TXT tidak menyertakan alat yang dibenamkan.
 :::
 
 ### Ketelusan
 
-Alat yang menyokongnya menawarkan togol latar belakang lutsinar, seperti **No BG**. PNG, WebP, AVIF, SVG, APNG dan Animated WebP mengekalkan ketelusan, dan GIF mengekalkan tepi tegas. JPG dan PDF sentiasa legap. TIFF meratakan imej pada warna putih, atau pada warna hitam dalam laluan [HDR](#hdr-bright-colours).
+Tandakan **Transparent background** dalam panel eksport. PNG, WebP, AVIF, SVG, APNG dan WebP animasi mengekalkan latar lutsinar, dan GIF mengekalkan tepi yang tegas. JPG dan PDF sentiasa mempunyai latar belakang.
 
 <!--i:eti-crop-->
 ## Saiz dan unit cetakan
 
-Eksport menggunakan saiz piksel asli alat melainkan alat menawarkan **dimensi**. Kemudian anda menetapkan lebar, tinggi dan **unit**:
-
-- **px** (lalai) ialah piksel tepat.
-- **mm, cm, in, pt** dan **pc** ialah saiz fizikal. Dengan unit fizikal, anda juga menetapkan **DPI** (300 secara lalai). **PDF** menjadi halaman sebenar pada saiz itu. **Raster** mendapat bilangan piksel untuk DPI itu dan merekodkan resolusinya. **SVG** mengekalkan unit fizikal dengan viewBox piksel.
-
-Untuk raster beresolusi lebih tinggi, masukkan lebar dan tinggi yang lebih besar, atau pilih unit fizikal dan naikkan DPI (piksel = saiz × DPI). Lebar `210`, tinggi `297` dan unit `mm` menghasilkan halaman A4.
+Tetapkan lebar, tinggi dan unit. Dalam `mm`, `cm`, `in`, `pt` atau `pc`, anda juga menetapkan **DPI**, yang bermula pada 300. Ini halaman A4:
 
 ![Baris dimensi ditetapkan kepada 210 kali 297 mm, dengan medan DPI ditunjukkan kerana unitnya fizikal](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools%26w%3D210%26h%3D297%26unit%3Dmm%26format%3Dpdf%26options&width=1440&height=900&dpi=192&waitMs=2000&format=svg&cropSelector=.export-dims&walker=1&dark=1&filename=exp-export-dims)
 
-<!--i:eti-images-->
-## Imej pegun daripada komposisi bermasa
+Untuk gambar yang lebih terperinci, gunakan lebar dan tinggi yang lebih besar atau DPI yang lebih tinggi.
 
-Daripada komposisi bermasa, seperti garis masa [Sequence](/info/sequence-editor.html) dalam Lolly Design, eksport imej pegun mengambil **bingkai pada penunjuk main**. Letakkan penunjuk main pada tempat gambar yang anda mahu dan eksport.
+::: details Apa yang dilakukan oleh setiap format dengan saiz cetakan
+- **PDF:** halaman pada saiz itu dengan tepat.
+- **PNG, JPG, WebP dan TIFF:** piksel untuk saiz itu pada DPI yang anda tetapkan, dengan resolusi direkodkan dalam fail.
+- **SVG:** unit cetakan, dengan viewBox dalam piksel.
 
-Untuk lebih daripada satu detik, gunakan medan **Frames** di sebelah saiz output. Ia muncul hanya untuk komposisi bermasa dan format imej pegun (PNG, JPG, WebP, SVG atau PDF). `1` memberikan bingkai pada penunjuk main. Nombor lebih tinggi memberikan sebanyak itu imej pegun, diagihkan secara sekata sepanjang jujukan:
-
-- PNG, JPG, WebP dan SVG dikembalikan sebagai satu ZIP: `<name>-01.png`, `-02.png` dan seterusnya.
-- PDF dikembalikan sebagai satu dokumen dengan bilangan halaman tersebut.
-
-Setiap imej pegun diambil dari tengah bahagiannya dalam garis masa, jadi yang pertama tidak pernah menunjukkan kemunculan yang masih separuh pudar dan yang terakhir tidak pernah menunjukkan detik kosong selepas klip tamat.
-
-::: figure exporting-contact-sheet
-Frames: 4 membahagikan jujukan kepada empat bahagian sama panjang dan mengambil bahagian tengah setiap satu.
-:::
-
-Gunakan Frames untuk papan cerita, helaian imej kecil untuk semakan atau karusel media sosial yang diambil daripada suntingan video. Bilangan dihadkan kepada 64. Apa-apa nilai lain yang ditaip ke dalam medan kembali kepada `1`. Setiap bingkai ialah imej pegun biasa, jadi bukti kelayakan, Imprint, unit fizikal dan DPI berfungsi seperti untuk satu eksport. Pautan eksport, CLI dan MCP meminta helaian yang sama dengan `cuts=` (lihat [Helaian imej kecil](/info/url-export.html#contact-sheets)).
-
-<!--i:eti-copy-->
-## Banyak fail serentak
-
-Lolly mempunyai tiga cara untuk bekerja dalam jumlah besar:
-
-::: cols
-## Jadual menjadi satu dokumen
-Alat yang dibina untuk membahagikan input jadual kepada halaman menukar setiap baris menjadi halaman. Tampal jadual daripada hamparan anda untuk mendapatkan satu PDF. Untuk membetulkan baris, sunting hamparan dan tampal semula. Battlecards ialah alat rujukannya. Ia berada dalam folder sumber terbuka `community` dan tidak disenaraikan pada lolly.tools.
-## CSV menjadi satu fail setiap baris
-**Batch** (`#/batch`) menerima CSV dan merender satu eksport untuk setiap baris, seperti lencana nama atau sijil, dihantar dalam ZIP. Lihat [Lolly Batch](/info/batch.html#make-many-versions-of-one-design).
-## Beberapa reka bentuk menerima satu suntingan
-**Lolly Multi-edit** membuka beberapa sesi tersimpan bersebelahan untuk membuat perubahan yang sama dalam setiap satu. Lihat [Lolly Multi-edit](/info/batch.html#edit-several-saved-designs-together).
-:::
-
-Alat dengan beberapa halaman, seperti Booklet, Print Sheet, Lolly Doc Studio atau Lolly Markdown Slides, mengeksport PNG, JPG, WebP, SVG dan format imej tunggal lain sebagai satu fail setiap halaman, dalam ZIP apabila terdapat beberapa fail. Print Sheet mengekalkan helaian penuhnya dan tanda potong pada DPI yang dipilih.
-
-Daripada **Projects**, **Render folder** mengeksport setiap sesi tersimpan dalam folder dan subfoldernya sebagai satu ZIP bersarang. **Render selection** melakukan perkara yang sama untuk pilihan berbilang. Satu sesi tersimpan dirender kepada failnya sendiri. Projects juga boleh berkongsi semula sesi tersimpan sebagai pautan alat yang membuka semula sesi dengan tetapan yang sama.
-
-<!--i:eti-pen-->
-## Fail yang kekal boleh disunting di tempat lain
-
-Sesetengah format menyerahkan kerja anda kepada aplikasi lain sebagai kandungan boleh sunting dan bukannya gambar.
-
-### PowerPoint (PPTX)
-
-Lolly Design, Lolly Markdown Slides, Booklet, Lolly Doc Studio, Lolly Chart, Diagrams, Flow Chart dan Agenda mengeksport dek PowerPoint, satu slaid setiap halaman. Setiap halaman dipecahkan kepada objek asli yang boleh disunting dan diekstrak oleh rakan sekerja:
-
-- <!--i:font--> **Teks** menjadi kotak teks PowerPoint boleh sunting dengan saiz fon, warna, berat, italik dan penjajaran reka letak. Dek Lolly Design menetapkan muka taip jenama pada setiap rentetan teks, walaupun tanpa induk slaid.
-- <!--i:pentool--> **Vektor** seperti logo dan ikon dibenamkan sebagai gambar SVG, dan PowerPoint boleh menjalankan *Convert to Shape* padanya.
-- <!--i:photos--> **Imej** dipindahkan sebagai gambar berasingan pada resolusi asli. Imej utama yang dipangkas mengekalkan imej penuh di sebalik pangkasan. Sebarang penapis atau adunan pada imej diterapkan secara kekal.
-- <!--i:layers--> **Latar belakang, sempadan dan garisan** menjadi bentuk segi empat dan garis. Bulatan, elips dan pil daripada Lolly Design kekal sebagai bentuk asli yang boleh disunting.
-
-![Panel eksport dengan PowerPoint dipilih: satu slaid setiap halaman, teks dan bentuk dikekalkan boleh sunting](/t/url-shot?url=%2F%23%2Ftool%2Fdeck-studio%3Foptions&width=1440&height=900&dpi=192&waitMs=2500&drive=click%3A%5Bdata-fmt-trigger%5D%3Bwait%3A400%3Bclick%3A%5Bdata-fmt%3D%22pptx%22%5D%3Bwait%3A800&cropSelector=.export-popup&walker=1&format=svg&dark=1&filename=exp-pptx)
-
-Reka letak ialah anggaran. Apa-apa yang tidak dapat diwakili secara asli oleh walker, seperti kawasan berpenapis atau bertopeng yang kompleks, dibenamkan sebagai gambar. Dek mempunyai satu saiz slaid, diambil daripada halaman pertama.
-
-PowerPoint juga ialah laluan masuk: [Jenamakan semula dek](/info/rebrand.html) memindahkan dek ke sistem reka bentuk anda, dan [Import reka bentuk](/info/design-import.html) membukanya dalam Lolly Design.
-
-### Penpot
-
-Kebanyakan alat yang mengeksport SVG turut mengeksport **fail Penpot** (`.penpot`).
-
-| Apa yang anda buat | Dalam Penpot |
-|---|---|
-| Teks | Objek teks boleh sunting |
-| Bentuk, laluan, kecerunan dan imej | Bentuk vektor boleh sunting |
-| Warna atau fon daripada token sistem reka bentuk | Pautan token langsung: sunting token dan setiap bentuk yang mewarisinya mengikutinya |
-| Keseluruhan reka bentuk | Komponen boleh guna semula dalam panel Assets |
-| Ilustrasi kompleks atau kanvas langsung | Imej terbenam; kandungan di sekelilingnya kekal boleh disunting |
-
-Daripada Lolly Design, setiap bingkai menjadi papan Penpot. Warna dan tipografi sistem reka bentuk masuk ke panel Assets dan set token penuhnya ke panel Tokens. Penpot menyimpan salinannya sendiri. Token yang disunting dalam Penpot kembali melalui import dalam [Lolly Design System Setup](/info/brand-studio.html).
-
-![Panel eksport dengan Penpot dipilih: fail .penpot, dan Send to Penpot di sebelah muat turun](/t/url-shot?url=%2F%23%2Ftool%2Fcard%3Fkind%3Dmessage%26size%3Dsquare%26heading%3DDoors%2520open%2520at%252016.00%26body%3DForm%252C%2520Brisbane.%252017%2520July%25202027.%26style%3Deditorial%26ground%3Dlead%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522morning%2522%257D%26filename%3Ddoors-open%26options&width=1000&height=640&dpi=192&waitMs=2000&drive=click%3A%5Bdata-fmt-trigger%5D%3Bwait%3A400%3Bclick%3A%5Bdata-fmt%3D%22penpot%22%5D%3Bwait%3A800&walker=1&format=svg&dark=1&css=%23tool-sidebar%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=exp-penpot)
-
-Untuk membuka fail, mulakan Penpot, pilih projek dan pilih **Import**. Jika anda mendaftar masuk ke Penpot daripada panel eksport, **Send to Penpot** mengimport fail untuk anda.
-
-### Word, OpenDocument dan InDesign
-
-**Lolly Doc Studio** mengeksport **Word** (DOCX) dan **OpenDocument** (ODT) dengan perenggan dan tajuk boleh sunting. Fail Word menetapkan fon dan warna teks jenama melalui gaya dokumen, mengikut saiz halaman yang anda pilih dan menambah PNG di samping logo SVG untuk apl yang tidak boleh melukis SVG.
-
-**Lolly Design** mengeksport **InDesign IDML (static subset)**: teks, segi empat, bujur dan imej PNG atau JPEG, satu hamparan bagi setiap artboard. Pemformatan sebaris yang disokong kekal boleh disunting, imej disertakan dalam `Links` dan koordinat menjadi poin InDesign. Pemautan semula, penggantian fon dan pembalutan teks yang berubah mungkin memerlukan perhatian. Kesan, animasi, rangkaian teks tergubah dan geometri yang tidak disokong menghentikan eksport dengan laporan yang menyenaraikannya. IDML tidak mengekalkan dokumen asal. Hantar PDF untuk karya seni siap.
-
-### Garis masa: dotLottie dan Premiere
-
-Daripada garis masa Lolly Design, **dotLottie** menulis animasi yang kekal boleh disunting dalam alat Lottie; [Animasi Lottie](/info/sequence-editor.html#lottie-animations) menyenaraikan perkara yang dikekalkannya. **Premiere XML + media** membungkus klip bermasa dan media asalnya untuk Premiere; lihat [Pertukaran Premiere XML](/info/sequence-editor.html#premiere-xml-exchange).
-
-### SCORM (pakej kursus)
-
-Eksport kursus dimatikan sehingga anda menghidupkan **Training and courses** di bawah Settings → Preferences → Feature flags.
-
-Kemudian pilih **Export course** daripada alat yang disokong, folder projek atau pilihan. Dalam Lolly Design, memilih **SCORM (LMS)** dan **Download** membuka aliran kerja kursus yang sama. Lolly menyimpan kerja, menunjukkan kandungan dan susunan kursus untuk semakan, kemudian membuka modul dan dialog eksportnya.
-
-- <!--i:layers--> Pilih bentuk penyampaian bagi setiap sumber: halaman pegun, gerakan sebagai video, audio atau sumber yang boleh dimuat turun. Tambah teks pelajaran dan alternatif bacaan dalam modul.
-- <!--i:clock--> Pratonton pemain pelajar dan semak penerangan serta kapsyen. Gerakan, termasuk animasi senyap, disertakan sebagai video.
-- <!--i:document--> Pilih Website, SCORM 1.2, SCORM 2004 4th Edition atau sasaran xAPI percubaan. Semak kandungan dan saiz ZIP, kemudian simpan dan muat turun versi yang disemak.
-- <!--i:check--> Penyelesaian memerlukan pengesahan bagi setiap pelajaran wajib dan pemilihan Finish.
-
-![Panel eksport pada dek Lolly Design dengan SCORM (LMS) dipilih](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Ftemplate%3Dfeature-tour%26format%3Dscorm%26options&width=1440&height=900&dpi=192&waitMs=3500&css=.fc-insp%7Bdisplay%3Anone!important%7D.edge-dock-slot--fill%7Bflex%3A1%201%20auto!important%3Bheight%3Aauto!important%3Bmax-height%3Anone!important%3Boverflow%3Avisible!important%7D.export-popup.is-floating%7Bheight%3Aauto!important%7D.export-popup-body%7Bmax-height%3Anone!important%3Boverflow%3Avisible!important%7D&drive=click:.edge-dock-tab%3Ahas-text%28%22Export%22%29;wait:600&cropSelector=.export-popup&walker=1&format=svg&dark=1&filename=exp-scorm)
-
-Pakej mengandungi kandungan siapnya dan tidak memerlukan akaun Lolly. Letakkan ZIP Website pada hos HTTP(S); import ZIP LMS tanpa perubahan. Uji destinasi sebelum anda berkongsi kursus. Untuk kursus yang dibina daripada beberapa karya tersimpan, lihat [Buat kursus latihan](/info/training-creators.html).
-
-### Kapsyen siaran
-
-Alat Captions juga boleh mengeksport **TTML** dan **SCC**. Kedua-duanya ditulis daripada senarai kiu yang sama seperti fail SRT dan VTT, jadi perkataan dan masanya sepadan.
-
-- **TTML** ialah IMSC1.1 Text Profile, dengan waktu jam berdasarkan masa media dan satu kawasan di tengah bawah. Ia tidak membawa warna, fon atau kedudukan bagi setiap kapsyen, kerana kapsyen Lolly hanya mengandungi masa mula, masa tamat dan teks.
-- **SCC** membawa kapsyen pop-on CEA-608 pada saluran 1 dengan 29.97 bingkai sesaat serta kod masa drop-frame. Ia menyokong aksara asas Amerika Utara serta aksara khas dan lanjutan. Jika kapsyen mempunyai aksara yang tiada dalam set itu, eksport berhenti dan menyatakan aksara tersebut. Setiap kapsyen dibalut kepada 32 lajur dan paling banyak 15 baris. Kapsyen yang tidak dapat dimuatkan sebelum masa mulanya dilewatkan beberapa bingkai.
-- Kapsyen roll-up dan paint-on tidak ditulis.
-
-::: note SCC belum disemak dalam alat siaran
-Ia juga belum dicuba pada penyahkod perkakasan. Uji fail dalam aliran pemprosesan anda sendiri sebelum penghantaran.
-:::
-
-### DXF (fail pemotongan)
-
-Lolly Asset Export, Diagrams, Growth, Lolly Logo Wall, QR Code, Street Map, Wayfinding dan Wordmark mengeksport **DXF**, format pertukaran AutoCAD R12 yang dibaca oleh pemotong laser, plotter vinil dan perisian CNC. Geometri ditulis sebagai laluan garis luar dalam milimeter dan teks dijadikan garis luar. Warna dipetakan kepada AutoCAD Color Index terdekat, yang biasanya menentukan operasi pemotong. DXF hanya untuk seni garisan: kawasan fotografi atau berpenapis tiada laluan pemotongan dan digugurkan dengan amaran. Gunakan SVG atau PDF untuk mengekalkan kandungan raster. Teks yang tidak diliputi mana-mana fon, termasuk [fon sandaran](/info/fallback-fonts.html), menghentikan eksport dengan mesej yang memetik teks itu.
-
-Reka bentuk Street Map terdiri sepenuhnya daripada lejang, jadi setiap jalan dan terusan menjadi laluan pemotongan.
-
-::: showcase
-![Render Street Map Paris dalam dakwat pada latar krim - seni garisan tulen, jadi setiap lejang dikekalkan apabila dihantar ke pemotong](/t/url-shot?url=%2F%23%2Ftool%2Fstreet-map%3Fcity%3Dparis%26roadColor%3D1a1a2e%26waterColor%3D93c5fd%26background%3Dfaf7f2%26full&width=1440&height=900&dpi=96&waitMs=3200&cropSelector=%23tool-canvas&walker=1&format=svg&dark=1&filename=vt-street-map-cut)
-
-Skrol, dan kamera bergerak ke belakang melalui geometri: tujuh laluan dan tiada piksel. Pemotong membaca fail yang sama.
+Alat tanpa medan saiz mengeksport pada saiz pikselnya sendiri.
 :::
 
 <!--i:eti-stamp-->
 ## Cetakan
 
-**Print PDF** menulis CMYK berdasarkan keadaan mesin cetak bernama, **Coated FOGRA39** secara lalai. Sampel warna jenama dengan nilai dakwat yang diukur mengekalkan nilai itu. Warna lain ditukar melalui profil mesin cetak: profil Coated FOGRA39 Lolly sendiri secara lalai, atau profil anda sendiri apabila anda memilih baris **Embed**nya. Kelabu dan hitam kekal pada plat hitam sahaja, jadi teks kecil tidak boleh tersasar penjajarannya. FOGRA51, SWOP dan GRACoL menggunakan penukaran peranti standard. Teks hitam juga mencetak tindih warna di bawahnya, jadi mesin cetak yang sedikit tersasar penjajarannya tidak meninggalkan tepi putih di sekeliling huruf. **Print TIFF** menulis piksel DeviceCMYK untuk RIP. Kawalan Colour profile mengawal kedua-duanya ([Profil warna](#colour-profiles)). Print TIFF dan **EPS (CMYK)** memisahkan warna melalui profil mesin cetak yang sama seperti Print PDF.
+Pencetak pejabat memerlukan **PDF**. Kedai cetak memerlukan **Print PDF**, iaitu fail CMYK. Tandakan **Marks & bleed** untuk menambah bleed, tanda potong dan bar warna, dan tetapkan bleed dalam milimeter.
 
-**Print marks & bleed** mempunyai kadnya sendiri pada format cetakan: bleed dalam milimeter serta Crop, Registration, Bleed, Colour bars dan Stamp details. Stamp details mencetak tarikh, alat dan nama anda pada jidar. Nama atau nama alat dalam huruf yang tiada dalam fon jidar, seperti Arab, Cina, Cyrillic atau emoji, dilukis sebagai gambar dalam warna kelabu yang sama. Kad eksport menyenaraikan tulisan itu.
+::: details Profil cetakan, dakwat hitam dan tanda cetak
+**Profil** menetapkan piawaian cetakan. Yang lalai ialah **Coated FOGRA39**, dan FOGRA51, SWOP dan GRACoL ada dalam menu yang sama. Warna sistem reka bentuk yang mempunyai nilai dakwatnya sendiri mengekalkan nilai itu. Warna lain ditukar melalui profil FOGRA39 Lolly, atau melalui profil anda sendiri apabila anda memilih baris **Embed** profil itu. FOGRA51, SWOP dan GRACoL menggunakan penukaran standard.
 
-Sesetengah alat, seperti *Booklet*, membina **PDF berbilang halaman**: kulit, kandungan yang mengalir ke seberapa banyak halaman yang diperlukan dan halaman belakang. Setiap halaman ialah halaman PDF potret sebenar dalam A4, US Letter atau A5. Anda boleh memaksa mana-mana blok ke halaman baharu. Ini ialah dokumen RGB tanpa tanda pangkas atau bleed; tanda itu milik Print PDF satu halaman. PDF Lolly Design juga boleh menjadi **Notes handout**: halaman potret bagi setiap slaid dengan nota pembentangnya di bawah.
+Warna kelabu dan hitam dicetak pada plat hitam sahaja, jadi tulisan kecil dicetak dengan bersih. Tulisan hitam dicetak tindih di atas warna di bawahnya, jadi anjakan kecil pada mesin cetak tidak meninggalkan tepi putih.
 
-**Sebelum anda mengeksport.** Kad **Before you export** di bahagian bawah panel menunjukkan apa yang akan dilihat kedai cetak: format, saiz dan bleed, kawasan potong dan bleed, liputan dakwat, bilangan plat dan halaman, dengan keputusan di sebelah tajuknya. Kad tidak pernah menyekat eksport. Lolly Design sentiasa menunjukkan kad dengan semakannya sendiri, termasuk peraturan organisasi sistem reka bentuk lapisan demi lapisan dan isyarat penulisan untuk teks dokumen ([Sebelum anda mengeksport](/info/design.html#before-you-export)). Lolly Design menambah semakan cetakan ini apabila **Print preflight** hidup. Dalam alat lain, hidupkan **Print preflight** di bawah Settings → Preferences → Feature flags. Ia dimatikan secara lalai, dan penempatan Lolly Work boleh menghidupkannya untuk ahlinya.
+**Print TIFF** ialah piksel CMYK untuk kedai cetak yang meminta TIFF. Print TIFF dan **EPS (CMYK)** menggunakan profil cetakan yang sama.
 
-**Selepas anda mengeksport.** Lolly membaca semula fail siap dan membandingkannya dengan pilihan anda: format, saiz piksel atau halaman, panjang klip, latar belakang lutsinar, warna CMYK, HDR, Content Credentials dan kata laluan PDF atau ZIP. Apa-apa yang berbeza ditulis pada kad eksport. Setiap ukuran datang daripada fail, bukan sekali-kali daripada tetapan. Sifat yang tidak dapat dipastikan daripada fail tidak dikira sebagai padanan. Baris perintah menulis perbandingan penuh dengan `--export-report` (lihat [Render dengan CLI](/info/cli-rendering.html)).
-
-::: details Semakan kebolehcapaian PDF dari baris perintah
-**Semakan kebolehcapaian PDF.** Untuk PDF, baris perintah juga menyenaraikan 32 semakan kebolehcapaian dalam fail `--export-report`, di bawah `pdfAccessibility`. Setiap semakan mempunyai id, penerangan ringkas, hasil dan lokasi masalah yang ditemuinya dalam fail:
-
-- **Passed**: semakan meneliti sesuatu dan tidak menemui kesalahan.
-- **Failed**: semakan menemui masalah. Nombor halaman atau tagnya disenaraikan.
-- **Not applicable**: fail tiada perkara jenis itu untuk diteliti, seperti semakan jadual dalam fail tanpa jadual. Ini tidak menyatakan apa-apa tentang fail.
-- **Needs a person**: enam semakan tidak boleh dinilai oleh program (susunan bacaan, kontras warna, kelipan, skrip, had masa dan pautan berulang).
-
-Senarai itu bukan keputusan. Ia tidak menyatakan bahawa PDF memenuhi PDF/UA atau bahawa orang yang menggunakan teknologi bantuan boleh menggunakan PDF itu. Seseorang masih perlu menyemak fail dengan pembaca skrin. PDF Lolly sendiri gagal dalam semakan pengetagan pada masa ini, kerana pengeksport belum menulis tag. Semakan membaca fail pada peranti anda dan tidak mengubah apa-apa. Fail yang memerlukan kata laluan dinyatakan sebagai belum disemak, bukan lulus. Untuk menyemak PDF yang dihantar kepada anda, seretnya ke [Lolly Strip Hidden Data](/info/utilities.html), yang menunjukkan senarai sama di bawah **PDF accessibility checks**.
+**Butiran cop** mencetak tarikh, alat dan nama anda pada jidar. Nama dalam huruf yang tiada dalam fon jidar, seperti Arab atau Cina, dilukis sebagai gambar.
 :::
 
-Semakan Inspector Lolly Design dan perbandingan jenama dalam Lolly Design System Setup meneliti reka bentuk. Kedua-dua kad ini meneliti fail.
+::: details PDF berbilang halaman dan edaran nota
+Booklet dan alat yang serupa membuat PDF dengan kulit depan, seberapa banyak halaman yang diperlukan oleh kandungan dan halaman belakang, dalam A4, US Letter atau A5. Fail ini dalam RGB dan tidak mempunyai tanda potong atau bleed. Dalam Lolly Design, tandakan **Edaran nota** untuk mendapatkan halaman menegak bagi setiap slaid dengan nota pembentangnya.
+:::
+
+::: details Dakwat khas sebagai warna proses
+Sistem reka bentuk boleh memberi sesuatu warna dakwat khas, seperti warna Pantone atau HLC. **Print PDF** mencetak warna itu pada platnya sendiri. Dalam Lolly Demo, setiap warna mempunyai dakwat khas kecuali Sugar, Daylight dan Void.
+
+Untuk fail empat warna, tandakan **Cetak spot ink sebagai process** dalam kad **Profil**. Setiap dakwat khas kemudian dicetak dengan sian, magenta, kuning dan hitam, menggunakan nilai CMYK daripada sistem reka bentuk. Warna tanpa nilai CMYK ditukar melalui profil cetakan. Kotak ini dimatikan secara lalai. Kotak ini muncul untuk **Print PDF** sahaja, dan hanya apabila sistem reka bentuk mempunyai dakwat khas.
+
+Kemasan seperti kerajang, timbul, varnis khas atau potongan acuan mengekalkan platnya sendiri walaupun kotak itu ditandakan.
+
+**Print TIFF** dan **EPS (CMYK)** tidak mempunyai plat khas, jadi setiap dakwat dicetak dengan empat warna CMYK. Kemasan dicetak dalam fail itu sebagai bentuk hitam, dan kad **Sebelum anda eksport** melaporkan ralat.
+
+Dalam pautan, gunakan `_spots=process`. Pada baris perintah, gunakan `--spots=process`. [Lagi tentang _spots](/info/url-parameters.html#more-on-profile-and-spots)
+:::
+
+::: details Kemasan daripada karya seni
+Kad **Kemasan** menambah plat untuk kerajang, UV khas, timbul, benam atau sentuhan lembut pada **Print PDF**. Pilih kemasan, kemudian pilih seluruh karya, kawasan terangnya, kawasan gelapnya atau satu warna. **Threshold** menetapkan kecerahan tempat plat bermula, daripada 0 (hitam) hingga 100 (putih). Untuk satu warna, nilai yang lebih tinggi merangkumi lebih banyak warna yang serupa.
+
+Karya dicetak tanpa perubahan dan plat itu dicetak tindih. Pencetak yang tidak boleh menggunakan plat itu melihat hitam pekat di tempatnya. Plat itu meluas hingga ke bleed, dan tidak merangkumi bahagian karya yang lutsinar. Apabila tiada bahagian karya yang sepadan, fail tidak mempunyai plat kemasan.
+
+Kad ini bermula pada **Tiada**. Sistem reka bentuk juga boleh menandakan warna sebagai kemasan, dan satu fail boleh mempunyai kedua-duanya. Alat Finish Preview menunjukkan kemasan pada gambar sebelum anda menempah cetakan.
+
+Dalam pautan, gunakan `_finish=foil:dark:50`. [Output sedia cetak](/info/url-export.html#print-ready-output) menerangkan setiap pilihan.
+:::
+
+::: details Semakan sebelum dan selepas anda mengeksport
+**Sebelum anda eksport** ialah kad di bahagian bawah panel. Kad ini menunjukkan saiz dan bleed, liputan dakwat, bilangan plat dan bilangan halaman. Kad ini tidak pernah menyekat eksport. Lolly Design sentiasa menunjukkan kad ini, dengan [semakannya sendiri](/info/design.html#before-you-export). Untuk semakan cetakan, hidupkan **Preflight cetakan** dalam **Tetapan → Pilihan tambahan**. Preflight cetakan dimatikan secara lalai, dan deployment Lolly Work boleh menghidupkannya untuk ahlinya.
+
+**Selepas anda mengeksport**, Lolly membaca fail siap dan membandingkannya dengan pilihan anda: format, saiz, tempoh, latar lutsinar, CMYK, HDR, Content Credentials dan kata laluan. Panel menyenaraikan setiap perbezaan. Baris perintah menulis senarai penuh dengan [`--export-report`](/info/cli-rendering.html).
+
+`lolly preflight` [mengira plat dan menyemak kerja cetakan](/info/cli-automation.html#preflight-an-export-lolly-preflight) dalam terminal.
+:::
+
+::: details Semakan kebolehcapaian PDF daripada baris perintah
+Untuk PDF, `--export-report` juga menyenaraikan 32 semakan kebolehcapaian. Keputusannya sama ada lulus, gagal, tidak berkenaan atau perlu disemak oleh orang. Enam semakan sentiasa perlu disemak oleh orang: susunan bacaan, kontras warna, kelipan, skrip, had masa dan pautan berulang.
+
+Senarai ini tidak membuktikan bahawa PDF memenuhi PDF/UA atau boleh digunakan dengan teknologi bantuan. Uji fail itu dengan pembaca skrin. Fail yang memerlukan kata laluan disenaraikan sebagai belum disemak. Untuk menyemak PDF yang anda terima, lepaskan fail itu pada [Lolly Verify](/#/verify).
+:::
 
 ::: details Kos daripada kad kadar
-Di bawah semakan pracetak, kad kos menukar bilangan yang sama kepada wang, walaupun kad semakan pracetak dimatikan. Ia memerlukan dua perkara: kerja yang boleh ditentukan harganya oleh senarai harga (plat, helaian, keluasan, halaman, baris varian atau fail output, jadi PNG logo biasa tidak pernah menunjukkan kad) dan **kad kadar**, senarai harga JSON daripada pencetak anda. Binaan lalai tidak membawa kad kadar dan tiada cara memuatkannya dalam apl. Kad kadar tiba sebagai aset katalog yang disertakan dalam penempatan, atau melalui sambungan kad kadar pilihan yang dihidupkan oleh pengendali hos sendiri atau satah kawalan. Tanpa kad kadar, tiada apa-apa ditunjukkan.
+Kad kos boleh mengira harga kerja cetakan daripada **kad kadar**, iaitu senarai harga JSON daripada pencetak anda. Aplikasi tidak mempunyai butang untuk memuatkannya. Kad kadar datang daripada katalog sesuatu deployment, atau daripada sambungan pilihan yang dihidupkan oleh orang yang mengehos Lolly sendiri. Tanpa kad kadar, tiada harga ditunjukkan. Pada baris perintah, gunakan `--rate-card=<file.json>`.
 
-Setiap angka ialah kadar yang anda bekalkan didarab dengan kuantiti yang dikira Lolly, seperti `4 plate × €35.00`. Jumlah menunjukkan sumbernya: pengeluar pada kad dan tarikh kadarnya. Tiada mata wang lalai dan tiada harga pemegang tempat. Apa yang dinyatakan fail tentang dirinya kekal sebagai kenyataan yang dilaporkan: *"Fail menyatakan: … Lolly belum mengesahkan ini."*
+Setiap baris ialah kadar pencetak anda didarab dengan kiraan daripada Lolly, seperti `4 plate × €35.00`. Jumlahnya menunjukkan siapa yang mengeluarkan kadar itu dan tarikhnya.
 
-Apabila angka tidak dapat dikira, jadual dikeluarkan dan bukannya diisi:
+- Apabila satu baris tidak mempunyai harga, **tiada jumlah** ditunjukkan.
+- Apabila kiraan ialah nilai maksimum, subjumlah ditunjukkan sebagai **up to**.
+- Selepas kadar tamat tempoh, anda hanya melihat kiraan sehingga anda menekan **Guna kadar ini juga**.
+- Apabila anda membuka **pautan**, harga disembunyikan sehingga anda memintanya pada peranti itu.
 
-- Baris yang tidak diberi harga oleh kad bermakna **tiada jumlah langsung**, hanya tajuk yang menyatakan bilangan tanpa harga.
-- Kuantiti yang merupakan had maksimum membawa **"sehingga"** ke dalam jumlah kecilnya.
-- Kadar yang sudah melepasi tarikh sahnya menunjukkan **bilangan sahaja** sehingga anda menekan *Use these rates anyway*; tarikh tamat tempoh kemudian kekal bersama angka.
-- Apabila dibuka melalui **pautan**, wang kekal tersembunyi sehingga anda memintanya pada peranti ini. CLI menerima `--rate-card=<file.json>` sebagai fail setempat dan tidak sekali-kali sebagai parameter pautan.
+Kad ini bukan sebahagian daripada fail, dan hanya pencetak anda boleh memberikan sebut harga.
+:::
 
-Kad dibuang daripada setiap peringkat eksport dan tidak pernah mengubah fail. Ia ialah pengiraan, bukan sebut harga. Hanya pencetak anda boleh memberikan sebut harga.
+<!--i:eti-pen-->
+## Fail yang kekal boleh disunting di tempat lain
+
+### PowerPoint (PPTX)
+
+Lolly Design, Lolly Chart, Lolly Doc Studio, Agenda dan alat lain mengeksport PowerPoint, dengan satu slaid bagi setiap halaman. Rakan sekerja boleh menyunting teks dan bentuk serta mengambil gambarnya.
+
+![Panel eksport dengan PowerPoint dipilih: satu slaid setiap halaman, teks dan bentuk dikekalkan boleh sunting](/t/url-shot?url=%2F%23%2Ftool%2Fdeck-studio%3Foptions&width=1440&height=900&dpi=192&waitMs=2500&drive=click%3A%5Bdata-fmt-trigger%5D%3Bwait%3A400%3Bclick%3A%5Bdata-fmt%3D%22pptx%22%5D%3Bwait%3A800&cropSelector=.export-popup&walker=1&format=svg&dark=1&filename=exp-pptx)
+
+::: details Apa yang kekal boleh disunting dalam PowerPoint
+- **Teks** menjadi kotak teks dengan fon, saiz, warna, ketebalan dan penjajaran yang sama.
+- **Logo dan ikon** ialah gambar SVG. Dalam PowerPoint, pilih **Convert to Shape** untuk menyuntingnya.
+- **Gambar** kekal berasingan pada resolusi penuh. Gambar yang dipangkas mengekalkan bahagian yang tersembunyi. Penapis atau adunan menjadi sebahagian daripada gambar.
+- **Latar belakang, sempadan dan garisan** menjadi bentuk. Bulatan, elips dan bentuk pil daripada Lolly Design kekal sebagai bentuk.
+
+Susun aturnya adalah anggaran. Penapis atau topeng yang rumit menjadi gambar. Semua slaid mengikut saiz halaman pertama.
+
+Untuk membawa pembentangan ke dalam Lolly, lihat [Jenamakan semula pembentangan](/info/rebrand.html) atau [Import reka bentuk](/info/design-import.html).
+:::
+
+::: details Penpot
+Kebanyakan alat yang mengeksport SVG juga mengeksport fail **Penpot** (`.penpot`). Dalam Penpot, pilih projek dan **Import**. Jika anda menyambungkan Penpot kepada Lolly, **Hantar ke Penpot** mengimport fail itu untuk anda.
+
+- Teks, bentuk, laluan, kecerunan dan imej kekal boleh disunting.
+- Warna atau fon daripada sistem reka bentuk anda ialah token yang dipautkan. Ubah token itu dan setiap bentuk yang menggunakannya turut berubah.
+- Keseluruhan reka bentuk ialah komponen dalam panel Assets.
+- Ilustrasi yang rumit atau kanvas langsung menjadi gambar.
+
+Setiap bingkai daripada Lolly Design menjadi papan. Warna, tipografi dan token sistem reka bentuk turut dimasukkan. Untuk membawa kembali token yang telah diubah, import fail itu dalam [Lolly Design System Setup](/info/brand-studio.html).
+:::
+
+::: details Word, OpenDocument dan InDesign
+**Lolly Doc Studio** mengeksport **Word** (DOCX) dan **OpenDocument** (ODT) dengan perenggan dan tajuk yang boleh anda sunting. Fail Word menggunakan fon dan warna teks sistem reka bentuk serta saiz halaman yang anda pilih.
+
+**Lolly Design** mengeksport **InDesign IDML (static subset)**: teks, segi empat tepat, bujur dan imej PNG atau JPEG, dengan satu hamparan bagi setiap artboard. Dalam InDesign, semak pautan imej, fon dan pembalutan teks. Kesan, animasi, teks yang mengalir melalui beberapa bingkai dan bentuk yang tidak disokong menghentikan eksport, dan satu laporan menyenaraikannya. Untuk karya siap, hantar PDF.
+:::
+
+::: details Garis masa: dotLottie dan Premiere
+Daripada garis masa Lolly Design, **dotLottie** membuat animasi yang boleh anda sunting dalam alat Lottie. [Animasi Lottie](/info/sequence-editor.html#lottie-animations) menyenaraikan apa yang dikekalkan dalam fail. **Premiere XML + media** membungkus klip dan media asalnya untuk Premiere. Lihat [Pertukaran XML Premiere](/info/sequence-editor.html#premiere-xml-exchange).
+:::
+
+::: details SCORM (pakej kursus)
+Hidupkan **Latihan dan kursus** dalam **Tetapan → Pilihan tambahan**. Kemudian pilih **Eksport kursus** dalam alat, atau untuk folder atau pilihan dalam Projek. Dalam Lolly Design, pilih **SCORM (LMS)** dan tekan **Muat turun**.
+
+1. Semak kandungan dan susunannya.
+2. Pilih halaman pegun, video, audio atau muat turun bagi setiap sumber, dan tambah teks pelajaran serta huraian.
+3. Pratonton kursus itu.
+4. Pilih laman web, SCORM 1.2, SCORM 2004 4th Edition atau sasaran xAPI eksperimen, dan muat turun ZIP.
+
+Pelajar mesti mengesahkan setiap pelajaran wajib dan memilih Finish. Pakej itu tidak memerlukan akaun Lolly. Letakkan ZIP laman web pada hos web, atau import ZIP LMS tanpa perubahan, dan uji di sana sebelum anda berkongsi kursus. [Bina kursus](/info/training-creators.html) mempunyai panduan penuh.
+:::
+
+### DXF (fail pemotongan)
+
+Pemotong laser, plotter vinil dan mesin CNC membaca DXF. Reka bentuk Street Map terdiri daripada strok sahaja, jadi setiap jalan menjadi laluan potong.
+
+::: showcase
+![Render Street Map Paris dalam dakwat pada latar krim - seni garisan tulen, jadi setiap lejang dikekalkan apabila dihantar ke pemotong](/t/url-shot?url=%2F%23%2Ftool%2Fstreet-map%3Fcity%3Dparis%26roadColor%3D1a1a2e%26waterColor%3D93c5fd%26background%3Dfaf7f2%26full&width=1440&height=900&dpi=96&waitMs=3200&cropSelector=%23tool-canvas&walker=1&format=svg&dark=1&filename=vt-street-map-cut)
+
+Paris sebagai tujuh laluan potong.
+:::
+
+::: details Apa yang tidak disertakan dalam fail DXF
+Lolly Asset Export, Diagrams, Growth, Lolly Logo Wall, QR Code, Signage, Street Map dan Wordmark mengeksport DXF dalam format AutoCAD R12, dengan garis luar dalam milimeter. Teks menjadi garis luar. Setiap warna menjadi warna AutoCAD Color Index yang terdekat, yang selalunya menetapkan operasi pemotong.
+
+Foto atau kawasan berpenapis tidak mempunyai laluan potong, jadi eksport meninggalkan kawasan itu dan memberi amaran kepada anda. Gunakan SVG atau PDF untuk mengekalkan gambar. Teks yang tidak disokong oleh mana-mana fon, termasuk [fon sandaran](/info/fallback-fonts.html), menghentikan eksport dengan mesej yang memetik teks itu.
 :::
 
 <!--i:eti-film-->
@@ -282,209 +233,220 @@ Kad dibuang daripada setiap peringkat eksport dan tidak pernah mengubah fail. Ia
 
 ### Video
 
-Alat beranimasi mengeksport **MP4** dan **WebM**. Pautan `?format=` yang dikongsi dan meminta bekas yang tidak dapat dibuat pelayar ini beralih kepada bekas satu lagi, dengan nama fail yang sepadan. **Start after** mengekalkan kanvas pegun supaya animasi dan fon stabil sebelum rakaman. **Duration** menetapkan panjang klip siap. **Motion blur** (Off, Draft quality, Standard atau High, dengan **Shutter angle**) mengaburkan gerakan pantas dan melambatkan render. Apabila pelayar menyokongnya, **Record live** merakam pratonton pada skrin dalam masa nyata melalui perkongsian skrin.
+Pilih **MP4** atau **WebM**, kemudian tetapkan **Tempoh**. **Mula selepas** menunggu seketika sebelum merakam, supaya fon dan animasi sedia dahulu.
 
 ![Tetapan masa untuk eksport beranimasi: Start after, Duration, Motion blur dengan Shutter anglenya dan Record live](/t/url-shot?url=%2F%23%2Ftool%2Flottie-digi-ad%3Fformat%3Dmp4%26options&width=1440&height=900&dpi=192&waitMs=2500&cropSelector=.video-params&walker=1&format=svg&dark=1&filename=exp-video-settings)
 
-**Quality** memilih Smaller file, Balanced atau Best quality. **Advanced** membuka **Codec**, **Frame rate**, **Rate mode** dan **Hardware acceleration**. Apabila alat mempunyai kapsyen, **Captions** memilih **Embedded track** atau **Sidecar .vtt + .srt** di samping video. Pautan membawa kualiti, codec, kadar bingkai, tempoh dan kelewatan mula sebagai `vq`, `codec`, `fps`, `seconds` dan `wait` ([Parameter URL](/info/url-parameters.html)).
+Untuk pembentangan, buka menu Bentang dalam Lolly Design dan pilih **Eksport slaid sebagai video**.
 
-Eksport video mengekalkan bunyinya. Alat boleh meletakkan **muzik latar** di bawah klip: aset audio yang diulang atau dipangkas mengikut panjang klip, dengan pemudaran, kelantangan dan perendahan kelantangan di bawah bunyi rakaman itu sendiri. Alat rakaman membawa audio langsungnya ke dalam fail.
+::: details Kualiti, kodek, kapsyen dan muzik
+- **Kualiti** mempunyai Fail lebih kecil, Seimbang dan Kualiti terbaik. **Lanjutan** mempunyai **Kodek**, **Kadar kerangka**, **Mod rate** dan **Pengekod**.
+- **Kabur gerakan** (Mati, Kualiti draf, Standard atau Tinggi) mengaburkan gerakan pantas dan menjadikan eksport lebih perlahan. **Sudut pengatup** menetapkan kadarnya.
+- **Rakam secara langsung** merakam pratonton pada skrin anda dalam masa nyata, jika pelayar menyokongnya.
+- **Sari kata** menambah **Trek terbenam**, atau **Sidecar .vtt + .srt** di sebelah video.
+- **Audio track** menambah muzik yang berulang atau berhenti bersama klip, dengan pudar dan aras bunyi. **Duck to** merendahkan muzik semasa klip mempunyai bunyi.
+- **Slaid** masing-masing dimainkan mengikut masanya sendiri, atau mengikut **Tempoh** apabila masanya tidak ditetapkan. Peralihan slaid dimainkan sebagai pudar silang.
 
-Dek Lolly Design yang dikawal dengan klik juga boleh dieksport sebagai video. **Export slides as video** dalam menu Present membuka helaian eksport pada MP4. Setiap slaid dimainkan selama tempoh paparannya sendiri, atau selama Duration pada helaian eksport jika tiada tempoh sendiri. Peralihan slaid dek dimainkan antara slaid sebagai pelarutan. Dokumen tidak berubah.
+Apabila pelayar tidak dapat membuat MP4 atau WebM, pautan yang meminta salah satunya memberi anda yang satu lagi. Apabila rakaman panjang kehilangan bingkai atau tempoh, panel eksport menunjukkan perubahan itu. Dalam pautan, gunakan `vq`, `codec`, `fps`, `seconds` dan `wait` ([Parameter URL](/info/url-parameters.html#motion-and-timed-documents)).
+:::
 
-**HTML** daripada dokumen Lolly Design bermasa, atau daripada Snippet, ialah pemain dalam satu fail: kawalan main, carian kedudukan dan bunyi di atas animasi, dengan fon, imej dan bunyi yang disokongnya dibenamkan. Fail dimainkan luar talian. Filem Lolly Design dengan adegan menambah menu adegannya. Jujukan yang mengandungi klip video, Lottie atau 3D belum boleh dieksport sebagai HTML; eksport jujukan sebagai video.
+::: details Animasi yang dimainkan dalam pelayar
+**HTML** daripada dokumen Lolly Design yang bermasa, atau daripada Snippet, ialah satu fail dengan kawalan main, cari kedudukan dan bunyi. Fon, imej dan bunyi ada di dalamnya, dan fail itu dimainkan di luar talian. Filem dengan adegan juga mempunyai menu. Jujukan dengan klip video, Lottie atau 3D belum boleh dieksport sebagai HTML, jadi eksport video.
+:::
+
+::: details Gambar pegun daripada gubahan bermasa
+Gambar pegun daripada garis masa [Sequence](/info/sequence-editor.html) ialah bingkai pada penunjuk main. Gerakkan penunjuk main ke saat yang anda mahu, kemudian eksport.
+
+Untuk beberapa gambar pegun, tetapkan **Bingkai** di sebelah saiz, sehingga 64. Lolly membahagikan jujukan kepada bahagian yang sama panjang dan mengambil bahagian tengah setiap satunya.
+
+::: figure exporting-contact-sheet
+Empat bingkai daripada satu jujukan.
+:::
+
+PNG, JPG, WebP dan SVG datang dalam ZIP: `<name>-01.png`, `-02.png` dan seterusnya. PDF mempunyai satu halaman bagi setiap gambar pegun. Dalam pautan, gunakan [`cuts=`](/info/url-export.html#contact-sheets).
+:::
+
+::: details Kapsyen siaran
+Captions juga mengeksport **TTML** dan **SCC**, dengan perkataan dan masa yang sama seperti fail SRT dan VTT.
+
+- **TTML** ialah IMSC1.1 Text Profile dengan satu kawasan di tengah bawah. Formatnya tidak mempunyai warna, fon atau kedudukan bagi setiap kapsyen.
+- **SCC** mempunyai kapsyen pop-on CEA-608 pada saluran 1, pada 29.97 bingkai sesaat dengan kod masa drop-frame. Setiap kapsyen dibalut pada 32 lajur dan mempunyai paling banyak 15 baris. Aksara di luar set CEA-608 menghentikan eksport, dan mesej menunjukkan aksara itu. Kapsyen yang tidak sempat dimuatkan bermula beberapa bingkai lewat.
+
+Lolly tidak menulis kapsyen roll-up atau paint-on. SCC belum disemak dalam alat siaran atau pada penyahkod perkakasan, jadi uji satu fail dalam sistem anda sendiri dahulu.
+:::
 
 ### Imej beranimasi
 
-**GIF** dimainkan di mana-mana dan sesuai untuk sembang serta e-mel; ia lebih besar dan mempunyai lebih sedikit warna berbanding video. **APNG** dan **Animated WebP** mengekalkan warna penuh dan ketelusan. **Lottie Ad** juga mengeksport **Animated SVG**: bingkai vektor dengan bingkai utama CSS terbenam yang boleh diskalakan kepada sebarang saiz dan berulang dalam tab pelayar atau `<img>` tanpa codec. Teksnya dijadikan garis luar. Ia menggunakan kadar bingkai lalai lebih rendah kerana setiap bingkai lebih berat daripada bitmap. Semua ini senyap.
+Pilih **GIF** untuk sembang dan e-mel. Format ini dimainkan di mana-mana, tetapi mempunyai sedikit warna sahaja. **APNG** dan **WebP Animasi** mempunyai warna penuh dan latar lutsinar. Ketiga-tiganya tidak mempunyai bunyi.
 
 ### Audio
 
-Sesetengah alat mengeksport bunyi sahaja. **Lolly Voice Recorder** menangkap rakaman mikrofon dengan meter aras langsung dan menyimpannya sebagai **MP3**, **WAV**, **M4A (AAC)** atau **Opus (WebM)**, dikodkan pada peranti anda. `wav`, `mp3`, `m4a` dan `opus` ialah id format biasa, jadi eksport audio boleh dikongsi dan dikawal melalui skrip seperti PNG.
+Lolly Audiogram merakam suara anda, atau mengambil klip yang anda tambah, dan menyimpannya sebagai **MP3**, **WAV**, **M4A** atau **Opus**. Jika anda memangkas WAV yang tidak dimampatkan tanpa mengubah aras bunyi atau menambah pudar, sampel asalnya kekal.
 
-Pemilih aset menerima banyak format audio untuk muzik latar, daripada MP3 dan FLAC hingga MIDI dan modul tracker; [Format](/info/formats.html) menyenaraikannya.
+<!--i:eti-copy-->
+## Banyak fail serentak
+
+| Anda ada | Gunakan |
+|---|---|
+| Jadual dengan satu baris bagi setiap fail | [Lolly Batch](/info/batch.html#make-many-versions-of-one-design) membuat ZIP yang mengandungi fail siap |
+| Kerja yang disimpan dalam Projek | **Render pilihan** atau **Render folder** |
+| Satu perubahan untuk beberapa reka bentuk | [Lolly Multi-edit](/info/batch.html#edit-several-saved-designs-together) membukanya bersebelahan |
+
+::: details Alat dengan beberapa halaman
+Booklet, Print Sheet, Lolly Doc Studio dan Lolly Markdown Slides mengeksport PNG, JPG, WebP dan SVG sebagai satu fail bagi setiap halaman, dalam ZIP. Print Sheet mengekalkan helaian penuh dan tanda potongnya pada DPI yang anda tetapkan. Battlecards, dalam folder `community` sumber terbuka, menukar setiap baris jadual menjadi satu halaman dalam satu PDF.
+:::
 
 <!--i:eti-palette-->
 ## Warna dan HDR
 
-Lolly membaca setiap warna CSS moden, melakukan pengiraan warnanya berdasarkan persepsi dan menulis setiap fail dalam ruang warna yang boleh dibuka pembaca: sRGB untuk skrin, CMYK untuk cetakan dan Rec.2100 PQ untuk HDR ([Warna dalam enjin](/info/colour-engine.html)). Dokumen Lolly Design yang ditetapkan kepada **Wide colour / HDR** mengikut peraturannya sendiri: lihat [Penyuntingan warna luas dan HDR](/info/hdr-editing.html).
+Fail skrin menggunakan sRGB dan fail cetakan menggunakan CMYK. Kad **HDR** menjadikan warna jenama dan teks putih anda lebih terang pada skrin HDR, dan kawasan gelap kekal gelap. Kad ini dimatikan secara lalai.
 
-### Profil warna
+::: details HDR (warna terang)
+Kad ini muncul untuk PNG, JPG, AVIF, TIFF, MP4 dan WebM. Kad ini mempunyai empat gelangsar: **Putih** (titik paling terang, 400 hingga 2000 nit), **Reach** (sejauh mana cahaya itu masuk ke dalam ton), **Dark lift** (`0` mengekalkan kawasan gelap) dan **Fokus** (kekayaan warna).
 
-Eksport ditag dengan profil warna, jadi apl yang mengurus warna seperti apl kedai cetak, Photoshop dan pelayar membaca warna seperti yang anda lihat. Imej kecil dan pratonton tidak menyertakan tag supaya kekal kecil.
+Anda melihat cahaya itu dalam Preview, Quick Look dan Safari pada peranti Apple, atau dalam Chrome pada monitor HDR. Pada skrin SDR, fail kelihatan biasa.
 
-- **PNG dan JPG** membawa profil ICC **sRGB** terbenam, ruang warna yang digunakan untuk melukis pratonton. Piksel ditag, bukan dikodkan semula.
-- **Print PDF (CMYK)** mengisytiharkan keadaan mesin cetaknya dalam *OutputIntent*, memberitahu kedai cetak cara dakwat CMYKnya dimaksudkan untuk dibaca.
-- **Print TIFF (CMYK)** menulis piksel DeviceCMYK tanpa tag dan merekodkan keadaan mesin cetak dalam metadata TIFFnya. TIFF tidak boleh membenamkan profil mesin cetak, jadi baris **Embed** hanya merekodkan nama profil itu.
-- **TIFF (RGB)** ialah versi sRGB tanpa mampatan untuk arkib atau eksport dan import semula melalui penyunting. Kedua-dua TIFF hanya untuk desktop, kerana pelayar tidak boleh mempratonton TIFF.
-- **SVG**, **EMF**, **EPS** dan **DXF** ialah vektor tanpa profil terbenam: warna SVG ialah sRGB, EMF dan EPS menggunakan RGB peranti, **EPS (CMYK)** menulis DeviceCMYK dan DXF menggunakan AutoCAD Color Index. SVG, EPS dan DXF menukar teks kepada laluan garis luar. EMF mengekalkan teks langsung dan boleh sunting dalam Office dan Google Slides dan hanya menjadikan rentetan teks yang tidak dapat diwakili format itu sebagai garis luar. Pilihan **Outline fonts** pada panel eksport memaksa penggunaan laluan di mana-mana, seperti `_text=outline` dalam pautan dan `--text=outline` pada baris perintah. SVG juga menghasilkan semula bayang kotak CSS, di dalam dan di luar.
-
-::: details PDF/X-4 dan profil mesin cetak anda sendiri
-Lolly menyertakan satu profil CMYK, dipadankan dengan data pencirian FOGRA39 daripada Fogra dan dikeluarkan di bawah CC0, dan menukar warna melaluinya untuk keadaan mesin cetak lalai. Profil tidak dibenamkan, kerana ia ialah ICC versi 4.3 dan PDF/X-4 menerima versi sehingga 4.2. Oleh itu, keadaan mesin cetak bernama menulis tujuan output tanpa mendakwa pematuhan PDF/X-4.
-
-Muatkan profil CMYK anda sendiri dan pilih baris **Embed**nya dalam kawalan Colour profile. Ia dibenamkan sebagai *DestOutputProfile* fail, dan PDF mendakwa pematuhan PDF/X-4 apabila bahagian fail yang lain membenarkannya. Keadaan mesin cetak yang diisytiharkannya dibaca daripada profil itu: nama berdaftar apabila profil membuktikannya, atau `Custom` di bawah nama profil itu sendiri.
-
-Tiga perkara menghalang dakwaan itu sambil mengekalkan tujuan output: karya seni RGB yang tidak dapat ditukar oleh laluan pemprosesan CMYK, teks kredit pada jidar pruf `prov` (dilukis dalam fon standard yang tidak dibenamkan) dan kata laluan **Strong**, kerana PDF/X-4 melarang penyulitan. Setiap PDF juga membawa metadata PDF/X-4: kotak halaman, XMP, ID dokumen dan tujuan output sRGB dengan profilnya.
+::: warning Banyak platform membuang HDR
+Platform yang menyimpan salinan baharu muat naik anda boleh menjadikan gambar gelap atau pudar. Gunakan HDR di tempat yang skrin atau lamannya anda kawal.
 :::
 
-### Dakwat khas sebagai warna proses
+Dalam pautan, gunakan `hdr=1`, atau `hdr=1600-60-0-50` untuk Putih, Reach, Dark lift dan Fokus. Pada [baris perintah](/info/cli.html), `--hdr=1` berfungsi untuk PNG dan JPG. Untuk mengekalkan fail asal HDR semasa anda menyunting, lihat [Warna luas dan penyuntingan HDR](/info/hdr-editing.html). [Lagi tentang hdr](/info/url-parameters.html#more-on-hdr) menyenaraikan kandungan setiap fail.
+:::
 
-Sistem reka bentuk boleh memberikan dakwat khas kepada sesuatu warna, seperti warna Pantone atau HLC. **Print PDF** kemudian mencetak warna itu pada platnya sendiri. Lolly Demo memberikan dakwat khas kepada setiap warna kecuali warna putihnya, Sugar dan Daylight, serta warna hitamnya, Void. Print PDF yang dibuat dalam Lolly Demo mencetak kebanyakan warna pada plat khas dan hitam pada plat hitam.
+::: details Profil warna
+- **PNG dan JPG:** sRGB, dengan profil terbenam.
+- **TIFF:** sRGB tanpa mampatan.
+- **Print PDF:** CMYK, dengan piawaian cetakan dalam output intent.
+- **Print TIFF:** piksel CMYK, dengan piawaian cetakan dalam metadata dan tanpa profil terbenam.
+- **SVG:** sRGB.
+- **EMF dan EPS:** RGB peranti. **EPS (CMYK)** ialah CMYK peranti.
+- **DXF:** AutoCAD Color Index.
 
-Untuk fail empat warna biasa, tandakan **Print spot inks as process** dalam kad Profile pada panel eksport. Setiap dakwat khas kemudian dicetak dengan sian, magenta, kuning dan hitam, menggunakan campuran CMYK yang diberikan oleh sistem reka bentuk kepada warna itu. Warna tanpa campurannya sendiri menggunakan penukaran profil mesin cetak, seperti setiap warna lain dalam karya seni itu. Fail itu kemudian hanya mempunyai empat plat proses. Pilihan ini dimatikan secara lalai. Panel menunjukkan kotak itu untuk **Print PDF** sahaja, dan hanya apabila sistem reka bentuk memberikan dakwat khas kepada sesuatu warna.
+Kedua-dua format TIFF memerlukan komputer, kerana pelayar telefon tidak dapat memaparkannya.
 
-Kemasan bukan dakwat. Kerajang, timbul, lekuk, varnis setempat, sentuhan lembut, potongan acuan, garis lipatan dan tebukan mengekalkan plat bernama masing-masing apabila kotak itu ditandakan, kerana kemasan yang dicetak dalam warna proses akan meletakkan topeng hitamnya pada halaman.
+SVG, EPS dan DXF menukar teks menjadi garis luar. EMF mengekalkan teks yang boleh disunting oleh Office dan Google Slides, melainkan anda menandakan **Garis luar fon**. Dalam PDF vektor, teks garis luar masih boleh dicari dan disalin. Dalam pautan, gunakan [`_text`](/info/url-parameters.html#the-file) untuk memilih. [Warna dalam enjin](/info/colour-engine.html) menerangkan cara Lolly mengolah warna.
+:::
 
-Kad **Before you export** dan `lolly preflight` mengira plat yang akan ada dalam fail. Apabila kotak ditandakan, kedua-duanya mengira empat plat proses dan sebarang plat kemasan serta menyatakan bahawa dakwat khas dicetak sebagai warna proses dan tidak menambah plat. Apabila kotak tidak ditandakan, kedua-duanya mengira sehingga satu plat khas untuk setiap dakwat khas yang diberikan oleh sistem reka bentuk. Kad kadar menetapkan harga berdasarkan kiraan itu, jadi ia tidak pernah mengenakan harga bagi plat khas yang tidak akan ada dalam fail.
-
-**Print TIFF** dan **EPS (CMYK)** tidak mempunyai plat bernama, jadi kedua-duanya mencetak setiap dakwat dalam warna proses sama ada pilihan itu dihidupkan atau tidak. Untuk dua format itu, kad dan `lolly preflight` mengira empat plat proses dan tidak pernah mengira plat khas atau kemasan. Kemasan dimasukkan ke dalamnya sebagai topeng hitam pada plat hitam, dan kad melaporkannya sebagai ralat.
-
-Pautan meminta fail yang sama dengan `_spots=process`, baris perintah dengan `--spots=process`, [pelayan MCP](/info/mcp.html) dengan `spots: "process"` dan apl terminal dengan baris **Spot inks**. Tiada maklumat tentang pilihan itu dimasukkan ke dalam fail: hanya dakwat yang berubah.
-
-### Kemasan cetakan
-
-Dalam **Print PDF**, pilih **Finish** untuk mencipta plat kerajang atau UV setempat. Pilih seluruh reka bentuk, kawasan cerah atau gelap atau satu warna. Laraskan julat dengan **Threshold**.
-
-`_finish=foil:dark:50` · `--finish=foil:dark:50`
-
-### HDR (warna terang)
-
-Kad **HDR** pada panel eksport mencerahkan karya seni biasa untuk skrin HDR. Untuk mengekalkan bahan asal HDR sepanjang penyuntingan, lihat [Penyuntingan gamut warna luas dan HDR](/info/hdr-editing.html).
-
-Eksport biasa ialah sRGB: warna jenama tepu seterang putih biasa skrin. Paparan HDR boleh menjadi lebih terang. Kad **HDR** meningkatkan warna jenama anda dan teks putih ke arah kecerahan puncak. Kawasan gelap kekal gelap.
-
-![Kad HDR pada panel eksport, dihidupkan, dengan dail White / Reach / Dark lift / Focus ditunjukkan di bawahnya](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools%26format%3Dpng%26hdr%3D1%26options&width=1440&height=900&dpi=192&waitMs=2000&format=svg&cropSelector=.export-hdr&walker=1&dark=1&filename=exp-hdr-card)
-
-- **Format.** PNG, JPG, AVIF dan TIFF. WebP ialah 8 bit tanpa laluan penyahkodan HDR yang berfungsi, dan vektor serta PDF tiada model HDR.
-- **Dimatikan secara lalai**, kerana ia mengubah piksel. Tandakan kad, atau hantar `hdr=1` dalam pautan kongsi.
-- **Dail.** **White** (had kecerahan puncak, 400 hingga 2000 nit), **Reach** (sejauh mana cahaya merebak ke tona yang lebih gelap), **Dark lift** (sebanyak mana bahagian gelap dicerahkan; `0` mengekalkannya gelap) dan **Focus** (sebanyak mana kekayaan warna dikekalkan oleh peningkatan itu). Semuanya dibawa sebagai satu nilai: `hdr=1600-60-0-50` ialah White 1600, Reach 60, Dark lift 0 dan Focus 50.
-- **Apa yang ditulis.** PNG mendapat Rec.2100 PQ 16 bit dengan cebisan `cICP`. JPG ialah JPEG peta gandaan ISO 21496-1: gambar SDR biasa dengan peta gandaan ditambah di hujung. AVIF mendapat kotak `colr` yang ditulis semula. TIFF mendapat piksel PQ dengan profil ICC v4 terjana yang membawa tag `cicp`. TIFF diratakan pada hitam, kerana putih ialah kod 10,000 nit dalam PQ dan akan meletakkan lingkaran cahaya di sekeliling setiap tepi. Peningkatan mengikut kecerahan persepsi (OKLab) dan mengekalkan rona, jadi hijau jenama menjadi lebih terang, bukan hijau pudina.
-- **Tempat cahaya kelihatan.** Pemapar dengan pengurusan warna pada paparan HDR: Preview, Quick Look dan Safari pada peranti Apple, atau Chrome pada monitor HDR. Skrin SDR menunjukkan imej biasa.
-- **Daripada terminal.** `--hdr=1` dengan `--export=png` atau `--export=jpg` menulis PNG dan JPEG peta gandaan yang sama pada [CLI](/info/cli.html) daripada pengekod enjin yang sama, tanpa pelayar. Buat masa ini, AVIF dan TIFF hanya tersedia sebagai eksport web.
-
-::: warning Banyak platform membuang isyarat HDR
-Platform yang mengekod semula muat naik boleh menyebabkan imej menjadi gelap atau pudar. Gunakan HDR apabila anda mengawal destinasi, seperti laman anda sendiri, dinding video atau dek pada panel terang.
+::: details PDF/X-4 dan profil cetakan anda sendiri
+Untuk Print PDF yang mematuhi PDF/X-4, muatkan profil CMYK anda sendiri dan pilih baris **Embed** profil itu dalam kad **Profil**. Profil FOGRA39 terbina dalam menukar warna tetapi tidak dibenamkan, kerana versinya lebih baharu daripada yang diterima oleh PDF/X-4. Karya RGB yang tidak dapat ditukar, **Butiran cop** atau kata laluan **Strong** juga menghalang tuntutan PDF/X-4. [Bila Print PDF menuntut PDF/X-4](/info/url-export.html#when-a-print-pdf-claims-pdf-x-4) mempunyai butirannya.
 :::
 
 <!--i:eti-badge-check-->
-## Apa yang dibawa bersama fail anda
+## Apa yang direkodkan dalam fail
 
-Fail siap boleh mempunyai beberapa rekod. Ada yang berada di luar piksel dan hilang apabila fail disimpan semula, ditangkap skrinnya atau dibuang metadatanya. Dua tanda berada dalam piksel.
+Lolly menambah rekod tentang cara fail dibuat. Buka **Tuntutan kandungan** dalam panel eksport untuk melihatnya dan nyahtanda rekod yang tidak anda mahu.
 
 ::: figure exporting-what-travels
-Tempat setiap rekod berada, sama ada ia dihidupkan secara lalai dan parameter pautan yang mengawal setiap satunya.
+Setiap rekod, tetapan lalainya dan parameter pautannya.
 :::
 
-Panel eksport meletakkan **Licence**, **Source credits**, **Password**, **C2PA Credentials**, **Lolly Imprint** dan **Durable credential** dalam satu kumpulan **Content protection** yang hanya menunjukkan kad yang boleh digunakan oleh format pilihan. Kumpulan itu terbuka sendiri apabila pautan atau dokumen sudah mengisytiharkan lesen, atau apabila sumber memerlukan keputusan anda. Kad **Design system** kekal di luar kumpulan, kelihatan pada setiap eksport.
+::: details Pilih lesen untuk karya anda
+**Lesen** bermula pada *Tiada (semua hak terpelihara)*. Anda boleh memilih CC0 1.0, Public Domain Mark 1.0 atau lesen Creative Commons 4.0 (BY, BY-SA, BY-NC, BY-NC-SA, BY-ND atau BY-NC-ND). Nama dan pautan lesen dimasukkan ke dalam metadata fail dan Content Credentialnya. Lolly tidak menyemak atau menguatkuasakan syaratnya. Pilihan itu disimpan bersama dokumen. Dalam pautan, gunakan `licence=`. Alat Claim mempunyai medan lesennya sendiri.
+:::
 
-![Kumpulan Content protection dibuka pada eksport PNG, hanya menunjukkan kad yang berkaitan dengannya](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools%26format%3Dpng%26imprint%3D1%26options&width=1440&height=900&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=.export-protection&dark=1&filename=exp-content-protection)
+::: details Asal usul & tera air
+**Metadata.** Jika format mempunyai medannya, fail mengandungi perisian, sumber, nama alat dan baris kredit anda. Tiada apa-apa dimuat naik.
 
-### Asal-usul & tera air
+**Cap DRAFT.** Alat eksperimen mencetak cap yang boleh dilihat. Nyahtanda **Include DRAFT stamp** untuk mengeksport tanpa cap itu.
 
-Apabila format mempunyai medan yang sesuai, eksport membawa **metadata asal-usul**: perisian, sumber, nama alat dan baris kredit profil anda, ditulis ke dalam PNG iTXt, JPEG EXIF, maklumat PDF, SVG `<metadata>` atau komen GIF. Ia hanya merekodkan kepengarangan. Tiada apa-apa dimuat naik. Alat **Experimental** juga mengecap tera air yang kelihatan. Hos menerapkan tera air, jadi menyunting alat tidak boleh membuang tanda itu.
+**Lolly Imprint.** Tera air halimunan ini dihidupkan secara lalai dalam PNG, JPG, JPEG XL, WebP, AVIF, TIFF dan BMP, dan dalam gambar yang dilukis oleh Lolly ke dalam fail PDF atau PowerPoint. Tera air ini tidak pernah ditambah pada gambar anda sendiri. Tera air ini tahan pemampatan semula, jadi [Lolly Verify](/#/verify) masih boleh mengenali salinan. Imprint ialah petunjuk dan tidak membuktikan dari mana sesuatu gambar datang. Imprint tidak mengandungi data peribadi. Nyahtanda **Lolly Imprint**, atau gunakan `imprint=0`. Ketahanannya dalam AVIF yang dikodkan semula belum diukur. [Cara Imprint berfungsi](/info/what-verify-checks.html#the-lolly-imprint)
 
-**Lolly Imprint** ialah tera air piksel tidak kelihatan, **dihidupkan secara lalai**. Ia bertahan selepas pemampatan semula, jadi salinan masih boleh dikenal pasti sebagai buatan Lolly. Ia petunjuk, bukan jaminan kriptografi, dan tidak membawa data peribadi. Ia ditulis dalam JPEG XL, PNG, JPG, WebP, AVIF, TIFF dan BMP, serta dalam raster yang Lolly render ke dalam PDF atau PPTX, tidak pernah dalam imej yang anda benamkan. Nyahtandakan **Lolly Imprint** atau hantar `imprint=0` untuk mengecualikan Imprint. Ketahanan AVIF selepas pengekodan semula belum ditentukur. [Lolly Verify](/#/verify) mengesan Imprint pada peranti anda; lihat [Lolly Imprint](/info/what-verify-checks.html#the-lolly-imprint).
+**Kelayakan tahan lama.** Tera air kedua ini menggunakan format TrustMark, yang boleh dibaca oleh alat lain. Tera air ini dimatikan secara lalai, kerana satu model perlu dimuat turun sekali dan setiap eksport menjadi lebih perlahan. Format yang disokong ialah PNG, JPG, WebP, AVIF dan TIFF dalam aplikasi web. Gunakan `durable=1` dalam pautan.
+:::
 
-**Durable credential** menulis id Lolly ke dalam piksel dengan model neural pada peranti dalam format TrustMark, jadi pautan "dibuat dengan Lolly" bertahan selepas metadata dibuang dan pengekodan semula serta boleh dibaca oleh alat yang menyokong TrustMark. Ia **dimatikan secara lalai**, kerana ia memerlukan satu laluan pemprosesan neural bagi setiap eksport dan muat turun model sekali sahaja. Ia meliputi PNG, JPG, WebP, AVIF dan TIFF. Tandakan dalam panel atau hantar `durable=1`. Apl desktop dan mudah alih menyembunyikan kad itu, kerana ia tiada asal untuk mendapatkan model semasa luar talian.
+::: details Rekod sistem reka bentuk
+Fail merekodkan sistem reka bentuk, versi yang diterbitkan dan [skema warna](/info/colourways.html), seperti *Rekod: Acme · Skema warna: Beach*. Kad **Sistem reka bentuk** dalam **Tuntutan kandungan** menunjukkan perkataan yang tepat sebelum anda mengeksport, dan Lolly Design menyenaraikannya di bawah *Terbenam dalam eksport*. Nyahtanda kad itu untuk mengeksport tanpa rekod ini. Nama sistem reka bentuk mungkin nama pelanggan, jadi baca perkataannya dahulu.
 
-**Licence.** Pilih cara orang lain boleh menggunakan kerja anda: *None (all rights reserved)* secara lalai, CC0 1.0, Public Domain Mark 1.0 atau lesen Creative Commons 4.0 (BY, BY-SA, BY-NC, BY-NC-SA, BY-ND, BY-NC-ND). Nama lesen dan pautan kepada surat ikatannya dimasukkan ke dalam metadata lesen fail (EXIF, XMP dan RIFF apabila format mempunyainya) serta Content Credentialnya. Pilihan disimpan bersama dokumen dan dibawa dalam pautan sebagai `licence=`. Lolly menulis lesen yang anda pilih. Lolly tidak menyemak atau menguatkuasakan syaratnya. Alat dengan medan lesennya sendiri, seperti Claim, mengekalkan medan itu sebaliknya.
+Huraian fail juga mengandungi skema warna: *“Made with https://lolly.tools : Chart (Beach colourway)”*. Pilihan terang atau gelap tidak direkodkan.
 
-### Rekod sistem reka bentuk
+[Lolly Verify](/#/verify) menunjukkan rekod itu sebagai **Sistem reka bentuk**. *Recreate with these settings* membuka semula alat dengan versi dan skema warna yang sama. Jika peranti ini tidak mempunyai sistem reka bentuk itu, alat dibuka dengan sistem reka bentuk anda yang aktif.
 
-Eksport merekodkan sistem reka bentuk yang membuat fail: namanya, versi terbitan yang digunakan untuk melukisnya (apabila itu bukan versi kerja) dan [colourway](/info/colourways.html) yang digunakan untuk melukisnya. Sebarang pilihan tema lain yang diisytiharkan oleh sistem reka bentuk, seperti ketumpatan, direkodkan dengan cara yang sama. Pilihan cerah atau gelap tidak dimasukkan, kerana gambar sudah menunjukkan yang mana digunakan.
+Eksport berikut tidak menyertakan rekod: Lolly Batch, folder yang dieksport daripada Projek dan koleksi 3D, serta dalam aplikasi terminal, kelompok CSV, eksport Projek dan paparan render semua. Eksport satu fail daripada alat untuk merekodkan sistem reka bentuk.
 
-**Anda melihat rekod sebelum apa-apa ditulis.** Kad **Design system**, ditandakan secara lalai, menunjukkan perkataan tepat yang akan dibawa oleh fail, seperti *Records: Acme · Colourway: Beach*, serta perihalan. Nama sistem reka bentuk ialah apa sahaja yang ditaip oleh pemiliknya, dan kad menunjukkan nama seperti yang ditulis. Nyahtandakan kad untuk mengecualikan rekod daripada eksport itu. Panel dokumen Lolly Design menyenaraikan perkataan yang sama di bawah *Embedded in exports*.
-
-**Perihalan memberikan colourway di sebelah alat.** Dengan kad ditandakan, *"Made with https://lolly.tools : Chart"* menjadi *"Made with https://lolly.tools : Chart (Beach colourway)"*. Nama sistem reka bentuk sendiri kekal dalam rekod, bukan perihalan. Perihalan tanpa nama alat, atau yang ditulis oleh alat daripada inputnya sendiri, tidak berubah. Alat yang mengabaikan colourway melalui `tokenAxes` tidak merekodkan apa-apa colourway, dan kredit pruf PDF (tanda cetak `prov`) mengikut peraturan yang sama.
+Dalam pautan, gunakan `_madewith=0` untuk mengeksport tanpa rekod. Pada baris perintah, gunakan `--no-madewith`. Untuk pelayan MCP, gunakan `madeWith: false`.
+:::
 
 ::: details Kemahiran jenama, halaman jenama dan syarikat rakan kongsi dalam rekod
-**Kemahiran jenama yang membimbing ejen.** Apabila ejen membuat karya dan menamakan [kemahiran jenama](/info/brand-skills.html) yang dibaca dan diikutinya, rekod juga menyenaraikan setiap kemahiran dengan semakannya, seperti *Guided by: acme-brand 1.0*. Perkataan itu bermakna kemahiran tersebut membimbing kerja. Lolly tidak menguji karya terhadap sesuatu kemahiran. Hanya pernyataan ejen sendiri menambah senarai itu. Pada masa ini, itu ialah argumen `brandSkills` bagi `lolly_render` pada [pelayan MCP](/info/mcp.html), jadi karya yang dibuat dalam apl atau daripada pautan kongsi tidak membawa apa-apa senarai. Content Credential menyimpan senarai sebagai `brandSkills`, satu nilai JSON dengan id, nama, semakan dan cincangan SHA-256 setiap kemahiran. Paket XMP dan metadata SVG menyimpan nilai yang sama sebagai `lolly:BrandSkills`. PDF yang ditulis daripada rekod mendapat satu kata kunci bagi setiap kemahiran. Perihalan tidak berubah. Teks kemahiran dalaman tidak pernah direkodkan. Suis yang sama mengecualikan senarai bersama baki rekod: kad **Design system**, `_madewith=0`, `--no-madewith` dan `madeWith: false`. Apabila pelayan MCP melukis fail dalam pelayar (PDF, JPEG dan format lain yang tidak boleh ditulis oleh laluan tanpa pelayarnya), metadata fail sendiri tidak menyimpan senarai. Hanya Content Credential boleh menyimpan senarai di situ. Hantar `c2pa` untuk mengekalkan rekod. Tanpa kelayakan, render memberi amaran bahawa kemahiran jenama tidak direkodkan.
+**Kemahiran jenama.** Apabila ejen menyenaraikan [kemahiran jenama](/info/brand-skills.html) yang diikutinya, rekod mengandungi setiap kemahiran dengan nombor semakannya, seperti *Dipandu oleh: acme-brand 1.0*. Lolly tidak menguji karya dengan kemahiran itu. Senarai ini hanya datang daripada argumen `brandSkills` pada [pelayan MCP](/info/mcp.html), jadi karya yang dibuat dalam aplikasi tidak mempunyainya. Teks kemahiran dalaman tidak pernah direkodkan. PDF atau JPEG daripada pelayan MCP menyimpan senarai ini dalam Content Credentialnya sahaja, jadi hantar `c2pa` untuk fail tersebut.
 
-**Halaman jenama, apabila penerbitnya memilih untuk menyertakannya.** Penerbit sistem reka bentuk boleh memilih untuk merekodkan alamat [halaman jenama](/info/brand-page.html#lead-back-from-your-files) pada eksport. Tetapan itu berasingan bagi setiap sistem reka bentuk dan dimatikan secara lalai. Kad kemudian menambah alamat pada baris yang sama, seperti *Records: Acme · Colourway: Beach · Brand page: https://acme.example/brand/acme/*. Menyahtandakan kad membuang alamat bersama yang lain. Rekod menyimpan alamat dan tiada maklumat lain tentang halaman itu. Tiada apa-apa lagi dalam fail berubah. Sistem reka bentuk tanpa alamat menulis fail yang sama seperti sebelumnya.
+**Halaman jenama.** Penerbit sistem reka bentuk boleh menambah alamat [halaman jenamanya](/info/brand-page.html#lead-back-from-your-files) pada rekod. Tetapan ini dimatikan secara lalai, dan sistem reka bentuk yang disalin atau diimport tiba dengan tetapan ini dimatikan. Sistem reka bentuk yang diurus mengekalkan alamat yang ditetapkan oleh pengurusnya.
 
-**Alamat tidak dibawa bersama pek.** Rekod dalam fail bertandatangan dianggap milik penandatangannya sendiri. Alamat tidak boleh dihidupkan sendiri untuk seseorang yang tidak memilih alamat itu, dan pek tidak boleh menghalakan fail orang lain ke halaman pilihannya sendiri. Pek `.lolly`, salinan atau cabang sistem reka bentuk, **Try these colours**, sandaran yang dipulihkan dan fail token yang diberikan untuk satu larian semuanya tiba dengan tetapan dimatikan. Anda boleh menghidupkan tetapan itu sendiri, dengan alamat yang anda taip. Sistem reka bentuk terurus ialah satu-satunya pengecualian: ia mengekalkan alamat yang ditetapkan oleh pengurusnya dalam token sumber. [Pautkan kembali daripada fail anda](/info/brand-page.html#lead-back-from-your-files) mempunyai butirannya.
+**Syarikat rakan kongsi.** Karya daripada program rakan kongsi Lolly Work merekodkan syarikat, program dan nombor semakan butiran syarikat itu, seperti *Rakan kongsi: Northwind IT (Resellers, EMEA)*, serta nombor semakan kit rakan kongsinya. Rekod ini tidak mengandungi nama orang, butiran hubungan, alamat atau mata wang. Lihat [Rekod rakan kongsi dalam fail](/info/manage/partner-programmes.html#the-partner-record-in-files).
 
-**Syarikat rakan kongsi, dalam program rakan kongsi Lolly Work.** Karya yang dibuat untuk syarikat rakan kongsi merekodkan syarikat dan programnya pada baris yang sama, seperti *Records: Acme · Colourway: Beach · Partner: Northwind IT (Resellers, EMEA)*, dengan semakan butiran syarikat dalam fail. Rekod tidak menyimpan nama orang, butiran hubungan, alamat atau mata wang. Dengan kit rakan kongsi syarikat dilampirkan, baris menambah semakan kit, seperti *, kit revision 2*, dan kelayakan menyimpan id dan semakan kit, tidak pernah warna atau peraturannya. Menyahtandakan kad membuang rakan kongsi bersama baki rekod. PDF mendapat kata kunci *Partner: Northwind IT*, dan [Lolly Verify](/info/what-verify-checks.html#partner) menunjukkan rekod sebagai **Partner** ([Rekod rakan kongsi dalam fail](/info/manage/partner-programmes.html#the-partner-record-in-files)).
+Nyahtanda kad **Sistem reka bentuk** untuk mengeksport tanpa semua ini.
 :::
 
-**Membaca semula rekod.** [Lolly Verify](/#/verify) menyenaraikan rekod sebagai **Design system** dalam butiran kelayakan fail dan sebarang kemahiran jenama sebagai **Guided by**. Halaman jenama muncul sendiri, sebagai [rekod alamat oleh penandatangan](/info/what-verify-checks.html#brand-page). *Recreate with these settings* membuka semula alat dalam versi dan colourway yang direkodkan. Pautan terbuka dengan sistem reka bentuk yang direkodkan apabila peranti ini menyimpan sistem dengan id dan nama yang sama; jika tidak, ia terbuka dengan sistem reka bentuk aktif anda.
+::: details Tempat setiap format menyimpan rekod sistem reka bentuk
+- **Content Credential:** `designSystem`, `designSystemLabel`, `designVersion`, `themes`, `brandSkills` dan `brandPage` dalam pernyataan `tools.lolly.export`.
+- **PNG, JPEG, WebP dan JXL:** nilai yang sama sebagai sifat `lolly:` dalam paket XMP, dalam ruang nama `https://lolly.tools/ns/export/1.0/`.
+- **SVG:** sifat `lolly:` yang sama dalam blok `<metadata>`.
+- **PDF:** kata kunci, seperti *Design system: Acme* dan *Colourway: Beach*.
 
-::: details Apa yang ditulis di mana, dan larian yang mengecualikan rekod
-| Tempat | Apa yang ditulis |
-|---|---|
-| Content Credential | `designSystem` (id), `designSystemLabel`, `designVersion` dan `themes` dalam pernyataan `tools.lolly.export`, setiap satunya nilai teks biasa; `themes` ialah senarai JSON bagi pilihan. `brandPage` apabila penerbit memilih untuk menyertakannya |
-| PNG, JPEG, WebP dan JXL | Nilai yang sama sebagai sifat `lolly:` dalam paket XMP fail, dalam ruang nama `https://lolly.tools/ns/export/1.0/`. `lolly:BrandPage` apabila penerbit memilih untuk menyertakannya |
-| SVG | Sifat `lolly:` yang sama di dalam blok `<metadata>` |
-| PDF | Kata kunci seperti *Design system: Acme*, *Colourway: Beach* dan, apabila penerbit memilih untuk menyertakannya, *Brand page: https://acme.example/brand/acme/* |
-| Setiap format dengan medan perihalan | Perihalan, dengan colourway di sebelah alat |
-
-Kad hanya muncul apabila ada sesuatu untuk direkodkan dan format boleh menyimpan rekod. CSV, JSON, fail kalendar dan format teks atau data lain tidak menyimpan metadata, dan EPS, EMF, DXF serta BMP tiada medan untuk rekod. HTML, Markdown dan CSS menyimpan rekod hanya dalam Content Credentialnya, jadi bagi format itu kad tidak menunjukkan baris perihalan dan disembunyikan semasa **C2PA Credentials** dimatikan. Medan yang tidak diberikan oleh sistem reka bentuk tidak dimasukkan ke dalam fail.
-
-Pautan kongsi mematikan rekod dengan `_madewith=0` ([Parameter URL](/info/url-parameters.html)). Baris perintah menerima `--no-madewith`, `lolly_render` pada [pelayan MCP](/info/mcp.html) menerima `madeWith: false` dan panel eksport apl terminal mempunyai baris **Design system**. Baris perintah mencetak perkataan yang dibawa oleh fail siap pada ralat piawai, untuk render alat dan setiap fail yang dieksport oleh `lolly run` daripada sesi Lolly Design tersimpan. Render MCP mencetak perkataan di sebelah fail. Kedua-duanya membaca semula perkataan daripada fail. PNG yang dilukis oleh baris perintah tanpa pelayar tidak membawa metadata fail, jadi rekodnya dibawa dalam kelayakan sahaja. Utiliti pada peranti tidak menambah metadata.
-
-Larian tanpa kad **Design system** mengecualikan rekod: larian Lolly Batch, folder yang dieksport daripada Projects dan eksport koleksi 3D, serta dalam apl terminal, kelompok CSV, eksport folder atau pilihan Projects dan paparan render semua. Eksport satu fail daripada alat untuk merekodkan sistem reka bentuk.
+HTML, Markdown dan CSS menyimpan rekod dalam Content Credentialnya sahaja. CSV, JSON, fail kalendar, EPS, EMF, DXF dan BMP tidak boleh menyimpan rekod, jadi kad itu tidak muncul. PNG yang dilukis oleh baris perintah tanpa pelayar menyimpan rekod dalam kelayakannya sahaja.
 :::
 
-### Content Credentials (C2PA)
+::: details Content Credentials (C2PA)
+Content Credential ialah rekod [C2PA](https://c2pa.org) yang ditandatangani tentang apa yang membuat fail dan bila. Perubahan pada fail selepas itu ditunjukkan sebagai rekod yang rosak. Kad **C2PA** ditandakan untuk hampir setiap alat. Nyahtanda kad itu, atau gunakan `c2pa=off` dalam pautan, untuk mengeksport tanpa kelayakan. SVG kemudian turut kehilangan kelayakan mana-mana karya di dalamnya. Lolly menandatangani pada peranti anda, dan kuncinya tidak pernah meninggalkan peranti.
 
-Eksport boleh membawa **Content Credentials**: manifes [C2PA](https://c2pa.org) bertandatangan yang merekodkan apa yang membuat fail, bila dan di mana, diikat pada cincangan bait fail supaya sebarang suntingan kemudian boleh dikesan. Lolly menulis manifes piawai yang boleh diperiksa oleh mana-mana pembaca C2PA.
+**Format.** PDF, PNG, APNG, JPG, GIF, SVG, SVGZ, TIFF, WebP, AVIF, MP4, WebM, HTML, Markdown, CSS, MP3, WAV, M4A, OGG, Opus dan FLAC, dan setiap satunya di dalam ZIP. ICO, EPS, EMF, DXF, BMP, PowerPoint, format Office serta format teks dan data yang lain tidak boleh mempunyai kelayakan. Hanya Lolly Verify boleh membaca kelayakan dalam fail WebM, OGG dan Opus. Pembaca lain memerlukan SVGZ dinyahmampatkan dahulu.
 
-![Kad C2PA Credentials, ditandakan, dengan tempoh hayat kelayakan di sebelah kotak semak](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools%26format%3Dpng%26c2pa%3D30%26options&width=1440&height=900&dpi=192&waitMs=2000&format=svg&cropSelector=.export-c2pa%5Bdata-c2pa-only%5D&walker=1&dark=1&filename=exp-c2pa-card)
+**Apa yang direkodkan oleh kelayakan**
 
-- **Dihidupkan secara lalai.** Kad **C2PA Credentials** ditandakan untuk hampir setiap alat. Nyahtandakannya untuk satu eksport, atau hantar `c2pa=off` dalam pautan. Fail itu kemudian tiada kelayakan, dan SVG yang memasukkan karya seni berkelayakan secara sebaris, seperti logo katalog, turut kehilangan kelayakan karya seni itu. Lolly Imprint dan metadata lain fail kekal. Alat boleh memilih untuk tidak menyertakannya dalam manifesnya.
-- **Format.** PDF (RGB dan Print), PNG dan APNG, JPG, GIF, SVG dan SVGZ, TIFF (RGB dan Print), WebP (pegun dan beranimasi), AVIF, MP4, WebM, HTML, Markdown, CSS serta bekas audio MP3, WAV, M4A, OGG/Opus dan FLAC. ZIP mengecap setiap ahli yang disokong, dan begitulah Animated SVG mendapat kelayakan. MP4, AVIF dan M4A menggunakan pengikatan BMFF piawai dan MP3 menggunakan pemetaan ID3v2, jadi `c2patool` dan pembaca lain mengesahkannya. WebM dan OGG/Opus belum mempunyai pemetaan piawai, jadi Lolly membawa manifes sebagai lampiran Matroska dan medan OpusTags, yang disemak oleh pengesah Lolly sendiri. SVGZ ialah SVG termampat. Spesifikasi C2PA tidak mentakrifkan bentuk termampat, jadi kelayakan ditulis ke dalam SVG sebelum pemampatan. Pengesah Lolly membaca fail seperti sedia ada; `c2patool` membaca kelayakan yang sama setelah fail dinyahmampatkan (`gunzip`). ICO, EPS, EMF, DXF, BMP, PPTX, format Office serta format teks dan data lain tiada bekas C2PA.
-- **Apa yang direkodkan.** Alat dan apl yang membuat fail, masa penandatanganan dan shell yang mengeksport fail. Untuk halaman Lolly Design yang dieksport sebagai imej, SVG atau PDF, perender yang melukis halaman (`route` dalam pernyataan `tools.lolly.export`: `gpu` untuk perender halaman GPU, `operations` untuk operasi lukisan yang ditulis sebagai vektor, `compatibility` untuk perender pelayar sendiri) dan versi perender itu (`renderer`: resipi GPU, `design-draw-v` dan versinya, atau `dom-to-image` dan `dom-walker`). [Sistem reka bentuk dan colourway](#the-design-system-record) semasa kad **Design system** ditandakan. Tetapan aktif: pilihan menu, nombor, suis dan warna seperti sedia ada, serta apa-apa yang ditaip (tajuk, nama, nota, pautan dan tarikh) hanya sebagai cap jari, jadi perkataannya tiada dalam fail. Medan yang terikat pada profil, kawalan tidak aktif, versi pelayar dan butiran sistem pengendalian tidak disertakan. Nama dan e-mel anda muncul sebagai pengarang hanya apabila **Use my details to create** dihidupkan di bawah Settings → Preferences → Your details. Sumber yang diletakkan oleh eksport dibawa sebagai bahan. Setiap gambar pada halaman yang membawa Content Credentialnya sendiri direkodkan sebagai komponen halaman, dengan kelayakan itu dan sebarang jenis sumber AI yang diisytiharkannya. Ini berlaku dalam PNG, JPEG, WebP, AVIF, TIFF, SVG atau PDF, serta dalam GIF, APNG, WebP beranimasi, MP4 atau WebM apabila gambar dilukis dalam sekurang-kurangnya satu bingkai julat yang dieksport. Satu gambar yang diubah oleh alat seperti Darkroom, Filter atau Asset Export direkodkan sebagai induk fail sebaliknya, dibuka dahulu dan diikuti oleh apa yang dilakukan alat terhadap gambar. Bahan lain ialah [karya yang diberi kredit](#source-credits) seperti emoji dan [lagu tersimpan](/info/generated-music.html#what-a-track-records) dalam eksport video atau audio. Setiap lagu tersimpan mempunyai namanya, lesen apabila lagu merekodkan lesen, SHA-256 resipinya, versi enjin dan media algoritma. Pembuat lagu tersimpan (nama profil semasa ia disimpan) ditambah hanya semasa **Use my details to create** dihidupkan, seperti nama anda sendiri. Hanya ketika itu panel eksport menunjukkan pembuat sebelum anda mengeksport.
-- **Kelulusan, apabila ia direkodkan.** Fail yang diluluskan melalui [Lolly Work](/info/work-approvals.html#review-an-exported-file) boleh membawa rekod bertandatangan kedua yang meliputi kelayakan ini: id kelulusan, tarikh keputusan dan ringkasan cincangan fail yang disemak. Ia tiada nama, e-mel, kumpulan, komen atau nama rantaian. Ia ditandakan secara lalai dalam dialog permintaan dan boleh dinyahtandakan untuk satu permintaan atau dimatikan untuk sesuatu instans. Ia merekodkan bahawa penandatangan menyatakan keputusan. Ia tidak menyatakan bahawa kerja itu memenuhi sebarang piawaian.
-- **Apa yang diminta untuk dilakukan, bagi fail yang dibuat daripada [niat](/info/visual-intent.html#what-goes-in-the-file).** Tujuan, permukaan, alat, bahasa, versi peraturan dan kosa kata serta ringkasan cincangan niat. Acara, khalayak, rantau dan prom hanyalah cap jari, melainkan orang atau ejen yang menjalankan render itu meminta perkataan prom direkodkan. Hanya render yang bermula daripada niat membawa rekod ini. Larian menyatakan apa yang direkodkannya, dan rekod boleh dikecualikan.
-- **Apa yang dilihat penerima.** Alat C2PA seperti apl Adobe, `c2patool` dan contentcredentials.org/verify membaca manifes dan menunjukkan dakwaan. Lolly menandatangani dengan kunci yang dibuat pada peranti anda, bukan sijil daripada senarai amanah, jadi pemapar melaporkan kelayakan *tidak disahkan*. Struktur dan bukti pengusikan adalah sah, tetapi tiada siapa menjamin penandatangan. Untuk mengubahnya, daftarkan **identiti yang disahkan** di bawah Settings → Preferences → Content Credentials; lihat [Identiti Content Credentials](/info/content-credentials-identity.html).
-- **Menyemak fail.** Lepaskan sebarang fail pada [Lolly Verify](/#/verify), atau jalankan `lolly validate <file>`, untuk laporan pada peranti yang dimulakan dengan sama ada Lolly membuat fail itu dan sama ada ia telah berubah sejak itu. Lolly Verify juga melihat lebih daripada kelayakan; lihat [Apa yang disemak Lolly Verify](/info/what-verify-checks.html).
-- **Privasi.** Kunci penandatanganan dibuat untuk eksport dan tidak pernah meninggalkan peranti anda. Dakwaan hanya menyimpan apa yang sudah dibawa oleh metadata asal-usul. Utiliti privasi yang mengubah fail anda sendiri tidak menambah kelayakan, dan *Lolly Strip Hidden Data* membuang manifes C2PA seperti metadata lain. Penjana muzik menandatangani setiap muat turun WAV atau M4A. Kelayakan merekodkan bahawa penjana muzik Lolly membuat trek dan lesen yang meliputi muzik itu, CC BY 4.0, bersama kreditnya ([Apa yang direkodkan oleh trek](/info/generated-music.html#what-a-track-records)).
-- **Interaksi.** PDF yang dilindungi kata laluan tidak boleh membawa Content Credentials, pada mana-mana peringkat. Kelayakan ditambah terakhir, meliputi bait siap, selepas DPI, EXIF, profil warna, metadata PDF/X dan tanda cetak.
+- Alat, aplikasi dan masa, serta perender yang melukis halaman Lolly Design.
+- [Sistem reka bentuk dan skema warna](#the-design-system-record).
+- Tetapan anda. Pilihan menu, nombor, suis dan warna direkodkan seperti sedia ada. Tajuk, nama, nota, pautan dan tarikh yang anda taip direkodkan sebagai cap jari sahaja, jadi tiada sesiapa boleh membaca perkataannya dalam fail.
+- Nama dan e-mel anda sebagai pengarang, hanya apabila **Guna butiran saya untuk mencipta** dihidupkan dalam **Tetapan → Pilihan → Butiran anda**.
+- Gambar pada halaman yang mempunyai kelayakan sendiri, dan sebarang sumber AI yang direkodkan di dalamnya. Untuk Darkroom, Filter dan Lolly Asset Export, gambar itu direkodkan sebagai yang asal.
+- [Karya yang dikreditkan](#source-credits), seperti emoji, dan [lagu yang disimpan](/info/generated-music.html#what-a-track-records) dalam eksport video atau audio. Pembuat lagu direkodkan hanya apabila **Guna butiran saya untuk mencipta** dihidupkan.
+- Untuk klip yang dipotong daripada [rakaman](/info/batch.html#start-from-a-recording): nama fail dan cap jari rakaman, serta mula dan tamat potongan. Kata-kata, penutur dan folder tidak disertakan.
+- [Kelulusan](/info/work-approvals.html#review-an-exported-file) daripada Lolly Work, jika ada yang direkodkan: id, tarikh dan cap jari fail yang disemak. Kelulusan itu tidak mengandungi nama, e-mel atau komen.
+- Untuk fail yang dibuat daripada [tujuan karya](/info/visual-intent.html#what-goes-in-the-file): tujuan itu, alat dan bahasa. Prompt direkodkan sebagai cap jari, melainkan orang atau ejen yang menjalankan render meminta supaya perkataannya direkodkan.
 
-### Kredit sumber
+**Apa yang dilihat oleh orang lain.** Aplikasi Adobe, `c2patool` dan contentcredentials.org/verify boleh membaca kelayakan itu. Semuanya menunjukkan penandatangan sebagai *unverified*, kerana kuncinya dibuat pada peranti anda. Untuk menandatangani dengan [identiti yang disahkan](/info/content-credentials-identity.html), daftar dalam **Tetapan → Pilihan → Content Credentials**.
 
-Eksport yang meletakkan karya orang lain merekodkan sumber itu dalam kelayakan. Kes biasa ialah emoji daripada set emoji pilihan: karya, penciptanya, lesen, tempat asal bait tepat dan apa yang berubah semuanya dibawa bersama fail. Teks dalam alat yang templatnya SVG mengekalkan emoji sistem sendiri, jadi tiada apa-apa diberi kredit di situ. Sebelum anda memuat turun, baris **Source credits** menyatakan apa yang dikehendaki oleh sumber bagi penghantaran. Selepas muat turun, baris membaca semula bait yang dihantar sebelum menyatakan bahawa kredit ada dalam fail. Lesen yang meminta anda membuat pilihan, seperti glif CC BY-SA yang diwarnakan semula dan bakal anda kongsi, mendapat kad dengan pilihan. Muat turun tidak pernah disekat. [Hak kreatif dan kredit](/info/creative-rights.html) mempunyai ungkapan, lesen yang disemak dan apa yang kekal milik anda.
+Untuk menyemak fail, lepaskan fail itu pada [Lolly Verify](/#/verify) atau jalankan `lolly validate <file>`. PDF dengan kata laluan tidak boleh mempunyai kelayakan. Utiliti yang mengubah fail anda sendiri tidak menambah kelayakan.
+:::
+
+::: details Kredit sumber
+Apabila reka bentuk menggunakan karya orang lain, seperti set emoji, kelayakan merekodkan karya itu, penciptanya, lesennya dan apa yang berubah. Baris **Kredit sumber** dalam **Tuntutan kandungan** menunjukkan apa yang diminta oleh setiap sumber sebelum anda memuat turun. Selepas muat turun, Lolly membaca fail itu untuk mengesahkan kreditnya. Apabila lesen memberi anda pilihan, satu kad menunjukkan pilihannya. Lolly tidak pernah menyekat muat turun. Dalam alat yang dilukis sebagai satu SVG, emoji datang daripada peranti anda dan tidak mempunyai kredit. [Hak kreatif dan kredit](/info/creative-rights.html) menyenaraikan lesennya.
+:::
 
 <!--i:eti-lock-->
 ## Perlindungan kata laluan
 
-Lolly membuat dua jenis kunci, kedua-duanya pada peranti anda. Kad **Password** pada panel eksport menetapkan kedua-duanya.
+Untuk PDF atau ZIP, buka **Kata laluan** dalam **Tuntutan kandungan** dan taip kata laluan. Untuk fail sulit, pilih **Strong: Encrypted AES-256**. **Weak: Simple Password** hanya menghalang orang yang sekadar ingin tahu.
 
-![Kad Password dikembangkan pada eksport PDF, dengan medan kata laluan dan dua peringkat kunci](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools%26format%3Dpdf%26password%3Ddemo%26options&width=1440&height=900&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=.export-pdfpass&dark=1&filename=exp-pdf-password)
+::: details Apa yang dilindungi oleh setiap kunci
+- **PDF Weak:** RC4 40-bit, untuk PDF RGB tanpa tanda cetak atau bleed. Kata laluan mestilah ASCII biasa, dan hanya 32 aksara pertama dikira.
+- **PDF Strong:** AES-256 (PDF 2.0), untuk mana-mana PDF, termasuk Print PDF dan PDF dalam ZIP kelompok. Print PDF mengekalkan CMYK, tanda cetak dan output intent, tetapi tidak boleh menuntut PDF/X-4.
+- **ZIP:** eksport ZIP, folder daripada Projek atau kelompok. Kata laluan mengunci setiap fail di dalamnya, dengan ZipCrypto (Weak) atau AES-256 (Strong). PDF di dalamnya juga dikunci dengan AES-256.
 
-**Kata laluan untuk membuka PDF** mempunyai dua peringkat setelah anda menaip kata laluan:
+Kata laluan kosong bermaksud tiada kunci. Lolly tidak pernah menulis kata laluan yang ditaip ke dalam pautan. Pautan dengan `?password=` berfungsi sekali, dan Lolly membuang kata laluan itu daripada alamat ([lagi tentang password](/info/url-parameters.html#more-on-password)).
 
-- **Weak**: RC4 40 bit, untuk `pdf` RGB tanpa tanda cetak atau bleed dan kata laluan ASCII biasa. Kata laluan dengan aksara lain beralih ke Strong, kerana pembaca tidak boleh membuka fail yang dikunci begitu pada peringkat ini. Hanya 32 aksara pertama diambil kira.
-- **Strong**: AES-256 (PDF 2.0). Ia juga digunakan untuk Print PDF dan setiap PDF dalam ZIP kelompok. Print PDF yang dikunci dengan Strong mengekalkan CMYK, tanda dan niat outputnya tetapi menggugurkan dakwaan PDF/X-4.
-
-::: warning Weak ialah penghalang, bukan perlindungan
-Gunakan **Strong** untuk fail sulit.
+Untuk meletakkan kata laluan pada pautan kongsi, lihat [Kongsi pautan](/info/using.html#the-link).
 :::
 
-**ZIP berkunci** meliputi eksport ZIP, muat turun folder daripada Projects atau kelompok, dengan satu kata laluan pada dua peringkat: **Weak** (ZipCrypto, penghalang) atau **Strong** (AES-256). Kata laluan melindungi setiap ahli. Sebarang PDF di dalamnya juga dikunci dengan AES-256 secara berasingan, jadi PDF kekal berkunci selepas ZIP dinyahpek. Prom muncul apabila muat turun bermula. Kata laluan kosong bermakna tiada kunci.
+<!--i:eti-link-->
+## Salin, kongsi atau hantar
 
-**Kata laluan yang ditaip tidak dimasukkan ke dalam pautan pada kedua-dua peringkat.** Jika fail tiba melalui pautan `?password=`, Lolly membaca nilai dan membuangnya daripada alamat serta-merta. Pautan yang meminta kunci yang tidak boleh disimpan oleh failnya tidak menulis fail dan menyatakan sebabnya (lihat [`password`](/info/url-parameters.html)).
+- <!--i:photos--> **Salin** meletakkan fail pada papan keratan anda. Jika pelayar tidak dapat menyalin imej, Lolly memuat turun fail itu.
+- <!--i:folder--> **Keep editable** menyimpan reka bentuk ke Projek, supaya anda boleh mengubahnya kemudian.
+- <!--i:link--> **Kongsi** membuat [pautan atau fail .lolly](/info/using.html#sharing-your-work).
+- <!--i:upload--> **Hantar kepada** meletakkan fail dalam perkhidmatan yang anda sambungkan, seperti Google Drive.
+- <!--i:layers--> **More ways to save and reuse** mengandungi **Save to Projects folder…**, **Save output to Assets** dan **Make many versions**.
 
-**Pautan kongsi yang dilindungi kata laluan** meminta kata laluan daripada penerima sebelum dibuka. Keadaan pautan disulitkan dengan AES-256 menggunakan kunci yang diterbitkan daripada kata laluan (PBKDF2). Hanya teks sifer dibawa, dan penyahsulitan berlaku dalam pelayar penerima. Pelayan yang menyajikan pautan tidak pernah melihat kata laluan atau reka bentuk. Hidupkannya dalam dialog **Share**. Pautan disulitkan hanya dibuka dalam Lolly, tidak pernah sebagai imej terbenam. Lihat [Mod URL](/info/url-mode.html).
+::: details Pautan kongsi daripada Google Drive, Nextcloud, S3, Dropbox dan OneDrive
+Selepas anda menghantar fail, **Buat pautan kongsi** membuat pautan dalam perkhidmatan itu tanpa muat naik kedua. **Kongsi melalui awan anda**, dalam dialog Kongsi, menghantar fail `.lolly` dan membuat pautannya sekali gus. Panel menunjukkan siapa yang boleh membuka pautan itu dan bila pautan itu luput.
 
-<!--i:eti-monitor-->
-## Pada telefon
+Untuk berhenti berkongsi, buka **Pautan yang anda kongsi** dalam dialog Kongsi. Pautan Nextcloud boleh mempunyai kata laluan dan tarikh luput. Pautan S3 bertahan 1 hingga 7 hari, dan anda tidak boleh menghentikannya lebih awal. Lolly tidak menyimpan salinan fail atau log masuk anda pada pelayan. [Privasi](/info/privacy.html#every-network-request-the-app-can-make) menyenaraikan apa yang diterima oleh setiap perkhidmatan.
+:::
 
-Kawalan eksport terletak di sebalik butang terapung **Export**, yang membuka helaian **Export**: format, saiz, salin, muat turun dan kongsi yang sama, dengan saiz sesuai untuk sentuhan.
+::: details Kelulusan dan penghantaran dengan Lolly Work (pilihan)
+[Organisasi yang menggunakan Lolly Work](/info/organisation.html) boleh memilih format dan tetapan yang dilihat oleh ahlinya. Apabila fail memerlukan kelulusan, **Minta kelulusan** menggantikan **Muat turun**.
 
-<!--i:eti-code-->
-## Id format untuk pautan dan CLI
+Lolly Work juga boleh menghantar fail ke destinasi S3, WebDAV dan HTTP, dengan langkah kelulusan, resit dan rekod audit. Penghantaran itu menghantar fail ke perkhidmatan organisasi. Muat turun biasa kekal pada peranti anda. Pengendali boleh membaca [panduan penghantaran](/info/work-delivery.html) serta [Kelompok dan automasi CLI](/info/cli-automation.html#organisation-jobs-with-lolly-work).
+:::
 
-Ini ialah nilai untuk parameter URL `format=` dan bendera CLI `--export=` (lihat [Parameter URL](/info/url-parameters.html) dan [CLI](/info/cli.html)). Menu alat hanya menunjukkan format yang boleh dibuat oleh alat itu.
-
-| Jenis | Id |
-|---|---|
-| Raster | `png` · `jpg`/`jpeg` · `webp` · `avif` · `jxl` · `jxl-lossless` · `tiff` (RGB TIFF) · `cmyk-tiff` (Print TIFF) · `bmp` · `ico` |
-| Vektor | `svg` · `svgz` (SVG dimampatkan dengan gzip) · `emf` · `wmf` · `eps` · `eps-cmyk` (EPS CMYK) · `dxf` (fail potongan) |
-| Halaman dan dokumen | `pdf` · `pdf-cmyk` (Print PDF) · `pptx` (PowerPoint) · `docx` (Word) · `odt` (OpenDocument Text) · `idml` (InDesign) · `penpot` (fail reka bentuk Penpot) · `scorm` (pakej kursus, ZIP) |
-| Gerakan | `gif` · `apng` (Animated PNG) · `webp-anim` (Animated WebP) · `svg-anim` (Animated SVG) · `webm` · `mp4` · `lottie` (dotLottie) · `premiere-xml` (Premiere XML + media) |
-| Audio | `wav` · `mp3` · `m4a` · `aac` · `opus` · `ogg` · `flac` |
-| Teks dan data | `html` · `md` · `txt` · `json` · `csv` · `ics` · `vcf` · `srt` · `vtt` · `ttml` · `scc` · `css` · `scss` · `gpl` (palet GIMP) |
-| Himpunan dan pakej | `zip` · `rpm` dan `tar.gz` (render dimeterai ke dalam pakej Linux) |
-
-Beberapa id datang daripada kod eksport alat sendiri: `ase` (Adobe Swatch Exchange, daripada Lolly Palette Lab) serta `exr` dan `hdr` (raster julat dinamik tinggi, daripada Lolly Darkroom). **Convert Font** menulis `ttf`, `otf` dan `woff` daripada fail fon yang anda bekalkan, jadi pautan kosong tidak memberikan apa-apa kepada alat untuk dirender.
+::: details Id format untuk pautan dan CLI
+Dalam pautan, gunakan `format=png`. Pada [baris perintah](/info/cli.html), gunakan `--export=png`. [Pautan yang bertindak apabila dibuka](/info/url-export.html#every-format-value) menyenaraikan setiap nilai. Baris perintah juga menerima `svgz`, `wmf`, `bmp`, `aac`, `ogg` dan `flac`, dan format pakej `rpm` dan `tar.gz` meletakkan fail dalam pakej Linux.
+:::

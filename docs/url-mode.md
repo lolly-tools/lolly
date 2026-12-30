@@ -1,9 +1,9 @@
 # URL Mode
 
-Every Lolly tool opens from a link that holds your choices, with no account, cookie or server to remember them. Use a link to send a filled-in QR code, embed a chart that redraws from its link or make two hundred name badges in a build step.
+Every Lolly tool opens from a link that includes your choices, with no account, cookie or server to remember them. Use a link to send a filled-in QR code, embed a chart that redraws from its link or make two hundred name badges in a build step.
 
 ::: figure url-mode-anatomy
-A link has three parts: the tool, its inputs and a few reserved words that say what to do with the result.
+A link has three parts: the tool, its inputs and a few reserved words for what to do with the result.
 :::
 
 <!--i:eti-url-->
@@ -70,7 +70,7 @@ lolly qr-code                                                  # list the tool's
 
 The web app writes your inputs and result settings to the address bar as you work. The address is always a bookmark of what you see. **Share** builds a link with the design and your chosen link options, without your editor selection, viewport or open panels.
 
-A shared link leaves out personal details, such as those from your profile, unless you choose to include them. [What a link carries](/info/url-app-links.html#what-a-link-carries) lists what travels, what stays on your device and when to send a `.lolly` file instead.
+A shared link leaves out personal details, such as those from your profile, unless you choose to include them. [What a link carries](/info/url-app-links.html#what-a-link-carries) lists what the link includes, what stays on your device and when to send a `.lolly` file instead.
 
 ### Embed a tool in a page
 
@@ -97,14 +97,14 @@ One tool can show another tool's render through a link that looks like an image 
 
 The extension sets the fidelity. An `svg` child stays vector when the parent exports SVG or PDF, and rasterises for PNG. A `png`, `jpg`, `jpeg` or `webp` child embeds as an image. `pdf` is in the grammar but is not inlined as a child.
 
-A child draws in the theme and [colourway](/info/colourways.html) of its document. A link that carries its own `_themes` keeps that choice for the groups it names.
+A child draws in the theme and [colourway](/info/colourways.html) of its document. A link with its own `_themes` keeps that choice for the groups it lists.
 
 A tool placed in a Lolly Design document is an embed URL rendered this way. This form and the declarative `composes` block in a manifest both need the tool to declare the `compose` capability. [Composition and brand overlays](/info/tool-composition.html) covers the declarative form.
 
 ::: details How a child's theme choices combine with the document's
 The document's choices fill in the groups the link does not name: `_themes={"":"light"}` inside a dark Beach document draws the child light, in Beach. When the document made no choice, its design system's choices fill in the rest.
 
-In the web app this holds in the tool view, a framed tool, a multi-edit card, a batch row and a document export. A pasted tool link keeps its `_themes` in its stored canonical id and reopens in the same choice. Choices inherited from the document never enter the id. The CLI writes the same id, so a link the CLI writes back keeps the child's `_themes`. The CLI does not yet draw the child in those choices.
+In the web app this applies in the tool view, a framed tool, a multi-edit card, a batch row and a document export. A pasted tool link keeps its `_themes` in its stored canonical id and reopens in the same choice. Choices inherited from the document never enter the id. The CLI writes the same id, so a link the CLI writes back keeps the child's `_themes`. The CLI does not yet draw the child in those choices.
 :::
 
 ### Automate in a build step
@@ -144,22 +144,22 @@ The app packs only when packing is shorter. On a short link the compression fram
 Before anything reads the query, the engine's `expandQuery()` turns `z` back into the plain query. The web app, the CLI (`lolly <id> --z=1eJ…`) and pasted-link composition all treat a packed link like the readable form. On-visit flags such as `export`, `full` and `_v` still work in readable form next to `z`.
 
 ::: details How the z codec works
-`z`'s value is `<tag><payload>`. Tag `1` is raw DEFLATE (RFC 1951, a frozen standard) through the platform's own `CompressionStream`, carried as base64url. It is the default and the shortest form in characters.
+`z`'s value is `<tag><payload>`. Tag `1` is raw DEFLATE (RFC 1951, a frozen standard) through the platform's own `CompressionStream`, written as base64url. It is the default and the shortest form in characters.
 
-Tag `2` is the same DEFLATE bytes carried as unpadded upper-case base32 (RFC 4648). It runs to about 20% more characters, but every character is in a QR code's alphanumeric set, which costs 5.5 bits a character instead of 8. The Share dialog's **QR** button writes large links this way, and the printed code comes out a version or two smaller.
+Tag `2` is the same DEFLATE bytes written as unpadded upper-case base32 (RFC 4648). It runs to about 20% more characters, but every character is in a QR code's alphanumeric set, which costs 5.5 bits a character instead of 8. The Share dialog's **QR** button writes large links this way, and the printed code comes out a version or two smaller.
 
 Both tags decode everywhere. The tag versions the codec, so a later variant cannot break a link written today. The packed form compresses the app's canonical readable query: there is no second encoding to keep in step and no lookup table on any server. A link packed in a browser decodes the same in Node's `zlib` and the CLI.
 :::
 
-**Past what a link can hold.** When a document's readable content passes 256 KiB and the document has a saved copy, the address has its place, view and saved `slot` instead of the document. A reload restores the document from that copy. **Share** says when a link cannot carry the document, points you to the `.lolly` file and offers a link that opens the saved copy on this device only ([What a link carries](/info/url-app-links.html#what-a-link-carries)).
+**Documents too large for a link.** When a document's readable content passes 256 KiB and the document has a saved copy, the address has its place, view and saved `slot` instead of the document. A reload restores the document from that copy. **Share** shows when a link cannot include the document, points you to the `.lolly` file and offers a link that opens the saved copy on this device only ([What a link carries](/info/url-app-links.html#what-a-link-carries)).
 
 ### Encrypted links (`zx`)
 
-A password can lock a link, with no server and no account. Tick **Password-protect this link** in the Share dialog and set a password. The link changes to the `zx` form. On-visit flags still travel next to the encrypted value in readable form.
+A password can lock a link, with no server and no account. Tick **Password-protect this link** in the Share dialog and set a password. The link changes to the `zx` form. On-visit flags stay next to the encrypted value in readable form.
 
 The state is compressed, then encrypted with AES-256-GCM under a key derived from the password with PBKDF2-SHA256. Opening the link asks for the password and decrypts in the recipient's browser. A wrong password asks again. Cancelling loads the tool at its defaults. The CLI takes the password as a flag, `--zx=<token> --link-password=<password>`. The CLI never falls back to the defaults: a missing or wrong password exits 6 and renders nothing.
 
-- **The password never travels.** The link holds only the ciphertext with a random salt and IV. Send the password another way. Nothing stores the password, so nothing can recover a lost one.
+- **The password is never in the link.** The link has only the ciphertext with a random salt and IV. Send the password another way. Nothing stores the password, so nothing can recover a lost one.
 - **It cannot be embedded.** An encrypted link opens in Lolly. The embed path has no person to ask for the password, so an embedded image renders at the defaults.
 - **It is its own codec.** `zx` is `<tag><base64url>` of `salt‖iv‖ciphertext`, versioned apart from `z`. `expandQuery` never touches the encrypted value. Decryption happens only where a password is given: when the app asks for one or the CLI is passed `--link-password`.
 

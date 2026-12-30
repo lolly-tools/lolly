@@ -1,170 +1,166 @@
 # Réglages
 
-Les réglages regroupent tes informations, ton design system, l'accessibilité, le stockage sur cet appareil et les téléchargements hors ligne. Ouvre **Settings** depuis la barre au bas de l'écran d'accueil ou depuis le menu de ton avatar : l'onglet **Preferences** s'affiche.
+Ouvre le menu de ton avatar en haut à droite et choisis **Paramètres**. Tes informations, les design systems, l'accessibilité, le stockage et les téléchargements hors ligne sont tous là.
 
-| Onglet | Adresse | Son contenu |
-|---|---|---|
-| **Preferences** | `#/settings` | Tes informations, les design systems, l'apparence, les emoji, l'accessibilité, les connexions, le stockage et les téléchargements hors ligne |
-| **This device** | `#/settings?tab=device` | Un état en direct de ce navigateur et de cette machine, ainsi que le son et une vue du stockage en lecture seule |
-| **Design system** | `#/settings?tab=brand` | Le design system actif sous forme de couverture et de pages, avec une bande de couvertures pour changer de système |
-| **Capabilities** | `#/settings?tab=caps` | Tout ce que Lolly peut faire, sous forme de cartes avec recherche |
-| **Activity & stats** | `#/settings?tab=activity` | Le catalogue, tes compteurs locaux et ton travail récent |
+![Les cartes de thème : Clair, Sombre et Marque](/t/url-shot?url=%2F%23%2Fsettings%3Ffocus%3Dappearance-section&width=1440&height=1400&dpi=192&waitMs=1600&walker=1&format=svg&cropSelector=.profile-card--appearance&dark=1&filename=pd-theme-picker)
 
-Les anciens liens `#/profile` et `#/d` ouvrent toujours le bon endroit, jusqu'aux réglages individuels.
+| Onglet | Ce qu'on y trouve |
+|---|---|
+| [**Préférences**](#preferences) | Tes informations, le thème, l'accessibilité, les connexions et le stockage |
+| [**Workspace**](#workspace) | Le Lolly de ton organisation |
+| [**Cet appareil**](#this-device) | Des informations sur ce navigateur et cette machine, et le son |
+| [**Design system**](#design-system) | Les couleurs, la typographie et les logos utilisés |
+| [**Capacités**](#capabilities) | Tout ce que Lolly sait faire, en cartes à parcourir |
+| [**Activité et statistiques**](#activity-stats) | Ce que tu as créé sur cet appareil |
 
 <!--i:eti-sliders-->
 ## Préférences
 
-Preferences est une longue page avec une **barre latérale des réglages**. Le champ **Search settings** au-dessus de cette barre la filtre pendant ta saisie. Chaque section a un lien de la forme `#/settings?focus=<section-id>`, comme `#/settings?focus=storage-section`.
+Trouve un réglage avec **Rechercher un réglage**. Les sections, dans l'ordre :
 
-- <!--i:usercheck--> **Your details** - ton nom, tes coordonnées et ta photo de portrait, et la bascule **Use my details to create**. [Profils](/info/profile.html) explique comment les outils les utilisent.
-- <!--i:seal--> **Content Credentials** - l'identité vérifiée facultative qui signe tes exports. Voir [Content Credentials](/info/content-credentials-identity.html).
-- <!--i:palette--> **Design systems** - changer, ajouter, masquer ou supprimer des design systems. [Lolly Design System Setup](/info/brand-studio.html#manage-your-design-systems) décrit chaque action.
-- <!--i:moon--> **Appearance** - le thème (Light, Dark ou Brand, qui habille l'application de ta palette), **Your colourway** quand le design system en propose plusieurs ([Personnaliser ton colourway](/info/colourways.html#make-a-colourway-your-own)) et **Interface follows the design system**.
-- <!--i:sparkle--> **Emoji** - le jeu d'emoji pour les nouvelles créations, avec la licence de ses illustrations, et l'intensité avec laquelle ta palette recolore les emoji (**Off**, **Subtle**, **Strong**, **Full**, **Mono** ou **Duotone**). **Keep skin tones and flags** conserve leurs couleurs d'origine. Le travail déjà créé garde son jeu.
-- <!--i:eyeoff--> **Accessibility** - quatre bascules de confort, ainsi que Sound et Neurospicy Mode. Voir [Accessibilité](#accessibility).
-- <!--i:link--> **Connected services** - le stockage que tu connectes, comme Dropbox, Google Drive, OneDrive, Nextcloud ou S3, et **Sync across devices**. Voir [Synchroniser tes appareils](/info/sync.html).
-- <!--i:globe--> **Trusted sites** - les sites qu'un bloc de page web Lolly Design ou une démo Lolly Sandbox peut contacter sans demander, et, quand le serveur le propose, **Allow pages from any site**. La [politique de confidentialité](/info/privacy.html) liste ce que chaque requête envoie.
-- <!--i:download--> **Your renders** - **Save my renders to my library** conserve dans Assets une copie de chaque image, extrait audio et vidéo que tu télécharges, sous une étiquette Renders.
-- <!--i:database--> **Storage** - ce que Lolly conserve sur cet appareil, et les boutons qui effacent ou transportent tes données. Voir [Stockage](#storage).
-- <!--i:cpu--> **Available offline** - télécharge ce dont tu as besoin avant de perdre la connexion. Voir [Disponible hors ligne](#available-offline).
-- <!--i:folder--> **Hot folder** - dans l'application de bureau, Lolly surveille un dossier et importe tout ce qui y est déposé, via le même sélecteur que le glisser-déposer.
-- <!--i:clock--> **Your activity** - ce que tu as créé sur cet appareil, compté localement.
-- <!--i:sliders--> **Feature flags** - active ou désactive des parties de l'application, comme **Print preflight** ou **Strip metadata from uploads**. **Performance UI** donne à l'application une apparence plus simple, moins coûteuse à dessiner. Lolly peut activer Performance UI de lui-même sur un appareil lent. La ligne sous la bascule indique alors quand et pourquoi, avec **Allow again** ([comment il décide](/info/configuration.html#curating-what-people-see)).
-- <!--i:server--> **Lolly instance** - l'endroit où cette installation récupère ses outils et son catalogue. Voir [Instance Lolly](#lolly-instance).
+- <!--i:usercheck--> **Tes informations** - ton nom, tes coordonnées et ton portrait. Voir [Profils](/info/profile.html).
+- <!--i:seal--> **Content Credentials** - une [identité vérifiée](/info/content-credentials-identity.html) facultative pour signer les exports.
+- <!--i:palette--> **Design systems** - [changer de design system, en ajouter, en masquer ou en retirer un](/info/brand-studio.html#manage-your-design-systems).
+- <!--i:moon--> **Apparence** - **Clair**, **Sombre** ou **Marque** et [ta variante de couleur](/info/colourways.html#make-a-colourway-your-own).
+- <!--i:sparkle--> **Emoji** - le jeu d'emoji des nouvelles créations. Celles que tu as déjà faites gardent le leur.
+- <!--i:eyeoff--> **Accessibilité** - [réglages de confort et son](#accessibility).
+- <!--i:link--> **Services connectés** - tes propres comptes de stockage, de publication et d'apps de design. Un service de stockage peut aussi [garder tes appareils identiques](/info/sync.html).
+- <!--i:globe--> **Sites de confiance** - les sites qu'une zone de page web ou une démo Lolly Sandbox peut contacter sans demander.
+- <!--i:download--> **Tes rendus** - garder une copie de chaque image, extrait audio et vidéo que tu télécharges.
+- <!--i:database--> **Stockage** - [ce que Lolly garde sur cet appareil](#storage).
+- <!--i:cpu--> **Disponible hors ligne** - [des téléchargements pour les moments sans connexion](#available-offline).
+- <!--i:sliders--> **Options supplémentaires** - activer ou désactiver des parties de l'application, comme **Preflight d'impression**.
 
-Les cartes de thème sont des aperçus en direct. Un thème s'applique dès que tu le choisis, sur cet appareil uniquement.
+L'application de bureau a aussi **Dossier surveillé** et **Mises à jour de l’application**. Lolly importe tout fichier que tu mets dans le dossier surveillé.
 
-![Trois cartes de thème, chacune montrant sa propre typographie et sa propre couleur, avec le thème actif signalé](/t/url-shot?url=%2F%23%2Fsettings%3Ffocus%3Dappearance-section&width=1440&height=1400&dpi=192&waitMs=1600&walker=1&format=svg&cropSelector=.profile-card--appearance&dark=1&filename=pd-theme-picker)
+::: details Emoji, Sites de confiance, Performance UI et plus
 
-### Accessibilité
-
-**Settings → Preferences → Accessibility** contient quatre réglages de confort pour l'application. Chacun reste désactivé jusqu'à ce que tu l'actives, et aucun n'agit dans le canevas d'un outil ou dans un export, donc une application plus calme ne déplace jamais un pixel du fichier que tu livres. Chacun est désactivé par défaut. Aucun ne modifie le canevas d'un outil ni un export.
-
-- <!--i:pause--> **Reduce motion** désactive les transitions, les glissements et les animations décoratives de l'application.
-- <!--i:photos--> **Hide colourful previews** remplace les visuels d'aperçu de la galerie par des cartes avec icône et texte et atténue les vignettes des projets, qui restent reconnaissables.
-- <!--i:sliders--> **High contrast** renforce les bordures, le texte et les contours de focus de l'application. Tes couleurs de marque et le canevas restent tels que tu les as définis.
-- <!--i:font--> **Large text** agrandit les libellés, les menus et le texte des boutons de l'application.
-
-**Dominant hand** (Right ou Left) définit de quel côté se placent les contrôles quand Lolly affiche deux volets, sur un appareil pliable ou une tablette presque carrée. **Swap sides** dans l'en-tête d'un volet change aussi ce réglage.
-
-Ces réglages sont conservés dans ton profil, donc ils suivent ton nom et tes sessions dans un export de profil. Une copie propre à l'appareil les applique avant le premier affichage.
-
-La même carte contient **Sound**, des sons d'assistance doux pour des actions comme l'arrivée dans la galerie, un résultat Content Credentials ou la fermeture d'un panneau. Elle contient aussi **Neurospicy Mode**, une piste calme pour se concentrer. Activer Neurospicy ouvre un petit lecteur dans le coin qui te suit dans toute l'application. Dans le lecteur, tu choisis une piste, passes à la suivante, règles le volume et réduis ou fermes le lecteur. Les pistes comprennent les stations générées de Lolly, des boucles d'ambiance et des rythmes, tes propres fichiers audio et des stations de radio internet, qui nécessitent une connexion. Les deux fonctions sont désactivées par défaut et leur état est mémorisé. Désactiver Sound coupe aussi le son de la piste de concentration. Le menu du profil et **This device** proposent la même bascule.
-
-Un curseur sous la bascule Sound règle la matière sonore. Vers la forme ronde **Bouba**, les sons deviennent des gouttes douces, des bulles et un peu de basse. Vers l'étoile pointue **Kiki**, ils deviennent des clics secs, des grattements et des sons métalliques. Le milieu conserve les carillons et les notes de Lolly. Si les sons à une extrémité te sont difficiles à supporter, déplace le curseur vers l'autre. Le curseur fonctionne quand Sound est désactivé, et le relâcher joue un court extrait.
-
-::: details Les stations générées
-Les stations générées composent leur musique pendant qu'elles jouent, sans échantillons ni voix enregistrées. Chaque morceau a ses propres instruments, son groove et son déroulement.
-
-- **Lolly Sings** est une famille de stations. La station Lolly Sings d'origine est lumineuse et mélodique : tonalités majeures, mélodie principale dans chaque morceau et couleurs bossa, shuffle et chiptune. Chaque genre a aussi sa propre station, de Sugar et K-pop à Country, Jazz, Metal et D&B.
-- Les **stations Lofi** (Warm, Late night et Rainy) proposent des rythmes lo-fi sans fin.
-
-Sur une station générée, suivant et précédent passent d'un morceau à l'autre. Chaque morceau provient d'une graine, donc il se joue de la même façon où que tu le partages ou l'enregistres (voir [Musique générée](/info/generated-music.html)). Sous les commandes de lecture, **Mood** passe d'une station Lofi à l'autre, **Drums** retire la batterie et **Texture** va d'un son net à celui d'un disque poussiéreux. Une rangée de boutons à icônes suit. Survole un bouton ou appuie longuement dessus pour voir son nom :
-
-- La note de musique, **Open in the music generator**, ouvre le morceau à `#/music`, où tu peux changer ses instruments section par section.
-- Le lien, **Share this tune or moment**, propose un lien qui joue le même morceau, ou un autre qui démarre aussi à l'endroit où tu es et montre le visualiseur avec ton préréglage et tes couleurs actuels.
-- Le dossier, **Save to library**, conserve le morceau dans tes ressources.
-- L'éclair, **Light visualiser**, est une bascule décrite ci-dessous.
-
-Un morceau enregistré apparaît dans le groupe de sa station, par tonalité et tempo. Choisir le morceau enregistré rejoue le même morceau, en boucle comme toute piste ou en passant au suivant en mode de lecture successive. Seuls la station et le numéro du morceau sont stockés, quelques octets, et la musique est recomposée pendant la lecture. Tu peux renommer ou supprimer un morceau enregistré dans tes ressources, et l'utiliser comme fond musical d'une vidéo. Lolly Demo et Lolly Start sont chacun fournis avec six morceaux enregistrés.
-
-Le visualiseur reçoit chaque piste à un niveau constant, donc une piste douce fait autant bouger l'image qu'une piste forte, quel que soit le volume. Chaque genre de Lolly Sings, ainsi qu'un morceau enregistré issu de l'un d'eux, propose **Light visualiser** : de simples barres de niveau qui laissent à la musique le temps de calcul dont elle a besoin. Light visualiser est activé au départ sur les écrans tactiles et sur les appareils à quatre cœurs ou moins ou à 4 Go de mémoire ou moins.
+- **Emoji.** Ta palette peut recolorer les emoji : **Désactivé**, **Subtil**, **Fort**, **Plein**, **Mono** ou **Bichromie**. **Conserver les tons de peau et les drapeaux** leur laisse leurs couleurs. Chaque jeu est listé avec sa licence.
+- **Sites de confiance.** Quand le serveur propose l'option, **Autoriser les pages de n'importe quel site** supprime les questions. La [Politique de confidentialité](/info/privacy.html) liste ce qu'envoie chaque requête.
+- **Apparence.** **L'interface suit le design system** donne à l'application les couleurs de ton design system.
+- **Tes rendus.** **Enregistrer mes rendus dans ma bibliothèque** place les copies dans Éléments, sous une étiquette Renders.
+- **Performance UI**, dans Options supplémentaires, donne à un appareil lent un affichage plus simple. Lolly peut l'activer tout seul. La ligne sous l'interrupteur indique alors quand et pourquoi, avec [**Autoriser à nouveau**](/info/configuration.html#curating-what-people-see).
 :::
 
-Tu peux utiliser l'interface au clavier. Les contrôles personnalisés portent des libellés pour les lecteurs d'écran. L'aperçu en direct de chaque outil est une seule image dont le libellé décrit ce qu'elle montre.
+<!--i:eti-eye-->
+## Accessibilité
 
-### Stockage
+Chaque interrupteur est désactivé jusqu'à ce que tu l'actives. Aucun ne modifie le canevas d'un outil ni un export.
 
-La jauge de stockage montre chaque octet conservé par cette installation, par catégorie, en regard de ce que rapporte le navigateur.
+- <!--i:pause--> **Reduce motion** désactive les transitions et les glissements de l'application.
+- <!--i:photos--> **Hide colourful previews** montre les cartes de la galerie sous forme d'icône et de texte, et atténue les miniatures des projets.
+- <!--i:sliders--> **High contrast** renforce les bordures, le texte et les anneaux de focus.
+- <!--i:font--> **Large text** agrandit d'un cinquième le texte et les icônes de l'application.
 
-![La jauge de stockage, qui répartit les sessions enregistrées, les images et le cache en regard de ce que rapporte réellement le navigateur](/t/url-shot?url=%2F%23%2Fsettings%3Ffocus%3Dstorage-section&width=1440&height=1800&dpi=192&waitMs=2400&css=%5Bdata-store-group%3Dmove%5D%2C.storage-actions%2C.store-selbar%7Bdisplay%3Anone%7D&waitSelector=%5Bdata-store-group%3Dmove%5D&drive=click%3A%5Bdata-store-group%3Dwork%5D%3Esummary%3Bclick%3A%5Bdata-store-group%3Dcaches%5D%3Esummary&walker=1&format=svg&cropSelector=.store-meter&dark=1&filename=pd-storage-meter)
+**Main dominante** définit de quel côté se placent les commandes sur un pliable ou une tablette. Ces réglages font partie de ton profil, donc un export de profil les contient.
 
-Sous la jauge :
+Tu peux utiliser l'application au clavier, et ses commandes ont des libellés pour les lecteurs d'écran. L'aperçu en direct d'un outil est une seule image avec un libellé.
 
-- **Move to another device** contient **Export my data**, **Import data…** et **Export my data & render everything**. [Déplacer ton travail vers un autre appareil](/info/find-your-work.html#move-your-work-to-another-device) les explique pas à pas.
-- **Clear cache** supprime les fichiers de catalogue téléchargés, qui sont à nouveau téléchargés au besoin.
-- **Remove automatic checkpoints older than 30 days** libère de l'espace dans History et conserve les versions enregistrées et nommées.
-- **Clear all my data** supprime tout ce que Lolly conserve dans ce navigateur, après que tu as saisi un mot pour confirmer. [Si tu effaces les données de ton navigateur](/info/find-your-work.html#if-you-clear-your-browser-data) liste ce qui disparaît.
+### Son et Mode Neurospicy
 
-### Disponible hors ligne
+**Son** joue des sons doux pour tes actions. **Mode Neurospicy** ouvre un petit lecteur avec de la musique de concentration, tes propres fichiers audio et la radio par internet. Les deux sont désactivés par défaut, et désactiver Son coupe aussi le lecteur.
 
-Lolly ne met en cache que les écrans que tu as visités. **Available offline** télécharge les parties dont tu auras besoin, avec une seule barre de progression, et elles continuent de fonctionner sans connexion.
+Le curseur sous Son change la matière des sons. Vers **Bouba**, ce sont des gouttes et des bulles douces. Vers **Kiki**, ce sont des tics secs et des grattements.
 
-- <!--i:monitor--> **App, catalogue and guides** - **The app** (chaque vue, éditeur et police, y compris les écrans que tu n'as jamais ouverts), le **Catalogue** (en entier, ou **Choose by tag**) et **Guides & docs** (cette documentation dans ta langue, captures d'écran comprises).
-- <!--i:cpu--> **AI models** - chaque modèle exécuté sur l'appareil sur sa propre ligne avec sa taille : voix de synthèse, modèles d'agrandissement, suppression d'arrière-plan, reconnaissance de texte, analyse approfondie de Lolly Verify, attestation durable, modèle de reformulation, modèle de correspondance Ask, détecteur de texte IA. Un modèle de plus de 50 MB porte la mention **large download**.
-- <!--i:wrench--> **Tools** - chaque outil se télécharge séparément, ou **Download all** les télécharge tous. Une coche signifie qu'il est prêt hors ligne.
+::: details Les stations générées
+Lolly compose la musique de ces stations pendant l'écoute. Il y a une station pour chaque genre, comme Lolly Sings, K-pop, Jazz et D&B. Certains genres ont des variantes : Lofi en a dix, dont Chaud, Late night et Rainy.
 
-**Download everything**, en haut, télécharge l'application, la partie du catalogue que tu as choisie, les guides et tous les outils. Coche **Include all the AI models** pour ajouter les modèles, ou télécharge un modèle depuis sa propre ligne. La politique d'une organisation peut désactiver les téléchargements d'IA, et les lignes l'indiquent alors.
+- **Suivant et précédent** passent d'un morceau à l'autre.
+- Les pastilles changent la variante d'un genre. **Batterie** active ou désactive la batterie, et **Texture** va du son clair au son poussiéreux.
+- **Open in the music generator** te laisse modifier le morceau dans `#/music`.
+- **Share this tune or moment** te donne un lien vers le morceau.
+- **Save to library** garde le morceau dans tes éléments, où tu peux le renommer, le supprimer ou l'utiliser comme fond musical d'une vidéo.
+- **Light visualiser** dessine des barres de niveau qui demandent moins de calcul. Cette option est active d'office sur les écrans tactiles et sur les appareils qui ont quatre cœurs ou moins ou 4 Go de mémoire ou moins.
 
-Les téléchargements reprennent là où ils se sont arrêtés si tu annules ou perds la connexion. Une fois la connexion rétablie, ils se mettent à jour et ne récupèrent que ce qu'une version a changé. Si le navigateur n'a pas accordé le stockage persistant, **Protect downloads** demande cette autorisation. Sans elle, le navigateur peut supprimer les téléchargements quand il veut récupérer l'espace.
+[Musique générée](/info/generated-music.html) explique les graines, les liens et les morceaux enregistrés.
+:::
 
-### Instance Lolly
+<!--i:eti-package-->
+## Stockage
 
-**Lolly instance** indique d'où cette installation tire ses outils et son catalogue : l'adresse d'une instance, ou *Bundled with this app* quand tout est inclus dans la version distribuée.
+La jauge montre ce que Lolly garde sur cet appareil.
 
-- **Design-system source** indique d'où vient le design system fourni.
-- **Instance console** ouvre les pages d'administration d'un déploiement, s'il en propose.
-- **Change** dirige l'application de bureau vers une autre instance. Un navigateur ne peut pas charger d'outils et de ressources depuis d'autres origines, donc sur le web la section propose **Open a workspace** à la place.
-- **Leave** supprime le design system, les outils et le catalogue de l'instance. Ton propre travail reste. Voir [Utiliser Lolly dans ton organisation](/info/organisation.html#leaving).
-- Quand tu es connecté à une organisation, **Sign out** termine cette session et **Sign out everywhere** termine tes sessions sur tous les appareils, celui-ci compris.
+![La jauge de stockage, par type de données](/t/url-shot?url=%2F%23%2Fsettings%3Ffocus%3Dstorage-section&width=1440&height=1800&dpi=192&waitMs=2400&css=%5Bdata-store-group%3Dmove%5D%2C.storage-actions%2C.store-selbar%7Bdisplay%3Anone%7D&waitSelector=%5Bdata-store-group%3Dmove%5D&drive=click%3A%5Bdata-store-group%3Dwork%5D%3Esummary%3Bclick%3A%5Bdata-store-group%3Dcaches%5D%3Esummary&walker=1&format=svg&cropSelector=.store-meter&dark=1&filename=pd-storage-meter)
+
+- **Exporter mes données** et **Importer les données…** [déplacent ton travail vers un autre appareil](/info/find-your-work.html#move-your-work-to-another-device).
+- **Vider le cache** supprime les fichiers de catalogue téléchargés. Ils se téléchargent à nouveau au besoin.
+- **Supprimer les points de contrôle automatiques de plus de 30 jours** libère de l'espace dans l'Historique et garde les versions enregistrées et nommées.
+
+::: warning Effacer toutes mes données supprime ton travail
+Tout ce que Lolly garde dans ce navigateur est supprimé, après la saisie d'un mot de confirmation. [Regarde ce qui part](/info/find-your-work.html#if-you-clear-your-browser-data) et exporte d'abord.
+:::
+
+<!--i:eti-download-->
+## Disponible hors ligne
+
+Appuie sur **Tout télécharger** avant de perdre la connexion. Tu emportes ainsi l'application, le catalogue, ces guides et tous les outils. Sans ce téléchargement, Lolly n'a que les écrans que tu as visités.
+
+Pour choisir, ouvre un groupe :
+
+- <!--i:monitor--> **App, catalogue et guides** - tous les écrans et toutes les polices, le catalogue (ou **Choisir par tag**) et la documentation dans ta langue.
+- <!--i:cpu--> **Modèles d'IA** - une ligne par modèle, avec sa taille. **Inclure tous les modèles d'IA** les ajoute à **Tout télécharger**.
+- <!--i:wrench--> **Outils** - un par un, ou **Tout télécharger**. Une coche indique qu'un outil est prêt hors ligne.
+
+::: details Téléchargements interrompus, mises à jour et fichiers perdus
+
+- Un téléchargement interrompu reprend au même endroit.
+- Quand tu reviens en ligne, Lolly ne récupère que ce qu'une version a changé.
+- Un modèle de plus de 50 Mo porte la mention **téléchargement volumineux**. La politique d'une organisation peut bloquer les téléchargements d'IA.
+- Sans stockage persistant, le navigateur peut supprimer des téléchargements pour libérer de l'espace. **Protéger les téléchargements** demande cette autorisation.
+:::
+
+<!--i:eti-globe-->
+## Workspace
+
+Connecte-toi au Lolly de ton organisation. Saisis l'adresse, comme `lolly.example.com`, ou colle un lien d'invitation, puis appuie sur **Connecter**.
+
+Dans les applications, tu te connectes et tu restes dans l'application. Dans un navigateur, l'espace de travail s'ouvre à sa propre adresse.
+
+::: details Une fois la connexion faite
+
+- **Projets partagés** et **Boîte de réception** ouvrent ce que les autres partagent avec toi.
+- **Source du design system** montre d'où vient le design system.
+- **Console de l'instance** ouvre les pages d'administration, si l'espace de travail les propose.
+- **Modifier** relie l'application à un autre espace de travail.
+- **Quitter** retire le design system, les outils et le catalogue de l'espace de travail. Ton propre travail reste. Voir [Utiliser Lolly dans ton organisation](/info/organisation.html#leaving).
+- **Se déconnecter** met fin à cette session. **Se déconnecter partout** met fin à tes sessions sur tous les appareils, celui-ci compris.
+:::
 
 <!--i:eti-monitor-->
 ## Cet appareil
 
-- <!--i:monitor--> **This Machine** - écran, entrées, graphismes, mémoire, codecs, système de stockage et plus, lus en direct depuis cette session. Rien n'est stocké ni envoyé. Sur un grand écran, ce panneau s'ouvre tout seul et l'onglet utilise deux colonnes.
-- <!--i:neurobeat--> **Sound** - les sons de l'interface et les boucles de concentration Neurospicy. Sound est la seule bascule de cet onglet qui écrit quoi que ce soit.
-- <!--i:database--> **Storage** - une vue du compteur en lecture seule. Efface ou transfère tes données dans [Préférences](#storage).
+**Cette machine** montre l'écran, les graphismes, la mémoire, les codecs et le stockage de cet appareil. Rien n'est stocké ni envoyé. L'onglet contient aussi l'interrupteur Son et une jauge de stockage en lecture seule.
 
 <!--i:eti-palette-->
 ## Design system
 
-Le design system actif, présenté pour être consulté. Quand ce navigateur contient au moins deux design systems, une bande de couvertures en haut les liste. Choisis-en un pour l'activer. **Undo**, dans le message qui suit, remet le précédent.
+Regarde les couleurs, la typographie, les logos, les variantes de couleur, les tokens et les réglages d'impression de ton design system. Sélectionne une couleur pour copier son code hexadécimal.
 
-![L'onglet Design system dans Lolly Demo : une bande de couvertures pour changer de système, puis la couverture avec son logo, son nom, sa note et les compteurs qui ouvrent chaque page](/t/url-shot?url=%2F%23%2Fsettings%3Ftab%3Dbrand&width=1440&height=900&dpi=192&waitMs=2400&format=svg&walker=1&dark=1&filename=settings-design-system)
+![L'onglet Design system sur Lolly Demo](/t/url-shot?url=%2F%23%2Fsettings%3Ftab%3Dbrand&width=1440&height=900&dpi=192&waitMs=2400&format=svg&walker=1&dark=1&filename=settings-design-system)
 
-L'onglet s'ouvre sur une couverture aux couleurs du système, avec son logo, son nom dans sa police de titrage et la note écrite par son auteur. Une ligne de compteurs sur la couverture donne accès à chaque page :
-
-- <!--i:palette--> **Colour** - les couleurs de surface, de texte, primaire et secondaire des aspects clair et sombre, chaque couleur nommée sous forme de pastille avec son nom et son code hexadécimal, une bande pour chaque gamme de teintes et pour le spectre des graphiques, puis les rôles des couleurs dans une section repliable. Sélectionne une valeur pour copier le code hexadécimal.
-- <!--i:font--> **Type** - Headings, Text, Emphasis et Code, chacun dans sa propre police.
-- <!--i:photos--> **Logos** - chaque fichier de logo sur le fond pour lequel il a été conçu.
-- <!--i:layers--> **Colourways** - la paire claire et sombre de chaque colourway, quand le système en a plusieurs.
-- <!--i:sliders--> **Tokens** - rayon, espacement, effets et dégradés.
-- <!--i:document--> **Print & CMYK** - les couleurs fixées à une encre précise et les conditions d'impression qu'un PDF CMYK peut déclarer.
-
-Le changement de système est la seule modification que cet onglet permet. Modifie un design system dans [Lolly Design System Setup](/info/brand-studio.html) à l'adresse `#/start`, vers laquelle la couverture renvoie. Un système en lecture seule l'indique sur sa couverture. Les systèmes locaux que tu crées restent modifiables. `/b` et `/brand` sont des liens courts vers cet onglet.
+Si tu en as deux ou plus, choisis une couverture en haut pour en changer. **Annuler**, dans l'avis, remet celui que tu avais. C'est le seul changement possible ici : pour modifier un design system, va dans [Lolly Design System Setup](/info/brand-studio.html).
 
 <!--i:eti-grid-->
 ## Capacités
 
-Chaque partie de la plateforme a sa carte, dans douze groupes : Expériences, Plateformes & environnements d'exécution, Accessibilité & langues, Formats d'export, Formats d'import, Production imprimée, Automatisation & IA, Déterminisme & reproductibilité, Marque & design system, Confidentialité & propriété des données, Sécurité & contrôle d'accès et Architecture (pour les développeurs). Chaque groupe se replie et affiche son nombre de cartes. Une carte ouvre une boîte de dialogue avec les fonctionnalités de cette capacité et, pour environ la moitié des cartes, la capture d'écran utilisée dans cette documentation.
-
-Le champ de recherche au-dessus des groupes filtre les cartes pendant la saisie et ouvre les groupes qui contiennent une correspondance. Le champ indique combien de capacités il parcourt. Une recherche sans résultat l'indique en toutes lettres.
-
-Cet onglet décrit ce que Lolly sait faire, en accord avec ces guides. Il ne sonde pas la machine que tu utilises ; **This device** s'en charge.
+Cherche dans les cartes ce que Lolly sait faire, en douze groupes, des formats d'export à la sécurité. Une carte ouvre une liste de fonctions.
 
 <!--i:eti-gauge-->
 ## Activité & statistiques
 
-D'abord la version distribuée : le nombre d'outils chargés, les formats d'export, les environnements où la plateforme fonctionne et les ressources de marque du catalogue. Un panneau **Catalogue** détaille ce que cette version contient.
-
-Puis ton propre travail : **Your activity** compte ce que tu as créé sur cet appareil. **Recent creations** et **Latest exports** sont des piles que tu peux faire défiler par glissement et qui apparaissent dès qu'elles contiennent quelque chose. Les deux ouvrent un élément tel qu'il était. Ces compteurs restent sur l'appareil. Une instance Lolly Work facultative conserve ses propres [données de télémétrie et enregistrements d'audit de l'organisation](/info/privacy.html#organisation-services-with-lolly-work).
+Regarde tes créations récentes et tes derniers exports, et rouvres-en un. Les compteurs restent sur cet appareil. Une instance Lolly Work garde ses propres [enregistrements de télémétrie et d'audit](/info/privacy.html#organisation-services-with-lolly-work).
 
 <!--i:eti-link-->
 ## Liens profonds
 
-Chaque onglet et section de Settings a son propre lien à ajouter aux favoris ou à coller. [Lolly Search](/info/search.html) construit ses résultats **Settings** à partir du même registre que Settings, donc renommer une section ne casse jamais un résultat de recherche.
+Chaque onglet et chaque section des Paramètres a un lien, comme `#/settings?tab=brand` ou `#/settings?focus=storage-section`.
 
 ::: details Toutes les formes de lien
 
-- **Un onglet :** `#/settings?tab=brand`, `#/settings?tab=caps`, `#/settings?tab=device`, `#/settings?tab=activity`.
-- **Une section de Preferences :** `#/settings?focus=<section-id>`, par exemple `#/settings?focus=offline-section`.
-- **Une section précise :** son identifiant comme indicateur sans valeur, par exemple `#/settings?dash-storage`, `#/settings?dash-logos`, `#/settings?dash-colourways` ou `#/settings?cap-formats`. Les anciens liens `#/settings?dash-lock` et `#/settings?dash-palette-wheel` ouvrent la couverture et la page Colour.
-- **Une section par mot-clé :** `#/settings?print`, `#/settings?formats`, `#/settings?palette` (la page Colour) ou `#/settings?tokens`. Deux sections peuvent partager un mot-clé : `print` appartient à la fois à la référence d'impression de l'onglet de marque et au groupe Production imprimée, et la première dans l'ordre de la page l'emporte. Utilise l'identifiant pour en choisir une.
+- **Un onglet :** `#/settings?tab=` suivi de `workspace`, `device`, `brand`, `caps` ou `activity`.
+- **Une section de Préférences :** `#/settings?focus=` suivi de son identifiant, comme `offline-section`.
+- **Une section d'un autre onglet :** son identifiant, comme `#/settings?dash-storage`, `#/settings?dash-logos`, `#/settings?dash-colourways` ou `#/settings?cap-formats`.
+- **Un mot-clé :** `#/settings?print`, `#/settings?formats`, `#/settings?palette` ou `#/settings?tokens`. Si deux sections partagent un mot-clé, la première de la page s'ouvre.
 
-Un lien profond active l'onglet qui contient la cible et ouvre tout groupe replié dans lequel elle se trouve. Il fait ensuite défiler la page jusqu'à la cible une fois la mise en page des sections précédentes terminée. Les anciennes adresses `#/platform` et `#/capabilities` s'ouvrent dans Settings en conservant leurs indicateurs de lien profond.
+Les anciens liens `#/profile`, `#/d`, `#/platform` et `#/capabilities` fonctionnent toujours. `/b` et `/brand` ouvrent l'onglet Design system.
 :::
-
----
-
-**À lire aussi :** [Profils](/info/profile.html) pour tes informations et les contextes dans lesquels tu crées. [Lolly Design System Setup](/info/brand-studio.html) pour modifier ce que l'onglet Design system affiche. [Retrouver et récupérer ton travail](/info/find-your-work.html) pour le stockage, les sauvegardes et les changements d'appareil.

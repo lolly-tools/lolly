@@ -70,12 +70,12 @@ const tailSection = siteSections[siteSections.length - 1]!;
 // The landing site JSONs - the door IS these files since plans/177 P4 (the
 // five beats in hero-chrome / covers / whatwhy / persona / behind, plus the
 // download rail). build.ts renders them; the register rules below scan them.
-// formats.json / formats-catalog.json / import.json are absent BY DESIGN: plan
-// 117 block 9 moved those bands off the landing onto their own pages, so they
+// formats.json / formats-catalog.json are absent BY DESIGN: that band moved off
+// the landing onto its own page, so they
 // are tier-2 sources and the landing register no longer applies to them.
 const LANDING_JSON = ['form.json', 'downloads.json', 'hero-chrome.json', 'format-last.json', 'covers.json', 'whatwhy.json', 'persona.json', 'work.json', 'behind.json'];
 const LANDING_SITE_MD: string[] = [];
-const MOVED_OFF_LANDING = ['formats.json', 'formats-catalog.json', 'import.json'];
+const MOVED_OFF_LANDING = ['formats.json', 'formats-catalog.json'];
 
 /**
  * The marked exceptions, JSON edition: a rule's allowlist is written down here
@@ -278,17 +278,10 @@ test('say offline once: the moved bands are no longer landing sources', () => {
   // Each band is composed ONCE and hosted by its own page. Checked as wiring
   // rather than as rendered output: if a band came back inline on the landing,
   // its tier-2 copy would quietly start shipping under landing rules again.
-  const region = landingRegion();
-  assert.equal(region.split("loadSiteJson('import.json'").length - 1, 1,
-    'import.json may be read in exactly one place: importBand()');
   assert.match(buildTs, /slug: 'formats',[\s\S]{0,400}render: renderFormatsPage/,
     'the formats page must be registered with its renderer');
-  assert.match(buildTs, /slug: 'design-import',[\s\S]{0,500}render: renderDesignImportPage/,
-    'the design-import page must be registered with its renderer');
-  assert.match(buildTs, /function renderDesignImportPage[\s\S]{0,300}importBand\(/,
-    'the design-import page must host the import band itself');
   assert.match(buildTs, /function renderFormatsPage[\s\S]{0,400}formatsSection\(/,
-    'the formats page must host the three-zone table itself');
+    'the formats page must host the list of formats itself');
   // …and the landing still reaches both pages: formats through the What column's
   // stat tiles, design-import through a lane of the persona device (Clients and
   // partners > Bring work in, since plan 341).
@@ -336,11 +329,9 @@ test('design-app names appear only where a file is being brought IN', () => {
       }
     }
   }
-  // The interop sentence moved to the design-import page's own band with the
-  // import teaser (plans/177); the reader with a drawer full of .fig files still
+  // The interop sentence lives on the design-import page; the reader with a drawer full of .fig files still
   // meets it there, and the landing's Bring work in lane lists only the extensions.
-  const importJson = jsonStrings(JSON.parse(read('docs/site/import.json'))).join('\n');
-  assert.match(importJson, /Figma, Penpot, Illustrator, InDesign or any SVG/);
+  assert.match(read('docs/design-import.md'), /Figma, Penpot, Illustrator, InDesign, Photoshop/);
 });
 
 // ── 3. the sceptic paragraph, one wording, three homes ───────────────────────

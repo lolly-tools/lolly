@@ -122,7 +122,7 @@ One file can be up to 25 MiB, one project has 128 MiB and the whole instance has
 these limits in the [configuration](configuration.md#files-and-uploads).
 
 ::: warning Deleting a file can break a session
-Lolly Work refuses to delete a file that a session still uses, and lists those sessions. A manager can still
+Lolly Work does not delete a file that a session still uses, and lists those sessions. A manager can still
 delete the file with `?force=1`, and those sessions then open without the file.
 :::
 

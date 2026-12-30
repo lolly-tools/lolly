@@ -2,105 +2,149 @@
 
 <a id="batch-and-multi-edit"></a>
 
-**Lolly Batch**, bir kartın bir düzine dildeki hâli veya bir bannerın her boyutu gibi, tek bir tasarımın birçok sürümünü oluşturur. **Lolly Multi-edit**, yeni bir tarih veya başlık gibi tek bir değişikliği farklı kayıtlı tasarımlara uygular.
+**Lolly Batch**, her şehir için bir afiş gibi, tek bir tasarımın birçok sürümünü yapar. **Lolly Multi-edit**, yeni bir tarih gibi tek bir değişikliği birkaç kayıtlı tasarımda birden yapar.
 
-İkisi de cihazında çalışır ve araçlarla aynı render yolundan dışa aktarır.
-
-::: cols
-## Batch
-
-- Tek şablon, birçok satır. Her satır bir girdi kümesidir ve bir dosya oluşturur.
-- Satırları yazarak, bir elektronik tablodan yapıştırarak veya CSV içe aktararak doldur.
-- Satır sınırı yoktur; sayfa başına 50 satır gösterilir.
-- Projects başlığındaki **Lolly Batch** üzerinden açılır (`#/batch`).
-
-<a id="multi-edit"></a>
-## Lolly Multi-edit
-
-- İki ile sekiz farklı kayıtlı tasarım, yan yana canlı kartlar olarak görünür.
-- Tek bir kenar çubuğu, önce paylaştıkları girdileri, sonra her kartın kendi girdilerini düzenler.
-- Her tasarım geldiği yere geri kaydedilir.
-- Projects seçim çubuğundaki **Edit together** üzerinden açılır.
+::: try city-guangzhou city-dubai city-prague
 :::
+
+<a id="batch"></a>
 
 <!--i:eti-table-->
-<a id="make-many-versions-of-one-design"></a>
-
 ## Tek bir tasarımın birçok sürümünü oluştur
 
-Önce **Projects** görünümünü aç ve başlığındaki **Batch** düğmesine bas. Izgara tek satırla başlar. O satırda bir şablon seç, sonra satırı çoğalt veya bir elektronik tablodan veri yapıştır. Bir klasörün içinden açıldığında Batch seni o klasöre geri götürür.
-
-![Yeni bir ızgarada Batch: üstte dosya adı ve satır araçları, ilk satırın şablon listesinde seçebileceğin araçlar açık](/t/url-shot?url=%2F%23%2Ftool%2Fcertificate%3FcertKind%3Dappreciation%26style%3Dmodern%26firstname%3DNadia%26lastname%3DOkafor%26awardtopic%3DStage%2520crew%252C%2520Form%2520Brisbane%26awarddate%3D2027-07-17%26presenter%3DMaya%2520Lindqvist%26presenterTitle%3DFestival%2520director%26company%3DForm%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522morning%2522%257D%26options&width=1240&height=480&dpi=192&waitMs=5000&walker=1&format=svg&dark=1&drive=click%3A.export-more-actions%20%3E%20summary%3Bclick%3A%5Bdata-action%3D%22open-in-batch%22%5D%3Bwait%3A4000%3Bclick%3A%5Bdata-select-row%3D%22r1%22%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-clear-selection%5D%3Bclick%3Atd%5Bdata-row%3D%22r2%22%5D%5Bdata-col%3D%22firstname%22%5D%3Bpress%3AS%3Bpress%3Aa%3Bpress%3Am%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r2%22%5D%5Bdata-col%3D%22lastname%22%5D%3Bpress%3AL%3Bpress%3Ae%3Bpress%3Ae%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r3%22%5D%5Bdata-col%3D%22firstname%22%5D%3Bpress%3AI%3Bpress%3An%3Bpress%3Ae%3Bpress%3As%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r3%22%5D%5Bdata-col%3D%22lastname%22%5D%3Bpress%3AC%3Bpress%3Ao%3Bpress%3As%3Bpress%3At%3Bpress%3Aa%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r4%22%5D%5Bdata-col%3D%22firstname%22%5D%3Bpress%3AT%3Bpress%3Aa%3Bpress%3Ar%3Bpress%3Ai%3Bpress%3Aq%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r4%22%5D%5Bdata-col%3D%22lastname%22%5D%3Bpress%3AA%3Bpress%3Az%3Bpress%3Ai%3Bpress%3Az%3Bpress%3ATab%3Bclick%3A%5Bdata-pro-lens%3D%22sheet%22%5D%3Bclick%3A%23lolly-unsigned-catalog%20.close-btn&filename=use-batch-toolbar)
-
-**Satırları doldur.** Bir hücreye yaz veya Excel, Google Sheets ya da başka bir elektronik tablodan bir blok yapıştır. **Import CSV** satır ekler veya toplu işin yerini alır. Dışa aktarma ayarları içeren bir hücreye yapıştırdığında Lolly, yapıştırılan her sütunun hangi girdiyi dolduracağını sorar. **Export CSV** ızgarayı dışarı yazar. Daha fazla girdi veya satır başına genişlik, yükseklik, birim ve DPI göstermek için ızgaranın altındaki **Columns** bölümünü aç. Bir sayı, metin veya seçim sütununun **Fill** açılır penceresinde, tek bir token'ı sütunun satırlarına bağlayan bir **Design token** bölümü de vardır ([Birçok belgeyi aynı anda bağla](/info/token-workflows.html#link-many-documents-at-once)).
-
-**Çıktıyı ayarla.** Araç çubuğu, zip'in dosya adını ve her satır için **Default format**, birim ve DPI değerlerini ayarlar. Biçim menüsü, kataloğun sunduğu ve tarayıcının desteklediği biçimleri içeren dışa aktarma panelindeki gruplu listedir. Kendi biçimi, boyutu veya dosya adı olan bir satır kendi ayarını korur.
-
-**Render et.** **Render all**, her satırı tek bir `.zip` içine dışa aktarır. Satırlar seçiliyken **Render selected**, **Export selected CSV** ve **Print selected rows** yalnızca bu satırlarda işlem yapar. Yeniden toplu işin tamamında çalışmak için seçimi temizle. **Print sheet**, satırları yazdırılabilir bir sayfaya yerleştirir. **Batch activity** her içe aktarmayı ve render işlemini bildirir ve katlanabilir.
-
-**Toplu işi sakla.** **Sessions**, ne seçili olursa olsun ızgaranın tüm satırlarını adlandırılmış tek bir toplu iş oturumunda kaydeder. Oturum Projects içinden yeniden açılır. Aynı menüdeki **Folders…**, bir Projects klasörünü kayıtlı oturum başına bir satır olacak şekilde açar; her dosya adı klasör yolunu taşır.
-
-::: details Satır ve hücre seçme
-Satırları onay kutularıyla seç veya bir aralık seçmek için Shift tuşunu basılı tutarak bir onay kutusuna tıkla. Başlıktaki onay kutusu geçerli sayfayı seçer ve **Select all *N* rows** diğer sayfalardaki satırları da alır. Sayfalar arasında geçiş yaptığında seçimler korunur. **Edit input**, **Duplicate** ve **Remove** seçili satırlarda işlem yapar ve **Undo remove** son kaldırılan satırları geri yükler. Bir hücre odaktayken Shift+Space o satırı seçer ve Escape seçimi temizler.
-
-Bir dikdörtgen seçmek için hücreler boyunca sürükle, Shift tuşunu basılı tutarak bir hücreye tıkla veya Shift+Arrow tuşlarını kullan. **Copy cells** veya Ctrl+C / Command+C, değerleri elektronik tabloya uygun olarak kopyalar. Bir hücre odaktayken Ctrl+A / Command+A, her sayfadaki tüm görünür sütunları seçer; bir satırın onay kutusunda aynı kısayol her satırı seçer. Hücre seçmek, işaretlenmiş satırların işaretini kaldırmaz. Bir hücrenin metnini düzenlemek için hücreye çift tıkla veya Enter tuşuna bas. Panodan bir dikdörtgen yapıştır veya seçili her hücreyi doldurmak için tek bir değer yapıştır; boş hücreler ve çok satırlı metin konumlarını korur.
+::: steps
+- <!--i:eti-image--> **Bir tasarım seç.** Bir aracın dışa aktarma panelinde **Make many versions**'a bas veya [Lolly Batch](/#/batch)'i açıp bir şablon seç.
+- <!--i:eti-table--> **Satırları doldur.** Yaz, bir e-tablodan hücre yapıştır veya **CSV'yi içe aktar**'a bas.
+- <!--i:eti-eye--> **Bir satıra bak.** Şablonunun yanındaki göze bas.
+- <!--i:eti-download--> **Oluştur'a bas.** Bütün satırlar tek bir `.zip` içinde iner.
 :::
 
-### Start from a recording
+![Dört sertifikalı bir Batch tablosu, her satırda bir ad](/t/url-shot?url=%2F%23%2Ftool%2Fcertificate%3FcertKind%3Dappreciation%26style%3Dmodern%26firstname%3DNadia%26lastname%3DOkafor%26awardtopic%3DStage%2520crew%252C%2520Form%2520Brisbane%26awarddate%3D2027-07-17%26presenter%3DMaya%2520Lindqvist%26presenterTitle%3DFestival%2520director%26company%3DForm%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522morning%2522%257D%26options&width=1240&height=480&dpi=192&waitMs=5000&walker=1&format=svg&dark=1&drive=click%3A.export-more-actions%20%3E%20summary%3Bclick%3A%5Bdata-action%3D%22open-in-batch%22%5D%3Bwait%3A4000%3Bclick%3A%5Bdata-select-row%3D%22r1%22%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-clear-selection%5D%3Bclick%3Atd%5Bdata-row%3D%22r2%22%5D%5Bdata-col%3D%22firstname%22%5D%3Bpress%3AS%3Bpress%3Aa%3Bpress%3Am%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r2%22%5D%5Bdata-col%3D%22lastname%22%5D%3Bpress%3AL%3Bpress%3Ae%3Bpress%3Ae%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r3%22%5D%5Bdata-col%3D%22firstname%22%5D%3Bpress%3AI%3Bpress%3An%3Bpress%3Ae%3Bpress%3As%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r3%22%5D%5Bdata-col%3D%22lastname%22%5D%3Bpress%3AC%3Bpress%3Ao%3Bpress%3As%3Bpress%3At%3Bpress%3Aa%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r4%22%5D%5Bdata-col%3D%22firstname%22%5D%3Bpress%3AT%3Bpress%3Aa%3Bpress%3Ar%3Bpress%3Ai%3Bpress%3Aq%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r4%22%5D%5Bdata-col%3D%22lastname%22%5D%3Bpress%3AA%3Bpress%3Az%3Bpress%3Ai%3Bpress%3Az%3Bpress%3ATab%3Bclick%3A%5Bdata-pro-lens%3D%22sheet%22%5D%3Bclick%3A%23lolly-unsigned-catalog%20.close-btn&filename=use-batch-toolbar)
 
-Cihazınızdaki ses veya video kaydından bölümler seçin.
+Farklı kanal, boyut ve dillerdeki bir kampanya için [Content Matrix ve Campaign Factory](/info/content-factory.html)'yi kullan.
 
-**More actions → Start from a recording**
+::: details Satırları Excel, Google Sheets veya Airtable'dan doldur
+- Bir hücre bloğunu **yapıştır** veya `.csv` ya da `.xlsx` dosyası içe aktar. İçe aktarma satır ekler veya toplu işin yerine geçer.
+- Google Sheets, Airtable veya bir çalışma kitabı için **Diğer eylemler**, ardından **Connect sheet** ile **bir tablo bağla**.
+- Izgaranın altındaki **Sütunlar** daha fazla girdi gösterir. Bir sütunun **Dolgu** düğmesi bütün sütunu doldurur, oradaki **Tasarım belirteci** ise bir rengi veya boyutu bir belirtece bağlar ([Birçok belgeyi aynı anda bağla](/info/token-workflows.html#link-many-documents-at-once)).
+- Dışa aktarma ayarı olan bir hücreye yapıştırırsan Lolly her sütunun hangi girdiyi dolduracağını sorar.
+:::
+
+::: details Dosya adlarını, formatları ve boyutları belirle
+**Oluştur**'un yanındaki **Dışa aktarma ayarları**'nda ZIP dosyasının adı, varsayılan format, birimler ve DPI bulunur. Satırları buradan CSV olarak dışa aktarabilir veya bir baskı sayfasına da gönderebilirsin.
+
+Her satıra kendi genişliğini, yüksekliğini, birimini ve DPI değerini vermek için **Sütunlar**'ı aç. Kendi formatı, boyutu veya dosya adı olan bir satır varsayılanları kullanmaz.
+:::
+
+::: details Satır ve hücre seçme
+- **Satırlar.** Bir satırı işaretle veya bir aralık için ikinci bir kutuya Shift ile tıkla. En üstteki kutu sayfayı seçer, **N satırın hepsini seç** diğer sayfaları da ekler. Sonra **Apply to selected**, **Girdiyi düzenle**, **Çoğalt**, **Kaldır**, **Seçili CSV'yi dışa aktar** veya **Seçili satırları yazdır** seçeneğini kullan. **Kaldırmayı geri al** son satırları geri getirir.
+- **Hücreler.** Sürükle, Shift ile tıkla veya Shift+Ok tuşlarını kullan. **Hücreleri kopyala** (Ctrl+C veya Command+C) onları bir e-tablo için kopyalar. Yapıştırılan tek bir değer seçili bütün hücreleri doldurur.
+- **Tuşlar.** Enter bir hücreyi düzenler. Shift+Boşluk satırını seçer. Ctrl+A veya Command+A bütün sayfalardaki bütün hücreleri, bir kutunun içindeyken bütün satırları seçer. Escape seçimi temizler.
+:::
+
+::: details Toplu işi kaydet veya bir klasörü satırlar olarak aç
+**Oturumlar**, ızgaranın bütün satırlarını Projeler'e tek bir toplu iş olarak kaydeder. Aynı menüdeki **Folders…**, bir Projeler klasörünü her kayıtlı iş için bir satırla açar.
+:::
+
+::: details Aynı ayarları yeniden kullan
+İndirmeden sonra dışa aktarma panelindeki **Make another** iki seçenek sunar. **Same settings with a different file** çıktı ayarlarını korur. **A different use for this piece** tasarımı, boyutunu veya formatını değiştirmen için Batch'te açar.
+
+Batch'te bir ayar grubunu kaydetmek için satırları seç ve **Diğer eylemler → Saved setups**'ı aç ya da **Alt+Shift+R** tuşlarına bas. Bu kayıtta şablon sürümü, format, boyut, birim, DPI ve işaretlediğin ayarlar bulunur, içerik bulunmaz. **Pin** en fazla on kaydı, en son kullandığın on kaydın yanında tutar.
+
+**Apply to selected**, render etmeden önce dosya adlarını, boyutları ve örnekleri gösterir. Bir satır başarısız olursa **Yeniden dene** orijinali tekrar render eder. Düzeltilmiş hâlini kullanmak için satırı düzenle ve **Review corrected row**'u seç.
+:::
+
+::: details Batch mi, klasörü oluşturmak mı
+Kayıtlı işleri ızgara olmadan yeniden render etmek için onları Projeler'de seçip **Seçimi oluştur**'a bas veya **Klasörü oluştur**'u kullan ([Kaydettiğin bir şeyi bul](/info/find-your-work.html#find-something-you-saved)).
+:::
+
+### Bir kayıttan başla
+
+Bir konuşmayı veya röportajı alıntı kartlarına ve audiogramlara dönüştür.
+
+1. **Diğer eylemler**, ardından **Start from a recording** seçeneğini seç ve bir ses veya video dosyası belirle.
+2. Her bölümü **Oynat** ile dinle ve tutacaklarını işaretle.
+3. **Quotes**, **Audiograms** veya ikisini birden seç, sonra **Ekle**'ye bas. Her bölüm bir satır olur.
+
+Adları ve sayıları kontrol et, çünkü konuşma tanıma bunları yanlış duyabilir.
+
+::: details Dosya boyutu, konuşma modeli ve Content Credentials
+Lolly bölümleri cihazında bulur. İlk çalıştırmada konuşma modeli iner. 250 MB'a kadar dosyalar çalışır. Bölümün üstündeki oklar, başlangıcını ve bitişini birer kelime kaydırır.
+
+Quote satırında konuşmacının adı boş bırakılır, onu sen doldurursun. Audiogram satırında altyazılar vardır ve satır MP4 olarak render edilir; ses klibi varlıklarına kaydedilir.
+
+**Content Credentials** işaretliyken her klip ve audiogram [hangi kayıttan geldiğini kaydeder](/info/exporting.html#content-credentials-c2pa). Terminalde [`lolly moments`](/info/cli-files.html#find-the-moments-in-a-recording) komutunu kullan.
+:::
 
 ### Satır başına colourway'ler ve temalar
 
-Her satır kendi tema seçimlerini korur: açık veya koyu ve tasarım sisteminde varsa bir colourway. Projects, bir klasör veya kayıtlı toplu işten açılan satır, oturumunun kaydedildiği seçimlerle render edilir ve önizlenir. Baskı sayfası, çoğaltılmış bir satır ve doldurulmuş bir satır bunları korur.
+CSV'nin `_themes` sütununda her satıra kendi renk varyantını ya da açık veya koyu görünümü ver. Örneğin `{"":"dark","colourway":"beach"}`. Izgarada bunun için henüz bir denetim yok. Kayıtlı bir işten gelen satır, işin kaydedildiği seçimleri korur.
 
-Bir CSV, seçimleri boyut sütunlarından sonraki bir `_themes` sütununda taşır. Sütun, `_themes` bağlantı parametresiyle aynı JSON'u içerir; örneğin `{"":"dark","colourway":"beach"}`. Boş bir hücre veya `{}`, tasarım sisteminin varsayılanları anlamına gelir. Sütun yalnızca en az bir satırda seçim varsa yazılır. İçe aktarmada, geçerli tema seçimleri içermeyen bir hücre sorun olarak listelenir ve satırı varsayılanlarla render edilir.
+::: details Boş hücreler, hatalar ve terminal
+Boş bir hücre veya `{}` tasarım sisteminin varsayılanlarını kullanır. Lolly'nin okuyamadığı bir hücre sorun olarak listelenir ve satırı varsayılanları kullanır.
 
-::: note Bir satırın seçimlerini CSV'de ayarla
-Izgarada bir satırın seçimlerini değiştirecek bir denetim henüz yoktur; bu yüzden bunları CSV'de veya kayıtlı oturumda ayarla.
+Terminalde `lolly batch rows.csv --document=card.json` aynı sütunu okur.
+
+- `theme` sütunu `beach` veya `dark` gibi tek bir ad alır. Tasarım sisteminde olmayan bir ad, herhangi bir dosya yazılmadan önce toplu işi durdurur.
+- `--theme=<name>` veya `--_themes=<json>` her satıra uygulanır. Önce satırın kendi hücresi kullanılır.
+- `--export=<format>` veya `--format=<format>` her satırın formatını belirler. Önce satırın kendi `format` hücresi kullanılır.
+- `--themes` toplu işle çalışmaz, çünkü her tema için bir dosya yazar.
 :::
 
 ### Her satır için bir dil
 
-Certificate gibi kendi metnini basan bir araç, `language` sütununda `de`, `ja` veya `ar` gibi kısa bir dil kodu alabilir. Böylece her satır metnini ve tarihini o dilde basar. Arapça ve Urduca satırlar sağdan sola düzenlenir. Boş bir hücre uygulamanın dilini izler. Lolly'nin henüz çevirisinin bulunmadığı bir dilde, tarih dahil İngilizce basılır; böylece bir sertifika hiçbir zaman yarı çevrilmiş olmaz.
+Sertifika gibi kendi metinleri olan bir araçta `de`, `ja` veya `ar` gibi bir kod içeren `language` sütunu olabilir. O zaman metin ve tarih o dilde olur. Arapça ve Urduca sağdan sola okunur. Boş hücre uygulamanın dilini kullanır; çevirisi olmayan bir dil İngilizce basılır.
 
-### Translate
+### Satırları çevir
 
-Satırları işaretleyin ve dilleri seçin. Kabul etmeden önce her kopyayı inceleyin.
+1. Satırları işaretle ve **Translate**'e bas.
+2. Dilleri seç. Her satır, her dil için bir kopya alır.
+3. **Exceptions**'ı aç. Taslağı tabloda düzelt veya **Accept**'e bas.
 
-**Translate → Exceptions → Accept**
+Bilgisayardaki Chrome ve Edge taslakları cihazında yazar ve metnin hiçbir yere gönderilmez. Diğer tarayıcılarda kopyalar, bir kişinin çevirmesi için özgün metni korur.
 
-### Batch veya Render folder
+::: details Neler çevrilir ve çevirmenle çalışma
+Bir dili ilk kez kullandığında o dil tarayıcıya iner.
 
-Daha önce kaydettiğin oturumları yeniden render etmek için Projects içinde seç ve **Render selection** seçeneğini veya tüm bir klasör için **Render folder** seçeneğini kullan. [İşini bul ve kurtar](/info/find-your-work.html#find-something-you-saved) ikisini de anlatır.
+Bağlantılar, `{{placeholders}}`, bir satırın ad alanlarındaki adlar ve tasarım sisteminin **Writing** odasındaki adlar olduğu gibi kalır. Satır içindeki tablolar ve adlandırılmış alanı olmayan Design katmanları özgün metni korur.
+
+**Exceptions**; kimsenin onaylamadığı taslakları, değişen sayıları, kesilen veya çok küçük kalan metinleri listeler. Başka bir şeyin üstüne binen metni bulmaz, bu yüzden önizlemeye de bak.
+
+Çevirmenle çalışmak için yeniden **Translate**'e bas ve **Dışa aktar**'ı seç. Çevirmen CSV'nin çeviri sütununu doldurur, **İçe aktar** da metni eşleşen satırlara yerleştirir.
+:::
+
+<a id="multi-edit"></a>
+
+<a id="lolly-multi-edit"></a>
 
 <!--i:eti-layers-->
 ## Birkaç kayıtlı tasarımı birlikte düzenle
 
-İki ile sekiz kayıtlı oturumu **Projects** içinde işaretle ve seçim çubuğundan **Edit together** seç. `#/multi?s=<slot>,<slot>…` adresinde yan yana canlı kartlar olarak açılırlar. Her kart, oturumunun gerçek bir render'ıdır ve neyin dışa aktarılacağını gösterir.
+1. **Projeler**'de iki ile sekiz arası kayıtlı tasarım seç ve **Birlikte düzenle**'ye bas. Batch'te satırları seç ve **Edit side by side**'a bas.
+2. **Paylaşıldı** altındaki bir girdiyi değiştir. Bu girdiyi kullanan her tasarım değişir.
+3. Tek bir tasarımı değiştirmek için kartına tıkla.
+4. **Tümünü kaydet**'e ya da tek bir `.zip` için **Tümünü indir**'e bas.
 
-Tek bir kenar çubuğu hepsini yönetir:
+Her kart kendi renk varyantını ve kendi açık veya koyu görünümünü korur.
 
-- <!--i:sliders--> Önce **Shared** gelir: iki veya daha fazla oturumun aynı şekilde tanımladığı her girdi (aynı kimlik, tür ve kısıtlar; toplu iş ızgarasının sütunları için kullandığı kural). Paylaşılan bir denetimdeki değişiklik, girdiyi tanımlayan her oturuma ulaşır ve her kartta canlı görünür. Aynı aracın iki oturumu her şeyi paylaşır; iki farklı araç yalnızca ortak girdilerini paylaşır. Shared kartının **Input actions** menüsü, girdiyi tanımlayan her oturumda bir tasarım token'ını bağlar.
-- <!--i:document--> Shared kartının altında **oturum başına bir katlanmış kart**, aracın kendi kenar çubuğundaki gibi o oturumun tüm girdilerini ve kompakt bir dışa aktarma bloğunu tutar: **Format**, **W** / **H**, **Unit**, **DPI** ve **Download**. Bu Download önce oturumu kaydeder, sonra dosyayı araçtan alacağı dosya adı, biçim ve Content Credentials ile render eder.
-- <!--i:search--> Üstteki **Filter inputs…**, tüm kartlardaki denetimleri aynı anda daraltır.
+::: details Ortak girdiler, tek tasarımlar ve klavye adımları
+- **Paylaşıldı** bölümünde iki veya daha fazla tasarımın ortak girdileri bulunur. Aynı araçtan iki tasarım bütün girdileri paylaşır.
+- Her tasarımın; diğer girdileri, formatı, boyutu ve **İndir** düğmesiyle kendi katlanır kartı vardır.
+- Girdisine gitmek için tasarımdaki bir metne, fiyata veya logoya tıkla. **Alt+Click**, **Paylaşıldı** altındaki aynı girdiye gider.
+- **Alt+ArrowUp** ve **Alt+ArrowDown**, önceki veya sonraki tasarımdaki aynı alana geçer.
+- **Girdileri filtrele…** bütün kartları birden daraltır. **Paylaşıldı** altındaki **Girdi eylemleri**, bir tasarım belirtecini her tasarımda bağlar.
+- **Sayfa**, birkaç sayfalı tasarımların sayfaları arasında gezinir. **Play / Pause** ve zaman çizelgesi bütün videoları birlikte oynatır.
+:::
 
-Bir oturumun kenar çubuğu kartını açmak için kartına tıkla (veya kartın üzerindeyken Enter tuşuna bas). **Save all**, her oturumu kendi yuvasına geri yazar. **Download all** önce kaydeder, sonra Projects içindeki **Render selection** gibi kümeyi tek bir zip'e render eder ve isteğe bağlı parola kilidi sunar.
-
-Her kart, tasarımın içine yerleştirilmiş bir araç da dahil olmak üzere kendi oturumunun tema seçimleriyle çizilir. Kartları çevreleyen uygulama kendi renklerini korur. **Save all**, indirmeler, **Batch grid** ve **Send to Print Sheet** her oturumun seçimlerini korur.
-
-### Sınırlar
-
-- **En fazla sekiz.** Her kart kendi canlı çalışma ortamını başlatır ve sekiz kartla arayüz akıcı kalır. Daha fazlasını veya artık var olmayan bir oturumu isteyen bağlantı bunu söyler ve yarım yükleme yapmaz.
-- **Bağlantı yereldir.** Kendi kayıtlı yuvalarını belirtir ve o kümeyi bu cihazda yeniden açar. Paylaşım bağlantısı değildir.
-- **Daha büyük işler için** aynı seçim çubuğunda **Edit as sheet** seç. Seçimi, boyut sınırı veya aynı araç koşulu olmadan toplu iş ızgarasında satırlar olarak açar (`#/batch?s=…`). Klasörler ikisinin de dışında kalır: bir klasörü ızgarada **Sessions → Folders…** ile aç veya Projects içinde **Render folder** ile render et.
-- **Arama Lolly Multi-edit'e ulaşmaz.** Arama çubuğunun kapsamadığı tek görünümdür.
+::: details Sınırlar
+- Lolly Multi-edit en fazla sekiz tasarım açar. Daha fazlası için Projeler'de **Sayfa olarak düzenle**'yi seç; tasarımlar Batch'te satır olarak açılır.
+- `#/multi` bağlantısı yalnızca kendi cihazında çalışır. Bağlantıyı paylaşamazsın.
+- Klasörler Multi-edit'te açılmaz. Arama çubuğu Multi-edit'i kapsamaz.
+:::
 
 <!--i:eti-map-pin-->
 ## Sırada nereye gitmeli
 
-- **[Dosya dışa aktar](/info/exporting.html)**: her satırın kullanabileceği biçimler, boyutlar ve baskı ayarları.
-- **[Şablonlar](/info/templates.html)**: iyi bir ilk satır oluşturan başlangıç noktaları.
-- **[İşini bul ve kurtar](/info/find-your-work.html)**: Projects, klasörler ve kaydettiklerini render etme.
+- [Dosya dışa aktar](/info/exporting.html)
+- [Şablonlar](/info/templates.html)
+- [İşini bul ve kurtar](/info/find-your-work.html)

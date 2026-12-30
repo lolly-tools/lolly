@@ -2,7 +2,7 @@
 
 The Email tool makes a mail-window **Mock-up** for slides, and three kinds you can send (**Newsletter**, **Offer** and **Announcement**) that export table-based HTML, plain text and a ZIP bundle ready for an organisation's own sending system.
 
-Lolly writes the file on your device. Lolly holds no recipient list and sends no message.
+Lolly writes the file on your device. Lolly keeps no recipient list and sends no message.
 
 ## Kinds
 
@@ -17,7 +17,7 @@ A saved link with no `kind` opens as a **Mock-up** and draws the same picture as
 
 ## What goes into a sendable file
 
-- **Layout:** Nested `<table role="presentation">` markup in a 600 px column, fluid on narrower screens, with inline styles on every element. One optional `<style>` block adds dark-mode and mobile-stacking rules; the layout holds its structure when that block is stripped.
+- **Layout:** Nested `<table role="presentation">` markup in a 600 px column, fluid on narrower screens, with inline styles on every element. One optional `<style>` block adds dark-mode and mobile-stacking rules; the layout keeps its structure when that block is stripped.
 - **Closed element and attribute list:** Scripts, forms, iframes, embedded objects, remote font fetches, SVG elements, event attributes, `javascript:` links, `data:` addresses and tracking pixels are never written.
 - **Pictures:** Remote `https://` picture addresses are never fetched during preview; the canvas draws a placeholder box with the picture's alt text instead. In a ZIP export, local or brand pictures are bundled under `images/` beside `email.html` and `email.txt`.
 - **Merge fields:** Placeholders such as `{{first_name}}` are declared in **Merge fields** with sample values for preview (`first_name=Alex`). Exported files keep the placeholders intact in the sending system's wrapper (`{{ }}` by default) and never substitute recipient data.

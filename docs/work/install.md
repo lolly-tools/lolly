@@ -120,7 +120,7 @@ cd ../lolly && pnpm install && pnpm run build:web && cd -   # needs Node 22.23.4
 
 The public clone includes the community tools and the starter brand. Then run
 `pnpm run demo` again. It looks for `$LOLLY_OSS_DIR`, then `../lolly`, and the
-start-up banner says which of three states it found: no web app, an out-of-date
+start-up banner shows which of three states it found: no web app, an out-of-date
 one or a current one. The console and server rendering work in all three.
 
 ::: details For contributors changing dependencies
@@ -217,7 +217,7 @@ what connecting a real DAM needs.
 | Kubernetes evaluation | `deploy/helm/values-eval.yaml` lists `owner@eval.example` in group `owner`. The section 2 addresses get `403` there |
 | Single sign-on | Create a group named exactly `owner` in your identity provider and add the person deploying. Make sure the group arrives in the claim named by `idp.groupsClaim` (default `groups`) |
 | Named OIDC bootstrap | Set `idp.bootstrapOwners` to the intended verified email and include it in admission; use an explicit owner role-group mapping |
-| Single sign-on where you cannot add that group | Any admin can create one: `POST /api/v1/groups {"name":"owner"}` then `PUT /api/v1/users/<id>/local-groups {"groups":["owner"]}`. Both need `grant.edit`, which admin holds, and both are audited |
+| Single sign-on where you cannot add that group | Any admin can create one: `POST /api/v1/groups {"name":"owner"}` then `PUT /api/v1/users/<id>/local-groups {"groups":["owner"]}`. Both need `grant.edit`, which admin has, and both are audited |
 | GitOps or air-gapped | A `LW_SEED_CONFIG` document is trusted, and may grant owner-only actions to a group before anyone signs in (section 8, [governance](governance.md)) |
 
 Role changes take effect on the next API request, not the next sign-in:
@@ -236,7 +236,7 @@ powers at once.
 Under any access mode except `open`, the server **refuses to start** if
 `shellDir` points at a missing web app, or one too old to apply policy, rather than
 serving an ungoverned one. In evaluation, `LW_ALLOW_STALE_SHELL=1` turns that into
-a loud warning; production validation still refuses. Every key is in
+a warning; production validation still refuses. Every key is in
 [configuration](configuration.md).
 
 ### Before exposing the server
@@ -330,13 +330,13 @@ With `DATABASE_URL` but no `LW_SESSION_SECRET`, data survives a restart and ever
 session still ends. Set both secrets in section 4.
 :::
 
-On Kubernetes, the chart's migration Job owns the schema
+On Kubernetes, the chart's migration Job applies migrations
 instead; see [operations](operations.md#who-applies-migrations).
 
 <!--i:eti-lock-->
 ## 4. Secrets
 
-Secrets never live in the configuration file. Production needs two stable random
+Never put secrets in the configuration file. Production needs two stable random
 signing secrets of at least 32 bytes. Set `deployment.mode: "production"`
 explicitly; an existing configuration using `auto` takes it from `NODE_ENV`.
 Evaluation allows a random key per process, so every restart signs everyone out and
@@ -570,7 +570,7 @@ Nextcloud may also be on another server, because the panel accepts any HTTPS add
 Both entries read the app password from the service environment, and the server reaches
 the Nextcloud over its own address, which resolves to a private network address on a
 shared host, so the package lists that origin as an allowed private origin for providers.
-Lolly Work takes a whole domain, so a Nextcloud on the same server lives on another domain
+Lolly Work takes a whole domain, so a Nextcloud on the same server needs another domain
 or subdomain. The browser-side WebDAV connection in the Lolly app is a separate feature:
 it runs from the page, so it needs that Nextcloud's CORS rules and a matching entry in the
 page's content policy.

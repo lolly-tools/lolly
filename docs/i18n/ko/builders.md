@@ -1,51 +1,97 @@
 # 빌더를 위한 Lolly
 
-기술 문서예요 - 도구를 제작하거나, Lolly를 파이프라인에 통합하거나, 직접 호스팅하거나, 플랫폼을 확장하려는 모든 분을 위한 문서예요.
+링크, 스크립트, 명령줄, AI 에이전트로 Lolly 파일을 만드세요.
 
-**이 문서가 여러분에게 주는 것.** 도구를 한 번 만들어 두면 그 요청이 다시는 여러분에게 돌아오지 않아요. 오후 시간을 통째로 잡아먹는 "이것 좀 만들어 줄 수 있어요?"라는 반복적인 부탁은, 다른 사람이 직접--정확하게, 여러분 없이도--채워 넣을 수 있는 템플릿이 돼요. 여러분의 결과물은 평범한 HTML/CSS/JS라서 버전 관리가 되고, 변경 사항을 비교할 수 있고, 리뷰할 수 있고, 벤더 종속이 없는 개방형 엔진 위에서 동작하기 때문에 계속 여러분의 것으로 남아요. 생산 작업을 자동화하고 나면 여러분의 시간은 만 번째 내보내기가 아니라 흥미로운 문제를 푸는 데 쓰이게 돼요.
+::: try attendance-bars
+:::
 
-Lolly는 여러 **셸**(web PWA, Tauri 데스크톱/모바일, CLI, TUI)에서 동일한 렌더링 경로를 실행하는, 플랫폼에 종속되지 않는 **엔진**이에요. 도구는 **번들된 코드가 아니라 데이터**예요--매니페스트와 템플릿, 그리고 선택적인 훅으로 구성되기 때문에 새 도구는 앱 업데이트 없이 배포돼요. 아키텍처는 [개요](/info/overview.html)에서 시작한 다음, 여러분이 만들려는 것에 맞는 트랙을 따라가 보세요.
+이 링크를 열면 내 숫자가 들어간 차트가 나와요.
 
-이 플랫폼이 처음이신가요? **[빠른 시작](/info/quickstart.html)**에서 깊이 들어가기 전에 브랜드와 첫 렌더링을 먼저 준비할 수 있어요.
+```
+https://lolly.tools/t/chart?chartType=bar&data=City,Day,Night%0ABrisbane,4200,6100%0ADubai,3900,6800
+```
 
-## 아키텍처 이해하기
+<!--i:eti-train-->
+## 시작하는 네 가지 방법
 
+::: cards
+- <!--i:eti-link--> **[링크](/info/url-mode.html)** 도구의 모든 항목을 주소에 넣을 수 있어요. 설치도 계정도 필요 없어요.
+- <!--i:eti-keyboard--> **[명령줄](/info/cli.html)** 스크립트나 빌드에서 파일 하나 또는 폴더 전체를 렌더링하세요.
+- <!--i:eti-chat--> **[AI 에이전트](/info/mcp.html)** 어시스턴트를 연결하고 차트, 배지, 덱을 요청하세요.
+- <!--i:eti-building--> **[조직의 서버](/info/work-automation-api.html)** Lolly Work API로 작업을 보내고 파일을 받으세요.
+:::
 
+어느 방법이든 같은 도구를 쓰므로 스크립트로 만들어도 사람이 만들어도 같은 파일이 나와요.
 
-- **[개요](/info/overview.html)** - Lolly가 존재하는 이유, 엔진/셸/도구의 분리, 기능 브리지, 그리고 확정된 아키텍처상의 결정 사항.
-- **[디자인 토큰](/info/design-tokens.html)** - 브랜드가 표현되는 DTCG 토큰 모델과, 도구가 이를 사용하는 방식.
+<!--i:eti-hammer-->
+## 나만의 도구 만들기
 
-## 도구 제작하기
+도구는 입력 목록, 템플릿, 약간의 CSS가 든 폴더예요. 입력 양식, 미리보기, 내보내기 메뉴는 Lolly가 그려요.
 
-아래의 컨트롤은 모두 `tool.json`에 선언된 입력에서 생성된 거예요. 매니페스트에 한 줄 쓰면 호스트가 위젯을 그리고, 같은 모델이 CLI와 URL까지 움직여요.
+::: steps
+- <!--i:eti-pen-tool--> **[도구 만들기](/info/authoring-tools.html)** 작동하는 예제가 있는 가이드를 따라 해 보세요.
+- <!--i:eti-chat--> **[에이전트에게 맡기기](/info/agents-make-tools.html)** 에이전트가 도구를 작성하고 파일을 점검한 다음, 바로 열 수 있게 묶어 줘요.
+- <!--i:eti-file-plus--> **[템플릿 추가하기](/info/tool-starters.html)** 사람들이 바로 시작할 수 있는 완성된 예시를 준비하세요.
+:::
 
-![One declared input, one generated control: a url, a colour, a select, a number, a boolean](/t/url-shot?url=%2F%23%2Ftool%2Fwayfinding-signage%3Fkind%3Droom%26size%3Da3land%26heading%3DStudio%2520B%26roomNumber%3D03%26roomDetail%3DSound%2520check%2520until%252016.00%26eventName%3DForm%26signLook%3Datelier%26ground%3Dtint%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522midnight%2522%257D&width=1240&height=860&dpi=192&waitMs=2000&walker=1&format=svg&dark=1&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&drive=click%3A%23tool-inputs%20details%3Afirst-of-type%20%3E%20summary%3Bwait%3A500&filename=aud-manifest-controls)
+<!--i:eti-search-->
+## 모든 가이드
 
-**[Lolly Chart](/info/chart.html)** · [`section`](/info/tool-inputs.html)
+::: cols
+## 링크와 에이전트
 
-- **[도구 제작 가이드](/info/authoring-tools.html)** - 매니페스트, 템플릿, 스타일, 훅, 조합, 게시까지 다루는 전체 가이드.
-- **[에셋 제작 가이드](/info/authoring-assets.html)** - 카탈로그 에셋, 티어, 로케일, 팔레트, 테마 지원 아이콘, 폰트.
-- **[Host API](/info/host-api.html)** - 모든 도구가 그 위에서 작성되는 `HostV1` 기능 브리지(도구가 볼 수 있는 유일한 API)예요.
-- **[URL 모드](/info/url-mode.html)** - 모든 입력을 URL 파라미터로 표현하는 방법; 예약된 파라미터, 압축 인코딩, 패킹된 링크.
+- [웹 주소로 이미지 그리기](/info/render-from-url.html)
+- [열면 바로 동작하는 링크](/info/url-export.html)
+- [앱 안의 위치로 가는 링크](/info/url-app-links.html)
+- [AI 에이전트](/info/ai-agents.html)
+- [열린 문서를 에이전트와 편집하기](/info/open-document-agents.html)
+- [공유 문서에 에이전트 초대하기](/info/work-document-agents.html)
+- [작업물의 목적에서 시작하기](/info/visual-intent.html)
+- [브랜드 스킬](/info/brand-skills.html)
 
-## 실행 및 통합
+## 명령줄
 
-- **[CLI](/info/cli.html)** - 헤드리스 렌더링; `--foo=bar` 형태의 argv로 구동되는, GUI와 동일한 렌더링 경로예요.
-- **[TUI](/info/tui.html)** - 대화형 터미널 셸.
-- **[MCP 서버](/info/mcp.html)** - AI 에이전트가 도구를 찾아 실행할 수 있게 해 주는 네이티브 엔드포인트.
-- **[AI 에이전트](/info/ai-agents.html)** - 모델에서 Lolly를 구동하는 방법: URL이 곧 API예요.
-- **[Chrome 확장 프로그램](/info/extension.html)** - 실시간 URL을 재사용 가능한 에셋으로 캡처해요.
+- [CLI로 렌더링하기](/info/cli-rendering.html)
+- [파일](/info/cli-files.html)
+- [덱](/info/cli-decks.html)
+- [배치와 작업](/info/cli-automation.html)
+- [게시 전 점검](/info/production-checks.html)
+- [터미널에서 서명하기](/info/cli-signing.html)
+- [터미널 앱](/info/tui.html)
 
-## 배포 및 운영
+## 디자인 시스템 파일
 
-- **[빌드 가이드](/info/build-guide.html)** - CLI, TUI, 데스크톱, 모바일 등 모든 대상을 빌드해요.
-- **[배포](/info/deployment.html)** - web 앱, 각 앱, 백엔드 서비스; 각 구성 요소가 실행되는 위치.
-- **[구성](/info/configuration.html)** - 프로필, 브랜드 팩, 기능 게이팅, 기능 플래그, 카탈로그 검증.
+- [디자인 토큰](/info/design-tokens.html)
+- [토큰 워크플로](/info/token-workflows.html)
+- [브랜드 팩](/info/brand-pack.html)
+- [애셋](/info/authoring-assets.html)
+- [디자인 가져오기](/info/design-import.html)
+- [디자인 시스템 설정하기](/info/brand-studio.html)
 
-## 신뢰와 데이터
+## Lolly Work
 
-**[Content Credentials](/info/creative-rights.html)** · [Lolly Verify](/#/verify)
+- [API](/info/work-api.html)
+- [lw 명령줄](/info/work-cli.html)
+- [학습 관리 시스템](/info/learning-integration.html)
+- [재개 가능한 업로드](/info/work-resumable-uploads.html)
 
-- **[Content Credentials Identity](/info/content-credentials-identity.html)** - 온디바이스 C2PA를 위한 CA 발급 서명; 엔진 계약과 운영자 런북.
-- **[데이터 이전](/info/data-transfer.html)** - `lolly-backup` 번들: 봉투 형식, 무결성, 셸 간 보장 사항.
-- **[소개](/info/about.html)** - 프로젝트, 라이선스 경계, 리포지토리.
+## Lolly의 구조
+
+- [아키텍처](/info/overview.html)
+- [제약](/info/constraints.html)
+- [결정성](/info/determinism.html)
+- [재현성](/info/reproducibility.html)
+- [소스 받기](/info/contributing-setup.html)
+- [빌드 가이드](/info/build-guide.html)
+- [프로필과 구성](/info/configuration.html)
+- [위협 모델](/info/threat-model.html)
+
+## 참고 자료
+
+- [호스트 API](/info/host-api.html)
+- [도구 매니페스트](/info/tool-manifest.html)
+- [예약된 URL 매개변수](/info/url-parameters.html)
+- [CLI 레퍼런스](/info/cli-reference.html)
+- [데이터 전송](/info/data-transfer.html)
+- [용어집](/info/glossary.html)
+:::

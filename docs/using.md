@@ -165,7 +165,7 @@ The dialog shows the size, the number of files and whether the tool is included.
 **Send to…** opens your device's share sheet. To send a whole project, choose **Download project (.lolly)** in the folder's menu. Batch sessions are left out. **Download originals** makes a ZIP of the separate files.
 :::
 
-::: details What a .lolly holds, and how opening one works
+::: details What is in a .lolly file, and how to open one
 Double-click or tap the file, choose **Open with Lolly** or use the share sheet. In the web app, press **Open**. Lolly shows the size and contents before it saves anything.
 
 - **A shared design** opens as new work in Projects, and never replaces yours.
@@ -239,7 +239,7 @@ To bring a palette back, drop a `.gpl` or `.ase` file on the colour field in you
 
 The controls are at the top and your work is below. Drag the grip to make the controls taller or shorter.
 
-![A tool on a phone-width screen - controls as a sheet up top, the generated palette filling the preview below and the render pill floating bottom-centre](/t/url-shot?url=%2F%23%2Ftool%2Fcolor-palette%3Fseed%3Df97316%26harmony%3Dadjacent-3%26steps%3D9&width=430&height=900&dpi=192&waitMs=2200&walker=1&format=svg&dark=1&filename=vt-phone-palette)
+![The Quote tool on a phone, with the controls above the picture and Export and Save at the bottom](/t/url-shot?url=%2F%23%2Ftool%2Fquote-card%3Fquote%3DSix%2520voices%252C%2520one%2520room%252C%2520no%2520amplification.%26phrase%3Done%2520room%26name%3DPhase%26role%3DPlaying%2520Form%2520at%252019.00%26layout%3Dtype%26ground%3Dlead%26size%3Dsquare%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522spring%2522%257D&width=430&height=900&dpi=192&waitMs=2200&walker=1&format=svg&dark=1&filename=vt-phone-quote)
 
 There is a guide for [iPhone](/info/iphone.html) and one for [Android](/info/android.html).
 

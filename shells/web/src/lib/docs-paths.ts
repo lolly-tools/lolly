@@ -9,33 +9,23 @@
  * The generated pages (file formats, conversions, music genres) are folders with an
  * index.html, so `formats/svg.html` does not exist. The app's docs reader, both docs
  * searches and Ask read their addresses here. No DOM and no fetch: docs/build.ts bundles
- * this module into the /info search script with docs-rank.ts.
+ * this module into the /info search script with docs-rank.ts. The app loads it at start-up,
+ * so it is kept small.
  */
 
-/** The section folders a guide's path starts with. */
-export const DOCS_SECTION_FOLDERS: ReadonlySet<string> = new Set(['start', 'create', 'build', 'manage', 'operate', 'trust']);
-
-/** The folders of generated pages. */
-export const DOCS_GENERATED_FOLDERS: ReadonlySet<string> = new Set(['formats', 'convert', 'music']);
+const GENERATED = 'formats|convert|music';
+const FOLDER = new RegExp(`^(start|create|build|manage|operate|trust|${GENERATED})$`);
+const PAGE = new RegExp(`^(${GENERATED})/(?!index$)`);
 
 /** True for a folder that is part of a page's path, so never a language. */
-export const isDocsFolder = (segment: string): boolean =>
-  DOCS_SECTION_FOLDERS.has(segment) || DOCS_GENERATED_FOLDERS.has(segment);
+export const isDocsFolder = (segment: string): boolean => FOLDER.test(segment);
 
-const isGenerated = (path: string): boolean => {
-  const slash = path.indexOf('/');
-  return slash > 0 && DOCS_GENERATED_FOLDERS.has(path.slice(0, slash));
-};
-const HUB = /^([a-z]+)\/index$/;
+/** True for a folder of generated pages. */
+export const isGeneratedFolder = (segment: string): boolean => PAGE.test(`${segment}/`);
 
 /** The file to fetch for a page, under its /info base. */
-export function docsPageFile(path: string): string {
-  return isGenerated(path) && !HUB.test(path) ? `${path}/index.html` : `${path}.html`;
-}
+export const docsPageFile = (path: string): string => path + (PAGE.test(path) ? '/index.html' : '.html');
 
 /** The address to link to for a page, under its /info base: a folder for a generated page. */
-export function docsPageAddress(path: string): string {
-  if (!isGenerated(path)) return `${path}.html`;
-  const hub = HUB.exec(path);
-  return hub ? `${hub[1]}/` : `${path}/`;
-}
+export const docsPageAddress = (path: string): string =>
+  PAGE.test(path) ? `${path}/` : path.endsWith('/index') && isGeneratedFolder(path.slice(0, -6)) ? path.slice(0, -5) : `${path}.html`;

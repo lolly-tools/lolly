@@ -1,8 +1,8 @@
 # Lolly at Figma
 
-_Huling sinuri: 28 Setyembre 2026._
+Ginagawa ng Lolly ang mga paulit-ulit na file na sumusunod sa isang design, tulad ng parehong post, badge o slide na may bagong salita. Mas bagay ang Figma sa pagdisenyo at pag-prototype ng application.
 
-Kung nagtatrabaho ang mga designer mo sa Figma, sinasabi ng pahinang ito kung ano ang ginagawa ng Figma na hindi ginagawa ng Lolly at kung saan inaako ng Lolly ang paulit-ulit na gawain.
+_Huling sinuri: 28 Setyembre 2026._
 
 <!--i:eti-award-->
 ## Ang mas mahusay na ginagawa ng Figma
@@ -19,7 +19,7 @@ Parehong hinahayaan kang mag-ayos ng type, mga hugis at larawan sa canvas at mak
 
 Ginagawang [tool na may mga patakaran at magagamit muli](/info/create-a-tool.html) ng Lolly ang isang design. Tumatakbo ang tool sa browser o CLI. Tumatanggap ito ng mga input mula sa link, script o batch grid. Nagsisilbi ang isang template sa taong nag-e-edit ng isang file at sa team na gumagawa ng marami.
 
-![Ang bukas na canvas ng Lolly Design, na may Import a design sa Lolly menu ng toolbar](/info/shots/design.svg)
+![Poster ng festival na nakabukas sa Lolly Design](/info/shots/design.svg)
 
 Direktang nagpapares ng dalawang device ang [pribadong collab](/info/collaborate.html), na walang account at hindi kailangan ng internet sa iisang network. Nagre-render offline ang standalone na Lolly. Naka-on bilang default ang Content Credentials para sa mga sinusuportahang export, at puwede mo itong i-off.
 

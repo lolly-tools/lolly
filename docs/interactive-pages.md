@@ -23,7 +23,7 @@ The inspector refuses duplicate focus steps, invalid depths and a focus step tha
 A Web page box shows a page only once its site is approved under Settings → Preferences → Trusted sites, or after **Allow pages from any site** in the web app. Approval is each person's or organisation's own choice. An unapproved or unavailable page stays a poster. No permission question interrupts the presentation.
 :::
 
-The interaction settings belong to the document. They travel in its shared link and stay the same for collaborators.
+The interaction settings belong to the document. They are included in its shared link and stay the same for collaborators.
 
 To show a [Lolly Sandbox](/t/sandbox) demo, choose **Copy for a slide** in Sandbox and paste the link onto the Design slide. The demo runs live in a Web page box.
 

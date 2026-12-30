@@ -1,342 +1,286 @@
 # Använda Lolly
 
-Öppna ett verktyg, gör de ändringar det tillåter, spara resultatet och dela det via en länk eller som en fil.
+Öppna ett verktyg, ändra inställningarna, spara ditt arbete och dela det som en länk eller en fil. Du behöver inget konto.
 
-Allt körs på din enhet utan konto och fungerar offline när de verktyg och tillgångar du behöver har laddats ner. För att starta kräver appen en webbläsare eller app med WebGPU. [Miljöer som stöds](/info/supported-environments.html) listar de testade alternativen.
-
-**Loopen**, i fyra steg:
+![Verktyget Chart: data och reglage till vänster och ett stapeldiagram över dag- och kvällsbesök till höger](/t/url-shot?url=%2F%23%2Ftool%2Fchart%3FchartType%3Dbar%26data%3DCity%252CDay%252CNight%250ABrisbane%252C4200%252C6100%250AGuangzhou%252C5100%252C7400%250ADubai%252C3900%252C6800%250APrague%252C4600%252C7000%26heading%3DNights%2520fill%2520up%2520first%26subheading%3DForm%25202027%252C%2520attendance%2520by%2520city%26showValues%3D1%26cornerRadius%3D10%26background%3D%257Bcolor.semantic.surface%257D%26transparentBg%3D0%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522spearmint%2522%257D&width=1240&height=780&dpi=192&waitMs=2500&walker=1&format=svg&dark=1&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=vt-tool-split-view)
 
 ::: steps
-- <!--i:eti-home--> **[Öppna ett verktyg](#find-your-way-around)** Klicka på ett kort på startskärmen. Kontrollerna finns bredvid en levande förhandsvisning.
-- <!--i:eti-sliders--> **[Ändra indata](#change-what-the-tool-lets-you-change)** Bara de indata som upphovspersonen har lämnat öppna. Klicka på designen för att hitta dess kontroll.
-- <!--i:eti-folder-plus--> **[Spara ditt arbete](#saving-continuing)** **Save** sparar det i My library, och Projects tar fram det igen.
-- <!--i:eti-link--> **[Dela designen](#sharing-your-work)** En länk med alla indata, eller en enda `.lolly`-fil.
+- <!--i:eti-home--> **[Öppna ett verktyg](#find-your-way-around)** Tryck på ett kort på startskärmen.
+- <!--i:eti-sliders--> **[Ändra inställningarna](#change-what-the-tool-lets-you-change)** Förhandsvisningen ändras medan du arbetar.
+- <!--i:eti-folder-plus--> **[Spara ditt arbete](#saving-continuing)** Öppna det igen från Projekt.
+- <!--i:eti-link--> **[Dela designen](#sharing-your-work)** Skicka en länk eller en `.lolly`-fil.
+:::
+
+Börja med en av de här.
+
+::: try pull-quote studio-door-sign dubai-map
 :::
 
 <!--i:eti-home-->
 ## Hitta runt
 
-::: figure using-app-map
-Startskärmen har fyra flikar överst och ett fält längst ner. När ett verktyg är öppet visas dess kontroller bredvid en levande förhandsvisning.
+| Flik | Vad som finns där |
+|---|---|
+| **Verktyg** | Verktyg som skapar något nytt |
+| **Hjälpverktyg** | Verktyg som konverterar, kontrollerar eller rensar en fil |
+| **Tillgångar** | Dina logotyper, bilder och ljud |
+| **Projekt** | Ditt sparade arbete |
+
+Flikarna finns högst upp på en dator och längst ner på en telefon. Menyn under din profilbild har **Öppna**, **Inställningar** och de här guiderna. [Sök](/info/search.html) hittar verktyg, tillgångar och sparat arbete, och [Fråga Lolly](/info/ask.html) svarar på frågor med hjälp av guiderna.
+
+::: details Gör rutnätet till ditt
+- **Gör ett verktyg till favorit:** högerklicka på kortet och välj **Lägg till i favoriter**. Verktyget får en stor ruta [ovanför rutnätet](/info/favourites.html).
+- **Dölj ett verktyg:** högerklicka på kortet och välj **Dölj verktyg**. För att få tillbaka verktyget trycker du på **Show hidden tools** längst ner i rutnätet, högerklickar på kortet och väljer **Visa verktyg igen**. Ett dolt verktyg går fortfarande att öppna från en länk.
+- **Byt layout:** **Visningsalternativ** har **Rutnät**, **Kort** och **Lista**, kortens storlek, sorteringen och ett kategorifilter.
+- **Markera flera kort:** kryssa för dem, dra en ram runt dem eller håll ner Skift eller Cmd/Ctrl och klicka. En rad visas med **Favorit**, **Dölj**, **Tillgänglig offline** och **Visa sessioner**.
+- **Se sparat arbete från ett verktyg:** högerklicka på kortet och välj **N saved sessions**. Arbete som du raderar där hamnar i papperskorgen.
+
+I **Tillgångar** visas **Duplicera**, **Ladda ner** och **Radera** när alla markerade objekt är dina egna uppladdningar.
 :::
-
-Överst på startskärmen finns fyra flikar: **Tools**, **Utilities**, **Assets** och **Projects**. I Tools skapar du. Utilities konverterar, kontrollerar eller städar upp en fil. Assets är ditt bibliotek. Projects innehåller det du har sparat.
-
-I fältet längst ner finns **Open**, **Settings**, ett sökfält, en **Verify**-genväg till Lolly Verify och **Docs**, som öppnar de här guiderna. Fältet visas i Tools, Utilities, Assets, Projects, Settings och guiderna i appen och döljs när ett verktyg öppnas. [Lolly Search](/info/search.html) hittar dina verktyg, sparat arbete, tillgångar och inställningar via sökfältet. [Fråga Lolly](/info/ask.html) besvarar en skriven fråga med det avsnitt i guiderna som matchar.
-
-**Gör den till din** · Välj en färg eller importera en fil. Du kan också börja med en projektinbjudan.
-
-![Ett kort i galleriet med navigering mellan exempel och åtgärden Ny](/t/url-shot?url=%2F%23%2F&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone!important%7D&waitSelector=.gallery-view%5Bdata-shots-settled%5D&walker=1&format=svg&localize=1&dark=1&cropSelector=.gtile%5Bdata-tool-id%3D%22design%22%5D&filename=gallery&try=1)
-
-Alla verktyg har en delad vy med **kontroller** på ena sidan och en levande **förhandsvisning** på den andra. När du ändrar en kontroll uppdateras förhandsvisningen, och det som visas är det som exporteras.
-
-![Ett verktyg i delad vy - kontrollerna staplade till vänster och det levande grupperade stapeldiagrammet som verktyget ritar till höger](/t/url-shot?url=%2F%23%2Ftool%2Fchart%3FchartType%3Dbar%26data%3DCity%252CDay%252CNight%250ABrisbane%252C4200%252C6100%250AGuangzhou%252C5100%252C7400%250ADubai%252C3900%252C6800%250APrague%252C4600%252C7000%26heading%3DNights%2520fill%2520up%2520first%26subheading%3DForm%25202027%252C%2520attendance%2520by%2520city%26showValues%3D1%26cornerRadius%3D10%26background%3D%257Bcolor.semantic.surface%257D%26transparentBg%3D0%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522spearmint%2522%257D&width=1240&height=780&dpi=192&waitMs=2500&walker=1&format=svg&dark=1&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=vt-tool-split-view)
-
-**Lolly Design** är undantaget: en fri yta med rutor som du drar, ändrar storlek på och skriver i, med egen översta list, tidslinje och kontroller för presentationer. Guiden heter [Lolly Design: den fria ytan](/info/design.html).
 
 <!--i:eti-sliders-->
 ## Ändra det verktyget låter dig ändra
 
-Ett verktyg visar enbart de indata som ska kunna variera. Upphovspersonen har bestämt färgerna, layouten, typografin och logiken, så ditt arbete följer reglerna. Indata omfattar text, reglage, färgväljare, rullgardinsmenyer, datum, bildväljare och upprepade radgrupper. En del finns i hopfällbara avsnitt.
+Ett verktyg visar de inställningar som dess skapare har lämnat öppna. Resten följer ditt designsystem.
 
-![Kontrollerna i ett verktyg - ett textfält, färgväljare och ett reglage, utan något annat som upphovspersonen valt att låsa](/t/url-shot?url=%2F%23%2Ftool%2Fgradient%3Fcount%3D4%26color1%3D%2523fac044%26color2%3D%2523ef9275%26color3%3D%2523f39dbd%26color4%3D%25235fcaff%26blend%3Dnormal%26spread%3D95%26blur%3D14%26grain%3D20%26pos1.x%3D12%26pos1.y%3D88%26pos2.x%3D46%26pos2.y%3D62%26pos3.x%3D78%26pos3.y%3D40%26pos4.x%3D88%26pos4.y%3D6%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522morning%2522%257D&width=1440&height=900&dpi=192&waitMs=2500&cropSelector=%23tool-inputs&walker=1&format=svg&dark=1&css=%23tool-inputs%3Edetails%3Anot%28%3Afirst-of-type%29%7Bdisplay%3Anone%21important%7D&filename=use-tool-inputs)
+- **Hitta en inställning:** klicka på en del av designen, så visas dess reglage.
+- **Börja om:** tryck på **Rensa ändringar** ovanför reglagen.
+- **Ändra färgerna:** välj en [färgvariant](/info/colourways.html), eller ljust eller mörkt, under **Designsystem**.
 
-**Hitta kontrollen genom att klicka på designen.** Klicka på ett element i förhandsvisningen så rullas dess kontroll fram och får fokus. I en upprepad radgrupp öppnas den rad du klickade på.
+[Lolly Design](/info/design.html) fungerar annorlunda: du drar, ändrar storlek och skriver på en fri rityta.
 
-**Clear changes**, ovanför kontrollerna, återställer alla indata till sina standardvärden.
+::: details Val för designsystemet
+Avsnittet **Designsystem** visar bara de val som ändrar det här verktyget. Valet sparas med designen och i dess länk, och appens egna färger är oförändrade. I Lolly Design finns valen på fliken **Rityta** i inspektören.
 
-**Val för designsystemet.** Om ditt designsystem erbjuder flera färgvarianter, ett ljust och ett mörkt utseende eller andra temaval finns de under kontrollerna i avsnittet **Design system**. Ett val visas bara om det påverkar verktyget, så ett filverktyg visar inget sådant avsnitt. Färgvarianterna visas som prickar i sina respektive färger, ljust och mörkt som två knappar och övriga val som listor.
+Vill du använda en och samma färgvariant för appen och för nytt arbete väljer du den i **Inställningar → Utseende** ([Gör en färgvariant till din egen](/info/colourways.html#make-a-colourway-your-own)).
+:::
 
-Valet gäller det här arbetet. Det följer med länken och den sparade sessionen. Alla färger som är kopplade till designsystemet följer valet, medan appens egna färger är oförändrade. I Lolly Design finns samma val på fliken **Canvas** i Inspector. Ett verktyg där färgerna utgör innehållet kan behålla den kanoniska färgvarianten och visar då inga färgvariantsprickar. [Lolly Demo i bruk](/info/lolly-demo-in-use.html#colourways-on-real-work) visar färgvarianter i verkligt arbete. Välj en färgvariant i **Settings → Appearance** för att använda den i appen och för varje nytt arbete ([Gör en färgvariant till din egen](/info/colourways.html#make-a-colourway-your-own)).
+::: details Zooma och panorera förhandsvisningen
+![Zoomreglagen för ritytan bredvid profilmenyn](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&css=.stage-nav%7Bopacity%3A1!important%7D&cropSelector=.stage-nav&walker=1&format=svg&dark=1&filename=use-zoom-hud)
 
-### Zooma och panorera förhandsvisningen
+- **Zooma:** håll ner Cmd/Ctrl och skrolla, nyp eller tryck på `+` och `−`. Tryck på procenttalet för att välja en skala.
+- **Flytta runt:** håll ner **mellanslag** och dra, eller dra med musens mittknapp. Dra med fingret på en pekskärm.
+- **Anpassa till sidan:** tryck på `0` eller `Shift+1`, eller dubbeltryck.
+- **Visa 100 %:** tryck på `1` eller `Shift+0`.
+- **Anpassa till markeringen:** tryck på `Shift+2`.
 
-- **Zoom:** Cmd/Ctrl-rulla eller nyp på en styrplatta, med pekaren som mittpunkt. Med tangentbordet anpassar `0` eller `Shift+1` allt till vyn, `1` eller `Shift+0` ger 100 % och `Shift+2` anpassar markeringen. `+` / `−` zoomar runt pekaren när den är över scenen och annars runt mitten.
-- **Panorera:** håll ned **Space** och dra, eller dra med musens mittenknapp. Vanliga klick kan fortfarande användas för att klicka på delar av designen.
-- **Touch:** nyp för att zooma, dra för att panorera och dubbeltryck för att anpassa till vyn.
-- **Zoom på arbetsytan**. Välj procenttalet för att ändra zoom eller anpassa arbetsytan till fönstret. 100 % visar den faktiska storleken.
+När du byter utdatastorlek anpassas sidan till vyn igen. I Lolly Design tar **Anpassa alla** med lösa lager.
+:::
 
-I Lolly Design omfattar **Fit all** både ritytor och lösa lager. Med manuell zoom kan du gå under 20 % tills sidan fyller halva vyn. Den absoluta gränsen är det lägsta av 5 % av den vanliga Fit-skalan och 2 % absolut zoom.
+::: details Livekamera
+Verktyget **Filter** har **Använd kamera** på en enhet med kamera. Effekten, till exempel Halftone, Dither eller Glitch, följer kamerabilden. Exportera en GIF, WebM eller MP4 för att spela in resultatet.
 
-När du ändrar utdatastorleken återgår vyn alltid till en anpassning.
-
-![Zoom på arbetsytan](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&css=.stage-nav%7Bopacity%3A1!important%7D&cropSelector=.stage-nav&walker=1&format=svg&dark=1&filename=use-zoom-hud)
+Bilderna bearbetas på din enhet. Kameran stängs av när du trycker på **Stoppa kameran** eller lämnar verktyget. För ett enstaka foto trycker du på **Kamera** i en bildväljare.
+:::
 
 ### Ångra och gör om
 
-**Cmd/Ctrl-Z** tar ett steg bakåt och **Cmd/Ctrl-Shift-Z** (eller **Cmd/Ctrl-Y**) tar ett steg framåt. Knapparna **Undo** och **Redo** finns ovanför kontrollerna, eller i översta listen i Lolly Design. En knapp blir grå när inga steg återstår. Ett meddelande anger vilka indata varje ångring återställde och har en **Redo**-knapp.
+Tryck på **Ångra** ovanför reglagen, eller Cmd/Ctrl-Z. Tryck på **Gör om** eller Cmd/Ctrl-Shift-Z för att göra om. Lolly behåller dina senaste 100 steg tills du lämnar verktyget eller läser in sidan på nytt.
 
-- **Ett drag är ett steg.** Flera ändringar av samma kontroll inom en halv sekund slås ihop till ett steg.
-- **De senaste 100 stegen behålls.** En ny ändring efter en ångring tömmer framåtstacken.
-- **I en textruta** hanterar fältet Cmd/Ctrl-Z, tecken för tecken. Lolly tar över för reglage, rullgardinsmenyer, färger och omkopplare.
-- **Att välja en fil** i ett filfält räknas inte som ett steg, eftersom dess byte bara sparas under den här sessionen.
+::: details Vad Ångra omfattar
+- En dragning är ett steg. Ändringar i ett och samma reglage inom en halv sekund är ett steg.
+- Om du gör en ny ändring efter att ha ångrat försvinner stegen du kunde göra om.
+- I ett textfält gäller Cmd/Ctrl-Z texten.
+- Att välja en fil är inte ett steg.
+- När du [arbetar tillsammans med andra](/info/collaborate.html) ångrar du bara dina egna ändringar.
 
-I en [collab](/info/collaborate.html) i realtid hamnar ändringar från den andra enheten aldrig på din ångrastack. Ångra fungerar tills du lämnar verktyget eller laddar om. För äldre ändringar sparar verktyg som sparar medan du arbetar tidigare versioner under **History** ([Gå tillbaka till en tidigare version](/info/find-your-work.html#go-back-to-an-earlier-version)).
-
-### Levande kamera
-
-Effekterna i verktyget **Filter** (Halftone, Scanline, Posterize, Voronoi, Duotone, Stretch, Misprint, Dither, ASCII art och Glitch) har en **Go live**-knapp när en kamera är tillgänglig. Slå på den så följer effekten webbkameran bildruta för bildruta. En rörelseexport spelar in resultatet som GIF, WebM eller MP4. Bildrutorna bearbetas på din enhet. Kameran frigörs så snart du stoppar eller lämnar verktyget. Alla bildväljare har också **Take a photo** för en enstaka bildruta.
+För äldre ändringar öppnar du en [tidigare version](/info/find-your-work.html#go-back-to-an-earlier-version) i **Historik**.
+:::
 
 <!--i:eti-folder-plus-->
 ## Spara & fortsätta
 
-Spara arbetet med **Save**, bocken intill **Export** på renderpillret. Nya arbeten läggs i **My library**, tidigare sparade arbeten uppdateras på sin plats och inget laddas ner. Samma **Save**-knapp finns i exportpanelen.
-
-Välj var arbetet ska sparas med **Save as** intill **Download** i exportpanelen. Under **Save to a project** behåller du **My library** som val eller väljer ett projekt (**＋ New project…** skapar ett), och trycker sedan på **Save**. **Save as a template** sparar designen som en [mall](/info/templates.html), en utgångspunkt för nya dokument. I Lolly Design hittar du **Save as** i Lolly-menyn. På en telefon trycker du på **•••**, sedan **File menu** och därefter **Save as**.
-
-![Renderpillrets två halvor: Export med en uppåtpil som öppnar exportpanelen och Save med en bock som sparar på samma plats](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools&width=1440&height=900&dpi=192&waitMs=2500&css=%23tool-inputs%7Bdisplay%3Anone%7D&cropSelector=.render-pill&walker=1&format=svg&dark=1&filename=use-render-pill)
-
-::: timeline
-- <!--i:check--> Tryck på **Save** på renderpillret eller på **Save as** för att välja ett projekt.
-- <!--i:folder--> Objektet hamnar i **My library** eller i projektet du valde.
-- <!--i:home--> Tryck senare på **Home** uppe till vänster och öppna fliken **Projects**.
-- <!--i:document--> Öppna objektet. Alla inställningar är tillbaka, redo att ändras och exporteras igen.
-:::
-
-Objekten får filnamnet du skrev i exportpanelen eller annars verktygets namn, till exempel **QR Code**. En fil från **Download** är en färdig kopia. Om du vill ändra den senare öppnar du det sparade objektet i Projects.
+Tryck på **Spara**, bocken bredvid **Exportera**. Nytt arbete hamnar i **Mitt bibliotek** i **Projekt**. Öppna det därifrån för att fortsätta med alla inställningar på plats.
 
 ::: note Sparat arbete stannar på den här enheten
-Det du sparar privat stannar på den här enheten, i webbläsaren eller appen du sparade från, om du inte slår på [Sync](/info/sync.html).
+Ditt arbete stannar i den här webbläsaren eller appen om du inte slår på [Sync](/info/sync.html).
 :::
 
-Om något inte finns där du väntar dig beskriver [Hitta och återställ ditt arbete](/info/find-your-work.html) alla fall, från en stängd flik till rensade webbläsardata.
+Om något saknas, se [Hitta och återfå ditt arbete](/info/find-your-work.html).
+
+::: details Spara i ett projekt eller som mall
+Öppna **More ways to save and reuse** i exportpanelen och tryck på **Save to Projects folder…** för att välja ett projekt. **＋ Nytt projekt…** skapar ett. Tryck sedan på **Spara**. **Spara som en mall** ger dig en [startpunkt för nya dokument](/info/templates.html).
+
+I Lolly Design finns **Spara som** i Lolly-menyn. På en telefon trycker du på **•••**, **Filmeny** och sedan **Spara som**.
+
+Ditt arbete får filnamnet från exportpanelen, eller verktygets namn om du inte har skrivit något. En fil från **Ladda ner** är en färdig kopia, så öppna det sparade arbetet när du vill ändra något.
+:::
 
 ::: details Teamprojekt med Lolly Work (valfritt)
-Om din [organisation använder Lolly Work](/info/organisation.html) loggar du in på dess instans och öppnar **Projects → Team projects** för sessioner som har delats med dig. Organisationen bestämmer åtkomst och lagringstid, och dess Lolly Work-tjänst lagrar sessionerna. När organisationen tillåter liveredigering ansluter en delad session till sin live-collab när den öppnas. [Arbeta tillsammans](/info/collaborate.html#collabs-through-lolly-work-optional) beskriver stegen.
+Om din [organisation använder Lolly Work](/info/organisation.html) loggar du in och öppnar **Projekt → Teamprojekt** för att se det som har delats med dig. Organisationen styr åtkomsten och lagrar det arbetet. Om den tillåter redigering i realtid öppnas delat arbete i ett [samarbete i realtid](/info/collaborate.html#collabs-through-lolly-work-optional).
 
-Ditt personliga bibliotek hålls separat. När du loggar in på en annan enhet får du tillgång till teamets arbete. För att flytta personligt sparat arbete behövs fortfarande Sync eller en säkerhetskopia.
+Om du loggar in på en annan enhet ser du teamets arbete där. Det du har sparat privat kräver fortfarande Sync eller en säkerhetskopia.
 :::
 
 <!--i:eti-link-->
 ## Dela ditt arbete
 
-Dela en design som länk eller fil. **Share** bland exportkontrollerna öppnar en dialog med båda alternativen. **Share link** på en sparad session i Projects öppnar samma dialog för den sessionen. När du har skickat en fil till Google Drive, Nextcloud, en S3-bucket, Dropbox eller OneDrive kan dialogen även skapa en länk via den tjänsten ([Exportera en fil](/info/exporting.html#how-export-works)).
+Tryck på **Exportera** och sedan **Dela**. För sparat arbete i Projekt använder du **Dela länk**.
 
-::: cols
-## En länk
+| | En länk | En `.lolly`-fil |
+|---|---|---|
+| **Öppnas i** | Vilken webbläsare som helst | Lolly |
+| **Innehåller** | Dina inställningar och din text | Dina inställningar, din text och dina bilder |
+| **Utelämnar** | Bilder och filer från din enhet samt mycket lång text eller långa listor | Licensierade verk, som du kan välja att ta med |
 
-- Tar med alla indata i adressen, så länken återskapar designen.
-- Utelämnar bilder och filer som du lagt till från den här enheten, mycket lång text och mycket stora listor.
-- Öppnas i vilken webbläsare som helst, så du kan bokmärka, klistra in eller versionshantera länken.
-
-## En .lolly-fil
-
-- Tar med den sparade sessionen med bilderna och filerna på den här enheten och kan även ta med verktyget och designsystemet.
-- Utelämnar licensierad kataloggrafik om du inte väljer att inkludera filerna.
-- Öppnas i Lolly: dubbelklicka på den, använd **Open** eller släpp den på appen.
-:::
+Båda ger den andra personen en kopia. Vill ni redigera tillsammans, se [Arbeta tillsammans](/info/collaborate.html).
 
 ### Länken
 
-Länken finns överst i dialogen, med **Copy** och en **QR**-knapp som öppnar länken i verktyget QR Code. Under länken finns **Link options** med följande:
+Tryck på **Kopiera**, eller på **QR** för att skapa en QR-kod. Dialogrutan visar allt som länken utelämnar.
 
-- **Open in the installed app** gör om länken till en `lolly://`-adress för Shortcuts, startprogram och automatisering, med alla parametrar oförändrade.
-- **Shortest link** packar en lång design i en kompakt token och visar hur många tecken som sparas. Den läsbara formen finns kvar.
-- **Password-protect this link** krypterar länken på din enhet med AES-256. Lösenordet ingår aldrig i länken.
-- **Pin this tool version** lägger till flaggan `_v`, så att en senare verktygsuppdatering inte kan ändra vad länken renderar.
-- **When the recipient opens the link…** väljer helskärm, redan utfälld exportpanel, nedladdning vid öppning (`&export`) eller kopiering till urklipp (`&copy`).
-- **Copy credit** kopierar texten "Skapad med Lolly" med länken, för ett inlägg eller en presentationsbild.
+::: details Alternativ för länken
+- **Open in the installed app** ger en `lolly://`-länk. Den andra personen behöver Lolly-appen.
+- **Shortest link** komprimerar en lång länk.
+- **Password-protect this link** krypterar länken på din enhet med AES-256. Skicka lösenordet separat. Ett förlorat lösenord går inte att återställa.
+- **Pin this tool version** gör att senare uppdateringar av verktyget inte ändrar designen.
+- **When the recipient opens the link…** kan öppna designen i helskärm, öppna exportpanelen, starta en nedladdning eller kopiera resultatet.
+- **Kopiera kredit** kopierar en bildtext med ”Made with Lolly” tillsammans med länken.
 
-När ett verktyg har personliga fält, till exempel ditt namn, håller **Review personal fields** varje fält utanför länken tills du markerar det. [URL-läge](/info/url-mode.html) beskriver allt en länk kan innehålla.
+**Review personal fields** visar värden som ditt namn. De kommer inte med i länken förrän du kryssar för dem. Alla som har länken kan läsa vad den innehåller.
 
-**Dialogen talar om vad en länk inte kan innehålla.** När Lolly bygger länken räknar den allt som inte ryms i en adress. Om något utelämnats listar dialogen det och hänvisar till filalternativet. En länk som bara är lång får en mildare notis med antalet tecken.
+[Jump](/#/tool/jump) gör en sida av dina länkar, och länken är själva sidan, så du behöver ingen webbplats. [URL-läge](/info/url-mode.html) listar allt som en länk kan ställa in. När du har skickat en fil till en ansluten tjänst som Google Drive kan dialogrutan [skapa en länk där](/info/exporting.html#copy-share-or-send).
+:::
 
-**Vissa verktyg gör länken till hela produkten.** Jump Page samlar dina länkar på en sida att dela: en profillänk, ett föredrag eller ett skyltfönster. Sidan är länken, så inget lagras på en server och inget konto ligger bakom sidan. Besökaren ser sidan i full bredd, med en länk per scen när de rullar.
-
-![Jump Page i redigeraren: rubrikscenen överst på sidan med länkscenerna under](/t/url-shot?url=%2F%23%2Ftool%2Fjump%3Ffull%26heading%3DFind%2520us%2520everywhere%26subheading%3DOne%2520link%2520for%2520everything.%26links%3DURL%252CName%252CEmoji%257Ehttps%25253A%25252F%25252Fexample.com%252CWebsite%252C%257Ehttps%25253A%25252F%25252Fexample.com%25252Fnews%252CNewsletter%252C%257Ehttps%25253A%25252F%25252Fexample.com%25252Fhello%252CSay%252520hello%252C&width=900&height=1300&dpi=96&waitMs=2000&cropSelector=%23tool-canvas&walker=1&format=svg&dark=1&filename=use-jump-page)
-
-::: details Organisationshanterade länkar med Lolly Work
-För delning som kräver ett utgångsdatum, återkallelse eller ett lösenord erbjuder Lolly Work hanterade länkar till delade sessioner, verktyg och katalogtillgångar. De löses upp via organisationens tjänst och följer dess åtkomstregler. De är separata från de fristående länkarna ovan. Att återkalla en länk kan inte ta tillbaka en fil som någon redan har laddat ner. [Rendering och delning](/info/manage/sharing.html) listar länktyperna och behörigheterna.
+::: details Länkar som organisationen hanterar med Lolly Work
+Lolly Work skapar länkar som kan sluta gälla, kräva lösenord eller återkallas. De följer organisationens åtkomstregler. Att återkalla en länk tar inte bort en fil som någon redan har laddat ner. Se [Rendering och delning](/info/manage/sharing.html).
 :::
 
 ### .lolly-filen
 
-**Download .lolly** i Share-dialogens avsnitt **Editable file** skriver den aktuella designen till en enda fil. Vanlig kataloggrafik följer med tillsammans med bilderna och filerna från den här enheten. En inaktuell eller otillgänglig fil finns kvar som extern referens. Innan du sparar visar dialogen filens storlek, hur många filer den bäddar in, hur många den refererar till och om verktyget ingår. Om enheten har en delningspanel lämnar **Send to…** över filen till den (AirDrop, delning i Android).
+Öppna **Redigerbar fil** i dialogrutan Dela och tryck på **Ladda ner .lolly**. Den andra personen öppnar filen med **Öppna** i Lolly eller släpper den på appen.
 
-**Download project (.lolly)** i en mapps meny i **Projects** skriver en hel mapp, så att någon annan kan fortsätta med alla sessioner i den. Batchsessioner utelämnas och meddelandet anger hur många. **Download originals** i samma meny skriver en vanlig zip där varje objekt är en egen fil.
-
-Innan filen skickas bestämmer du tre saker:
-
-- **Om ditt namn ska följa med.** Namn, e-postadress och organisation skrivs bara när **Use my details to create** är på i [din profil](/info/profile.html). När det är av registrerar filen bara att den skapades med Lolly och när.
-- **Om utelämnad grafik ska följa med.** Licensierad och varumärkeslåst grafik utelämnas som standard, liksom katalogverk vars registrerade licens Lolly ännu inte kan läsa. Om designen använder sådana anger dialogen hur många och erbjuder *Download without them* eller *Include and download*. Om du inkluderar dem får den som öppnar `.lolly`-filen tillgång till filerna. Katalogverk utan registrerad rättighetsinformation följer med, och dialogen listar vart och ett så att du kan kontrollera innan du skickar. Filens `CREDITS.txt` listar vad som följde med och vad som utelämnades, med orsaken. [Kreativa rättigheter och erkännanden](/info/creative-rights.html) förklarar reglerna.
-- **Om verktyget ska följa med.** **Include the tool** packar verktygets egna filer, så att designen kan öppnas på en enhet som saknar verktyget. Alternativet är förvalt för anpassade verktyg, till exempel en fork, och inte förvalt för verktyg som finns i den signerade katalogen. I en version utan signerad katalog räknas alla verktyg som anpassade.
-
-**Öppna en fil.** I dator- och mobilapparna dubbelklickar eller trycker du på en `.lolly`, väljer **Open with Lolly** eller skickar den till Lolly från delningspanelen. I webbappen trycker du på **Open** eller släpper filen på Lolly. Alla sätten läser först filens manifest och visar storlek, innehåll och vad som kommer att hända innan något skrivs.
-
-::: warning Att installera ett verktyg kör dess kod
-Om filen innehåller ett verktyg du inte har visar **Trust this tool?** verktyget och dess upphovsperson, och anger att verktygets egen kod körs på din enhet när du öppnar det. **Trust & install** går vidare.
+::: warning När du installerar ett verktyg körs dess kod
+En `.lolly`-fil kan innehålla ett verktyg. **Lita på det här verktyget?** visar verktyget och vem som har gjort det. Koden körs på din enhet när du har tryckt på **Lita på & installera**. Om du tackar nej sparas arbetet i Projekt och väntar på verktyget.
 :::
 
-Om du tackar nej sparas arbetet ändå i Projects och väntar tills du lägger till verktyget. Ett verktyg vars kod levereras som en modul kan ännu inte installeras på det här sättet och avvisas på samma sätt.
+::: details Vad som följer med i filen
+Dialogrutan visar storleken, antalet filer och om verktyget följer med.
 
-::: details Vad en .lolly innehåller och hur den öppnas
-`.lolly` är Lollys filändelse för paket, och `format` i dess `manifest.json` anger vad det innehåller:
+- **Ditt namn, din e-postadress och din organisation** följer bara med när **Använd mina uppgifter för att skapa** är på i [din profil](/info/profile.html).
+- **Licensierade eller varumärkeslåsta verk**, och verk med en licens som Lolly inte kan läsa, utelämnas. Dialogrutan visar hur många verk som utelämnas och erbjuder **Include and download**. Alla som öppnar filen har då verken.
+- **Verk utan registrerade rättigheter** följer med, och dialogrutan listar varje verk så att du kan kontrollera dem. `CREDITS.txt` i filen [visar vad som följde med och vad som inte gjorde det](/info/creative-rights.html).
+- **Verktyget** följer med när **Include the tool** är markerat. Rutan är markerad från början för ett verktyg som inte finns i den signerade katalogen.
 
-- En **delad design** (`lolly-share`) innehåller en sparad session, dess inbäddade filer och ett kvitto för allt som fortfarande hämtas via referenser. Den kan även innehålla verktyget och designsystemet. När den öppnas läggs ett nytt projekt till och ingen session skrivs över.
-- Ett **delat projekt** (`lolly-share`, typ `project`) innehåller en mapp från Projects: dess undermappar, alla sessioner i dem med sina miniatyrer och bilderna som lagrats där. När det öppnas läggs en kopia av mappen till. Varje session följer med som `sessions/<key>.json` med sin miniatyr under `thumbs/`. En version av Lolly från innan projektfiler fanns ber dig att uppdatera.
-- Ett **designsystempaket** (`lolly-brand`) innehåller tokens och kan innehålla typsnitt, logotyper, publicerade versioner och bevarade resurser. När paketet öppnas läggs ett separat namngivet designsystem till och aktiveras.
-- Ett **arbetsyte- eller instanspaket** är en `lolly-brand` med deklarerade verktyg, katalogtillgångar och eventuellt en instansadress. När ett sådant läses in ersätter det det enda tidigare inlästa arbetsytelagret, och förhandsvisningen listar dessa effekter som gäller hela enheten.
-
-En fullständig säkerhetskopia av enheten är ingen `.lolly`. Den är fortfarande en `LollyTools-….zip` (format `lolly-backup`) och återställs via **Settings → Storage → Import data…**. En zippad verktygsmapp förblir också en `.zip`. [Dataöverföring](/info/data-transfer.html) är formatreferensen.
-
-En `.lolly` är en vanlig zip. Byt namn på den till `.zip` för att titta inuti. Dina egna bilder ligger under `assets/uploads/` och kataloggrafik under `assets/catalog/`. `manifest.json` listar alla filer, och en README beskriver vad filen är.
-
-macOS, Windows, Linux, iOS och Android registrerar alla formatet. Datorns filhanterare visar filen som ett Lolly-dokument, och GNOME Files kan visa en sparad sessions egen miniatyrbild. Om en delad design innehåller ett designsystem rekommenderas designsystemåtgärden när den öppnas från Lolly Design System Setup, men **Open shared design** döljs aldrig.
-
-På iOS och Android är dokument som lämnas över från en annan app begränsade till 48 MB, vilket appen talar om. Överlämningen kopierar filens byte över appgränsen. **Open** inuti Lolly har ingen sådan gräns, så använd det för större paket.
-
-När du har bekräftat packar Lolly upp och verifierar paketet en gång. Tillgångar läggs i ditt bibliotek och matchas med kontrollsummor så att filer som redan finns på enheten återanvänds. Sessioner läggs i Projects med nya id:n, så samma fil kan öppnas två gånger. En session vars verktyg saknas väntar där. Filer över 100 MB markeras som stora, och förhandsvisningen varnar om webbläsarlagringen rapporterar mindre ledigt utrymme än filen kräver. Varje del som omfattas av integritetskontrollen kontrolleras innan något sparas, och en skadad kopia avvisas utan att något lämnas kvar.
+**Skicka till…** öppnar enhetens delningsmeny. För att skicka ett helt projekt väljer du **Ladda ner projekt (.lolly)** i mappens meny. Batch-sessioner utelämnas. **Ladda ner original** gör en ZIP av de enskilda filerna.
 :::
 
-Både länkar och filer lämnar över en ögonblicksbild. För liveredigering beskriver [Arbeta tillsammans](/info/collaborate.html) privata collabs mellan två enheter och valfria arbetscollabs via Lolly Work.
+::: details Vad en .lolly-fil innehåller och hur du öppnar den
+Dubbelklicka eller tryck på filen, välj **Open with Lolly** eller använd delningsmenyn. I webbappen trycker du på **Öppna**. Lolly visar storlek och innehåll innan något sparas.
+
+- **En delad design** öppnas som nytt arbete i Projekt och ersätter aldrig ditt eget.
+- **Ett delat projekt** öppnas som en kopia av mappen. En äldre version av Lolly kan be dig att uppdatera först.
+- **Ett designsystempaket** lägger till ett designsystem och gör det aktivt.
+- **Ett arbetsyte- eller instanspaket** ersätter det arbetsytepaket du läste in tidigare. Förhandsvisningen listar vad som ändras på enheten.
+
+Lolly kontrollerar först varje del av filen och nekar en skadad fil. Filer över 100 MB markeras som stora. På iOS och Android får en fil som skickas från en annan app vara högst 48 MB. **Öppna** inne i Lolly har ingen sådan gräns. En del verktyg går ännu inte att installera från en fil.
+
+En `.lolly`-fil är en vanlig ZIP. Dina bilder finns i `assets/uploads/`, verk från katalogen finns i `assets/catalog/` och `manifest.json` listar varje fil. Värdet `format` i manifestet är `lolly-share` för en design eller ett projekt och `lolly-brand` för ett paket. En fullständig säkerhetskopia är en egen fil, `LollyTools-….zip`, och **Importera data…** i **Inställningar → Lagring** återställer den filen. Se [Dataöverföring](/info/data-transfer.html).
+:::
 
 <!--i:eti-images-->
 ## Tillgångar - ditt bibliotek
 
-**Lolly Assets** (`#/a`) har det dina verktyg kan använda: varumärkeslogotyper, bilder, ljud och rörelse, grupperade efter typ, samt dina egna filer. Dina uppladdningar lagras på din enhet. En organisation som använder Lolly Work kan också tillhandahålla en delad katalog med sina egna åtkomstregler ([Använd Lolly i din organisation](/info/organisation.html)).
+**Tillgångar** har designsystemets logotyper, bilder och ljud samt filerna du lägger till. Släpp en fil på uppladdningsytan för att använda den i valfritt verktyg.
 
-![Assets med varumärkets färgrutor och typsnitt samt dina egna uppladdningar](/t/url-shot?url=%2F%23%2Fa%3Fsection%3Dswatches%2Cfonts&width=1440&height=900&dpi=96&waitMs=2400&css=.plat-swatch-grid~%2A%2C.cat-group%3Anot%28%5Bdata-group%3Dswatches%5D%2C%5Bdata-group%3Dfonts%5D%29%7Bdisplay%3Anone%7D&walker=1&format=svg&localize=1&dark=1&filename=assets)
+![Tillgångar med varumärkets färgrutor och typsnitt samt dina egna uppladdningar](/t/url-shot?url=%2F%23%2Fa%3Fsection%3Dswatches%2Cfonts&width=1440&height=900&dpi=96&waitMs=2400&css=.plat-swatch-grid~%2A%2C.cat-group%3Anot%28%5Bdata-group%3Dswatches%5D%2C%5Bdata-group%3Dfonts%5D%29%7Bdisplay%3Anone%7D&walker=1&format=svg&localize=1&dark=1&filename=assets)
 
-- <!--i:upload--> **Lägg till dina filer.** Släpp en bild, SVG, ett ljudklipp, en video, Lottie, PDF eller PowerPoint-presentation på uppladdningsområdet, eller klicka för att välja. Filen visas direkt i Assets och i alla verktygs tillgångsväljare. För en flersidig PDF eller en `.pptx` får du välja vilka sidor eller presentationsbilder som ska behållas, och var och en blir en SVG-tillgång. Bilder som du lägger till i ett verktyg sparas oförändrade i **My images**, så en Content Credential på bilden kan fortfarande verifieras. Bara mycket stora filer ger en fråga om att ändra storleken. **Settings → Storage** visar hur mycket **My images** innehåller. Det finns ingen annan gräns än enhetens lagringsutrymme. Slå på **Strip metadata from uploads** under **Settings → Feature flags** för att ta bort EXIF- och GPS-data vid uppladdning. Content Credentials behålls i båda fallen.
-- <!--i:star--> **Favoritmarkera det du använder ofta.** Stjärnmarkera en tillgång eller en varumärkesfärgruta så fästs den överst i alla väljare.
-- <!--i:folder--> **Håll ordning.** Flytta en tillgång till en annan grupp, dölj en delad varumärkestillgång som du inte använder (**Show hidden** tar fram den igen) eller radera dina egna uppladdningar. Samma markeringsfält som i Projects fungerar för en hel markering.
-- <!--i:layers--> **Frilägg en video från bakgrunden.** Öppna videons detaljer eller högerklicka på dess kort i en tillgångsväljare och välj **Remove background…**. En **On-device model** frilägger ett motiv i en rörig scen. En **Colour key** tar bort en jämnt belyst bakgrund, till exempel en grönskärm, och kräver ingen nedladdning. **Tolerance**, **Softness** och **Spill removal** justerar kanten. **Resolution** (360, 480, 720 eller 1080p, aldrig över källans upplösning) väger detaljrikedom mot hastighet. Det frilagda resultatet är en animerad WebP eller PNG med transparens, som sparas bredvid originalet. Källans Content Credential följer med resultatet som en ingrediens. [Genererad en gång, renderad likadant](/info/ai-features.html) förklarar varför detta förblir en vanlig redigering.
-
-### Ta med din palett och dina typsnitt överallt
-
-Panelen **Swatches** i Assets visar varumärkets färger: dess varumärkesfärger, färger du lagt till, dess färgskalor och dess spektrum. Rollfärgerna som Lolly använder för gränssnittet (text, ytor, kanter, färgvarianternas huvudfärger och kopior av en varumärkesfärg under ett annat namn) finns bakom ett grått **Show colour roles**-kort längst ner i panelen.
-
-Varje färg är ett kort precis som andra tillgångar. Klicka på en färg för att öppna dess detaljer, markera några för att ladda ner dem eller ladda ner hela paletten i ett format som ditt andra verktyg kan läsa:
-
-- <!--i:code--> **Design tokens (JSON)**, **CSS variables** eller **CSS classes**, för en stilmall eller ett bygge. En färg utanför sRGB behåller sitt utökade värde: CSS placerar det efter hexvärdet, och JSON behåller hexvärdet tillsammans med den utökade färgen, CMYK-sammansättningen och dekorfärgen.
-- <!--i:palette--> **Adobe Swatch Exchange (.ase)**, för Illustrator eller Photoshop. En färg som är låst till en CMYK-sammansättning kommer som den CMYK-färgrutan, en dekorfärg som en namngiven dekorfärgruta och en färg utanför sRGB som Lab.
-- <!--i:pentool--> **GIMP palette (.gpl)**, för GIMP eller Inkscape, och **SCSS variables**, båda i sRGB.
-
-![Panelen Swatches - de fem knapparna för palettnedladdning överst, sedan varje varumärkesfärg som ett chips som öppnar dess detaljer](/t/url-shot?url=%2F%23%2Fa%3Fsection%3Dswatches&width=1440&height=900&dpi=96&waitMs=1800&css=.cat-group%3Anot%28%5Bdata-group%3Dswatches%5D%29%7Bdisplay%3Anone%7D&cropSelector=%5Bdata-group%3Dswatches%5D&walker=1&format=svg&dark=1&filename=use-swatch-downloads)
-
-::: details Markera flera färger eller öppna en färgs detaljer
-Markera färger med pricken på varje kort: Skift-klicka på en andra prick för att markera allt däremellan, dra en ruta genom mellanrummen eller tryck på Cmd/Ctrl+A när ett kort har fokus. Fältet erbjuder **Download as…** i samma sex format, **Copy hex** och **Favourite**. Innan du väljer format listar menyn färger som inget format kan innehålla (Transparent har ingen färg), vilka format som sparar en utökad färg som dess sRGB-reservvärde (SCSS och GIMP) och vilka som tar med CMYK- och dekorfärgsvärdena (JSON och .ase). Högerklicka på ett kort för samma åtgärder på en enda färg.
-
-En färgs detaljer fyller förhandsvisningen med färgen och fäller ut **Linked values** (dess CMYK-sammansättning eller dekorfärg, värden skapade för en viss färgrymd eller tryckpress och dess designtoken), **Every notation** (hex, OKLCH, Display-P3 och resten, var och en med en kopieringsknapp), **Plotted on a colour space**, **Tones** och **Readability**. Piltangenterna stegar genom paletten, **Copy link** delar färgen och **Open in Colour Lab** öppnar färgen för fortsatt arbete.
+::: details Beskär, retuschera eller förstora en bild
+Öppna bilden i **Tillgångar**, tryck på **Redigera** och välj **Beskär…**, **Retuschera…** eller **Skala upp…**. Spara resultatet som en ny fil i Tillgångar eller ladda ner beskärningen. Originalet förblir som det var.
 :::
 
-Panelen **Fonts** listar varumärkets typsnitt med **download** för vart och ett, för lokal installation eller överlämning till ett tryckeri.
+::: details Lägg till, ordna och lagra dina filer
+- **Lägg till:** bilder, SVG, ljud, video, Lottie, PDF och PowerPoint. För en PDF eller PowerPoint väljer du sidorna. Var och en blir en SVG-bild.
+- **Original:** bilder sparas oförändrade i **Mina bilder**, och en Content Credential går fortfarande att verifiera. För en mycket stor fil frågar Lolly innan storleken ändras.
+- **Platsdata:** slå på **Ta bort metadata från uppladdningar** i **Inställningar → Fler alternativ** för att ta bort EXIF- och GPS-data från nya filer. Content Credentials behålls.
+- **Ordna:** stjärnmärk en tillgång så hamnar den först i alla väljare, flytta den till en annan grupp eller radera dina egna uppladdningar. Du kan dölja en delad tillgång, och **Show hidden** tar fram den igen.
+- **Utrymme:** **Inställningar → Lagring** visar hur mycket plats dina filer tar. Den enda gränsen är enhetens lagringsutrymme.
 
-<a id="give-your-other-apps-the-brand"></a>
+En organisation med Lolly Work kan också tillhandahålla en [delad katalog](/info/organisation.html).
+:::
 
-### Designappar
+::: details Ta bort bakgrunden i en video
+Öppna videons detaljer, välj **Tar bort bakgrund…** och välj en metod:
 
-**Inställningar → Anslutna tjänster → Designappar**
+- **Modell på enheten** frilägger en person eller ett föremål i en rörig scen.
+- **Färgnyckel** tar bort en enfärgad bakgrund, till exempel en grön skärm, och kräver ingen nedladdning. Justera kanten med **Tolerans**, **Mjukhet** och **Borttagning av spill**.
 
-Aktivera ett program i skrivbordsappen för att dela varumärkets färger med det.
+**Upplösning** går från 360 till 1080p, men aldrig över källans storlek. En lägre upplösning går snabbare. Resultatet är en animerad WebP eller PNG med genomskinlighet som sparas bredvid originalet.
+:::
 
-GIMP · Inkscape · Krita · LibreOffice · Blender
+::: details Ta med paletten och typsnitten vart du vill
+**Färgrutor** i Tillgångar har dina varumärkesfärger. Ladda ner hela paletten, eller markera några färger och tryck på **Ladda ner som…** för att välja ett format:
 
-<!--i:eti-grid-->
-## Anpassa rutnätet
+- **Designtokens (JSON)**, **CSS-variabler** och **CSS-klasser** är för webbplatser. De behåller breda färger. JSON-filen har också CMYK-värden och spotfärger.
+- **Adobe Swatch Exchange (.ase)** är för Illustrator och Photoshop. Det formatet behåller CMYK-värden, spotfärger och breda färger.
+- **GIMP-palett (.gpl)** är för GIMP och Inkscape, och **SCSS-variabler** är för stilmallar. Båda har bara sRGB.
 
-- <!--i:star--> **Favoritmarkera det du använder.** Högerklicka på ett kort och välj **Add to favourites**. Verktyget får en stor ruta i en remsa ovanför rutnätet. [Dina favoriter](/info/favourites.html) beskriver remsan.
-- <!--i:eyeoff--> **Dölj verktyg du aldrig använder.** Högerklicka på ett kort eller markera flera och välj **Hide tool**. Det försvinner från rutnätet och från träffarna när du skriver i rutnätet. Verktyget lämnar rutnätet och ger inte längre någon träff när du skriver i rutnätet. En grå **Show hidden tools (N)**-ruta i slutet visar dolda verktyg igen, nedtonade och med **Unhide tool** i varje meny. Döljandet ändrar bara ditt rutnät: verktyget kan fortfarande öppnas från en länk eller ett bokmärke.
-- <!--i:sliders--> **Ordna vyn som du vill.** **View options** anger layout (**Grid**, **Card** eller **List**), kortstorlek och täthet, sorteringsordning och kategorifilter.
+Menyn listar alla färger som ett format inte kan spara. **Show colour roles** lägger till färgerna som Lolly använder i sitt gränssnitt.
 
-![Slutet av Tools-rutnätet med dolda verktyg framtagna: det nedtonade Wordmark-kortet och bredvid det den grå rutan som gjorde det synligt igen, nu med texten Hide hidden tools](/t/url-shot?url=%2F%23%2F&width=1440&height=680&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone!important%7D&drive=click%3A.gtile--hiddenbox%3Bpress%3AEnd%3Bwait%3A800%3Bhover%3A.gtile--hiddenbox%3Bwait%3A300&waitSelector=.gallery-view%5Bdata-shots-settled%5D&walker=1&format=svg&rasterDpi=96&dark=1&filename=misc-hidden-tools)
-<!--
-SHOT NOTE (misc-hidden-tools): the trailing `press:End` is required. The
-hidden box and the revealed cards live at the very END of the grid, and
-clicking the box runs applyView(), which re-lays the grid out and drops the
-scroll back to the top - so without it the frame published the TOP of the
-gallery under a caption about its bottom. `press:` with no `on=` goes to the
-keyboard, and the End key with focus on the just-clicked box scrolls the
-document; the walker then anchors the body walk to that band.
-The tile reads "HIDE hidden tools" in the shot, not "Show" - it is a toggle and
-the recipe has just pressed the tile. The alt says so rather than quoting the resting
-label the prose above already gives.
-The recipe hides nothing itself. The lolly-demo catalog the captures pin
-ships Wordmark hidden (`defaultHiddenTools` in its assets index.json), so a
-fresh profile already has one hidden tool and the recipe only clicks the grey
-reveal tile (`.gtile--hiddenbox`, confirmed in gallery.ts). It used to tick
-the QR Code card and press the bulk bar's Hide button first; under lolly-demo
-that published Wordmark dimmed and QR Code not, under a caption naming QR
-Code, so the steps were dropped rather than relied on. QR Code was hidden
-in that run too: the End scroll had left the pointer over its card, and a
-hovered hidden card lifts its dimming (gallery.css), so it read as a normal
-tool. The closing `hover:` puts the pointer back on the reveal tile, which
-keeps every revealed card dimmed.
--->
+Öppna en färg för att se dess CMYK-, spot- och övriga värden, kopiera en länk eller trycka på **Öppna i Colour Lab**. Panelen **Typsnitt** har en **nedladdning** för varje varumärkestypsnitt.
+:::
 
-**Hantera flera kort samtidigt.** Kryssa i varje korts kryssruta, dra en markeringsruta över ett tomt område eller Skift/Cmd-klicka så visas ett fält med det som vyn tillåter:
+::: details Ge dina andra appar varumärket
+**Inställningar → Anslutna tjänster → Designappar** lägger till ditt varumärke i andra appar.
 
-- **Tools och Utilities:** Favourite, Hide, Available offline, **View sessions** (Projects, som bara visar sessioner skapade med de verktygen) och Copy link för ett enstaka kort.
-- **Assets:** Favourite och Hide för alla markeringar. Duplicate, Download och Delete visas bara när alla markerade objekt är dina egna uppladdningar, eftersom en delad designsystemtillgång är ett permanent kontrakt.
-- **Projects:** se [Hitta och återställ ditt arbete](/info/find-your-work.html#find-something-you-saved).
+- **Inkscape och Krita** får färger, logotyper och ikoner, i palettlistan och i panelen **Symbols**.
+- **GIMP och LibreOffice** får färger, i palettlistan.
+- **Blender** får färger och material, på fliken **Lolly** i sidofältet i 3D-vyn.
 
-![Galleriets markeringsfält för två verktyg, med Available offline, View sessions, Favourite och Hide](/t/url-shot?url=%2F%23%2F&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone%21important%7D&drive=click%3A%5Bdata-select%3D%22qr-code%22%5D%3Bclick%3A%5Bdata-select%3D%22gradient%22%5D&waitSelector=.gallery-view%5Bdata-shots-settled%5D&walker=1&format=svg&dark=1&filename=misc-bulkbar-gallery&cropSelector=.gallery-bulkbar)
-<!--
-SHOT NOTE (misc-bulkbar-gallery): drive targets `[data-select="qr-code"]` /
-`[data-select="gradient"]` - the `.tile-check[data-select="<ref>"]` checkbox button
-confirmed directly in views/gallery.ts's card markup (the same attribute
-cardMarkup gives every tile), so these two clicks tick both cards without
-opening either tool.
+Slå på en app i datorappen, så lägger Lolly sina filer i den appens mappar och håller dem uppdaterade. Öppna den andra appen en gång först så att mapparna finns. Lolly ersätter inte en fil som du har ändrat eller raderat. Slå av omkopplaren för att ta bort filerna.
 
-SHOT NOTE (misc-sessions-by-tool, NOT PUBLISHED): the "View sessions" result
-had a recipe of its own (`/#/p?tools=qr-code,d3`, views/projects.ts's
-toolsBodyHtml()), dropped here because it has no `drive=` that can
-manufacture its own content - a saved session isn't a click away, it has to
-already exist, and build-docs-shots.ts gives every shot a fresh
-`browser.newContext()`. It would publish an empty list. Same dependency the
-`projects` shot (now on find-your-work.md) carries; revisit if the pipeline gains a
-storage-seeding hook.
--->
+På en telefon eller surfplatta skickar **Dela** filen till Procreate, Affinity, Photoshop eller Illustrator på iPhone och iPad, och till Krita på Android. En Procreate-palett har dina första 30 färger. I en webbläsare laddar samma lista ner filerna.
 
-**View sessions** visas bara när något är markerat. Högerklicka på ett enstaka omarkerat kort för **N saved sessions**: en lista över verktygets sparade sessioner, där radering flyttar sessionen till papperskorgen.
+Vill du få tillbaka en palett släpper du en `.gpl`- eller `.ase`-fil på färgfältet i rummet **Färger** i ditt designsystem.
+:::
 
 <!--i:eti-layers-->
 ## På en telefon
 
-På en smal skärm får layouten en enda kolumn:
+Reglagen ligger högst upp och ditt arbete nedanför. Dra i handtaget för att göra reglagen högre eller lägre.
 
-- **Kontrollerna blir en panel** överst med ett draghandtag på nederkanten. Dra handtaget för att fästa panelen i **infällt läge**, **halvskärmsläge** eller **helskärmsläge**, eller tryck på det för att fälla ihop och ut. Förhandsvisningen fyller utrymmet nedanför och förblir synlig medan du redigerar.
-- En flytande **Export**-knapp öppnar exportpanelen: format, storlek, kopiera, spara och ladda ner. Tryck på bakgrunden för att stänga panelen.
+![Verktyget Quote på en telefon, med reglagen ovanför bilden och Exportera och Spara längst ned](/t/url-shot?url=%2F%23%2Ftool%2Fquote-card%3Fquote%3DSix%2520voices%252C%2520one%2520room%252C%2520no%2520amplification.%26phrase%3Done%2520room%26name%3DPhase%26role%3DPlaying%2520Form%2520at%252019.00%26layout%3Dtype%26ground%3Dlead%26size%3Dsquare%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522spring%2522%257D&width=430&height=900&dpi=192&waitMs=2200&walker=1&format=svg&dark=1&filename=vt-phone-quote)
 
-![Ett verktyg på en skärm med telefonbredd - kontroller i en panel överst, den genererade paletten i förhandsvisningen nedanför och renderpillret flytande längst ner i mitten](/t/url-shot?url=%2F%23%2Ftool%2Fcolor-palette%3Fseed%3Df97316%26harmony%3Dadjacent-3%26steps%3D9&width=430&height=900&dpi=192&waitMs=2200&walker=1&format=svg&dark=1&filename=vt-phone-palette)
+Det finns en guide för [iPhone](/info/iphone.html) och en för [Android](/info/android.html).
 
-<!--i:eti-copy-->
-## Vikbara enheter och iPhone Duo
-
-På en vikbar enhet, en iPhone Duo eller en nästan kvadratisk pekskärm delar Lolly upp verktyget i två paneler:
-
-- **Kontroller på ena sidan, ytan på den andra.** Kontrollerna placeras bort från handen du ritar med. Välj **Dominant hand** i **Settings → Accessibility** eller tryck på **Swap sides** överst bland kontrollerna. I språk som skrivs från höger till vänster spegelvänds sidorna.
-- **Avdelaren är gångjärnet.** När enheten rapporterar sin vikning möts panelerna vid vecket, så att inga kontroller eller någon grafik hamnar där. På en sammanhängande skärm kan du dra avdelaren till en tredjedel, hälften eller två tredjedelar av bredden. Lolly kommer ihåg ditt val för varje vy på den här enheten.
-- **På bordet.** Med enheten halvöppen och vecket tvärs över skärmen tar ytan den övre halvan och kontrollerna hamnar under vecket. När du presenterar visas presentationsbilden överst, med dina anteckningar, nästa bild samt **Back** och **Next** nedanför. I Sequence finns förhandsvisningen överst och tidslinjen nedanför.
-- **Lolly Design, Design System Setup och Assets.** I Lolly Design finns Inspector, lagren och exportpanelen som flikar bredvid ytan. Verktygen står längs ytans ytterkant, under handen du ritar med. När verktygen inte ryms går kolumnen att rulla, och en toning med en pil visar åt vilket håll resten finns. På bordet löper verktygen längs ytans nederkant. Lolly Design System Setup har Board på ena sidan och rummet du öppnar på den andra. I Assets öppnas tillgångens detaljer bredvid biblioteket, så nästa tryck visar nästa tillgång på samma plats.
-- **Inget i vecket.** När en vikning rapporteras öppnas dialoger på sidan med kontrollerna. Det gör även sökfältet längst ner på startskärmen och dess resultat. På en platt skärm ligger de kvar i mitten.
-- **Inget går förlorat när du viker.** När du viker ihop, viker ut eller vrider enheten behålls dokumentet, markeringen, zoomen och fältet du skrev i, med markören på plats.
-
-En vikbar enhets yttre skärm behåller telefonlayouten ovan. Detsamma gäller ett Lolly-fönster i ena halvan av en delad skärm.
+::: details Vikbara telefoner och iPhone Duo
+På en öppen vikbar telefon ligger reglagen på ena halvan och ditt arbete på den andra. Tryck på **Byt sida** för att byta, eller ställ in **Dominant hand** i **Inställningar → Tillgänglighet**. Sidorna är spegelvända i språk som läses från höger till vänster. Se [Lolly på iPhone Duo](/info/iphone-duo.html) och [vikbara Android-telefoner](/info/android.html).
+:::
 
 <!--i:eti-smile-->
 ## Inställningar, ljud och komfort
 
-**Settings** längst ner på startskärmen innehåller dina uppgifter, dina designsystem, tillgänglighet, lagring och offlinenedladdningar. [Lolly-inställningar](/info/dashboard.html) går igenom alla flikar.
+Öppna **Inställningar** i menyn under din profilbild. [Lollys inställningar](/info/dashboard.html) listar alla alternativ.
 
-- **Dina uppgifter och ditt porträtt** fylls i automatiskt i verktyg som är byggda för att använda dem, till exempel en e-postsignatur eller en namnbricka. [Profiler](/info/profile.html) beskriver dem.
-- **Accessibility** har fyra komfortomkopplare: **Reduce motion**, **Hide colourful previews**, **High contrast** och **Large text**. De ändrar appen runt ditt arbete, aldrig ett verktygs yta eller en export. Bredvid dem väljer **Dominant hand** vilken sida kontrollerna hamnar på i två paneler.
-- **Sound** spelar mjuka hjälpljud för dina åtgärder och **Neurospicy Mode** spelar ett lugnt spår för fokus. Båda är av tills du slår på dem i **Settings → Accessibility** eller profilmenyn. Reglaget **Sound shape** under Sound-omkopplaren ändrar ljuden från mjuka, runda droppar (Bouba) till torra tick och skrap (Kiki), med Lollys klanger i mitten. Spåren i Neurospicy omfattar Lollys genererade stationer: **Lolly Sings** och dess genrer samt tre **Lofi stations**. Stationerna skapar oändlig musik medan de spelar. Var och en har kontroller för trummor och textur (och stämning i Lofi), en länk för att dela melodin du hör och en knapp som sparar melodin bland dina tillgångar. [Genererad musik](/info/generated-music.html) förklarar hur en melodi skapas. **Music generator** under Utilities (`#/music`) låter dig forma en själv.
-- **Available offline** laddar ner resten av appen, dina verktyg, katalogen och guiderna innan anslutningen försvinner. Installera Lolly som webbapp med webbläsarens installationsknapp eller *Add to Home Screen* på en telefon. Den installerade appen körs i helskärm och uppdateras automatiskt när du är online igen.
-- **Performance UI** under **Settings → Feature flags** ger appen ett enklare utseende som kräver mindre resurser att rita. Verktygens ytor och exporter förblir desamma. På en långsam enhet slår Lolly på utseendet automatiskt och berättar varför, med **Undo** och **Keep** ([Performance UI](/info/configuration.html#curating-what-people-see)).
-- **Storage** visar vad Lolly lagrar på den här enheten. [Om du rensar webbläsardata](/info/find-your-work.html#if-you-clear-your-browser-data) förklarar vad som tas bort vid rensning, och [integritetspolicyn](/info/privacy.html) listar allt appen hämtar eller skickar.
+- **Dina uppgifter** fyller i namn, kontaktuppgifter och porträttbild i verktyg som namnbrickor ([Profiler](/info/profile.html)).
+- **Tillgänglighet** har **Reduce motion**, **Hide colourful previews**, **High contrast** och **Large text**. De ändrar aldrig dina designer eller exporter.
+- **Ljud** och **Neurospicy-läge**, en lugn fokusmusik, är av tills du slår på dem.
+- **Tillgänglig offline** laddar ner appen, verktygen och guiderna så att de fungerar utan anslutning.
 
-::: note Om en vy inte laddas efter en uppdatering
-En tom panel eller meddelandet "failed to fetch" direkt efter en uppdatering brukar försvinna när du laddar om en gång. Sparat arbete, sessioner och designsystem påverkas inte eftersom de lagras på din enhet. Bara en bild som du lagt till utan att någonsin spara kan behöva läggas till igen.
+::: details Installera webbappen och använd den offline
+Använd webbläsarens installationsknapp, eller *Lägg till på startskärmen* på en telefon. Appen öppnas då i helskärm och uppdaterar sig själv när du är online. [Ladda ner det du behöver](/info/dashboard.html#available-offline) innan du blir utan anslutning.
+
+Lolly behöver en webbläsare med WebGPU ([Miljöer som stöds](/info/supported-environments.html)). På en långsam enhet slår appen på ett [enklare utseende](/info/configuration.html#curating-what-people-see) och erbjuder **Ångra**.
+:::
+
+::: details Uppdatera appen
+Webbappen uppdaterar sig själv när du är online. Datorappen har **Appuppdateringar** under **Inställningar → Preferenser**. [Lolly på din enhet](/info/install.html) har den senaste versionen av varje app.
+:::
+
+::: details Ljud och fokusmusik
+**Sound shape** ändrar ljuden från mjuka droppar till torra klick. Neurospicy-läge har Lollys egna stationer, **Lolly Sings** och **Lofi stations**, som gör ny musik medan de spelar. Du kan dela låten eller spara den bland dina tillgångar.
+
+Öppna [Musikgenerator](/#/music) för att göra din egen musik. [Genererad musik](/info/generated-music.html) har detaljerna.
+:::
+
+::: details Om en vy inte läses in efter en uppdatering
+Läs in sidan på nytt en gång. Ditt sparade arbete och dina designsystem finns kvar på enheten. Du kan behöva lägga till en bild som inte var sparad en gång till.
 :::
 
 <!--i:eti-map-pin-->
 ## Gå vidare
 
-- **[Lolly Design: den fria ytan](/info/design.html)**: ytan, former, tidslinjen och att visa en presentation.
-- **[Batch och Lolly Multi-edit](/info/batch.html)**: många versioner av en design eller gemensam redigering av flera sparade designer.
-- **[Exportera en fil](/info/exporting.html)**: välja format, storlek, tryckenheter, transparens och video.
-- **[Importera en design](/info/design-import.html)**: ta in en fil från Figma, Penpot, Illustrator, InDesign, Affinity eller DXF i Lolly Design och fortsätt redigera.
-- **[Mallar](/info/templates.html)**: sparade utgångspunkter för ett verktyg.
-- **[Utökat färgomfång och HDR](/info/hdr-editing.html)**: behåll bildens ursprungliga precision i Lolly Design och Lolly Darkroom.
-- **[Hitta och återställ ditt arbete](/info/find-your-work.html)**: var allt finns och hur du flyttar det till en annan enhet.
+- [Exportera en fil](/info/exporting.html) för format, storlek och tryck.
+- [Gör många versioner](/info/batch.html) av en design.
+- [Importera en design](/info/design-import.html) från Figma, Illustrator eller en annan app.
+- [Börja med en mall](/info/templates.html).

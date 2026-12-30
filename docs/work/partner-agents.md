@@ -86,7 +86,7 @@ The same answers are at `GET /api/v1/context/*` for REST callers.
 <!--i:eti-file-plus-->
 ## Templates by purpose
 
-An agent can ask for a piece by what the piece is for, with `resolve_intent`, rather than by tool.
+An agent can ask for a piece by its purpose, with `resolve_intent`, instead of by tool.
 When the agent asks, your templates are offered where their purposes fit. Set a template's purposes
 with **Purposes** on the programme's **Templates** card, which then reads, for example, "This
 template is for: Promote · Banner, Social landscape". Inputs the company fills count as given, so an

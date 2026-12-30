@@ -1,8 +1,8 @@
 # Lolly dan Adobe
 
-_Semakan terakhir: 28 September 2026._
+Lolly boleh menukar format, mengeksport dan menandatangani fail, serta membuat grafik jenama harian, tanpa akaun Creative Cloud. Penyuntingan foto yang terperinci dan karya seni yang rumit kekal dengan Photoshop, Illustrator dan InDesign.
 
-Jika anda menggunakan Photoshop, Illustrator atau InDesign untuk fail harian, halaman ini menyatakan tugas yang boleh diambil alih oleh Lolly dan yang kekal dengan Adobe.
+_Semakan terakhir: 28 September 2026._
 
 <!--i:eti-award-->
 ## Apa yang Adobe lakukan dengan lebih baik

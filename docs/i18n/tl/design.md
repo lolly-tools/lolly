@@ -2,292 +2,348 @@
 
 <a id="design-the-free-canvas"></a>
 
-Ang Lolly Design ang tool para sa mga layout na walang katugmang template: poster na sisimulan sa wala, deck ng mga slide o motion piece na may soundtrack. Nagda-drag, nagre-resize, nagro-rotate at nagta-type ka sa mga kahon sa canvas, at nag-e-export ang canvas sa parehong render path na gamit ng lahat ng ibang tool.
+Gumuhit ng poster, deck o maikling video sa malayang canvas. Buksan ang isa sa mga ito at palitan ang mga salita.
 
-[Paggamit ng Lolly](/info/using.html) ang sumasaklaw sa mga bagay na pareho sa lahat ng tool, gaya ng pag-save at pagbabahagi.
+::: try photo-poster number-slide doors-post
+:::
 
-![Ang malayang canvas ng Lolly Design - ang artboard at ang pasteboard sa paligid nito](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fz%3D1zZXLcoMgFIafhuya0UO8ZJFFE8fpPg_QIYrKlIgD5GKfvoPX4CSdNnXRlZzzy-Hn84AHcaVqg7wtCrYIgKUIAOFXBFCZEewQwAcrx3QmyZEO0rXNO21UW9GljVwn7BJFl8BelzjkQ1kE2MHYx9iMg8joU0NE6vuW2JHko6XB4GQXndW17RUC2-3asc0O8bBIU7bQulLNMEYQc8F5vdRCcIUgNk8Ecca4pnKpzjnCcTsbR82bCDyIq0JooZqh0kLWLwfJ0py-aHlSCoFf6PdcsnTPPs08F9pUIriQe3GSickqwQ0fI2T5zkgIR6Yk9pwE--tOYhrhKBFnKh_DLW-_qkVX06v-KdzAhruy2Qa-zRb6uF-iKRoLeRzXE-WopExVnNSDeKEsL0bZN5_qZl6Drl2oN8JZSd9uZrltmnCWl0MdTrNxw2db02Lcc2Z1L0moS9JBrEjaH4b7wGtK5N-Bh9gmHk7O3vToufeIQzAz73D1C9yy13_HO0tpsqY_550wXc_e4C5gG7g3uT7udvhWMnUgJX2KuveQ-ir8d02eEj3DreK5c1B3g6UTLJ_s9ZmoP9nr32L3osVlY36yi2Jjfq1f&width=1000&height=680&dpi=192&waitMs=6000&format=svg&walker=1&chrome=1&localize=1&dark=1&filename=design)
+<!--i:eti-checklist-->
+## Gawin ang una mong design
+
+::: steps
+- <!--i:eti-grid--> **Simulan** [Buksan ang Lolly Design](/#/tool/design) at pumili ng template, o ng blangkong canvas.
+- <!--i:eti-file-plus--> **Idagdag** Pindutin ang **Magdagdag ng box** sa tool rail at pumili ng text, larawan, bilog o 3D scene.
+- <!--i:eti-palette--> **Ayusin ang hitsura** Pumili ng box. Nasa **Inspector** ang kulay, font at laki nito.
+- <!--i:eti-download--> **I-export** Pindutin ang **I-export** para sa larawan, PDF, deck o video.
+:::
+
+![Lolly Design na may poster ng festival sa canvas at nasa bar sa kaliwa ang mga tool](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fz%3D1zZXLcoMgFIafhuya0UO8ZJFFE8fpPg_QIYrKlIgD5GKfvoPX4CSdNnXRlZzzy-Hn84AHcaVqg7wtCrYIgKUIAOFXBFCZEewQwAcrx3QmyZEO0rXNO21UW9GljVwn7BJFl8BelzjkQ1kE2MHYx9iMg8joU0NE6vuW2JHko6XB4GQXndW17RUC2-3asc0O8bBIU7bQulLNMEYQc8F5vdRCcIUgNk8Ecca4pnKpzjnCcTsbR82bCDyIq0JooZqh0kLWLwfJ0py-aHlSCoFf6PdcsnTPPs08F9pUIriQe3GSickqwQ0fI2T5zkgIR6Yk9pwE--tOYhrhKBFnKh_DLW-_qkVX06v-KdzAhruy2Qa-zRb6uF-iKRoLeRzXE-WopExVnNSDeKEsL0bZN5_qZl6Drl2oN8JZSd9uZrltmnCWl0MdTrNxw2db02Lcc2Z1L0moS9JBrEjaH4b7wGtK5N-Bh9gmHk7O3vToufeIQzAz73D1C9yy13_HO0tpsqY_550wXc_e4C5gG7g3uT7udvhWMnUgJX2KuveQ-ir8d02eEj3DreK5c1B3g6UTLJ_s9ZmoP9nr32L3osVlY36yi2Jjfq1f&width=1000&height=680&dpi=192&waitMs=6000&format=svg&walker=1&chrome=1&localize=1&dark=1&filename=design)
 
 <!--i:eti-grid-->
 ## Ang window ng Design
 
-Sa simula ng **top bar** ay ang **Home**, **File menu** at pangalan ng dokumento (i-click ang pangalan para palitan ang pangalan ng dokumento). Nasa gitna ang **Undo**, **Redo**, **History**, mga kontrol sa zoom (na may **Fit all** at **Fit artboard**) at mga toggle para sa **Timeline**, **Navigator** at **Inspector**. Nasa kanan ang **Share**, **Present** at **Export**. Sa phone, napupunta ang mga button na hindi gaanong ginagamit sa **More actions**.
+| Bahagi | Ano ang naroon |
+|---|---|
+| **Bar sa itaas** | Ang file menu, pangalan ng dokumento, undo, kasaysayan, zoom, **Ibahagi**, **I-present** at **I-export** |
+| **Tool rail** | Pointer, Magdagdag ng box, Pen, I-edit ang mga point, Line, Camera, Timeline at Artboards |
+| **Navigator** | Ang mga artboard mo, o mga slide kung deck, kasama ang mga layer ng bawat isa |
+| **Inspector** | Mga setting ng napiling box, o ng buong dokumento |
 
-Nasa **tool rail** sa gilid ang Lolly menu at mga tool na pangguhit: **Pointer**, **Add a box**, **Pen** (kasama sa button nito ang **Pencil**), **Edit points**, **Line**, saka ang mga button para sa Timeline, Artboards at Auto-arrange.
+![Lolly Design na nakabukas ang lahat ng panel: Navigator sa kaliwa, artboard sa gitna, Inspector sa kanan at Timeline sa ibaba](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fz%3D11dZBb5swFADgX8MOiRYZB0J76GFpNO2wnbr7ZMwDrBg7s01C8usngmNwSqJszaT2aD8_G54_PUgJXRdK1iJ7CvAcpSHG6FMqG9BPQbwMkmWAMcsCjIP5lwDjUsp1O8DPAcZrJvpIKhsXaLpZ1I323mjXjcJHbCdKO4Ee7ISSxsvQJdmAO0cBNe6gtHDzQbKkkks101ARYRidaaBSZETtg2TlMgw0xuX8LBXANCN7PTVyWki3Kr-6b61yQmG4ay6FeWEHOL1K1E0TzgrhdqIgDCiXs_WjFcsyDi66A1aU_ZMuEPIOcwFNhHYRzgR8GySGs9CW0BDlFzWrVTe2qdCwftOcZP2TtJEfuovFyKZzIvor0fD7WKhVGzsXo2ALhH8UMxvFqmtiXmQFpmSimArYBfGzYHpKZcVEcS87-OHedpK72cHndmYWunu6rtxM-3wuwGqTXskacov-nhs15KNYG7HgWZtMvpNa0LJtUJNJi-2rYhnZ3ybtuNUVZuj9MotOrAbQFmPQbuB0uxwud4NX9-ycrmWIJw59Pg9h5AF6RGd-5vgWPhvG-2b5xs8bl5zvZ0ZK3tf_bd0pxu_lw2YDG2Jv6VRdj9Hi__WrKB7pV3OELuBKIRunReqM9f8d1tbnKPFsJVHs2Zqf9SaMLrSmASCjiNAbokD0lD0t_95Wxu-MVaQ4uT6WQ8ta0V46Z6lq9br1fVEOh7ypju-FFyjBC7fmVy0UaMm3YBcbVYMt-dhfTlUbe2BOuD6ujFd_AA&width=1440&height=900&dpi=192&waitMs=7000&waitSelector=.tl-clip&css=.fc-toolbar%7Bopacity%3A1!important%7D&format=svg&walker=1&chrome=1&dark=1&filename=seq-studio-stage)
 
-![Ang tool rail ng malayang canvas: drag grip, Lolly menu, saka Pointer, Add a box, Pen, Edit points, Line, Timeline, Artboards at Auto-arrange](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Ftemplate%3D__blank__&width=1440&height=900&dpi=192&waitMs=2600&css=.fc-toolbar%7Bopacity%3A1!important%7D&cropSelector=.fc-toolbar&walker=1&format=svg&dark=1&filename=pen-editor-rail)
+Artboard lang ang ine-export. Puwede kang mag-iwan ng mga ekstrang box sa tabi ng artboard habang nagtatrabaho ka.
 
-Tulad ng pasteboard ng designer sa palibot ng artboard ang paggana ng canvas:
+::: details Ang Navigator at ang Inspector
+- Piliin ang pangalan ng artboard para pumunta roon. I-expand ang artboard para pumili o mag-ayos ng pagkakasunod ng mga layer nito. Gumagalaw sa listahan ang mga arrow key, at ibinabalik ka ng Left sa heading ng artboard.
+- Pinagsasama-sama ng **Mga Pahina** ang mga artboard sa mga pinangalanang pahina. Kung aling mga artboard ang ipinapakita ng editor lang ang binabago ng pahinang pinili mo.
+- Nasa **Advanced** sa Inspector ang mga control sa hitsura na mas bihirang gamitin.
+- Sa phone, iisang panel sa ilalim ng bar sa itaas ang gamit ng Inspector at ng mga layer. Buksan ang panel gamit ang **Siyasatin** o **Layer/Page** sa bar sa ibaba, pagkatapos ay i-drag ang ibabang gilid nito para pataasin o paikliin ang panel. Itinutupi ng Escape ang panel at hindi nawawala ang napili mo. Nasa **Higit pang aksyon** ang mga button ng bar sa itaas na mas bihirang gamitin.
+:::
 
-- **Iparada ang mga kahon sa labas ng artboard.** Nananatiling nakikita at napipili ang kahong na-drag lampas sa gilid ng frame. Kupas ang lahat ng nasa labas ng frame, at minamarkahan ng anino ng frame kung saan nagsisimula ang file.
-- **Artboard lang ang ine-export.** Pinuputol sa raster at vector output ang anumang nasa labas ng frame, kasama ang bahagi ng kahon na lumampas sa gilid.
-- **Mag-zoom out nang lampas sa Fit** para makita ang lahat ng ipinarada mo.
-- **Baguhin ang laki ng artboard** sa pamamagitan ng pagbabago sa export size. Hindi gumagalaw ang mga kahon sa puwesto, kaya puwede mong i-reframe ang layout sa paligid ng naroon nang nilalaman. Hindi gumagalaw ang mga kahon sa puwesto.
+::: details Laki sa print, laki ng artboard at opacity
+- **Para sa print**, itakda ang **Mga Yunit** sa `mm` sa tab na **Canvas** ng Inspector, pagkatapos ay itakda ang laki. Iyon ang magiging laki ng pahina ng PDF. [Laki at mga yunit sa print](/info/exporting.html#size-and-print-units)
+- **Sa pixel**, 0.75 pt ang bawat pixel sa pahina ng PDF, katumbas ng 96 pixel bawat pulgada. Buong pixel ang gamit sa pagguhit ng artboard, kaya 595.5 by 842.25 pt ang A4 na pahina, wala pang kalahating pt ang layo sa A4.
+- Ginagamit ng PNG, JPEG at WebP ang DPI ng dokumento kapag pisikal ang yunit. Pinapanatili ng dokumentong naka-pixel ang laki nito sa pixel.
+- **Para baguhin ang laki ng artboard**, baguhin ang laki ng export. Hindi gumagalaw ang mga box.
+- Puwede ring itakda ng link o command ang laki. Nasa [Mga flag ng laki para sa design](/info/cli-reference.html) at [isang template sa kahit anong laki](/info/cli-decks.html#one-template-any-size) ang mga panuntunan.
+- Mula 0 hanggang 100 ang opacity. Sa file na ikaw mismo ang sumulat, mas mababa sa 1 porsyento ang `opacity: 0.45` at halos walang naguguhit, kaya inuulat ng `lolly validate` at `lolly check` ang `design.layer.opacity-fraction`.
+:::
 
-![Ang editing stage: ang artboard sa harap at gitna, ang tool rail sa kaliwa at ang zoom HUD sa sulok](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fz%3D11dZBb5swFADgX8MOiRYZB0J76GFpNO2wnbr7ZMwDrBg7s01C8usngmNwSqJszaT2aD8_G54_PUgJXRdK1iJ7CvAcpSHG6FMqG9BPQbwMkmWAMcsCjIP5lwDjUsp1O8DPAcZrJvpIKhsXaLpZ1I323mjXjcJHbCdKO4Ee7ISSxsvQJdmAO0cBNe6gtHDzQbKkkks101ARYRidaaBSZETtg2TlMgw0xuX8LBXANCN7PTVyWki3Kr-6b61yQmG4ay6FeWEHOL1K1E0TzgrhdqIgDCiXs_WjFcsyDi66A1aU_ZMuEPIOcwFNhHYRzgR8GySGs9CW0BDlFzWrVTe2qdCwftOcZP2TtJEfuovFyKZzIvor0fD7WKhVGzsXo2ALhH8UMxvFqmtiXmQFpmSimArYBfGzYHpKZcVEcS87-OHedpK72cHndmYWunu6rtxM-3wuwGqTXskacov-nhs15KNYG7HgWZtMvpNa0LJtUJNJi-2rYhnZ3ybtuNUVZuj9MotOrAbQFmPQbuB0uxwud4NX9-ycrmWIJw59Pg9h5AF6RGd-5vgWPhvG-2b5xs8bl5zvZ0ZK3tf_bd0pxu_lw2YDG2Jv6VRdj9Hi__WrKB7pV3OELuBKIRunReqM9f8d1tbnKPFsJVHs2Zqf9SaMLrSmASCjiNAbokD0lD0t_95Wxu-MVaQ4uT6WQ8ta0V46Z6lq9br1fVEOh7ypju-FFyjBC7fmVy0UaMm3YBcbVYMt-dhfTlUbe2BOuD6ujFd_AA&width=1440&height=900&dpi=192&waitMs=7000&waitSelector=.tl-clip&css=.fc-toolbar%7Bopacity%3A1!important%7D&format=svg&walker=1&chrome=1&dark=1&filename=seq-studio-stage)
-
-### Ang Navigator at Inspector
-
-Nakalista sa **Navigator** ang bawat artboard (na may heading na **Artboards**, o **Slides** sa deck) bilang natitiklop na grupo ng mga **Layers** nito. Piliin ang pangalan ng artboard para lumipat doon, o palawakin ang artboard para piliin o baguhin ang pagkakasunod ng mga layer nito. Lumilipat sa listahan ang mga arrow key, at ibinabalik ka ng Left sa heading ng artboard. Pinapangkat ng **Pages** ang mga artboard sa mga pinangalanang page. Ang pagpili ng page ay nagbabago lang ng mga artboard na ipinapakita ng editor.
-
-Inuuna ng **Inspector** ang mga kontrol ng text o larawan ng napiling bagay. Nasa mga option chip ang mabilis na pagpili, at nasa **Advanced** ang mga detalye ng styling. Sa phone, iisang panel ang ginagamit ng Inspector at listahan ng mga layer na bumababa mula sa ilalim ng top bar, gaya sa lahat ng ibang tool. Binubuksan ng **Inspect** at **Layer/Page** sa bar sa ibaba ang panel sa kani-kanilang tab. I-drag o i-tap ang handle sa ibabang gilid ng panel para ilipat ito sa strip na may dalawang tab, kalahati ng screen o halos buong screen. Sa kalahati, ipinapakita ng canvas sa ibaba ng panel ang seleksyon mo. Tinitiklop ng Escape ang panel pabalik sa strip at pinananatili ang seleksyon mo.
-
-![Ang seksyong Document ng Inspector: ang mga tab na Selection at Canvas, saka Dimensions at Style & look](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Ftemplate%3Dfeature-tour&width=1440&height=900&dpi=192&waitMs=3500&cropSelector=.fc-insp&walker=1&format=svg&dark=1&filename=design-narration)
-
+<!--i:eti-sparkles-->
 ## Ilarawan ang slide
 
-Mag-right click sa canvas, piliin ang **New slide from layout** at magsulat ng isang pangungusap sa Ingles. Pindutin ang Enter para ilagay ang sarili mong teksto sa unang mungkahing layout.
+I-right-click ang canvas at piliin ang **New slide from layout**. I-type ang slide bilang pangungusap, tulad ng:
+
+- Three reasons to join: fair prices, local growers, no waste
+- 40% of our energy now comes from the roof
+
+Pumili ng isa sa mga layout sa listahan, o pindutin ang `Enter` para sa una. Lalabas ang mga salita mo sa layout at typography ng design system mo.
+
+::: details Iba pang pangungusap na puwedeng subukan, at mga AI layout
+- Compare the bus routes. Old: 42 minutes, 2 changes. New: 25 minutes, no changes
+- Our history: opened 1968, moved to Leith 1990, went online 2012
+
+Puwede mo ring i-type ang pangalan ng layout. Sa English ito gumagana at hindi kailangan ng AI model.
+
+Kapag may hiniling kang isulat, tulad ng “explain what a heat pump does”, kailangan ng model na nasa computer o browser mo na. May markang **AI** ang mga layout na iyon. Tinatanggihan ang sagot na may numero o address na hindi mo tinype, at walang dina-download ang Lolly para dito.
+:::
 
 <!--i:eti-crop-->
 ## Pag-resize, pag-scale at pag-rotate
 
-Pumili ng bagay, saka hilahin ang handle para baguhin ang laki nito, o hilahin ang bilog na handle sa ilalim ng seleksyon para paikutin ang bagay. Gumagana ang pag-drag para sa laki sa isa sa dalawang mode:
+I-drag ang handle para baguhin ang laki ng bagay. I-drag ang bilog na handle sa ilalim ng bagay para iikot ito.
 
-- **Resize**, ang default, ay nagbabago lang sa kahon. Umaayon ang mga linya ng text sa bagong laki, at hindi nagbabago ang laki ng font, lapad ng stroke, corner radius at mga epekto.
-- **Scale** ay nagpapalaki o nagpapaliit ng bagay kasama ang nilalaman nito: pare-parehong nagbabago ang laki ng font, stroke, corner radius, anino, blur, padding at spacing.
+| Mode | Ano ang nagbabago kapag nag-drag ka ng laki |
+|---|---|
+| **I-resize** (ang default) | Ang box. Muling naaayos ang mga linya ng text, at hindi nagbabago ang laki ng font at ang mga stroke. |
+| **Scale**, pindutin ang `K` | Ang box at ang laman nito: laki ng font, stroke, mga sulok, anino, blur at spacing. |
 
-Gamitin ang `K` para i-on o i-off ang Scale. Kung walang keyboard, piliin ang **Scale mode** sa Lolly menu, o pindutin nang matagal (o i-right-click) ang **Pointer** button sa rail at piliin ang **Scale**. May Scale toggle rin sa object bar sa touch screen. Kapag naka-on ang Scale, nasa Pointer button ang Scale icon at may tuldok sa gitna ng bawat handle. Ibinabalik ka ng `V` o **Escape** sa Resize at pinananatili ang seleksyon mo. Naka-off ang Scale sa pagbukas ng bawat dokumento, para walang aksidenteng mag-scale ng mga stroke. Naka-off ang Scale sa pagbukas ng bawat dokumento.
+Pindutin ang `V` o Escape para bumalik sa I-resize. Pindutin ang `Shift+H` o `Shift+V` para baligtarin ang bagay.
 
-**Mag-scale gamit ang numero.** Habang naka-on ang Scale, o kapag maraming bagay ang napili, i-click ang readout sa object bar para buksan ang **Scale** popover. Mag-type ng porsyento, lapad o taas, piliin sa 3 x 3 grid ang puntong hindi gagalaw at piliin ang **Apply**. Isang undo step ang bawat pag-scale.
-
-**Maraming bagay.** May mga handle sa gilid at sulok ang seleksyon na binubuo ng maraming bagay. Kapag tuwid o nakaikot nang buong quarter turn ang bawat bagay, at walang grupo o bilog sa seleksyon, malayang binabago ng pag-drag sa sulok ang lapad at taas. Kung hindi, nananatili ang proporsyon ng seleksyon at may idinaragdag na **Proportional** sa readout. Habang nagda-drag ka, makikita sa maliit na label ang laki, o ang porsyento kapag nasa Scale mode.
-
-**Baligtarin ang seleksyon.** I-right-click at piliin ang **Flip horizontal** o **Flip vertical**, o gamitin ang `Shift+H` o `Shift+V`. Nananatili ang flip sa mga na-export na SVG, PDF at PNG file.
-
-**Ang mga key na pinipindot mo habang nagda-drag** ay nagkakabisa kapag pinindot o binitiwan mo ang mga ito. Nasa listahan din ang mga ito sa shortcut sheet (`?`).
-
-| Pindutin nang matagal | Pag-resize o pag-scale | Pag-rotate | Paglipat |
+::: details Mga key na pipindutin habang nagda-drag
+| Pindutin nang matagal | Pagbabago ng laki | Pag-ikot | Paglipat |
 |---|---|---|---|
-| **Shift** | Pinananatili ang proporsyon (laging ginagawa ito ng Scale) | Umiikot nang tig-15 digri | Walang pagbabago |
+| **Shift** | Pinapanatili ang proporsyon (laging ganito ang Scale) | Umiikot nang tig-15 degree | Walang pagbabago |
 | **Alt** (Option) | Nagsisimula sa gitna | Malayang umiikot | Ino-off ang snapping at grid |
 | **Cmd/Ctrl** | Ino-off ang snapping at grid | Malayang umiikot | Ino-off ang snapping at grid |
 
-Kapag walang key na pinipindot, nag-snap ang pag-ikot sa pinakamalapit na multiple ng 15 digri kapag nasa loob na ng 4 na digri mula rito. Hindi umiikot ang mga artboard at wala itong rotate handle.
+Kapag walang key na nakapindot, sumasakto ang ikot sa pinakamalapit na 15 degree kapag 4 degree o mas mababa ang layo. Hindi umiikot ang mga artboard. Pindutin ang `?` para sa lahat ng shortcut.
+:::
 
-::: details Mga handle, grab zone at touch
-**Hawakan kahit saan sa gilid.** Bawat gilid ng seleksyon ay resize strip. Kapag mouse o pen ang gamit, may rotate zone din sa labas mismo ng bawat sulok. Ipinapakita ng pointer kung ano ang gagawin ng pag-drag. Nagiging pag-resize o pag-ikot lang ang pagpindot sa strip o zone kapag nagsimula ka nang mag-drag, kaya pumipili pa rin ang simpleng click. Walang mga handle, strip o zone ang naka-lock na bagay.
+::: details Mag-scale gamit ang numero, o mag-scale ng ilang bagay
+**Kung walang keyboard**, piliin ang **Scale mode** sa Lolly menu, o pindutin nang matagal ang button na **Pointer** at piliin ang **Scale**. Sa touch screen, may Scale button ang object bar. Laging naka-off ang Scale pagbukas ng bagong dokumento.
 
-**Naililipat pa rin ang maliliit na bagay.** Sa bagay na 25 screen pixel o mas maliit ang sukat sa lapad, nagtatago ang mga handle sa gitna at lumalayo nang kaunti sa outline ang iba, kaya naigagalaw ang bagay kapag pinindot ito. Kapag 10 pixel o mas maliit, nawawala rin ang mga handle sa sulok, at pinananatili ng manipis na linya ang handle sa bawat dulo. Naililipat ang bagay kapag pinindot sa tabi mismo ng manipis na linya o napakaliit na bagay, nang hindi natatamaan ang mga handle nito.
+**Gamit ang numero.** Habang naka-on ang Scale, o kapag ilang bagay ang napili, i-click ang laki sa object bar. Mag-type ng porsyento, lapad o taas, piliin ang puntong hindi gagalaw at piliin ang **I-apply**.
 
-**Malalaking lugar na mahahawakan.** Sa touch screen, sangkapat ng lapad at taas ng seleksyon sa screen ang bawat corner zone, mula 24 hanggang 44 pixel, at sakop ng bawat side zone ang pagitan ng dalawang sulok. Kapag napakaliit ng seleksyon, lumilipat ang mga zone sa labas ng outline nito. May lilim ang zone sa ilalim ng pointer o daliri mo. Para makuha ang parehong mga zone gamit ang mouse o pen, i-on ang **Large grab areas** sa Lolly menu. Nananatili sa device na ito ang setting.
+**Ilang bagay.** Malayang binabago ng pag-drag sa sulok ang lapad at taas kapag nakatayo nang tuwid ang bawat bagay, o nakaikot nang buong kapat, at walang grupo o bilog sa napili. Kung hindi, mananatili ang proporsyon at ipapakita ng laki ang **Proporsyonal**.
+:::
 
-**Dalawang daliri sa seleksyon.** Sa touch screen, ilagay ang dalawang daliri sa napiling bagay: mag-pinch para mag-scale, pumihit para paikutin o igalaw ang parehong daliri para ilipat ang seleksyon. Isang undo step ang bawat gesture. Kapag naka-on ang Scale, sini-scale rin ng pinch ang nilalaman; kapag naka-off ang Scale, nagre-resize ang pinch nang proporsyonal. Nag-snap ang pagpihit sa pinakamalapit na multiple ng 15 digri kapag malapit na, at hindi kailanman nag-snap ang paglipat gamit ang dalawang daliri. Dapat tumama ang unang daliri sa seleksyon at mabilis na sumunod ang pangalawa, sa seleksyon o sa labas mismo ng gilid nito. Nagzo-zoom at nagpa-pan sa view ang dalawang daliri saanman sa iba, at ganoon din ang dalawang daliri sa seleksyong may artboard o naka-lock na bagay, sumasakop sa halos buong view o lumalampas sa gilid nito.
+::: details Mga handle, lugar na mahahawakan at touch
+- **Mga gilid at sulok.** Mag-drag kahit saan sa gilid para baguhin ang laki. Gamit ang mouse o pen, mag-drag sa labas lang ng sulok para iikot. Walang handle ang naka-lock na bagay.
+- **Maliliit na bagay.** Lumilipat ang mga handle sa labas ng outline, o nagtatago, para bagay ang magalaw kapag bagay ang pinindot mo.
+- Ang **Malalaking grab area** sa Lolly menu ay nagbibigay sa mouse o pen ng malalapad na resize zone ng touch screen. Nananatili sa device na ito ang setting.
+- **Dalawang daliri sa napiling bagay:** mag-pinch para mag-scale, pumilipit para iikot, o igalaw ang bagay. Kapag naka-off ang Scale, proporsyonal na binabago ng pinch ang laki. Unahin ang isang daliri sa bagay at agad idagdag ang pangalawa.
+- **Dalawang daliri sa ibang lugar:** nagzu-zoom at gumagalaw ang view. Ganito rin sa napiling may artboard o naka-lock na bagay, o sumasakop sa karamihan ng view.
 :::
 
 <!--i:eti-pen-tool-->
 ## Gumuhit ng sarili mong mga hugis
 
-Sapat ang mga kahon, bilog at frame na may bilugang sulok para sa karamihan ng layout. Para sa ibang hugis, sinisimulan ng **Pen** button sa rail (o `P`) ang drawing mode. Apat na key ang nagpapalit ng mode: `V` para sa Pointer, `P` para sa Pen, `Shift C` para sa **Pencil** at `N` para sa **Edit points**. Laging lumalabas sa drawing mode ang Pointer.
+| Tool | Key | Paano gumuhit |
+|---|---|---|
+| **Pen** | `P` | Mag-click para maglagay ng mga point. Mag-click at mag-drag para sa kurba. |
+| **Lapis** | `Shift C` | Mag-drag para malayang gumuhit. Pinapakinis ng Lolly ang stroke. |
+| **I-edit ang mga point** | `N` | I-drag ang point o handle. I-click ang kurba para magdagdag ng point. |
+| **Pointer** | `V` | Ihinto ang pagguhit. |
 
-- **Mag-click** para maglagay ng punto. Sa default na uri ng kurba, **i-click at i-drag** para ilabas ang mga handle ng punto at makagawa ng kurba; pindutin nang matagal ang **Alt** habang nagki-click para sa matalim na sulok. Sa ibang uri ng kurba, sulok ang bawat punto at walang ginagawa ang pag-drag.
-- Pindutin nang matagal ang **Shift** habang nagki-click para itakda ang bagong segment sa multiple ng 15 digri mula sa naunang punto, para sa mga linyang pahalang, patayo at 45 digri. Pinapagalaw rin ng Shift nang pa-hakbang ang handle na hinihila mo palabas.
-- Habang inilalagay mo ang mga punto, nag-snap ang mga ito sa artboard, sa iba mong mga kahon at sa ibang mga punto ng path. Ino-off ng Alt ang grid habang gumuguhit ka, at ino-off ang grid at mga gilid kapag nag-drag ka ng punto sa susunod.
-- **I-click ang unang punto mo** para isara ang hugis. Para mapanatiling bukas ang guhit, pindutin ang **Enter**, mag-double-click o magpalit ng tool.
-- **Escape** ay nagkakansela muna ng guhit, saka lumalabas sa pen.
-- **Delete**, o Undo (`⌘ Z` o `Ctrl Z`), habang gumuguhit ay nag-aalis ng huling punto.
+I-click ang unang point mo para isara ang hugis. Pindutin ang `Enter` para manatiling bukas ang linya. Puwede mong ilipat, kulayan, i-group at ihanay ang iginuhit na hugis gaya ng ibang box.
 
-**Ipagpatuloy ang bukas na path.** Kapag naka-on ang Pen, pindutin ang alinmang dulo ng bukas na path para ipagpatuloy ang pagguhit sa path na iyon. Nagdaragdag ang bawat click ng punto pagkatapos ng dulong iyon, o bago ang unang punto kung nagsimula ka sa simula. Pinananatili ng Enter ang resulta at iniiwan ng Escape ang path sa dati nitong anyo. Nananatiling parehong kahon ang path kasama ang fill, stroke at mga arrowhead nito, at isang undo ang bumabawi sa pagbabago. Ang mga puntong idinagdag mo lang ang inaalis ng Delete. Walang malayang dulo ang saradong hugis, linyang nakakabit sa kahon at path na may maraming bahagi.
+::: details Mga shortcut ng Pen, snapping at mga bukas na path
+- Gumagawa ng matulis na sulok ang **Alt** habang nagki-click ka. Itinatakda ng **Shift** ang bagong segment sa multiple ng 15 degree.
+- Sumasakto ang mga point sa artboard, sa ibang box at sa sariling mga point ng path. Ino-off ng Alt ang grid habang gumuguhit ka, at hinahayaan kang malayang ilagay ang point kapag dina-drag mo ito pagkatapos.
+- Inaalis ng **Delete** o Undo ang huling point. Itinitigil ng **Escape** ang pagguhit, pagkatapos ay iniiwan ang pen.
+- **Para ituloy ang bukas na path**, pindutin ang alinman sa mga dulo nito gamit ang Pen. Pinapanatili ng Enter ang mga bagong point at iniiwan ng Escape ang path gaya ng dati. Walang malayang dulo ang saradong hugis, linyang nakakabit sa box at path na may ilang bahagi.
+- **Para mahanap ang Lapis** nang walang keyboard, pindutin nang matagal ang button na **Pen**. Sumasara ang guhit ng Lapis kapag natapos ito malapit sa pinagsimulan.
+- **Para i-edit ang mga point**, i-double click ang hugis. Mag-drag ng kahon sa paligid ng ilang point para piliin ang mga ito. Hindi bababa sa dalawa ang point ng isang path. Pumili ng handle at pindutin ang Delete para gawing sulok ang panig na iyon ng point.
+- Kinukuha ng unang path ang fill at stroke ng brand mo para sa mga path. Kinukuha ng mga susunod ang huli mong ginamit.
+:::
 
-**Gumuhit nang malaya gamit ang Pencil.** Pindutin ang `Shift C`, o pindutin nang matagal (o i-right-click) ang **Pen** button sa rail at piliin ang **Pencil**. Ipinapakita ng button ang Pencil hanggang piliin mong muli ang Pen. Itinatala ng Pencil ang hagod mo habang nagda-drag ka. Kapag binitiwan mo, pinapakinis ng Lolly ang hagod bilang ilang punto na may mga Bezier handle. Nananatiling sulok ang matatalim na liko, at nananatili ang kurba sa loob ng humigit-kumulang dalawang screen pixel mula sa hagod mo. Nagsasara ang hagod na nagtatapos malapit sa simula nito.
+::: details Mga uri ng spline at mga sulok
+Itinatakda ng **Spline type** ang kurbang dumadaan sa mga point mo.
 
-Karaniwang kahon ang Pen o Pencil path: ilipat, i-resize, i-rotate, ipangkat, ihanay, baguhin ang pagkakapatong, lagyan ng fill, lagyan ng anino o gawing kupas ang path tulad ng iba. Kinukuha ng unang path ang fill at stroke ng brand mo para sa mga path, at kinukuha ng bawat kasunod na path ang huli mong ginamit. Kapag walang itinatakda ang brand para sa mga path, nilalagyan ng stroke ang bagong path sa kulay na ginamit mo sa pagguhit para hindi kailanman mawala sa paningin ang hugis.
-
-**I-edit muli ang mga punto.** I-double-click ang hugis, o gamitin ang **Edit points** sa object bar. I-drag ang punto para ilipat ito, i-drag ang handle para baguhin ang direksyon ng kurba, i-click ang kurba para magsingit ng punto o mag-drag ng kahon sa palibot ng maraming punto at pindutin ang Delete. Laging may hindi bababa sa dalawang punto ang path.
-
-- Pindutin nang matagal ang **Shift** habang nagda-drag ng punto para igalaw ang anggulo nito nang tig-15 digri, na sinusukat mula sa susunod na puntong hindi gumagalaw sa kahabaan ng path. Kapag pinindot ang Shift habang nagda-drag ng handle, umiikot ang handle nang pa-hakbang sa sariling punto nito. Nagdaragdag pa rin ang Shift-click ng punto o handle sa seleksyon; nagsisimula ang mga hakbang kapag nag-drag ka na.
-- Nag-snap ang dina-drag na punto sa artboard, ibang mga kahon at ibang mga punto ng path. Pindutin nang matagal ang Alt para malayang mailagay ang punto.
-- I-click ang handle, saka pindutin ang **Delete** para hilahin ang handle pabalik sa punto nito. Nagiging sulok ang panig na iyon ng punto. Kapag may mga puntong napili, inaalis ng Delete ang mga punto.
-
-**Spline type** ang nagtatakda kung anong uri ng kurba ang dadaan sa mga punto mo:
-
-| Uri | Ano ang ginagawa nito |
+| Uri | Ang ginagawa nito |
 |---|---|
-| **Smooth (auto)** | Ang default. Itinatakda nito ang sariling haba ng mga handle, kaya lumilikha ng makinis na kurba ang mga simpleng click. Itinatakda ng handle na inayos mo ang direksyon; kurba pa rin ang nagtatakda ng haba. |
-| **Bezier handles** | Kinokontrol mo ang bawat handle, at hindi kailanman ginagalaw ng pagsingit ng punto ang kurba. |
-| **Through the points** | Dumadaan sa bawat punto, nang walang mga handle. |
-| **B-spline** | Dumadaan malapit sa mga punto, hindi sa mismong mga ito, para sa mas banayad na linya. |
-| **Straight lines** | Isang polyline. |
+| **Smooth (auto)** | Ang default. Makinis na kurba ang ibinibigay ng mga simpleng click. Itinatakda ng handle na inayos mo ang direksyon, at ng kurba ang haba. |
+| **Bezier handles** | Kontrolado mo ang bawat handle. Hindi kailanman ginagalaw ng bagong point ang kurba. |
+| **Sa gitna ng mga point** | Dumadaan sa bawat point, walang mga handle. |
+| **B-spline** | Dumadaan malapit sa mga point, para sa mas malambot na linya. |
+| **Tuwid na linya** | Pinagdurugtong ang mga point ng mga tuwid na linya. |
 
-Humihingi muna ng kumpirmasyon ang pagpapalit ng kasalukuyang path sa uring nagtatakda ng sariling mga handle, dahil mawawala ang mga haba ng handle na itinakda mo. Sa kalagitnaan ng pagguhit, agad na inilalapat ang pagpapalit at inaalis ang anumang handle na hinila mo. Walang nawawala sa pagpapalit sa **Bezier handles**. Habang gumuguhit, agad na inilalapat ang pagpapalit at inaalis ang anumang handle na hinila mo.
+Kapag lumipat ka sa uri na sarili nito ang nagtatakda ng mga handle, nawawala ang mga haba ng handle na itinakda mo, kaya nagtatanong muna ang Lolly kapag tapos na ang path. Habang gumuguhit ka, agad na nangyayari ang pagbabago.
 
-May continuity rule din ang bawat punto, na ipinapakita ng hugis nito: parisukat para sa **Corner** (magkahiwalay na gumagalaw ang mga handle), bilog para sa **Smooth** (nananatiling magkahanay ang mga handle) at bilog na may singsing para sa **Symmetric** (magkahanay at magkapareho ang haba). Itakda ang patakaran para sa mga napiling punto at agad na mag-a-update ang kurba.
-
-![Dalawang pen path na direktang ni-render mula sa link: S-curve na may stroke at saradong hugis na may fill](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fboxes%3D%5B%7B%22id%22%3A%22paper%22%2C%22kind%22%3A%22box%22%2C%22x%22%3A0%2C%22y%22%3A0%2C%22w%22%3A1080%2C%22h%22%3A1080%2C%22shape%22%3A%22rect%22%2C%22bg%22%3A%22%23ffffff%22%7D%2C%7B%22id%22%3A%22curve%22%2C%22kind%22%3A%22path%22%2C%22x%22%3A140%2C%22y%22%3A180%2C%22w%22%3A800%2C%22h%22%3A420%2C%22shape%22%3A%22rect%22%2C%22bg%22%3A%22%22%2C%22stroke%22%3A%22%234f84ba%22%2C%22strokeW%22%3A14%2C%22path%22%3A%221!cubic!0_.02!.85!!!.25!-.45!s_.5!.5!-.22!.32!.22!-.32!y_.98!.12!-.25!.45!!!s%22%7D%2C%7B%22id%22%3A%22blob%22%2C%22kind%22%3A%22path%22%2C%22x%22%3A340%2C%22y%22%3A620%2C%22w%22%3A400%2C%22h%22%3A320%2C%22shape%22%3A%22rect%22%2C%22bg%22%3A%22%23d1e7ff%22%2C%22stroke%22%3A%22%234f84ba%22%2C%22strokeW%22%3A6%2C%22fillRule%22%3A%22nonzero%22%2C%22path%22%3A%221!catmull-rom!1_.5!0_1!.42_.78!1_.22!1_0!.42%22%7D%5D&width=1440&height=900&dpi=192&waitMs=2600&cropSelector=%23tool-canvas&walker=1&format=svg&dark=1&filename=pen-path-geometry)
-
-Dala ng share link ang iginuhit na path tulad ng ibang kahon at pareho ang render nito mula sa command line.
+May panuntunan ang bawat point para sa mga handle nito. Ang parisukat na point ay **Corner**, at magkahiwalay na gumagalaw ang mga handle nito. Ang bilog na point ay **Smooth**, na nakahanay ang mga handle. Ang bilog na point na may singsing ay **Symmetric**, na nakahanay at magkasinghaba ang mga handle.
+:::
 
 <!--i:eti-blend-->
 ## Pagsamahin ang mga hugis
 
-Pumili ng dalawa o higit pang hugis, i-right-click ang canvas (mag-tap gamit ang dalawang daliri sa touch) at piliin ang:
+Pumili ng dalawa o higit pang hugis, i-right-click ang canvas at piliin ang isa sa mga ito:
 
-- Pinagsasama ng **Union** ang mga ito sa iisang hugis gamit ang pintura ng nasa pinakataas.
-- Pinuputol ng **Subtract** ang lahat ng nasa itaas mula sa hugis sa pinakailalim.
-- Pinananatili lang ng **Intersect** ang magkapatong na bahagi.
-- Pinananatili ng **Exclude** ang lahat maliban sa magkapatong na bahagi.
+| Piliin | Resulta |
+|---|---|
+| **Union** | Isang hugis, sa mga kulay ng nasa pinakaibabaw |
+| **Subtract** | Ang hugis sa pinakailalim, na nabawas ang lahat ng nasa ibabaw |
+| **Intersect** | Ang nagsasapawang bahagi |
+| **Exclude** | Ang lahat maliban sa nagsasapawang bahagi |
 
-May tatlo pang gumagana sa iisang hugis. Ginagawang outline na may fill at kaparehong kapal ng **Outline stroke…** ang stroke. Pinalalawak ng **Offset path…** ang outline palabas o, kapag negatibong numero ang gamit, pinaliliit ito papaloob. Binubuo muli ng **Simplify** ang path na may mas kaunting segment at parehong outline.
+::: details Outline stroke, offset path, pagpapasimple at fill rule
+- Ginagawa ng **Outline stroke…** ang stroke na hugis na may fill at parehong kapal.
+- Pinapalaki ng **Offset path…** ang outline, o pinapaliit ito kapag negatibo ang numero.
+- Binubuo ulit ng **Gawing simple** ang path gamit ang mas kaunting segment.
+- Itinatakda ng **Fill rule** sa stroke panel kung may fill ang mga nagsasapawang outline (*non-zero*) o nagiging butas (*even-odd*).
 
-![Isang gasuklay at singsing na may tunay na butas, na parehong ginawa gamit ang Subtract](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fboxes%3D%5B%7B%22id%22%3A%22paper%22%2C%22kind%22%3A%22box%22%2C%22x%22%3A0%2C%22y%22%3A0%2C%22w%22%3A1080%2C%22h%22%3A1080%2C%22shape%22%3A%22rect%22%2C%22bg%22%3A%22%23ffffff%22%7D%2C%7B%22id%22%3A%22crescent%22%2C%22kind%22%3A%22path%22%2C%22x%22%3A120%2C%22y%22%3A330%2C%22w%22%3A374%2C%22h%22%3A400%2C%22shape%22%3A%22rect%22%2C%22bg%22%3A%22%234f84ba%22%2C%22path%22%3A%221!cubic!1_.750491!.957645!-.128211!-.062578!-.065985!.027232!c_.534759!1!.076762!!-.295339!!c_0!.5!!.276142!!-.276142!c_.534759!0!-.295339!!.200102!!c_1.000984!.254923!-.09169!-.152161!-.021205!-.003239!c_.935829!.25!.022185!!-.221505!!c_.534759!.625!!-.207107!!.14459!c%22%7D%2C%7B%22id%22%3A%22ring%22%2C%22kind%22%3A%22path%22%2C%22x%22%3A580%2C%22y%22%3A330%2C%22w%22%3A400%2C%22h%22%3A400%2C%22shape%22%3A%22rect%22%2C%22bg%22%3A%22%234f84ba%22%2C%22fillRule%22%3A%22nonzero%22%2C%22path%22%3A%221!cubic!1_1!.5!!-.276142!!.276142!c_.5!1!.276142!!-.276142!!c_0!.5!!.276142!!-.276142!c_.5!0!-.276142!!.276142!!c*1!cubic!1_.5!.7!-.110457!!.110457!!c_.7!.5!!.110457!!-.110457!c_.5!.3!.110457!!-.110457!!c_.3!.5!!-.110457!!.110457!c%22%7D%5D%26w%3D1080%26h%3D1080&width=1440&height=900&dpi=192&waitMs=2600&cropSelector=%23tool-canvas&walker=1&format=svg&filename=path-ops-boolean-result)
-
-Ang resulta ay bagong path na binubuo ng mga karaniwang kurbang Bezier na puwede mong i-edit gamit ang pen. Hindi naisasama ang orihinal na spline type. Itinatakda ng **Fill rule** sa stroke panel kung lalagyan ng fill ang magkapatong na contour (*non-zero*) o bubutasin (*even-odd*). Tumatanggi ang mga operasyon sa halip na manira: subukang kunin ang intersection ng dalawang hugis na hindi magkapatong at walang magbabago. Hindi kailanman sinisira ng mga operasyon ang mga hugis: walang nagbabago kapag kinuha ang intersection ng dalawang hugis na hindi magkapatong. Walang outline ang mga kahon ng text at larawan, kaya nilalaktawan ang mga ito ng mga operasyon.
+Path na gawa sa mga Bezier curve ang resulta, na puwede mong i-edit gamit ang pen. Wala na ang orihinal na uri ng spline. Hindi puwedeng mag-intersect ang dalawang hugis na hindi nagsasapawan, kaya walang magbabago. Walang outline ang mga text box at image box kaya nilalaktawan ang mga ito.
+:::
 
 <!--i:eti-image-->
 ## I-trace ang larawan
 
-Pumili ng isang larawan, i-right-click ito at piliin ang **Trace image…** para gawing mga nae-edit na hugis ang larawan. Pumili ng preset at pindutin ang **Trace**:
+I-right-click ang larawan, piliin ang **I-trace ang larawan…** at pumili ng preset. Darating ang mga hugis bilang isang grupo sa ibabaw ng larawan, at hindi nagagalaw ang larawan.
 
-- **Logo** ay naghahanap ng ilang pantay na kulay at pinananatili ang malilinaw na gilid at tunay na mga bilog at linya. Tinatanggihan ng Logo ang larawang may mga gradient o tono ng litrato at sinasabi kung bakit.
-- **Illustration** ay nagte-trace ng maraming kulay bilang mga hugis na may fill, flat art o posterised na larawan.
-- **Line art** ay nagte-trace ng madidilim na linya sa maliwanag na page bilang mga itim na hugis.
-- **Centreline** ay nagte-trace ng madidilim na linya bilang mga iisang stroke na puwede mong baguhin ang kapal.
+| Preset | Pinakabagay sa |
+|---|---|
+| **Logo** | Ilang flat na kulay na malilinaw ang gilid |
+| **Ilustrasyon** | Flat na art na may ilang kulay |
+| **Line art** | Madidilim na linya sa maliwanag na pahina, bilang mga itim na hugis |
+| **Centreline** | Madidilim na linya, bilang mga stroke na puwede mong baguhin ang kapal |
 
-Idinaragdag ang mga hugis bilang grupo sa ibabaw ng larawan, at nananatili sa puwesto ang larawan. Itago o burahin ang larawan para ang mga path lang ang makita. Tumatakbo ang trace sa device mo bilang gawain sa background na may Cancel button, at walang ina-upload. Karaniwang umaabot ng isa hanggang ilang segundo ang larawang 1500 pixel; mas matagal ang masalimuot na litrato.
-
-Sinusundan ng trace ang ipinapakita ng kahon, kaya ang nakikitang bahagi lang ang tine-trace sa larawang naka-crop (Cover). Nalalapat ang mga limitasyong ito:
-
-- Pinaliliit ang mga larawan hanggang sa hindi hihigit sa 1500 pixel sa mahabang gilid bago i-trace, kaya inilalagay ang mga gilid sa isang bahagi ng sukat na iyon, hindi ng orihinal.
-- Hanggang 1,500 hugis at 60,000 punto ang ginagawa ng isang trace. Karaniwang lumalampas sa limitasyong iyon ang litrato; sinasabi ito ng Lolly Design at walang binabago. Subukan ang Logo o Line art, o mas simpleng larawan.
-- Nagiging mga banda ng pantay na kulay ang mga gradient, at nagiging mga hugis na matalim ang gilid ang malalambot na anino.
-- Hindi inilalapat sa mga path ang corner radius, shape mask at epekto sa kahon ng larawan.
-- Laging nagbubunga ng parehong mga hugis ang parehong larawan at preset.
-
-<!--i:eti-hexagon-->
-## Mga stroke
-
-Puwedeng magkaroon ng stroke ang kahon, larawan, board at pen path: isang kulay, lapad at estilo (solid, dashed o dotted). Nasa ilalim ng **Fill** sa Inspector ang mga row ng stroke, at binubuksan ang mga ito ng **Stroke** button sa object bar.
-
-**Position** ang naglalagay ng stroke sa outline: **Inside**, **Centre** o **Outside**. Bilang default, nasa loob ng kahon ang stroke, kaya nananatili ang panlabas na gilid na iginuhit mo. Nakasentro sa kurba ang stroke ng pen path. Kapag nasa gitna o labas ang stroke, nananatili ang fill, larawan at text sa loob ng panloob na gilid ng stroke, at nananatili ang outline ng seleksyon sa gilid ng kahon. Walang loob ang bukas na path, kaya laging nakasentro ang stroke nito. Laging nananatili sa loob ng page ang stroke ng board, dahil ang gilid ng page ang gilid ng export.
-
-**Stroke sa bawat panig.** Sa parihaba, kahong may bilugang sulok, pill o board, ipinapakita ng toggle sa tabi ng lapad ang apat na lapad: **Top**, **Right**, **Bottom** at **Left**. Itakda sa 0 ang isang panig para itago ito, para sa divider o underline na walang pangalawang hugis. Ipinapakita o itinatago lang ng toggle ang apat na cell at hindi kailanman binabago ang value. Habang magkakaiba ang mga panig, **Mixed** ang nakalagay sa lapad; mag-type ng lapad doon para itakda ang lahat ng apat na panig. Pareho ang kulay, posisyon at estilo ng bawat panig. Kumukurba ang mga bilugang sulok ayon sa mga lapad sa tabi ng mga ito, tulad ng CSS border. Iisang lapad sa buong palibot ang iginuguhit ng mga ellipse, bilog at pen path.
-
-::: details Paano dinadala ng bawat format ang stroke
-| Format | Posisyon | Bawat panig |
-|---|---|---|
-| SVG, PDF, PNG at iba pang larawan | Eksakto. Doble ang lapad na iginuguhit sa stroke sa loob o labas ng pen path at pinuputol ito sa isang panig ng outline. | Eksakto ang solid na stroke, bilang iisang hugis sa pagitan ng panlabas at panloob na gilid ng stroke. Ang dashed o dotted ay iginuguhit bilang mga gitling sa bawat panig sa SVG at solid sa PDF. |
-| Penpot | Dala ang inside, centre at outside bilang stroke alignment ng Penpot. Laging `inner` ang board. | Likas na nababasa ng Penpot 2.19 o mas bago ang apat na lapad. Iginuguhit ng Penpot 2.18 ang lapad sa itaas sa buong palibot, at tinatanggihan ng Penpot 2.17 o mas luma ang file na may mga lapad sa bawat panig. |
-| PowerPoint | Gumuguhit ang PowerPoint ng linyang nakasentro sa gilid ng hugis. Eksakto ang Centre. Inililipat ng Outside ang hugis palabas nang kalahati ng lapad, kaya nasa labas ng kahon ang linya ng PowerPoint. Pinananatili ng Inside ang nakasentrong linya na isinulat ng mas lumang mga export. | Nagiging hiwalay na hugis ang stroke (ang singsing sa pagitan ng panlabas at panloob na gilid), sa ibabaw ng hugis na walang linya. |
-| dotLottie | Nakasentro ang mga stroke ng Lottie, kaya tinatanggihan nang may mensahe ang stroke sa labas ng kahon o ang pen path na may stroke sa loob o labas. | Tinatanggihan nang may mensahe. |
+::: details Mga limitasyon ng trace
+- Sa device mo tumatakbo ang trace, at puwede mong kanselahin ito. Karaniwang isa hanggang ilang segundo ang larawang 1500 pixel. Mas matagal ang litratong maraming detalye.
+- Pinapaliit muna ang mga larawan sa hindi hihigit sa 1500 pixel sa mahabang gilid.
+- Hanggang 1,500 hugis at 60,000 point ang nagagawa ng isang trace. Karaniwang lampas doon ang litrato, at walang magbabago. Tinatanggihan din ng **Logo** ang larawang may mga gradient o tono ng litrato. Subukan ang Line art o ang mas simpleng larawan.
+- Kapag naka-crop ang larawan, ang nakikitang bahagi lang ang tine-trace.
+- Nagiging mga banda ng flat na kulay ang mga gradient, at nagiging mga hugis na matalim ang gilid ang malalambot na anino.
+- Hindi isinasama ang corner radius, shape mask at effect ng image box.
 :::
 
-Ipinapakita ng nakasentrong stroke na bahagyang transparent ang page sa pamamagitan ng panloob na kalahati nito, hindi ang fill, sa canvas at sa bawat export. Pinananatili ng na-import na Penpot file ang alignment at mga lapad sa bawat panig ng bawat stroke. Naisasama rin ang `strokeAlign` at mga indibidwal na kapal ng stroke ng Figma file.
+<!--i:eti-hexagon-->
+## Mga stroke, gradient na text at naka-tile na larawan
 
-## Gradient, balangkas at padron
+Nasa Inspector ang mga control na ito kapag may napiling box.
 
-Para sa teksto, piliin ang **Gradient** o **Outline** sa inspector. Para ulitin ang larawan, piliin ang **Tile** sa **Image fit**.
+::: details Mga stroke
+Puwedeng magkaroon ng stroke ang box, larawan, artboard at pen path, na may kulay, lapad at estilo: solid, dashed o dotted. Nasa ilalim ng **Fill** ang mga control, at binubuksan ang mga ito ng button na **Stroke** sa object bar.
+
+**Sa loob**, **Gitna** o **Sa labas** ang **Posisyon**. Nagsisimula sa loob ang stroke ng box at sa gitna ang sa pen path. Laging nasa gitna ang stroke ng bukas na path, at laging nasa loob ang sa artboard.
+
+**Apat na lapad.** Sa parihaba, box na bilog ang mga sulok, pill o artboard, ipinapakita ng button sa tabi ng lapad ang **Itaas**, **Kanan**, **Ibaba** at **Kaliwa**. Itakda sa 0 ang isang gilid para itago iyon. Habang magkakaiba ang mga gilid, **Magkahalo** ang nakikita sa lapad, at itinatakda ng numerong ita-type mo roon ang lahat ng apat. Iisang lapad lang ang mga ellipse, bilog at pen path.
+
+Kapag bahagyang transparent ang stroke na nasa gitna, naaaninag ang pahina sa panloob na kalahati nito. Pinapanatili ng mga stroke sa Penpot at Figma file ang posisyon at apat na lapad ng mga ito kapag in-import mo.
+:::
+
+::: details Gradient na text, mga outline ng text at naka-tile na larawan
+**Gradient na text.** Pumili ng text layer at pindutin ang **Gradient** sa tabi ng **Kulay** sa seksyong **Teksto**. I-drag ang mga stop sa canvas, o itakda ang mga ito sa panel. Ibinabalik ng **Walang gradient** ang flat na kulay. Sakop ng gradient ang buong bloke ng text.
+
+**Outline ng text.** May kulay at lapad ang **Outline** sa parehong seksyon. **Sa labas** o **Gitna** ang **Outline position**. Laging nasa labas ang outline ng gradient na text, maliban kung isa-isang dumarating ang mga salita sa timeline. Nasa gitna ang outline sa ganoong kaso.
+
+**Naka-tile na larawan.** Itakda ang **Image fit** sa **Tile** at uulit ang larawan sa buong box. Ang **Tile width** ang lapad ng isang ulit sa px, at ginagamit ng 0 ang sariling laki ng larawan. Itinatakda ng **Tile direction** kung uulit nang pahalang, pababa o pareho. Inilalagay ng **Posisyon ng imahe** ang unang ulit. Hindi puwedeng i-tile ang video, Lottie animation o animated SVG.
+
+Kapag naka-on ang **Scale**, sumasabay sa bagay ang outline at ang lapad ng tile.
+:::
+
+::: details Mga stroke sa bawat format ng file
+| Format | Posisyon | Apat na lapad |
+|---|---|---|
+| SVG, PDF, PNG at iba pang larawan | Eksakto. | Eksakto ang solid na stroke. Ang dashed o dotted ay may mga gitling sa bawat gilid sa SVG at solid sa PDF. |
+| Penpot | Eksakto. Laging nasa loob ang stroke ng artboard. | Nababasa ng Penpot 2.19 o mas bago ang apat na lapad. Iginuguhit ng Penpot 2.18 ang lapad ng itaas sa buong paligid. Tinatanggihan ng Penpot 2.17 o mas luma ang file. |
+| PowerPoint | Eksakto ang gitna at labas. Iginuguhit sa gitna ang stroke na nasa loob. | Nagiging hiwalay na hugis ang stroke. |
+| dotLottie | Tinatanggihan nang may mensahe ang stroke sa labas ng box, o sa loob o labas ng pen path. | Tinatanggihan nang may mensahe. |
+:::
+
+::: details Gradient na text at mga tile sa bawat format ng file
+| Format | Gradient na text at outline | Naka-tile na larawan |
+|---|---|---|
+| PNG at iba pang larawan | Gaya ng nasa canvas. | Gaya ng nasa canvas. |
+| SVG | Gradient sa mga letrang ginawang outline. Kapag naka-off ang **Convert paths**, nananatiling live na text ang mga salita. Nagiging flat na kulay ng layer ang conic gradient. | Pattern na isang beses lang nasa file ang larawan. Nananatiling vector ang vector na larawan. |
+| PDF | Vector na gradient at vector na outline. | Inilalagay sa pahina ang bawat ulit bilang larawan. |
+| PowerPoint | Hindi ito nagiging nae-edit na bahagi ng deck. | Hindi ito nagiging nae-edit na bahagi ng deck. |
+:::
 
 <!--i:eti-box-->
 ## Mga 3D scene at tool sa loob ng design
 
-Higit pa sa larawan ang puwedeng laman ng kahon. Recipe ang iniingatan ng 3D scene o tool, hindi ni-render na larawan, kaya muling gumuguhit ang kahon sa anumang laki at oras na hinihingi ng dokumento. Umaabot ang update sa source sa bawat design na gumagamit nito.
+Puwedeng may tool sa loob ng box. Larawan sa Filter tool ang tulay sa poster sa itaas ng pahinang ito, at puwede mong baguhin ang mga dot nito nang hindi umaalis sa poster.
 
 ### Mga 3D scene
 
-Piliin ang **3D scene** mula sa add menu ng rail at mag-drag para bumuo ng frame. Bumubukas ang Lolly 3D Studio sa bagong kahon, at bumabalik sa canvas ang mga setting mo roon. Muling binubuksan ng **Edit in 3D Studio** sa seksyong **3D scene** ng Inspector ang studio. Sakop ng [Maglagay ng scene sa Lolly Design](/info/3d-studio.html#place-a-scene-in-lolly-design) ang mga poster, timeline, export at pagbabahagi.
+Pindutin ang **Magdagdag ng box**, piliin ang **3D scene** at mag-drag ng frame. Bubukas ang Lolly 3D Studio sa bagong box. Muling binubuksan ng **I-edit sa 3D Studio** sa Inspector ang studio. [Maglagay ng scene sa Lolly Design](/info/3d-studio.html#place-a-scene-in-lolly-design)
 
 ### Mga tool sa loob ng design
 
-Piliin ang **Image** mula sa add menu ng rail, mag-drag para bumuo ng frame at pumili ng tool sa **Tools** tab ng picker. Pinupuno ng tool ang frame gamit ang mga default nito, at bumubukas ang Inspector sa seksyong **Tool** na may mga kontrol ng tool. Baguhin ang isang field at mag-a-update ang kahon pagkalipas ng ilang sandali, bilang isang undo step. Gumagana ang **Image fit** at **Image position** tulad sa anumang larawan, at pinapalitan ng **Replace with another tool or image** ang nilalaman ng kahon.
+Pindutin ang **Magdagdag ng box**, piliin ang **Larawan** at mag-drag ng frame. Pumili ng tool sa tab na **Mga Tool** ng picker. Nasa seksyong **Tool** ng Inspector ang mga control nito.
 
-**Mga tool na gumagalaw** ay nagpe-play sa loob ng kahon. Umuulit ang looping illustration sa canvas, sumusunod sa playhead kapag bukas na ang timeline at nag-e-export nang paisa-isang frame sa GIF, MP4 o WebM. Kapag isinasaad ng tool ang haba ng loop nito, nagkakaroon ang kahon ng clip na ganoon ang haba, kaya naglalaman ang video ng mga buong loop. Pinananatili ng clip na binago mo ang timing ang itinakda mong timing. Nagiging larawan na hindi gumagalaw ang kahon kapag in-off ang motion ng tool.
+::: details Mga tool na gumagalaw
+Umuulit sa canvas ang tool na naka-loop, sumusunod sa playhead kapag nakabukas ang timeline at ine-export nang frame por frame.
+
+- Kapag may haba ang loop ng tool, nagkakaroon ang box ng clip na ganoon kahaba. Pinapanatili ng clip na binago mo ang oras ang timing mo.
+- Ang tool na isang beses lang tumatakbo, tulad ng Quote, ay nagkakaroon ng clip na kasinghaba ng pagpasok at pananatili nito.
+- I-off ang galaw ng tool para sa still na larawan.
+- Binabago ng **Bilis**, **Trim in** at **Haba** ang oras ng tool gaya ng ibang clip.
+- Pinapanatili ng video, GIF, APNG, animated WebP at SVG ang galaw. Ipinapakita ng PNG, JPG, PDF at HTML ang tapos na larawan. Kung ginalaw mo ang playhead, ang sandaling iyon ang ipapakita ng still.
+- Tinatanggihan ng Lottie export ang box at sinasabi ang pangalan nito.
+:::
 
 <!--i:eti-film-->
 ## Timeline (Sequence)
 
-**Sequence** ang timeline ng Lolly Design, na nakadock sa ilalim ng artboard. Puwedeng magsimula ang bawat kahon sa isang takdang oras, tumagal nang itinakdang haba at magkaroon ng animation sa pagpasok at paglabas.
-
-Nagsisimula ang **Video** template ng Lolly Design sa maikling sequence: dalawang text card na may timing sa sequence row at procedural na background music sa ilalim ng mga ito.
+Pindutin ang **Timeline** sa tool rail. Puwedeng magsimula ang bawat box sa isang sandali, tumagal nang may takdang haba at mag-animate papasok at palabas. May maikling sequence na may musika ang template na **Video** na puwede mong i-edit.
 
 ![Ang Sequence timeline: ang transport, ruler, overlay lane, magnetic na sequence row kasama ang mga clip at seam chip nito at ang Always on strip](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fz%3D11dZBb5swFADgX8MOiRYZB0J76GFpNO2wnbr7ZMwDrBg7s01C8usngmNwSqJszaT2aD8_G54_PUgJXRdK1iJ7CvAcpSHG6FMqG9BPQbwMkmWAMcsCjIP5lwDjUsp1O8DPAcZrJvpIKhsXaLpZ1I323mjXjcJHbCdKO4Ee7ISSxsvQJdmAO0cBNe6gtHDzQbKkkks101ARYRidaaBSZETtg2TlMgw0xuX8LBXANCN7PTVyWki3Kr-6b61yQmG4ay6FeWEHOL1K1E0TzgrhdqIgDCiXs_WjFcsyDi66A1aU_ZMuEPIOcwFNhHYRzgR8GySGs9CW0BDlFzWrVTe2qdCwftOcZP2TtJEfuovFyKZzIvor0fD7WKhVGzsXo2ALhH8UMxvFqmtiXmQFpmSimArYBfGzYHpKZcVEcS87-OHedpK72cHndmYWunu6rtxM-3wuwGqTXskacov-nhs15KNYG7HgWZtMvpNa0LJtUJNJi-2rYhnZ3ybtuNUVZuj9MotOrAbQFmPQbuB0uxwud4NX9-ycrmWIJw59Pg9h5AF6RGd-5vgWPhvG-2b5xs8bl5zvZ0ZK3tf_bd0pxu_lw2YDG2Jv6VRdj9Hi__WrKB7pV3OELuBKIRunReqM9f8d1tbnKPFsJVHs2Zqf9SaMLrSmASCjiNAbokD0lD0t_95Wxu-MVaQ4uT6WQ8ta0V46Z6lq9br1fVEOh7ypju-FFyjBC7fmVy0UaMm3YBcbVYMt-dhfTlUbe2BOuD6ujFd_AA&width=1440&height=900&dpi=192&waitMs=7000&waitSelector=.tl-clip&css=.tl-panel%7Bheight%3A252px!important%7D&cropSelector=.tl-panel&format=svg&walker=1&tolerance=0.03&dark=1&filename=seq-studio-timeline)
 
-May dalawang uri ng row:
+- Pinapanatiling magkakadikit ng **sequence row** ang mga clip. Mag-drag ng clip para baguhin ang pagkakasunod.
+- Nasa **mga overlay lane** ang logo, caption o pamagat sa sarili nitong oras.
+- Inililista ng **Laging naka-on** ang mga box na walang timing.
 
-- Magnetic ang **sequence row**. Magkadugtong ang mga clip, binabago ng pag-drag sa isa ang pagkakasunod at isinasara ng pagbura sa isa ang puwang. Ito ang pangunahing hanay.
-- Malaya ang mga **overlay lane**. Lumulutang ang lower-third, logo o caption sa ibabaw ng pangunahing hanay sa sarili nitong oras, bawat isa sa sariling lane.
-- Sa ilalim ng mga ito, hawak ng **Always on** ang mga kahong walang timing na ipinapakita sa buong tagal. Inililipat ng `+` sa chip ang isang kahon sa lane; ibinabalik ito ng **Make always on**.
+I-drag ang alinmang dulo ng clip para i-trim ito. Pindutin ang `S` para hatiin ang clip sa playhead. Saklaw ng [Ang sequence editor](/info/sequence-editor.html) ang pag-edit at tunog, at saklaw ng [Pag-animate](/info/animating.html) ang mga keyframe, spring at ang camera.
 
-Habang bukas ang timeline, ginagalaw ng Space at mga arrow key ang playhead. Awtomatikong binubuksan ng komposisyong mayroon nang timing ang timeline.
+::: details Mga transition, voiceover at pag-export ng video
+- **Mga transition.** May mga preset ang **Animate in** at **Animate out** tulad ng Fade, Pop, Rise, ang apat na Slide, Zoom, Tilt at Spin. Sa pagitan ng dalawang clip sa sequence row, pindutin ang bilog na button sa dugtungan at piliin ang **I-cut** o **Crossfade**.
+- Nasa Inspector ang **Haba, Trim in at Bilis** (×0.25 hanggang ×4). Walang field na **Simulan** ang clip sa sequence row, dahil ang row ang nagtatakda ng pagkakasunod.
+- Kailangan ng **Hatiin** ang clip na may nakatakdang **Haba**, kaya hindi puwedeng hatiin ang background music ng template na Video.
+- Naka-on ang **I-snap sa mga gilid** bilang default. Pindutin nang matagal ang Alt para mag-drag nang walang snapping.
+- **Pag-record.** Puwedeng mag-record ng voiceover o video ang timeline. Naka-save ang take bilang sarili mong asset at nagsisimula sa playhead.
+- **Pag-export.** Iginuguhit ng Lolly ang bawat frame sa eksaktong oras nito, kaya walang nawawalang frame kahit mabagal ang computer. Hanggang isang oras ang sequence. Nasa memory ang lahat ng frame ng GIF at animated PNG, kaya para sa maiikling clip lang gamitin ang mga iyon. Kinukuha ng still export ang [frame sa playhead](/info/exporting.html#stills-from-a-timed-composition).
+- Hiwalay na background music sa ilalim ng buong clip ang **Audio track** sa export panel.
+:::
 
-**Pag-edit.** I-drag ang gitna ng clip para ilipat ito, i-drag malapit sa alinmang dulo para i-trim ito at pindutin ang **Split at playhead** (o `S`) para hatiin ito sa dalawa. Kailangan ng Split ng clip na may nakatakdang **Length** at playhead na bahagyang nasa loob ng clip, kaya hindi mahahati ang clip na walang takdang dulo tulad ng music bed. Naka-on bilang default ang **Snap to edges** at nagsa-snap ito sa mga gilid ng clip, sa playhead at sa buong segundo. Pindutin nang matagal ang Alt para mag-drag nang walang snapping. Bawat drag ay isang undo step, at tugma ang preview habang nagda-drag sa resulta.
-
-Pumili ng clip at ibinibigay ng inspector ang parehong mga edit bilang numero: **Length**, **Trim in** (gaano kalayo mula sa simula ng source nagsisimula ang clip), **Speed** mula ×0.25 hanggang ×4, **Animate in** at **Animate out** kasama ang haba ng mga ito at **Mute clip**. Walang **Start** field ang clip sa magnetic row, dahil ang row ang nagtatakda ng pagkakasunod.
-
-**Transitions** ang mga preset: Fade, Pop, Grow, Rise, Drop, ang apat na Slides, Zoom in at out, Tilt, Swoop, Spin, Drift o **Cut (no animation)**. Nag-i-scale ang mga distansya kasabay ng bagay, kaya gumagana ang isang preset sa card na sumasakop sa buong frame at sa maliit na badge. Sa pagitan ng dalawang clip sa sequence row, ang **seam chip** ang pumipili ng **Cut** o **Crossfade**. Buksan ulit ang chip para itakda ang **Length (ms)**, saka pindutin ang **Done**. Sa crossfade, patuloy na tumutugtog ang unang clip lampas sa cut at nagfe-fade out habang nagfe-fade in ang kasunod, sa preview at sa file.
-
-**Tunog.** Nasa timeline ang **Audio** clip na may waveform, trim at mute. Sini-synthesize sa oras ng export ang music bed na binuo ng Video template, kaya nananatiling walang detalye at tahimik ang bar nito hanggang mag-render ka. Pindutin ang mikropono para **mag-record ng voiceover** sa timeline, na may count-in at level meter. Sine-save ang take bilang sarili mong asset sa playhead. Ang camera button sa tabi ng mikropono ay **nagre-record ng video** sa parehong paraan, naka-crop sa artboard, kaya makakapagdagdag ang kasamahan ng clip mula sa ibinahaging link. Pumili ng clip na may tunog para buksan ang strip nito sa ilalim ng timeline para sa volume, pan, EQ, pitch, normalising at mga epekto tulad ng **Voice cleanup**. Sinasaklaw ng [Tunog](/info/sequence-editor.html#sound) sa gabay ng sequence editor ang strip. Hiwalay ang **Audio track** ng export panel: isang bed sa ilalim ng buong clip, na may fade at ducking.
-
-![Ang timeline na may napiling music clip: nasa ibaba ang strip nito na may Speed, Fades, Volume, Pan, EQ, Pitch, Normalize volume at Effect slot](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fbx%3Dt1%252Ctext%252C200%252C140%252C1500%252C220%252C0%252Crect%252C16%252C%252C100%252C%252Ccontain%252Cnormal%252CVoiceover%252520session%252C%25257Bcolor.semantic.text%25257D%252C48%252Ccenter%252Cmiddle%252C500%252Csans%252C1.12%252C0%252Ctrue%252Cfalse%252C%252C%252C8%252Cnone%252C00000055%252C0%252C0%252C10%252Ccenter%252Cfalse%252C%252C%252C0%252Cnonzero%252C0%252C3.3%252C0%252C1%252Cnone%252Cnone%252C400%252C400%252Cfalse%252Cseq%252C%252Cround%252Cround%252C%252C0%252C0%252C0%252C0%252C%252C%252C%252C0%252Ctrue%252Cnone%252Cnone%252C%252Cfalse%252C%252C%252C%252C0%252C%252C%252Cfalse%252C%252C%252C%252C%252Cfalse%252Cfalse%252C%252C1%252C%252Cfalse%252C%252C60%252C%252C%252C1%257Ea1%252Caudio%252C200%252C500%252C400%252C80%252C0%252Crect%252C16%252C%252C100%252Czzfxm%25253A7%25253Alofi%252Ccontain%252Cnormal%252C%252C%25257Bcolor.semantic.text%25257D%252C48%252Ccenter%252Cmiddle%252C500%252Csans%252C1.12%252C0%252Ctrue%252Cfalse%252C%252C%252C8%252Cnone%252C00000055%252C0%252C0%252C10%252Ccenter%252Cfalse%252C%252C%252C0%252Cnonzero%252C0%252C3.3%252C0%252C1%252Cnone%252Cnone%252C400%252C400%252Cfalse%252C%252C%252Cround%252Cround%252C%252C0%252C0%252C0%252C0%252C%252C%252C%252C0%252Ctrue%252Cnone%252Cnone%252C%252Cfalse%252C%252C%252C%252C0%252C%252C%252Cfalse%252C%252C%252C%252C%252Cfalse%252Cfalse%252C%252C1.3%252C%252Cfalse%252C%252C60%252C%252C%252C1%26_sel%3Da1&width=1440&height=900&dpi=192&waitMs=5000&waitSelector=.tl-clip&css=.tl-panel%7Bheight%3A300px%21important%7D&cropSelector=.tl-panel&walker=1&format=svg&dark=1&filename=tl-audio-strip&drive=click%3Abutton%3Ahas-text%28%22Inspector%22%29)
-
-**Pag-render.** Iginuguhit, dine-decode at ine-encode ng motion export ang bawat frame sa eksaktong oras, kaya hindi nakadepende ang file sa bilis ng computer mo. Walang praktikal na limitasyon sa frame ang MP4 at WebM. Itinatakda ng haba ng timeline ang tagal maliban kung mag-type ka ng iba. Nilalagyan ito ng Content Credentials tulad ng ibang export. Ibinibigay ng still export ang frame sa playhead, o contact sheet mula sa **Frames** field; tingnan ang [Mga still mula sa komposisyong may takdang oras](/info/exporting.html#stills-from-a-timed-composition). Hanggang isang oras lang ang sequence. Hawak ng GIF at animated PNG ang bawat frame sa memory, kaya bagay ang mga ito sa maiikling clip. Nakatago rito ang **Record live** para gamitin ang frame-by-frame na render.
-
-**Mga keyframe, lalim at camera.** Ina-animate ng transition ang clip habang pumapasok at umaalis ito. Para magtakda ng pose ng kahon sa loob ng clip (dahan-dahang ilipat, i-fade, i-blur, iangat mula sa page at ibalik ito), piliin ang clip at pindutin ang **+Keyframe**: ang diyamante sa mga tool ng timeline, ang diyamante sa object bar ng canvas o **Shift+K** habang naka-focus ang timeline. Ang posisyon ng playhead ang nagpapasya kung aling pose ang susulatan ng susunod mong edit. Ang parehong mga keyframe ang nagbibigay sa komposisyong may takdang oras ng camera na lumalapit, nagpa-pan at naglilipat ng focus. Puwedeng [spring](/info/animating.html#springs) ang ease o curve na tinutukoy ng design system mo, at ang pag-drag sa mga handle ng position keyframe ay nagpapakurba sa [motion path](/info/animating.html#edit-the-motion-path) sa canvas. Ang [Pag-animate](/info/animating.html) ang buong gabay, at sinasaklaw ng [Ang sequence editor](/info/sequence-editor.html) ang pagpili, onion skin, paghahati, pag-trim at mga marker.
-
-<!--i:eti-checklist-->
+<!--i:eti-circle-check-->
 ## Bago ka mag-export
 
-Sinusuri ng **Before you export** card ang dokumento mo bago mo ipadala ang file. Lumalabas ang card sa **Document** section ng Inspector at sa export panel.
+Inililista ng card na **Bago ka mag-export** ang naputol na text, mahinang contrast, mga font na hindi puwedeng isama sa file at mga kulay na wala sa design system mo. Nasa seksyong **Dokumento** ng Inspector at nasa export panel ang card. Walang nakikita nitong humaharang sa **I-download**.
 
-Binabasa ng card ang naka-save na istruktura ng mga layer, saka sinusuri ang canvas kapag tapos na itong ma-render para sa naputol na text at contrast ng mga solid na kulay. Tinatanong ng card ang font registry na ginagamit sa SVG at PDF outlining kung may mga byte ng font na puwedeng i-embed ang bawat text run. Itinuturing na saklaw ang text na iginuguhit ng [fallback font](/info/fallback-fonts.html) sa export. Iniuulat pa rin ang script na walang fallback font, o Chinese, Japanese o Korean na character na wala sa mga set na hawak ng mga font na iyon. Inililista ang mga background na larawan at gradient bilang mga kailangang suriin nang biswal, nang walang inimbentong contrast score.
+::: details I-check ang gawa laban sa design system
+Sa export panel, ikinukumpara ng card ang mga kulay, font at larawan sa design system mo. Puwedeng sinasadya ang custom na value, at item na dapat tingnan ang larawang galing sa labas ng design system.
 
-### Suriin ang komposisyon ayon sa design system
+Kapag may iminumungkahing kulay o font, binabago ng button nito ang isang layer na iyon at ibinabalik ng **I-undo** ang dati. Hindi nagbabago ang value ng naka-lock na layer, o ng layer na binago mo na mula noon. Hindi ikinukumpara ang mga gradient, effect, laman ng mga naka-nest na tool at karapatan.
+:::
 
-Ikinukumpara rin ng card sa export panel ang komposisyon sa design system mo, gamit ang parehong bersyon ng design system na ginagamit ng render. Sinusuri nito ang mga itinakdang kulay, token alias, piniling font at image asset id. Maaaring sinadya ang custom na value, at ang larawang wala sa mga idineklarang brand asset ay kailangang suriin, hindi ipinagbabawal na larawan.
+::: details Mga panuntunan ng organisasyon at ang writing signal
+**Mga panuntunan ng organisasyon.** Tsine-check ng card sa export panel ang bawat layer laban sa mga panuntunan sa design system mo, tulad ng kapal ng text, mga pares ng kulay o ang logo para sa isang background. Nagbibigay ng babala ang panuntunang kinakailangan at nagbibigay ng tala ang panuntunang payo lang. Nakalistang hindi na-check ang panuntunang hindi kayang i-check ng build na ito. Nakalista ang mga ito sa [Rules](/info/brand-studio.html#rules), at ginagamit ng `lolly check` ang parehong mga panuntunan sa na-save na dokumento. Sa partner program ng Lolly Work, tsine-check din ng card ang mga marka ng partner laban sa [partner kit](/info/manage/partner-programmes.html#partner-kits) nito.
 
-Kung may mungkahing kulay o font, binabago ng button nito ang isang layer na iyon, at ibinabalik ng **Undo** ang orihinal. Hindi kailanman pinapatungan ng lumang mungkahi ang layer na naka-lock o nabago na mula noon. Hindi kasama sa paghahambing ang mga gradient, epekto, nilalaman ng nested na tool, mga karapatan at pansariling pagtataya ng kalidad. Walang pagsusuring humaharang sa Download.
+**Writing signal.** Nagbibigay ang card ng antas (none, weak, notable o strong), score na hanggang 100 at hanggang tatlong minarkahang parirala. Binibilang ng score ang mga pattern na karaniwan sa text na gawa ng AI. Palatandaan lang ang score at hindi nito masasabi kung sino ang sumulat. Ibinibigay ng **Buksan ang text sa Verify** ang buong resulta. [Ebidensya ng AI sa Lolly Verify](/info/verify-ai-evidence.html)
 
-### Mga patakaran ng organisasyon at ang signal sa pagsulat
+Hindi kasama sa dalawang pag-check ang mga nakatagong layer. Natatanggap ng agent sa nakabukas na dokumento ang parehong ulat ([Mga agent sa bukas na dokumento](/info/open-document-agents.html)).
+:::
 
-Sinusuri rin ng card sa export panel, layer por layer, ang mga patakaran ng organisasyon sa design system mo, tulad ng kapal at alignment ng text, aprubadong pares ng kulay o logo sa bawat surface. Ipinapakita ng bawat natuklasan ang pangalan ng layer sa itaas ng patakaran. Babala ang natuklasang paglabag sa kinakailangang patakaran, at tala ang sa patakarang payo lang. Ibinibigay ng natuklasan tungkol sa logo ang pangalan ng bawat logo mula sa catalog. Ang patakarang walang checker sa build na ito ay nakalistang hindi nasuri, hindi kailanman bilang nasunod. Inililista ng [Mga patakaran](/info/brand-studio.html#rules) ang mga patakaran, at inilalapat ng `lolly check` ang parehong mga ito sa naka-save na dokumento. Sa partner programme ng Lolly Work, sinusuri rin ng card ang mga marka ng kasosyong kumpanya ayon sa [partner kit](/info/manage/partner-programmes.html#partner-kits) nito, at sinasabi kung ano ang hindi nito nasukat.
-
-Ipinapakita ng parehong card ang signal sa pagsulat para sa text na iginuguhit ng dokumento: ang antas nito (wala, mahina, kapansin-pansin o malakas), saka ang pangungusap ng Lolly Verify na may score mula sa kabuuang 100 at hanggang tatlong na-flag na parirala, bawat isa kasama ang layer na kinalalagyan nito. Dinadala ng **Open the text in Verify** ang text na iyon sa [Lolly Verify](/#/verify) para sa buong pagsusuri. Ipinapaliwanag ng [Ebidensya ng AI sa Lolly Verify](/info/verify-ai-evidence.html) kung ano ang tinitimbang ng score. Signal ang score, hindi hatol. Binibilang ng score ang mga pattern na karaniwan sa nabuong sulatin at hindi nito masasabi kung sino ang sumulat ng mga salita. Hindi kasama ang mga nakatagong layer sa parehong pagsusuri, at sinasabi ng card kung ilan ang mga ito.
-
-Kasama sa kabuuang "dapat ayusin" ng card ang mga natuklasang paglabag sa kinakailangang patakaran ng organisasyon at ang malakas na signal sa pagsulat. Binibilang bilang mga dapat malaman ang mga natuklasang kaugnay ng payo. Hindi kailanman humaharang ang mga natuklasan: nananatiling magagamit ang Download, at walang kailangang i-dismiss o itala bilang eksepsyon. Nakukuha ng agent na gumagawa sa bukas na dokumento ang parehong ulat sa pamamagitan ng mga site tool nito ([Mga agent sa bukas na dokumento](/info/open-document-agents.html)).
-
-::: note Kailangan ng feature flag ang mga pagsusuri para sa print
-Sumasama sa parehong card ang mga pagsusuri para sa print (bleed, resolution, ink coverage at bilang ng mga plate) kapag in-on mo ang **Settings → Feature flags → Print preflight**. Sa ibang tool, lumalabas lang ang card kapag naka-on ang flag na iyon. Inilalarawan ng [Mag-export ng file](/info/exporting.html) ang mga pagsusuri para sa print.
+::: details Mga font, malaking text at pag-check para sa print
+- **Mga font.** Itinuturing na saklaw ang text na iginuguhit ng [fallback font](/info/fallback-fonts.html). Iniuulat ang script na walang fallback font. Nakalista para tingnan mo mismo ang text na nasa ibabaw ng larawan o gradient.
+- **Malaking text.** Para sa mga headline na 48 px pataas, iniuulat ng card sa export panel ang mga letrang hindi nakahanay sa iisang gilid, hindi pantay na pagitan ng mga letra at headline na mahirap basahin kapag kasinlaki ng thumbnail. Payo lang ang tatlong ito.
+- Kasama sa card ang **mga pag-check para sa print** (bleed, resolution, dami ng ink at bilang ng plate) kapag in-on mo ang **Print preflight** sa **Mga Setting**, sa ilalim ng **Karagdagang opsyon**. Sa ibang tool, lumalabas lang ang card kapag naka-on ang setting na iyon. Inilalarawan ang mga ito ng [Mag-export ng file](/info/exporting.html).
 :::
 
 <!--i:eti-monitor-->
 ## Pagpe-present
 
-Deck ang dokumento ng Lolly Design na binubuo ng mga artboard. Pindutin ang **Present** sa top bar at nagiging full-screen na slide ang bawat artboard, ayon sa pagkakasunod ng mga artboard sa canvas.
+Itakda sa **Mga Slide** ang menu sa tabi ng pangalan ng dokumento, pagkatapos ay pindutin ang **I-present**. Nagiging full-screen na slide ang bawat artboard. Buksan ang slide na ito, magdagdag ng artboard at mag-present.
 
-Nakasulat sa button ang **Preview** hanggang maging **Slides** ang **Design outcome** ng dokumento. Tumatakbo ang deck sa kopya ng mga na-render na artboard, kaya ibinabalik ka ng paglabas kung nasaan ka dati.
+::: try afternoon-slide
+:::
 
-Binubuksan ng arrow sa tabi ng **Present** ang **Present from this slide**, **Speaker view**, **Present with camera**, **Narrate**, **Auto-advance slides**, **Loop the deck (kiosk)** at **Export slides as video**.
-
-| Key | Ginagawa nito |
+| Key | Ang ginagawa nito |
 |---|---|
-| **Space**, `→`, **Page Down** | Susunod na hakbang o slide (o i-click ang strip sa kanang gilid) |
-| `←`, **Page Up** | Bumalik (o i-click ang strip sa kaliwang gilid) |
-| **Home**, **End** | Una o huling slide |
-| `O` | Overview: bawat artboard sa pagkakaayos mo sa canvas; i-click ang isa para buksan ito |
-| `S` | Speaker view: kasalukuyang slide, susunod na slide, mga tala at orasan sa ikalawang window |
-| `B` | Itim na screen; ibinabalik ng anumang key ang slide |
-| `F` | Bumalik sa fullscreen |
-| `K` | I-pause o simulan ulit ang kiosk deck |
-| **Escape** | Bumalik ng isang antas: mula overview patungong deck, mula deck patungong editor |
+| **Space** o `→` | Susunod na hakbang o slide |
+| `←` | Bumalik |
+| `S` | Speaker view na may susunod na slide, notes mo at orasan |
+| `O` | Overview ng lahat ng slide |
+| `B` | Itim na screen |
+| **Escape** | Bumalik sa editor |
 
-Lumalabas ang maliit na control bar kapag ginalaw mo ang pointer at nagtatago kapag tumigil ka. Kung hinaharang ng browser ang speaker pop-up, bumubukas ang speaker view bilang panel sa ibabaw ng deck. Para sa bawat artboard ang mga tala at hindi kailanman lumalabas sa slide.
+::: details Iba pang key, at pag-swipe sa touch screen
+Binubuksan ng arrow sa tabi ng **I-present** ang speaker view, narration, auto-advance, loop para sa kiosk at pag-export ng video.
 
-Sa touch screen, mag-swipe pakaliwa para sa susunod na hakbang o slide at pakanan para bumalik. Sinusundan ng **Slide** o **Fade** transition ang daliri mo at natatapos kapag binitawan mo. Buong tumutugtog ang **Cut**, **Morph** o **Fly between artboards** transition kapag binitawan mo. Walang binabago ang maikli at mabagal na swipe. Pinapanatili ng mga Web page box, video control, kahong nai-scroll at napiling text ang sarili nilang mga gesture, kaya hindi nagsisimula sa mga ito ang swipe. Gumagana gaya ng dati ang vertical scrolling at pinch zoom. Sa reduced motion, nagpapalit pa rin ang slide pero hindi sumusunod sa daliri mo.
+Nagpapasulong at nagpapabalik din ang **Page Down** at **Page Up**, at pumupunta sa una at huling slide ang **Home** at **End**. Ibinabalik ng `F` ang full screen at pini-pause ng `K` ang kiosk deck. Kung hinaharangan ng browser ang speaker pop-up, bumubukas ang speaker view sa ibabaw ng deck. Hindi kailanman lumalabas sa slide ang notes.
 
-- **Mga hakbang ng pagpapakita.** I-right-click ang kahon at piliin ang **Reveal at step 1**, **2** o **3** sa halip na **Always visible**. Lumalabas ang kahon kapag sumulong ka sa hakbang nito. Sabay na pumapasok ang mga kahong may parehong numero.
-- **Kiosk.** Bigyan ng **Length** ang artboard at mananatili roon ang deck nang ganoon katagal, saka uusad, na may manipis na progress bar. Idagdag ang `kiosk` sa link para umulit ang deck sa dulo, para sa signage.
-- **Mga stack ng sub-slide.** I-right-click ang artboard at piliin ang **Stack under the previous slide** para gawin itong hakbang ng slide na iyon. Isang card ang ipinapakita ng overview, at sinasabi ng **Stack** row ng inspector kung aling slide kabilang ang artboard.
-- **Morph.** Kapag ang magkasunod na slide ay parehong may kahong pareho ang pangalan sa **Morph match** (tulad ng `hero`), inililipat, nire-resize at pinapalitan ng kulay ng transition ang kahong iyon sa halip na mag-cut. Ganoon din ang ginagawa ng **Morph** transition para sa buong deck sa bawat magkatugmang pares.
-- **Pagsasalaysay.** Puwedeng basahin nang malakas ang **Speaker notes** ng bawat artboard. Sa **Document** section ng Inspector, pumili ng **Voice**, opsyonal na ikalawang boses para sa **Blend with**, ang **Speed** at **Lead-in** at **Tail** sa millisecond. Ipinapakita ng **Show captions when presenting** ang mga salita habang binibigkas ang mga ito. Tumatakbo sa device mo ang boses. Ang parehong mga tala ang nagiging soundtrack ng video export, audio ng slide sa PowerPoint export at pelikulang may pagsasalaysay sa [SCORM package](/info/create/exporting.html#scorm-course-packages).
+Mag-swipe pakaliwa para sa susunod na hakbang at pakanan para bumalik. Sariling galaw ng daliri ang gamit ng mga web page box, control ng video, box na nai-scroll at napiling text. Kapag naka-on ang reduced motion, nagbabago ang slide nang hindi sumusunod sa daliri mo.
+:::
 
-Link din ang deck. Binubuksan ng `?present` ang deck at pinipili ng `s=` ang slide: isang posisyon, artboard id o `id.step` para sa build step. Sumusunod ang address sa kasalukuyang slide, kaya sa slide na iyon bumubukas ang link na ipinapadala mo. Dinodokumento ng [Mga nakalaang URL parameter](/info/url-parameters.html#what-happens-on-open) ang pareho.
+::: details Paunti-unting paglabas, morph, mga kiosk deck at narration
+- **Paunti-unting paglabas.** I-right-click ang box at piliin ang **Ipakita sa step** 1, 2 o 3. Sabay na dumarating ang mga box na pareho ang numero.
+- **Kiosk.** Bigyan ng **Haba** ang artboard at uusad ang deck pagkatapos ng oras na iyon. Muling sinisimulan ng **I-loop ang deck (kiosk)**, o ng `kiosk` sa link, ang deck pagdating sa dulo.
+- **Mga stack.** I-right-click ang artboard at piliin ang **I-stack sa ilalim ng nakaraang slide** para gawin itong hakbang ng slide na iyon.
+- **Morph.** Bigyan ang box ng parehong pangalan sa **Morph match** sa dalawang slide. Gagalaw ang box at magbabago ang laki at kulay nito sa pagitan ng dalawa.
+- **Narration.** Binabasa nang malakas ng Lolly ang **Speaker notes** ng bawat artboard, sa device mo. Itakda ang **Boses**, ang pangalawang boses sa **Ihalo sa**, ang **Bilis**, ang **Panimula** at ang **Dulo** sa seksyong **Dokumento** ng Inspector. Ipinapakita ng **Ipakita ang mga caption kapag nagpe-present** ang mga salita. Ang parehong notes ang nagiging tunog ng video, audio ng slide sa PowerPoint file at pelikula sa [SCORM package](/info/exporting.html#scorm-course-packages).
+:::
 
-**Present with camera** ang naglalagay ng ang camera mo, isang logo at caption ng pangalan sa ibabaw ng mga slide, na may mga pribadong kontrol at naka-save na scene; tingnan ang [Pagpe-present na may camera](/info/presenting.html). Puwedeng gamitin ng **Web page** box ang clicker habang nagsasalita ka kapag in-on mo ang **Make interactive** sa inspector nito. Sa hakbang nitong **Focus on click**, kinokontrol ng Up at Down ang page habang ipinagpapatuloy ng Next ang deck. Sinasaklaw ng [Mga live na page na gumagamit ng clicker](/info/interactive-pages.html) ang mga focus style, scroll stop at pag-apruba ng site.
+::: details Mga link sa slide, camera mo at mga live na web page
+- Idagdag ang `?present` sa link para buksan ang deck, at ang `s=` para piliin ang slide ayon sa posisyon, artboard id o `id.step`. Sumusunod ang address sa slide na kinaroroonan mo. [Mga nakareserbang URL parameter](/info/url-parameters.html#what-happens-on-open)
+- Inilalagay ng **Mag-present gamit ang camera** ang camera mo, isang logo at pangalan mo sa ibabaw ng mga slide. [Pag-present gamit ang camera](/info/presenting.html)
+- Puwedeng sumunod sa clicker ang box na **Web page** kapag naka-on ang **Gawing interactive**. [Mga live na pahinang sumusunod sa clicker](/info/interactive-pages.html)
+:::
 
 <!--i:eti-map-pin-->
 ## Saan susunod
 
-- **[Text sa Lolly Design](/info/text-composition.html)**: pag-edit ng text sa canvas, pagpapadaloy ng mga artikulo sa mga frame at typography.
-- **[Pag-animate](/info/animating.html)**: mga keyframe, lalim, scene camera at Lift layer.
-- **[Lolly Chart](/info/chart.html)**: talahanayang iginuhit bilang vector, statistical, 3-D o cinematic na chart, na hawak ng kahon tulad ng ibang tool.
-- **[Mag-import ng design](/info/design-import.html)**: buksan ang mga Figma, Penpot, Illustrator, InDesign, Affinity at DXF file bilang mga nae-edit na kahon, at ang mga editing timeline bilang sequence.
-- **[Magbahagi ng design na may mga patakaran](/info/create-a-tool.html)**: gawing tool ang dokumento ng Lolly Design na may mga input lang na pinili mo.
-- **[Mag-export ng file](/info/exporting.html)**: mga format, laki, print unit at video.
+- [Text sa Lolly Design](/info/text-composition.html): mga text frame, column at typography.
+- [Mag-import ng design](/info/design-import.html): magbukas ng Figma, Penpot, Illustrator, InDesign at Photoshop file.
+- [Magbahagi ng design na may mga panuntunan](/info/create-a-tool.html): gawing tool ang design para sa team mo.
+- [Mag-export ng file](/info/exporting.html): mga format, laki at print.

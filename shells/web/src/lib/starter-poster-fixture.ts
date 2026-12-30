@@ -8,6 +8,7 @@
  * network dependency.
  */
 import type { InputValue } from '../../../../engine/src/inputs.ts';
+import { HEX_COLOUR_RE } from './starter-colour.ts';
 
 export const STARTER_POSTER_TOOL_ID = 'design';
 export const STARTER_POSTER_TEMPLATE_ID = 'brand-starter';
@@ -23,7 +24,6 @@ export const STARTER_ACCENT_SWATCHES: ReadonlyArray<{ hex: string; label: string
   { hex: '#BE522A', label: 'Orange' },
 ];
 
-const HEX_COLOUR_RE = /^#[0-9a-f]{6}$/i;
 
 const OFFLINE_POSTER_ART_SVG = [
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1200" width="720" height="1200">',
@@ -44,24 +44,7 @@ const OFFLINE_POSTER_ART_SVG = [
 export const OFFLINE_STARTER_POSTER_SVG =
   `data:image/svg+xml;charset=utf-8,${encodeURIComponent(OFFLINE_POSTER_ART_SVG)}`;
 
-let pendingStarterColour: string | null = null;
-
-/** Stage a one-shot accent colour chosen on the greeting card for the starter poster. */
-export function setPendingStarterColour(hex: string | null): void {
-  pendingStarterColour = hex && HEX_COLOUR_RE.test(hex.trim()) ? hex.trim() : null;
-}
-
-/** Peek at the staged starter colour without consuming the handoff. */
-export function peekPendingStarterColour(): string | null {
-  return pendingStarterColour;
-}
-
-/** Consume the one-shot accent colour staged from the greeting card. */
-export function takePendingStarterColour(): string | null {
-  const colour = pendingStarterColour;
-  pendingStarterColour = null;
-  return colour;
-}
+export { peekPendingStarterColour, setPendingStarterColour, takePendingStarterColour } from './starter-colour.ts';
 
 type StarterBox = { [key: string]: InputValue | undefined };
 

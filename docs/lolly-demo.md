@@ -2,21 +2,28 @@
 
 lolly.tools opens with Lolly Demo, a sample design system with its own colours, type, logos and icons. Open a piece and change the words.
 
-::: try beach-poster beach-slide beach-ticket
+::: try photo-spring photo-beach photo-afternoon
 :::
 
 When you are ready, [put your own brand in](/info/quickstart.html#put-your-brand-in) or switch to **Lolly Starter**, a blank design system, in [Settings → Design systems](/#/settings?focus=design-systems-section).
 
 ## Colours
 
-The palette is called Opal. It has 31 named colours and six [colourways](/info/colourways.html). These are the same three pieces in the Afternoon colourway.
-
-::: try afternoon-poster afternoon-slide afternoon-ticket
-:::
+The palette is called Opal. It has 31 named colours and six [colourways](/info/colourways.html).
 
 ::: details All 31 colours
 ::: figure lolly-demo-opal
 :::
+:::
+
+## Photographs
+
+Lolly Demo has 98 photographs taken with a camera. They are public domain (CC0), so use them in any work. Open [Assets](/#/a) and choose **Photos**.
+
+::: try sunrise-poster tram-poster donut-post
+:::
+
+::: try wildlife-slide piano-slide
 :::
 
 ## Type and icons
@@ -41,7 +48,7 @@ Outfit for headings, SUSE for text, SUSE Mono for code.
 
 Australian animals, one for each kind of work.
 
-- ![A koala holding a spearmint lolly](/info/mascots/koala.webp) **Koala** Builders
+- ![A koala holding a spearmint lolly](/info/mascots/koala.webp) **Koala** Tool makers
 - ![A smiling quokka sitting up with a spearmint lolly](/info/mascots/quokka.webp) **Quokka** Creators
 - ![A platypus holding a lolly stick in its bill](/info/mascots/platypus.webp) **Platypus** Operators
 - ![A kookaburra holding a lolly in its beak](/info/mascots/kookaburra-lolly.webp) **Kookaburra** Developers

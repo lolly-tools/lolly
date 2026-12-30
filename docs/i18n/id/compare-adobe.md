@@ -1,8 +1,8 @@
 # Lolly dan Adobe
 
-_Terakhir diperiksa: 28 September 2026._
+Lolly dapat mengonversi, mengekspor dan menandatangani file, serta membuat grafik merek sehari-hari, tanpa akun Creative Cloud. Penyuntingan foto yang mendetail dan karya seni yang rumit tetap menjadi bagian Photoshop, Illustrator dan InDesign.
 
-Jika Anda menggunakan Photoshop, Illustrator atau InDesign untuk file sehari-hari, halaman ini menjelaskan pekerjaan mana yang dapat diambil alih Lolly dan mana yang tetap dilakukan di Adobe.
+_Terakhir diperiksa: 28 September 2026._
 
 <!--i:eti-award-->
 ## Yang lebih baik dilakukan Adobe

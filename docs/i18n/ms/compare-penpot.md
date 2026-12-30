@@ -1,8 +1,8 @@
 # Lolly dan Penpot
 
-_Semakan terakhir: 28 September 2026._
+Penpot adalah untuk mereka bentuk antara muka dan prototaip, dan Lolly adalah untuk membuat fail siap daripada reka bentuk. Kedua-duanya sumber terbuka dan membaca token reka bentuk yang sama, jadi satu pasukan boleh menggunakan kedua-duanya bersama.
 
-Jika pasukan anda mereka bentuk dalam Penpot, Lolly berfungsi bersama Penpot. Kedua-duanya sumber terbuka dan membaca token reka bentuk yang sama. Halaman ini menyatakan tugas yang sesuai untuk setiap satu.
+_Semakan terakhir: 28 September 2026._
 
 <!--i:eti-award-->
 ## Apa yang Penpot lakukan dengan lebih baik

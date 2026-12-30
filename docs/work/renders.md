@@ -186,7 +186,7 @@ The URL must match `notify.webhook.url` or an origin in [`automation.callbacks.a
 | `outputToken` | `outputToken` | a token that reads them for 24 hours |
 | `error` | | `{ code, message }` after a failure |
 
-Send `outputToken` in the `x-lw-render-token` header. It reads that job's files and nothing else, under the job owner's current grants, so the receiver needs no account.
+Send `outputToken` in the `x-lw-render-token` header. It reads only that job's files, under the job owner's current grants, so the receiver needs no account.
 
 Signing headers, retries and recorded results are the same as for [job callbacks](automation-api.md#callbacks). A redirect counts as a failure. The job's `callback` record shows each attempt, and `acknowledged` means that the receiver answered with a 2xx status. The same idempotency key with another URL answers `409 IDEMPOTENCY_KEY_REUSED`.
 :::

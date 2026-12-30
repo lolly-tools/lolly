@@ -1,17 +1,18 @@
 {
   "id": "brand-starter",
-  "name": "Brand contours",
+  "name": "Folded flower",
   "category": "Brand",
-  "description": "Organic linework with space around it and no background.",
+  "description": "Six folded petals grown from one line, edge to edge.",
   "values": {
-    "seedShape": "burst",
-    "background": "transparent",
+    "seedShape": "line",
+    "symmetry": "radial-6",
+    "background": "{color.semantic.surface}",
     "color1": "{color.semantic.primary}",
     "color2": "{color.semantic.secondary}",
-    "color3": "{color.semantic.text}",
-    "weight": 6,
-    "density": 40,
-    "steps": 250
+    "color3": "{color.semantic.primary}",
+    "weight": 4,
+    "density": 50,
+    "steps": 700
   },
   "galleryCover": true,
   "galleryTheme": "light"

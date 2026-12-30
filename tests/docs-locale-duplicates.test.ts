@@ -3,7 +3,8 @@
  * A documentation translation filed under the wrong language.
  *
  * Two checks over docs/i18n: no two languages share more than a few long lines, and no
- * Simplified Chinese file has characters that only Traditional Chinese uses. A line that
+ * Simplified Chinese file has characters that only Traditional Chinese uses, except one the
+ * English page shows as an example. A line that
  * is still in English is left out of the count, because every language has those until the
  * next translation run.
  *
@@ -11,24 +12,10 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 
 const DOCS = new URL('../docs/', import.meta.url);
 const I18N = new URL('i18n/', DOCS);
-
-/**
- * KNOWN GAP: these Simplified Chinese pages have the Traditional Chinese text of zh-hant
- * and need a new translation. When a page has one, delete it from this list. The last test
- * fails for a page that is listed and has no Traditional text.
- */
-const ZH_NEEDS_TRANSLATION: ReadonlySet<string> = new Set([
-  'ai-stance', 'ask', 'batch', 'brand-studio', 'compare', 'compare-adobe', 'compare-brand-portals',
-  'compare-canva', 'compare-converters', 'compare-figma', 'compare-penpot', 'compare-render-apis',
-  'creative-rights', 'creators', 'dashboard', 'data-transfer', 'design', 'exporting', 'extension',
-  'fallback-fonts', 'faq', 'find-your-work', 'how-lolly-works', 'index', 'make-something', 'operators',
-  'organisation', 'overview', 'partners', 'positioning', 'privacy', 'profile', 'quickstart', 'using',
-  'verify-yourself',
-].map((slug) => `${slug}.md`));
 
 /** Common characters that Simplified Chinese writes another way. */
 const TRADITIONAL_ONLY = new RegExp('['
@@ -51,7 +38,7 @@ test('no two languages share more than a few long lines', () => {
   assert.ok(langs.length > 20, `expected the documentation languages, found ${langs.length}`);
   const lines = new Map(langs.map((lang) => {
     const dir = new URL(`${lang}/`, I18N);
-    const pages = pagesOf(dir).filter((file) => lang !== 'zh' || !ZH_NEEDS_TRANSLATION.has(file));
+    const pages = pagesOf(dir);
     return [lang, new Set(pages.flatMap((file) => linesOf(new URL(file, dir)))
       .filter((line) => line.length >= LONG_LINE && !english.has(line)))] as const;
   }));
@@ -65,21 +52,17 @@ test('no two languages share more than a few long lines', () => {
   assert.deepEqual(same, []);
 });
 
-test('Simplified Chinese files have no Traditional Chinese text', (t) => {
+test('Simplified Chinese files have no Traditional Chinese text', () => {
   const dir = new URL('zh/', I18N);
-  const catalogs = ['site.json', 'site/formats.json', 'site/import.json'].map((file) => new URL(file, dir));
-  const pages = pagesOf(dir).filter((file) => !ZH_NEEDS_TRANSLATION.has(file)).map((file) => new URL(file, dir));
+  const catalogs = ['site.json', 'site/formats.json'].map((file) => new URL(file, dir));
+  const pages = pagesOf(dir).map((file) => new URL(file, dir));
   const wrong = [...catalogs, ...pages, new URL('../shells/web/src/locales/zh.json', import.meta.url)]
-    .map((file) => ({ file, found: traditional(file) }))
+    .map((file) => {
+      const source = new URL(file.pathname.split('/').at(-1)!, DOCS);
+      const shown = file.pathname.endsWith('.md') && existsSync(source) ? traditional(source) : [];
+      return { file, found: traditional(file).filter((character) => !shown.includes(character)) };
+    })
     .filter(({ found }) => found.length)
     .map(({ file, found }) => `${file.pathname.split('/').slice(-2).join('/')}: ${found.slice(0, 12).join('')}`);
   assert.deepEqual(wrong, []);
-  t.diagnostic(`${ZH_NEEDS_TRANSLATION.size} zh pages still have the Traditional Chinese text and need a new translation`);
-});
-
-test('a listed zh page is taken off the list when it has its own translation', () => {
-  const dir = new URL('zh/', I18N);
-  const present = new Set(pagesOf(dir));
-  const done = [...ZH_NEEDS_TRANSLATION].filter((file) => !present.has(file) || !traditional(new URL(file, dir)).length);
-  assert.deepEqual(done, [], 'delete these pages from ZH_NEEDS_TRANSLATION');
 });

@@ -19,7 +19,7 @@ Run the commands from the root of a checkout ([Clone and set up](/info/contribut
 <!--i:eti-code-->
 ## Write the token document
 
-Three sets and two themes: `base` holds the named values, and `light` and `dark` point the seven colour roles at them. This document uses Lolly Demo's values, trimmed:
+Three sets and two themes: `base` has the named values, and `light` and `dark` point the seven colour roles at them. This document uses Lolly Demo's values, trimmed:
 
 ```json
 {
@@ -190,7 +190,7 @@ pnpm run validate:catalog
 <!--i:eti-search-->
 ## Check from a terminal
 
-1. **Read the brief.** `lolly system context --json` lists the colours by name, the type roles, the logo for each ground and the house rules. Its `origin` says which design system answered. Check each count against what you wrote.
+1. **Read the brief.** `lolly system context --json` lists the colours by name, the type roles, the logo for each ground and the house rules. Its `origin` shows which design system answered. Check each count against what you wrote.
 2. **Read a tool's inputs.** `lolly describe quote-card` lists each input, its type and its default.
 3. **Render one piece in three shapes.**
 

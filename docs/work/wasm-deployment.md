@@ -20,7 +20,7 @@ Kubewarden evaluates Kubernetes admission requests. It does not run the Lolly Wo
 PostgreSQL or the browser render worker, so keep the policy decision separate from the
 application runtime decision.
 
-[How Lolly uses Kubewarden](kubewarden.md) says what the policies check and what an
+[How Lolly uses Kubewarden](kubewarden.md) covers what the policies check and what an
 administrator sees.
 
 <!--i:eti-shield-check-->
@@ -89,7 +89,7 @@ assume SQL, key-value, TLS or telemetry interfaces exist on every component host
 
 Record the runtime inside the shim you choose, too. The released
 [runwasi Wasmtime shim 0.6.1](https://github.com/containerd/runwasi/blob/containerd-shim-wasmtime/v0.6.1/Cargo.toml)
-uses Wasmtime 36.0.10, while the current WASI guidance names Wasmtime 46 or newer for
+uses Wasmtime 36.0.10, while the current WASI guidance asks for Wasmtime 46 or newer for
 final 0.3 support, and upgrading a standalone Wasmtime binary does not upgrade the shim.
 SpinKube has its own
 [compatibility matrix](https://www.spinkube.dev/docs/install/compatibility-matrices/).

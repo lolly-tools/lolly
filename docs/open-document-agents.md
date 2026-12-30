@@ -11,7 +11,7 @@ There are five ways in:
 | Way in | Where it works | What the agent needs |
 |---|---|---|
 | [An invitation from Share](#invite-an-agent-from-share) | Any tool, on an instance with an agent relay | The Lolly plugin in ChatGPT, a remote MCP client or Lolly's local MCP server |
-| [Ask an agent](#ask-an-agent-in-the-desktop-app) | Lolly Design, in the Lolly app for Mac | Claude Code or Codex installed and signed in on the same computer; no MCP setup |
+| [Ask an agent](#ask-an-agent-in-the-desktop-app) | Lolly Design, in the desktop app | Claude Code, Codex, Gemini CLI, Ollama or LM Studio on the same computer, with no MCP setup |
 | [The desktop app](#in-the-desktop-app) | Lolly Design, in the Lolly desktop app on the same computer | Lolly's local MCP server |
 | [A pairing code](#in-a-browser-with-a-pairing-code) | Lolly Design, in a development build or a self-hosted build that allows it | Lolly's local MCP server |
 | [Site tools in the browser](#site-tools-in-the-browser-webmcp) | The page itself, in a browser that supports site tools | The browser's own agent |
@@ -23,7 +23,7 @@ To invite ChatGPT to edit one document, open **Share > Invite an agent** in that
 
 ::: timeline
 - <!--i:people--> **Choose access.** Use **Can read** for review. Editing requires your own edit access. Give the agent a name so collaborators recognise it in **People**.
-- <!--i:link--> **Choose Copy agent instructions.** The instructions carry the invitation, the tool's guidance and the setup steps for each kind of agent.
+- <!--i:link--> **Choose Copy agent instructions.** The instructions include the invitation, the tool's guidance and the setup steps for each kind of agent.
 - <!--i:sparkle--> **Paste them to your agent.** The agent calls `lolly_live_connect` with the `invitation` and its `client` name, and joins this document even when several documents and agents share the relay.
 - <!--i:check--> **Watch it work.** The agent appears in People. Each change arrives as one undo step labelled with the agent's name.
 :::
@@ -36,23 +36,23 @@ How the agent connects depends on what it runs in:
 - **A client that takes a remote MCP URL with bearer headers** can use the relay's `/live/mcp` endpoint with the invitation token as its bearer credential, and call `lolly_live_connect` with `client` only. That endpoint lists only the nine document tools. It has no access to server files, server tokens or rendering outside the invited document.
 - **Lolly's local MCP server** calls `lolly_live_connect` with the invitation once, and later calls use that local connection.
 
-On an instance with no relay, Share offers **Agent instructions** instead: the Lolly skill, the tool's guidance and a link that carries the current inputs. That handoff gives the agent no access to the open document. The agent works from the link.
+On an instance with no relay, Share offers **Agent instructions** instead: the Lolly skill, the tool's guidance and a link with the current inputs. That handoff gives the agent no access to the open document. The agent works from the link.
 
 <!--i:eti-chat-->
 ## Ask an agent in the desktop app
 
-The Mac app can send one request to an agent tool you already use in a terminal, with no setup. Open Lolly Design and choose **Ask an agent** in the Lolly menu.
+The desktop app can send one request to an agent you already have on your computer. Open Lolly Design and choose **Ask an agent** in the Lolly menu.
 
 ::: timeline
-- <!--i:search--> **Lolly looks on this computer.** The search starts only when you open the panel. Lolly can ask Claude Code and Codex. Lolly lists Gemini CLI, GitHub Copilot CLI, agent apps and local model servers, but does not ask them yet.
-- <!--i:shieldcheck--> **Allow the agent once.** Before the first request to each agent, the panel says where the request goes, under whose account and who pays. Claude Code sends to Anthropic and Codex to OpenAI, under the account that tool is signed in with, paid by your plan with that provider.
+- <!--i:search--> **Lolly looks on this computer.** The search starts only when you open the panel. Lolly can ask Claude Code, Codex, Gemini CLI, Ollama and LM Studio. GitHub Copilot CLI and other agent apps are listed, and cannot take a request yet.
+- <!--i:shieldcheck--> **Allow the agent once.** Before the first request to each agent, the panel shows where the request goes, under whose account and who pays. Claude Code, Codex and Gemini CLI send the request to their provider, under the account you signed in with. With Ollama or LM Studio, the request stays on your computer.
 - <!--i:sparkle--> **Say what to change.** Lolly sends your request with the open document, in the same read model a connected agent gets. Uploaded pictures are left out.
 - <!--i:check--> **Watch the change arrive.** The agent appears in People while it works. Its answer is one step in your history, and Undo takes the answer back. If you edit the document while the agent works, your edit wins and the answer is not applied.
 :::
 
-The agent runs with no tools: it cannot read your files, run commands or browse. Lolly starts the agent from a fixed command with your request on its input, in an empty temporary folder. The agent gets only the environment variables it needs to find its own sign-in; API keys set in the environment stay behind. Lolly stops the agent after five minutes or when you press **Stop**. The answer can only add, duplicate, remove, reorder or change layers. Lolly checks every change before the document takes any of them. If the tool is not signed in, the panel says so; sign in to the tool in a terminal and ask again.
+The agent runs with no tools: it cannot read your files, run commands or browse. Lolly starts the agent from a fixed command with your request on its input, in an empty temporary folder. The agent gets only the environment variables it needs to find its own sign-in; API keys set in the environment stay behind. Lolly stops the agent after five minutes or when you press **Stop**. The answer can only add, duplicate, remove, reorder or change layers. Lolly checks every change before the document takes any of them. If the panel shows that the tool is not signed in, sign in to the tool in a terminal and ask again.
 
-On a managed instance the organisation's AI policy decides whether **Ask an agent** and **Allow AI control** appear ([Manage organisation AI policy](/info/work-ai-policy.html)).
+On a managed instance the organisation's AI policy controls whether **Ask an agent** and **Allow AI control** appear ([Manage organisation AI policy](/info/work-ai-policy.html)).
 
 <!--i:eti-monitor-->
 ## In the desktop app
@@ -78,7 +78,7 @@ The nine document tools are the same whichever way the agent joined:
 | Tool | Does |
 |---|---|
 | `lolly_live_connect` | Joins the document the `invitation` selects. Without one, connects to the desktop app when Allow AI control is on, or opens a local browser pairing. `client` gives the agent's name in People. |
-| `lolly_live_status` | Says whether an editor is connected. With `wait`, waits up to 120 seconds for the person to type the code. |
+| `lolly_live_status` | Reports whether an editor is connected. With `wait`, waits up to 120 seconds for the person to type the code. |
 | `lolly_live_context` | The open tool's input schema, safe current values, permissions, design brief and current design system. In Lolly Design it adds the exact layer fields and authoring guidance. Read it before editing. |
 | `lolly_live_find` | Compact matches by text, name, kind or stable id. `limit` and `offset` page the results. |
 | `lolly_live_document` | The open tool, its capabilities, inputs, canvas size and revision. In Lolly Design it adds rows with stable ids and the selection; `ids`, `artboardId`, `selection` and `fields` read only the part you need. Uploaded file bytes are left out. |
@@ -105,7 +105,7 @@ The connection keeps its latest 128 receipts. Older transaction ids are refused,
 <!--i:eti-eye-->
 ## What you see while it works
 
-The agent appears in **People** with an **AI agent** tag, its own colour and its current activity. Changed layers carry temporary outlines and a note naming the agent. These cues stay outside the artwork and exports.
+The agent appears in **People** with an **AI agent** tag, its own colour and its current activity. Changed layers have temporary outlines and a note with the agent's name. These cues stay outside the artwork and exports.
 
 You stay in charge of the session:
 
@@ -113,7 +113,7 @@ You stay in charge of the session:
 - **Disconnect agent** in People ends the connection, and **End agent invitations** in Share ends every invitation you made.
 - Agent edits use the ordinary collaboration and history path: other people keep editing, and the agent cannot undo a newer history entry of yours.
 
-Agent presence travels on the inviter's own collaboration connection. Lolly Work 1.1.0 and later keep the agent roster in presence. Older Lolly Work servers drop that roster. Other people on those servers see the agent's edits without its name in People or the change cues. Agent edit labels name the agent; the inviting member remains the collaboration author.
+Agent presence uses the inviter's own collaboration connection. Lolly Work 1.1.0 and later keep the agent roster in presence. Older Lolly Work servers drop that roster. Other people on those servers see the agent's edits without its name in People or the change cues. Agent edit labels show the agent's name; the inviting member remains the collaboration author.
 
 <!--i:eti-globe-->
 ## Site tools in the browser (WebMCP)
@@ -124,7 +124,7 @@ Start with `lolly_read_context` to learn the active project, tool, design system
 
 In a mounted Lolly Design editor, `lolly_read_document` and `lolly_find_layers` return stable layer ids, selection, canvas size and revision. `lolly_read_document_context` gives the exact layer field definitions and supported authoring operations. `lolly_apply_document_changes` requires `documentId`, `ifRevision`, `transactionId` and a history `label`; keep the same transaction id and arguments when retrying. Changes use the live editor's validation and become one undo step. `lolly_preview_document` returns the rendered SVG, and `lolly_undo_document_changes` takes back only the browser agent's newest step.
 
-Each applied change also returns `feedback`, the same feedback a person sees in Lolly Design's **Before you export** card. It has a short summary, the writing score and band before and after the change, and the house-rule findings that are new or changed on the touched layers, each with its layer id. `lolly_check_document` reads the whole report without changing anything. The report holds every house-rule finding, the writing score for the visible text with its strongest flagged phrases and their layer ids, and the count of hidden layers left out. The writing score is a signal, not a verdict. Read the feedback, revise the named layers where it applies and check again. No change is refused because of the feedback.
+Each applied change also returns `feedback`, the same feedback a person sees in Lolly Design's **Before you export** card. It has a short summary, the writing score and band before and after the change, and the house-rule findings that are new or changed on the touched layers, each with its layer id. `lolly_check_document` reads the whole report without changing anything. The report lists every house-rule finding, the writing score for the visible text with its strongest flagged phrases and their layer ids, and the count of hidden layers left out. The writing score is a signal, not a verdict. Read the feedback, revise the named layers where it applies and check again. No change is refused because of the feedback.
 
 The browser agent appears in People on its first document action. The person can pause or disconnect the agent there. Leaving the document closes its agent session, and late requests cannot act in the next view. Other tools support discovery and inspection through these site tools; their inputs stay editable through the ordinary interface.
 
@@ -152,5 +152,5 @@ The VM sidecar recipe is `deploy/docker/live-relay.compose.yml`. Apply it beside
 :::
 
 ::: details How the relay keeps credentials apart
-The browser sends its attachment secret in the first socket frame; agent credentials travel in Authorization headers. A copied invitation keeps the agent secret in its URL fragment. Each grant has separate browser and agent credentials and is bound to one document and one originating editor site. The first agent to join identifies itself on the connection; another agent needs its own invitation.
+The browser sends its attachment secret in the first socket frame; agent credentials go in Authorization headers. A copied invitation keeps the agent secret in its URL fragment. Each grant has separate browser and agent credentials and is bound to one document and one originating editor site. The first agent to join identifies itself on the connection; another agent needs its own invitation.
 :::

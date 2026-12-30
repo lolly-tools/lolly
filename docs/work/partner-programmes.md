@@ -1,6 +1,6 @@
 # Partner programmes
 
-A partner programme decides what one kind of outside partner gets, such as distributors, resellers or
+A partner programme sets what one kind of outside partner gets, such as distributors, resellers or
 agencies. You name each programme, because Lolly Work has no fixed list of partner types.
 
 Someone in a programme sees only what their programmes include. Your own people are unaffected.
@@ -47,7 +47,7 @@ Trying a programme out on your own account cannot lock you out.
 ### What partners can never do
 
 One fixed list of actions is all a partner can ever be allowed, whatever a role default or a grant
-says. It applies to everyone in a programme, to a programme's agent tokens and to an admin viewing
+allows. It applies to everyone in a programme, to a programme's agent tokens and to an admin viewing
 as a partner. The list: `catalog.read`, `tool.use`, `session.view`, `session.create`,
 `session.edit`, `session.delete`, `session.share`, the `comment.*` actions, `collab.join`,
 `project.create`, `export.download`, `export.request`, `export.server`, `link.create` and
@@ -125,7 +125,7 @@ never gives the whole source away. When the folder you choose has other folders,
 above the button lists them, for example "This includes Internal (2) and Internal/Roadmaps (1)",
 so you can check what comes with your choice before you press the button.
 
-The folder decides everywhere a partner meets those files: the catalog, the files themselves,
+The folder applies everywhere a partner meets those files: the catalog, the files themselves,
 links they make and search. A file outside the folder answers as if it did not exist for them.
 When the end date passes, the files go at once. Deleting a company or a programme removes its
 folders. A source enabled a moment ago is listed as syncing until its first sync finishes.
@@ -135,7 +135,7 @@ OneDrive/SharePoint by directory, Brandfolder by section. Google Drive reads one
 you turn on `recursive` ([Google Drive](providers/gdrive.md)).
 
 With the [licence gate](#licences) on, a folder's files reach partners only as their licence
-records allow. When you choose a folder, the form says how many of its files have no licence
+records allow. When you choose a folder, the form shows how many of its files have no licence
 record, and **These files are ours** marks the folder as your own in the same save.
 
 <!--i:eti-shield-check-->
@@ -145,10 +145,10 @@ The licence each file records can decide what reaches partners. One setting choo
 `policy.catalog.partnerRights`:
 
 - **`gate`.** A catalog file reaches a partner, or anyone holding a link a partner made, only when
-  one of four things holds: its recorded licence lets the file be passed on, your team marked it as
+  one of four things is true: its recorded licence lets the file be passed on, your team marked it as
   your own, its type is exempt or a programme manager chose to share that file anyway with that
   programme or company.
-- **`report`.** Nothing partners receive changes. The licence report says what the gate would hold
+- **`report`.** Nothing partners receive changes. The licence report lists what the gate would hold
   back, so you can prepare before you turn the gate on.
 
 When the setting is absent, the instance decides once, at its first start on this release: a new
@@ -163,30 +163,30 @@ templates, rules tools, user tools and brand skills, plus a company's own files 
 
 **What the gate covers.** For a person or an agent token in a programme: the catalog feed, the
 files themselves, browsing, search (including live results from a provider), the organisation
-MCP's asset search and the links they make. A held file is absent, and nothing tells a
-partner that more may come. A server render or compile that uses a held file, through a template's
+MCP's asset search and the links they make. A held file is absent, and partners get no
+note that more may come. A server render or compile that uses a held file, through a template's
 values, the company's details or the caller's own values, answers `422 ASSET_HELD` with each file:
 "This render uses a file that is not available to you: `<ids>`." In report mode, renders are
 unchanged.
 
 ### Mark your own files
 
-Most brand teams never recorded a licence on their own logos and photographs. A mark says once
-that a set of files is your own, so they travel to partners:
+Most brand teams never recorded a licence on their own logos and photographs. A mark records once
+that a set of files is your own, so partners get them:
 
 - **One file** (`asset:<id>`), **a folder** of a connected source (`folder:<provider>/<path>`),
   **a whole source** (`provider:<id>`) or **a pack's id prefix** (`prefix:<prefix>/`).
 - The holder starts as the workspace's name. The terms start as "Published by `<holder>` for the
   people and partner programmes of this workspace to use in their work. Not an open licence."
-- A marked file travels as "Owner-published, not an open licence", and partners read that in its
-  details. The mark is your own statement: "Recorded as `<holder>`'s own statement by `<name>` on
+- A marked file reaches partners as "Owner-published, not an open licence", and they read that in
+  its details. The mark is your own statement: "Recorded as `<holder>`'s own statement by `<name>` on
   `<date>`. Lolly does not check ownership."
-- A mark reaches only files that declare nothing of their own. A file's own licence, a provider's
-  value and a reviewed licence are never replaced. A licence record answers before any mark, and
+- A mark applies only to files with no licence declaration of their own. A file's own licence, a
+  provider's value and a reviewed licence are never replaced. A licence record answers before any mark, and
   the narrowest mark wins: one file, then the deepest folder, then the source, then the longest
   prefix.
-- Pack files that declare a licence identifier the rules do not read cannot take a mark. The report
-  groups them by id prefix and says: "The owner can record these as owner-published in the pack, or
+- Pack files with a licence identifier the rules do not read cannot take a mark. The report
+  groups them by id prefix and shows: "The owner can record these as owner-published in the pack, or
   the rules can be widened. Ask your Lolly administrator."
 
 You can also **record the licence** of one file that records none, as your workspace's own record
@@ -218,18 +218,18 @@ Nothing is written unless every file qualifies: a file outside the audience's fe
 - **A link a partner makes** includes only what their gated feed has. A held file is refused when
   they make the link.
 - **A link your own people make** leaves held files out, unless its maker chose them. A dry run
-  (`POST /api/v1/links?dryRun=1`) lists what travels and what is held, with the reason, and writes
+  (`POST /api/v1/links?dryRun=1`) lists what is sent and what is held, with the reason, and writes
   nothing. Staff may then include held files with `includeHeld: true` and a note; partners cannot.
   A held file left out is never counted as "no longer available".
 - **Every collection ZIP** a link serves starts with `CREDITS.txt` and `credits.json`, the same
-  credits a `.lolly` pack has. A held file a member of staff chose to carry is credited
+  credits a `.lolly` pack has. A held file that a member of staff included is credited
   "included by the sender, who chose to carry bytes held back by default".
 - **The collection link page** shows one credit line for a file whose licence asks for a credit,
   with the licence and the source.
 
 ### The Licences card
 
-![The Licences card for Resellers, EMEA: the gate set in configuration, 1 of 17 files held back because its licence is not recorded, and the sources that travel, most of them exempt](shots/partner-licences.svg)
+![The Licences card for Resellers, EMEA: the gate set in configuration, 1 of 17 files held back because its licence is not recorded, and the sources partners get, most of them exempt](shots/partner-licences.svg)
 
 In this example one logo in the Partner logos collection records no licence, so the gate holds the
 logo back: the row reads "Licence not recorded: 1". To send the logo, mark the file as your own
@@ -239,13 +239,13 @@ with **Mark** on its page in the catalog, which records the logo as owner-publis
 The programme's **Licences** card shows, for one programme:
 
 - the mode and its reason;
-- what travels and what is held back, source by source, with the reason for each held file;
+- what partners get and what is held back, source by source, with the reason for each held file;
 - **These are ours** on a folder or source row. The holder and terms are filled in, the sentence
   says the mark is your own statement and that Lolly does not check ownership, and one
   confirmation records the mark;
 - **Share anyway** for one held file or several at once, with a note;
 - **Shared anyway**, with who chose each file and when, and **Withdraw**;
-- pack files held back, by id prefix, with what each declares;
+- pack files held back, by id prefix, with the licence identifier of each;
 - the published templates that start with files an audience will not receive, such as "Partner
   price sheet uses 2 files held back from Northwind IT";
 - the links your people made that would lose files;
@@ -288,11 +288,11 @@ joining the programme. There are two kinds:
   between light and dark, which moves every colour the tool takes from the design system. Untick
   it to keep the template's own.
 - **A Share with rules file.** Make it in Design with **Share with rules**, download the `.lolly`
-  file and upload it under **Publish a template**. The designer's own rules travel with the file:
+  file and upload it under **Publish a template**. The file includes the designer's own rules:
   partners change only the objects the designer chose, plus the colourway and mode, which Design's
   rules leave open. Work keeps only the file's data and builds
   the tool again with this workspace's own Design, so no code from the file ever runs. A file made
-  with another version of Lolly is rebuilt the same way, and its row says "Rebuilt with this
+  with another version of Lolly is rebuilt the same way, and its row shows "Rebuilt with this
   workspace's Design". Files made from a tool other than Design are not taken yet.
 
 **Who gets it** can be the whole programme, one of its companies, or several programmes.
@@ -304,7 +304,7 @@ company's details, such as its logo or its contact line, so partners never type 
 **Published as your own.** When someone with `catalog.edit` publishes a template whose source is
 your workspace's own work, Lolly Work records the workspace's owner-published mark on it, with the
 default terms ([Licences](#licences)). Partners then read "Owner-published, not an open licence"
-in the template's details. There is no mark when the source declares a licence, has a licence
+in the template's details. There is no mark when the source has a licence declaration or a licence
 record, came from a provider or was submitted by a partner, and a programme manager without
 `catalog.edit` publishes the template unmarked. `ownerMark: false` at publish leaves the mark off,
 and `ownerMark` on the template's `PUT` turns it on or off later. The console has no tick for the
@@ -316,7 +316,7 @@ the row, for example **Partners use Pricing only through its published templates
 default and set per programme and per tool. When it is on, the tool leaves their gallery and search, its
 **Start** chooser offers only the templates published to them, with no blank canvas, and a server
 render must name one of those templates. Copies they saved before keep opening. If any of a
-person's programmes turns it on, the tool is templates only for that person, and Preview says which
+person's programmes turns it on, the tool is templates only for that person, and Preview shows which
 programme turned the switch on.
 
 ### New versions and retiring
@@ -328,10 +328,10 @@ same tool id. What happens to work partners already saved:
   new version is ready. **Use new version** brings in what the template fixes and keeps what they
   changed. Without rules, the new version opens as a new document instead.
 - A copy made from a Share with rules file opens on the newest version, with the person's entries
-  kept, and a one-time notice tells them it was updated.
+  kept and a one-time notice of the update.
 
 **Retire** takes a template off partners' homes and choosers at once. Copies already made keep
-working and say it was retired; name a replacement and they offer the replacement. **Publish again** undoes a
+working and show that it was retired; name a replacement and they offer the replacement. **Publish again** undoes a
 retirement. To stop a template everywhere straight away, revoke it in the catalog.
 
 ### Rules on the server
@@ -434,7 +434,7 @@ company:" followed by the inputs.
 - **Logo by mode.** The logo by mode is the light-surface logo in light mode and the dark-surface
   logo in dark mode, and follows the piece when the mode changes. A company with only one of the
   two gets that one in both.
-- **Which company.** The person's only company. A server render can also tell from the template:
+- **Which company.** The person's only company. A server render can also take it from the template:
   the person's company that the template was published to. Otherwise someone in two companies gets
   no company values, and those inputs keep the template's values or the defaults. A field the
   company has not filled in leaves the template's own value.
@@ -503,7 +503,7 @@ the kit allows, a mark inside another mark's clear space and a treatment the kit
 example "Northwind IT's mark is 48 px high; the kit asks for at least 96 px.", with one sentence
 for each thing they could not measure. A finding is for review and never blocks an export. The kit
 is never a design system: your brand still leads, and the app's look stays the same. A piece's
-attachment travels in its share link as `_kit`, and someone the kit is not served to sees the piece
+share link includes its attachment as `_kit`, and someone the kit is not served to sees the piece
 without the kit. An export records the kit's id and the revision attached, beside the company
 ([The partner record in files](#the-partner-record-in-files)).
 
@@ -604,7 +604,7 @@ your SCIM connector manages: SCIM decides for the people it manages. With single
 programme and company are added on top of the groups the provider sends.
 
 **Remove** stops new people joining through a domain. People who already joined stay until you end
-their access or their end date passes. The programme's **People** list says who joined through a
+their access or their end date passes. The programme's **People** list shows who joined through a
 domain.
 
 <!--i:eti-calendar-->
@@ -624,8 +624,8 @@ instead.
 **See what they get** opens Preview for the programme's group, before anyone is invited. Preview
 shows the tools the programme can open, its templates with what each lets them change, the number
 and kinds of assets it gets, its collections and a sample of asset names, along with its
-permissions and the input rules it meets. Under each template, Preview says why the rest is fixed.
-It asks the same code the app does, so what you see is what they get. Anyone with
+permissions and the input rules it meets. Under each template, Preview shows why the rest is fixed.
+It uses the same code as the app, so what you see is what they get. Anyone with
 `programme.manage` can preview a programme and its companies.
 
 **See what they get** on a company's page previews that company. Preview then adds the company's
@@ -633,7 +633,7 @@ card, with its details revision and every detail, and draws each template as it 
 with the company's logo and details in place. A drawing is a watermarked preview and nothing is
 saved. Policy editors may draw for any groups; programme managers only for a programme or company.
 A template the groups do not get answers `404`. Under each input taken from the company, Preview
-says where the value comes from, for example "Details line: set from Northwind IT's details
+shows where the value comes from, for example "Details line: set from Northwind IT's details
 (contact), and fixed." Only admins see these lines.
 
 ### View as partner
@@ -645,7 +645,7 @@ company's details. A banner reads "Viewing as Northwind IT · Resellers, EMEA" a
 saved to the partner's account."; **Stop viewing** is the only way out, and Esc does not close the
 banner.
 
-- **One tab.** The view lives in that tab only and ends after an hour. Your other tabs stay your
+- **One tab.** The view is in that tab only and ends after an hour. Your other tabs stay your
   own, and the view keeps its own storage, so your saved work and settings are untouched.
 - **Only what both of you may see.** The view shows what the partner gets, and never anything your
   own access leaves out beyond the viewed programme's and company's own files.
@@ -655,7 +655,7 @@ banner.
   and live collaboration stays closed: "Not while viewing as a partner".
 
 Each view's start is audited as `programme.view-as`, and **Stop viewing** as
-`programme.view-as.end`; a view that runs out after its hour simply ends.
+`programme.view-as.end`. A view also ends by itself after its hour.
 
 <!--i:eti-blend-->
 ## A person in two programmes
@@ -667,7 +667,7 @@ next. Someone in two companies may get no company details filled in
 <!--i:eti-lock-->
 ## Input rules for partners
 
-For someone in a programme, the order you wrote a tool's input rules in never decides. Three rules
+For someone in a programme, the order you wrote a tool's input rules in does not matter. Three rules
 apply instead:
 
 - **A company's rule overrides its programme's rule.** The company is the more specific scope. If
@@ -704,7 +704,7 @@ that company alone, or `POST /api/v1/programmes/exit` with a programme, a compan
 list of addresses, first shows what ending does, one table per kind: the people, with who stays
 through another programme and who cannot be ended; their projects, share links and agent tokens;
 the templates to retire; the folders, domain rules and licence choices to withdraw; and the open
-invitations. Below the tables it says how long Reopen is offered and who is told when. Choose what happens to their projects:
+invitations. Below the tables it shows how long Reopen is offered and who is told when. Choose what happens to their projects:
 
 - **Move their projects to the owning team, read-only** (the default when the programme has an
   owning team): the person who made the programme becomes the owner (you, when that account
@@ -723,7 +723,7 @@ open invitations. Only partner accounts are touched: an internal account in a li
 left alone. Each account is audited as `user.offboard` and the whole step as `programme.exit`.
 :::
 
-Ending a programme or a company also covers what it owns:
+Ending a programme or a company also has these effects:
 
 - **People in another programme stay.** Someone who is also in another live programme keeps the
   account and leaves only this programme and company, audited as `programme.member.leave`. The
@@ -736,7 +736,7 @@ Ending a programme or a company also covers what it owns:
   tokens of the one programme or company the domain feeds.
 - **Share anyway choices** for the programme or company are withdrawn.
 - **Accounts over the bound.** An account the offboarding bound of 1,000 rows refuses is listed as
-  not ended, rather than counted as ended. The account still leaves the programme and company, so
+  not ended. The account still leaves the programme and company, so
   nothing shared with them reaches that account any more.
 
 The programme or company is then **ended**, not deleted: a list import, a domain rule, a token
@@ -759,8 +759,7 @@ on `POST /api/v1/programmes/exit`, and `PUT /api/v1/programmes/exits/:id` moves 
 A notice goes out unless you untick **Tell them before the end** (`--no-notice`, or `notice:
 false`). Each person whose
 access ends is told in their notifications 14 days and again 1 day before the end, or at once when
-the end is nearer, and by email too when [people's email](configuration.md#emailing-people-notices)
-is set up. The notice reads "Your access through Resellers, EMEA ends on 21 November 2026", with
+the end is nearer. This release does not [email people](configuration.md#emailing-people-notices). The notice reads "Your access through Resellers, EMEA ends on 21 November 2026", with
 "Pieces you saved to team projects stay with `<workspace>`, read-only. Download anything you want
 to keep before then." and **Open Projects**. Someone who stays through another programme reads
 "Your access through your other programmes stays as it is." The person who scheduled the end is
@@ -775,13 +774,13 @@ An end made by mistake can be reopened from its receipt within 30 days. An ended
 company reads "Ended on 8 November 2026 by" and the name of the person who ended the partnership, with the
 receipt below as counts. While the 30 days run, the page offers **Reopen**, with **Give their
 projects back** ticked. Reopen first shows who signs in again, what comes back and what stays
-ended, then reopens in a second step. After the 30 days, the page says Reopen is no longer offered
-and to add the people again by list. From a terminal, `lw people exits <programme>` lists a
+ended, then reopens in a second step. After the 30 days you cannot reopen, so add the people again
+by list. From a terminal, `lw people exits <programme>` lists a
 programme's ends and `lw people reopen <exit>` previews; add `--apply` to reopen.
 
 Reopening brings back the accounts that end disabled, their groups and memberships, the templates it retired, the
 provider folders it ended (where their own end date is still ahead), the domain rules it withdrew
-(where the domain's proof still holds) and the projects it moved, unless you pass
+(where the domain's proof is still valid) and the projects it moved, unless you pass
 `--keep-projects`. Sessions, links, agent tokens and share anyway choices stay ended: people sign
 in again, and you mint tokens and choose again. After 30 days the receipt stays as the record and
 Reopen answers `409 REOPEN_CLOSED`.
@@ -813,7 +812,7 @@ an agent's name or model. A kit is recorded by its id and revision only: never i
 or files. The kit keys are written only when the record has the company and the piece has
 that company's kit.
 
-The app records a company once it has details, with the revision of those details, so a file says
+The app records a company once it has details, with the revision of those details, so a file shows
 which details it was made with and the company page's history shows what that revision had; a
 server render records the company with revision 0 before any details are saved. A programme with
 no company records the programme alone: "Partner programme: Resellers, EMEA". Someone in two
@@ -822,7 +821,7 @@ no programme records no partner. The **Design system** card's one switch leaves
 the partner out together with the rest of the record.
 
 A server render records the same keys in its Content Credential, so a file a partner's agent makes
-over the API or MCP says what a file made in the app says. A durable render's record has the
+over the API or MCP has the same record as one made in the app. A durable render's record has the
 same words, for example `partner: "Partner: Northwind IT"`.
 
 <!--i:eti-sparkles-->

@@ -440,7 +440,7 @@ A plan works only with the file it was made from (`plan.hash-mismatch`) and with
 ::: details What lolly_check takes and the exit codes it reports
 Send one of these: `file`, `toolId: "design"` with `inputs`, or a compiled `document`.
 
-To compare with a source, add `source` (the deck) or `inventory` (the `lolly_read` result). On a hosted server, send the inventory, because both files travel in one request. `edits` is a list of `{ source, result, reason }` for wording you meant to change. Those findings stay in the report as excepted.
+To compare with a source, add `source` (the deck) or `inventory` (the `lolly_read` result). On a hosted server, send the inventory, because both files go in one request. `edits` is a list of `{ source, result, reason }` for wording you meant to change. Those findings stay in the report as excepted.
 
 `theme` checks one theme. `themes` (a list of theme names, or `"all"`) checks each theme in one report. The render, brand and Lolly Verify families run in each theme, and structure and fidelity run once. Use `theme` or `themes`, not both.
 
@@ -532,7 +532,7 @@ Choose an emoji set for `lolly_render` or `lolly_build_url`, such as `"emoji": "
 ::: details Set names, style options and artwork sources
 - **`emoji`** takes `<id>@<version>`, its last two parts, or an id with one version. `lolly_describe_tool` lists the sets and their licences under `emojiSets`. An unknown set returns an error with the list.
 - **`emojifx`** treats the artwork: `original`, `snap`, `mono`, `duotone` or `influence:<1-9999>`. Add `,unprotected` to treat skin tones, flags and custom symbols too.
-- **`emojistyle`** holds the exact style, with its palette and checksums.
+- **`emojistyle`** has the exact style, with its palette and checksums.
 
 The same names work in a link and on the CLI. The file records the pack's credit and licence, and one source for each emoji where the format allows.
 :::

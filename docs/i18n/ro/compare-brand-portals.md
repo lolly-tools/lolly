@@ -1,8 +1,8 @@
 # Lolly și portalurile de brand
 
-_Poziționare actualizată: 31 octombrie 2026. Exemplu de funcționalitate a furnizorului verificat: 28 septembrie 2026._
+Poți folosi Lolly cu portalul de brand pe care organizația ta îl are deja, cum ar fi Bynder, Frontify, Marq sau Brandfolder. Portalul păstrează resursele aprobate, iar oamenii creează fișiere noi în Lolly. Lolly Work adaugă autentificare, revizuire și reguli pe propriul tău server.
 
-Dacă organizația ta își păstrează resursele aprobate în Bynder, Frontify, Marq sau Brandfolder, această pagină compară acel portal cu Lolly împreună cu Lolly Work. Acoperă felul în care oamenii găsesc resurse de brand și creează fișiere noi din ele.
+_Poziționare actualizată: 31 octombrie 2026. Exemplu de funcționalitate a furnizorului verificat: 28 septembrie 2026._
 
 <!--i:eti-folder-shared-->
 ## Păstrarea portalului existent

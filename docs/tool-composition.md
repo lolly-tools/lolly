@@ -64,7 +64,7 @@ An `<image>` inside an `<svg>` lets the export inline the logo and write **true 
 <!--i:eti-folder-shared-->
 ## Brand overlays (`extends`)
 
-A brand pack that only adjusts a community tool, for example with a different template or a few reworded translations, should not carry a whole copy that drifts from the original. Declare the brand's tool folder an **overlay** instead:
+A brand pack that only adjusts a community tool, for example with a different template or a few reworded translations, should not include a whole copy that drifts from the original. Make the brand's tool folder an **overlay** instead:
 
 ```jsonc
 // brands/<brand>/tools/<id>/tool.json - same id as the community tool
@@ -80,7 +80,7 @@ and keep **only the files that differ** in the overlay folder. The content resol
 - **Overlay wins** on any filename collision. Everything else comes from the base.
 - The union goes **one level** into subfolders (`i18n/`, `assets/`), file by file. Anything nested deeper comes whole from the winning side.
 - The `extends` field is **removed from the combined `tool.json`**, so the engine, shells and catalog scripts always see a plain tool. Anything that reads manifest bytes goes through `readToolManifestText(id)`, so the signed, served and shipped manifests are one set of bytes. Edit the pack source. There is no combined copy on disk.
-- Overlay and base **share one tool id**, because ids are permanent and the URL `tools/<id>/` never changes. The overlay's `tool.json` carries the `extends` marker even when it is otherwise identical to the base's.
+- Overlay and base **share one tool id**, because ids are permanent and the URL `tools/<id>/` never changes. The overlay's `tool.json` has the `extends` marker even when it is otherwise identical to the base's.
 
 ::: warning A broken overlay stops with an error
 An overlay whose base is missing (no `community/<id>/tool.json`), an `extends` value other than `"community"` (the only base pack in v1) or an `extends` on a community tool itself fails with an error the first time anything resolves that profile. `pnpm run validate:catalog` also rejects such an overlay. The validator asks the same resolver every shell asks, so the combined result is validated like any other tool.

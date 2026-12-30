@@ -7,7 +7,7 @@ Toto je specifikace formátu pro lidi, kteří vytvářejí prostředí, nástro
 ![Dvě tlačítka pro přesun celé instalace: Export my data zapíše jeden zip, Import data ho načte zpět](/t/url-shot?url=%2F%23%2Fsettings%3Ffocus%3Dstorage-section&width=1440&height=1800&dpi=192&waitMs=2400&css=.store-move%3Ediv%3Anth-of-type%282%29%2C.store-move%3Ep%3Alast-of-type%7Bdisplay%3Anone%7D&waitSelector=%5Bdata-store-group%3Dmove%5D&drive=click%3A%5Bdata-store-group%3Dmove%5D%3Esummary&walker=1&format=svg&cropSelector=%5Bdata-store-group%3Dmove%5D&dark=1&filename=pd-transfer-controls)
 
 ::: note Rozsah
-Balík přenáší *uživatelská data*, nikoli nástroje katalogu. Nástroje a assety katalogu se synchronizují samostatně a předpokládá se, že jsou na cíli přítomné, v nejhorším případě ve vyšší verzi. Nástroje vytvořené uživatelem se přenášejí uvnitř `profile.json`. Import nikdy neinstaluje ani neaktualizuje nástroj katalogu.
+Balíček obsahuje *uživatelská data*, ne nástroje katalogu. Nástroje a assety katalogu se synchronizují samostatně a předpokládá se, že na cíli jsou, v nejhorším případě ve vyšší verzi. Nástroje vytvořené uživatelem jsou v `profile.json`. Import nikdy neinstaluje ani neaktualizuje nástroj katalogu.
 :::
 
 <!--i:eti-badge-check-->
@@ -27,19 +27,19 @@ Stažený soubor je pojmenovaný podle svého vlastníka: `LollyTools-<First>-<L
 
 | Cesta | Povinné | Obsah |
 |---|---|---|
-| `manifest.json` | ano | Identifikátor formátu, verze, počty a integrita jednotlivých částí. Čtečka čte tento soubor jako první. |
-| `profile.json` | pokud je nastavený | Záznam uživatele `me`: jméno, kontakt, odkaz na portrét a příznaky spolu se složkami, košem, předlohami projektů, uživatelskými šablonami a nástroji vytvořenými uživatelem, oblíbenými položkami, skrytými nástroji, jazykem a volbou emoji. Čte se přes `host.profile`. |
-| `sessions.json` | ano | Každá uložená relace: slot, identifikátor a verze nástroje, popisek, náhled (datová URL) a úplná vstupní data. Čte se přes `host.state`. |
-| `assets.json` | ano | Metadata každého nahraného assetu (obrázky, písma, tokeny značky, loga, uložené kopie stažených souborů), každé s odkazem na jeho bajty v `assets/blobs/`. |
-| `assets/blobs/<n>.<ext>` | pro každý asset | Surové bajty assetu, uložené bez komprese, protože většina už používá komprimované formáty. Přípona je jen kosmetická; rozhodující je typ MIME v `assets.json`. |
-| `assets/blobs/<n>.c2pa` | pokud je přítomný | Extrahované Content Credentials jako přesné binární bajty, na které odkazuje `_credentialFile` v záznamu assetu. Nejde o podpisové klíče zařízení. |
-| `design-systems.json` | pokud je přítomný | Designové systémy vytvořené nebo přidané v této instalaci, jako `{ active, records }`. Viz [Pravidla importu](#import-rules). |
-| `file-history.json` | volitelné | Verzované snímky assetů, zprávy dokončených souborových operací a úplné manifesty dávek, s vlastní verzí. Poskytuje je interní zálohovací adaptér `fileHistory` daného prostředí. |
-| `revision-history.json` | volitelné, ruční zálohy | Stabilní identifikátory výtvorů, uchované kontrolní body, náhledy a průběžné koncepty pro obnovu. Poskytuje je `host.state.history.backup`, kde je podporováno. |
-| `file-history/versions/` | pro každý snímek | Předchozí bajty assetů a extrahovaná pověření bez ohledu na to, zda aktuální asset ještě existuje. |
-| `file-history/results/` | pro každou dokončenou operaci | Přesné výstupní bajty. Žádný původní soubor vybraný k převodu se neuchovává ani nezahrnuje. |
-| `prefs.json` | ano | Místní předvolby patřící uživateli: `theme`, `sidebarWidth` a počitadlo aktivity `ct-metrics`. |
-| `lolly.txt` | ano | Čitelné shrnutí balíku (počty, profil, název souboru) pro každého, kdo otevře zip bez Lolly. Při každém exportu se znovu generuje a při importu se rozpoznává, takže se nikdy nepočítá jako přeskočená část. Zapisuje se až po mapě integrity, takže mapa tento soubor nepokrývá. |
+| `manifest.json` | ano | ID formátu, verze, počty a kontrola integrity každé části. Čtečka čte tento soubor jako první. |
+| `profile.json` | když je nastavený | Záznam uživatele `me`: jméno, kontakt, odkaz na portrét a příznaky, dále složky, koš, předlohy projektů, šablony a nástroje vytvořené uživatelem, oblíbené, skryté nástroje, jazyk a volba emoji. Čte se přes `host.profile`. |
+| `sessions.json` | ano | Každá uložená relace: slot, ID a verze nástroje, popisek, miniatura (data URL) a úplná vstupní data. Čte se přes `host.state`. Na zařízení je každý obrázek uložený jen jednou, podle hashe svých bajtů, a záloha zapisuje stejné data URL jako starší sestavení, takže ho starší sestavení obnoví beze změny. |
+| `assets.json` | ano | Metadata každého nahraného assetu (obrázky, písma, tokeny značky, loga, uložené kopie stažených souborů), každý záznam odkazuje na své bajty v `assets/blobs/`. |
+| `assets/blobs/<n>.<ext>` | pro každý asset | Surové bajty assetu, uložené bez komprese, protože většina z nich už je v komprimovaném formátu. Přípona je jen kosmetická; rozhoduje typ MIME v `assets.json`. |
+| `assets/blobs/<n>.c2pa` | když existuje | Extrahované Content Credentials jako přesné binární bajty, na které odkazuje `_credentialFile` v záznamu assetu. Nejsou to podpisové klíče zařízení. |
+| `design-systems.json` | když existuje | Designové systémy vytvořené nebo přidané v této instalaci, jako `{ active, records }`. Viz [Pravidla importu](#import-rules). |
+| `file-history.json` | volitelné | Verzované snímky assetů, zprávy o dokončených operacích se soubory a úplné manifesty dávek, s vlastní verzí. Poskytuje ho interní zálohovací adaptér shellu `fileHistory`. |
+| `revision-history.json` | volitelné, ruční zálohy | Stálá ID prací, ponechané kontrolní body, miniatury a průběžné koncepty pro obnovu. Poskytuje ho `host.state.history.backup` tam, kde je podporován. |
+| `file-history/versions/` | pro každý snímek | Předchozí bajty assetu a extrahované záznamy Content Credentials, ať už současný asset stále existuje, nebo ne. |
+| `file-history/results/` | pro každou dokončenou operaci | Přesné výstupní bajty. Původní soubor vybraný k převodu se neuchovává ani nepřikládá. |
+| `prefs.json` | ano | Místní předvolby patřící uživateli: `theme`, `sidebarWidth` a součet aktivity `ct-metrics`. |
+| `lolly.txt` | ano | Čitelný souhrn balíku (počty, profil, název souboru) pro každého, kdo otevře zip bez Lolly. Vytváří se znovu při každém exportu a import ho rozpozná, takže se nikdy nepočítá jako vynechaná část. Zapisuje se až po mapě integrity, takže ho mapa nepokrývá. |
 
 ::: details Jak export zapisuje zip
 Export zapisuje zip po jednotlivých částech (`shells/web/src/lib/zip-stream.ts`). Nahrané soubory, uložené výsledky a uložené verze assetů se čtou po blocích 4 MiB, nikdy celé. Uložené výsledky a verze se nejprve kontrolují proti svému zaznamenanému SHA-256. Každý soubor se pak přečte pro výpočet kontrolního součtu a otisku integrity a zip odkazuje na soubor na jeho místě.
@@ -90,10 +90,10 @@ Dvě čísla verzí umožňují formátu růst, aniž by vyřadil starší insta
 
 ![Změna formátu balíku je buď rozšiřující, kterou mohou staré čtečky ignorovat, nebo nekompatibilní, při které chybný import poškozuje data. Rozšiřující změna zvyšuje formatVersion a ponechává minReader; nekompatibilní zvyšuje formatVersion i minReader. Čtečka importuje, když je minReader nejvýše její vlastní verze.](/info/diagrams/concepts/backup-version-gate.svg)
 
-- Čtečka importuje balík, když je `manifest.minReader` nejvýše její vlastní verze čtečky. Odmítne ho se zprávou „vyžaduje novější verzi aplikace“ jen tehdy, když balík požaduje novější čtečku.
-- **Rozšiřující** změna, například nová volitelná část nebo nové volitelné pole manifestu, zvyšuje `formatVersion` a ponechává `minReader` beze změny. Starší aplikace stále importují každou část, kterou rozpoznají, a části, které nerozpoznají, se hlásí jako přeskočené, nikoli tiše zahozené.
-- **Nekompatibilní** změna, při které chybný import části poškodí data nebo se volitelná část stane povinnou, zvyšuje `minReader`. Starší aplikace pak balík řádně odmítnou, místo aby importovaly něco, co neumějí zpracovat. Starší aplikace pak balík řádně odmítnou.
-- Pokud budoucí balík nastaví `formatVersion`, ale vynechá `minReader`, čtečky se jako náhradním pravidlem řídí `formatVersion` a považují změnu za nekompatibilní.
+- Čtečka balíček importuje, když je `manifest.minReader` nejvýš její vlastní verze čtečky. Odmítne ho se zprávou „needs a newer version of the app“ jen tehdy, když balíček vyžaduje novější čtečku.
+- **Rozšiřující** změna, například nová volitelná část nebo nové volitelné pole manifestu, zvýší `formatVersion` a `minReader` nechá být. Starší aplikace dál importují každou část, kterou znají, a části, které neznají, ohlásí jako přeskočené a nezahodí je potichu.
+- **Nekompatibilní** změna, při které chybný import části poškodí data nebo se volitelná část stane povinnou, zvýší `minReader`. Starší aplikace pak balíček odmítnou, místo aby importovaly něco, s čím si neporadí.
+- Když budoucí balíček nastaví `formatVersion`, ale vynechá `minReader`, čtečky se řídí podle `formatVersion` a změnu berou jako nekompatibilní.
 
 ::: note Orientační pravidlo pro autory
 Pokud by každá existující čtečka stále postupovala správně, kdyby tvůj doplněk ignorovala, je změna rozšiřující: zvyš `formatVersion` a ponech `minReader`. Jinak zvyš `minReader`.
@@ -113,8 +113,8 @@ Manifest neuvádí ani sám sebe, ani znovu vygenerovaný `lolly.txt`.
 
 Import běží v jednom ze dvou režimů.
 
-- **Merge** provádějí **Import data…** a první připojení k synchronizaci, **Bring it to this device**. Data na cíli zůstávají a nic mimo balík se nemění.
-- **Replace** používá synchronizace zařízení k jejich udržení ve shodě. Přebírá záznam profilu, předvolby, relace, obrázky a volbu aktivního designového systému ze synchronizované kopie. Odstraňuje jen položky, které jiné zařízení smazalo od poslední synchronizace. Obnovení dřívější kopie nejprve uloží stav zařízení, pak uvede zařízení do shody s touto kopií a odstraní vše, co kopie neobsahuje. [Synchronizuj svá zařízení](/info/sync.html) popisuje, co vidí uživatel.
+- **Sloučení** používá **Importovat data…** a první připojení Sync, **Přenést to do tohoto zařízení**. Data na cíli zůstanou a nic mimo balíček se nezmění.
+- **Nahrazení** používá Sync k tomu, aby zařízení zůstala ve shodě. Převezme ze synchronizované kopie záznam profilu, předvolby, relace, obrázky a volbu aktivního designového systému. Odstraní jen položky, které od poslední synchronizace smazalo jiné zařízení. Obnovení dřívější kopie nejdřív uloží stav zařízení, pak ho uvede do shody s touto kopií a odstraní vše, co v ní není. Co při tom vidí uživatel, popisuje [Synchronizuj svá zařízení](/info/sync.html).
 
 Sloučení zachází s jednotlivými druhy dat takto:
 
@@ -132,16 +132,16 @@ Sloučení zachází s jednotlivými druhy dat takto:
 
 **Uložené relace se automaticky znovu propojí se svými obrázky.** Odkazy na assety se uchovávají podle identifikátoru. Most je po obnovení obrázků znovu vyhodnotí, protože URL `blob:` nepřežijí opětovné načtení.
 
-**Záznamy historie se po zápisu nikdy nemění.** Opakovaný import verzí assetů a identifikátorů operací nic nepřidává a identifikátor, který už označuje jiné bajty nebo historii, se odmítne a nepřepíše. Opětovný import totožného aktuálního assetu zachovává jeho verzi a změněný aktuální asset musí mít jinou verzi.
+**Záznamy historie se po zápisu nikdy nemění.** Opakovaný import verzí assetů a ID operací nic nepřidá a ID, které už patří jiným bajtům nebo jiné historii, se odmítne a nepřepíše. Nový import totožného aktuálního assetu zachová jeho verzi a změněný aktuální asset musí mít jinou verzi.
 
-**Historie výtvorů má několik dalších pravidel.** Výtvor, jehož slot cíl používá pro jiný výtvor, se přidá jako samostatný výtvor a výtvor v koši cíle tam zůstane. U identifikátoru kontrolního bodu, který na cíli označuje jiný obsah, se zachová kontrolní bod cíle. Archiv, který neprojde vlastními kontrolami, zastaví import před jakoukoli změnou profilu, relace, assetu nebo předvolby a totožný opakovaný import nezabere další místo v úložišti.
+**Historie práce má ještě několik pravidel.** Práce, jejíž slot cíl používá pro něco jiného, se přidá jako samostatná práce, a práce v Koši cíle tam zůstane. Když cíl používá ID kontrolního bodu pro jiný obsah, zůstane ten na cíli. Archiv, který neprojde vlastními kontrolami, zastaví import dřív, než se změní jakýkoli profil, relace, asset nebo předvolba, a totožný opakovaný import nezabere další místo.
 
 **Shrnutí hlásí, co se stalo.** Každý import vrací `profile`, `sessions`, `userAssets`, `prefs`, `skipped` a `failedAssets`.
 
-- `failedAssets` počítá nahrané assety, které se nepodařilo obnovit, například protože je úložiště zařízení plné.
-- `skipped` počítá části z novějšího zapisovače, které toto sestavení nerozpoznalo. Aplikace ukazuje počet („… · N novějších položek přeskočeno“).
-- S historií souborů přidává shrnutí `assetVersions`, `fileOperations`, `fileBatches` a `failedHistory`. Vyčerpání úložiště nebo konflikt neměnného identifikátoru může způsobit částečnou obnovu a aplikace pak uživateli řekne, aby si ponechal zdrojovou zálohu.
-- S historií výtvorů přidává `revisions` a `recoveryDrafts`, které počítají jen to, co tento import přidal, a `added`, `kept`, `replaced`, `copies` a `hidden` podle toho, jak byl každý výtvor sloučen. `skippedCheckpoints` počítá kontrolní body, jejichž identifikátor na cíli označuje jiný obsah, a `historyLeftOut` počítá starší kontrolní body a koncepty, které se nevešly do prostoru pro historii na zařízení.
+- `failedAssets` počítá nahrané assety, které nešlo obnovit, například protože je úložiště zařízení plné.
+- `skipped` počítá části z novější verze zápisu, které toto sestavení nepoznalo. Aplikace počet ukáže („… · N newer items skipped“).
+- S historií souborů přidává souhrn `assetVersions`, `fileOperations`, `fileBatches` a `failedHistory`. Plné úložiště nebo konflikt neměnného ID může vést k částečné obnově a aplikace pak požádá, aby si člověk nechal původní zálohu.
+- S historií práce přidává `revisions` a `recoveryDrafts`, které počítají jen to, co přidal tento import, a `added`, `kept`, `replaced`, `copies` a `hidden` podle toho, jak se která práce sloučila. `skippedCheckpoints` počítá kontrolní body, jejichž ID cíl používá pro jiný obsah, a `historyLeftOut` starší kontrolní body a koncepty, které se do prostoru pro historii na zařízení nevešly.
 - Import s nahrazením přidává `removed` a `failedRemovals`.
 
 Obnova není jediná transakce napříč úložišti profilu, relací, assetů a historie. Cloudová synchronizace po částečné nebo nepodporované obnově **neposune** svou použitou revizi, takže kopie zůstává k dispozici pro další pokus.
@@ -149,11 +149,11 @@ Obnova není jediná transakce napříč úložišti profilu, relací, assetů a
 <!--i:eti-unlink-->
 ## Co se nepřenáší
 
-- **Mezipaměti katalogu** (stažená metadata a bloby assetů, index nástrojů), které se na cílovém zařízení znovu synchronizují.
-- **Nástroje a assety katalogu**, u kterých se předpokládá, že jsou na cílovém zařízení dostupné. Tokeny značky, písma a loga přidané uživatelem jsou uživatelské assety a přenášejí se.
-- **`blob:` a objektové URL**, které most při načtení znovu vytvoří.
-- **Originály pro převod, aktivní pronájmy pro běh operací a přístupové či podpisové tajné údaje uložené jen na daném zařízení.** Nejde o přenosnou historii. Uložený výsledek je kopie. Neznamená to, že byl zálohován původní zdroj.
-- **Počítadlo pořadí exportů**, denní počítadlo pro pojmenování stahovaných souborů v `localStorage` (`lolly-export-seq`). Není zahrnuté v `PREF_KEYS`, takže se v balíčku nikdy nepřenáší.
+- **Mezipaměti katalogu** (stažená metadata a data assetů, index nástrojů), které si cíl synchronizuje znovu.
+- **Nástroje a assety katalogu**, u kterých se předpokládá, že na cíli jsou. Tokeny značky, písma a loga přidané uživatelem jsou uživatelské assety a součástí balíčku jsou.
+- **Adresy `blob:` a object URL**, které most při načtení vytvoří znovu.
+- **Originály převodů, aktivní rezervace běžících operací a přístupové nebo podpisové tajné údaje uložené jen v počítači.** To není přenosná historie. Uložený výsledek je kopie a neznamená, že se zálohoval původní zdroj.
+- **Počítadlo exportů**, denní počítadlo pro názvy stažených souborů v `localStorage` (`lolly-export-seq`). V `PREF_KEYS` záměrně není, takže se do balíčku nikdy nedostane.
 
 Ukazatel úložiště používá stejné rozdělení. Saved sessions, My images a File results & versions se zahrnou do balíčku. Mezipaměť assetů, náhledy nástrojů a položky připnuté pro offline použití lze znovu vytvořit a zůstávají na zařízení.
 
@@ -162,7 +162,7 @@ Ukazatel úložiště používá stejné rozdělení. Saved sessions, My images 
 <!--i:eti-building-->
 ## Data organizace s Lolly Work
 
-Tento balíček zálohuje osobní knihovnu zařízení. Balíček není zálohou instance **Lolly Work**. Účty organizace, přístupové politiky, sdílené projekty, verze katalogu, schválení, úlohy vykreslování a auditní záznamy uchovává tato služba. Znovu se připoj a přihlas, abys získal přístup ke sdílené práci. Import osobního balíčku ti tento přístup neudělí.
+Tento balíček zálohuje osobní knihovnu zařízení. Není to záloha instance **Lolly Work**. Účty organizace, pravidla přístupu, sdílené projekty, verze katalogu, schválení, úlohy vykreslování a auditní záznamy ukládá tato služba. Přístup ke sdílené práci získáš zpátky, když se znovu připojíš a přihlásíš. Import osobního balíčku ho nedává.
 
 Provozovatelé zálohují, uchovávají a mažou serverová data podle vlastních průvodců Lolly Work: [Zálohování a obnova](/info/work-operations.html#backup-and-restore) a [Úložiště a životní cyklus dat Lolly Work](/info/work-data-lifecycle.html). Vymazání nebo export dat zařízení žádnou z těchto serverových operací neprovede.
 
@@ -173,42 +173,42 @@ Provozovatelé zálohují, uchovávají a mažou serverová data podle vlastníc
 
 Na dvě prostředí aplikace se tato záruka nevztahuje:
 
-- **CLI pro jednorázové spuštění** nemá co přenášet: jeho stav je v paměti a trvá jedno spuštění.
-- **TUI** uchovává stav v `~/.lolly` (relace, složky, profil). Jeho zobrazení Profile zapisuje vlastní jednodušší záložní archiv: `saved-state/<slot>.json` pro každou relaci a k tomu `profile.json` a `folders.json`, bez manifestu, bez `formatVersion` nebo `minReader` a bez mapy integrity. Čtečka tohoto formátu takový archiv odmítne jako „nejde o zálohu Lolly“, i když jsou názvy podobné (`lolly-backup-<stamp>.zip`). Sjednocení obou formátů je známý nedostatek.
+- **Jednorázové CLI** nemá co exportovat: jeho stav je v paměti a trvá jedno spuštění.
+- **TUI** uchovává stav v `~/.lolly` (relace, složky, profil). Jeho zobrazení Profile zapisuje vlastní, jednodušší archiv zálohy: `saved-state/<slot>.json` pro každou relaci a k tomu `profile.json` a `folders.json`, bez manifestu, bez `formatVersion` a `minReader` a bez mapy integrity. Čtečka tohoto formátu takový archiv odmítne jako „not a Lolly backup“, i když jsou názvy podobné (`lolly-backup-<stamp>.zip`). O tom, že oba formáty nejsou sjednocené, víme.
 
 <!--i:eti-clock-->
 ## Zatím nepřenosné
 
-Nové druhy přenosných dat lze později přidat jako další části (nové `formatVersion`, stejné `minReader`). Designové systémy se už takto přenášejí, jako `design-systems.json` spolu se svými uživatelskými assety.
+Nové druhy přenosných dat se mohou později přidat jako rozšiřující části (nové `formatVersion`, stejné `minReader`). Designové systémy už takto součástí jsou, jako `design-systems.json` spolu s uživatelskými assety.
 
-Dva názvy jsou vyhrazené pro data, která se zatím nepřenášejí:
+Dva názvy jsou vyhrazené pro data, která v balíčku zatím nejsou:
 
-- **`tokens.json`** by přenášel dokument designových tokenů [W3C DTCG](https://tr.designtokens.org/format/) s jeho skupinami, sadami a motivy, tedy formát, který [Penpot importuje a exportuje](https://help.penpot.app/user-guide/design-systems/design-tokens/). Vlastní tokeny značky uživatele se už přenášejí jako asset `user/tokens/brand` v `assets.json` a tokeny designového systému se přenášejí s jeho záznamem.
-- **`penpot/`** je vyhrazený pro načtený soubor Penpot nebo jeho podmnožinu relevantní pro Lolly, zpřístupněnou jako nástroj.
+- **`tokens.json`** by obsahoval dokument designových tokenů [W3C DTCG](https://tr.designtokens.org/format/) s jeho skupinami, sadami a motivy, tedy formát, který [Penpot importuje a exportuje](https://help.penpot.app/user-guide/design-systems/design-tokens/). Vlastní tokeny značky uživatele už jsou v `assets.json` jako asset `user/tokens/brand` a tokeny designového systému jsou v jeho záznamu.
+- **`penpot/`** je vyhrazený pro načtený soubor Penpot nebo jeho část důležitou pro Lolly, zpřístupněnou jako nástroj.
 
 <!--i:eti-history-->
 ## Části historie
 
 Obě části historie jsou volitelné a mají vlastní verze.
 
-::: details Historie tvorby (v3)
-Ruční zálohy z webové instalace s historií tvorby obsahují `revision-history.json` s vlastním schématem `{ version: 1, documents, revisions, recoveries }`. Přenáší uchovaná ID, kanonické snímky vstupů, značky verzí, rastrové náhledy a samostatné koncepty zapisujících klientů. Adaptér historie zachytí aktuální relace a jejich nejnovější revize v jedné čtecí transakci a `sessions.json` používá stejné aktuální snímky pro starší čtečky.
+::: details Historie práce (v3)
+Ruční zálohy z webové instalace s historií práce obsahují `revision-history.json` s vlastním schématem `{ version: 1, documents, revisions, recoveries }`. Jsou v něm uchovaná ID, kanonické snímky vstupů, označení verzí, rastrové náhledy a oddělené koncepty jednotlivých autorů. Historie na zařízení uchovává také náhledy SVG. Ty zůstávají mimo archiv, takže soubor přijme každá čtečka formátu. Když archiv neobsahuje aktuální obrázek relace, uloží se obrázek do jejího řádku v `sessions.json` jako data URL v poli `thumb` a obnova ho vrátí do stavu této relace. Sestavení před 1.2.2 tento řádek přeskočí, stejně jako každý řádek, který archiv obsahuje, a obnoví relaci bez obrázku. Adaptér historie zachytí aktuální relace a jejich poslední verze v jedné čtecí transakci a `sessions.json` používá stejné aktuální snímky pro starší čtečky.
 
 Obnova před uložením archivu v jediné transakci kontroluje SHA-256 dat a počty bajtů, jedinečné identity, vztahy dokumentů a nejnovějších revizí, návaznost předků, časová razítka, typy náhledů a limity. Odkazy na předky odstraněné při zhušťování mohou chybět. Stávající aktuální práce se nikdy nenahradí bez upozornění: pokud je dílo na obou stranách, strana, která nezůstane aktuální, se stane chráněným konceptem.
 
-Archiv má přenosový limit 384 MiB. Limity úložiště se vynucují bez zkracování uchovaných kontrolních bodů. Export zapisuje `revision-history.json` a `sessions.json` po částech se stejnými bajty, jaké by vytvořilo jediné `JSON.stringify`, takže text souboru nikdy není v paměti celý. Soubor historie, který překročí limit, se v tu chvíli zahodí a dále se už jen počítá jeho velikost. Archiv se pak vytvoří znovu bez nejstarších automatických kontrolních bodů a souhrn exportu je započítá jako `checkpointsLeftOut`, nebo je archiv odmítnut.
+Archiv má limit přenosu 384 MiB. Limity úložiště se dodržují, aniž by se uchované kontrolní body zkracovaly. Export zapisuje `revision-history.json` a `sessions.json` po částech, se stejnými bajty, jaké dá jediné `JSON.stringify`, takže celý text souboru nikdy není v paměti. Soubor historie, který by limit překročil, se v tu chvíli zahodí a dál se jen počítá jeho velikost. Archiv se pak vytvoří znovu bez nejstarších automatických kontrolních bodů a souhrn exportu je uvede jako `checkpointsLeftOut`, nebo se archiv odmítne.
 
 Prostředí aplikace bez této schopnosti obnoví běžné relace a označí část historie jako přeskočenou. Historie v nativním souborovém systému zůstává nepodporovaná, dokud její adaptér neposkytne trvalé transakce historie. Hosté v soukromé spolupráci nemají trvalou historii ani archiv pro obnovu.
 
 Osobní synchronizace snímků vynechává historii tvorby. Použití snímku na místní dokument s historií uchová jeho předchozí pracovní stav jako samostatný koncept pro obnovu a zneplatní token pro zápis každého otevřeného editoru. Jeho neměnné kontrolní body zůstávají na zařízení. To chrání místní historii při nahrazení snímkem. Neslučuje to souběžné historie zařízení.
 
-Historické odkazy na assety se uchovávají, ale vykreslování dál vyhledává assety ve stávající knihovně cílového zařízení. Tento archiv zatím nezaručuje přesné původní bajty assetů ani původní vykreslení nástrojů. Bajty verzí assetů a souborových výsledků se přenášejí ve vlastní části zálohy.
+Historické odkazy na assety se uchovávají, vykreslování ale assety dál hledá v existující knihovně cíle. Přesné původní bajty assetů ani původní vykreslení nástrojů tento archiv zatím nezaručuje. Bajty verzí assetů a souborových výsledků mají vlastní část zálohy.
 :::
 
 ::: details Uložené verze a souborové výsledky (v2)
-Volitelná část historie obsahuje `{ version: 2, assetVersions: [...], operations: [...], batches: [...] }` a čtečky přijímají i dřívější podobu history-v1 bez dávek. Každý snímek uvádí stabilní ID assetu a přesnou verzi, čas uložení, délku v bajtech a hexadecimální SHA-256 a také záznam assetu, jehož `_file` a volitelné `_credentialFile` odkazují na binární části. Operace přenášejí původní údaje o souboru, požadavek, zprávu, časová razítka a volitelný výsledek `_file`. Názvy úložných backendů, popisovače OPFS a pronájmy pro běh operací se nepřenášejí. Čtečky, které znají jen historii v1, odmítnou novou verzi historie před importem, takže příslušnost k dávce se nikdy nezahodí bez upozornění.
+Volitelná část s historií obsahuje `{ version: 2, assetVersions: [...], operations: [...], batches: [...] }` a čtečky přijímají i starší podobu history-v1 bez dávek. Každý snímek uvádí stálé ID assetu a přesnou verzi, čas uložení, délku v bajtech a SHA-256 v šestnáctkové soustavě a záznam assetu, jehož `_file` a volitelné `_credentialFile` odkazují na binární části. Operace obsahují původní údaje o souboru, požadavek, zprávu, časová razítka a volitelný výsledek `_file`. Názvy úložišť, popisovače OPFS a rezervace běžících operací zahrnuté nejsou. Čtečky, které znají jen historii v1, novou verzi odmítnou ještě před importem, takže se příslušnost k dávce nikdy neztratí potichu.
 
-Manifesty dávek zaznamenávají každý vybraný zdroj před zpracováním, včetně souborů, které se nikdy nepřečetly, zrušených položek, selhání rezervace místa pro výsledek a přerušené práce. Každá položka má stabilní ID operace, odkaz na zdroj a údaje o něm, požadovaný název výstupu a závěrečnou zprávu. Nepřečtený zdroj má deklarované údaje, ne vymyšlený otisk. Import ověřuje identitu položky a soulad s případnou přenášenou zprávou o operaci. Zprávy Lolly Batch zůstávají dostupné i po odstranění jednotlivých výsledků, ale potvrzení neznamená, že bajty jeho výstupu jsou stále uložené.
+Manifesty dávek zaznamenají každý vybraný zdroj ještě před zpracováním, včetně souborů, které se nikdy nepřečetly, zrušených položek, případů, kdy nešlo rezervovat místo pro výsledek, a přerušené práce. Každá položka má stálé ID operace, odkaz na zdroj a údaje o něm, požadovaný název výstupu a závěrečnou zprávu. Nepřečtený zdroj má udané údaje, ne vymyšlený otisk. Import ověří identitu položky a její shodu s případnou přiloženou zprávou o operaci. Zprávy z Lolly Batch zůstanou dostupné, i když se jednotlivé výsledky odstraní, ale potvrzení neznamená, že jsou bajty výstupu stále uložené.
 
 - **Nejprve validace.** Každý známý záznam historie, zpráva a odkazovaný soubor se ověří před jakýmkoli zápisem importu profilu nebo assetů. Chybějící bajty a neshoda SHA-256 způsobí selhání i tehdy, když obalový formát nemá mapu integrity. Extrahované údaje o původu zůstávají poli bajtů, včetně importů ze starších zapisujících klientů, které je serializovaly jako objekty s číselnými klíči.
 - **Běžící práce.** Běžící operace se v záloze stanou přerušenými záznamy se zprávou o selhání a bez výsledku. Obnova nikdy znovu nespustí práci na pozadí ani neimportuje aktivní pronájem. Opakování znamená znovu vybrat původní soubor a ověřit ho podle zaznamenaného SHA-256, pokud je dostupný.
@@ -220,7 +220,7 @@ Manifesty dávek zaznamenávají každý vybraný zdroj před zpracováním, vč
 - **Kde to lidé najdou.** **Convert → Recent file operations** ukazuje využití historie, zprávy, stahování a správce verzí, který najde i starší verze odstraněných assetů knihovny. Obnova snímku vytvoří novou aktuální verzi a vybraný snímek uchová. **Settings → Preferences → Storage** počítá výsledky a verze odděleně od postradatelných mezipamětí.
 - **Úklid.** Výslovně spuštěný úklid dočasných souborů odstraní jen bajty vlastněné operací, na které nic neodkazuje. Aktuální záznamy chrání své soubory a nedávné soubory OPFS mají hodinovou ochrannou lhůtu. Uložené výsledky a snímky assetů se automaticky nemažou.
 
-Starší čtečky stále přijímají obalový formát v2 (`minReader: 1`) a obnoví části, které znají, přičemž nepodporované části historie započítají jako přeskočené. Úplná obnova historie vyžaduje prostředí aplikace s adaptérem `fileHistory`, rozhraním uvnitř tohoto prostředí, nikoli schopností `HostV1` přístupnou nástrojům. Skutečnou obnovu mezi dvěma zařízeními pokrývá místní povinná testovací kontrola v Chromium. Obnova v nainstalovaných desktopových aplikacích a aplikacích pro iOS a Android ještě vyžaduje samostatné akceptační ověření.
+Starší čtečky dál přijímají obálku v2 (`minReader: 1`) a obnoví části, které znají. Nepodporované části historie započítají jako přeskočené. Úplná obnova historie potřebuje shell s adaptérem `fileHistory`. Ten je vnitřní součástí shellu, ne schopností `HostV1` dostupnou nástrojům. Skutečnou obnovu mezi dvěma zařízeními pokrývá místní testovací kontrola v Chromiu. Obnova v nainstalovaných aplikacích pro počítač, iOS a Android na samostatné převzetí teprve čeká.
 :::
 
 <!--i:eti-code-->

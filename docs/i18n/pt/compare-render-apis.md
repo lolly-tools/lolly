@@ -1,8 +1,8 @@
 # Lolly e APIs de renderização
 
-_Última verificação: 5 de novembro de 2026._
+O Lolly cria imagens a partir de modelos no seu próprio computador, em CI ou em um servidor sob o seu controle. Você pode usá-lo no lugar de uma API hospedada, como Bannerbear ou Placid. [Saia de uma API de renderização hospedada](/info/work-move-from-render-api.html) traz os passos.
 
-Se você gera imagens a partir de templates por uma API, esta página diz o que muda quando você executa essa produção no seu próprio dispositivo, em CI ou em um servidor que controla. [Migrar de uma API de renderização hospedada](/info/work-move-from-render-api.html) traz as etapas.
+_Última verificação: 5 de novembro de 2026._
 
 <!--i:eti-award-->
 ## O que as APIs de renderização hospedadas fazem melhor
@@ -19,11 +19,11 @@ Se é esse o modelo que você quer, esses serviços são uma boa escolha.
 <!--i:eti-home-->
 ## O que a hospedagem própria oferece
 
-- **Seu conteúdo fica nos seus sistemas.** Entradas, recursos e saídas ficam na infraestrutura que você escolheu. Renderizar em um dispositivo ou em CI não precisa de serviço.
-- **As regras ficam na ferramenta.** Cores, tipografia, logotipos e entradas bloqueadas vêm do seu [sistema de design](/info/brand-studio.html), então quem faz uma chamada só pode mudar o que você permite. O [Lolly Work](/info/compare.html#what-runs-where) aplica visibilidade de ferramentas e políticas de entrada a cada solicitação.
-- **A mesma ferramenta em todo lugar.** Uma ferramenta renderiza a partir das mesmas entradas em um laptop, em uma tarefa de CI ou em um servidor. As pessoas podem editar a mesma ferramenta no app.
-- **Registros sob seu controle.** [Recibos de renderização](/info/work-renders.html#evidence-and-identity), um registro de auditoria e Content Credentials onde você configura uma identidade de assinatura.
-- **Código aberto e sem cobrança por uso.** Você executa o código e paga apenas pela própria infraestrutura.
+- **Seu conteúdo fica nos seus sistemas.** Entradas, ativos e resultados ficam na infraestrutura que você escolheu. Renderizar em um dispositivo ou em CI não precisa de nenhum serviço.
+- **As regras estão na ferramenta.** Cores, fontes, logotipos e campos bloqueados vêm do seu [sistema de design](/info/brand-studio.html), então quem faz a chamada só pode mudar o que você permite. O [Lolly Work](/info/compare.html#what-runs-where) aplica a cada solicitação a visibilidade das ferramentas e as políticas de campos.
+- **A mesma ferramenta em todo lugar.** Uma ferramenta renderiza com as mesmas entradas em um laptop, em uma tarefa de CI ou em um servidor. As pessoas podem editar a mesma ferramenta no app.
+- **Registros que ficam com você.** [Recibos de renderização](/info/work-renders.html#evidence-and-identity), um registro de auditoria e, onde você configurar uma identidade de assinatura, Content Credentials.
+- **Código aberto e sem medidor.** Você executa o código e paga só pela sua própria infraestrutura.
 
 Você assume o trabalho que esses serviços fazem por você. Um servidor durável precisa de um banco de dados persistente e armazenamento de saída. Ferramentas que precisam de navegador precisam do worker do Chromium. [Instale o Lolly Work](/info/work-install.html) descreve ambos.
 

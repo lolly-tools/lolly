@@ -44,19 +44,19 @@ Dessa fyra typsnitt utelämnar latinska, grekiska och kyrilliska bokstäver, som
 
 Kinesiska, japanska och koreanska delar de flesta av sina tecken men ritar många av dem olika. 直 skrivs till exempel på ett sätt på kinesiska och ett annat på japanska. Ett textavsnitt tar alla sina gemensamma tecken från ett av dessa typsnitt, aldrig två. Lolly väljer typsnittet i denna ordning:
 
-1. Textavsnittets språk, från `lang` på dess element eller det närmaste omslutande elementet i dokumentet. Ett verktygs språkinställning, till exempel certifikatets Language, anger det. Språket i Lollys eget gränssnitt och designsystemets språk räknas inte, så ett dokument exporteras likadant för alla.
-2. Textavsnittets skriftsystem: kana betyder japanska och hangul betyder koreanska. När textavsnittet saknar båda läser Lolly dokumentet, så en rubrik med bara kanji i ett japanskt dokument ritas på japanska. Ett dokument med både kana och hangul avgör inget i detta steg.
-3. Ett tecken som bara traditionell kinesiska använder, till exempel 體 eller 說, i textavsnittet eller annars i dokumentet, betyder traditionell kinesiska, om inte samma text också innehåller ett som bara förenklad kinesiska använder.
+1. Textavsnittets språk, från `lang` på dess element eller det närmaste omslutande elementet i dokumentet. Ett verktygs språkinställning, till exempel diplomets Language, anger det. Språket i Lollys eget gränssnitt och designsystemets språk räknas inte, så ett dokument exporteras likadant för alla.
+2. Textavsnittets skriftsystem: kana betyder japanska och hangul betyder koreanska. När textavsnittet saknar båda läser Lolly dokumentet, så en rubrik med bara kanji i ett japanskt dokument ritas på japanska. Ett dokument med både kana och hangul avgör inget i det här steget.
+3. Ett tecken som bara traditionell kinesiska använder, till exempel 體 eller 說, i textavsnittet eller annars i dokumentet, betyder traditionell kinesiska, om inte samma text också har ett som bara förenklad kinesiska använder.
 4. Annars förenklad kinesiska.
 
 Ett tecken som det valda typsnittet saknar hämtas aldrig från något av de andra tre. Det förblir en bild. Kana eller hangul som det valda typsnittet saknar, till exempel koreanska ord på en rad märkt som japanska, kan fortfarande komma från det japanska eller koreanska typsnittet, men bara när det typsnittet inte skulle rita något gemensamt tecken på raden.
 
-På sidan listar en yta med två av dessa språk båda typsnitten, och webbläsaren ritar de gemensamma tecknen med det första. Exporten ritar varje textavsnitt med dess eget.
+På sidan listar en rityta med två av de här språken båda typsnitten, och webbläsaren ritar de gemensamma tecknen med det första. Exporten ritar varje textavsnitt med dess eget.
 
 <!--i:eti-download-->
 ## När ett typsnitt laddas ner
 
-Inget laddas ner förrän ett dokument innehåller ett tecken som inget typsnitt i dess designsystem kan rita. En symbol på en engelsk rad, till exempel ★ eller ※, laddar aldrig ner ett kinesiskt, japanskt eller koreanskt typsnitt.
+Inget laddas ner förrän ett dokument har ett tecken som inget typsnitt i dess designsystem kan rita. En symbol på en engelsk rad, till exempel ★ eller ※, laddar aldrig ner ett kinesiskt, japanskt eller koreanskt typsnitt.
 
 Första gången ett dokument behöver ett reservtypsnitt laddar Lolly ner just det typsnittet och behåller det på din enhet. Ett japanskt dokument laddar bara ner det japanska typsnittet på 2,2 MB, och ett på traditionell kinesiska det traditionella typsnittet på 3,8 MB. Därefter ritas skriftsystemet offline, och typsnittet finns kvar när katalogen städas. Typsnittet sparas med katalogens filer, aldrig bland dina uppladdade typsnitt, och visas inte i ditt varumärkes typsnittslista.
 
@@ -65,11 +65,11 @@ Kommandoraden, terminalappen och MCP-servern läser samma filer från disk, så 
 <!--i:eti-eye-->
 ## På sidan och i exporten
 
-Sidan använder samma reservtypsnitt som exporten, så en rad med sådana bokstäver får samma bredd i båda. Bara på den ytan lägger Lolly till reservtypsnittet efter designsystemets egna typsnitt och före alla systemtypsnitt. Ett verktyg som anger en egen typsnittslista i sina stilar eller på sina element får reservtypsnittet på samma plats. En yta som designsystemet täcker behåller sin typsnittslista oförändrad.
+Sidan använder samma reservtypsnitt som exporten, så en rad med sådana bokstäver får samma bredd i båda. Bara på den ritytan lägger Lolly till reservtypsnittet efter designsystemets egna typsnitt och före alla systemtypsnitt. Ett verktyg som anger en egen typsnittslista, i sina stilar eller på sina element, får reservtypsnittet på samma plats. En rityta som designsystemet täcker behåller sin typsnittslista oförändrad.
 
 Sidan lämnar en typsnittslista orörd när den börjar med ett systemtypsnitt, till exempel `system-ui` eller Helvetica, eftersom exporten ritar den texten med designsystemets typsnitt men sidan inte gör det.
 
-I en PDF blir orden konturer i reservtypsnittet oavsett textinställning, eftersom levande PDF-text inte kan innehålla ett skriftsystem som det inbäddade typsnittet saknar. I SVG, EMF, EPS, DXF och WMF blir de konturer när text konverteras till konturer. När texten hålls levande ritar läsarens egna typsnitt den. När ett reservtypsnitt ritade en del av en export visar exportpanelen en notis som:
+I en PDF blir orden konturer i reservtypsnittet oavsett textinställning, eftersom redigerbar PDF-text inte kan visa ett skriftsystem som det inbäddade typsnittet saknar. I SVG, EMF, EPS, DXF och WMF blir de konturer när text görs om till konturer. När texten är kvar som text ritas orden med läsarens egna typsnitt. När ett reservtypsnitt har ritat en del av en export visar exportpanelen en notis som:
 
 > Japansk text ritas med Noto Sans JP, eftersom det här designsystemets typsnitt saknar de bokstäverna.
 
@@ -78,12 +78,12 @@ Kommandoraden skriver samma mening som en notis.
 <!--i:eti-image-->
 ## Det som förblir en bild
 
-Ett tecken utanför de fyra nationella uppsättningarna, till exempel 𠮷 eller ett kompletterande tecken för Hongkong, saknar reservtypsnitt. Sällsynta tecken som 𠮷, tecknen som lagts till för Hongkong genom dess kompletterande uppsättning och skriftsystem utan reservtypsnitt, till exempel tamil, etiopiska eller syriska, behandlas alla på samma sätt. Det gör också ett skriftsystem som tamil, etiopiska eller syriska. I en PDF läggs raden med sådan text in som en bild i 300 dpi, och exportpanelen listar skriftsystemen. I en SVG förblir textavsnittet levande text, som läsarens egna typsnitt ritar.
+Ett tecken utanför de fyra nationella uppsättningarna, till exempel 𠮷 eller ett tilläggstecken från Hongkong, har inget reservtypsnitt. I en PDF läggs raden med sådan text in som en bild i 300 dpi, och exportpanelen listar skriftsystemen. I en SVG är avsnittet kvar som text, som ritas med läsarens egna typsnitt.
 
 ::: details I EPS-, WMF- och EMF-exporter
 En EPS, WMF eller EMF med **Outline fonts** på har ingen levande text att falla tillbaka på, så textavsnittet läggs också in som en bild i 300 dpi. Bilden målar textens färg bara där bokstäverna finns, så bakgrunden syns igenom. Exportpanelen listar skriftsystemen. En bild ritas bara upprätt, så ett roterat eller lutat textavsnitt stoppar exporten med ett meddelande som citerar textavsnittet. I en WMF eller EMF är bilden ett par bitmappsoperationer, en mask och en färgläggning. Microsoft Office och LibreOffice ritar dem som avsett. En app som ignorerar dem, till exempel Inkscape, visar orden på en vit ruta.
 
-En EMF med **Outline fonts** av behåller ett sådant textavsnitt som levande text, som läsarens egna typsnitt ritar. Undantaget är ett textavsnitt som levande EMF-text inte kan innehålla, till exempel text med teckenglesning. Lolly gör konturer av det textavsnittet, så ett textavsnitt som inget typsnitt kan rita läggs in som en bild även där.
+En EMF med **Konturmarkera typsnitt** av behåller ett sådant avsnitt som text, som ritas med läsarens egna typsnitt. Undantaget är ett avsnitt som EMF-text inte kan återge, till exempel text med teckenavstånd. Lolly gör konturer av det avsnittet, så ett avsnitt som inget typsnitt kan rita läggs in som en bild även där.
 :::
 
 ::: warning En DXF-export stannar vid text som inget typsnitt kan rita
@@ -98,6 +98,6 @@ Kortet **Before you export** i Lolly Design och `render`-kontrollerna i `lolly c
 <!--i:eti-stamp-->
 ## Licenser och upphovsangivelser
 
-Varje reservtypsnitt omfattas av SIL Open Font License 1.1. Varje katalogpost registrerar den licensen med en hash av licenstexten, så rättighetsreglerna i [Kreativa rättigheter och upphovsangivelser](/info/creative-rights.html) läser licensen som för vilket annat typsnitt som helst. Licenstexterna finns bredvid typsnitten. Noto Sans-filerna anger inget Reserved Font Name. De kinesiska, japanska och koreanska typsnitten tillhör Adobe och reserverar namnet Source. De begränsade filerna behåller sina Noto-namn, som inte använder det namnet.
+Alla reservtypsnitt har SIL Open Font License 1.1. Varje katalogpost registrerar licensen med en hash av licenstexten, så rättighetsreglerna i [Kreativa rättigheter och krediter](/info/creative-rights.html) läser licensen som för vilket typsnitt som helst. Licenstexterna finns bredvid typsnitten. Noto Sans-filerna har inget Reserved Font Name. De kinesiska, japanska och koreanska typsnitten kommer från Adobe och reserverar namnet Source. De avskalade filerna behåller sina Noto-namn, som inte använder det namnet.
 
-Licensen anger att dess villkor inte gäller dokument som skapas med typsnitten. En export innehåller bara konturerna för de bokstäver den använder, precis som med designsystemets egna typsnitt. Lolly lägger inte till något typsnittsprogram, någon upphovsrad eller någon ny post i innehållsintyget för ett reservtypsnitt.
+Licensens villkor gäller inte dokument som görs med typsnitten. En export innehåller bara konturerna för de bokstäver den använder, precis som med designsystemets egna typsnitt. Lolly lägger inte till något typsnittsprogram, någon källangivelse eller någon ny post i Content Credentials för ett reservtypsnitt.

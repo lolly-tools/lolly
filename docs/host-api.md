@@ -2,7 +2,7 @@
 
 Every hook in a tool's `hooks.js` receives one object, `host`, for the jobs a template cannot do alone: read the person's profile, place a brand asset, outline a headline or hand back a finished file.
 
-The same hook runs unchanged in the web app, the desktop and mobile apps, the CLI, the TUI and the MCP server. Each implements `host` its own way, so a tool never touches the DOM outside its template, the network or storage directly. The TUI reuses the CLI's implementation, so what this page says of the CLI applies to the TUI.
+The same hook runs unchanged in the web app, the desktop and mobile apps, the CLI, the TUI and the MCP server. Each implements `host` its own way, so a tool never touches the DOM outside its template, the network or storage directly. The TUI reuses the CLI's implementation, so everything here about the CLI also applies to the TUI.
 
 ::: figure host-api-bridge
 A tool hands every outside job to `host`. Six members exist on every shell; the rest are optional, grouped by job.
@@ -10,7 +10,7 @@ A tool hands every outside job to `host`. Six members exist on every shell; the 
 
 Every shell provides six members: `profile`, `assets`, `state`, `clipboard`, `export` and `log`. The rest are optional.
 
-Unless a section says otherwise, an API works on the device and sends nothing anywhere. For colour, geometry, connectors, codecs, audio analysis and layout, every shell runs the same engine code, so the web app and the CLI get the same numbers and bytes.
+Unless noted otherwise, an API works on the device and sends nothing anywhere. For colour, geometry, connectors, codecs, audio analysis and layout, every shell runs the same engine code, so the web app and the CLI get the same numbers and bytes.
 
 To type-check and test against this contract without cloning Lolly, install the SDK: `npm i -D @lolly-tools/core`. It has the `HostV1` types, `validateTool` and `createMockHost` ([package page](https://www.npmjs.com/package/@lolly-tools/core)). The canonical declarations are in `packages/core/src/host-v1.ts`, a stable barrel over one file per API in `packages/core/src/host-v1/`. An API snapshot test rejects accidental signature drift.
 
@@ -27,11 +27,11 @@ function onInit({ model, host }) {
 ## Rules of the contract
 
 - **Additive only.** Methods may be added in a minor version, and are never removed or changed in signature without a major version. When v2 ships, v1 keeps working.
-- **Check, or declare `requires`.** Check for an optional API before you call it (`host.text?.toPath`). When your hooks call one without checking, list it in the manifest's `requires` (`["text", "tokens"]`). The runtime then refuses to mount the tool on a shell that lacks one, before any hook runs, and the gallery greys the tool out there. `node scripts/tool-requires.ts --write` reads your `hooks.js` and writes the list. See [Tool manifests](/info/tool-manifest.html). `HOST_V1_OPTIONAL_APIS` in `packages/core/src/host-v1/apis.ts` is the complete list of optional APIs.
+- **Check, or declare `requires`.** Check for an optional API before you call it (`host.text?.toPath`). When your hooks call one without checking, list it in the manifest's `requires` (`["text", "tokens"]`). On a shell that lacks one, the tool does not mount, no hook runs and the gallery greys the tool out. `node scripts/tool-requires.ts --write` reads your `hooks.js` and writes the list. See [Tool manifests](/info/tool-manifest.html). `HOST_V1_OPTIONAL_APIS` in `packages/core/src/host-v1/apis.ts` is the complete list of optional APIs.
 - **Device and network access needs a capability.** `net` (`network`), `capture` (`capture`), `compose` (`compose`) and `recorder` (`microphone`, `camera` or `screen`) need a matching flag in the manifest's `capabilities`. Every other optional API takes no flag and is present only on a shell that provides that API.
 - **No platform-specific methods.** If only one shell can do something, it sits behind a `capabilities` flag, and shells that cannot fulfil it expose a stub or an error.
 - **Identify the host.** `host.version` is `'1'`; `host.shell` is one of `web`, `tauri-desktop`, `tauri-mobile` or `cli`.
-- **`host` is the portable surface, not a sandbox.** [Where hooks run](#where-hooks-run) says when a hook runs in the page and when it runs in a Worker.
+- **`host` is the portable API, not a sandbox.** [Where hooks run](#where-hooks-run) explains when a hook runs in the page and when it runs in a Worker.
 
 <!--i:eti-search-->
 ## Find the API for your job
@@ -53,7 +53,7 @@ function onInit({ model, host }) {
 
 ### `host.profile`
 
-The person's details. Tools read them; the person manages them in the host's interface. Most tools never call this API: declare `bindToProfile: "firstname"` on an input and the host fills the value in.
+The person's details. Tools read them; the person manages them in the host's interface. Most tools never call this API: set `bindToProfile: "firstname"` on an input and the host fills the value in.
 
 | Method | Returns | Notes |
 |---|---|---|
@@ -75,12 +75,12 @@ The bridge to the catalog and the person's own library. For an `asset`-typed inp
 | `isAvailable(id)` | `Promise<boolean>` | Is it cached and usable offline right now |
 | `add(file)` | `Promise<AssetRef>` | Optional, v1.246. Save a file the person made into their Assets; see below |
 | `bytes(target)` | `Promise<Uint8Array>` | Optional, v1.183. The bytes behind an `AssetRef`, or behind a url an earlier `get`, `pick` or `compose.render` returned. The portable replacement for `fetch(ref.url)`, which a strict Worker refuses and a headless shell lacks; an http(s) url goes through the tool's `host.net` allowlist |
-| `credential(id)` | `Promise<{ store, format } \| null>` | Optional, v1.26. The Content Credentials a person's upload carried at ingest, kept as the raw manifest store so an export can carry them forward as an ingredient |
+| `credential(id)` | `Promise<{ store, format } \| null>` | Optional, v1.26. The Content Credentials that came with a person's upload, kept as the raw manifest store so an export can include them as an ingredient |
 | `resolveProvider(ref)` | `Promise<AssetRef \| null>` | Optional. Resolve a logical `provider://scope/path` reference; `null` selects the normal fallback |
 
 `AssetQuery` / `AssetPickerOpts`: `type` (`vector`·`raster`·`video`·`audio`·`lottie`·`model`·`lut`·`palette`·`tokens`·`font`·`profile`·`ratecard`·`text`·`data`), `namespace` (for example `lolly/logo`), `tags` (AND), `includeDeprecated` and `motion` (v1.154, widens an image query to admit video). The picker adds `types` (v1.191, several types in one picker), `title`, `allowUpload` and `current`.
 
-`add({ name, bytes, mime? })` saves a file the person made with your tool, such as a render or a song, into their Assets. It uses the upload ingest: the extension decides the format, and a duplicate of a library item is offered back instead of stored twice. Call the method only when the person asks to save. The web shell refuses a call on a page nobody has touched (`assets.add.no-gesture`), limits a burst of saves (`assets.add.rate`) and confirms each save with a toast that offers Undo. The Node shells have no asset library and leave the method out, so check for `host.assets.add` and keep your download as the fallback.
+`add({ name, bytes, mime? })` saves a file the person made with your tool, such as a render or a song, into their Assets. It uses the upload ingest: the format comes from the extension, and a duplicate of a library item is offered back instead of stored twice. Call the method only when the person asks to save. The web shell refuses a call on a page nobody has touched (`assets.add.no-gesture`), limits a burst of saves (`assets.add.rate`) and confirms each save with a toast that offers Undo. The Node shells have no asset library and leave the method out, so check for `host.assets.add` and keep your download as the fallback.
 
 `AssetRef`: `{ source: 'library'|'user'|'remote', id, type, format, url, width?, height?, version?, checksum?, meta? }`.
 :::
@@ -107,16 +107,16 @@ Per-tool saved state: IndexedDB on the web, the filesystem on Tauri and memory o
 
 ### `host.export`
 
-The host owns the renderer; tools do not bundle one. `render` turns the tool's DOM into a file, `file` delivers bytes the tool made itself, and `imprint` marks an existing raster.
+The host provides the renderer; tools do not bundle one. `render` turns the tool's DOM into a file, `file` delivers bytes the tool made itself, and `imprint` marks an existing raster.
 
 ::: details `host.export` members
 | Method | Returns | Notes |
 |---|---|---|
 | `render(node, format, opts?)` | `Promise<Blob>` | Rasterise or serialise a DOM node |
 | `download(blob, filename)` | `Promise<void>` | Trigger a download (throws on the CLI; pipe via `--output` instead) |
-| `file(blob, opts?)` | `Promise<void>` | Deliver a blob the **tool** produced (the transform path: file in, transformed file out), with `opts.filename`. Carries no watermark and no provenance; for on-device utilities whose `exportFile` hook returns the bytes |
+| `file(blob, opts?)` | `Promise<void>` | Deliver a blob the **tool** produced (the transform path: file in, transformed file out), with `opts.filename`. Adds no watermark and no provenance; for on-device utilities whose `exportFile` hook returns the bytes |
 | `imprint(bytes, format, opts?)` | `Promise<Uint8Array>` | v1.104. Apply Lolly's raster marks to finished image bytes: the pixel Imprint always, plus the neural Durable mark when `opts.durable`, re-encoded to the same format. For a tool that marks an existing file. A non-raster format, undecodable bytes or a tiny image come back unchanged, and the method never throws |
-| `pack(spec)` *(optional, v1.178)* | `Promise<Uint8Array>` | Seal files the tool holds (fonts, app icons or any files) into a Linux package, an `.rpm` or a no-root `.tar.gz`. No watermark or provenance; check for it and fall back to a plain archive through `file()` |
+| `pack(spec)` *(optional, v1.178)* | `Promise<Uint8Array>` | Seal files from the tool (fonts, app icons or any files) into a Linux package, an `.rpm` or a no-root `.tar.gz`. No watermark or provenance; check for it and fall back to a plain archive through `file()` |
 | `share(blob, opts?)` *(optional, v1.126)* | `Promise<boolean>` | Hand a finished blob to the system share sheet. `true` when the sheet handled it, including a cancel; `false` means fall back to `download()` |
 | `canShare(opts?)` *(optional, v1.126)* | `boolean` | Synchronous: will `share()` reach a share sheet for a file of this type on this shell? Show a "Send to" control only when this is `true` |
 | `checkLayout(node)` *(optional)* | `Promise<{ ok, issues }>` | Measure declared text layout before export |
@@ -127,23 +127,23 @@ The host owns the renderer; tools do not bundle one. `render` turns the tool's D
 ::: details `ExportOpts` fields
 | Field | Meaning |
 |---|---|
-| `width` / `height` | `number` = CSS px; `string` may carry a unit (`"210mm"`, `"8.5in"`, `"595pt"`) |
+| `width` / `height` | `number` = CSS px; `string` may include a unit (`"210mm"`, `"8.5in"`, `"595pt"`) |
 | `dpi` | Raster DPI for physical units (default 300; px → 96) |
 | `scale` | Raster multiplier when width and height are absent (1, 2, 3) |
 | `quality` | JPG quality 0–1 |
 | `background` | Override transparency |
 | `watermark` | On by default for experimental tools (never for on-device utilities); an explicit `false` turns it off |
-| `meta` / `embedMeta` | Provenance metadata (assembled for you; set `embedMeta:false` to skip; on-device utilities skip it automatically). An assembled `ExportMeta` can also carry `designSystem` (`{ id, label }`), `designVersion` and `themes` (`{ group, kind?, id, name }[]`), each present only when known; see the design-system record below |
+| `meta` / `embedMeta` | Provenance metadata (assembled for you; set `embedMeta:false` to skip; on-device utilities skip it automatically). An assembled `ExportMeta` can also include `designSystem` (`{ id, label }`), `designVersion` and `themes` (`{ group, kind?, id, name }[]`), each present only when known; see the design-system record below |
 | `madeWith` | Whether the assembled `meta` records the design system and colourway that drew the export. Unset follows the runtime's switch (`runtime.setMadeWith()`, on by default; the export panel's **Design system** card, `_madewith=0` and `--no-madewith` set it); `false` leaves the record out of this one export. Ignored when the caller supplies its own `meta` |
 | `brandSkills` | The brand skills an agent declared it read and followed for this piece, as `{ id, name, revision, sha256 }[]` (`sha256` is 64 lowercase hex characters). The runtime copies them into the auto-assembled `meta` as `brandSkills` under the same switch as the design-system record and never adds one of its own; malformed entries are dropped and at most 16 are kept. A record of guidance, never a check. Ignored when the caller supplies its own `meta` |
 | `colorProfile` | ICC handling: `'srgb'` (default raster), `'none'` to skip embedding or a CMYK press condition for `pdf-cmyk` |
 | `filename` | Suggested output filename |
 | `thumbnail` | A hint that this is a low-fidelity preview, not the deliverable (skips provenance) |
-| `depth` | Requested bits per channel: `8`, `16`, `'float'` or `'auto'` (the default). A **request, not a promise**: depth follows provenance, so a deep container is never padded over an 8-bit render, and an unsupported request falls back to what the source really carries |
+| `depth` | Requested bits per channel: `8`, `16`, `'float'` or `'auto'` (the default). A **request**: depth follows provenance, so a deep container is never padded over an 8-bit render, and an unsupported request falls back to the source's own depth |
 | `audio` | `{ id?, url, fadeIn?, fadeOut?, volume?, duck?, start? }`, an optional music bed for `webm`/`mp4`: decoded through Web Audio, muxed into the recording, plays for the clip duration and loops when the clip outlasts the track. `fadeIn`/`fadeOut` are seconds of linear gain ramp, `volume` is `0..1`, `duck` is the level the bed drops to while foreground audio plays and `start` is the bed's in-point in seconds (clamped into the source). Web shell; falls back to silence with a log warning where unsupported |
-| `ingredients` | Content Credentials to carry forward from placed source assets, so the export's provenance chain records what it was built from. The runtime marks each placed asset `componentOf`, a part of the composition, which the embedder records as a `c2pa.placed` step; a manifest may hold only one `parentOf` ingredient, so two placed pictures can never be the export's parent. Opaque to the shell; ignored when the export is not C2PA-stamped |
+| `ingredients` | Content Credentials to include from placed source assets, so the export's provenance chain records what it was built from. The runtime marks each placed asset `componentOf`, a part of the composition, which the embedder records as a `c2pa.placed` step; a manifest may hold only one `parentOf` ingredient, so two placed pictures can never be the export's parent. Opaque to the shell; ignored when the export is not C2PA-stamped |
 | `c2paInputs` | A compact digest of the tool's scalar inputs (id → short string) that produced this render, recorded under `inputs` in the `tools.lolly.export` assertion |
-| `c2paCapture` | `{ camera?, microphone? }`, set by the runtime when the essence came from a device sensor (a live camera frame, a recorder take), so the created step declares a real-world origin |
+| `c2paCapture` | `{ camera?, microphone? }`, set by the runtime when the essence came from a device sensor (a live camera frame, a recorder take), so the created step records a real-world origin |
 | `c2paTextAdded` | `{ sample? }`, set only when rendered text sits over a *placed* credentialed asset, which is a real "Added text" edit step. Text written from scratch is content, not an edit, and rides in `c2paInputs` instead |
 | `c2paAiUpscale` | `{ model, version }`, set when the essence is an on-device AI-upscaled asset, so the credential records which model enlarged it |
 | `rights` | `{ plan, fingerprint, onReceipt? }` (v1.197), the attribution plan for this export's recorded sources. A host that reads back the bytes it wrote calls `onReceipt` once, with `readback-confirmed` only when every required source was found in the file; a host that reads nothing back calls nothing. See [Creative rights](/info/creative-rights.html) |
@@ -167,7 +167,7 @@ A shell writes the record as flat `designSystem`, `designSystemLabel`, `designVe
 
 ### File inputs
 
-A `file`-typed input (the person's own file, picked into memory) arrives as an **`InputFile`**: `{ __file: true, name, mime, size, bytes (Uint8Array), url }`. The hook reads `bytes` directly, with no `host.*` call. The bytes ride in the input value and the portable `host` surface has no file-read API, so the same hook runs on every shell. A `file` value never serialises to a URL and is never persisted. The `exportFile` hook transforms those bytes and returns `{ bytes, mime, filename }`, which the shell delivers through `host.export.file`. `strip-data` is the reference; [Build a tool](/info/authoring-tools.html) has the full pattern.
+A `file`-typed input (the person's own file, picked into memory) arrives as an **`InputFile`**: `{ __file: true, name, mime, size, bytes (Uint8Array), url }`. The hook reads `bytes` directly, with no `host.*` call. The bytes are in the input value and the portable `host` API cannot read files, so the same hook runs on every shell. A `file` value never serialises to a URL and is never persisted. The `exportFile` hook transforms those bytes and returns `{ bytes, mime, filename }`, which the shell delivers through `host.export.file`. `strip-data` is the reference; [Build a tool](/info/authoring-tools.html) has the full pattern.
 
 ### `host.log`
 
@@ -183,14 +183,14 @@ Design tokens (DTCG) for the active theme. The host's colour pickers draw their 
 ::: details `host.tokens` members
 | Method | Returns | Notes |
 |---|---|---|
-| `get(opts?)` | `Promise<TokenSet>` | Resolved token set for the active choices. `opts.selection` replaces them; `opts.theme` picks that theme in the group that declares it and keeps the other groups' choices (engine 1.265) |
+| `get(opts?)` | `Promise<TokenSet>` | Resolved token set for the active choices. `opts.selection` replaces them; `opts.theme` picks that theme in its own group and keeps the other groups' choices (engine 1.265) |
 | `colors(opts?)` | `Promise<ColorSwatch[]>` | Colour tokens as picker-ready swatches |
 | `resolve(ref, opts?)` | `Promise<unknown>` | Resolve a `{dotted.path}` alias (or bare path) to a concrete value |
-| `themes()` | `Promise<{ name, group, id?, kind?, canonical? }[]>` | Themes declared in the document. `id` is present when the file gives one, and `kind` when the theme's group states one, such as `mode` or `colourway`; in such a group the canonical theme carries `canonical: true` (engine 1.265) |
+| `themes()` | `Promise<{ name, group, id?, kind?, canonical? }[]>` | Themes declared in the document. `id` is present when the file gives one, and `kind` when the theme's group states one, such as `mode` or `colourway`; in such a group the canonical theme has `canonical: true` (engine 1.265) |
 | `axes()` *(optional)* | `Promise<TokenAxisInfo[]>` | Every theme group with its `group` id, `kind` (or `null`), `canonical` option id, default `rotation` (or `null`) and `options` in authored order, each with `id`, `name`, `canonical` and an optional date `window`. Structure only, so it takes no read options |
-| `family(role?, opts?)` *(optional)* | `Promise<TokenFamilyMember[]>` | Every colourway's colour for one role, canonical first, in the look the read resolves to. `role` is a slot name (`primary`, the default, `secondary`, `on-primary`) or a full token path. `opts` works as for `get()`. Each member carries the colourway's `id`, `name`, `canonical`, `active` (the colourway this read resolves to) and `value` (a hex colour). Empty when the design system has no colourway group |
-| `inspect(opts?)` *(optional)* | `Promise<TokenInspection>` | Resolution evidence for every retained token set, inactive definitions included. Since engine 1.323 the answer also carries `colourRoles`: the design system's colour roles in its own order and words, with the slots each fills (`ColourRolesReadingV1`). Read a role's colour with `resolve('{' + role.path + '}')`. An older host leaves the field out. Since engine 1.390 a design system that declares scales also gets `scales`: each scale's `id`, `label` and `steps` in order, every step with its `path`, `type` and `value` in this read's selection (a colour as a hex string). A scale is a brand role with `group: "scale"`; the field is absent when there is none. The engine's `nearestScaleStep(scale, colour)` gives the declared step closest to a colour |
-| `list()` *(optional, v1.173)* | `Promise<DesignSystemSummary[]>` | Every design system this device holds. A read only: switching systems stays the person's choice in the host's interface |
+| `family(role?, opts?)` *(optional)* | `Promise<TokenFamilyMember[]>` | Every colourway's colour for one role, canonical first, in the look the read resolves to. `role` is a slot name (`primary`, the default, `secondary`, `on-primary`) or a full token path. `opts` works as for `get()`. Each member has the colourway's `id`, `name`, `canonical`, `active` (the colourway this read resolves to) and `value` (a hex colour). Empty when the design system has no colourway group |
+| `inspect(opts?)` *(optional)* | `Promise<TokenInspection>` | Resolution evidence for every retained token set, inactive definitions included. Since engine 1.323 the answer also has `colourRoles`: the design system's colour roles in its own order and words, with the slots each fills (`ColourRolesReadingV1`). Read a role's colour with `resolve('{' + role.path + '}')`. An older host leaves the field out. Since engine 1.390 a design system with scales also gets `scales`: each scale's `id`, `label` and `steps` in order, every step with its `path`, `type` and `value` in this read's selection (a colour as a hex string). A scale is a brand role with `group: "scale"`; the field is absent when there is none. The engine's `nearestScaleStep(scale, colour)` gives the declared step closest to a colour |
+| `list()` *(optional, v1.173)* | `Promise<DesignSystemSummary[]>` | Every design system on this device. A read only: switching systems stays the person's choice in the host's interface |
 | `active()` *(optional, v1.173)* | `Promise<DesignSystemSummary \| null>` | The design system the other reads resolve against, so a tool can say which one it drew with |
 | `snapshot()` *(optional, v1.184)* | `Promise<TokensSnapshot>` | One immutable copy of the render context: the raw effective DTCG document for the resolved version, the active system, that version and the theme selection. For an exporter that keeps tokens and themes in its file, such as `.penpot` |
 :::
@@ -202,9 +202,9 @@ const family = typeof host.tokens?.family === 'function' ? await host.tokens.fam
 const leads = family.length >= 2 ? family.map((m) => m.value) : [];
 ```
 
-Put the leads ahead of your other colours, never in their place. Two leads alone would repeat from the third series on, so a design system with two colourways and no spectrum of its own still needs a full categorical palette. For chart series, prefer the brand's own `color.spectrum.*` tokens from `host.tokens.colors()` (they carry measured print inks), top up with [`host.color.distinct()`](#host-color) anchored on `{color.semantic.primary}` and keep your shipped palette as the fallback; `chart` is the reference.
+Put the leads ahead of your other colours, never in their place. Two leads alone would repeat from the third series on, so a design system with two colourways and no spectrum of its own still needs a full categorical palette. For chart series, prefer the brand's own `color.spectrum.*` tokens from `host.tokens.colors()` (they have measured print inks), top up with [`host.color.distinct()`](#host-color) anchored on `{color.semantic.primary}` and keep your shipped palette as the fallback; `chart` is the reference.
 
-The web shell, the CLI and the hook Worker answer `family()` and `axes()` with the same engine functions, scoped to the artefact's choices like every other read. The canvas carries the same family as CSS variables, `--brand-lead-1` onwards, described in [Authoring tools](/info/authoring-tools.html). A colourway or look switch re-points the slots without running `onInit`. A hook that keeps colours from its first read reads them again when `onInput` runs with `id: '__tokens'` (see [When the theme or colourway changes](/info/tool-hooks.html#when-the-theme-or-colourway-changes)). A hook can also compare `{color.semantic.primary}` and any other slot it uses on each `onInput`, and read again when a value changed. That also catches an edit to the design system. Lolly Chart, Mesh Gradient and Filter do both.
+The web shell, the CLI and the hook Worker answer `family()` and `axes()` with the same engine functions, scoped to the artefact's choices like every other read. The canvas has the same family as CSS variables, `--brand-lead-1` onwards, described in [Authoring tools](/info/authoring-tools.html). A colourway or look switch re-points the slots without running `onInit`. A hook that keeps colours from its first read reads them again when `onInput` runs with `id: '__tokens'` (see [When the theme or colourway changes](/info/tool-hooks.html#when-the-theme-or-colourway-changes)). A hook can also compare `{color.semantic.primary}` and any other slot it uses on each `onInput`, and read again when a value changed. That also catches an edit to the design system. Lolly Chart, Mesh Gradient and Filter do both.
 
 ### `host.text`
 
@@ -216,7 +216,7 @@ Shape a text run with HarfBuzz (kerning, ligatures, GPOS/GSUB) and outline the r
 | `toPath({ text, fontUrl, fontSize, features?, letterSpacing?, variations?, fallbackFonts?, direction? })` | `Promise<TextPathResult>` |
 | `preload(fontUrl)` | `Promise<void>` |
 | `axisDefaults(fontUrl)` *(optional, v1.30)* | `Promise<Record<string, number>>` |
-| `fontUrl(family, opts?)` *(optional, v1.60)* | `Promise<{ url, variations? } \| null>`: resolve a family the host knows (brand statics, user fonts, on-device Google Fonts, the platform face) to a fetchable file for `toPath()`; `null` when none matches, so keep a `<text>` fallback |
+| `fontUrl(family, opts?)` *(optional, v1.60)* | `Promise<{ url, variations? } \| null>`: resolve a family the host has (brand statics, user fonts, on-device Google Fonts, the platform face) to a fetchable file for `toPath()`; `null` when none matches, so keep a `<text>` fallback |
 | `characters(fontUrl)` *(optional, v1.191)* | `Promise<number[]>`: the code points the font file itself maps, with no fallback |
 | `fontInfo(font)` *(optional)* | `Promise<TextFontInfoV1>`: metadata for a content-pinned face, for authored text composition |
 | `shapeRun(request)` *(optional)* | `Promise<TextShapedRunV1>`: shape one run with an explicit script, direction and language, keeping source clusters |
@@ -231,7 +231,7 @@ Shape a text run with HarfBuzz (kerning, ligatures, GPOS/GSUB) and outline the r
 - `variations`: OpenType axis settings as HarfBuzz strings (`['wght=700']`). Without them a variable face shapes at its *default instance*, so a bold run would outline as regular. Unlisted axes take their default.
 - `fallbackFonts`: an ordered `[{ fontUrl, variations?, fill? }]` chain for characters `fontUrl` has no glyph for. Webfont families arrive as **disjoint subsets** (Google Fonts' `latin` file has no `Ł`; its `latin-ext` file has no ASCII), so one face cannot outline `"Łódź"`. A face marked `fill` *(v1.319)* draws only what every face before it cannot: the run is split by grapheme cluster and each cluster goes to the first face that maps all of the cluster, as a browser walks a `font-family` list.
 - `notdef`: how many glyphs fell back to `.notdef` (no glyph anywhere in the chain). Outlining draws blanks, so if this is non-zero keep a live `<text>` fallback. Older hosts leave it out; treat that as `0`.
-- `direction` *(optional, v1.316)*: `ltr` or `rtl`, the direction of the paragraph the run sits in, which decides where a closing full stop or a Latin word inside Arabic goes. Without it, a run with right-to-left characters reads from its first strong character. The path always reads left to right from x=0, so to set a right-to-left line by its right edge, place the path `advanceWidth` to the left of that edge. Older hosts ignore the field and shape the run in one direction.
+- `direction` *(optional, v1.316)*: `ltr` or `rtl`, the direction of the paragraph the run sits in, which sets where a closing full stop or a Latin word inside Arabic goes. Without it, a run with right-to-left characters reads from its first strong character. The path always reads left to right from x=0, so to set a right-to-left line by its right edge, place the path `advanceWidth` to the left of that edge. Older hosts ignore the field and shape the run in one direction.
 - `axisDefaults(fontUrl)`: the font's default axis values (`{ wght: 400 }`, or `{}` for a static font). A caller that embeds the raw file in a renderer with no axis control (jsPDF) gets this default instance, and reads the defaults to know its weight. Check for `axisDefaults` before calling.
 :::
 
@@ -245,7 +245,7 @@ Shape a text run with HarfBuzz (kerning, ligatures, GPOS/GSUB) and outline the r
 | `inspect(bytes)` | `Promise<FontInspectionV1>` | TTF, OTF or WOFF. `container`, `outlines` (`truetype`, `cff`, `cff2`, `bitmap`, `none`), `family`, `style`, `fullName`, `version`, `postScriptName`, `glyphs`, `unitsPerEm`, `weight` (`value`, with `min`/`max` from a `wght` axis), `width`, `italic`, `axes`, named `instances`, `coverage` (`characters`, inclusive code point `ranges`, per-Unicode-block counts), `embedding` (the decoded `OS/2.fsType` and its raw value) and `subsetRefusal`. Rejects WOFF2, collections and anything unreadable |
 | `subset(bytes, { text })` | `Promise<{ bytes, report }>` | Keeps the glyphs `text` needs plus what they depend on, with glyph ids kept. Returns a TrueType sfnt (a WOFF source is unwrapped; deliver it as `.woff` to rewrap). `report` gives `characters`, `kept`, `missing`, `inputBytes`, `outputBytes`, `policy` and `fsType` |
 
-`subset` refuses before any work in three cases: the outlines are not TrueType (the pinned Skera build would drop a CFF table); the font's own fsType says restricted licence embedding, no subsetting or bitmap embedding only; or there is no OS/2 table to say anything. The rejection's `code` is the `subsetRefusal` value. Those flags are honoured, never bypassed, and the Skera runtime enforces the same rule for every caller. After subsetting, the output bytes are checked: TrueType outlines, every kept character still mapped to its original glyph with its outline present and an unchanged fsType. Output that fails is refused. fsType is the only licence signal a font file carries and is not the licence, so a subset is not a rights grant.
+`subset` refuses before any work in three cases: the outlines are not TrueType (the pinned Skera build would drop a CFF table); the font's own fsType is set to restricted licence embedding, no subsetting or bitmap embedding only; or there is no OS/2 table. The rejection's `code` is the `subsetRefusal` value. Those flags are never bypassed, and the Skera runtime enforces the same rule for every caller. After subsetting, the output bytes are checked: TrueType outlines, every kept character still mapped to its original glyph with its outline present and an unchanged fsType. Output that fails is refused. fsType is the only licence signal in a font file and is not the licence, so a subset is not a rights grant.
 :::
 
 ### `host.emoji`
@@ -285,7 +285,7 @@ The host supplies storage and transport only. Every decision about what to draw 
 | `gradientCss(spec)` | `string \| null` | **v1.68.** A [gradient spec](#gradient-specs) string → a `linear-gradient(…)`/`radial-gradient(…)`/`conic-gradient(…)` value ready for `background-image`. Interpolates in the spec's space and **bakes** the result down to plain sRGB stops, so the same value renders identically on screen, in an exported SVG `<linearGradient>` and in a PDF axial shading |
 | `gamut(color, space?)` · `maxChroma(l, h, space?)` · `slice(…)` · `gamutRegion(…)` · `oklch(color)` · `fromOklch(…)` | varies | **v1.69.** Gamut questions and OKLCH conversion: is a colour inside `srgb`/`display-p3`/`rec2020`, the most chroma available at a lightness and hue, and 2-D slices of the solid for plotting. Check for each |
 | `iccProfile(bytes)` · `inProfileGamut(color, profile)` · `profileMaxChroma(…)` · `inkCoverage(color, profile)` | varies | **v1.70.** Treat a real ICC profile as the gamut: parse a press profile, ask whether a colour is printable in it and read total ink coverage. Check for each |
-| `solveApca(hue, chroma, targetLc, bgHex, opts?)` | `{ hex, lc, reachable, … }` | **v1.107.** The inverse of `apca`: the lightness at this hue and chroma that reads closest to `targetLc` on `bgHex`, as gamut-mapped hex plus the Lc it achieves. `reachable` is `false` when the target is beyond what the hue can carry, and the answer is then the closest achievable. Check for it |
+| `solveApca(hue, chroma, targetLc, bgHex, opts?)` | `{ hex, lc, reachable, … }` | **v1.107.** The inverse of `apca`: the lightness at this hue and chroma that reads closest to `targetLc` on `bgHex`, as gamut-mapped hex plus the Lc it achieves. `reachable` is `false` when the target is beyond what the hue can reach, and the answer is then the closest achievable. Check for it |
 | `paletteExport(swatches, format, opts?)` · `paletteExportBytes(swatches, 'ase')` | `string` · `Uint8Array` | **v1.108.** Serialise a swatch list as DTCG tokens JSON, CSS custom properties, CSS utility classes, SCSS or a GIMP `.gpl` palette, or as a binary Adobe `.ase` file. The same serialisers as the brand editor's swatch download. Check for each |
 
 **Which colour strings are accepted** differs by vintage. The metrics and generators (`deltaE`, `contrast`, `apca`, `ramp`, `breaks`, `distinct`, `schemes`) take hex (`#rgb`…`#rrggbbaa`) or `oklch()`/`lch()`, the forms token values take; resolve anything else first. The metrics (`deltaE`, `contrast`, `apca`) return `NaN` on unparseable input; `ramp` throws; `schemes` falls back to a neutral mid-blue seed; `distinct` ignores an unparseable anchor and still returns colours. `mix` goes through the engine's full **CSS Color 4** parser, so it also accepts `rgb()`, `hsl()`, `hwb()`, `lab()`, `oklab()`, the CSS named colours and `color(display-p3 …)` / `color(rec2020 …)` / `color(prophoto-rgb …)` / `color(a98-rgb …)` / `color(srgb-linear …)` / `color(xyz-d50|xyz-d65 …)`, `none` components included; it returns `null` when either side does not parse.
@@ -307,7 +307,7 @@ Read and written by `parseGradientSpec` / `formatGradientSpec` in the engine, an
 
 ### `host.images`
 
-*Optional, v1.60.* Decode, resize and re-encode images, for jobs such as HEIC to JPEG, compress to WebP or downscale. Encoded bytes (or a Blob) go in; encoded bytes plus dimensions come out. The shell owns the codec, and the engine never sees a canvas or an `<img>`. Fall back where the API is absent.
+*Optional, v1.60.* Decode, resize and re-encode images, for jobs such as HEIC to JPEG, compress to WebP or downscale. Encoded bytes (or a Blob) go in; encoded bytes plus dimensions come out. The shell provides the codec, and the engine never sees a canvas or an `<img>`. Fall back where the API is absent.
 
 | Method | Returns | Notes |
 |---|---|---|
@@ -335,7 +335,7 @@ An animated source flattens to its first frame. Read the *result's* `mime`, `wid
 *Optional, v1.100.* Encode a float pixel frame into finished image bytes at real bit depth. `host.export.render` rasterises the DOM to 8-bit. A tool that computes its own high-precision pixels, such as a float grading pipeline, hands over a linear Float32 RGBA frame. It gets back a 16-bit PNG, an OpenEXR or Radiance HDR master or an error-diffused 8-bit PNG, depths the browser's 8-bit canvas cannot make. Fall back to the ordinary 8-bit export where the API is absent. Lolly Darkroom is the reference consumer.
 
 ::: details `host.codec` members
-A **`CodecFrame`** is `{ width, height, data: Float32Array, space? }`. `data` is RGBA interleaved, linear light, un-premultiplied and unbounded. `space` carries the working primaries with the buffer: `'srgb-linear'` (the default), `'display-p3-linear'` or `'rec2020-linear'`. The engine's own writers do the maths and the shell only forwards, so web and CLI produce byte-identical output from the same frame.
+A **`CodecFrame`** is `{ width, height, data: Float32Array, space? }`. `data` is RGBA interleaved, linear light, un-premultiplied and unbounded. `space` gives the buffer's working primaries: `'srgb-linear'` (the default), `'display-p3-linear'` or `'rec2020-linear'`. The engine's own writers do the maths and the shell only forwards, so web and CLI produce byte-identical output from the same frame.
 
 | Method | Returns | Notes |
 |---|---|---|
@@ -350,7 +350,7 @@ A **`CodecFrame`** is `{ width, height, data: Float32Array, space? }`. `data` is
 
 The SDR encoders (`png16` and `dither8`) gamma-encode and clamp at their display boundary. `exr` and `radiance` keep the unbounded linear values. Every method is async, so a shell can move the encode to a Worker.
 
-This pairs with a tool's **`exportStill`** hook. A tool declares `exportStill` in its manifest `hooks`, and the runtime calls it before `host.export.render` with `{ node, format, opts, host }`. Returning `{ bytes, mime }` makes those bytes the export (computed in float through `host.codec`). Returning `null` falls through to the normal DOM raster path for that format, so a tool handles only the formats it has real depth for. Like the `exportFile` transform path, tool-supplied bytes carry no watermark and no engine provenance.
+This pairs with a tool's **`exportStill`** hook. A tool declares `exportStill` in its manifest `hooks`, and the runtime calls it before `host.export.render` with `{ node, format, opts, host }`. Returning `{ bytes, mime }` makes those bytes the export (computed in float through `host.codec`). Returning `null` falls through to the normal DOM raster path for that format, so a tool handles only the formats it has real depth for. Like the `exportFile` transform path, tool-supplied bytes have no watermark and no engine provenance.
 :::
 
 ### `host.layers`
@@ -387,7 +387,7 @@ A **`ScanHit`** is `{ format, rawValue, rawBytes?, corners? }`. `rawValue` is un
 
 Paths go in and come out as an **SVG path-data string**, the form your template, saved state and URL already have. `parse` and `toPathData` expose the structured form (contours of whole cubics, 8 numbers each) for callers that walk or edit curves themselves.
 
-**Failures are returned, never thrown.** Every method answers `{ ok: true, … }` or `{ ok: false, code, message }`. The runtime catches, logs and discards a throw out of `onInit` or `onInput`, which would leave a tool unresponsive and tell the person nothing. A path result carries `{ d, contours, curves }`; a measurement result carries `{ value }`.
+**Failures are returned, never thrown.** Every method answers `{ ok: true, … }` or `{ ok: false, code, message }`. The runtime catches, logs and discards a throw out of `onInit` or `onInput`, which would leave a tool unresponsive with no message to the person. A path result has `{ d, contours, curves }`; a measurement result has `{ value }`.
 
 ::: details `host.geom` members
 | Member | Result | Notes |
@@ -414,7 +414,7 @@ Paths go in and come out as an **SVG path-data string**, the form your template,
 | `encodeAuthored(path \| paths)` | string | One versioned, delimiter-safe string, so authored geometry survives an input value, a `blocks` sub-field and a share link unchanged |
 | `decodeAuthored(value)` | authored paths | Always a list. `invalid-argument` on garbage or a newer format version; `too-large` past `limits().maxNodes` |
 
-`code` on a failure tells you what to do: `'invalid-path'` (malformed `d`; reject it, do not retry), `'too-large'` (well-formed but past the ceilings above), `'limit'` (the answer exists and this engine declines to guess at it past its bounded-work ceiling; retry with simpler operands or a coarser `tolerance`), `'invalid-argument'`, `'unsupported'` (a spline kind this engine knows the name of but cannot lower yet) and `'internal'` (a bug; report the failure). **`ok: true` with `d: ''` is an answer**, not a failure: a non-overlapping intersection and an offset shrunk past its inradius are both validly empty. The API has no degraded fallback, so it never returns a plausible-looking wrong path. Path data is parsed defensively (bounded size, command count, curve count and coordinate magnitude, with a grammar that rejects instead of guessing), so a `d` from a paste or a URL parameter is safe to pass in.
+`code` on a failure is one of: `'invalid-path'` (malformed `d`; reject it, do not retry), `'too-large'` (well-formed but past the ceilings above), `'limit'` (the answer exists and this engine declines to guess at it past its bounded-work ceiling; retry with simpler operands or a coarser `tolerance`), `'invalid-argument'`, `'unsupported'` (a spline kind this engine recognises but cannot lower yet) and `'internal'` (a bug; report the failure). **`ok: true` with `d: ''` is an answer**, not a failure: a non-overlapping intersection and an offset shrunk past its inradius are both validly empty. The API has no degraded fallback, so it never returns a plausible-looking wrong path. Path data is parsed defensively (bounded size, command count, curve count and coordinate magnitude, with a grammar that rejects instead of guessing), so a `d` from a paste or a URL parameter is safe to pass in.
 :::
 
 ### `host.connectors`
@@ -438,7 +438,7 @@ Paths go in and come out as an **SVG path-data string**, the form your template,
 
 ### `host.keyframes`
 
-*Optional, v1.124.* `sample(kf, count)` evaluates a `kf` track (the format the Design tool's camera and every keyframed input use) at `count` evenly spaced times across its own span, and returns each pose as a channel-to-value map (`x`, `y`, `z`, `rx`, `ry`, …). The engine owns the parsing, interpolation and easing, so a template's motion matches the Design tool's; the template decides how the channels map onto its own scene. An empty or unreadable track returns `[]`. The web and desktop shells provide it; the Node shells do not. Lolly Flythrough is the reference tool.
+*Optional, v1.124.* `sample(kf, count)` evaluates a `kf` track (the format the Design tool's camera and every keyframed input use) at `count` evenly spaced times across its own span, and returns each pose as a channel-to-value map (`x`, `y`, `z`, `rx`, `ry`, …). The engine does the parsing, interpolation and easing, so a template's motion matches the Design tool's; the template maps the channels onto its own scene. An empty or unreadable track returns `[]`. The web and desktop shells provide it; the Node shells do not. Lolly Flythrough is the reference tool.
 
 <!--i:eti-file-->
 ## Documents and text
@@ -450,12 +450,12 @@ Inspect a PDF, remove its metadata and make it smaller. The metadata and structu
 ::: details `host.pdf` members
 | Method | Returns | Notes |
 |---|---|---|
-| `analyze(bytes)` | `Promise<{ findings }>` | Report the Info-dictionary and XMP metadata a PDF carries; read-only |
+| `analyze(bytes)` | `Promise<{ findings }>` | Report the Info-dictionary and XMP metadata in a PDF; read-only |
 | `strip(bytes)` | `Promise<{ bytes }>` | Re-save with that metadata removed (re-serialised, so not byte-identical, and any signature is invalidated) |
 | `compress(bytes, opts?)` | `Promise<{ bytes, before, after, images }>` | Re-save smaller: recompress oversized embedded JPEGs (canvas downsample and re-encode) and re-serialise with object streams. `opts.level` is `'light' \| 'balanced' \| 'strong'`; `opts.grayscale` drops colour. Text and vectors are untouched, and the result is never larger than the input. The lean CLI (no canvas) does the structural pass only |
-| `redact(bytes, opts)` *(optional)* | `Promise<PdfRedactResult>` | By default, rasterise each page, burn in the given bars as opaque fills and build a new document from those images alone, so no text layer, font, annotation or metadata survives. Bars are in PDF points from the top of the page. Needs a canvas; the CLI provides it over `@napi-rs/canvas`. With `opts.keepText` (v1.303), remove only what sits under each bar and keep the rest of each page as real text and vectors; the host checks the result and rejects with no bytes when it cannot show that nothing is left under a bar, and the result's `mode` says which path ran. A host that does not know the field flattens, which removes more |
+| `redact(bytes, opts)` *(optional)* | `Promise<PdfRedactResult>` | By default, rasterise each page, burn in the given bars as opaque fills and build a new document from those images alone, so no text layer, font, annotation or metadata survives. Bars are in PDF points from the top of the page. Needs a canvas; the CLI provides it over `@napi-rs/canvas`. With `opts.keepText` (v1.303), remove only what sits under each bar and keep the rest of each page as real text and vectors; the host checks the result and rejects with no bytes when it cannot show that nothing is left under a bar, and the result's `mode` shows which path ran. A host that does not know the field flattens, which removes more |
 | `pages(bytes, opts?)` *(optional)* | `Promise<PdfPagesResult>` | Each page as a self-contained SVG in PDF points from the top left, for a live preview to draw on. At most `maxPages` (default 40). The web shell provides it; the CLI does not |
-| `organize(bytes, opts)` *(optional)* | `Promise<PdfOrganizeResult>` | Reorder, rotate, extract, delete, merge or split pages without rasterising them. Encrypted documents and XFA forms are refused by name. From v1.262 the result's optional `effects` says what happened to the bookmarks, annotations, links, form fields and signatures the inputs carry: `kept`, `removed`, `broken` or `invalidated` |
+| `organize(bytes, opts)` *(optional)* | `Promise<PdfOrganizeResult>` | Reorder, rotate, extract, delete, merge or split pages without rasterising them. Encrypted documents and XFA forms are refused by name. From v1.262 the result's optional `effects` shows what happened to the bookmarks, annotations, links, form fields and signatures in the inputs: `kept`, `removed`, `broken` or `invalidated` |
 | `fromImages(images, opts?)` *(optional, v1.262)* | `Promise<PdfImagesResult>` | A new PDF with one PNG or JPEG per page. JPEG data is embedded without re-encoding and its metadata is left out |
 | `stamp(bytes, opts)` *(optional)* | `Promise<PdfStampResult>` | Place PNG or JPEG stamps at top-left PDF-point coordinates. `opts.texts` sets words in a standard PDF face; `opts.paths` places SVG path data, such as a run from `host.text.toPath`, so words stamp as outlines in the design system's face. A host that predates `paths` ignores them, and the result's `stamps` count comes back short |
 | `lock(bytes, password)` *(optional)* | `Promise<{ bytes }>` | Apply an AES-256 open password as the last step |
@@ -496,7 +496,7 @@ PowerPoint inspection and surgical rebranding (engine `1.58`). The shell unzips 
 | Method | Returns | Notes |
 |---|---|---|
 | `operations()` | `Promise<TextOperation[]>` | Every operation, with its `id`, `label`, `group` (`Edit`, `Inspect`, `Convert` or `Generate`), search keywords and options |
-| `run({ text, operation, options? })` | `Promise<{ text, format, notes, details? }>` | Run one operation. `details` holds observations, never proof of authorship or a root cause |
+| `run({ text, operation, options? })` | `Promise<{ text, format, notes, details? }>` | Run one operation. `details` has observations, never proof of authorship or a root cause |
 | `highlight(text, language?, options?)` | `Promise<{ html, language, truncated }>` | Syntax-highlighted HTML for a code sample |
 
 ### `host.calc`
@@ -507,9 +507,9 @@ PowerPoint inspection and surgical rebranding (engine `1.58`). The shell unzips 
 |---|---|---|
 | `evaluate({ sheets, date1904?, clock? })` | `Promise<CalcResultV1>` | Work out sheets of cells. A cell is `{ r, c, v }` for a constant or `{ r, c, f }` for a formula without its leading `=`, with 0-based `r` and `c`. Formulas can refer to other sheets as `Name!A1`. The result lists every formula cell and every cell a dynamic array spilled into, each with its value (`number`, `string`, `boolean`, `null` or `{ e: '#DIV/0!' }`). A formula that cannot be parsed is reported on its cell (`bad`) and evaluates to `#NAME?`; a request over the limits or with an invalid sheet name rejects |
 | `table({ columns, rows }, { clock? })` | `Promise<CalcTableResultV1>` | Work out a `table` input. The heading row is row 1, so the first data row is row 2 and `=B2*C2` multiplies that row's second and third cells. A lone `=` is text. Cells that read as plain numbers count as numbers. Returns the table with each formula replaced by its value as text (numbers to 15 digits, as Excel's General format shows them), the raw `values`, the cells that gave an `errors` entry, and how many `formulas` there were |
-| `functions()` | `Promise<CalcFunctionV1[]>` | Every function the engine knows, with its argument counts, category and a `volatile` mark |
+| `functions()` | `Promise<CalcFunctionV1[]>` | Every function the engine has, with its argument counts, category and a `volatile` mark |
 
-**Volatile functions.** `NOW`, `TODAY`, `RAND`, `RANDBETWEEN` and `RANDARRAY` change from one calculation to the next, and `OFFSET`, `INDIRECT`, `INFO` and `CELL` are treated the same way. They stay live while a person edits: a call without a `clock` reads the current time and a fresh random seed. Every result carries the `clock` (`{ now, seed }`) it read, and `volatile` says whether any formula needed one. The module imports nothing and reads neither the time nor a random source, so the same request with the same clock always returns the same values. At export the values are frozen: a tool exports what it last computed and never evaluates again. Hooks run when an input changes, and an export draws the page those hooks last produced.
+**Volatile functions.** `NOW`, `TODAY`, `RAND`, `RANDBETWEEN` and `RANDARRAY` change from one calculation to the next, and `OFFSET`, `INDIRECT`, `INFO` and `CELL` are treated the same way. They stay live while a person edits: a call without a `clock` reads the current time and a fresh random seed. Every result has the `clock` (`{ now, seed }`) it read, and `volatile` shows whether any formula needed one. The module imports nothing and reads neither the time nor a random source, so the same request with the same clock always returns the same values. At export the values are frozen: a tool exports what it last computed and never evaluates again. Hooks run when an input changes, and an export draws the page those hooks last produced.
 
 ```js
 async function onInput({ model }) {
@@ -550,7 +550,7 @@ Five APIs cover sound and video:
 | `stop()` | `void`: release one `start()`; the camera stops at the last release |
 | `subscribe(cb)` | `() => void`: receive frames; returns an unsubscribe function |
 
-A **`MediaFrame`** is `{ width, height, data: Uint8ClampedArray (RGBA), t }`: plain pixels with no DOM types. The shell owns the `MediaStream`, the `<video>` and the grab loop, as it does for `capture`. `data` is valid only during the callback, so read it synchronously. Frames are downscaled and throttled, and pause while the document is hidden.
+A **`MediaFrame`** is `{ width, height, data: Uint8ClampedArray (RGBA), t }`: plain pixels with no DOM types. The shell handles the `MediaStream`, the `<video>` and the grab loop, as it does for `capture`. `data` is valid only during the callback, so read it synchronously. Frames are downscaled and throttled, and pause while the document is hidden.
 
 You rarely call `subscribe` yourself. Declare an **`onFrame`** hook and the runtime calls it once per camera frame; the shell's "Go live" toggle calls `runtime.startLive()` and `runtime.stopLive()`, and no camera outlives the tool. [Motion-reactive tools](/info/tool-hooks.html#motion-reactive-tools-onframe) has the pattern; the `filter` tool is the reference.
 
@@ -568,12 +568,12 @@ You rarely call `subscribe` yourself. Declare an **`onFrame`** hook and the runt
 | `cut` *(v1.262)* | How a clip starts when `start` falls between key frames. `exact` (the default) starts at `start`: MP4 and MOV copy from the key frame before and write an edit list that tells players to skip the frames before `start`, and other containers re-encode the picture. `reencode` re-encodes the picture in every container, so nothing before `start` is kept. `keyframe` copies from the key frame before, so the clip may begin early. A picture re-encoded for another reason always starts at `start` |
 | `maxShortEdge`, `targetBytes` *(v1.262)* | A sharing copy: the largest shorter edge in pixels (never enlarged) and a file size to aim for. A copy that already fits the size is kept; otherwise the picture is re-encoded at a bitrate meant to fit, never above the source's own |
 
-From engine **1.262** the result carries a `report`, measured on the written bytes. `tracks` lists every source track as `copy` (the written packets are byte-identical to the source's), `re-encode` or `drop`, with stable reason codes such as `cut-between-key-frames`, `codec-not-in-container` or `rotation-needs-pixels` for the tool to put into words. `actualStart` and `keyFrameGap` show where the clip begins. `hiddenLeadIn` gives the seconds of picture an MP4 or MOV copy keeps before `actualStart` for players to skip; editors and upload sites that ignore edit lists show those seconds. `sync` compares when sound and picture start and end against the same range of the source, within one frame or audio packet, and matches the two tracks packet for packet when both were copied. `orientation` checks the displayed size against the requested turn, `color` compares the declared colour information, and `target` says whether a size limit was met and how many files it took. The smallest file is returned. A kept track is never dropped silently: when a browser cannot copy or re-encode a track, `trim` rejects with the reason.
+From engine **1.262** the result has a `report`, measured on the written bytes. `tracks` lists every source track as `copy` (the written packets are byte-identical to the source's), `re-encode` or `drop`, with stable reason codes such as `cut-between-key-frames`, `codec-not-in-container` or `rotation-needs-pixels` for the tool to put into words. `actualStart` and `keyFrameGap` show where the clip begins. `hiddenLeadIn` gives the seconds of picture an MP4 or MOV copy keeps before `actualStart` for players to skip; editors and upload sites that ignore edit lists show those seconds. `sync` compares when sound and picture start and end against the same range of the source, within one frame or audio packet, and matches the two tracks packet for packet when both were copied. `orientation` checks the displayed size against the requested turn, `color` compares the declared colour information, and `target` shows whether a size limit was met and how many files it took. The smallest file is returned. A kept track is never dropped silently: when a browser cannot copy or re-encode a track, `trim` rejects with the reason.
 :::
 
 ### `host.recorder`
 
-*Optional, v1.17; capability `microphone`, `camera` or `screen`.* Record the microphone (and optionally the camera or the screen) to a finished media Blob, plus a DOM-free **level meter** for a sound check before recording. The shell owns `getUserMedia` and `MediaRecorder`; the engine sees only plain numbers (`AudioLevel`) and finished Blobs. Recording prompts for a permission a shell may be unable to grant, so it **is** gated: declare `"microphone"` (and `"camera"` for video) in `capabilities`. The headless CLI provides no recorder. `audiogram` is the reference tool for a microphone take, and the retired `voice-recorder` is the reference for an `onLevel` meter.
+*Optional, v1.17; capability `microphone`, `camera` or `screen`.* Record the microphone (and optionally the camera or the screen) to a finished media Blob, plus a DOM-free **level meter** for a sound check before recording. The shell handles `getUserMedia` and `MediaRecorder`; the engine sees only plain numbers (`AudioLevel`) and finished Blobs. Recording prompts for a permission a shell may be unable to grant, so it **is** gated: declare `"microphone"` (and `"camera"` for video) in `capabilities`. The headless CLI provides no recorder. `audiogram` is the reference tool for a microphone take, and the retired `voice-recorder` is the reference for an `onLevel` meter.
 
 ::: details `host.recorder` members
 | Member | Type | Notes |
@@ -581,7 +581,7 @@ From engine **1.262** the result carries a `report`, measured on the written byt
 | `isAvailable(kind?)` | `boolean` | Is capture of `'audio'` (default) / `'video'` / `'screen'` usable right now (a secure context)? A `true` does not pre-grant permission |
 | `meter` | `MeterAPI` | A live input-level meter for a sound check (below) |
 | `record(opts?)` | `Promise<RecordSession>` | Open a capture session (prompts the first time); resolves once recording |
-| `still(opts?)` *(v1.54)* | `Promise<Blob>` | One frame as an encoded image: `'screen'` (default) prompts the display picker, `'camera'` takes a camera frame. DOM-free: the shell owns the stream and the grab |
+| `still(opts?)` *(v1.54)* | `Promise<Blob>` | One frame as an encoded image: `'screen'` (default) prompts the display picker, `'camera'` takes a camera frame. DOM-free: the shell handles the stream and the grab |
 
 `MeterAPI`: `start()` (begin the mic and level loop, prompting once; reference-counted and idempotent like `media`), `stop()` (release one `start()`; the mic stops at the last release) and `subscribe(cb) → () => void` (receive `AudioLevel` frames; throttled, paused while the document is hidden). The web shell opens the meter **raw**, with noise suppression, automatic gain and echo cancellation off, so the level and the noise cues reflect the room. `record()` keeps suppression on for a clean file, so the two use separate streams. The grant is per origin, so a sound check then a recording prompts only once.
 
@@ -599,12 +599,12 @@ An **`AudioLevel`** is the audio counterpart to `MediaFrame` (all amplitudes `0.
 ::: details `host.audio` members
 | Method | Returns |
 |---|---|
-| `isAvailable()` | `boolean`: a decoder exists here. Does **not** promise a given file decodes |
+| `isAvailable()` | `boolean`: a decoder exists here. A given file may still **not** decode |
 | `analyse(src, opts?)` | `Promise<AudioAnalysis>`: decode and analyse; rejects on unfetchable bytes or a missing codec |
 | `decode(src, opts?)` | `Promise<AudioDecoded>`: optional, v1.246. PCM for a recorded clip, or the rendered audio of a computed one |
-| `clean(src, opts?)` | `Promise<AudioCleanResult>`: optional. Decode, clean and re-encode a clip on the device: `denoise` (the on-device speech model), `repair` (plain signal processing with no model: `noise`, `hum`, `deEss`, `declick`, `dereverb`), `normalize` to a loudness target, `trimSilence` and an `output` format. The result reports loudness before and after, true peak and the operations applied. When the shell has the audio module it also carries `report`, the full EBU R128 readings of the input and the output, and `truePeakDb` is then the true peak in dBTP. The Node shells read and write WAV only; a container a shell cannot handle is refused by name |
+| `clean(src, opts?)` | `Promise<AudioCleanResult>`: optional. Decode, clean and re-encode a clip on the device: `denoise` (the on-device speech model), `repair` (plain signal processing with no model: `noise`, `hum`, `deEss`, `declick`, `dereverb`), `normalize` to a loudness target, `trimSilence` and an `output` format. The result reports loudness before and after, true peak and the operations applied. When the shell has the audio module it also has `report`, the full EBU R128 readings of the input and the output, and `truePeakDb` is then the true peak in dBTP. The Node shells read and write WAV only; a container a shell cannot handle is refused by name |
 | `loudness(src, opts?)` | `Promise<AudioLoudness>`: optional. EBU R128 (BS.1770-4) readings of a clip: integrated, momentary, short-term, loudness range, sample peak and true peak, plus a reading every 100 ms with `series: true`. A mono file is measured as heard on both speakers. Needs the audio module; a shell without it leaves this undefined |
-| `align(a, b, opts?)` | `Promise<AudioAlignment \| null>`: optional. Where recording `b` starts relative to recording `a` when both captured one event, by GCC-PHAT correlation: `offsetSeconds`, `offsetSamples`, `confidence`, `reliable`, `inverted`. Resolves null when they share too little sound; show a result with `reliable: false` as a guess. Each clip is read up to its first 4 minutes (`truncated` says so) |
+| `align(a, b, opts?)` | `Promise<AudioAlignment \| null>`: optional. Where recording `b` starts relative to recording `a` when both captured one event, by GCC-PHAT correlation: `offsetSeconds`, `offsetSamples`, `confidence`, `reliable`, `inverted`. Resolves null when they share too little sound; show a result with `reliable: false` as a guess. Each clip is read up to its first 4 minutes (`truncated` is then `true`) |
 
 `src` is a URL (including `blob:` / `data:`), an `AssetRef` or raw encoded bytes; the last lets a `file` input's in-memory upload be analysed without being stored first.
 
@@ -620,7 +620,7 @@ Design around three behaviours:
 - `bass` / `mid` / `treb` share **one** scale, so they read as a balance. Normalised separately, a bass-only clip would report treble pinned at 1.0.
 - **`bpm` is `null` when there is no rhythm to find**, and that is the common answer for speech, ambience and pads. Never treat null as 120: a visual on a wrong beat grid looks worse than one on none.
 
-The shell owns the decoder; every shell attaches the engine's `analysePcm` for the maths. Only *coverage* differs: the web shell gets everything `decodeAudioData` supports, while the Node shells (CLI and TUI) decode **WAV** and Lolly's own **ZzFXM** songs. They refuse by name anything that needs a platform codec, and never call an ffmpeg found on `PATH`.
+The shell provides the decoder; every shell attaches the engine's `analysePcm` for the maths. Only *coverage* differs: the web shell gets everything `decodeAudioData` supports, while the Node shells (CLI and TUI) decode **WAV** and Lolly's own **ZzFXM** songs. They refuse by name anything that needs a platform codec, and never call an ffmpeg found on `PATH`.
 
 **Computed audio.** `decode` returns `{ sampleRate, channels, seconds, findings }` with one `Float32Array` per channel. For a generated music bed the shell renders the source first. The web shell can also render tracker modules and saved station tunes.
 :::
@@ -654,7 +654,7 @@ Transcription (v1.99) is the reverse: audio in, text plus word timings out, thro
 
 ### `host.viz`
 
-*Optional, v1.72.* Availability and attribution only. A tool is data and has no GL context, so it renders a `[data-lolly-viz]` placeholder carrying its parameters, and the **shell** owns the canvas behind that placeholder. `[data-lottie-src]` uses the same contract. The GL context and its loaded preset then survive the `innerHTML` rebuild every keystroke causes. On a shell without this API, or without WebGL2, the tool draws its ordinary canvas style and never refuses to render.
+*Optional, v1.72.* Availability and attribution only. A tool is data and has no GL context, so it renders a `[data-lolly-viz]` placeholder with its parameters, and the **shell** provides the canvas behind that placeholder. `[data-lottie-src]` uses the same contract. The GL context and its loaded preset then survive the `innerHTML` rebuild every keystroke causes. On a shell without this API, or without WebGL2, the tool draws its ordinary canvas style instead.
 
 | Method | Returns | Notes |
 |---|---|---|
@@ -700,11 +700,11 @@ Windowing and vector capture (v1.45):
 | `renderUrl(url, opts?)` | `Promise<AssetRef \| null>` |
 
 ::: details `ComposeSpec` and pasted tool links
-`ComposeSpec`: `{ toolId, inputs, format?, width?, height?, unit?, dpi?, transient?, settleMs? }` (`width`/`height` are in `unit`: `px` by default, or `mm`/`cm`/`in`/`pt`). The last two arrived in **v1.5**. `transient: true` skips the host's render cache for a one-shot bake (a design import turning 30-odd scenes into stored assets). The *caller* then owns the returned `url` and must release it once the bytes are copied. `settleMs` shortens the wait after mounting before the child is captured, for a child you know carries no images, Lottie or video to decode (advisory; a host may clamp or ignore the value).
+`ComposeSpec`: `{ toolId, inputs, format?, width?, height?, unit?, dpi?, transient?, settleMs? }` (`width`/`height` are in `unit`: `px` by default, or `mm`/`cm`/`in`/`pt`). The last two arrived in **v1.5**. `transient: true` skips the host's render cache for a one-shot bake (a design import turning 30-odd scenes into stored assets). The *caller* must then release the returned `url` once the bytes are copied. `settleMs` shortens the wait after mounting before the child is captured, for a child you know has no images, Lottie or video to decode (advisory; a host may clamp or ignore the value).
 
 `render` returns an `AssetRef` whose `url` is a `blob:` or `data:` URL, so the embedded render behaves like any other asset: an **SVG** child stays vector through the parent's SVG and PDF exports (and rasterises sharply for PNG), while **raster** children (`png`/`jpg`/`webp`) embed as images. The declarative `composes` path is built for SVG. The `icon` tool calls `render` from its `exportStill` hook with `transient: true` to bake each member of an icon kit. The child render is guarded against depth and cycles and is never watermarked or provenance-stamped, because it is an intermediate. [Build a tool](/info/authoring-tools.html) has the `composes` manifest shape.
 
-`renderUrl(url, opts?)` is the **end-user** counterpart to `render`, added in **engine v1.3**, so check for `host.compose?.renderUrl`. When a person pastes a Lolly tool *link* (an embed URL, a hash share route or a pretty path) into an asset picker, the host parses it against the tool's manifest (typed inputs coerce as [URL mode](/info/url-mode.html) would), renders that tool and returns an `AssetRef` whose `id` is the **canonical embed URL** (`https://lolly.tools/tool/<id>.<ext>?…`). That id *is* the asset's persistent identity: it round-trips through URL mode and saved sessions, and the runtime passes it back here to re-render on load. A tool-sourced image therefore survives a reload and travels inside a shared link, like a library asset id. `ComposeUrlOpts` (`format` · `width` · `height` · `unit` · `dpi`) override anything parsed from the URL and are folded into the returned id. Like `render`, the child is never watermarked or provenance-stamped. It returns `null` when the URL is not a recognised tool URL or the tool cannot render (the caller leaves the slot empty); a pasted link can only render a tool that already ships in this build.
+`renderUrl(url, opts?)` is the **end-user** counterpart to `render`, added in **engine v1.3**, so check for `host.compose?.renderUrl`. When a person pastes a Lolly tool *link* (an embed URL, a hash share route or a pretty path) into an asset picker, the host parses it against the tool's manifest (typed inputs coerce as [URL mode](/info/url-mode.html) would), renders that tool and returns an `AssetRef` whose `id` is the **canonical embed URL** (`https://lolly.tools/tool/<id>.<ext>?…`). That id *is* the asset's persistent identity: it round-trips through URL mode and saved sessions, and the runtime passes it back here to re-render on load. A tool-sourced image therefore survives a reload and is included in a shared link, like a library asset id. `ComposeUrlOpts` (`format` · `width` · `height` · `unit` · `dpi`) override anything parsed from the URL and are folded into the returned id. Like `render`, the child is never watermarked or provenance-stamped. It returns `null` when the URL is not a recognised tool URL or the tool cannot render (the caller leaves the slot empty); a pasted link can only render a tool that already ships in this build.
 :::
 
 ### `host.models`
@@ -720,9 +720,9 @@ The shell controls the download. When a named file is not on the device, the she
 <!--i:eti-cpu-->
 ## On-device AI models
 
-Three APIs run a model on the device: `upscale` enlarges a picture, `matte` cuts out its subject and `ocr` reads its text. They share one pattern: the shell owns the ONNX runtime, the one-time model download (made only with the person's consent) and the memory bound, and the tool sees only pixels. A run can take many seconds on a weak device, so it is never driven from a time-boxed hook: a shell offers it as an explicit, cancellable action with progress, whose result becomes an asset. Hide the control where the API is absent.
+Three APIs run a model on the device: `upscale` enlarges a picture, `matte` cuts out its subject and `ocr` reads its text. They share one pattern: the shell handles the ONNX runtime, the one-time model download (made only with the person's consent) and the memory bound, and the tool sees only pixels. A run can take many seconds on a weak device, so it is never driven from a time-boxed hook: a shell offers it as an explicit, cancellable action with progress, whose result becomes an asset. Hide the control where the API is absent.
 
-The headless CLI provides `upscale` and `matte` too, with onnxruntime-node and sharp in place of the browser's runtime and canvas, so a hook that uses them renders headless. The member stays undefined on a lean install that carries neither, and a model that is not staged refuses by name instead of downloading itself. The CLI attaches `ocr` once the model weights are staged.
+The headless CLI provides `upscale` and `matte` too, with onnxruntime-node and sharp in place of the browser's runtime and canvas, so a hook that uses them renders headless. The member stays undefined on a lean install that has neither, and a model that is not staged refuses by name instead of downloading itself. The CLI attaches `ocr` once the model weights are staged.
 
 What each records in the file differs, because what each invents differs:
 
@@ -747,7 +747,7 @@ What each records in the file differs, because what each invents differs:
 | `canRun(src, opts?)` | `Promise<UpscaleFeasibility>` | Whether this device can do the job, before any bytes move |
 | `run(frame, opts?)` | `Promise<UpscaleFrame>` | Upscale a frame. Rejects (`AbortError`) on `opts.signal`; never half-produces |
 
-An **`UpscaleModelInfo`** carries `id`, `name`, `scale` (`2`/`4`), `approxBytes`, `license`, `attribution`, `version` and an optional `warning`. The models ship under permissive licences (BSD-3-Clause, Apache-2.0), so the shell carries their attribution in its credits. `version` is written verbatim into the C2PA disclosure. The model ids are `realesr-general-x4v3`, `realesrgan-x4plus`, `realesrgan-x4plus-anime` (for illustration and line art) and `gfpgan-v1.4`. GFPGAN is a face restorer, so it can invent facial detail that was never in the source. Its `warning` reads exactly `warning can invent face details` and its `facesOnly` is `true`.
+An **`UpscaleModelInfo`** has `id`, `name`, `scale` (`2`/`4`), `approxBytes`, `license`, `attribution`, `version` and an optional `warning`. The models ship under permissive licences (BSD-3-Clause, Apache-2.0), so the shell lists their attribution in its credits. `version` is written verbatim into the C2PA disclosure. The model ids are `realesr-general-x4v3`, `realesrgan-x4plus`, `realesrgan-x4plus-anime` (for illustration and line art) and `gfpgan-v1.4`. GFPGAN is a face restorer, so it can invent facial detail that was never in the source. Its `warning` reads exactly `warning can invent face details` and its `facesOnly` is `true`.
 
 `UpscaleOpts` takes `model`, `scale` (`2`/`4`), `denoise` (`0..1`, the general model only), `targetMaxEdge` (a hard cap on the output's longest edge), `signal` (an `AbortSignal`) and `onProgress`. When `canRun` answers `ok: false` the shell reads `reason` (`memory` / `no-backend` / `too-large`), `message`, `suggestedMaxEdge` and `suggestedModel`, then offers that choice rather than attempting the run.
 :::
@@ -769,12 +769,12 @@ A **`MatteFrame`** is `{ width, height, data: Uint8ClampedArray }`: RGBA, 8-bit,
 | `canRun(src, opts?)` | `Promise<MatteFeasibility>` | Whether this device can do the job, before any bytes move |
 | `run(frame, opts?)` | `Promise<MatteFrame>` | Cut out the subject. Rejects (`AbortError`) on `opts.signal`; never half-produces |
 
-Two models tier the picker: `u2netp` (U²-Net lite, ~4.5 MB, the default, for any subject) and `modnet` (MODNet, ~26 MB, tuned for people and weaker on other subjects). Both ship under Apache-2.0. The roster leaves out non-commercial models such as BRIA RMBG. It also **narrows** over time (`isnet-general` was retired in 2026-08, the BiRefNet pair in 2026-08), so read `models()` instead of hard-coding an id. A shell that no longer carries the id you pass falls back to its default and logs; the run does not fail. `MatteOpts` takes `model`, `maxEdge` (a cap on the output's longest edge), `signal` and `onProgress`. `MatteFeasibility` mirrors `UpscaleFeasibility`: `ok`, `reason`, `message`, `suggestedMaxEdge` and `suggestedModel`.
+Two models tier the picker: `u2netp` (U²-Net lite, ~4.5 MB, the default, for any subject) and `modnet` (MODNet, ~26 MB, tuned for people and weaker on other subjects). Both ship under Apache-2.0. The roster leaves out non-commercial models such as BRIA RMBG. It also **narrows** over time (`isnet-general` was retired in 2026-08, the BiRefNet pair in 2026-08), so read `models()` instead of hard-coding an id. A shell that no longer has the id you pass falls back to its default and logs; the run does not fail. `MatteOpts` takes `model`, `maxEdge` (a cap on the output's longest edge), `signal` and `onProgress`. `MatteFeasibility` mirrors `UpscaleFeasibility`: `ok`, `reason`, `message`, `suggestedMaxEdge` and `suggestedModel`.
 :::
 
 ### `host.ocr`
 
-*Optional, v1.127.* Read the text in an image: a plain RGBA frame goes in, and lines of text with boxes and confidences come out. Recognition is best effort, so show the text as a draft the person can correct. OCR reads pixels, so signals carried by digital text (invisible characters, homoglyphs, a text watermark) do not survive. The web and desktop shells provide the API.
+*Optional, v1.127.* Read the text in an image: a plain RGBA frame goes in, and lines of text with boxes and confidences come out. Recognition is best effort, so show the text as a draft the person can correct. OCR reads pixels, so signals in digital text (invisible characters, homoglyphs, a text watermark) do not survive. The web and desktop shells provide the API.
 
 | Method | Returns | Notes |
 |---|---|---|
@@ -789,16 +789,16 @@ Two models tier the picker: `u2netp` (U²-Net lite, ~4.5 MB, the default, for an
 <!--i:eti-stamp-->
 ## Provenance
 
-Ordinary exports get their Content Credentials through `host.export`, which owns ingredients, action history and the opt-in gates. Two narrower paths exist for files a tool did not render: [`host.export.imprint`](#host-export) marks an existing raster with the Lolly Imprint, and `host.c2pa` signs finished bytes.
+Ordinary exports get their Content Credentials through `host.export`, which handles ingredients, action history and the opt-in gates. Two narrower paths exist for files a tool did not render: [`host.export.imprint`](#host-export) marks an existing raster with the Lolly Imprint, and `host.c2pa` signs finished bytes.
 
 ### `host.c2pa`
 
-*Optional, v1.85.* Embed a **freshly signed** C2PA manifest into finished bytes. It serves the redacted-derivative path. Carrying the source's manifest forward there would re-embed a pixel-accurate thumbnail of the unredacted original, so the output is signed as a **new work**, and the caller says so in its interface. Check for `host.c2pa?.sign`. Signing uses the enrolled device identity when one is valid, else an ephemeral on-device key.
+*Optional, v1.85.* Embed a **freshly signed** C2PA manifest into finished bytes. It serves the redacted-derivative path. Including the source's manifest there would re-embed a pixel-accurate thumbnail of the unredacted original, so the output is signed as a **new work**, and the caller shows this in its interface. Check for `host.c2pa?.sign`. Signing uses the enrolled device identity when one is valid, else an ephemeral on-device key.
 
 | Method | Returns | Notes |
 |---|---|---|
-| `sign(bytes, format, opts?)` | `Promise<Uint8Array>` | The stamped bytes. `format` is the output format key (`pdf`, `png`, `jpg`, `mp4`, `m4a`, …). Two modes: the default derivative path (no ingredients), and the v1.104 any-media authorship path, which stamps an existing file with the artist's author, copyright and licence and carries manifests already inside it forward as ingredients. **Throws** when the format cannot carry a manifest or signing fails; the caller decides whether unsigned bytes may still ship |
-| `readIngredients(bytes)` *(v1.104)* | `Promise<IngredientCredential[]>` | Every manifest a file already carries, packaged ready to pass to `sign({ ingredients })`: the file's own container credential plus element-level credentials nested inside it (today, signed rasters an SVG embeds through `<image href="data:…">`). Read-only and **never throws**: a file with nothing signed resolves to `[]` |
+| `sign(bytes, format, opts?)` | `Promise<Uint8Array>` | The stamped bytes. `format` is the output format key (`pdf`, `png`, `jpg`, `mp4`, `m4a`, …). Two modes: the default derivative path (no ingredients), and the v1.104 any-media authorship path, which stamps an existing file with the artist's author, copyright and licence and includes manifests already inside it as ingredients. **Throws** when the format has no place for a manifest or signing fails; the caller decides whether unsigned bytes may still ship |
+| `readIngredients(bytes)` *(v1.104)* | `Promise<IngredientCredential[]>` | Every manifest already in a file, packaged ready to pass to `sign({ ingredients })`: the file's own container credential plus element-level credentials nested inside it (today, signed rasters an SVG embeds through `<image href="data:…">`). Read-only and **never throws**: a file with nothing signed resolves to `[]` |
 
 <!--i:eti-lock-->
 ## Where hooks run
@@ -811,7 +811,7 @@ A hook that runs in the page realm can, in a browser shell, reach `window`, `doc
 
 Hooks can also run in a Worker:
 
-- **Verified built-in tools** ask for it with manifest `isolate: true`, and the web shell then runs their hooks in a Worker, falling back to the page realm if a Worker cannot start. [Run hooks in a Worker](/info/tool-hooks.html#run-hooks-in-a-worker-isolate) says how the flag is set.
+- **Verified built-in tools** ask for it with manifest `isolate: true`, and the web shell then runs their hooks in a Worker, falling back to the page realm if a Worker cannot start. [Run hooks in a Worker](/info/tool-hooks.html#run-hooks-in-a-worker-isolate) explains how the flag is set.
 - **On the CLI**, `LOLLY_HOOK_WORKER=1` runs every tool's hooks in a `worker_threads` Worker.
 - **Sideloaded and remote tools**, in the web shell, always run in a strict Worker that fails closed rather than falling back, with an allowlisted `host` facade and no network or storage globals. A strict Worker is terminated when a hook overruns its budget.
 

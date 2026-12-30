@@ -1,83 +1,79 @@
 # Fråga Lolly
 
-![Ask Lolly on a phone: one sentence and a festival poster](/t/url-shot?url=%2F%23%2Fask%3Fq%3DWhat%2520is%2520Lolly%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-what-is-lolly)
+Skriv en fråga, så får du ett kort svar, en bild och en knapp som öppnar verktyget.
 
-![Ask Lolly on a phone: a finished social post and a button that opens Lolly Design](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520make%2520a%2520social%2520post%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-social-post)
-
-![Ask Lolly on a phone: a diagram of three ways to work together](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520work%2520with%2520my%2520team%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-team)
-
-Fråga Lolly besvarar en fråga med det matchande avsnittet ur de här guiderna, citerat ord för ord, med en hänvisning till sidan och en **Open in docs**-länk till avsnittet. Inget genereras: svaret hittas och citeras på din enhet.
-
-Under det citerade avsnittet finns platserna i appen som matchar frågan: ett verktyg, ett hjälpverktyg, ett sparat projekt, en katalogtillgång, en inställning eller en sida i appen. Varje rad navigerar bara. Inget i ett svar ändrar en inställning, öppnar en fil eller agerar åt dig, samma regel som i [Lolly Search](/info/search.html).
+- <!--g:phone--> ![”Fråga Lolly” på en telefon: en mening och en festivalaffisch](/t/url-shot?url=%2F%23%2Fask%3Fq%3DWhat%2520is%2520Lolly%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-what-is-lolly) [Vad är Lolly?](/#/ask?q=What%20is%20Lolly%3F)
+- <!--g:phone--> ![”Fråga Lolly” på en telefon: ett färdigt inlägg för sociala medier och en knapp som öppnar Lolly Design](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520make%2520a%2520social%2520post%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-social-post) [Hur gör jag ett inlägg för sociala medier?](/#/ask?q=How%20do%20I%20make%20a%20social%20post%3F)
+- <!--g:phone--> ![”Fråga Lolly” på en telefon: ett schema med tre sätt att arbeta tillsammans](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520work%2520with%2520my%2520team%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-team) [Hur arbetar jag med mitt team?](/#/ask?q=How%20do%20I%20work%20with%20my%20team%3F)
 
 <!--i:eti-chat-->
 ## Ställ en fråga
 
-Skriv i frågefältet längst ner i vyn och tryck på Enter. Allt som är kortare än två tecken ignoreras. Svaren staplas ovanför fältet med det senaste sist.
+Öppna **Sök** och välj **Fråga Lolly**. Tryck på **Enter** för att fråga.
 
-![Fråga Lolly, öppet och tomt: frågefältet längst ner i vyn, med noteringen att svaren kommer från dokumentationen](/t/url-shot?url=%2F%23%2Fask&width=1200&height=820&waitMs=2200&format=svg&walker=1&filename=ask-view)
-
-::: note Varje fråga står för sig
-Tidigare frågor för inte med sig något sammanhang, så ”och PDF då?” efter en fråga om export läses som en fråga enbart om PDF. Ställ hela frågan varje gång.
-:::
-
-Det första ordet i din fråga avgör vad som kommer först i svaret:
-
-| Du börjar med | Vad som kommer först |
+| För att | Skriv |
 |---|---|
-| *var*, *hitta*, *öppna*, *visa*, *gå till*, *gåtill*, *ta*, *hoppa*, *navigera*, *byt* | platserna i appen som matchar |
-| *gör*, *skapa*, *generera*, *bygg*, *designa*, *konvertera*, *ändra storlek*, *komprimera*, *ta bort*, *rensa*, *exportera*, *rendera*, *lägg till* | verktygen som matchar |
-| allt annat - inklusive *hur gör jag* och *vad är* | dokumentationsavsnittet, som är standard |
+| Lära dig hur | `how do I export a PNG?` |
+| Hitta en tillgång | `show me the logo` |
+| Öppna ett verktyg | `make a certificate` |
 
-Båda halvorna hämtas alltid, så en feltolkad fråga ändrar bara ordningen på svaret.
+Som följdfråga räcker det med några ord, till exempel `what about PDF?`. **Ask fresh** besvarar de orden utan den tidigare frågan.
 
-Matchningen tar bort vanliga frågeord (*hur*, *gör*, *jag*, *den*, *min*). Den rangordnar ett avsnitt efter hur många av dina andra ord det täcker och sedan efter var de matchade: en rubrik väger tyngre än brödtext. Matchningen sker på delsträngar och bortser från skiftläge och accenter, så ett stavfel rättas inte. När inget matchar säger Fråga Lolly det och hänvisar till dokumentationsindexet.
-
-**Better matching** är valfritt. Efter ditt första svar kan Fråga Lolly erbjuda en liten matchningsmodell med angiven nedladdningsstorlek. Modellen matchar en fråga med en guide som använder andra ord för samma sak. Den laddas bara ner när du godkänner det, körs på den här enheten och ändrar bara vilka avsnitt som rangordnas först. Svaret är fortfarande dokumentationens egna ord. Du kan också ladda ner den som **Ask matching model** under **Settings → Preferences → Available offline** ([Tillgängligt offline](/info/dashboard.html#available-offline)).
+På en telefon fyller ”Fråga Lolly” hela skärmen. På en dator eller iPad öppnas det ovanpå ditt arbete, och du kan docka fönstret vid sidan. Samtalet rensas när du laddar om sidan.
 
 <!--i:eti-clipboard-->
 ## Vad du får tillbaka
 
-Ett svarskort har en fast ordning:
+- **Huvudknappen** öppnar verktyget eller platsen i appen.
+- **Läs guiden** öppnar hela sidan.
+- **Visa mer** öppnar resten av avsnittet.
+- **Mer i dokumentationen** listar upp till tre andra avsnitt.
 
-1. **Själva avsnittet**, renderat från dokumentationens källa: stycken, listor, tabeller, kod och citat, med aktiva länkar till appen och `/info`. Ett långt avsnitt avslutas med **Show more**, som öppnar resten på plats. Bilder utelämnas och en länk till en annan webbplats visas som vanlig text.
-2. **Källhänvisningen** - *Sida › Rubrik* - och **Open in docs**-länken till just det avsnittet.
-3. **More in the docs** - upp till fyra andra avsnitt som matchade, som länkar.
-4. **Raderna med träffar i appen**, under samma grupprubriker som Search använder.
+Varje ord i ett svar är kopierat från guiderna.
 
-**Öppna i docs** · Öppna källan till svaret och bläddra i guiden i sidopanelen eller fönstret.
+::: details Så väljer ”Fråga Lolly” ett svar
+En vanlig fråga, till exempel *how do I add my logo?*, öppnar ett avsnitt som är valt för just den frågan. De här frågorna är på engelska.
 
-**På denna sida** · **Sidor** · **Tillbaka** · **Stäng dokumentation**
+För alla andra frågor jämförs dina ord med guiderna. Ord i en rubrik väger tyngre. Kontrollera stavningen om inget matchar.
+
+Börja med *find*, *show* eller *open* för att se tillgångar och platser i appen först. Börja med *make* eller *create* för att se verktyg först.
+
+**Better matching** hittar guider som använder andra ord än du. Nedladdningen erbjuds en gång, och du kan också hämta **Matchningsmodell för Fråga Lolly** under [Inställningar → Preferenser → Tillgänglig offline](/info/dashboard.html#available-offline). Modellen körs på den här enheten.
+:::
 
 <!--i:eti-pen-->
-## Ändra det öppna dokumentet
+## Ändra det du har öppet
 
-Prova en instruktion på engelska i ett verktyg eller i Design. Du kan ångra ändringen.
+Med ett verktyg eller Lolly Design öppet skriver du ändringen i Fråga Lolly eller i [Lolly Search](/info/search.html).
 
-`make the heading blue` → **Ångra**
+| För att | Skriv |
+|---|---|
+| Ändra en färg | `make the heading blue` |
+| Ändra samma färg igen | `darker` |
+| Ändra två saker | `bigger title and hide the photo` |
+| Fylla i ett fält | `set the name to Ada Lovelace` |
+| Ångra den senaste ändringen från ”Fråga Lolly” | `undo that` |
+| Ångra den senaste ändringen av något slag | `undo` |
 
-<!--i:eti-map-pin-->
-## Var du hittar det
+Skriv ändringar på engelska. I Design kan du markera ett lager först och skriva `make it blue`. I Sök ser du ändringen innan du trycker på **Enter**.
 
-Sökvägen är `#/ask`. Den har ingen flik och ingen ruta i Utilities-rutnätet. Du når vyn från sökfältet eller via dess adress.
+Färger tas i första hand från ditt designsystem. Skriv ett hexvärde för en exakt färg. Om dina ord passar in på två saker frågar Lolly vilken du menar. Låsta reglage förblir som de är inställda.
 
-- <!--i:search--> **Sök → Ask Lolly** · `#/ask`
-- <!--i:link--> **Från en länk.** `#/ask?q=how%20do%20I%20export%20a%20transparent%20png` öppnar vyn med den frågan redan ställd. Hash-delen anger bara den första frågan. Frågor som du skriver efteråt besvaras på plats och ändrar aldrig adressen.
-
-Svaren finns kvar under den här sessionen: de finns fortfarande där om du lämnar vyn och kommer tillbaka, och en omladdning rensar dem. Inget skrivs till lagringen, så det finns ingen historik att hantera.
-
-<!--i:eti-download-->
-## Offline
-
-Svaret kommer från den publicerade sidan på det språk som finns tillgängligt. För att läsa offline behöver du sökindex, sidor och media i cacheminnet.
-
-Utan de här filerna visas inte dokumentationshalvan av ett svar och inget fel visas. Raderna med träffar i appen visas fortfarande, eftersom de matchas mot data som redan finns på enheten.
+::: details När en modell föreslår ändringen
+Om instruktionen inte går att tolka och din enhet har en AI-modell som dina inställningar tillåter kan du få se ett **AI suggestion**. Inget ändras förrän du trycker på **Tillämpa**. Fråga igen om designen ändras medan du väntar.
+:::
 
 <!--i:eti-lock-->
-## Integritet
+## Vad som stannar på din enhet
 
-Din fråga lämnar aldrig enheten. Matchningen körs lokalt mot filer som hämtas med namn, så det du skrev ingår inte i någon begäran. Ingen server ser din fråga, inget konto har den och ingen registrering finns kvar efter att du laddar om. [Integritetspolicyn](/info/privacy.html) listar allt som appen hämtar eller skickar.
+Din fråga stannar på din enhet. ”Fråga Lolly” laddar ner guidens sida och skickar aldrig din fråga. Se [Integritetspolicy](/info/privacy.html).
+
+Ladda ner **Guider och dokumentation** under [Tillgänglig offline](/info/dashboard.html#available-offline) om du vill läsa guiderna utan anslutning.
+
+::: details Öppna ”Fråga Lolly” med en länk
+Lägg till din fråga i adressen: `#/ask?q=how%20do%20I%20export%20a%20transparent%20png`. Frågan besvaras när länken öppnas. Senare frågor läggs inte till i adressen.
+:::
 
 ---
 
-**Relaterat:** [Lolly Search](/info/search.html) för fältet som lämnar över frågor. [Använda Lolly](/info/using.html) för resten av appen. [Lolly-inställningar](/info/dashboard.html#available-offline) för att först göra dokumentationen tillgänglig offline.
+**Läs också:** [Lolly Search](/info/search.html), [Samarbeta med agenter](/info/collaborating-with-agents.html) och [Använda Lolly](/info/using.html).

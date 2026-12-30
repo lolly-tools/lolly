@@ -1,51 +1,97 @@
 # Lolly pentru dezvoltatori
 
-Documentația tehnică - pentru oricine creează instrumente, integrează Lolly într-un pipeline, îl găzduiește singur sau extinde platforma.
+Creează fișiere Lolly dintr-un link, un script, linia de comandă sau cu un agent AI.
 
-**Ce câștigi tu din asta.** Construiește un instrument o singură dată, iar cererea nu mai revine la tine. Veșnicul „poți să-mi faci repede un…” care îți mănâncă după-amiezile devine un template pe care alții îl completează singuri - corect, fără ca tu să fii în buclă. Munca ta e HTML/CSS/JS simplu: versionată, diffabilă, revizuibilă și rulează pe un motor deschis, fără dependență de furnizor - așa că rămâne a ta. Automatizează rularea de producție, iar timpul tău se duce spre problema interesantă, nu spre al zecemiilea export.
+::: try attendance-bars
+:::
 
-Lolly este un **motor** agnostic de platformă care rulează același traseu de randare pe mai multe **shell-uri** (web PWA, Tauri desktop/mobil, CLI, TUI). Instrumentele sunt **date, nu cod împachetat** - un manifest plus un template plus hook-uri opționale - astfel încât instrumentele noi sunt livrate fără o actualizare a aplicației. Începe cu [Prezentare generală](/info/overview.html) pentru arhitectură, apoi urmează traseul potrivit pentru ceea ce construiești.
+Acest link deschide graficul cu cifrele tale:
 
-Ești nou pe platformă? **[Pornire rapidă](/info/quickstart.html)** pune la punct un brand și primul tău render înainte să intri în profunzime.
+```
+https://lolly.tools/t/chart?chartType=bar&data=City,Day,Night%0ABrisbane,4200,6100%0ADubai,3900,6800
+```
 
-## Înțelege arhitectura
+<!--i:eti-train-->
+## Patru moduri de a începe
 
+::: cards
+- <!--i:eti-link--> **[Un link](/info/url-mode.html)** Fiecare câmp al unui instrument poate sta în adresă. Fără instalare și fără cont.
+- <!--i:eti-keyboard--> **[Linia de comandă](/info/cli.html)** Randează un fișier sau un folder de fișiere într-un script sau într-un build.
+- <!--i:eti-chat--> **[Un agent AI](/info/mcp.html)** Conectează un asistent și cere un grafic, un ecuson sau o prezentare.
+- <!--i:eti-building--> **[Serverul organizației tale](/info/work-automation-api.html)** Trimite joburi către API-ul Lolly Work și preia fișierele.
+:::
 
+Toate folosesc aceleași instrumente, așa că un script și o persoană obțin același fișier.
 
-- **[Prezentare generală](/info/overview.html)** - de ce există Lolly, separarea motor/shell/instrumente, podul de capabilități și angajamentele arhitecturale stabilite definitiv.
-- **[Design Tokens](/info/design-tokens.html)** - modelul de tokeni DTCG în care sunt exprimate brandurile și cum îi consumă instrumentele.
+<!--i:eti-hammer-->
+## Fă-ți propriul instrument
 
-## Creează instrumente
+Un instrument este un folder cu o listă de câmpuri, un șablon și puțin CSS. Lolly desenează formularul, previzualizarea și meniul de export.
 
-Fiecare control de mai jos a fost generat dintr-un input declarat în `tool.json`. Tu scrii linia din manifest, hostul desenează widgetul, iar același model conduce și CLI-ul și URL-ul.
+::: steps
+- <!--i:eti-pen-tool--> **[Construiește un instrument](/info/authoring-tools.html)** Urmează ghidul, cu un exemplu care funcționează.
+- <!--i:eti-chat--> **[Sau cere-i unui agent](/info/agents-make-tools.html)** Agentul scrie instrumentul, verifică fișierele și le împachetează ca să le deschizi.
+- <!--i:eti-file-plus--> **[Adaugă șabloane](/info/tool-starters.html)** Dă-le oamenilor exemple gata făcute de la care să pornească.
+:::
 
-![One declared input, one generated control: a url, a colour, a select, a number, a boolean](/t/url-shot?url=%2F%23%2Ftool%2Fwayfinding-signage%3Fkind%3Droom%26size%3Da3land%26heading%3DStudio%2520B%26roomNumber%3D03%26roomDetail%3DSound%2520check%2520until%252016.00%26eventName%3DForm%26signLook%3Datelier%26ground%3Dtint%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522midnight%2522%257D&width=1240&height=860&dpi=192&waitMs=2000&walker=1&format=svg&dark=1&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&drive=click%3A%23tool-inputs%20details%3Afirst-of-type%20%3E%20summary%3Bwait%3A500&filename=aud-manifest-controls)
+<!--i:eti-search-->
+## Toate ghidurile
 
-**[Lolly Chart](/info/chart.html)** · [`section`](/info/tool-inputs.html)
+::: cols
+## Linkuri și agenți
 
-- **[Crearea instrumentelor](/info/authoring-tools.html)** - ghidul complet: manifest, template, stiluri, hook-uri, compunere și publicare.
-- **[Crearea resurselor](/info/authoring-assets.html)** - resurse din catalog, niveluri, localizări, palete, icoane tematizabile și fonturi.
-- **[Host API](/info/host-api.html)** - podul de capabilități `HostV1` pe baza căruia e scris fiecare instrument (singura API pe care o văd instrumentele).
-- **[URL Mode](/info/url-mode.html)** - fiecare input ca parametru URL; parametri rezervați, codificare compactă, linkuri împachetate.
+- [Desenează o imagine dintr-o adresă web](/info/render-from-url.html)
+- [Linkuri care fac ceva la deschidere](/info/url-export.html)
+- [Linkuri către locuri din aplicație](/info/url-app-links.html)
+- [Agenți AI](/info/ai-agents.html)
+- [Editează un document deschis cu un agent](/info/open-document-agents.html)
+- [Invită un agent într-un document partajat](/info/work-document-agents.html)
+- [Începe de la ce trebuie să facă materialul](/info/visual-intent.html)
+- [Abilități de brand](/info/brand-skills.html)
 
-## Rulează și integrează
+## Linia de comandă
 
-- **[CLI](/info/cli.html)** - randare headless; același traseu de randare ca GUI-ul, condus de argumente `--foo=bar`.
-- **[TUI](/info/tui.html)** - shell-ul interactiv de terminal.
-- **[Server MCP](/info/mcp.html)** - endpoint-ul nativ care permite unui agent AI să descopere și să ruleze instrumente.
-- **[Agenți AI](/info/ai-agents.html)** - controlează Lolly dintr-un model: un URL este API-ul.
-- **[Extensia Chrome](/info/extension.html)** - capturează un URL live ca resursă reutilizabilă.
+- [Randează cu CLI-ul](/info/cli-rendering.html)
+- [Fișiere](/info/cli-files.html)
+- [Prezentări](/info/cli-decks.html)
+- [Loturi și joburi](/info/cli-automation.html)
+- [Verifică înainte să publici](/info/production-checks.html)
+- [Semnează din terminal](/info/cli-signing.html)
+- [Aplicația de terminal](/info/tui.html)
 
-## Livrează și operează
+## Fișierele sistemului de design
 
-- **[Ghidul de build](/info/build-guide.html)** - construiește fiecare țintă: CLI, TUI, desktop, mobil.
-- **[Deployment](/info/deployment.html)** - aplicația web, aplicațiile și serviciile backend; unde rulează fiecare componentă.
-- **[Configurare](/info/configuration.html)** - profiluri, pachete de brand, condiționare prin capabilități, feature flags și validarea catalogului.
+- [Tokenuri de design](/info/design-tokens.html)
+- [Fluxuri de lucru cu tokenuri](/info/token-workflows.html)
+- [Pachete de brand](/info/brand-pack.html)
+- [Resurse](/info/authoring-assets.html)
+- [Importă un design](/info/design-import.html)
+- [Configurează un sistem de design](/info/brand-studio.html)
 
-## Încredere și date
+## Lolly Work
 
-**[Content Credentials](/info/creative-rights.html)** · [Lolly Verify](/#/verify)
+- [API-ul](/info/work-api.html)
+- [Linia de comandă lw](/info/work-cli.html)
+- [Platforme de învățare](/info/learning-integration.html)
+- [Încărcări care pot fi reluate](/info/work-resumable-uploads.html)
 
-- **[Identitate Content Credentials](/info/content-credentials-identity.html)** - semnare emisă de o CA pentru C2PA pe dispozitiv; contractele motorului și runbook-ul operatorului.
-- **[Transfer de date](/info/data-transfer.html)** - pachetul `lolly-backup`: plic, integritate și garanții între shell-uri.
-- **[Despre](/info/about.html)** - proiectul, limitele licenței sale și repository-ul.
+## Cum este construit Lolly
+
+- [Arhitectură](/info/overview.html)
+- [Constrângeri](/info/constraints.html)
+- [Determinism](/info/determinism.html)
+- [Reproductibilitate](/info/reproducibility.html)
+- [Obține codul sursă](/info/contributing-setup.html)
+- [Ghid de compilare](/info/build-guide.html)
+- [Profiluri și configurare](/info/configuration.html)
+- [Model de amenințări](/info/threat-model.html)
+
+## Referință
+
+- [API-ul gazdei](/info/host-api.html)
+- [Manifestul instrumentului](/info/tool-manifest.html)
+- [Parametri URL rezervați](/info/url-parameters.html)
+- [Referință CLI](/info/cli-reference.html)
+- [Transfer de date](/info/data-transfer.html)
+- [Glosar](/info/glossary.html)
+:::

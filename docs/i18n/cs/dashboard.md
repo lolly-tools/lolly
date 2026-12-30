@@ -1,170 +1,166 @@
 # Nastavení
 
-Nastavení obsahuje tvé údaje, designový systém, přístupnost, úložiště na tomto zařízení a stahování pro offline použití. Otevři **Settings** z lišty dole na domovské obrazovce nebo z nabídky svého avatara a zobrazí se **Preferences**.
+Otevři nabídku pod svým avatarem vpravo nahoře a zvol **Nastavení**. Najdeš tam svoje údaje, designové systémy, přístupnost, úložiště a stahování pro práci offline.
 
-| Karta | Adresa | Co obsahuje |
-|---|---|---|
-| **Preferences** | `#/settings` | Tvé údaje, designové systémy, vzhled, emoji, přístupnost, připojení, úložiště a stahování pro offline použití |
-| **This device** | `#/settings?tab=device` | Živé údaje o tomto prohlížeči a počítači, zvuk a přehled úložiště jen pro čtení |
-| **Design system** | `#/settings?tab=brand` | Aktivní designový systém jako obálka a stránky s pruhem obálek pro přepínání systémů |
-| **Capabilities** | `#/settings?tab=caps` | Vše, co Lolly umí, jako prohledávatelné karty |
-| **Activity & stats** | `#/settings?tab=activity` | Katalog, tvá místní počítadla a nedávná práce |
+![Karty motivů: Světlý, Tmavý a Značka](/t/url-shot?url=%2F%23%2Fsettings%3Ffocus%3Dappearance-section&width=1440&height=1400&dpi=192&waitMs=1600&walker=1&format=svg&cropSelector=.profile-card--appearance&dark=1&filename=pd-theme-picker)
 
-Staré odkazy `#/profile` a `#/d` stále otevírají správné místo až po jednotlivá nastavení.
+| Karta | Co na ní najdeš |
+|---|---|
+| [**Předvolby**](#preferences) | Tvoje údaje, motiv, přístupnost, připojení a úložiště |
+| [**Workspace**](#workspace) | Lolly tvé organizace |
+| [**Toto zařízení**](#this-device) | Údaje o tomto prohlížeči a počítači a zvuk |
+| [**Designový systém**](#design-system) | Barvy, písmo a loga, která právě používáš |
+| [**Schopnosti**](#capabilities) | Vše, co Lolly umí, jako karty s vyhledáváním |
+| [**Aktivita a statistiky**](#activity-stats) | Co na tomto zařízení vzniklo |
 
 <!--i:eti-sliders-->
 ## Předvolby
 
-Preferences je jedna dlouhá stránka s **lištou nastavení** po straně. Pole **Search settings** nad lištou ji při psaní filtruje. Každá sekce má odkaz ve tvaru `#/settings?focus=<section-id>`, například `#/settings?focus=storage-section`.
+Nastavení najdeš přes **Hledat v nastavení**. Sekce jdou za sebou takto:
 
-- <!--i:usercheck--> **Your details** - tvé jméno, kontaktní údaje, portrétní fotka a přepínač **Use my details to create**. [Profily](/info/profile.html) vysvětlují, jak je nástroje používají.
-- <!--i:seal--> **Content Credentials** - volitelná ověřená identita, která podepisuje tvé exporty. Viz [Content Credentials](/info/content-credentials-identity.html).
-- <!--i:palette--> **Design systems** - přepínej, přidávej, skrývej nebo odstraňuj designové systémy. [Lolly Design System Setup](/info/brand-studio.html#manage-your-design-systems) popisuje každou akci.
-- <!--i:moon--> **Appearance** - motiv (Light, Dark nebo Brand, který aplikaci zbarví podle tvé palety), **Your colourway**, pokud designový systém nabízí více než jeden ([Přizpůsob si colourway](/info/colourways.html#make-a-colourway-your-own)), a **Interface follows the design system**.
-- <!--i:sparkle--> **Emoji** - sada emoji pro novou práci s licencí její grafiky a míra, s jakou tvá paleta přebarvuje emoji (**Off**, **Subtle**, **Strong**, **Full**, **Mono** nebo **Duotone**). **Keep skin tones and flags** ponechá odstíny pleti a vlajky v původních barvách. Hotová práce si svou sadu zachová.
-- <!--i:eyeoff--> **Accessibility** - čtyři přepínače pro pohodlnější používání, dále Sound a Neurospicy Mode. Viz [Přístupnost](#accessibility).
-- <!--i:link--> **Connected services** - úložiště, která připojíš, například Dropbox, Google Drive, OneDrive, Nextcloud nebo S3, a **Sync across devices**. Viz [Synchronizuj svá zařízení](/info/sync.html).
-- <!--i:globe--> **Trusted sites** - weby, které může pole webové stránky v Lolly Design nebo demo Lolly Sandbox kontaktovat bez dotazu, a tam, kde to server nabízí, **Allow pages from any site**. [Zásady ochrany soukromí](/info/privacy.html) uvádějí, co každý požadavek odesílá.
-- <!--i:download--> **Your renders** - **Save my renders to my library** uchovává kopii každého obrázku, zvukového klipu a videa, které stáhneš, v Assets pod štítkem Renders.
-- <!--i:database--> **Storage** - co Lolly uchovává na tomto zařízení a tlačítka, která mažou nebo přenášejí tvá data. Viz [Úložiště](#storage).
-- <!--i:cpu--> **Available offline** - stáhni si vše potřebné, než ztratíš připojení. Viz [Dostupné offline](#available-offline).
-- <!--i:folder--> **Hot folder** - v desktopové aplikaci Lolly sleduje jednu složku a cokoli do ní vložíš, načte přes stejný výběr jako při přetažení.
-- <!--i:clock--> **Your activity** - co jsi vytvořil na tomto zařízení, počítané lokálně.
-- <!--i:sliders--> **Feature flags** - zapínej nebo vypínej části aplikace, například **Print preflight** nebo **Strip metadata from uploads**. **Performance UI** dá aplikaci jednodušší vzhled, který je méně náročný na vykreslení. Lolly může Performance UI na pomalém zařízení zapnout sama. Řádek pod přepínačem pak uvádí kdy a proč, s **Allow again** ([jak se rozhoduje](/info/configuration.html#curating-what-people-see)).
-- <!--i:server--> **Lolly instance** - odkud tato instalace získává nástroje a katalog. Viz [Instance Lolly](#lolly-instance).
+- <!--i:usercheck--> **Tvoje údaje** - jméno, kontaktní údaje a portrét. Viz [Profily](/info/profile.html).
+- <!--i:seal--> **Content Credentials** - volitelná [ověřená identita](/info/content-credentials-identity.html) pro podepisování exportů.
+- <!--i:palette--> **Designové systémy** - [přepni, přidej, skryj nebo odstraň systém](/info/brand-studio.html#manage-your-design-systems).
+- <!--i:moon--> **Vzhled** - **Světlý**, **Tmavý** nebo **Značka** a [tvoje barevná varianta](/info/colourways.html#make-a-colourway-your-own).
+- <!--i:sparkle--> **Emoji** - sada emoji pro novou práci. Hotová práce si svou sadu nechá.
+- <!--i:eyeoff--> **Přístupnost** - [přepínače pro pohodlí a zvuk](#accessibility).
+- <!--i:link--> **Připojené služby** - tvoje vlastní účty pro ukládání, zveřejňování a aplikace pro design. Řádek úložiště také umí [udržovat tvoje zařízení ve shodě](/info/sync.html).
+- <!--i:globe--> **Důvěryhodné weby** - weby, na které se rámeček s webovou stránkou nebo ukázka v Lolly Sandbox může připojit bez dotazu.
+- <!--i:download--> **Tvoje rendery** - kopie každého obrázku, zvuku a videa, které stáhneš.
+- <!--i:database--> **Úložiště** - [co Lolly na tomto zařízení uchovává](#storage).
+- <!--i:cpu--> **Dostupné offline** - [stahování pro chvíle bez připojení](#available-offline).
+- <!--i:sliders--> **Další možnosti** - zapni nebo vypni části aplikace, například **Předtisková kontrola**.
 
-Karty motivů jsou živé náhledy. Motiv se použije hned, jak ho vybereš, jen na tomto zařízení.
+Desktopová aplikace má navíc **Hot folder** a **Aktualizace aplikace**. Každý soubor, který vložíš do sledované složky, Lolly sama přidá.
 
-![Tři karty motivů, každá s náhledem vlastního písma a barvy, s označenou aktivní kartou](/t/url-shot?url=%2F%23%2Fsettings%3Ffocus%3Dappearance-section&width=1440&height=1400&dpi=192&waitMs=1600&walker=1&format=svg&cropSelector=.profile-card--appearance&dark=1&filename=pd-theme-picker)
+::: details Emoji, Důvěryhodné weby, Performance UI a další
 
-### Přístupnost
-
-**Settings → Preferences → Accessibility** obsahuje čtyři nastavení pro pohodlnější používání aplikace. Každé je vypnuté, dokud ho nezapneš, a žádné nezasahuje do plátna nástroje ani exportu, takže klidnější aplikace nikdy neposune ani pixel souboru, který odevzdáváš. Každé je ve výchozím stavu vypnuté. Žádné nemění plátno nástroje ani export.
-
-- <!--i:pause--> **Reduce motion** vypne přechody, posuny a ozdobné animace aplikace.
-- <!--i:photos--> **Hide colourful previews** nahradí grafické náhledy v galerii kartami s ikonou a textem a utlumí náhledy projektů, které zůstanou rozpoznatelné.
-- <!--i:sliders--> **High contrast** zvýrazní okraje, text a obrysy zaměřených prvků v aplikaci. Barvy tvé značky a plátno zůstanou tak, jak jsi je nastavil.
-- <!--i:font--> **Large text** zvětší popisky, nabídky a text tlačítek v aplikaci.
-
-**Dominant hand** (Right nebo Left) určuje, na které straně jsou ovládací prvky, když Lolly zobrazuje dva panely na skládacím zařízení nebo téměř čtvercovém tabletu. Totéž mění i **Swap sides** v záhlaví panelu.
-
-Tato nastavení jsou uložená v tvém profilu, takže se přenášejí při exportu profilu spolu se jménem a relacemi. Kopie uložená jen na zařízení je použije před prvním vykreslením.
-
-Stejná karta obsahuje **Sound**, jemné podpůrné zvuky pro akce, jako je příchod do galerie, výsledek Content Credentials nebo zavření panelu. Obsahuje také **Neurospicy Mode**, klidnou hudbu pro soustředění. Zapnutí Neurospicy otevře malý přehrávač v rohu, který s tebou zůstává napříč aplikací. V přehrávači vybíráš skladbu, přeskakuješ, nastavuješ hlasitost a minimalizuješ nebo zavíráš přehrávač. Nabídka zahrnuje generované stanice Lolly, ambientní smyčky a beaty, vlastní zvuk a internetové rozhlasové stanice, které potřebují připojení. Obě možnosti jsou ve výchozím stavu vypnuté a jejich nastavení se pamatuje. Vypnutí Sound ztlumí i hudbu pro soustředění. Nabídka profilu a **This device** mají stejný přepínač.
-
-Posuvník pod přepínačem Sound určuje, z čeho se zvuky skládají. Směrem k oblému tvaru **Bouba** se mění v jemné kapky, bubliny a trochu basů. Směrem ke špičaté hvězdě **Kiki** se mění v suché tikání, škrábání a kovové zvuky. Uprostřed zůstávají zvonky a tóny Lolly. Pokud zvuky na jednom konci těžko snášíš, posuň se k druhému. Posuvník funguje i při vypnutém Sound a po jeho uvolnění se přehraje krátká ukázka.
-
-::: details Generované stanice
-Generované stanice skládají hudbu během přehrávání, bez samplů a nahraných hlasů. Každá skladba má vlastní nástroje, rytmus a pořadí částí.
-
-- **Lolly Sings** je rodina stanic. Původní Lolly Sings je jasná a melodická: durové tóniny, hlavní melodie v každé skladbě a prvky bossa, shuffle a chiptune. Každý žánr má také vlastní stanici, od Sugar a K-pop po Country, Jazz, Metal a D&B.
-- **Stanice Lofi** (Warm, Late night a Rainy) jsou nekonečné lo-fi beaty.
-
-Na generované stanici přecházejí další a předchozí mezi skladbami. Každá skladba vychází ze seedu, takže zní stejně, ať ji sdílíš nebo uložíš kdekoli (viz [Generovaná hudba](/info/generated-music.html)). Pod ovládáním přehrávání **Mood** přepíná mezi stanicemi Lofi, **Drums** vypne bicí soupravu a **Texture** přechází od čistého zvuku po zaprášenou desku. Následuje řada tlačítek s ikonami. Najeď na tlačítko nebo ho dlouze stiskni a zobrazí se jeho název:
-
-- Nota, **Open in the music generator**, otevře skladbu na `#/music`, kde můžeš měnit její nástroje po jednotlivých částech.
-- Odkaz, **Share this tune or moment**, nabídne odkaz, který přehraje stejnou skladbu, nebo odkaz, který navíc začne na tvém aktuálním místě a zobrazí vizualizér s aktuální předvolbou a barvami.
-- Složka, **Save to library**, uchová skladbu v tvých assetech.
-- Blesk, **Light visualiser**, je přepínač popsaný níže.
-
-Uložená skladba se zobrazuje ve skupině své stanice podle tóniny a tempa. Výběr uložené skladby znovu přehraje stejnou skladbu, opakuje ji jako jakoukoli jinou stopu nebo v režimu přehrávání vpřed přejde dál. Ukládá se jen stanice a číslo skladby, několik bajtů, a hudba se při přehrávání znovu skládá. Uloženou skladbu můžeš ve svých assetech přejmenovat nebo smazat a použít ji jako hudební podkres videa. Lolly Demo a Lolly Start obsahují každá šest uložených skladeb.
-
-Vizualizér přijímá každou stopu na stejné úrovni, takže tichá skladba rozhýbe obraz stejně jako hlasitá, při jakékoli hlasitosti. Každý žánr Lolly Sings i skladba z něj uložená nabízí **Light visualiser**: jednoduché sloupce úrovní, které hudbě nechávají potřebný čas na zpracování. Light visualiser je při spuštění zapnutý na dotykových obrazovkách a zařízeních se čtyřmi nebo méně jádry či s pamětí 4 GB nebo méně.
+- **Emoji.** Tvoje paleta může emoji přebarvit: **Vypnuto**, **Jemné**, **Silné**, **Plná**, **Mono** nebo **Duotone**. **Zachovat odstíny pleti a vlajky** jim nechá jejich vlastní barvy. U každé sady je uvedená licence.
+- **Důvěryhodné weby.** Pokud to server nabízí, **Povolit stránky z libovolného webu** dotazy ukončí. Co každý požadavek odesílá, uvádějí [Zásady ochrany soukromí](/info/privacy.html).
+- **Vzhled.** **Rozhraní se řídí design systémem** dá aplikaci barvy tvého designového systému.
+- **Tvoje rendery.** **Ukládat mé výstupy do mé knihovny** ukládá kopie do Assetů se štítkem Renders.
+- **Performance UI** v části Další možnosti dá pomalému zařízení jednodušší vzhled. Lolly ho umí zapnout i sama. Řádek pod přepínačem pak ukazuje kdy a proč, spolu s volbou [**Povolit znovu**](/info/configuration.html#curating-what-people-see).
 :::
 
-Rozhraní můžeš ovládat klávesnicí. Vlastní ovládací prvky mají popisky pro čtečky obrazovky. Živý náhled každého nástroje je jeden obrázek s popiskem, který popisuje jeho obsah.
+<!--i:eti-eye-->
+## Přístupnost
 
-### Úložiště
+Každý přepínač je vypnutý, dokud ho nezapneš. Žádný nemění plátno nástroje ani export.
 
-Ukazatel úložiště zobrazuje každý bajt, který tato instalace uchovává, podle kategorií a v porovnání s tím, co hlásí prohlížeč.
+- <!--i:pause--> **Reduce motion** vypne přechody a posuny v aplikaci.
+- <!--i:photos--> **Hide colourful previews** zobrazí karty v galerii jako ikonu a text a ztlumí náhledy projektů.
+- <!--i:sliders--> **High contrast** zvýrazní okraje, text a obrysy zaměřených prvků.
+- <!--i:font--> **Large text** zvětší text a ikony aplikace o pětinu.
 
-![Ukazatel úložiště s rozdělením na uložené relace, obrázky a mezipaměť v porovnání s tím, co prohlížeč skutečně hlásí](/t/url-shot?url=%2F%23%2Fsettings%3Ffocus%3Dstorage-section&width=1440&height=1800&dpi=192&waitMs=2400&css=%5Bdata-store-group%3Dmove%5D%2C.storage-actions%2C.store-selbar%7Bdisplay%3Anone%7D&waitSelector=%5Bdata-store-group%3Dmove%5D&drive=click%3A%5Bdata-store-group%3Dwork%5D%3Esummary%3Bclick%3A%5Bdata-store-group%3Dcaches%5D%3Esummary&walker=1&format=svg&cropSelector=.store-meter&dark=1&filename=pd-storage-meter)
+**Dominantní ruka** určuje, na které straně bude ovládání na skládacím zařízení nebo tabletu. Tato nastavení jsou součástí profilu, takže se exportují spolu s ním.
 
-Pod ukazatelem:
+Aplikaci jde ovládat klávesnicí a její ovládací prvky mají popisky pro čtečky obrazovky. Živý náhled nástroje je jeden obrázek s popisem.
 
-- **Move to another device** obsahuje **Export my data**, **Import data…** a **Export my data & render everything**. [Přesuň práci na jiné zařízení](/info/find-your-work.html#move-your-work-to-another-device) tě jimi provede.
-- **Clear cache** odstraní stažené soubory katalogu, které se podle potřeby stáhnou znovu.
-- **Remove automatic checkpoints older than 30 days** uvolní místo v History a ponechá uložené a pojmenované verze.
-- **Clear all my data** odstraní vše, co Lolly uchovává v tomto prohlížeči, poté co potvrzení zadáš napsáním slova. [Když vymažeš data prohlížeče](/info/find-your-work.html#if-you-clear-your-browser-data) uvádí, co se smaže.
+### Zvuk a Režim Neurospicy
 
-### Dostupné offline
+**Zvuk** přehrává k tvým akcím jemné zvuky. **Režim Neurospicy** otevře malý přehrávač s hudbou na soustředění, tvými vlastními nahrávkami a internetovým rádiem. Obojí je ve výchozím stavu vypnuté a vypnutí Zvuku ztlumí i přehrávač.
 
-Lolly ukládá do mezipaměti jen obrazovky, které jsi navštívil. **Available offline** stáhne části, které budeš potřebovat, s jedním ukazatelem průběhu a ty dál fungují bez připojení.
+Posuvník pod přepínačem Zvuk mění, z čeho zvuky jsou. Směrem k **Bouba** jsou to měkké kapky a bubliny. Směrem ke **Kiki** suché tikání a škrábání.
 
-- <!--i:monitor--> **App, catalogue and guides** - **The app** (každé zobrazení, editor a písmo, včetně obrazovek, které jsi nikdy neotevřel), **Catalogue** (celý nebo **Choose by tag**) a **Guides & docs** (tato dokumentace ve tvém jazyce, včetně snímků obrazovky).
-- <!--i:cpu--> **AI models** - každý model běžící na zařízení na vlastním řádku s velikostí: Speech voices, Upscaling models, Background removal, Text recognition, Lolly Verify deep scan, Durable credential, Rewriter model, Ask matching model, AI text detector. Model větší než 50 MB je označený **large download**.
-- <!--i:wrench--> **Tools** - každý nástroj se stahuje zvlášť nebo **Download all** stáhne všechny nástroje. Zatržítko znamená, že je připravený offline.
+::: details Generované stanice
+Hudbu na těchto stanicích skládá Lolly během přehrávání. Každý žánr má svou stanici, například Lolly Sings, K-pop, Jazz a D&B. Některé žánry mají odstíny: Lofi jich má deset, mimo jiné Warm, Late night a Rainy.
 
-**Download everything** nahoře stáhne aplikaci, vybranou část katalogu, průvodce a všechny nástroje. Zaškrtni **Include all the AI models**, pokud chceš přidat modely, nebo stáhni model z jeho vlastního řádku. Politika organizace může stahování AI zakázat a řádky to pak uvádějí.
+- **Další a předchozí** přecházejí mezi melodiemi.
+- Štítky s odstíny přepínají mezi odstíny žánru. **Bicí** zapnou nebo vypnou bicí a **Textura** jde od čisté po zaprášenou.
+- **Open in the music generator** umožní melodii změnit na adrese `#/music`.
+- **Share this tune or moment** ti dá odkaz na melodii.
+- **Save to library** uloží melodii do tvých assetů, kde ji můžeš přejmenovat, smazat nebo použít jako hudební podkres videa.
+- **Light visualiser** kreslí sloupce hlasitosti, které méně zatěžují zařízení. Zapnutý je od začátku na dotykových obrazovkách a na zařízeních se čtyřmi nebo méně jádry nebo se 4 GB paměti či méně.
 
-Pokud stahování zrušíš nebo ztratíš připojení, pokračuje tam, kde skončilo. Po návratu online se stažený obsah aktualizuje a stáhne se jen to, co nové vydání změnilo. Pokud prohlížeč nepovolil trvalé úložiště, **Protect downloads** o toto oprávnění požádá. Bez něj může prohlížeč stažený obsah smazat, když potřebuje uvolnit místo.
+Seedy, odkazy a uložené melodie vysvětluje [Generovaná hudba](/info/generated-music.html).
+:::
 
-### Instance Lolly
+<!--i:eti-package-->
+## Úložiště
 
-**Lolly instance** uvádí, odkud tato instalace získává nástroje a katalog: adresu instance nebo *Bundled with this app*, pokud je vše součástí sestavení.
+Ukazatel zobrazuje, co Lolly na tomto zařízení uchovává.
 
-- **Design-system source** ukazuje, odkud pochází dodaný designový systém.
-- **Instance console** otevře administrační stránky nasazení, pokud je nabízí.
-- **Change** přepne desktopovou aplikaci na jinou instanci. Prohlížeč nemůže načítat nástroje a assety z jiných originů, takže na webu sekce místo toho nabízí **Open a workspace**.
-- **Leave** odstraní designový systém, nástroje a katalog instance. Tvá vlastní práce zůstane. Viz [Používej Lolly ve své organizaci](/info/organisation.html#leaving).
-- Když jsi přihlášený do organizace, **Sign out** ukončí tuto relaci a **Sign out everywhere** ukončí tvé relace na všech zařízeních včetně tohoto.
+![Ukazatel úložiště podle druhu dat](/t/url-shot?url=%2F%23%2Fsettings%3Ffocus%3Dstorage-section&width=1440&height=1800&dpi=192&waitMs=2400&css=%5Bdata-store-group%3Dmove%5D%2C.storage-actions%2C.store-selbar%7Bdisplay%3Anone%7D&waitSelector=%5Bdata-store-group%3Dmove%5D&drive=click%3A%5Bdata-store-group%3Dwork%5D%3Esummary%3Bclick%3A%5Bdata-store-group%3Dcaches%5D%3Esummary&walker=1&format=svg&cropSelector=.store-meter&dark=1&filename=pd-storage-meter)
+
+- **Exportovat moje data** a **Importovat data…** [přenesou tvou práci do jiného zařízení](/info/find-your-work.html#move-your-work-to-another-device).
+- **Vymazat cache** odstraní stažené soubory katalogu. Podle potřeby se stáhnou znovu.
+- **Odstranit automatické kontrolní body starší než 30 dní** uvolní místo v Historii a nechá uložené a pojmenované verze.
+
+::: warning Vymazat všechna moje data odstraní tvou práci
+Odstraní vše, co Lolly uchovává v tomto prohlížeči, jakmile to potvrdíš napsáním slova. [Podívej se, co zmizí](/info/find-your-work.html#if-you-clear-your-browser-data), a nejdřív data exportuj.
+:::
+
+<!--i:eti-download-->
+## Dostupné offline
+
+Než ztratíš připojení, stiskni **Stáhnout vše**. Stáhne se aplikace, katalog, tyto návody a všechny nástroje. Bez stažení má Lolly jen obrazovky, které už máš otevřené za sebou.
+
+Pokud si chceš vybrat, otevři skupinu:
+
+- <!--i:monitor--> **Aplikace, katalog a průvodci** – všechny obrazovky a písma, katalog (nebo **Vybrat podle štítku**) a dokumentace ve tvém jazyce.
+- <!--i:cpu--> **Modely AI** – jeden řádek pro každý model s jeho velikostí. **Zahrnout všechny AI modely** je přidá do **Stáhnout vše**.
+- <!--i:wrench--> **Nástroje** – po jednom, nebo **Stáhnout vše**. Fajfka znamená, že je nástroj připravený offline.
+
+::: details Přerušená stahování, aktualizace a ztracené soubory
+
+- Přerušené stahování pokračuje od stejného místa.
+- Když jsi zase online, Lolly stáhne jen to, co vydání změnilo.
+- Model nad 50 MB má označení **velké stažení**. Pravidla organizace mohou stahování AI vypnout.
+- Bez trvalého úložiště může prohlížeč stažené soubory smazat, aby uvolnil místo. **Chránit stažené soubory** si o toto povolení řekne.
+:::
+
+<!--i:eti-globe-->
+## Pracovní prostor
+
+Připoj se k Lolly, kterou provozuje tvoje organizace. Napiš adresu, například `lolly.example.com`, nebo vlož odkaz s pozvánkou a stiskni **Připojit**.
+
+V aplikacích se přihlásíš a zůstaneš v aplikaci. V prohlížeči se pracovní prostor otevře na vlastní adrese.
+
+::: details Po připojení
+
+- **Sdílené projekty** a **Doručená pošta** otevřou to, co s tebou sdílejí ostatní.
+- **Zdroj design systému** ukazuje, odkud designový systém pochází.
+- **Konzole instance** otevře stránky pro správce, pokud je pracovní prostor nabízí.
+- **Změnit** připojí aplikaci k jinému pracovnímu prostoru.
+- **Opustit** odstraní designový systém, nástroje a katalog pracovního prostoru. Tvoje vlastní práce zůstane. Viz [Používej Lolly ve své organizaci](/info/organisation.html#leaving).
+- **Odhlásit se** ukončí tuto relaci. **Odhlásit se všude** ukončí tvoje relace na všech zařízeních včetně tohoto.
+:::
 
 <!--i:eti-monitor-->
 ## Toto zařízení
 
-- <!--i:monitor--> **This Machine** - obrazovka, vstup, grafika, paměť, kodeky, backend úložiště a další údaje, čtené živě z této relace. Nic se neukládá ani neodesílá. Na široké obrazovce se tento panel otevře sám a karta používá dva sloupce.
-- <!--i:neurobeat--> **Sound** - zvuky rozhraní a smyčky Neurospicy pro soustředění. Sound je jediný přepínač na této kartě, který něco zapisuje.
-- <!--i:database--> **Storage** - přehled využití úložiště jen pro čtení. Data vymažeš nebo přeneseš v [předvolbách](#storage).
+**Tento počítač** ukazuje obrazovku, grafiku, paměť, kodeky a úložiště tohoto zařízení. Nic se neukládá ani neodesílá. Na kartě je také přepínač Zvuk a ukazatel úložiště jen pro čtení.
 
 <!--i:eti-palette-->
 ## Designový systém
 
-Aktivní designový systém přehledně zobrazený k prohlížení. Pokud tento prohlížeč uchovává dva nebo více designových systémů, nahoře je vypisuje pruh titulních karet. Vyber jednu a nastavíš systém jako aktivní. **Undo** v následujícím oznámení vrátí předchozí systém.
+Prohlédni si barvy, písmo, loga, barevné varianty, tokeny a nastavení tisku svého designového systému. Kliknutím na barvu zkopíruješ její hex.
 
-![Karta Design system s Lolly Demo: pruh titulních karet pro přepínání systémů, pod ním titulní karta s logem, názvem, poznámkou a počty, které otevírají jednotlivé stránky](/t/url-shot?url=%2F%23%2Fsettings%3Ftab%3Dbrand&width=1440&height=900&dpi=192&waitMs=2400&format=svg&walker=1&dark=1&filename=settings-design-system)
+![Karta Designový systém s Lolly Demo](/t/url-shot?url=%2F%23%2Fsettings%3Ftab%3Dbrand&width=1440&height=900&dpi=192&waitMs=2400&format=svg&walker=1&dark=1&filename=settings-design-system)
 
-Karta se otevře titulní kartou v barvách systému, s jeho logem, názvem v jeho titulkovém písmu a poznámkou od autora. Řádek s počty na titulní kartě odkazuje na jednotlivé stránky:
-
-- <!--i:palette--> **Colour** - barva povrchu, textu, primární a sekundární barva světlého a tmavého vzhledu, každá pojmenovaná barva jako čip s názvem a hexadecimálním kódem, pruh pro každou řadu odstínů i spektrum grafů a role barev ve sbalitelné sekci. Vyber hodnotu a zkopíruješ hexadecimální kód.
-- <!--i:font--> **Type** - Headings, Text, Emphasis a Code, každé ve svém písmu.
-- <!--i:photos--> **Logos** - každý soubor loga na podkladu, pro který byl vytvořený.
-- <!--i:layers--> **Colourways** - světlá a tmavá dvojice každého colourway, pokud jich systém má víc než jeden.
-- <!--i:sliders--> **Tokens** - poloměr, rozestupy, efekty a přechody.
-- <!--i:document--> **Print & CMYK** - barvy pevně svázané s přesnou tiskovou barvou a tiskové podmínky, které může CMYK PDF deklarovat.
-
-Přepínání je jediná změna, kterou tato karta provádí. Designový systém upravíš v [Lolly Design System Setup](/info/brand-studio.html) na `#/start`, kam titulní karta odkazuje. Systém jen pro čtení to uvádí na své titulní kartě. Místní systémy, které vytvoříš, zůstávají upravitelné. `/b` a `/brand` jsou zkrácené odkazy na tuto kartu.
+Pokud máš dva nebo více systémů, přepneš je výběrem obálky nahoře. **Zpět** v oznámení vrátí ten předchozí. Přepnutí je jediná změna, kterou tu jde udělat: designový systém uprav v [Lolly Design System Setup](/info/brand-studio.html).
 
 <!--i:eti-grid-->
 ## Možnosti
 
-Každá část platformy má svou kartu ve dvanácti skupinách: Experiences, Platforms & runtimes, Accessibility & languages, Export formats, Import formats, Print production, Automation & AI, Determinism & reproducibility, Brand & design system, Privacy & data ownership, Security & access control a Architecture (for builders). Každá skupina se dá sbalit a ukazuje počet karet. Karta otevře dialog s funkcemi dané možnosti a přibližně u poloviny karet i se snímkem obrazovky, který používá tato dokumentace.
-
-Vyhledávací pole nad skupinami filtruje karty při psaní a otevírá skupiny, které obsahují shodu. Pole ukazuje, v kolika možnostech hledá. Pokud dotazu nic neodpovídá, uvede to slovy.
-
-Tato karta popisuje, co Lolly umí, v souladu s těmito průvodci. Nezkoumá zařízení, na kterém pracuješ; k tomu slouží **This device**.
+Hledej na kartách, co Lolly umí, ve dvanácti skupinách od formátů exportu po bezpečnost. Karta otevře seznam funkcí.
 
 <!--i:eti-gauge-->
 ## Aktivita a statistiky
 
-Nejdřív sestavení: počet načtených nástrojů, formátů exportu, prostředí, ve kterých platforma běží, a assetů značky v katalogu. Panel **Catalogue** rozepisuje, co toto sestavení obsahuje.
-
-Pak tvá vlastní práce: **Your activity** počítá, co jsi na tomto zařízení vytvořil. **Recent creations** a **Latest exports** jsou stohy, kterými můžeš listovat přejetím a které se zobrazí, jakmile něco obsahují. Oba otevřou položku tak, jak byla. Tato počítadla zůstávají na zařízení. Volitelná instance Lolly Work uchovává vlastní [telemetrii organizace a auditní záznamy](/info/privacy.html#organisation-services-with-lolly-work).
+Podívej se na své nedávné výtvory a poslední exporty a některý znovu otevři. Počítadla zůstávají na tomto zařízení. Instance Lolly Work si vede vlastní [telemetrii a auditní záznamy](/info/privacy.html#organisation-services-with-lolly-work).
 
 <!--i:eti-link-->
 ## Přímé odkazy
 
-Každá karta a sekce Settings má vlastní odkaz, který můžeš uložit do záložek nebo vložit. [Lolly Search](/info/search.html) vytváří výsledky **Settings** ze stejného registru jako Settings, takže přejmenovaná sekce nikdy nenaruší výsledek hledání.
+Každá karta a sekce Nastavení má svůj odkaz, například `#/settings?tab=brand` nebo `#/settings?focus=storage-section`.
 
 ::: details Všechny podoby odkazu
 
-- **Karta:** `#/settings?tab=brand`, `#/settings?tab=caps`, `#/settings?tab=device`, `#/settings?tab=activity`.
-- **Sekce Preferences:** `#/settings?focus=<section-id>`, například `#/settings?focus=offline-section`.
-- **Přesně určená sekce:** její id jako samostatný příznak, například `#/settings?dash-storage`, `#/settings?dash-logos`, `#/settings?dash-colourways` nebo `#/settings?cap-formats`. Starší odkazy `#/settings?dash-lock` a `#/settings?dash-palette-wheel` otevřou titulní kartu a stránku Colour.
-- **Sekce podle klíčového slova:** `#/settings?print`, `#/settings?formats`, `#/settings?palette` (stránka Colour) nebo `#/settings?tokens`. Dvě sekce mohou sdílet klíčové slovo: `print` patří jak tiskové referenci na kartě značky, tak skupině Print production a přednost má první v pořadí na stránce. Konkrétní sekci vyber pomocí id.
+- **Karta:** `#/settings?tab=` a pak `workspace`, `device`, `brand`, `caps` nebo `activity`.
+- **Sekce v Předvolbách:** `#/settings?focus=` a pak její id, například `offline-section`.
+- **Sekce na jiné kartě:** její id, například `#/settings?dash-storage`, `#/settings?dash-logos`, `#/settings?dash-colourways` nebo `#/settings?cap-formats`.
+- **Klíčové slovo:** `#/settings?print`, `#/settings?formats`, `#/settings?palette` nebo `#/settings?tokens`. Když mají dvě sekce stejné klíčové slovo, otevře se první na stránce.
 
-Přímý odkaz přepne na kartu s cílem a otevře každou skupinu, ve které je cíl sbalený. Pak na cíl posune zobrazení, jakmile se dokončí rozvržení sekcí nad ním. Vyřazené adresy `#/platform` a `#/capabilities` se otevřou v Settings se zachovanými příznaky přímého odkazu.
+Starší odkazy `#/profile`, `#/d`, `#/platform` a `#/capabilities` stále fungují. `/b` a `/brand` otevřou kartu Designový systém.
 :::
-
----
-
-**Související:** [Profily](/info/profile.html) pro tvé údaje a kontexty, ve kterých tvoříš. [Lolly Design System Setup](/info/brand-studio.html) pro úpravy toho, co ukazuje karta Design system. [Najdi a obnov svou práci](/info/find-your-work.html) pro úložiště, zálohy a přechod na jiné zařízení.

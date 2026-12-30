@@ -1,8 +1,8 @@
 # Lolly und Online-Dateikonverter
 
-_Zuletzt geprüft: 28. September 2026._
+Lolly konvertiert Bilder, PDFs, Schriften und Videos in Ihrem Browser, die Datei bleibt also auf Ihrem Gerät. Das ist kostenlos und braucht kein Konto. [Wählen Sie eine Konvertierung](/info/convert/), um zu beginnen.
 
-Wenn Sie gewöhnlich nach „HEIC zu JPG“ oder „PDF komprimieren“ suchen und die Datei auf irgendeine gefundene Website hochladen, erledigt Lolly dieselbe Umwandlung in Ihrem Browser auf Ihrem eigenen Gerät.
+_Zuletzt geprüft: 28. September 2026._
 
 <!--i:eti-award-->
 ## Was eine Konverter-Website besser kann
@@ -14,7 +14,7 @@ Einige Konverter-Websites verarbeiten Formate, die Lolly nicht unterstützt, und
 
 Ein browserbasierter Konverter kann eine Datei zur Verarbeitung hochladen oder sie lokal umwandeln. Die Umwandlungs-Utilities von Lolly verarbeiten die Datei lokal, ohne Konto, Werbung oder Tracker. Sie fügen weder ein Lolly-Wasserzeichen noch Content Credentials hinzu. Die Utilities funktionieren offline, sobald die für eine Umwandlung benötigten Assets gespeichert sind. Die Dateigröße ist durch den Arbeitsspeicher des Geräts und das Leseprogramm für das Format begrenzt.
 
-![Die Ansicht Utilities: Lolly Strip Hidden Data, Compress PDF, Convert Image und die anderen Aufgaben auf dem Gerät an einem Ort](/t/url-shot?url=%2F%23%2Fu&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%2C.brand-tips%7Bdisplay%3Anone!important%7D&tolerance=0.03&waitSelector=.utilities-view%5Bdata-shots-settled%5D&format=svg&walker=1&dark=1&filename=aud-utilities)
+![Der Tab „Utilities“ mit Karten für Lolly Compare, Lolly Convert, Für das Teilen vorbereiten und Lolly Verify](/t/url-shot?url=%2F%23%2Fu&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%2C.brand-tips%7Bdisplay%3Anone!important%7D&tolerance=0.03&waitSelector=.utilities-view%5Bdata-shots-settled%5D&format=svg&walker=1&dark=1&filename=aud-utilities)
 
 [Alle Formate, die Lolly öffnen und erstellen kann](/info/formats.html) listet die unterstützten Umwandlungen und ihre Grenzen auf, darunter HEIC zu JPG, PNG zu SVG und PDF zu Bildern.
 

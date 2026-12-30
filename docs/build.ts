@@ -235,7 +235,7 @@ interface Page {
   description?: string;
   // A page whose body is not markdown alone. The landing has always been special-
   // cased; `render` is the general form of the same thing, for a page that hosts a
-  // COMPOSED band (the formats table, the design-import band) which markdown cannot
+  // COMPOSED band (the formats list) which markdown cannot
   // express - the band ships from one function, so the page and the landing teaser
   // can never show two different versions of it (plan 117 block 9).
   render?: (md: string, lang: Lang) => string;
@@ -314,7 +314,7 @@ const pages: Page[] = [
   { slug: 'suse-brandfolder', title: 'How SUSE connected Brandfolder to Lolly', src: 'suse-brandfolder.md', pathway: 'quickstart', canonicalPath: 'start/suse-brandfolder', contentLicense: 'CC-BY-SA-4.0', description: 'How Brandfolder integration at SUSE supported adoption and administrator change management before a planned migration, with the evidence scope recorded.' },
   { slug: 'how-lolly-works', title: 'How Lolly works', src: 'how-lolly-works.md', pathway: 'quickstart', canonicalPath: 'start/how-lolly-works', contentLicense: 'CC-BY-SA-4.0', description: 'Who sets a tool up, the four routes from a tool to a finished file and what runs on your device or on your organisation\'s server.' },
   { slug: 'lolly-demo', title: 'Meet Lolly Demo', src: 'lolly-demo.md', pathway: 'quickstart', canonicalPath: 'start/lolly-demo', contentLicense: 'CC-BY-SA-4.0', description: 'Lolly Demo is the look lolly.tools opens with. See the Lolly mark, the Opal colours and six colourways, Crossland type, Etiquette icons and the Fauna cast.' },
-  { slug: 'lolly-demo-in-use', title: 'Lolly Demo in use', src: 'lolly-demo-in-use.md', pathway: 'quickstart', canonicalPath: 'start/lolly-demo-in-use', contentLicense: 'CC-BY-SA-4.0', description: 'Where Lolly Demo shows up in the app and in the files you export, how to pick a colourway, Clinic\'s do and don\'t, and how to switch to your own design system.' },
+  { slug: 'lolly-demo-in-use', title: 'Lolly Demo in use', src: 'lolly-demo-in-use.md', pathway: 'quickstart', canonicalPath: 'start/lolly-demo-in-use', contentLicense: 'CC-BY-SA-4.0', description: 'Where Lolly Demo appears in the app and in your exports, how to pick a colourway and how to switch to your own design system.' },
   { slug: 'content-sovereignty', title: 'What is content sovereignty?', src: 'content-sovereignty.md', pathway: 'quickstart', canonicalPath: 'start/content-sovereignty', contentLicense: 'CC-BY-SA-4.0', description: 'Control how content is created, governed, stored and moved: local production, portable work and connected systems, with the limits of each control.' },
   { slug: 'glossary', title: 'Glossary', src: 'glossary.md', pathway: 'quickstart', canonicalPath: 'start/glossary', contentLicense: 'CC-BY-SA-4.0', description: 'The words you meet in the app, such as design system, colourway, saved session and Lolly Work, then the builder words and what each is not.' },
   { slug: 'about', title: 'About', src: '../README.md', pathway: 'quickstart', canonicalPath: 'start/about', contentLicense: 'CC-BY-SA-4.0', description: 'What Lolly is, who builds it and how the pieces fit together. The project\'s own README.' },
@@ -333,29 +333,29 @@ const pages: Page[] = [
   { slug: 'photo-metadata', title: 'Remove the location from a photo', src: 'photo-metadata.md', pathway: 'creators', canonicalPath: 'create/photo-metadata', contentLicense: 'CC-BY-SA-4.0', description: 'See the place, time and device a photo holds, then save a copy without them. The photo stays on your device.' },
   { slug: 'batch', title: 'Lolly Batch and Lolly Multi-edit', src: 'batch.md', pathway: 'creators', canonicalPath: 'create/batch', contentLicense: 'CC-BY-SA-4.0', description: 'Make many versions of one design from rows or a spreadsheet with Lolly Batch, or edit up to eight saved designs side by side with Lolly Multi-edit.' },
   { slug: 'content-factory', title: 'Content Matrix and Campaign Factory', src: 'content-factory.md', pathway: 'creators', canonicalPath: 'create/content-factory', contentLicense: 'CC-BY-SA-4.0', description: 'A visual first-timer guide for content teams scaling one campaign table across channels, sizes, languages and colourways, reviewing exceptions only, and scheduling signed Release Packets.' },
-  { slug: 'email', title: 'Email that sends', src: 'email.md', pathway: 'creators', canonicalPath: 'create/email', contentLicense: 'CC-BY-SA-4.0', description: 'Build table-based HTML, plain-text and ZIP email exports for newsletters, offers and announcements with sender defaults from your design system.' },
-  { slug: 'brand-studio', title: 'Lolly Design System Setup', src: 'brand-studio.md', pathway: 'creators', canonicalPath: 'create/brand-studio', contentLicense: 'CC-BY-SA-4.0', description: 'Make the design system yours at #/start: logo, colours, type, tokens, files and usage rules, then export it, move it between devices.' },
+  { slug: 'email', title: 'Email', src: 'email.md', pathway: 'creators', canonicalPath: 'create/email', contentLicense: 'CC-BY-SA-4.0', description: 'Build table-based HTML, plain-text and ZIP email exports for newsletters, offers and announcements with sender defaults from your design system.' },
+  { slug: 'brand-studio', title: 'Lolly Design System Setup', src: 'brand-studio.md', pathway: 'creators', canonicalPath: 'create/brand-studio', contentLicense: 'CC-BY-SA-4.0', description: 'Set up your logo, colours, type, tokens, files and usage rules, then move the design system between devices.' },
   { slug: 'onboard-a-brand', title: 'From brand guidelines to a design system', src: 'onboard-a-brand.md', pathway: 'creators', canonicalPath: 'create/onboard-a-brand', contentLicense: 'CC-BY-SA-4.0', description: 'Take an organisation\'s marks, colours, typefaces and rules from its standards into a Lolly design system, and check the result on a real piece.' },
-  { slug: 'colourways', title: 'Colourways', src: 'colourways.md', pathway: 'creators', canonicalPath: 'create/colourways', contentLicense: 'CC-BY-SA-4.0', description: 'Keep several lead colours in one design system, choose one for each piece, and see what follows the canonical one. Lolly Demo ships six.' },
+  { slug: 'colourways', title: 'Colourways', src: 'colourways.md', pathway: 'creators', canonicalPath: 'create/colourways', contentLicense: 'CC-BY-SA-4.0', description: 'Keep several lead colours in one design system and choose one for each piece. Lolly Demo has six.' },
   { slug: 'brand-architectures', title: 'Brand architectures', src: 'brand-architectures.md', pathway: 'creators', canonicalPath: 'create/brand-architectures', contentLicense: 'CC-BY-SA-4.0', description: 'How masterbrands, divisions, products, endorsed brands, clients and seasons map onto design systems, colourways and logo identities in Lolly.' },
   { slug: 'partners', title: 'Working with partners', src: 'partners.md', pathway: 'creators', canonicalPath: 'create/partners', contentLicense: 'CC-BY-SA-4.0', description: 'Share your brand with a partner, work in a brand you were given, place a partner\'s logo and build a sponsor wall in Lolly, with what it does not do yet.' },
   { slug: 'brand-page', title: 'Brand pages', src: 'brand-page.md', pathway: 'creators', canonicalPath: 'create/brand-page', contentLicense: 'CC-BY-SA-4.0', description: 'Publish one folder that works as a press kit and an agent kit: logos, colours, type, rules and examples, with a list of what the rights on record hold back.' },
   { slug: 'kinds-of-communication', title: 'One brand, several kinds of communication', src: 'kinds-of-communication.md', pathway: 'creators', canonicalPath: 'create/kinds-of-communication', contentLicense: 'CC-BY-SA-4.0', description: 'Give each kind of communication its own look under one master brand: campaigns, offers, notices, local pieces and pieces made with a partner.' },
   { slug: 'fauna-mascots', title: 'Keep a design consistent across edits', src: 'fauna-mascots.md', pathway: 'creators', canonicalPath: 'create/fauna-mascots', contentLicense: 'CC-BY-SA-4.0', description: 'Try a koala or spotted quoll in Fauna Mascots. Hand off an editable design, compare six SVG exports and estimate when a shared tool pays for itself.' },
-  { slug: 'design-import', title: 'Import a design', src: 'design-import.md', pathway: 'creators', canonicalPath: 'create/design-import', contentLicense: 'CC-BY-SA-4.0', description: 'Open a Figma, Penpot, Illustrator, InDesign, Photoshop or SVG file in Lolly Design as editable layers, on your device, on your design system.', render: renderDesignImportPage },
-  { slug: 'rebrand', title: 'Rebrand a deck', src: 'rebrand.md', pathway: 'creators', canonicalPath: 'create/rebrand', contentLicense: 'CC-BY-SA-4.0', description: 'Move a PowerPoint or PDF deck someone else made onto your design system, on your device: review what Lolly Rebrand suggests for each slide, decide.' },
+  { slug: 'design-import', title: 'Import a design', src: 'design-import.md', pathway: 'creators', canonicalPath: 'create/design-import', contentLicense: 'CC-BY-SA-4.0', description: 'Open a Figma, Penpot, Illustrator, InDesign, Photoshop or SVG file in Lolly Design as editable layers, on your device, on your design system.' },
+  { slug: 'rebrand', title: 'Rebrand a deck', src: 'rebrand.md', pathway: 'creators', canonicalPath: 'create/rebrand', contentLicense: 'CC-BY-SA-4.0', description: 'Put a PowerPoint or PDF deck into your design system, on your device. Review the suggestion for each slide and accept or change it.' },
   { slug: 'integrations', title: 'Integrations', src: 'integrations.md', pathway: 'creators', canonicalPath: 'create/integrations', contentLicense: 'CC-BY-SA-4.0', description: 'The open source projects, design apps, libraries, channels and agents Lolly works with, each with a link to its guide.' },
   { slug: 'extension', title: 'Browser extension', src: 'extension.md', pathway: 'creators', canonicalPath: 'create/extension', contentLicense: 'CC-BY-SA-4.0', description: 'Screenshot web pages and read a site for Lolly Design System Setup from the Lolly web app in a Chromium-based browser, approving every request in the extension.' },
   { slug: 'dam-production', title: 'Create on-brand content from approved DAM assets', src: 'dam-production.md', pathway: 'creators', canonicalPath: 'create/dam-production', contentLicense: 'CC-BY-SA-4.0', description: 'Make an event card from a connected asset library: expose approved sources, constrain edits, produce variants, review finished bytes and check delivery.' },
   { slug: 'exporting', title: 'Export a file', src: 'exporting.md', pathway: 'creators', canonicalPath: 'create/exporting', contentLicense: 'CC-BY-SA-4.0', description: 'Pick the right format for a screen, a printer or another app, set its size and print marks, export many files at once and check what each file includes.' },
   { slug: 'formats', title: 'Formats', src: 'formats.md', pathway: 'creators', canonicalPath: 'create/formats', contentLicense: 'CC-BY-SA-4.0', description: 'Every file format Lolly reads, every format it writes and the ones it does both ways, with a plain-language card behind every chip.', render: renderFormatsPage },
   { slug: 'find-your-work', title: 'Find and recover your work', src: 'find-your-work.md', pathway: 'creators', canonicalPath: 'create/find-your-work', contentLicense: 'CC-BY-SA-4.0', description: 'Where your saved work, downloads and earlier versions are, and how to move everything to another device.' },
-  { slug: 'sync', title: 'Sync your devices', src: 'sync.md', pathway: 'creators', canonicalPath: 'create/sync', contentLicense: 'CC-BY-SA-4.0', description: 'Keep your work the same on every device through storage you choose - Dropbox, Google Drive, OneDrive, your own Nextcloud or S3 - with no Lolly server.' },
+  { slug: 'sync', title: 'Sync your devices', src: 'sync.md', pathway: 'creators', canonicalPath: 'create/sync', contentLicense: 'CC-BY-SA-4.0', description: 'Keep your work the same on every device through storage you choose, such as Dropbox, Google Drive, OneDrive, Nextcloud or S3. No Lolly server is involved.' },
   { slug: 'collaborate', title: 'Working together', src: 'collaborate.md', pathway: 'creators', canonicalPath: 'create/collaborate', contentLicense: 'CC-BY-SA-4.0', description: 'Edit a tool session with someone else: a private collab between two devices with no account or server, or a work collab through your organisation\'s Lolly Work.' },
   { slug: 'create-a-tool', title: 'Share a design with rules', src: 'create-a-tool.md', pathway: 'creators', canonicalPath: 'create/create-a-tool', contentLicense: 'CC-BY-SA-4.0', description: 'Turn a Lolly Design document into a portable tool: choose editable inputs and limits, connect names across assets, offer themes and layouts, then share it.' },
   { slug: 'collaborating-with-agents', title: 'Collaborating with agents', src: 'collaborating-with-agents.md', pathway: 'creators', canonicalPath: 'create/collaborating-with-agents', contentLicense: 'CC-BY-SA-4.0', description: 'Use the AI model you already have, on a phone, in a browser or on a computer, to draft copy, fill charts and edit designs that follow your brand.' },
   { slug: 'sequence-editor', title: 'The sequence editor', src: 'sequence-editor.md', pathway: 'creators', canonicalPath: 'create/sequence-editor', contentLicense: 'CC-BY-SA-4.0', description: 'Cut a video in Lolly Design\'s timeline: split, trim, cross-fade, mix sound, mark a range, edit Lottie animations and hand off to Premiere.' },
-  { slug: 'animating', title: 'Animating: keyframes, depth and a camera', src: 'animating.md', pathway: 'creators', canonicalPath: 'create/animating', contentLicense: 'CC-BY-SA-4.0', description: 'Pose a box at one moment, lift it off the page, and fly a camera over the result - keyframes, depth, the scene camera and Lift layers, all on your device.' },
+  { slug: 'animating', title: 'Animating: keyframes, depth and a camera', src: 'animating.md', pathway: 'creators', canonicalPath: 'create/animating', contentLicense: 'CC-BY-SA-4.0', description: 'Animate boxes with keyframes, add depth and move a camera over the page. All on your device.' },
   { slug: 'presenting', title: 'Presenting with camera', src: 'presenting.md', pathway: 'creators', canonicalPath: 'create/presenting', contentLicense: 'CC-BY-SA-4.0', description: 'Prepare camera framing, a logo and captions over slides or Countdown, with private controls, saved scenes and local recording.' },
   { slug: 'agenda', title: 'Agenda screens and programmes', src: 'agenda.md', pathway: 'creators', canonicalPath: 'create/agenda', contentLicense: 'CC-BY-SA-4.0', description: 'Turn an event programme into branded screens, an interactive page, video, calendars and PowerPoint slides.' },
   { slug: 'interactive-pages', title: 'Live pages that take the clicker', src: 'interactive-pages.md', pathway: 'creators', canonicalPath: 'create/interactive-pages', contentLicense: 'CC-BY-SA-4.0', description: 'Give web pages a focus step, scroll stops and automatic movement while the presenter keeps control of the deck.' },
@@ -375,11 +375,11 @@ const pages: Page[] = [
   { slug: 'compare-figma', title: 'Lolly and Figma', src: 'compare-figma.md', pathway: 'creators', canonicalPath: 'create/compare-figma', contentLicense: 'CC-BY-SA-4.0', description: 'Laying out a design and turning it into a reusable output: where Lolly and Figma overlap, and what Figma does better.' },
   { slug: 'compare-penpot', title: 'Lolly and Penpot', src: 'compare-penpot.md', pathway: 'creators', canonicalPath: 'create/compare-penpot', contentLicense: 'CC-BY-SA-4.0', description: 'Two open-source answers to design work: where Lolly and Penpot overlap, what Penpot does better today, and how the two projects work together.' },
   { slug: 'compare-brand-portals', title: 'Lolly and brand portals', src: 'compare-brand-portals.md', pathway: 'creators', canonicalPath: 'create/compare-brand-portals', contentLicense: 'CC-BY-SA-4.0', description: 'Use Lolly alongside a brand portal or DAM: keep the approved library, make controlled outputs and understand where access, review and delivery sit.' },
-  { slug: 'compare-render-apis', title: 'Lolly and rendering APIs', src: 'compare-render-apis.md', pathway: 'creators', canonicalPath: 'create/compare-render-apis', contentLicense: 'CC-BY-SA-4.0', description: 'Running your own image production instead of a hosted rendering API like Bannerbear or Placid: what each does better, how the jobs line up.' },
+  { slug: 'compare-render-apis', title: 'Lolly and rendering APIs', src: 'compare-render-apis.md', pathway: 'creators', canonicalPath: 'create/compare-render-apis', contentLicense: 'CC-BY-SA-4.0', description: 'Run your own image production instead of a hosted API such as Bannerbear or Placid. See what each does better and how to move a job across.' },
   { slug: 'compare-converters', title: 'Lolly and online file converters', src: 'compare-converters.md', pathway: 'creators', canonicalPath: 'create/compare-converters', contentLicense: 'CC-BY-SA-4.0', description: 'Turning one file format into another on your own device, without uploading it to a stranger\'s server.' },
   { slug: 'compare-ai-design-mcps', title: 'AI Design MCPs Compared', src: 'compare-ai-design-mcps.md', pathway: 'creators', canonicalPath: 'create/compare-ai-design-mcps', contentLicense: 'CC-BY-SA-4.0', description: 'Compare Lolly Tools and IMG.LY CoDesign for design file imports, print PDF, video, licensing, data handling and agent access.' },
   { slug: 'dashboard', title: 'Settings', src: 'dashboard.md', pathway: 'creators', canonicalPath: 'create/dashboard', contentLicense: 'CC-BY-SA-4.0', description: 'Every tab of Settings in one map: your details, design systems, accessibility, sound, storage, offline downloads, this device, capabilities and activity.' },
-  { slug: 'profile', title: 'Profiles', src: 'profile.md', pathway: 'creators', canonicalPath: 'create/profile', contentLicense: 'CC-BY-SA-4.0', description: 'The working identity Lolly creates as - your name, role and contact details, filled into tools automatically and stored on your own device.' },
+  { slug: 'profile', title: 'Profiles', src: 'profile.md', pathway: 'creators', canonicalPath: 'create/profile', contentLicense: 'CC-BY-SA-4.0', description: 'Your name, role and contact details. Lolly fills them into tools, and they stay on your device.' },
   { slug: 'search', title: 'Lolly Search', src: 'search.md', pathway: 'creators', canonicalPath: 'create/search', contentLicense: 'CC-BY-SA-4.0', description: 'Press Ctrl-Space and type to reach tools, saved work, assets, settings and the guides from the bar at the foot of the screen.' },
   { slug: 'ask', title: 'Ask Lolly', src: 'ask.md', pathway: 'creators', canonicalPath: 'create/ask', contentLicense: 'CC-BY-SA-4.0', description: 'Type a question and get the matching section of these guides, quoted and cited, with the places in the app that match. Runs on your device.' },
   { slug: 'favourites', title: 'Your favourites', src: 'favourites.md', pathway: 'creators', canonicalPath: 'create/favourites', contentLicense: 'CC-BY-SA-4.0', description: 'Star the tools you use so they lead the gallery, and choose between the drifting strip and Cover Flow.' },
@@ -394,7 +394,7 @@ const pages: Page[] = [
   { slug: 'ai-agents', title: 'AI Agents', src: 'ai-agents.md', pathway: 'builders', canonicalPath: 'build/ai-agents', contentLicense: 'CC-BY-SA-4.0', description: 'Have an AI agent make on-brand files with Lolly: pick a link, the CLI, the MCP server or an open document, then make a first render.' },
   { slug: 'work-document-agents', title: 'Invite an agent', src: 'work/document-agents.md', pathway: 'builders', canonicalPath: 'build/document-agents', contentLicense: 'MPL-2.0', description: 'Let an AI agent read or edit a shared document or project under your identity, for a period you choose, with every call recorded.' },
   { slug: 'open-document-agents', title: 'Agents in an open document', src: 'open-document-agents.md', pathway: 'builders', canonicalPath: 'build/open-document-agents', contentLicense: 'CC-BY-SA-4.0', description: 'Let an AI agent join a document you have open, by invitation, the desktop app, a pairing code or browser site tools, and stay in charge.' },
-  { slug: 'mental-model-and-gotchas', title: 'Mental Model and Common Gotchas', src: 'mental-model-and-gotchas.md', pathway: 'builders', canonicalPath: 'build/mental-model-and-gotchas', contentLicense: 'CC-BY-SA-4.0', description: 'Understand .lolly archives vs. design systems, --input.text= CLI flag scoping, device-wide Assets visibility, SKILL.md coverage, and empty telemetry dashboards.' },
+  { slug: 'mental-model-and-gotchas', title: 'Mental Model and Common Gotchas', src: 'mental-model-and-gotchas.md', pathway: 'builders', canonicalPath: 'build/mental-model-and-gotchas', contentLicense: 'CC-BY-SA-4.0', description: 'Common mix-ups: a .lolly file and a design system, command line flags, who sees your Assets, and an empty usage dashboard.' },
   { slug: 'brand-skills', title: 'Brand skills', src: 'brand-skills.md', pathway: 'builders', canonicalPath: 'build/brand-skills', contentLicense: 'CC-BY-SA-4.0', description: 'A brand\'s written standards for each discipline as Agent Skills, carried with the design system and handed to any model through MCP or an exported folder.' },
   { slug: 'tool-skills', title: 'Tool skills', src: 'tool-skills.md', pathway: 'builders', canonicalPath: 'build/tool-skills', contentLicense: 'CC-BY-SA-4.0', description: 'Ship guidance with a tool so AI agents use it well: generated and authored skills, their limits, and where agents find them.' },
   { slug: 'visual-intent', title: 'Start from what the piece has to do', src: 'visual-intent.md', pathway: 'builders', canonicalPath: 'build/visual-intent', contentLicense: 'CC-BY-SA-4.0', description: 'Describe what a piece is for and where people will see it. Lolly picks the tool for each size and gives the reason, without an AI model.' },
@@ -455,7 +455,7 @@ const pages: Page[] = [
   { slug: 'work-permissions', title: 'Roles and grants', src: 'work/permissions.md', pathway: 'managers', canonicalPath: 'manage/permissions', contentLicense: 'MPL-2.0', description: 'The seven roles, every action they carry and the deny-wins grants that adjust them, with owner-only powers and guests.' },
   { slug: 'work-governance', title: 'Policy and governance', src: 'work/governance.md', pathway: 'managers', canonicalPath: 'manage/governance', contentLicense: 'MPL-2.0', description: 'Tool overlays, input locking, profile policy, feature flags, policy-as-code.' },
   { slug: 'work-approvals', title: 'Approvals', src: 'work/approvals.md', pathway: 'managers', canonicalPath: 'manage/approvals', contentLicense: 'MPL-2.0', description: 'Approval chains, separation of duties and what an approval can gate, including review of a frozen set of source files.' },
-  { slug: 'work-ai-policy', title: 'Manage organisation AI policy', src: 'work/ai-policy.md', pathway: 'managers', canonicalPath: 'manage/managed-ai', contentLicense: 'MPL-2.0', description: 'Approval ceiling, operator stop switch, execution enforcement and online policy leases.' },
+  { slug: 'work-ai-policy', title: 'Manage organisation AI policy', src: 'work/ai-policy.md', pathway: 'managers', canonicalPath: 'manage/managed-ai', contentLicense: 'MPL-2.0', description: 'Which AI features need approval, how an operator stops them, and how the policy reaches each app.' },
   { slug: 'adoption-governance', title: 'Adoption & Governance', src: 'adoption-governance.md', pathway: 'managers', canonicalPath: 'manage/adoption-governance', contentLicense: 'CC-BY-SA-4.0', description: 'Adopting Lolly across a team: who approves tools, how brand rules become enforceable, and what changes in a creative workflow.' },
   { slug: 'work-catalog', title: 'Catalog and content', src: 'work/catalog.md', pathway: 'managers', canonicalPath: 'manage/catalog', contentLicense: 'MPL-2.0', description: 'Brand packs, member submissions, metadata fields, collections, versions, expiry and holds, and read-only DAM providers.' },
   { slug: 'work-design-system-administration', title: 'Design-system administration', src: 'work/design-system-administration.md', pathway: 'managers', canonicalPath: 'manage/design-system-administration', contentLicense: 'MPL-2.0', description: 'Choose which design system a deployment serves, preview and apply a switch or retirement, manage connect downloads and connect brand rules to tools.' },
@@ -466,14 +466,14 @@ const pages: Page[] = [
   { slug: 'work-file-preview', title: 'Asset previews', src: 'work/file-preview.md', pathway: 'managers', canonicalPath: 'manage/asset-previews', contentLicense: 'MPL-2.0', description: 'Disposable PDF previews of EPS, EMF and WMF files in the asset viewer, and how the render worker converts them safely.' },
   { slug: 'work-team-projects', title: 'Team projects', src: 'work/team-projects.md', pathway: 'managers', canonicalPath: 'manage/team-projects', contentLicense: 'MPL-2.0', description: 'Who sees a team project, what each project role allows, saving from Lolly, shared files and subfolders, and saving conflicts.' },
   { slug: 'work-sharing', title: 'Share renders and links', src: 'work/sharing.md', pathway: 'managers', canonicalPath: 'manage/share-renders-and-links', contentLicense: 'MPL-2.0', description: 'Signed links that expire and can be turned off, guest and password links, links to library assets and collections, server renders and provenance.' },
-  { slug: 'work-renders', title: 'Render jobs and batches', src: 'work/renders.md', pathway: 'managers', canonicalPath: 'manage/render-jobs', contentLicense: 'MPL-2.0', description: 'Durable render jobs and batches that recover after a restart, file checks, execution evidence and render identity, and production still checks.' },
+  { slug: 'work-renders', title: 'Render jobs and batches', src: 'work/renders.md', pathway: 'managers', canonicalPath: 'manage/render-jobs', contentLicense: 'MPL-2.0', description: 'Render jobs and batches that continue after a restart, with checks on each file and a record of how it was made.' },
   { slug: 'work-delivery', title: 'Organisation delivery destinations', src: 'work/delivery.md', pathway: 'managers', canonicalPath: 'manage/organisation-delivery', contentLicense: 'MPL-2.0', description: 'Send finished exports to fixed organisation destinations: S3, WebDAV, signed HTTPS, Brandfolder or Cloudinary, with receipts, retries and optional approval.' },
   { slug: 'work-move-from-render-api', title: 'Move from a hosted render API', src: 'work/move-from-render-api.md', pathway: 'managers', canonicalPath: 'manage/move-from-render-api', contentLicense: 'MPL-2.0', description: 'Move image production from Bannerbear or Placid to your own server: read the account, import or rebuild designs and compare before you cut over.' },
   { slug: 'work-project-portability', title: 'Preview a project transfer', src: 'work/project-portability.md', pathway: 'managers', canonicalPath: 'manage/project-transfer-preview', contentLicense: 'MPL-2.0', description: 'Read-only project inventory, access mapping, file and history coverage, and preparation for moving work between instances.' },
   { slug: 'work-run-a-partner-programme', title: 'Run a partner programme', src: 'work/run-a-partner-programme.md', pathway: 'managers', canonicalPath: 'manage/run-a-partner-programme', contentLicense: 'MPL-2.0', description: 'For partner teams: what partners get and see, how a programme fits together and where to start, with a guide for each subject.' },
   { slug: 'work-partner-people', title: 'People and the partnership', src: 'work/partner-people.md', pathway: 'managers', canonicalPath: 'manage/partner-people', contentLicense: 'MPL-2.0', description: 'Create a partner programme, invite people by list or domain, then end a partnership at once or on a date with a notice, and reopen an end.' },
   { slug: 'work-partner-templates', title: 'Partner templates', src: 'work/partner-templates.md', pathway: 'managers', canonicalPath: 'manage/partner-templates', contentLicense: 'MPL-2.0', description: 'Publish ready pieces to a partner programme, fill inputs from each company\'s details, and bring out new versions or retire a template.' },
-  { slug: 'work-partner-shared-assets', title: 'Shared assets and licences', src: 'work/partner-shared-assets.md', pathway: 'managers', canonicalPath: 'manage/partner-shared-assets', contentLicense: 'MPL-2.0', description: 'What reaches partners: collections, provider folders, the licence gate, files marked as your own, and the credits that travel with links.' },
+  { slug: 'work-partner-shared-assets', title: 'Shared assets and licences', src: 'work/partner-shared-assets.md', pathway: 'managers', canonicalPath: 'manage/partner-shared-assets', contentLicense: 'MPL-2.0', description: 'What partners can see: collections, provider folders, licence checks, files marked as your own and the credits on shared links.' },
   { slug: 'work-partner-co-branding', title: 'Co-branding and partner kits', src: 'work/partner-co-branding.md', pathway: 'managers', canonicalPath: 'manage/partner-co-branding', contentLicense: 'MPL-2.0', description: 'Give each partner company its details, logos for light and dark surfaces and a partner kit, and what a co-branded file records.' },
   { slug: 'work-partner-approvals', title: 'Partner approvals', src: 'work/partner-approvals.md', pathway: 'managers', canonicalPath: 'manage/partner-approvals', contentLicense: 'MPL-2.0', description: 'The reviews a team can turn on, off by default: contact edits, partner kit changes, requests from partners\' agents and one approval for a template\'s variants.' },
   { slug: 'work-partner-agents', title: 'Partners\' agents', src: 'work/partner-agents.md', pathway: 'managers', canonicalPath: 'manage/partner-agents', contentLicense: 'MPL-2.0', description: 'Give a partner\'s AI agent a token that sees what the company\'s people see: scopes, expiry, limits and usage, and the context it reads over MCP.' },
@@ -485,7 +485,7 @@ const pages: Page[] = [
   { slug: 'work-provider-brandfolder', title: 'Brandfolder integration with Lolly', src: 'work/providers/brandfolder.md', pathway: 'managers', canonicalPath: 'manage/provider-brandfolder', contentLicense: 'MPL-2.0', description: 'Connect Brandfolder to Lolly Work: onboarding, approved assets and attachment checks, plus offboarding to self-hosted storage with S3, MinIO or Ceph.' },
   { slug: 'work-provider-optimizely-cmp', title: 'Optimizely CMP integration with Lolly', src: 'work/providers/optimizely-cmp.md', pathway: 'managers', canonicalPath: 'manage/provider-optimizely-cmp', contentLicense: 'MPL-2.0', description: 'Connect Optimizely CMP to Lolly Work with scoped onboarding and optional export publishing. Understand offboarding limits before planning S3 storage.' },
   { slug: 'work-provider-imagerelay', title: 'Image Relay integration with Lolly', src: 'work/providers/imagerelay.md', pathway: 'managers', canonicalPath: 'manage/provider-imagerelay', contentLicense: 'MPL-2.0', description: 'Connect Image Relay to Lolly Work with mapped expiry and scoped access. Plan offboarding to self-hosted S3 storage, including tenants moved to Canto.' },
-  { slug: 'work-provider-canto', title: 'Canto integration with Lolly', src: 'work/providers/canto.md', pathway: 'managers', canonicalPath: 'manage/provider-canto', contentLicense: 'MPL-2.0', description: 'Connect Canto to Lolly Work: onboarding, approval and expiry checks, original-file qualification and offboarding to self-hosted S3, MinIO or Ceph storage.' },
+  { slug: 'work-provider-canto', title: 'Canto integration with Lolly', src: 'work/providers/canto.md', pathway: 'managers', canonicalPath: 'manage/provider-canto', contentLicense: 'MPL-2.0', description: 'Connect Canto to Lolly Work: setup, approval and expiry checks, checks on the original files, and a move to your own S3, MinIO or Ceph storage.' },
   { slug: 'work-provider-acquia-dam', title: 'Acquia DAM / Widen integration with Lolly', src: 'work/providers/acquia-dam.md', pathway: 'managers', canonicalPath: 'manage/provider-acquia-dam', contentLicense: 'MPL-2.0', description: 'Connect Acquia DAM (Widen) to Lolly Work with approval, release and expiry checks. Plan offboarding to a self-hosted library using S3-compatible storage.' },
   { slug: 'work-provider-intelligencebank', title: 'IntelligenceBank integration with Lolly', src: 'work/providers/intelligencebank.md', pathway: 'managers', canonicalPath: 'manage/provider-intelligencebank', contentLicense: 'MPL-2.0', description: 'Connect IntelligenceBank to Lolly Work: onboarding with workflow and availability checks, then qualified offboarding to a self-hosted library with S3 storage.' },
   { slug: 'work-provider-cloudinary', title: 'Cloudinary integration with Lolly', src: 'work/providers/cloudinary.md', pathway: 'managers', canonicalPath: 'manage/provider-cloudinary', contentLicense: 'MPL-2.0', description: 'Connect Cloudinary to Lolly Work: onboarding with folder, metadata and original-file checks, plus conditional offboarding to self-hosted S3-compatible storage.' },
@@ -509,11 +509,11 @@ const pages: Page[] = [
   { slug: 'work-customer-setup', title: 'Configure your first Lolly Work instance', src: 'work/customer-setup.md', pathway: 'operators', canonicalPath: 'operate/customer-setup', contentLicense: 'MPL-2.0', description: 'A six-step walk through Customer setup: deployment, owner identity, SCIM, assets and a checked sample, then applying the generated configuration.' },
   { slug: 'deployment', title: 'Host the Lolly web app', src: 'deployment.md', pathway: 'operators', canonicalPath: 'operate/deployment', contentLicense: 'CC-BY-SA-4.0', description: 'Serve the Lolly web app from any static host, online or air-gapped: the routes, the six headers, the design system and the optional services.' },
   { slug: 'build-kubernetes', title: 'Lolly web app on Kubernetes', src: 'build-kubernetes.md', pathway: 'operators', canonicalPath: 'operate/build-kubernetes', contentLicense: 'CC-BY-SA-4.0', description: 'Install the Lolly web app on Kubernetes with Helm: pick a signed image, add TLS, turn on MCP or the certificate service and update by digest.' },
-  { slug: 'connector-origins', title: 'Configure connector origins', src: 'connector-origins.md', pathway: 'operators', canonicalPath: 'operate/connector-origins', contentLicense: 'CC-BY-SA-4.0', description: 'Exact HTTPS connector origins, deployment headers and native request policy.' },
-  { slug: 'work-operations', title: 'Keep Lolly Work running', src: 'work/operations.md', pathway: 'operators', canonicalPath: 'operate/operations', contentLicense: 'MPL-2.0', description: 'Upgrades, backups and restores, secret rotation, health and storage alerts, rate limits, scan hooks, notifications and SIEM forwarding.' },
+  { slug: 'connector-origins', title: 'Configure connector origins', src: 'connector-origins.md', pathway: 'operators', canonicalPath: 'operate/connector-origins', contentLicense: 'CC-BY-SA-4.0', description: 'List the storage and services that Lolly may contact, on the web server and in the apps.' },
+  { slug: 'work-operations', title: 'Keep Lolly Work running', src: 'work/operations.md', pathway: 'operators', canonicalPath: 'operate/operations', contentLicense: 'MPL-2.0', description: 'Upgrades, backups and restores, new secrets, health and disk alerts, rate limits, file scanning, notifications and sending logs to a SIEM.' },
   { slug: 'work-metrics', title: 'Metrics and alerts', src: 'work/metrics.md', pathway: 'operators', canonicalPath: 'operate/metrics', contentLicense: 'MPL-2.0', description: 'Every metric Lolly Work exports on /metrics with its type and labels, the suggested Prometheus alerts and the Grafana dashboard the Helm chart can install.' },
-  { slug: 'work-telemetry', title: 'Telemetry and dashboards', src: 'work/telemetry.md', pathway: 'operators', canonicalPath: 'operate/telemetry', contentLicense: 'MPL-2.0', description: 'What is recorded, what never is, and how attribution consent works.' },
-  { slug: 'work-audit', title: 'Audit log', src: 'work/audit.md', pathway: 'operators', canonicalPath: 'operate/audit', contentLicense: 'MPL-2.0', description: 'The hash-chained record, verification, and anchoring the head off-box.' },
+  { slug: 'work-telemetry', title: 'Telemetry and dashboards', src: 'work/telemetry.md', pathway: 'operators', canonicalPath: 'operate/telemetry', contentLicense: 'MPL-2.0', description: 'What is recorded, what is not, and how people agree to be named.' },
+  { slug: 'work-audit', title: 'Audit log', src: 'work/audit.md', pathway: 'operators', canonicalPath: 'operate/audit', contentLicense: 'MPL-2.0', description: 'The record of every action, how to check that nobody changed an entry, and how to keep proof on another machine.' },
   { slug: 'work-edge-cdn', title: 'Put a CDN in front of Lolly Work', src: 'work/edge-cdn.md', pathway: 'operators', canonicalPath: 'operate/edge-cdn', contentLicense: 'MPL-2.0', description: 'Serve Lolly Work\'s public files through Bunny or Cloudflare: the per-hostname jurisdiction rule, configuration and credentials, purges and the probe.' },
   { slug: 'work-enterprise-identity', title: 'Set up enterprise identity', src: 'work/enterprise-identity.md', pathway: 'operators', canonicalPath: 'operate/enterprise-identity', contentLicense: 'MPL-2.0', description: 'Connect an enterprise identity provider with logout and optional assurance, qualify it, operate it, and mint SCIM and service tokens.' },
   { slug: 'work-identity-providers', title: 'Sign-in provider recipes', src: 'work/identity-providers.md', pathway: 'operators', canonicalPath: 'operate/sign-in-provider-recipes', contentLicense: 'MPL-2.0', description: 'Configure Google, Entra ID, Okta, Keycloak, Auth0, GitHub or a SAML broker, several providers at once, and reverse-proxy sign-in.' },
@@ -529,7 +529,7 @@ const pages: Page[] = [
   { slug: 'work-configuration', title: 'Lolly Work instance configuration', src: 'work/configuration.md', pathway: 'operators', canonicalPath: 'operate/instance-configuration', contentLicense: 'MPL-2.0', description: 'Every instance.json key and every LW_* environment variable, with defaults.' },
   { slug: 'catalog-resource-reading', title: 'Read verified catalog resources', src: 'catalog-resource-reading.md', pathway: 'operators', canonicalPath: 'operate/catalog-resource-reading', contentLicense: 'CC-BY-SA-4.0', description: 'How a client verifies signed catalog resources before use, the read limits, and how exact source reads stay fixed in History.' },
   { slug: 'deploy-delivery', title: 'Delivery deployment', src: 'deploy-delivery.md', pathway: 'operators', canonicalPath: 'operate/deploy-delivery', contentLicense: 'CC-BY-SA-4.0', description: 'Serve public files and private workspace responses safely: signed catalog updates, retained hashed files, model integrity, optional edges and release checks.' },
-  { slug: 'work-instance-pack-production', title: 'Build a verified instance pack', src: 'work/instance-pack-production.md', pathway: 'operators', canonicalPath: 'operate/instance-pack-production', contentLicense: 'MPL-2.0', description: 'Derive raw Lolly Work packs from signed releases while preserving asset addresses, renditions and release custody.' },
+  { slug: 'work-instance-pack-production', title: 'Build a verified instance pack', src: 'work/instance-pack-production.md', pathway: 'operators', canonicalPath: 'operate/instance-pack-production', contentLicense: 'MPL-2.0', description: 'Make Lolly Work packs from signed releases, and keep the asset addresses, file sizes and release record.' },
   { slug: 'work-shell-deployment-workflow', title: 'Shell deployment workflow', src: 'work/shell-deployment-workflow.md', pathway: 'operators', canonicalPath: 'operate/shell-deployment-workflow', contentLicense: 'MPL-2.0', description: 'Publish a qualified Lolly web app build to a private Lolly Work instance without rebuilding its image: prepare the request, then run and resume the deployment.' },
   { slug: 'work-release-1-2-0', title: 'Release 1.2.0', src: 'work/release-1-2-0.md', pathway: 'operators', canonicalPath: 'operate/release-1-2-0', contentLicense: 'MPL-2.0', description: 'Lolly Work 1.2.0 paired with Lolly 1.2.0, partner programmes, changes since 1.1.3, migrations and YunoHost packaging.' },
   { slug: 'work-release-1-1-3', title: 'Release 1.1.3', src: 'work/release-1-1-3.md', pathway: 'operators', canonicalPath: 'operate/release-1-1-3', contentLicense: 'MPL-2.0', description: 'Lolly Work 1.1.3 paired with Lolly 1.1.3, changes since 1.1.2, migrations, the first published chart and YunoHost packaging.' },
@@ -554,11 +554,11 @@ const pages: Page[] = [
   { slug: 'threat-model', title: 'Threat Model & Trust Boundaries', src: 'threat-model.md', pathway: 'trust', canonicalPath: 'trust/threat-model', contentLicense: 'CC-BY-SA-4.0', description: 'Every place Lolly accepts something it did not make, the code that checks it, the test that proves the check and the risk we accept.' },
   { slug: 'server-surface', title: 'Server Surface', src: 'server-surface.md', pathway: 'trust', canonicalPath: 'trust/server-surface', contentLicense: 'CC-BY-SA-4.0', description: 'Every server component a Lolly deployment can run: what each one receives, what it keeps and what stops working without it.' },
   { slug: 'work-security-platform', title: 'Lolly Work security overview', src: 'work/security-platform.md', pathway: 'trust', canonicalPath: 'trust/security-platform', contentLicense: 'MPL-2.0', description: 'Local work, connected services and the boundaries operators control.' },
-  { slug: 'work-data-lifecycle', title: 'Lolly Work storage and data lifecycle', src: 'work/data-lifecycle.md', pathway: 'trust', canonicalPath: 'trust/work-data-lifecycle', contentLicense: 'MPL-2.0', description: 'Store inventory, account-erasure preview, atomic removal and rights-workflow limits.' },
+  { slug: 'work-data-lifecycle', title: 'Lolly Work storage and data lifecycle', src: 'work/data-lifecycle.md', pathway: 'trust', canonicalPath: 'trust/work-data-lifecycle', contentLicense: 'MPL-2.0', description: 'Where personal data is stored, how to preview and erase an account, and what an erasure request does not cover.' },
   { slug: 'eu-ai-act', title: 'AI marking and the EU AI Act', src: 'eu-ai-act.md', pathway: 'trust', canonicalPath: 'trust/eu-ai-act', contentLicense: 'CC-BY-SA-4.0', description: 'How Lolly keeps the AI marks already in a file, marks its own AI steps and checks files on your device, for Article 50 of the EU AI Act.' },
   { slug: 'parser-inventory', title: 'Parser Inventory', src: 'parser-inventory.md', pathway: 'trust', canonicalPath: 'trust/parser-inventory', contentLicense: 'CC-BY-SA-4.0', description: 'Every module that reads untrusted bytes or text, grouped by family: the limits each checks, its tests and the fuzz target that reaches it.' },
   { slug: 'reading-files', title: 'How Lolly Reads Files', src: 'reading-files.md', pathway: 'trust', canonicalPath: 'trust/reading-files', contentLicense: 'CC-BY-SA-4.0', description: 'What happens when you open a file someone sent you: the limits every parser checks before reading, and the three ways a parser answers a bad file.' },
-  { slug: 'verify-ai-evidence', title: 'AI evidence in Lolly Verify', src: 'verify-ai-evidence.md', pathway: 'trust', canonicalPath: 'trust/verify-ai-evidence', contentLicense: 'CC-BY-SA-4.0', description: 'Located text and visual clues, coverage, review notes and the limits of authorship probability.' },
+  { slug: 'verify-ai-evidence', title: 'AI evidence in Lolly Verify', src: 'verify-ai-evidence.md', pathway: 'trust', canonicalPath: 'trust/verify-ai-evidence', contentLicense: 'CC-BY-SA-4.0', description: 'Clues in the text and pictures, where each one is, what was checked, and why no score can prove who made a file.' },
   { slug: 'content-credentials-engineering', title: 'Content Credentials engineering', src: 'content-credentials-engineering.md', pathway: 'trust', canonicalPath: 'trust/content-credentials-engineering', contentLicense: 'CC-BY-SA-4.0', description: 'How a device key becomes a verified signer: the engine contracts for signing and verifying, the CA service and its protocol and the threat model.' },
 ];
 // END GENERATED DOCS pages
@@ -805,7 +805,7 @@ const SIDEBARS: Record<Pathway, { title: string; groups: SideGroup[] }> = {
       { slug: 'photo-metadata', label: 'Remove the location from a photo' },
       { slug: 'batch', label: 'Lolly Batch and Lolly Multi-edit' },
       { slug: 'content-factory', label: 'Content Matrix and Campaign Factory' },
-      { slug: 'email', label: 'Email that sends' },
+      { slug: 'email', label: 'Email' },
     ] },
     { label: 'Your brand', items: [
       { slug: 'brand-studio', label: 'Lolly Design System Setup' },
@@ -1184,41 +1184,6 @@ const BICONS = {
   buildings:    `<svg viewBox="0 0 24 24" ${S2}><rect x="2" y="10" width="8" height="11"/><rect x="14" y="5" width="8" height="16"/><line x1="1" y1="21" x2="23" y2="21"/><line x1="5" y1="14" x2="5" y2="14"/><line x1="5" y1="17" x2="5" y2="17"/><line x1="17" y1="9" x2="17" y2="9"/><line x1="17" y1="13" x2="17" y2="13"/><line x1="17" y1="17" x2="17" y2="17"/></svg>`,
 };
 
-function getBulletIcon(raw: string) {
-  const t = raw.toLowerCase();
-  if (t.includes('real studio'))                                          return BICONS.star;
-  if (t.includes('hdr') || t.includes('spot colour'))                     return BICONS.sliders;
-  if (t.includes('finished work'))                                        return BICONS.image;
-  if (t.includes('compliance') || t.includes('risk'))                    return BICONS.alertTriangle;
-  if (t.includes('governance') || t.includes('enforce'))                  return BICONS.shield;
-  if (t.includes('self-host'))                                             return BICONS.server;
-  if (t.includes('never leaves') || t.includes('air-gap'))               return BICONS.lock;
-  if (t.includes('lock what'))                                            return BICONS.lock;
-  if (t.includes('infrastructure') || t.includes('deploy'))               return BICONS.server;
-  if (t.includes('vendor') || t.includes('lock-in'))                     return BICONS.minusCircle;
-  if (t.includes('data') && t.includes('visual'))                         return BICONS.barChart;
-  if (t.includes('data') && (t.includes('belongs') || t.includes('directly'))) return BICONS.database;
-  if (t.includes('deterministic') || t.includes('version-controlled') || t.includes('auditable')) return BICONS.gitCommit;
-  if (t.includes('reproducible') || t.includes('same inputs'))            return BICONS.repeat;
-  if (t.includes('source of truth') || t.includes('permutation'))         return BICONS.layers;
-  if (t.includes('execute logic') || t.includes('logic inside'))          return BICONS.cpu;
-  if (t.includes('codebase') || t.includes('media out'))                  return BICONS.image;
-  if (t.includes('bottleneck') || t.includes('tedious') || t.includes('instantly')) return BICONS.zap;
-  if (t.includes('operationalize') || t.includes('production'))           return BICONS.settings;
-  if (t.includes('style') || t.includes('publication'))                   return BICONS.sliders;
-  if (t.includes('print') || t.includes('screen-ready') || t.includes('format')) return BICONS.download;
-  if (t.includes('reusable') || t.includes('recurring'))                  return BICONS.refreshCw;
-  if (t.includes('author tool') || t.includes('not files'))               return BICONS.tool;
-  if (t.includes('frontier') || t.includes('ceiling'))                    return BICONS.star;
-  if (t.includes("doesn't drift") || t.includes('quality'))               return BICONS.checkCircle;
-  if (t.includes('token') || t.includes('fraction'))                      return BICONS.trendingDown;
-  if (t.includes('critical information') || t.includes('incident'))       return BICONS.alertCircle;
-  if (t.includes('zero lock'))                                             return BICONS.unlock;
-  if (t.includes('wait on nothing') || t.includes('on the road'))         return BICONS.stopwatch;
-  if (t.includes('army') || t.includes('global campaign'))                return BICONS.buildings;
-  return BICONS.arrowRight;
-}
-
 // Per-feature platform icons
 const PICONS = {
   star:    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
@@ -1232,53 +1197,6 @@ const PICONS = {
   canvas:  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 4 7.07 17 2.51-7.42L21 11.09z"/></svg>`,
   shield:  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>`,
 };
-
-function getPlatformIcon(title: string) {
-  const t = title.toLowerCase();
-  // Specific feature keywords first, so a word like "free" in "Free-canvas layout"
-  // doesn't shadow the more specific canvas/link/folder icons.
-  if (t.includes('credential') || t.includes('authentic') || t.includes('provenance')) return PICONS.shield;
-  if (t.includes('link') || t.includes('share'))       return PICONS.link;
-  if (t.includes('organise') || t.includes('folder') || t.includes('bulk')) return PICONS.folder;
-  if (t.includes('canvas') || t.includes('layout'))    return PICONS.canvas;
-  if (t.includes('offline'))                           return PICONS.offline;
-  if (t.includes('everywhere') || t.includes('works')) return PICONS.devices;
-  if (t.includes('free') || t.includes('open'))        return PICONS.star;
-  if (t.includes('format') || t.includes('huge'))      return PICONS.layers;
-  if (t.includes('production') || t.includes('quality') || t.includes('studio')) return PICONS.film;
-  return PICONS.zap;
-}
-
-function getIcon(h2: string) {
-  const t = h2.toLowerCase();
-  if (t.includes('develop')) return ICONS.developers;
-  if (t.includes('market'))  return ICONS.marketers;
-  if (t.includes('journal')) return ICONS.journalists;
-  if (t.includes('media') || t.includes('creative')) return ICONS.media;
-  if (t.includes('ai') || t.includes('agent'))       return ICONS.ai;
-  if (t.includes('sales'))                           return ICONS.sales;
-  if (t.includes('it') || t.includes('security'))    return ICONS.security;
-  if (t.includes('platform')) return ICONS.platform;
-  return ICONS.tool;
-}
-
-function tabLabel(h2: string) {
-  const t = h2.toLowerCase();
-  if (t.startsWith('ai'))                              return 'AI';
-  if (t.startsWith('it') || t.includes('security'))   return 'IT & Sec';
-  if (t.includes('media') || t.includes('creativ'))   return 'Creatives';
-  if (t.includes('journal'))                          return 'Press';
-  return h2.split(/[\s,&]+/)[0]!;
-}
-
-function toSlug(h2: string) {
-  const t = h2.toLowerCase();
-  if (t.includes('journal'))                          return 'press';
-  if (t.includes('media') || t.includes('creativ'))  return 'creatives';
-  if (t.startsWith('ai') || t.includes('agent'))     return 'ai';
-  if (t.startsWith('it') || t.includes('security'))  return 'it';
-  return t.split(/\W+/)[0]!;
-}
 
 // ── Markdown helpers ──────────────────────────────────────────────────────────
 
@@ -1699,9 +1617,6 @@ function siteContentPath(name: string, lang: Lang): string {
 function loadSiteJson(name: string, lang: Lang = 'en'): any {
   return JSON.parse(readFileSync(siteContentPath(name, lang), 'utf8'));
 }
-// `\n` in a JSON string field becomes a literal <br> - the convention every
-// multi-line heading/copy field in docs/site/*.json uses.
-const br = (s: string) => esc(s).replace(/\n/g, '<br>');
 
 const SITE_ICON_S = `fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"`;
 const SITE_ICON_S18 = `fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"`;
@@ -1725,13 +1640,7 @@ const SITE_ICONS: Record<string, string> = {
   assureScan: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>`,
   assureServer: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="6" rx="2"/><rect x="2" y="15" width="20" height="6" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>`,
   // import section - flow steps + points
-  importFlowFile: `<svg viewBox="0 0 24 24" ${SITE_ICON_S}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`,
-  importFlowCanvas: `<svg viewBox="0 0 24 24" ${SITE_ICON_S}><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>`,
-  importFlowMix: `<svg viewBox="0 0 24 24" ${SITE_ICON_S}><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`,
-  importFlowRender: `<svg viewBox="0 0 24 24" ${SITE_ICON_S}><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
-  importPointEdit: `<svg viewBox="0 0 24 24" ${SITE_ICON_S}><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>`,
   importPointShield: `<svg viewBox="0 0 24 24" ${SITE_ICON_S}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>`,
-  importPointGrid: `<svg viewBox="0 0 24 24" ${SITE_ICON_S}><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>`,
   // whats-a-tool features
   toolFeatureStar: `<svg viewBox="0 0 24 24" ${SITE_ICON_S}><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
   toolFeaturePeople: `<svg viewBox="0 0 24 24" ${SITE_ICON_S}><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/></svg>`,
@@ -1758,11 +1667,6 @@ const SITE_ICONS: Record<string, string> = {
   modelServe: `<svg class="everywhere-model-icon" viewBox="0 0 24 24" ${SITE_ICON_S}><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>`,
   modelHybrid: `<svg class="everywhere-model-icon" viewBox="0 0 24 24" ${SITE_ICON_S}><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>`,
 };
-function siteIcon(key: string): string {
-  const svg = SITE_ICONS[key];
-  if (!svg) console.warn(`⚠  docs/site: unknown icon key "${key}"`);
-  return svg ?? '';
-}
 
 // ── Per-bullet icons for policy/doc pages (the `<!--i:key-->` list marker) ────
 // A bullet may open with an HTML-comment marker `<!--i:lock-->` - invisible on
@@ -1967,29 +1871,6 @@ const HERO_VERIFY = (lang: Lang) => {
     + `<span aria-hidden="true">${SITE_ICONS.importPointShield}</span></a>`;
 };
 
-// ── Landing page special renderer ─────────────────────────────────────────────
-
-// The audience-card icons and internal slug/anchor wiring are matched from ENGLISH
-// keywords (getIcon/toSlug). A translated landing page has translated headings, which
-// match nothing: every card falls through to the default monitor icon, and non-Latin
-// headings (CJK/Arabic) slug to empty strings that collide and break tab activation.
-// The cards are authored in the same order in every locale, so key the icon + slug off
-// the ENGLISH heading at the same index. The visible tab LABEL still uses the translated
-// heading - only the presentational icon and the wiring are shared across locales.
-let _enAudienceH2: string[] | null = null;
-function englishAudienceH2s(): string[] {
-  if (_enAudienceH2) return _enAudienceH2;
-  try {
-    const enMd = readFileSync(resolve(__dirname, 'site.md'), 'utf-8');
-    _enAudienceH2 = enMd.split(/\n---\n/).slice(1, -1).map(
-      s => s.split('\n').find(l => l.startsWith('## '))?.slice(3).trim() ?? '',
-    );
-  } catch {
-    _enAudienceH2 = [];
-  }
-  return _enAudienceH2;
-}
-
 
 // ═══ LANDING COPY REGION START ═══════════════════════════════════════════════
 // Everything between this marker and LANDING COPY REGION END composes the landing
@@ -2115,95 +1996,9 @@ function downloadsRail(lang: Lang): string {
     </div>`;
 }
 
-// The landing page states positions; the docs hold the reasoning, the caveats and
-// the mechanisms, and they are kept current in a way marketing copy never is. So
-// the trust section ends by handing the reader over to them rather than trying to
-// summarise a threat model in a card. Authored here rather than in assure.json
-// because every locale's JSON would otherwise need the key before it could render.
-const ASSURE_DOC_LINKS = (lang: Lang) => {
-  const links: { icon: string; label: string; desc: string; href: string }[] = [
-    { icon: 'shieldcheck', label: t('Trust'), href: '/info/trust.html',
-      desc: t('Where content comes from, how to check it and what happens to your data.') },
-    { icon: 'sparkle', label: t('Our AI Stance'), href: '/info/ai-stance.html',
-      desc: t('AI as labour, never as impersonation - and the machinery that enforces it.') },
-    { icon: 'convert', label: t('Why this differs'), href: '/info/status-quo.html',
-      desc: t('The frictions you have been trained to accept, and what replaces them.') },
-    { icon: 'lock', label: t('Security'), href: '/info/security.html',
-      desc: t('The cryptography, the threat model and the limits stated as plainly as the guarantees.') },
-    { icon: 'people', label: t('Inclusive Design'), href: '/info/inclusive-design.html',
-      desc: t('Accessibility, language coverage and the commitments we hold ourselves to.') },
-  ];
-  return `<div class="assure-docs reveal reveal-3">
-      <span class="assure-docs-label">${esc(t('Read the detail'))}</span>
-      <div class="assure-docs-grid">
-        ${links.map(l => `<a class="assure-doc" href="${esc(localizeHref(lang, l.href))}">
-          <span class="assure-doc-ic">${docIcon(l.icon)}</span>
-          <strong>${esc(l.label)}</strong>
-          <span class="assure-doc-desc">${esc(l.desc)}</span>
-        </a>`).join('\n        ')}
-      </div>
-    </div>`;
-};
-
 // ── Shared bands: composed here, rendered on MORE THAN ONE page ───────────────
-// Plan 117 block 9: heavy reference content leaves the landing for its own page,
-// and the page KEEPS the layout that made it readable. So the two bands that
-// moved are functions rather than in-line template literals - one layout, two
-// call sites, no second copy to drift.
-
-/**
- * "Your design files aren't stranded" - the import band.
- *
- * Was the landing's `IMPORT_HTML`. It now opens `/info/design-import.html`, the
- * page it always linked to, in the same visual treatment (plan 117 block 9); the
- * landing keeps a one-line teaser. `cta: false` drops the "See how importing a
- * design works" row on the page that row would only point back at.
- */
-function importBand(lang: Lang, opts: { cta?: boolean } = {}): string {
-  const showCta = opts.cta !== false;
-  const importData = loadSiteJson('import.json', lang) as {
-    heading: string; lead: string;
-    sources: { mono: string; name: string; fmt: string; color: string }[];
-    flow: { icon: string; title: string; desc: string }[];
-    points: { icon: string; title: string; desc: string }[];
-    cta: string; ctaHref: string;
-  };
-  return `<section class="import-section">
-  <div class="import-inner">
-    <div class="import-lede reveal">
-      ${credentialedMascot('/info/mascots/kookaburra.webp', 'import-mascot')}
-      <div class="import-lede-text">
-        <h2>${esc(importData.heading)}</h2>
-        <p class="import-lead">${inline(importData.lead)}</p>
-      </div>
-    </div>
-    <div class="import-sources reveal reveal-1">
-      ${importData.sources.map(s => `<div class="import-source">
-        <span class="import-badge" style="--b:${s.color}">${esc(s.mono)}</span>
-        <strong>${esc(s.name)}</strong>
-        <span class="import-fmt">${esc(s.fmt)}</span>
-      </div>`).join('\n      ')}
-    </div>
-    <div class="import-flow reveal reveal-2">
-      ${importData.flow.map((f, i) => `<div class="import-step">
-        <div class="import-step-icon">${siteIcon(f.icon)}</div>
-        <strong>${esc(f.title)}</strong>
-        <p>${esc(f.desc)}</p>
-      </div>${i < importData.flow.length - 1 ? '<span class="import-arrow" aria-hidden="true">→</span>' : ''}`).join('\n      ')}
-    </div>
-    <div class="import-points reveal reveal-3">
-      ${importData.points.map(p => `<div class="import-point">
-        <div class="import-point-icon">${siteIcon(p.icon)}</div>
-        <strong>${esc(p.title)}</strong>
-        <p>${esc(p.desc)}</p>
-      </div>`).join('\n      ')}
-    </div>
-    ${showCta ? `<div class="import-cta-row reveal reveal-4">
-      <a href="${esc(localizeHref(lang, importData.ctaHref))}" class="import-more">${esc(importData.cta)}</a>
-    </div>` : ''}
-  </div>
-</section>`;
-}
+// Heavy reference content leaves the landing for its own page, and the page keeps
+// the layout that made it readable.
 
 // ── The formats register ─────────────────────────────────────────────────────
 // The structural data (tokens, direction, features, descriptions) lives in the
@@ -2352,11 +2147,6 @@ function formatsMarkdown(): string {
       const { name, full } = fmtLead(f);
       return `- **${name}**${full ? `: ${full}` : ''}. ${FMT_DIR_WORDS[f.dir]}. ${f.desc}`;
     }).join('\n')}`).join('\n\n');
-}
-
-/** /info/design-import.html: the import band opens the page it always linked to. */
-function renderDesignImportPage(md: string, lang: Lang): string {
-  return `${importBand(lang, { cta: false })}\n${mdToHtml(md)}`;
 }
 
 /** /info/formats.html: the three-zone table, dropped where the source asks for it. */
@@ -3144,8 +2934,7 @@ function buildLandingContent(md: string, lang: Lang) {
   // compromise (plans/177 CTA policy - the URLs are pinned in docs-claims).
   // Each door tab wears the mascot persona.json names. A lane with `mascot` (the
   // magpie guards Trust) shows it figure-sized beside its pane's copy, at the
-  // inline end, through the same credentialed wrapper as the import band's
-  // kookaburra - not on the side tab, where a 24px glyph read as an icon (Andy,
+  // inline end, through the credentialed mascot wrapper - not on the side tab, where a 24px glyph read as an icon (Andy,
   // 2026-09-02). It is emitted BEFORE the copy so the phone stylesheet can float
   // it and wrap the copy around it; desktop `order` moves it to the end of the
   // row. Drop a credentialed .webp into shells/web/public/info/mascots/ and

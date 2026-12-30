@@ -57,7 +57,7 @@ This partner typed a price. Lolly Work filled in their logo and contact, and the
 - [Catalog and content](/info/work-catalog.html)
 - [Design systems](/info/work-design-system-administration.html)
 - [Plan a DAM transition](/info/dam-transition.html)
-- [The SUSE Brandfolder account](/info/suse-brandfolder.html)
+- [How SUSE uses Brandfolder](/info/suse-brandfolder.html)
 
 ## Output
 

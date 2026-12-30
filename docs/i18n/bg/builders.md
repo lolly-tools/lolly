@@ -1,51 +1,97 @@
 # Lolly за разработчици
 
-Техническата документация - за всеки, който създава инструменти, интегрира Lolly в пайплайн, хоства платформата самостоятелно или я разширява.
+Прави файлове с Lolly от връзка, скрипт, командния ред или AI агент.
 
-**Какво печелиш ти.** Създай инструмент веднъж и заявката спира да се връща при теб. Повтарящото се „може ли само да ми направиш едно…“, което изяжда следобедите ти, се превръща в шаблон, който другите попълват сами - правилно и без твоето участие. Работата ти е чист HTML/CSS/JS: с версиен контрол, лесна за сравняване и преглед, работеща върху отворен енджин без обвързване с доставчик - така тя остава твоя. Автоматизирай производствения процес и времето ти отива за интересния проблем, а не за десетхилядния експорт.
+::: try attendance-bars
+:::
 
-Lolly е платформено-независим **енджин**, който изпълнява един и същ път на рендериране в няколко **обвивки** (уеб PWA, Tauri за десктоп/мобилни устройства, CLI, TUI). Инструментите са **данни, а не пакетиран код** - манифест плюс шаблон плюс опционални hooks - така новите инструменти се доставят без обновяване на приложението. Започни с [Общия преглед](/info/overview.html) за архитектурата, след което следвай пътеката, която отговаря на това, което изграждаш.
+Тази връзка отваря диаграмата с твоите числа:
 
-Нов си в платформата? **[Бързият старт](/info/quickstart.html)** ти осигурява бранд и първото рендериране, преди да навлезеш в дълбочина.
+```
+https://lolly.tools/t/chart?chartType=bar&data=City,Day,Night%0ABrisbane,4200,6100%0ADubai,3900,6800
+```
 
-## Разбери архитектурата
+<!--i:eti-train-->
+## Четири начина да започнеш
 
+::: cards
+- <!--i:eti-link--> **[Връзка](/info/url-mode.html)** Всяко поле на инструмент може да влезе в адреса. Без инсталиране и без акаунт.
+- <!--i:eti-keyboard--> **[Командният ред](/info/cli.html)** Рендерирай един файл или цяла папка в скрипт или при компилиране.
+- <!--i:eti-chat--> **[AI агент](/info/mcp.html)** Свържи асистент и поискай диаграма, бадж или презентация.
+- <!--i:eti-building--> **[Сървърът на организацията ти](/info/work-automation-api.html)** Изпращай задачи към Lolly Work API и прибирай файловете.
+:::
 
+Всички начини използват едни и същи инструменти, затова скриптът и човекът получават един и същ файл.
 
-- **[Общ преглед](/info/overview.html)** - защо съществува Lolly, разделението енджин/обвивки/инструменти, мостът на възможностите и утвърдените архитектурни ангажименти.
-- **[Дизайн токени](/info/design-tokens.html)** - DTCG моделът на токени, чрез който се изразяват брандовете, и как инструментите ги използват.
+<!--i:eti-hammer-->
+## Направи собствен инструмент
 
-## Създавай инструменти
+Инструментът е папка със списък от входни данни, шаблон и малко CSS. Lolly рисува формуляра, прегледа и менюто за експорт.
 
-Всеки контрол по-долу е генериран от вход, деклариран в `tool.json`. Ти пишеш реда в манифеста, хостът рисува контрола, а същият модел движи CLI и URL.
+::: steps
+- <!--i:eti-pen-tool--> **[Създай инструмент](/info/authoring-tools.html)** Следвай ръководството с работещ пример.
+- <!--i:eti-chat--> **[Или помоли агент](/info/agents-make-tools.html)** Агентът пише инструмента, проверява файловете и ги пакетира, за да ги отвориш.
+- <!--i:eti-file-plus--> **[Добави шаблони](/info/tool-starters.html)** Дай на хората готови примери, от които да започнат.
+:::
 
-![One declared input, one generated control: a url, a colour, a select, a number, a boolean](/t/url-shot?url=%2F%23%2Ftool%2Fwayfinding-signage%3Fkind%3Droom%26size%3Da3land%26heading%3DStudio%2520B%26roomNumber%3D03%26roomDetail%3DSound%2520check%2520until%252016.00%26eventName%3DForm%26signLook%3Datelier%26ground%3Dtint%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522midnight%2522%257D&width=1240&height=860&dpi=192&waitMs=2000&walker=1&format=svg&dark=1&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&drive=click%3A%23tool-inputs%20details%3Afirst-of-type%20%3E%20summary%3Bwait%3A500&filename=aud-manifest-controls)
+<!--i:eti-search-->
+## Всички ръководства
 
-**[Lolly Chart](/info/chart.html)** · [`section`](/info/tool-inputs.html)
+::: cols
+## Връзки и агенти
 
-- **[Създаване на инструменти](/info/authoring-tools.html)** - пълното ръководство: манифест, шаблон, стилове, hooks, композиция и публикуване.
-- **[Създаване на активи](/info/authoring-assets.html)** - каталожни активи, нива, локали, палитри, темизируеми икони и шрифтове.
-- **[Host API](/info/host-api.html)** - мостът на възможностите `HostV1`, срещу който се пише всеки инструмент (единственият API, който инструментите виждат).
-- **[URL режим](/info/url-mode.html)** - всеки вход като URL параметър; запазени параметри, компактно кодиране, пакетирани връзки.
+- [Нарисувай картинка от уеб адрес](/info/render-from-url.html)
+- [Връзки, които действат при отваряне](/info/url-export.html)
+- [Връзки към места в приложението](/info/url-app-links.html)
+- [AI агенти](/info/ai-agents.html)
+- [Редактирай отворен документ с агент](/info/open-document-agents.html)
+- [Покани агент в споделен документ](/info/work-document-agents.html)
+- [Започни от това, което работата трябва да постигне](/info/visual-intent.html)
+- [Умения на марката](/info/brand-skills.html)
 
-## Изпълнявай и интегрирай
+## Команден ред
 
-- **[CLI](/info/cli.html)** - headless рендериране; същият път на рендериране като в GUI, управляван чрез `--foo=bar` argv.
-- **[TUI](/info/tui.html)** - интерактивната терминална обвивка.
-- **[MCP сървър](/info/mcp.html)** - нативната крайна точка, чрез която AI агент открива и изпълнява инструменти.
-- **[AI агенти](/info/ai-agents.html)** - управление на Lolly от модел: URL адресът е API-то.
-- **[Разширение за Chrome](/info/extension.html)** - заснеми жив URL като преизползваем актив.
+- [Рендериране с CLI](/info/cli-rendering.html)
+- [Файлове](/info/cli-files.html)
+- [Презентации](/info/cli-decks.html)
+- [Пакети и задачи](/info/cli-automation.html)
+- [Провери, преди да публикуваш](/info/production-checks.html)
+- [Подписвай от терминала](/info/cli-signing.html)
+- [Приложението за терминал](/info/tui.html)
 
-## Доставяй и оперирай
+## Файлове на дизайн системата
 
-- **[Ръководство за билд](/info/build-guide.html)** - изгради всяка цел: CLI, TUI, десктоп, мобилни устройства.
-- **[Разгръщане](/info/deployment.html)** - уеб приложението, приложенията и бекенд услугите; къде работи всяка част.
-- **[Конфигурация](/info/configuration.html)** - профили, брандови пакети, ограничаване по възможности, функционални флагове и валидиране на каталога.
+- [Дизайн токени](/info/design-tokens.html)
+- [Работни процеси с токени](/info/token-workflows.html)
+- [Пакети на марката](/info/brand-pack.html)
+- [Ресурси](/info/authoring-assets.html)
+- [Импортиране на дизайн](/info/design-import.html)
+- [Настрой дизайн система](/info/brand-studio.html)
 
-## Доверие и данни
+## Lolly Work
 
-**[Content Credentials](/info/creative-rights.html)** · [Lolly Verify](/#/verify)
+- [API](/info/work-api.html)
+- [Командният ред lw](/info/work-cli.html)
+- [Системи за обучение](/info/learning-integration.html)
+- [Качвания с продължаване](/info/work-resumable-uploads.html)
 
-- **[Content Credentials идентичност](/info/content-credentials-identity.html)** - подписване с издадени от CA сертификати за C2PA на устройството; договорите на енджина и наръчникът за оператора.
-- **[Пренос на данни](/info/data-transfer.html)** - пакетът `lolly-backup`: обвивка (envelope), цялост и гаранции между обвивките.
-- **[Относно](/info/about.html)** - проектът, лицензната му граница и хранилището.
+## Как е направен Lolly
+
+- [Архитектура](/info/overview.html)
+- [Ограничения](/info/constraints.html)
+- [Детерминизъм](/info/determinism.html)
+- [Възпроизводимост](/info/reproducibility.html)
+- [Вземи изходния код](/info/contributing-setup.html)
+- [Ръководство за компилиране](/info/build-guide.html)
+- [Профили и конфигурация](/info/configuration.html)
+- [Модел на заплахите](/info/threat-model.html)
+
+## Справочник
+
+- [API на хоста](/info/host-api.html)
+- [Манифест на инструмент](/info/tool-manifest.html)
+- [Запазени URL параметри](/info/url-parameters.html)
+- [Справочник за CLI](/info/cli-reference.html)
+- [Пренос на данни](/info/data-transfer.html)
+- [Речник на термините](/info/glossary.html)
+:::

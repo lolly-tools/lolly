@@ -1,8 +1,8 @@
 # Lolly og merkevareportaler
 
-_Posisjonering oppdatert: 31. oktober 2026. Eksempel på leverandørfunksjoner sjekket: 28. september 2026._
+Du kan bruke Lolly med merkevareportalen organisasjonen din allerede har, som Bynder, Frontify, Marq eller Brandfolder. Portalen beholder de godkjente ressursene, og folk lager nye filer i Lolly. Lolly Work gir innlogging, gjennomgang og regler på din egen server.
 
-Hvis organisasjonen din har de godkjente ressursene sine i Bynder, Frontify, Marq eller Brandfolder, sammenligner denne siden den portalen med Lolly pluss Lolly Work. Den dekker hvordan folk finner merkevareressurser og hvordan de lager nye filer av dem.
+_Posisjonering oppdatert: 31. oktober 2026. Eksempel på leverandørfunksjoner sjekket: 28. september 2026._
 
 <!--i:eti-folder-shared-->
 ## Behold den eksisterende portalen

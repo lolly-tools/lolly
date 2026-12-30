@@ -5,7 +5,7 @@ Every control in a tool's sidebar comes from one declaration in `tool.json`: you
 <!--i:eti-sliders-->
 ## Input types
 
-The type decides the control. `showIf` hides an input that does not apply. Here the Signage tool shows the controls for a room sign:
+The type sets the control. `showIf` hides an input that does not apply. Here the Signage tool shows the controls for a room sign:
 
 ![The Signage tool with a room sign: the controls on the left and the finished door sign on the right](/t/url-shot?url=%2F%23%2Ftool%2Fwayfinding-signage%3Fkind%3Droom%26size%3Da3land%26heading%3DStudio%2520B%26roomNumber%3D03%26roomDetail%3DSound%2520check%2520until%252016.00%26eventName%3DForm%26signLook%3Datelier%26ground%3Dtint%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522midnight%2522%257D&width=1240&height=860&dpi=192&waitMs=2000&walker=1&format=svg&dark=1&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&drive=click%3A%23tool-inputs%20details%3Afirst-of-type%20%3E%20summary%3Bwait%3A500&filename=aud-manifest-controls)
 
@@ -16,7 +16,7 @@ The type decides the control. `showIf` hides an input that does not apply. Here 
 | `number`         | number                                                    | input or slider     |
 | `boolean`        | boolean                                                   | checkbox            |
 | `color`          | string (hex)                                              | color picker; `palette: "colourway-leads"` offers the design system's colourway leads (see below) |
-| `select`         | string (one of `options[].value`); an option may carry `width`/`height`/`unit` to set the export page size | dropdown            |
+| `select`         | string (one of `options[].value`); an option may have `width`/`height`/`unit` to set the export page size | dropdown            |
 | `asset`          | `AssetRef` object (id, url, type, etc.)                   | host-provided asset picker |
 | `date`           | ISO date string                                           | text input in the sidebar; native date field in the Batch grid |
 | `time`           | `HH:MM` string                                            | time input          |
@@ -31,13 +31,13 @@ The first four inputs of `color-palette` are a `color`, a `select`, a `number` a
 
 ![Colour Palette's sidebar - a swatch trigger, a harmony dropdown, a shades slider and a neutrals switch, one control per declared type](/t/url-shot?url=%2F%23%2Ftool%2Fcolor-palette%3Fseed%3D%25232563eb%26harmony%3Dtetrad-4%26steps%3D9&width=1440&height=900&dpi=192&waitMs=2000&format=svg&cropSelector=%23tool-inputs&walker=1&dark=1&filename=at2-input-types-palette)
 
-The three moment types (`date`, `time` and `datetime-local`) have their own controls. `certificate` declares a `date`, and `meeting-planner` and the calendar payload of `qr-code` declare `datetime-local`.
+The three moment types (`date`, `time` and `datetime-local`) have their own controls. `certificate` uses a `date`, and `meeting-planner` and the calendar payload of `qr-code` use `datetime-local`.
 
 ### Tables
 
 In a `table` input, people decide the columns as well as the rows. A table pasted from a spreadsheet, a document, a chat message or Markdown replaces the grid. The **Copy** button writes TSV and an HTML `<table>` to the clipboard, so other apps keep the structure. Cells can hold paragraphs.
 
-Pair a table with [`render.paginate`](/info/tool-manifest.html#the-render-block) and each row becomes a page. In URL mode the table travels as one compact parameter. On the CLI, `--<inputId>-data=table.csv` fills the table from a CSV, TSV or Markdown file.
+Pair a table with [`render.paginate`](/info/tool-manifest.html#the-render-block) and each row becomes a page. In URL mode the table is one compact parameter. On the CLI, `--<inputId>-data=table.csv` fills the table from a CSV, TSV or Markdown file.
 
 An existing flat `blocks` input can use the same editor with `tableColumns: ["place", "label", "annotation"]`. The headings are fixed, in the order you give, with the remaining fields after them. Objects, row ids and positional URL encoding stay unchanged. Every field must be a single value; nested or conditional blocks keep their block editor. Paste accepts field ids or labels as spreadsheet headers, or a plain list of cities in the first column. `timezone` is the reference.
 
@@ -49,7 +49,7 @@ With fewer than two colourways the field offers the design system's ordinary pal
 
 ### `showIf`
 
-Any input can declare `showIf` to render only while other inputs hold given values. In one object every pair must match, and a value may be a list of accepted values:
+Any input can set `showIf` to render only while other inputs have given values. In one object every pair must match, and a value may be a list of accepted values:
 
 ```json
 { "id": "lineWidth", "type": "number", "showIf": { "renderMode": "vector", "chartType": ["line", "area"] } }
@@ -64,7 +64,7 @@ An array of such objects renders when any one matches, for conditions such as "a
 ]
 ```
 
-A `select` option can carry its own `showIf` with the same shape, to hide a choice the current mode cannot honour. The selected option always stays offered, marked not applicable, so a saved session or a shared link never changes meaning when the sidebar is rebuilt.
+A `select` option can have its own `showIf`, in the same format, to hide a choice the current mode cannot honour. The selected option always stays offered, marked not applicable, so a saved session or a shared link never changes meaning when the sidebar is rebuilt.
 
 These conditions change only what the sidebar shows. URL params, hooks, the CLI and validation see every input and every option, and a hidden input keeps its value. Lolly Chart is the reference: its render modes park the previous mode's type, so most of its controls gate on both. `validate:catalog` checks that every id a `showIf` names is a declared input.
 
@@ -73,7 +73,7 @@ These conditions change only what the sidebar shows. URL params, hooks, the CLI 
 A `select` with `display: "picker"` draws as one button that shows the current choice. Pressing the button opens a panel with every option as a tile, so a person can see the whole set at once instead of reading a list of names. Pressing the button opens a panel with every option as a tile. On a phone the panel is a sheet at the bottom of the screen. Two option fields go with the picker:
 
 - `group` is a short heading. Options with the same heading sit together under that heading, in the order you list them, and the headings come in the order they first appear. Options with no group come first, under no heading.
-- `glyph` is the option's picture: SVG path data for a 24 by 24 box, drawn as an outline in the text colour. It holds path commands and numbers only, at most 900 characters, and travels with the tool. An option with no glyph shows its `icon` from the shell's icon set, and a picker where no option has either shows tiles with the name alone.
+- `glyph` is the option's picture: SVG path data for a 24 by 24 box, drawn as an outline in the text colour. It has path commands and numbers only, at most 900 characters, and ships with the tool. An option with no glyph shows its `icon` from the shell's icon set, and a picker where no option has either shows tiles with the name alone.
 
 ```json
 { "id": "chartType", "type": "select", "display": "picker", "default": "bar", "options": [
@@ -86,7 +86,7 @@ On the keyboard, the arrow keys move between tiles, typing jumps to a name, Ente
 
 ### `bindToProfile`
 
-Any input can declare `bindToProfile: "firstname"` (or `email`, `headshot` and the other profile fields). When the tool mounts, the input is filled from the person's profile, and they can change the value for that session.
+Any input can set `bindToProfile: "firstname"` (or `email`, `headshot` and the other profile fields). When the tool mounts, the input is filled from the person's profile, and they can change the value for that session.
 
 <!--i:eti-clipboard-->
 ## Input properties
@@ -97,7 +97,7 @@ Every input needs `id` and `type`.
 The `id` is the template variable and the URL parameter, and never changes once published. The same goes for a `urlKey`.
 :::
 
-Any input can also carry these:
+Any input can also have these:
 
 | Property | What it does |
 |---|---|
@@ -107,7 +107,7 @@ Any input can also carry these:
 | `required` | Marks an input that should not be left empty; the export preflight warns when it is. |
 | `section` | The folded sidebar section the control sits in. |
 | `group` | A free-form grouping tag. The reserved value `export` moves the input out of the sidebar into the export panel. |
-| `urlKey` | A short URL alias (`textColor` becomes `tc`). Links carry it forever, so never rename or reuse one. See [URL Mode](/info/url-mode.html). |
+| `urlKey` | A short URL alias (`textColor` becomes `tc`). Shared links keep it forever, so never rename or reuse one. See [URL Mode](/info/url-mode.html). |
 | `showIf`, `bindToProfile` | Conditional visibility and profile pre-fill, above. |
 | `bindToMeta` | Writes the value into the export's metadata and Content Credentials as `author`, `contact`, `description`, `copyright` or `license`. |
 | `sharePrivacy` | `"personal"` keeps the value out of generated links until the person has reviewed the value. See [Personal values in links](#personal-values-in-links). |
@@ -131,7 +131,7 @@ Some properties belong to one type:
 
 ### Personal values in links
 
-Declare `sharePrivacy: "personal"` on an input whose content needs review before it is shared. The web shell leaves that input out of generated links and automatic address updates, then offers a separate choice in the Share dialog. Inputs bound to profile fields follow the same policy automatically. Explicit URL and CLI values still load, and local saved sessions keep the values.
+Set `sharePrivacy: "personal"` on an input whose content needs review before it is shared. The web shell leaves that input out of generated links and automatic address updates, then offers a separate choice in the Share dialog. Inputs bound to profile fields follow the same policy automatically. Explicit URL and CLI values still load, and local saved sessions keep the values.
 
 A tool that relies on this declaration must require engine 1.261.0 or later.
 
@@ -146,7 +146,7 @@ The property does not encrypt an input, change an export or clean its content.
 
 Batch keys each column by input `id`. Two tools that use the same id for the same idea share **one** column. If they also agree on type and constraints (number `min`, `max` and `step`, select options, colour palette), that column becomes bulk-writable: a person types one value and it fills every row. A different id, or different constraints, gives a separate column filled cell by cell.
 
-The shared ids and their constraints live in `schemas/canonical-inputs.json`. When your tool needs one of these ideas, copy the id and its constraints exactly:
+The shared ids and their constraints are in `schemas/canonical-inputs.json`. When your tool needs one of these ideas, copy the id and its constraints exactly:
 
 | Concept | Canonical id | Type |
 |---|---|---|

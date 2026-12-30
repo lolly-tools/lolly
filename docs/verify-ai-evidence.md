@@ -16,7 +16,7 @@ You get evidence, not a verdict. The checks run on your device, in the app and i
 
 ## What you never get
 
-- An AI percentage. No released calibration supports one yet, so the view says **Unestimated**.
+- An AI percentage. No released calibration supports one yet, so the view shows **Unestimated**.
 - A verdict of human authorship. Missing metadata, unavailable models and unread text never count either way.
 - A guess at which model did the writing.
 :::
@@ -95,7 +95,7 @@ Image decoding admits at most 40 megapixels and uses a preview edge no larger th
 
 Choose **Report** in the toolbar, or under **More** on a phone, for a paginated PDF. It includes the current file preview, metadata, the recorded EXIF map, credential observations, completed production checks and, for each inspected page, a preview with the located findings. Pattern-confidence rings describe how well a feature was detected; per-page AI probabilities are unestimated. Pages beyond the current inspection are marked as unread.
 
-The PDF has the detailed evidence and production JSON as attached data files. Lolly adds Content Credentials and verifies the signature before offering the download. An enrolled device signs with its enrolled identity; otherwise Lolly uses a local self-signed key, and the report says which. The signature protects the report. It does not authenticate the source file or its authorship. If signing fails, you get an error rather than a silently unsigned PDF.
+The PDF has the detailed evidence and production JSON as attached data files. Lolly adds Content Credentials and verifies the signature before offering the download. An enrolled device signs with its enrolled identity; otherwise Lolly uses a local self-signed key, and the report shows which. The signature protects the report. It does not authenticate the source file or its authorship. If signing fails, you get an error rather than a silently unsigned PDF.
 
 **Policy**, under **More**, opens the otherwise hidden **Production policy** controls. They compare explicit delivery requirements and do not add to AI confidence. See [Production checks](/info/production-checks.html) for requirements and review records.
 

@@ -1,170 +1,166 @@
 # Instellingen
 
-Settings bevat je gegevens, je design system, toegankelijkheid, opslag op dit apparaat en offline downloads. Open **Settings** vanuit de balk onderaan het startscherm of vanuit je avatarmenu en het opent op **Preferences**.
+Open rechtsboven je avatarmenu en kies **Instellingen**. Je vindt er je gegevens, design systems, toegankelijkheid, opslag en offline downloads.
 
-| Tabblad | Adres | Inhoud |
-|---|---|---|
-| **Preferences** | `#/settings` | Je gegevens, design systems, uiterlijk, emoji, toegankelijkheid, verbindingen, opslag en offline downloads |
-| **This device** | `#/settings?tab=device` | Een live overzicht van deze browser en dit apparaat, plus geluid en een alleen-lezenweergave van de opslag |
-| **Design system** | `#/settings?tab=brand` | Het actieve design system als omslag en pagina's, met een strook omslagen om tussen systemen te wisselen |
-| **Capabilities** | `#/settings?tab=caps` | Alles wat Lolly kan doen, als doorzoekbare kaarten |
-| **Activity & stats** | `#/settings?tab=activity` | De catalogus, je lokale tellers en recent werk |
+![De themakaarten: Licht, Donker en Merk](/t/url-shot?url=%2F%23%2Fsettings%3Ffocus%3Dappearance-section&width=1440&height=1400&dpi=192&waitMs=1600&walker=1&format=svg&cropSelector=.profile-card--appearance&dark=1&filename=pd-theme-picker)
 
-Oude links naar `#/profile` en `#/d` openen nog steeds de juiste plek, tot op de afzonderlijke instellingen.
+| Tabblad | Wat je er vindt |
+|---|---|
+| [**Voorkeuren**](#preferences) | Je gegevens, thema, toegankelijkheid, koppelingen en opslag |
+| [**Workspace**](#workspace) | De Lolly van je organisatie |
+| [**Dit apparaat**](#this-device) | Informatie over deze browser en machine, en geluid |
+| [**Design system**](#design-system) | De kleuren, lettertypen en logo's die in gebruik zijn |
+| [**Mogelijkheden**](#capabilities) | Alles wat Lolly kan, op kaarten die je kunt doorzoeken |
+| [**Activiteit & statistieken**](#activity-stats) | Wat je op dit apparaat hebt gemaakt |
 
 <!--i:eti-sliders-->
 ## Voorkeuren
 
-Preferences is één lange pagina met een **instellingenbalk** langs de zijkant. Het veld **Search settings** boven de balk filtert de balk terwijl je typt. Elke sectie heeft een link in de vorm `#/settings?focus=<section-id>`, zoals `#/settings?focus=storage-section`.
+Vind een instelling met **Instellingen zoeken**. De onderdelen, op volgorde:
 
-- <!--i:usercheck--> **Your details** - je naam, contactgegevens en portretfoto en de schakelaar **Use my details to create**. [Profielen](/info/profile.html) legt uit hoe tools ze gebruiken.
-- <!--i:seal--> **Content Credentials** - de optionele geverifieerde identiteit die je exports ondertekent. Zie [Content Credentials](/info/content-credentials-identity.html).
-- <!--i:palette--> **Design systems** - design systems wisselen, toevoegen, verbergen of verwijderen. [Lolly Design System Setup](/info/brand-studio.html#manage-your-design-systems) behandelt elke actie.
-- <!--i:moon--> **Appearance** - het thema (Light, Dark of Brand, dat de app in je palet kleurt), **Your colourway** wanneer het design system er meer dan één biedt ([Maak een colourway je eigen](/info/colourways.html#make-a-colourway-your-own)) en **Interface follows the design system**.
-- <!--i:sparkle--> **Emoji** - de emojiset voor nieuw werk, met de licentie van het artwork, en hoe sterk je palet emoji herkleurt (**Off**, **Subtle**, **Strong**, **Full**, **Mono** of **Duotone**). **Keep skin tones and flags** laat die in hun eigen kleuren. Werk dat je al hebt gemaakt, behoudt zijn set.
-- <!--i:eyeoff--> **Accessibility** - vier comfortschakelaars, plus Sound en Neurospicy Mode. Zie [Toegankelijkheid](#accessibility).
-- <!--i:link--> **Connected services** - opslag die je koppelt, zoals Dropbox, Google Drive, OneDrive, Nextcloud of S3, en **Sync across devices**. Zie [Je apparaten synchroniseren](/info/sync.html).
-- <!--i:globe--> **Trusted sites** - de sites waarmee een webpaginavak in Lolly Design of een Lolly Sandbox-demo zonder te vragen contact mag maken en, waar de server het biedt, **Allow pages from any site**. Het [Privacybeleid](/info/privacy.html) somt op wat elk verzoek verstuurt.
-- <!--i:download--> **Your renders** - **Save my renders to my library** bewaart een kopie van elke afbeelding, audioclip en video die je downloadt in Assets, onder een Renders-tag.
-- <!--i:database--> **Storage** - wat Lolly op dit apparaat bewaart en de knoppen die je gegevens wissen of meenemen. Zie [Opslag](#storage).
-- <!--i:cpu--> **Available offline** - download wat je nodig hebt voordat je de verbinding verliest. Zie [Offline beschikbaar](#available-offline).
-- <!--i:folder--> **Hot folder** - in de desktopapp houdt Lolly één map in de gaten en importeert alles wat daarin wordt geplaatst, via dezelfde kiezer als bij slepen en neerzetten.
-- <!--i:clock--> **Your activity** - wat je op dit apparaat hebt gemaakt, lokaal geteld.
-- <!--i:sliders--> **Feature flags** - zet delen van de app aan of uit, zoals **Print preflight** of **Strip metadata from uploads**. **Performance UI** geeft de app een eenvoudiger uiterlijk dat minder rekenwerk kost om te tekenen. Lolly kan Performance UI zelf aanzetten op een traag apparaat. De regel onder de schakelaar vermeldt dan wanneer en waarom, met **Allow again** ([hoe die beslissing wordt genomen](/info/configuration.html#curating-what-people-see)).
-- <!--i:server--> **Lolly instance** - waar deze installatie zijn tools en catalogus vandaan haalt. Zie [Lolly-instantie](#lolly-instance).
+- <!--i:usercheck--> **Je gegevens** - je naam, contactgegevens en portretfoto. Zie [Profielen](/info/profile.html).
+- <!--i:seal--> **Content Credentials** - een optionele [geverifieerde identiteit](/info/content-credentials-identity.html) om exports te ondertekenen.
+- <!--i:palette--> **Design systems** - [wisselen, toevoegen, verbergen of verwijderen](/info/brand-studio.html#manage-your-design-systems).
+- <!--i:moon--> **Uiterlijk** - **Licht**, **Donker** of **Merk** en [je kleurvariant](/info/colourways.html#make-a-colourway-your-own).
+- <!--i:sparkle--> **Emoji** - de emojiset voor nieuw werk. Werk dat je al hebt gemaakt, houdt zijn set.
+- <!--i:eyeoff--> **Toegankelijkheid** - [schakelaars voor je gemak en geluid](#accessibility).
+- <!--i:link--> **Gekoppelde diensten** - je eigen accounts voor opslag, plaatsen en designapps. Een rij voor opslag kan ook [je apparaten gelijk houden](/info/sync.html).
+- <!--i:globe--> **Vertrouwde sites** - de sites die een vak met een webpagina of een demo in Lolly Sandbox mag benaderen zonder het te vragen.
+- <!--i:download--> **Jouw renders** - bewaar een kopie van elke afbeelding, audioclip en video die je downloadt.
+- <!--i:database--> **Opslag** - [wat Lolly op dit apparaat bewaart](#storage).
+- <!--i:cpu--> **Offline beschikbaar** - [downloads voor als je geen verbinding hebt](#available-offline).
+- <!--i:sliders--> **Extra opties** - zet onderdelen van de app aan of uit, zoals **Print-preflight**.
 
-De themakaarten zijn live voorbeelden. Een thema wordt toegepast zodra je het kiest, alleen op dit apparaat.
+De desktopapp heeft ook **Hot folder** en **App-updates**. Lolly haalt elk bestand binnen dat je in de hot folder zet.
 
-![Drie themakaarten, elk met een voorbeeld van de eigen typografie en kleur, met de actieve kaart gemarkeerd](/t/url-shot?url=%2F%23%2Fsettings%3Ffocus%3Dappearance-section&width=1440&height=1400&dpi=192&waitMs=1600&walker=1&format=svg&cropSelector=.profile-card--appearance&dark=1&filename=pd-theme-picker)
+::: details Emoji, Vertrouwde sites, Performance UI en meer
 
-### Toegankelijkheid
-
-**Settings → Preferences → Accessibility** bevat vier comfortinstellingen voor de app. Ze staan allemaal uit totdat je ze aanzet en geen ervan beïnvloedt een toolcanvas of een export, dus een rustigere app verplaatst nooit een pixel van het bestand dat je oplevert. Ze staan allemaal standaard uit. Geen ervan verandert een toolcanvas of een export.
-
-- <!--i:pause--> **Reduce motion** zet de overgangen, schuifbewegingen en versieringen van de app uit.
-- <!--i:photos--> **Hide colourful previews** vervangt de voorbeeldafbeeldingen van de galerij door kaarten met pictogrammen en tekst en maakt projectminiaturen rustiger, terwijl ze herkenbaar blijven.
-- <!--i:sliders--> **High contrast** versterkt de randen, tekst en focusringen van de app. Je merkkleuren en het canvas blijven zoals je ze hebt ingesteld.
-- <!--i:font--> **Large text** vergroot de labels, menu's en knoptekst van de app.
-
-**Dominant hand** (Right of Left) bepaalt aan welke kant de bediening staat wanneer Lolly twee panelen toont, op een opvouwbaar apparaat of een bijna vierkante tablet. **Swap sides** in de kop van een paneel verandert dit ook.
-
-Deze instellingen staan in je profiel, dus ze reizen in een profielexport mee met je naam en sessies. Een kopie die alleen op het apparaat staat, past ze toe voordat het scherm voor het eerst wordt getekend.
-
-Dezelfde kaart bevat **Sound**, zachte ondersteunende geluiden bij acties zoals aankomen in de galerij, een Content Credentials-resultaat of het sluiten van een paneel. Hij bevat ook **Neurospicy Mode**, rustige muziek om je te concentreren. Als je Neurospicy aanzet, opent er een kleine speler in de hoek die overal in de app bij je blijft. In de speler kies je een track, sla je tracks over, stel je het volume in en minimaliseer of sluit je de speler. Tracks omvatten de gegenereerde stations van Lolly, ambientloops en beats, je eigen audio en internetradiostations, waarvoor een verbinding nodig is. Beide staan standaard uit en worden onthouden. Sound uitzetten dempt ook de concentratiemuziek. Het profielmenu en **This device** hebben dezelfde schakelaar.
-
-Een schuifregelaar onder de schakelaar Sound bepaalt waaruit de geluiden bestaan. Richting de ronde **Bouba**-blob worden het zachte druppels, bubbels en een beetje bas. Richting de puntige **Kiki**-ster worden het droge tikken, krassen en metaal. In het midden blijven de belklanken en noten van Lolly behouden. Als je de geluiden aan de ene kant moeilijk kunt verdragen, schuif dan naar de andere kant. De schuifregelaar werkt terwijl Sound uit staat en als je hem loslaat, hoor je een kort voorbeeld.
-
-::: details De gegenereerde stations
-De gegenereerde stations componeren hun muziek tijdens het afspelen, zonder samples en zonder opgenomen stemmen. Elk nummer heeft zijn eigen instrumenten, groove en volgorde.
-
-- **Lolly Sings** is een familie van stations. Het oorspronkelijke Lolly Sings is helder en melodieus: majeurtoonsoorten, een leidende melodie in elk nummer en bossa-, shuffle- en chiptuneklanken. Elk genre heeft ook zijn eigen station, van Sugar en K-pop tot Country, Jazz, Metal en D&B.
-- De **Lofi stations** (Warm, Late night en Rainy) zijn eindeloze lo-fi-beats.
-
-Op een gegenereerd station wissel je met volgende en vorige tussen nummers. Elk nummer komt voort uit een beginwaarde, zodat het overal hetzelfde klinkt wanneer je het deelt of opslaat (zie [Gegenereerde muziek](/info/generated-music.html)). Onder de afspeelbediening wisselt **Mood** tussen de Lofi-stations, haalt **Drums** het drumstel weg en loopt **Texture** van zuiver tot een stoffige plaat. Daarna volgt een rij pictogramknoppen. Houd de aanwijzer boven een knop of druk er lang op om de naam te zien:
-
-- De muzieknoot, **Open in the music generator**, opent het nummer op `#/music`, waar je de instrumenten per sectie kunt veranderen.
-- De link, **Share this tune or moment**, biedt een link die hetzelfde nummer afspeelt of een die ook op jouw huidige punt begint en de visualiser met je huidige preset en kleuren toont.
-- De map, **Save to library**, bewaart het nummer in je assets.
-- De bliksemschicht, **Light visualiser**, is een schakelaar die hieronder wordt beschreven.
-
-Een opgeslagen nummer staat onder de groep van zijn station, op toonsoort en tempo. Als je het opgeslagen nummer kiest, speelt hetzelfde nummer opnieuw, herhalend zoals elke track of doorgaand in vooruitmodus. Alleen het station en het nummer van de melodie worden opgeslagen, een paar bytes, en de muziek wordt tijdens het afspelen opnieuw gecomponeerd. Je kunt een opgeslagen nummer in je assets hernoemen of verwijderen en het als achtergrondmuziek voor een video gebruiken. Lolly Demo en Lolly Start bevatten elk zes opgeslagen nummers.
-
-De visualiser hoort elke track op een vast niveau, zodat een zachte track het beeld evenveel laat bewegen als een luide, bij elk volume. Elk Lolly Sings-genre en een daaruit opgeslagen nummer biedt **Light visualiser**: eenvoudige niveaubalken die de muziek de nodige verwerkingstijd geven. Light visualiser staat bij het starten aan voor aanraakschermen en voor apparaten met vier of minder kernen of 4 GB geheugen of minder.
+- **Emoji.** Je palet kan emoji een andere kleur geven: **Uit**, **Subtiel**, **Sterk**, **Vol**, **Mono** of **Duotone**. **Huidtinten en vlaggen behouden** laat die in hun eigen kleuren. Bij elke set staat de licentie.
+- **Vertrouwde sites.** Als de server de optie aanbiedt, maakt **Pagina's van elke site toestaan** een einde aan de vragen. In het [Privacybeleid](/info/privacy.html) staat wat elk verzoek verstuurt.
+- **Uiterlijk.** **Interface volgt het ontwerpsysteem** geeft de app de kleuren van je design system.
+- **Jouw renders.** **Mijn renders opslaan in mijn bibliotheek** zet de kopieën in Assets, met de tag Renders.
+- **Performance UI**, bij Extra opties, geeft een traag apparaat een eenvoudigere weergave. Lolly kan Performance UI ook zelf aanzetten. De regel onder de schakelaar zegt dan wanneer en waarom, met [**Weer toestaan**](/info/configuration.html#curating-what-people-see).
 :::
 
-Je kunt de interface met het toetsenbord bedienen. Aangepaste bedieningselementen hebben labels voor schermlezers. Het live voorbeeld van elke tool is één afbeelding met een label dat beschrijft wat er te zien is.
+<!--i:eti-eye-->
+## Toegankelijkheid
 
-### Opslag
+Elke schakelaar staat uit totdat je hem aanzet. Geen ervan verandert het canvas van een tool of een export.
 
-De opslagmeter toont elke byte die deze installatie bewaart, per categorie, afgezet tegen wat de browser meldt.
+- <!--i:pause--> **Reduce motion** zet de overgangen en schuifbewegingen van de app uit.
+- <!--i:photos--> **Hide colourful previews** toont kaarten in de galerij als pictogram met tekst en dempt de miniaturen van projecten.
+- <!--i:sliders--> **High contrast** maakt randen, tekst en focusringen duidelijker.
+- <!--i:font--> **Large text** maakt de tekst en pictogrammen van de app een vijfde groter.
 
-![De opslagmeter, die opgeslagen sessies, afbeeldingen en cache uitsplitst en afzet tegen wat de browser daadwerkelijk meldt](/t/url-shot?url=%2F%23%2Fsettings%3Ffocus%3Dstorage-section&width=1440&height=1800&dpi=192&waitMs=2400&css=%5Bdata-store-group%3Dmove%5D%2C.storage-actions%2C.store-selbar%7Bdisplay%3Anone%7D&waitSelector=%5Bdata-store-group%3Dmove%5D&drive=click%3A%5Bdata-store-group%3Dwork%5D%3Esummary%3Bclick%3A%5Bdata-store-group%3Dcaches%5D%3Esummary&walker=1&format=svg&cropSelector=.store-meter&dark=1&filename=pd-storage-meter)
+**Dominante hand** bepaalt aan welke kant de bediening staat op een vouwtelefoon of tablet. Deze instellingen horen bij je profiel en gaan dus mee als je het exporteert.
 
-Onder de meter:
+Je kunt de app met het toetsenbord bedienen, en de bediening heeft labels voor schermlezers. Het live voorbeeld van een tool is één afbeelding met een label.
 
-- **Move to another device** bevat **Export my data**, **Import data…** en **Export my data & render everything**. [Je werk naar een ander apparaat verplaatsen](/info/find-your-work.html#move-your-work-to-another-device) loopt ze door.
-- **Clear cache** verwijdert gedownloade catalogusbestanden, die opnieuw worden gedownload wanneer ze nodig zijn.
-- **Remove automatic checkpoints older than 30 days** maakt ruimte vrij in History en behoudt opgeslagen en benoemde versies.
-- **Clear all my data** verwijdert alles wat Lolly in deze browser bewaart, nadat je een woord hebt getypt ter bevestiging. [Als je je browsergegevens wist](/info/find-your-work.html#if-you-clear-your-browser-data) somt op wat verdwijnt.
+### Geluid en Neurospicy-modus
 
-### Offline beschikbaar
+**Geluid** speelt zachte geluiden bij wat je doet. **Neurospicy-modus** opent een kleine speler met focusmuziek, je eigen audio en internetradio. Beide staan standaard uit. Zet je Geluid uit, dan wordt ook de speler gedempt.
 
-Lolly cachet alleen de schermen die je hebt bezocht. **Available offline** downloadt de onderdelen die je nodig hebt, met één voortgangsbalk, en ze blijven zonder verbinding werken.
+De schuifregelaar onder Geluid verandert waar de geluiden van gemaakt zijn. Richting **Bouba** zijn het zachte druppels en bellen. Richting **Kiki** zijn het droge tikjes en krassen.
 
-- <!--i:monitor--> **App, catalogue and guides** - **De app** (elke weergave, editor en elk lettertype, ook schermen die je nog nooit hebt geopend), de **Catalogue** (helemaal, of **Choose by tag**) en **Guides & docs** (deze documentatie in je taal, inclusief schermafbeeldingen).
-- <!--i:cpu--> **AI models** - elk model dat op het apparaat draait op een eigen rij met zijn grootte: Speech voices, Upscaling models, Background removal, Text recognition, Lolly Verify deep scan, Durable credential, Rewriter model, Ask matching model, AI text detector. Een model van meer dan 50 MB krijgt het label **large download**.
-- <!--i:wrench--> **Tools** - elke tool wordt apart gedownload, of **Download all** haalt alle tools op. Een vinkje betekent klaar voor offline gebruik.
+::: details De gegenereerde zenders
+Lolly componeert de muziek op deze zenders terwijl ze speelt. Er is een zender voor elk genre, zoals Lolly Sings, K-pop, Jazz en D&B. Sommige genres hebben varianten: Lofi heeft er tien, waaronder Warm, Late night en Rainy.
 
-**Download everything** bovenaan haalt de app, het gekozen deel van de catalogus, de gidsen en alle tools op. Vink **Include all the AI models** aan om de modellen toe te voegen, of download een model vanaf zijn eigen rij. Het beleid van een organisatie kan AI-downloads uitschakelen. De rijen geven dat dan aan.
+- **Volgende en vorige** wisselen van melodie.
+- Met de chips wissel je tussen de varianten van een genre. **Drums** zet de drums aan of uit, en **Textuur** loopt van helder tot stoffig.
+- Met **Open in the music generator** pas je de melodie aan op `#/music`.
+- **Share this tune or moment** geeft je een link naar de melodie.
+- **Save to library** bewaart de melodie in je assets. Daar kun je haar hernoemen, verwijderen of als achtergrondmuziek van een video gebruiken.
+- **Light visualiser** tekent niveaubalken die minder rekenkracht vragen. Op aanraakschermen en op apparaten met vier cores of minder of 4 GB geheugen of minder staat hij vooraf aan.
 
-Downloads gaan verder waar ze stopten als je annuleert of de verbinding verliest. Zodra je weer online bent, worden ze vernieuwd en wordt alleen opgehaald wat een release heeft gewijzigd. Als de browser geen permanente opslag heeft toegestaan, vraagt **Protect downloads** om die toestemming. Zonder die toestemming kan de browser downloads verwijderen wanneer hij de ruimte weer nodig heeft.
+[Gegenereerde muziek](/info/generated-music.html) legt seeds, links en opgeslagen melodieën uit.
+:::
 
-### Lolly-instantie
+<!--i:eti-package-->
+## Opslag
 
-**Lolly instance** geeft aan waar deze installatie zijn tools en catalogus vandaan haalt: het adres van een instantie, of *Bundled with this app* wanneer alles in de build is meegeleverd.
+De meter toont wat Lolly op dit apparaat bewaart.
 
-- **Design-system source** toont waar het meegeleverde design system vandaan komt.
-- **Instance console** opent de beheerpagina's van een installatie, als die ze aanbiedt.
-- **Change** laat de desktopapp een andere instantie gebruiken. Een browser kan geen tools en assets van andere origins laden, dus op het web biedt de sectie in plaats daarvan **Open a workspace**.
-- **Leave** verwijdert het design system, de tools en de catalogus van de instantie. Je eigen werk blijft bewaard. Zie [Lolly gebruiken bij je organisatie](/info/organisation.html#leaving).
-- Als je bent aangemeld bij een organisatie, beëindigt **Sign out** deze sessie en beëindigt **Sign out everywhere** je sessies op elk apparaat, ook dit apparaat.
+![De opslagmeter, per soort gegevens](/t/url-shot?url=%2F%23%2Fsettings%3Ffocus%3Dstorage-section&width=1440&height=1800&dpi=192&waitMs=2400&css=%5Bdata-store-group%3Dmove%5D%2C.storage-actions%2C.store-selbar%7Bdisplay%3Anone%7D&waitSelector=%5Bdata-store-group%3Dmove%5D&drive=click%3A%5Bdata-store-group%3Dwork%5D%3Esummary%3Bclick%3A%5Bdata-store-group%3Dcaches%5D%3Esummary&walker=1&format=svg&cropSelector=.store-meter&dark=1&filename=pd-storage-meter)
+
+- Met **Exporteer mijn gegevens** en **Gegevens importeren…** [zet je je werk op een ander apparaat](/info/find-your-work.html#move-your-work-to-another-device).
+- **Cache wissen** verwijdert gedownloade catalogusbestanden. Ze worden opnieuw gedownload als dat nodig is.
+- **Automatische checkpoints ouder dan 30 dagen verwijderen** maakt ruimte in Geschiedenis en houdt opgeslagen versies en versies met een naam.
+
+::: warning Al mijn gegevens wissen verwijdert je werk
+Alles wat Lolly in deze browser bewaart, wordt verwijderd nadat je ter bevestiging een woord hebt getypt. [Bekijk wat er verdwijnt](/info/find-your-work.html#if-you-clear-your-browser-data) en exporteer eerst.
+:::
+
+<!--i:eti-download-->
+## Offline beschikbaar
+
+Druk op **Alles downloaden** voordat je geen verbinding meer hebt. Zo neem je de app, de catalogus, deze gidsen en alle tools mee. Zonder die download heeft Lolly alleen de schermen die je hebt bezocht.
+
+Wil je zelf kiezen, open dan een groep:
+
+- <!--i:monitor--> **App, catalogus en gidsen** - elk scherm en lettertype, de catalogus (of **Kiezen op tag**) en de documentatie in je taal.
+- <!--i:cpu--> **AI-modellen** - één rij per model, met de grootte. **Alle AI-modellen meenemen** voegt ze toe aan **Alles downloaden**.
+- <!--i:wrench--> **Tools** - één voor één, of **Alles downloaden**. Een vinkje betekent dat de tool offline klaarstaat.
+
+::: details Gestopte downloads, updates en verdwenen bestanden
+
+- Een gestopte download gaat verder waar hij gebleven was.
+- Ben je weer online, dan haalt Lolly alleen op wat een release heeft veranderd.
+- Een model van meer dan 50 MB krijgt het label **grote download**. Het beleid van een organisatie kan AI-downloads uitzetten.
+- Zonder permanente opslag kan de browser downloads verwijderen om ruimte te maken. **Downloads beschermen** vraagt die toestemming.
+:::
+
+<!--i:eti-globe-->
+## Workspace
+
+Maak verbinding met de Lolly die je organisatie draait. Typ het adres, zoals `lolly.example.com`, of plak een uitnodigingslink en druk op **Verbinden**.
+
+In de apps meld je je aan zonder de app te verlaten. In een browser opent de werkruimte op zijn eigen adres.
+
+::: details Als je verbonden bent
+
+- **Gedeelde projecten** en **Inbox** openen wat anderen met je delen.
+- **Bron van het designsysteem** toont waar het design system vandaan komt.
+- **Instantieconsole** opent de beheerpagina's, als de werkruimte die aanbiedt.
+- **Wijzigen** verbindt de app met een andere werkruimte.
+- **Verlaten** verwijdert het design system, de tools en de catalogus van de werkruimte. Je eigen werk blijft. Zie [Lolly gebruiken bij je organisatie](/info/organisation.html#leaving).
+- **Uitloggen** beëindigt deze sessie. **Overal uitloggen** beëindigt je sessies op elk apparaat, ook op dit.
+:::
 
 <!--i:eti-monitor-->
 ## Dit apparaat
 
-- <!--i:monitor--> **This Machine** - scherm, invoer, grafische hardware, geheugen, codecs, opslagbackend en meer, live uit deze sessie gelezen. Er wordt niets opgeslagen of verstuurd. Op een breed scherm opent dit paneel vanzelf en gebruikt het tabblad twee kolommen.
-- <!--i:neurobeat--> **Sound** - de interfacegeluiden en de Neurospicy-focusloops. Sound is de enige schakelaar op dit tabblad die iets opslaat.
-- <!--i:database--> **Storage** - een alleen-lezenweergave van de meter. Wis of verplaats je gegevens in [Voorkeuren](#storage).
+**Deze machine** toont het scherm, de grafische kaart, het geheugen, de codecs en de opslag van dit apparaat. Er wordt niets opgeslagen of verstuurd. Op dit tabblad staan ook de schakelaar Geluid en een opslagmeter die je alleen kunt bekijken.
 
 <!--i:eti-palette-->
 ## Design system
 
-Het actieve design system, overzichtelijk weergegeven. Als deze browser twee of meer design systems bevat, staan ze bovenaan in een strook met omslagen. Kies er een om het actief te maken. **Undo** in de melding die volgt zet het vorige terug.
+Bekijk de kleuren, lettertypen, logo's, kleurvarianten, tokens en drukinstellingen van je design system. Selecteer een kleur om de hexwaarde te kopiëren.
 
-![Het tabblad Design system bij Lolly Demo: een strook omslagen om tussen systemen te wisselen, dan de omslag met het logo, de naam, de notitie en de aantallen die elke pagina openen](/t/url-shot?url=%2F%23%2Fsettings%3Ftab%3Dbrand&width=1440&height=900&dpi=192&waitMs=2400&format=svg&walker=1&dark=1&filename=settings-design-system)
+![Het tabblad Design system bij Lolly Demo](/t/url-shot?url=%2F%23%2Fsettings%3Ftab%3Dbrand&width=1440&height=900&dpi=192&waitMs=2400&format=svg&walker=1&dark=1&filename=settings-design-system)
 
-Het tabblad opent met een omslag in de eigen kleuren van het systeem, met het logo, de naam in het displaylettertype en de notitie van de maker. Een rij met aantallen op de omslag linkt naar elke pagina:
-
-- <!--i:palette--> **Colour** - de achtergrond-, tekst-, primaire en secundaire kleur van de lichte en donkere look, elke benoemde kleur als chip met naam en hexwaarde, een strook voor elke tintreeks en het diagramkleurenspectrum, en de kleurrollen in een inklapbare sectie. Selecteer een waarde om de hexwaarde te kopiëren.
-- <!--i:font--> **Type** - Headings, Text, Emphasis en Code, elk in het eigen lettertype.
-- <!--i:photos--> **Logos** - elk logobestand op de achtergrond waarvoor het is gemaakt.
-- <!--i:layers--> **Colourways** - het lichte en donkere paar van elke colourway, als het systeem er meer dan één heeft.
-- <!--i:sliders--> **Tokens** - hoekradius, tussenruimte, effecten en kleurverlopen.
-- <!--i:document--> **Print & CMYK** - de kleuren die aan een exacte inkt zijn gekoppeld en de drukcondities die een CMYK-PDF kan vermelden.
-
-Wisselen is de enige wijziging die je op dit tabblad kunt doen. Bewerk een design system in [Lolly Design System Setup](/info/brand-studio.html) op `#/start`, waar de omslag naartoe linkt. Een systeem dat alleen-lezen is, vermeldt dat op de omslag. Lokale systemen die je maakt blijven bewerkbaar. `/b` en `/brand` zijn korte links naar dit tabblad.
+Heb je er twee of meer, kies dan bovenaan een cover om te wisselen. **Ongedaan maken** in de melding zet het vorige terug. Wisselen is het enige wat je hier kunt wijzigen. Een design system bewerk je in [Lolly Design System Setup](/info/brand-studio.html).
 
 <!--i:eti-grid-->
 ## Mogelijkheden
 
-Elk onderdeel van het platform heeft een kaart, in twaalf groepen: Experiences, Platforms & runtimes, Accessibility & languages, Export formats, Import formats, Print production, Automation & AI, Determinism & reproducibility, Brand & design system, Privacy & data ownership, Security & access control en Architecture (for builders). Elke groep is inklapbaar en toont het aantal kaarten. Een kaart opent een dialoog met de functies van die mogelijkheid en, bij ongeveer de helft van de kaarten, de schermafbeelding uit deze documentatie.
-
-Het zoekveld boven de groepen filtert de kaarten terwijl je typt en opent de groepen met een overeenkomst. Het veld toont hoeveel mogelijkheden het doorzoekt. Als een zoekopdracht niets vindt, staat dat er in woorden.
-
-Dit tabblad beschrijft wat Lolly kan en blijft in lijn met deze gidsen. Het onderzoekt niet het apparaat waarop je werkt; dat doet **This device**.
+Zoek in de kaarten op wat Lolly kan, in twaalf groepen van exportformaten tot beveiliging. Een kaart opent een lijst met functies.
 
 <!--i:eti-gauge-->
 ## Activiteit & statistieken
 
-Eerst de build: het aantal geladen tools, exportformaten, omgevingen waarin het platform draait en merkassets in de catalogus. Een paneel **Catalogue** geeft een overzicht van wat deze build bevat.
-
-Dan je eigen werk: **Your activity** telt wat je op dit apparaat hebt gemaakt. **Recent creations** en **Latest exports** zijn stapels waar je doorheen kunt vegen. Ze verschijnen zodra ze iets bevatten. Beide openen een item zoals het was. Deze tellers blijven op het apparaat. Een optionele Lolly Work-instantie houdt eigen [telemetrie en auditrecords van de organisatie](/info/privacy.html#organisation-services-with-lolly-work) bij.
+Bekijk wat je onlangs hebt gemaakt en geëxporteerd, en open het opnieuw. De tellers blijven op dit apparaat. Een Lolly Work-instantie heeft haar eigen [telemetrie en auditrecords](/info/privacy.html#organisation-services-with-lolly-work).
 
 <!--i:eti-link-->
 ## Deeplinks
 
-Elk tabblad en elke sectie van Settings heeft een eigen link die je kunt bewaren of plakken. [Lolly Search](/info/search.html) bouwt zijn **Settings**-resultaten op uit hetzelfde register als Settings, dus een hernoemde sectie maakt nooit een zoekresultaat ongeldig.
+Elk tabblad en onderdeel van Instellingen heeft een link, zoals `#/settings?tab=brand` of `#/settings?focus=storage-section`.
 
 ::: details Alle linkvormen
 
-- **Een tabblad:** `#/settings?tab=brand`, `#/settings?tab=caps`, `#/settings?tab=device`, `#/settings?tab=activity`.
-- **Een sectie van Preferences:** `#/settings?focus=<section-id>`, zoals `#/settings?focus=offline-section`.
-- **Een specifieke sectie:** de id als losse vlag, zoals `#/settings?dash-storage`, `#/settings?dash-logos`, `#/settings?dash-colourways` of `#/settings?cap-formats`. De oudere links `#/settings?dash-lock` en `#/settings?dash-palette-wheel` openen de omslag en de pagina Colour.
-- **Een sectie op trefwoord:** `#/settings?print`, `#/settings?formats`, `#/settings?palette` (de pagina Colour) of `#/settings?tokens`. Twee secties kunnen een trefwoord delen: `print` hoort zowel bij de drukwerkreferentie van het merktabblad als bij de groep Print production. De eerste in de paginavolgorde krijgt voorrang. Gebruik de id om er een te kiezen.
+- **Een tabblad:** `#/settings?tab=` en dan `workspace`, `device`, `brand`, `caps` of `activity`.
+- **Een onderdeel van Voorkeuren:** `#/settings?focus=` en dan de id, zoals `offline-section`.
+- **Een onderdeel van een ander tabblad:** de id, zoals `#/settings?dash-storage`, `#/settings?dash-logos`, `#/settings?dash-colourways` of `#/settings?cap-formats`.
+- **Een trefwoord:** `#/settings?print`, `#/settings?formats`, `#/settings?palette` of `#/settings?tokens`. Delen twee onderdelen een trefwoord, dan opent het eerste op de pagina.
 
-Een deeplink schakelt naar het tabblad met het doel en opent elke groep waarin het doel is ingeklapt. Daarna scrolt de pagina naar het doel zodra de secties erboven klaar zijn met opmaken. De vervallen adressen `#/platform` en `#/capabilities` openen in Settings met behoud van hun deeplinkvlaggen.
+Oudere links met `#/profile`, `#/d`, `#/platform` en `#/capabilities` werken nog. `/b` en `/brand` openen het tabblad Design system.
 :::
-
----
-
-**Gerelateerd:** [Profielen](/info/profile.html) voor je gegevens en de contexten waarin je werkt. [Lolly Design System Setup](/info/brand-studio.html) voor het bewerken van wat het tabblad Design system toont. [Je werk terugvinden en herstellen](/info/find-your-work.html) voor opslag, back-ups en overstappen naar een ander apparaat.

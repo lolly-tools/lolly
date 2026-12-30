@@ -1,83 +1,79 @@
-# Zeptat se Lolly
+# Ask Lolly
 
-![Ask Lolly on a phone: one sentence and a festival poster](/t/url-shot?url=%2F%23%2Fask%3Fq%3DWhat%2520is%2520Lolly%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-what-is-lolly)
+Napiš otázku a dostaneš krátkou odpověď, obrázek a tlačítko, které otevře nástroj.
 
-![Ask Lolly on a phone: a finished social post and a button that opens Lolly Design](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520make%2520a%2520social%2520post%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-social-post)
-
-![Ask Lolly on a phone: a diagram of three ways to work together](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520work%2520with%2520my%2520team%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-team)
-
-Ask Lolly odpoví na otázku odpovídající částí těchto průvodců, citovanou slovo od slova, s uvedením stránky a odkazem **Open in docs** na danou část. Nic se negeneruje: odpověď se vyhledá a cituje na tvém zařízení.
-
-Pod citovanou částí jsou místa v aplikaci, která odpovídají otázce: nástroj, utilita, uložený projekt, asset z katalogu, nastavení nebo stránka aplikace. Každý řádek slouží jen k navigaci. Nic v odpovědi nemění nastavení, neotevírá soubor ani nejedná za tebe, stejně jako v [Lolly Search](/info/search.html).
+- <!--g:phone--> ![Zeptat se Lolly na telefonu: jedna věta a festivalový plakát](/t/url-shot?url=%2F%23%2Fask%3Fq%3DWhat%2520is%2520Lolly%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-what-is-lolly) [Co je Lolly?](/#/ask?q=What%20is%20Lolly%3F)
+- <!--g:phone--> ![Zeptat se Lolly na telefonu: hotový příspěvek na sítě a tlačítko, které otevře Lolly Design](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520make%2520a%2520social%2520post%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-social-post) [Jak vytvořím příspěvek na sítě?](/#/ask?q=How%20do%20I%20make%20a%20social%20post%3F)
+- <!--g:phone--> ![Zeptat se Lolly na telefonu: diagram tří způsobů spolupráce](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520work%2520with%2520my%2520team%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-team) [Jak pracuju se svým týmem?](/#/ask?q=How%20do%20I%20work%20with%20my%20team%3F)
 
 <!--i:eti-chat-->
 ## Položení otázky
 
-Piš do pole pro otázku dole v zobrazení a stiskni Enter. Cokoli kratšího než dva znaky se ignoruje. Odpovědi se řadí nad polem, nejnovější nakonec.
+Otevři **Hledat** a zvol **Zeptat se Lolly**. Otázku odešleš klávesou **Enter**.
 
-![Ask Lolly, otevřené a prázdné: pole pro otázku dole v zobrazení s poznámkou, že odpovědi pocházejí z dokumentace](/t/url-shot?url=%2F%23%2Fask&width=1200&height=820&waitMs=2200&format=svg&walker=1&filename=ask-view)
-
-::: note Každá otázka stojí samostatně
-Předchozí otázky nepředávají žádný kontext, takže „a co PDF?“ po otázce o exportu se čte pouze jako otázka o PDF. Pokaždé polož celou otázku.
-:::
-
-První slovo tvé otázky rozhoduje, čím odpověď začíná:
-
-| Začneš slovem | Co je první |
+| Co chceš | Napiš |
 |---|---|
-| *where*, *find*, *open*, *show*, *go to*, *goto*, *take*, *jump*, *navigate*, *switch* | odpovídající místa v aplikaci |
-| *make*, *create*, *generate*, *build*, *design*, *convert*, *resize*, *compress*, *remove*, *strip*, *export*, *render*, *add* | odpovídající nástroje |
-| cokoli jiného, včetně *how do I* a *what is* | část dokumentace, což je výchozí možnost |
+| Zjistit, jak na to | `how do I export a PNG?` |
+| Najít asset | `show me the logo` |
+| Otevřít nástroj | `make a certificate` |
 
-Vždy se načtou obě poloviny, takže chybně vyhodnocená otázka jen změní pořadí odpovědi.
+Když se chceš zeptat dál, napiš pár slov, například `what about PDF?`. **Ask fresh** odpoví na tato slova bez předchozí otázky.
 
-Vyhledávání shod vypouští běžná slova z otázek (*how*, *do*, *I*, *the*, *my*). Řadí části podle toho, kolik tvých ostatních slov pokrývají, a pak podle toho, kde se shodují: nadpis má větší váhu než běžný text. Shoda se hledá podle podřetězce bez ohledu na velikost písmen a diakritiku, takže překlep se neopravuje. Když se nic neshoduje, Ask to oznámí a odkáže na rozcestník dokumentace.
-
-**Better matching** je volitelné. Po první odpovědi může Ask nabídnout malý model pro vyhledávání shod i s velikostí ke stažení. Model přiřadí otázku k průvodci, který pro stejnou věc používá jiná slova. Stáhne se jen s tvým souhlasem, běží na tomto zařízení a mění pouze to, které části se řadí první. Odpověď stále používá vlastní slova dokumentace. Můžeš ho také stáhnout jako **Ask matching model** v **Settings → Preferences → Available offline** ([Dostupné offline](/info/dashboard.html#available-offline)).
+Na telefonu vyplní Ask celou obrazovku. Na počítači nebo iPadu se otevře nad tvou prací a okno můžeš ukotvit na straně. Opětovným načtením stránky se konverzace vymaže.
 
 <!--i:eti-clipboard-->
 ## Co dostaneš zpět
 
-Karta odpovědi má pevné pořadí:
+- **Hlavní tlačítko** otevře nástroj nebo místo v aplikaci.
+- **Přečti si průvodce** otevře celou stránku.
+- **Zobrazit více** otevře zbytek části.
+- **Více v dokumentaci** uvede až tři další části.
 
-1. **Samotná část**, vykreslená ze zdroje dokumentace: odstavce, seznamy, tabulky, kód a citace, s funkčními odkazy v aplikaci i na `/info`. Dlouhá část končí tlačítkem **Show more**, které zbytek otevře na místě. Obrázky se vynechávají a odkaz na jiný web se zobrazuje jako prostý text.
-2. **Citace** - *Stránka › Nadpis* - a odkaz **Open in docs** na přesnou část.
-3. **More in the docs** - až čtyři další odpovídající části jako odkazy.
-4. **Řádky s místy v aplikaci**, pod stejnými nadpisy skupin jako ve vyhledávání.
+Každé slovo odpovědi je zkopírované z návodů.
 
-**Otevřít v dokumentech** · Otevřete zdroj odpovědi a procházejte návod v postranním panelu nebo v okně.
+::: details Jak Ask vybírá odpověď
+Častá otázka, například *how do I add my logo?*, otevře část, která je pro ni vybraná. Tyto otázky jsou v angličtině.
 
-**Na této stránce** · **Stránky** · **Zpět** · **Zavřít dokumentaci**
+U každé jiné otázky Ask porovná tvá slova s návody. Slova v nadpisu mají větší váhu. Pokud nic neodpovídá, zkontroluj pravopis.
+
+Začni slovem *find*, *show* nebo *open* a uvidíš nejdřív assety a místa v aplikaci. Začni slovem *make* nebo *create* a uvidíš nejdřív nástroje.
+
+**Better matching** najde návody, které používají jiná slova než ty. Ask stažení nabídne jednou a model **Vyhledávací model pro Zeptat se Lolly** získáš také v části [Nastavení → Předvolby → Dostupné offline](/info/dashboard.html#available-offline). Model běží na tomto zařízení.
+:::
 
 <!--i:eti-pen-->
-## Úprava otevřeného dokumentu
+## Úpravy toho, co máš otevřené
 
-V nástroji nebo v Designu zkuste pokyn v angličtině. Změnu můžete vrátit zpět.
+Když máš otevřený nástroj nebo Lolly Design, napiš změnu do pole Zeptat se nebo do [Lolly Search](/info/search.html).
 
-`make the heading blue` → **Zpět**
+| Co chceš | Napiš |
+|---|---|
+| Změnit barvu | `make the heading blue` |
+| Změnit stejnou barvu znovu | `darker` |
+| Změnit dvě věci | `bigger title and hide the photo` |
+| Vyplnit pole | `set the name to Ada Lovelace` |
+| Vrátit poslední změnu z Ask | `undo that` |
+| Vrátit poslední změnu jakéhokoli druhu | `undo` |
 
-<!--i:eti-map-pin-->
-## Kde ho najdeš
+Změny piš anglicky. V Design můžeš nejdřív vybrat vrstvu a napsat `make it blue`. V hledání uvidíš změnu ještě před stisknutím klávesy **Enter**.
 
-Cesta je `#/ask`. Nemá kartu ani dlaždici v mřížce Utilities. Do zobrazení se dostaneš z vyhledávacího pole nebo přes jeho adresu.
+Barvy se nejdřív hledají ve tvém designovém systému. Pro přesnou barvu napiš hodnotu hex. Pokud tvá slova sedí na dvě věci, Lolly se zeptá, kterou myslíš. Zamčené prvky zůstanou, jak jsou.
 
-- <!--i:search--> **Hledat → Ask Lolly** · `#/ask`
-- <!--i:link--> **Z odkazu.** `#/ask?q=how%20do%20I%20export%20a%20transparent%20png` otevře zobrazení s již položenou otázkou. Fragment adresy předvyplní pouze první otázku. Otázky, které napíšeš potom, se zodpovídají na místě a nikdy nemění adresu.
-
-Odpovědi zůstávají po dobu této relace: jsou stále na místě, když odejdeš a vrátíš se, a opětovné načtení je smaže. Do úložiště se nic nezapisuje, takže není žádná historie ke správě.
-
-<!--i:eti-download-->
-## Offline
-
-Odpověď pochází z publikované stránky v dostupném jazyce. Pro čtení offline je třeba mít v mezipaměti index vyhledávání, stránky a média.
-
-Bez těchto souborů se část odpovědi z dokumentace nezobrazí a neukáže se žádná chyba. Řádky s místy v aplikaci se zobrazují dál, protože hledají shodu v datech, která už jsou na zařízení.
+::: details Když změnu navrhne model
+Pokud Ask pokynu nerozumí a tvoje zařízení má model AI, který tvé nastavení povoluje, můžeš uvidět **AI suggestion**. Nic se nezmění, dokud nestiskneš **Použít**. Pokud se práce mezitím změní, zeptej se znovu.
+:::
 
 <!--i:eti-lock-->
-## Soukromí
+## Co zůstává na tvém zařízení
 
-Tvá otázka nikdy neopustí zařízení. Vyhledávání shod běží místně nad soubory staženými podle názvu, takže zadaný text není součástí žádného požadavku. Žádný server tvou otázku nevidí, žádný účet ji nemá a po opětovném načtení nezůstane žádný záznam. [Zásady ochrany soukromí](/info/privacy.html) uvádějí vše, co aplikace stahuje nebo odesílá.
+Tvoje otázka zůstává na tvém zařízení. Ask stáhne stránku návodu a otázku nikdy neposílá. Viz [Zásady ochrany osobních údajů](/info/privacy.html).
+
+Pokud chceš číst návody bez připojení, stáhni si **Návody a dokumentace** v části [Dostupné offline](/info/dashboard.html#available-offline).
+
+::: details Otevři Ask odkazem
+Přidej otázku do adresy: `#/ask?q=how%20do%20I%20export%20a%20transparent%20png`. Ask na ni po otevření odkazu odpoví. Další otázky se do adresy nepřidávají.
+:::
 
 ---
 
-**Související:** [Lolly Search](/info/search.html) pro pole, které předává otázky. [Používání Lolly](/info/using.html) pro zbytek aplikace. [Nastavení Lolly](/info/dashboard.html#available-offline) pro předchozí stažení dokumentace offline.
+**Související:** [Lolly Search](/info/search.html), [Spolupráce s agenty](/info/collaborating-with-agents.html) a [Používání Lolly](/info/using.html).

@@ -9,7 +9,7 @@ The default policy permits the fixed public Google, Microsoft Graph, Dropbox and
 
 **Connected services** in Settings follows the list, in the web, desktop and mobile apps:
 
-- **S3 bucket, Nextcloud / WebDAV and Mastodon** are offered once the list holds an origin of your own. In the mobile app, Mastodon goes through the Share menu instead.
+- **S3 bucket, Nextcloud / WebDAV and Mastodon** are offered once the list has an origin of your own. In the mobile app, Mastodon goes through the Share menu instead.
 - **Bluesky** needs `https://bsky.social` or your own server's origin.
 - **Discord** needs `https://discord.com`.
 
@@ -32,7 +32,7 @@ VITE_CONNECTOR_ORIGINS="https://storage.example.com https://tenant.sharepoint.co
 - **No secrets.** Never paste a token or a signed URL into this setting.
 
 ::: note Settings do not approve an origin
-Typing an address in Settings does not approve its origin; only this list does. One origin of your own is enough to show the forms, so a form can also appear for a server that is not on the list. Lolly then refuses to contact that server.
+Typing an address in Settings does not approve its origin; only this list does. One origin of your own is enough to show the forms, so a form can also appear for a server that is not on the list. Lolly then does not contact that server.
 :::
 
 <!--i:eti-upload-->
@@ -41,7 +41,7 @@ Typing an address in Settings does not approve its origin; only this list does. 
 ::: timeline
 - <!--i:sliders--> **Set the variable** on the frontend build.
 - <!--i:box--> **Rebuild and sign the frontend.** Native builds include the list inside the app, so a native policy change needs a newly built and signed frontend; it never changes an installed app's permissions at runtime.
-- <!--i:document--> **Render the web server's header file.** Run `node scripts/configure-connector-origins.ts INPUT OUTPUT` with the variable set. It accepts any configuration file that declares a `connect-src` policy and changes only `connect-src`. Review the rendered file.
+- <!--i:document--> **Render the web server's header file.** Run `node scripts/configure-connector-origins.ts INPUT OUTPUT` with the variable set. It accepts any configuration file that has a `connect-src` policy and changes only `connect-src`. Review the rendered file.
 - <!--i:server--> **Deploy the rendered file and reload the server.** Setting the build variable alone does not change the headers a host sends. Validate the configuration before reloading. The app's files and their signed receipt stay unchanged.
 - <!--i:globe--> **Save local work and reopen the app,** because a browser keeps the policy it loaded with the page.
 :::

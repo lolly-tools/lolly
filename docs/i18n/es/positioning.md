@@ -60,7 +60,7 @@ Lolly incorpora reglas de marca reutilizables en la herramienta: colores, fuente
 
 Revisar una herramienta una vez facilita la producción repetible, porque cada salida hereda sus reglas de diseño. Los textos, las imágenes subidas y los derechos de uso pueden seguir necesitando revisión, y Lolly Work ofrece catálogos compartidos y pasos de aprobación para ello. Para el equipo creativo, la herramienta marca los límites: tú sigues aportando los datos, el texto y la imagen, y la herramienta mantiene cada resultado fiel a la marca.
 
-![Todo el trabajo de quien produce: escribir las palabras. La tipografía, el color y el espaciado quedaron fijados al crear la herramienta](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DForm%26weight%3D700%26size%3D320%26tracking%3D-10%26style%3Daccent-dot%26color%3D%257Bcolor.semantic.primary%257D%26accent%3D%257Bcolor.semantic.secondary%257D%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522spring%2522%257D&width=1240&height=640&dpi=192&waitMs=2000&walker=1&format=svg&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=aud-rules-in-the-tool)
+![La herramienta Wordmark con Form escrito en el cuadro de texto y el logotipo rosa terminado junto a los controles](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DForm%26weight%3D700%26size%3D320%26tracking%3D-10%26style%3Daccent-dot%26color%3D%257Bcolor.semantic.primary%257D%26accent%3D%257Bcolor.semantic.secondary%257D%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522spring%2522%257D&width=1240&height=640&dpi=192&waitMs=2000&walker=1&format=svg&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=aud-rules-in-the-tool)
 
 Tres diferencias más:
 
@@ -75,7 +75,9 @@ El diseño atrevido sobrevive a los límites. Este mapa urbano con calidad de p�
 <!--i:eti-stamp-->
 ## Innova de forma probabilística, escala de forma determinista
 
-La mayoría de las propuestas de "creatividad con IA" colocan el modelo en el lado equivocado de una antigua línea. Los escribas y los iluminadores establecieron dónde cae. Trabajas con libertad en el boceto, donde todo se puede probar y nada es definitivo. Después pasas a la imprenta, que sí lo deja fijado. El arte estaba en los bocetos, y la imprenta era la forma de difundirlo, y se podía confiar en la obra impresa porque la imprenta cumplía su promesa en cada tirada.
+**Lolly te ahorra tiempo, atención y tokens.** Un modelo de IA puede ayudar con el primer archivo, y una herramienta crea los demás sin él.
+
+La mayoría de los discursos sobre la «creatividad con IA» ponen el modelo en el lado equivocado de una línea antigua. Los escribas y los iluminadores decidieron hace mucho por dónde pasa. Trabajas con libertad en el boceto, donde se puede probar todo y nada es definitivo. Después vas a la imprenta, que sí lo fija. El arte estaba en los bocetos, la imprenta servía para difundirlo, y se podía confiar en la obra impresa porque cada copia era igual.
 
 Lolly es la imprenta. Aporta lo que quieras a las ideas, un modelo, un diseñador o un dibujo a mano alzada, pero en el momento en que una idea tiene que convertirse en muchos archivos, pasa por algo que renderiza siempre igual, a partir de entradas que cualquiera puede volver a leer. La comparación anterior trata, en realidad, de quién hace repetible ese paso que fija el resultado.
 
@@ -84,12 +86,12 @@ Lolly es la imprenta. Aporta lo que quieras a las ideas, un modelo, un diseñado
 <!--i:eti-tag-->
 ## Gratis para siempre
 
-**Si se renderiza en tu dispositivo, es gratis para siempre.** El motor, las shells, las herramientas y los formatos son de código abierto, y una versión publicada no se puede retirar. Lolly Work también es de código abierto. Una organización paga por la infraestructura y la operación que elige, sin cargos de licencia de software por usuario ni por renderizado para el alojamiento propio. [Preguntas & respuestas](/info/faq.html) cuenta la historia de esa promesa.
+**Si se renderiza en tu dispositivo, es gratis para siempre.** El motor, los shells, las herramientas y los formatos son de código abierto, y una versión publicada no se puede retirar. Lolly Work también es de código abierto. Una organización paga la infraestructura y la operación que elige, sin licencia de software por usuario ni por renderizado si aloja su propia instancia. [Preguntas y respuestas](/info/faq.html) lo explica con más detalle.
 
 <!--i:eti-map-pin-->
 ## Dónde reside tu contenido
 
-El trabajo creativo de Lolly puede ejecutarse en hardware de tu propiedad, y sus tokens de diseño, fuentes, logotipos y herramientas son archivos que puedes conservar. Con Lolly Work, los proyectos compartidos, los recursos, las políticas y los registros de auditoría residen en el almacenamiento que configura tu organización. [Confianza](/info/trust.html) explica por qué importa, y la [Política de privacidad](/info/privacy.html) y [Compruébalo tú mismo](/info/verify-yourself.html) te permiten comprobar la afirmación en lugar de fiarte de nuestra palabra.
+El trabajo creativo de Lolly puede ejecutarse en equipos que son tuyos, y sus tokens de diseño, fuentes, logotipos y herramientas son archivos que puedes conservar. Con Lolly Work, los proyectos compartidos, los recursos, las políticas y los registros de auditoría están en el almacenamiento que configura tu organización. [Confianza](/info/trust.html) explica por qué importa, y la [Política de privacidad](/info/privacy.html) y [Verifícalo tú mismo](/info/verify-yourself.html) te permiten comprobarlo.
 
 <!--i:eti-grid-->
 ## Herramienta por herramienta

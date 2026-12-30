@@ -101,6 +101,7 @@ import {
   type RawImage, type ShotDef, type ShotVerdict,
 } from './lib/shot-compare.ts';
 import { optimizeShotSvg, svgFidelityGate } from './lib/svgo-shots.ts';
+import { encodeShotPhotos } from './lib/shot-photos.ts';
 import { SHOT_SYSTEMS_FILE, readShotSystems, shotSystem } from './lib/shot-systems.ts';
 import { catalogFile, contentRoots } from '@lolly-tools/node-shell/content-roots';
 
@@ -691,26 +692,25 @@ const captureInit = (theme?: string): string =>
 // a build machine set to dark mode or high contrast would silently publish a
 // different-looking baseline. Pinned on the context, so both capture paths (raster
 // and vector) inherit one answer.
-const captureContext = (theme?: string) => ({
+const captureContext = (theme?: string, touch?: boolean) => ({
   colorScheme: theme === 'dark' ? 'dark' : 'light',
   reducedMotion: 'no-preference',
   forcedColors: 'none',
+  ...(touch ? { hasTouch: true, isMobile: true } : {}),
 }) as const;
 
 // `touch=1` and `fold=` (ShotDef): the pointer and the fold report that the shell's
 // layout reads (shells/web/src/lib/layout-posture.ts). Both are on the context or the
 // init script, so the first frame already has the layout.
-const touchContext = (shot: ShotDef) => (shot.touch ? { hasTouch: true, isMobile: true } : {});
 const FOLD_CREASE_PX = 16;
-function shotInit(shot: ShotDef): string {
-  const init = captureInit(shot.theme);
-  if (!shot.fold) return init;
+function foldInit(shot: ShotDef): string {
+  if (!shot.fold) return '';
   const width = shot.width ?? VIEWPORT_DEFAULTS.width, height = shot.height ?? VIEWPORT_DEFAULTS.height;
   const book = shot.fold === 'book';
   const half = Math.round((book ? width : height) / 2) - FOLD_CREASE_PX / 2;
   const bounds = book ? { x: half, y: 0, width: FOLD_CREASE_PX, height } : { x: 0, y: half, width, height: FOLD_CREASE_PX };
   const report = { state: 'half-opened', orientation: book ? 'vertical' : 'horizontal', bounds, isSeparating: true, occlusion: 'none' };
-  return `${init}window.__lollyFold=${JSON.stringify(report)};`;
+  return `window.__lollyFold=${JSON.stringify(report)};`;
 }
 
 /**
@@ -817,10 +817,10 @@ async function resolveSelectorCrop(baseUrl: string, shot: ShotDef): Promise<Part
   const browser = await getBrowser({ graphics: 'auto' });
   const ctx = await browser.newContext({
     viewport: { width: dims.width, height: dims.height }, deviceScaleFactor: 1,
-    serviceWorkers: 'block', ...captureContext(shot.theme), ...touchContext(shot),
+    serviceWorkers: 'block', ...captureContext(shot.theme, shot.touch),
   });
   try {
-    await ctx.addInitScript({ content: shotInit(shot) });
+    await ctx.addInitScript({ content: captureInit(shot.theme) + foldInit(shot) });
     const page = await ctx.newPage();
     await installShotSystem(page, baseUrl, shot);
     await page.goto(baseUrl + shot.route, { waitUntil: 'load', timeout: 45_000 });
@@ -883,7 +883,7 @@ async function captureOneRaster(sharp: Sharp, baseUrl: string, shot: ShotDef): P
   try {
     ({ bytes } = await captureUrl(
       {
-        ...params, url: baseUrl + shot.route, initScript: shotInit(shot), contextPrefs: { ...captureContext(shot.theme), ...touchContext(shot) }, readyFunction: ROUTE_READY_PROBE,
+        ...params, url: baseUrl + shot.route, initScript: captureInit(shot.theme) + foldInit(shot), contextPrefs: captureContext(shot.theme, shot.touch), readyFunction: ROUTE_READY_PROBE,
         ...(shot.system ? { beforeLoad: (page) => installShotSystem(page, baseUrl, shot) } : {}),
       },
       shot.format, dims,
@@ -988,11 +988,10 @@ async function captureVector(baseUrl: string, shot: ShotDef): Promise<VectorCapt
   const ctx = await browser.newContext({
     viewport: { width: dims.width, height: dims.height },
     serviceWorkers: 'block',
-    ...captureContext(shot.theme),
-    ...touchContext(shot),
+    ...captureContext(shot.theme, shot.touch),
   });
   try {
-    await ctx.addInitScript({ content: shotInit(shot) });
+    await ctx.addInitScript({ content: captureInit(shot.theme) + foldInit(shot) });
     const page = await ctx.newPage();
     await installShotSystem(page, baseUrl, shot);
     await page.goto(baseUrl + shot.route, { waitUntil: 'load', timeout: 45_000 });
@@ -1420,6 +1419,7 @@ async function captureOneVector(baseUrl: string, shot: ShotDef): Promise<ShotRes
   // compare reports every shot changed forever. The C2PA stamp then covers
   // the optimised bytes - nothing is stripped after signing. On svgo failure
   // the original capture proceeds unoptimised (never block a shot on it).
+  bytes = await encodeShotPhotos(bytes);
   const rawBytes = bytes;
   try { bytes = optimizeShotSvg(bytes); } catch (e) {
     console.warn(`  svgo failed for ${shot.slug} - keeping unoptimised capture (${(e as Error).message})`);

@@ -7,12 +7,12 @@ A file made with a Lolly tool stays on brand, whoever fills it in, because the s
 
 Every tool is a directory with a `tool.json` manifest, validated against `schemas/tool.schema.json` when the catalog is built, when a shell loads the tool and while you author one. Two parts of that schema matter most:
 
-- The root object requires `id`, `name`, `version`, `engineVersion`, `status`, `render` and `inputs`, and sets `"additionalProperties": false`. A manifest cannot carry a key the schema does not know.
+- The root object requires `id`, `name`, `version`, `engineVersion`, `status`, `render` and `inputs`, and sets `"additionalProperties": false`. A manifest cannot have a key that is not in the schema.
 - Each entry in `inputs` requires an `id` and a `type`, and `type` is a closed list of fifteen: `text`, `longtext`, `number`, `boolean`, `color`, `select`, `asset`, `date`, `time`, `datetime-local`, `url`, `blocks`, `vector`, `file`, `table`.
 
 Inputs are declared, never inferred from the template. The manifest lists everything a person using the tool can change.
 
-The declaration also carries the bounds. A `number` input's `min` and `max` clamp on update, a `text` input's `maxLength` truncates, a `select` closes its option list and a `color` input can point at a `palette` asset to restrict choices to brand swatches. `swatchesOnly` removes the hex field and the native picker (`schemas/tool.schema.json`, the `color` conditional).
+The declaration also sets the bounds. A `number` input's `min` and `max` clamp on update, a `text` input's `maxLength` truncates, a `select` closes its option list and a `color` input can point at a `palette` asset to restrict choices to brand swatches. `swatchesOnly` removes the hex field and the native picker (`schemas/tool.schema.json`, the `color` conditional).
 
 <!--i:eti-code-->
 ## The template cannot compute
@@ -40,7 +40,7 @@ Colour, type and spacing can bind to the brand's design tokens. `engine/src/toke
 
 Most converted colours become sRGB hex strings; safe named colours and `transparent` can stay CSS keywords, and ordinary unbound input strings pass through. A wide-gamut `oklch()` token is gamut-mapped to hex, unless an authored sRGB override is given. The token itself keeps the notation its author typed.
 
-A colour input can hold a token reference in place of a literal, as `{ ref, value }`. The reference travels in a share link, and the template sees only the resolved string. Re-pointing a brand token updates every tool that refers to the token, with no template change. A tool whose colours are its content can declare `tokenAxes` in its manifest to stay in the canonical theme or colourway, whatever a link asks for ([Colourways](/info/colourways.html#tools-that-keep-their-own-colours)).
+A colour input can hold a token reference in place of a literal, as `{ ref, value }`. A share link has the reference, and the template sees only the resolved string. Re-pointing a brand token updates every tool that refers to the token, with no template change. A tool whose colours are its content can set `tokenAxes` in its manifest to stay in the canonical theme or colourway, whatever a link asks for ([Colourways](/info/colourways.html#tools-that-keep-their-own-colours)).
 
 <!--i:eti-sliders-->
 ## One place input semantics live
@@ -107,12 +107,12 @@ The manifest you just read is the same file the browser fetches, the CLI loads a
 - **Constraints bound the person filling in, not the author.** A tool author can write a badly proportioned layout, pick a poor default or expose an input that should have been locked. The engine judges only whether the person using the tool can leave its rules, not whether a design is good. Authoring quality is a matter for review, and [Build a tool](/info/authoring-tools.html) is where that review starts.
 - **Trusted hooks are the escape hatch.** In-realm execution loads `hooks.js` through `new Function` with the host bridge injected, which `engine/src/runtime.ts` calls closure-scope injection, not isolation. In a browser shell such a hook can reach `window`, `document` and `fetch`, and some shipping tools rely on that access. Async hook results are time-boxed by `HOOK_BUDGET_MS`, a synchronous runaway hook cannot be stopped in-realm, and a manifest may opt into a Worker with `isolate: true` where its hooks touch no DOM globals. Run tools you have reviewed. The [Threat Model](/info/threat-model.html) states this boundary.
 - **Size is bounded on the hosted route, not in the app.** The public render route refuses a side over 10,000 px or a DPI over 1,200, and caps a PNG's area at about 4.2 million pixels (2,048 by 2,048), because an unauthenticated request must not be able to ask for a 400 MB raster (`services/mcp/src/render-get.ts`). The web app and the CLI apply no such ceiling: a multi-page PDF or a high-DPI raster is limited by the device's memory, and a request the browser cannot meet fails as an export error rather than a smaller file. Physical sizes convert to pixels at the chosen DPI before any check, so 10,000 mm at 300 DPI is the same request as 118,000 px.
-- **A constraint holds inside the tool.** An exported file is an ordinary PNG, SVG or PDF that anyone can open and change in another program. Constraints govern how the file was made, and the export carries a [Content Credential](/info/security.html) that records how.
+- **A constraint applies inside the tool.** An exported file is an ordinary PNG, SVG or PDF that anyone can open and change in another program. Constraints govern how the file was made, and the export has a [Content Credential](/info/security.html) that records how.
 
 <!--i:eti-link-->
 ## Related
 
 - [Determinism](/info/determinism.html): the same declared inputs producing the same render on every shell.
-- [Reproducibility](/info/reproducibility.html): those inputs travelling in a link, so the render can be rebuilt later.
-- [Sovereign creative production](/info/sovereign-production.html): the same tools and rules as files an organisation holds.
+- [Reproducibility](/info/reproducibility.html): those inputs in a link, so the render can be rebuilt later.
+- [Sovereign creative production](/info/sovereign-production.html): the same tools and rules as files an organisation keeps.
 - [Build a tool](/info/authoring-tools.html): writing a manifest, a template and hooks against these rules.

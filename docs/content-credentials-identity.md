@@ -1,6 +1,6 @@
 # Content Credentials
 
-Every file Lolly makes can have a Content Credential: a signed [C2PA](https://c2pa.org) record, written on your device, of what made the file, from what and when. Change the file afterwards and the signature stops matching, and any C2PA verifier says so. A credential cannot stop an edit. It makes the edit visible.
+Every file Lolly makes can have a Content Credential: a signed [C2PA](https://c2pa.org) record, written on your device, of what made the file, from what and when. Change the file afterwards and the signature stops matching, and any C2PA verifier will show that. A credential cannot stop an edit, but it makes the edit visible.
 
 You get this without an account. By default Lolly signs each export with a key made for that one file, so the record is intact but anonymous. If you want your files to name you, enrol once in **Settings**.
 
@@ -26,17 +26,17 @@ Green means the file is what its credential signed. Amber is an honest middle gr
 | **Credential intact** | The structure checks out and the bytes match, but the signer is not identified: an anonymous on-device key. |
 | **Likely made with Lolly** | The credential's own signature and everything it references check out, and it records a Lolly export, but the file's bytes no longer match the hard binding. The copy was probably re-saved, re-encoded or re-uploaded through something that left the manifest alone. |
 | **Credential expired** | The bytes still match exactly, so nothing was modified, but the short-lived signing certificate has lapsed and the credential no longer validates. |
-| **Credential could not be checked** | The file declares a credential that could not be read out of it, so nothing was hashed or compared. Nothing here says the content changed. |
+| **Credential could not be checked** | The file has a credential that could not be read out of it, so nothing was hashed or compared. This does not mean the content changed. |
 | **Not all of this file is covered by its credential** | The bytes the credential covers match, but its declared exclusion reaches beyond its own manifest, so part of the file was never signed and could have changed unnoticed. |
-| **Credential broken** | The file carries Content Credentials, but they no longer match its bytes: it was modified after signing, or the manifest is damaged. |
-| **No Content Credentials** | The file carries no C2PA manifest. It is still inspected for a Lolly Imprint, metadata and hidden data. |
+| **Credential broken** | The file has Content Credentials, but they no longer match its bytes: it was modified after signing, or the manifest is damaged. |
+| **No Content Credentials** | The file has no C2PA manifest. It is still inspected for a Lolly Imprint, metadata and hidden data. |
 | **Credential stored elsewhere** | The file points at a credential kept somewhere else. Lolly Verify fetches nothing, so these bytes were not checked against that credential. |
-| **Not inspected as text** | The file is past the size limit for on-device text inspection, so its text was never searched for a manifest. Nothing is claimed either way. |
+| **Not inspected as text** | The file is past the size limit for on-device text inspection, so its text was never searched for a manifest. It may still have one. |
 :::
 
 Below the verdict, Lolly Verify shows the recorded edit history, the ingredients a file was made from and, when present, the CA-verified signer's email and issuer. The [Verify It Yourself](/info/verify-yourself.html) page walks one real file through the whole check.
 
-![The Change history panel, where every step shows the software that made it and Lolly's own leg of the history reads green](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=1440&height=1400&dpi=192&waitMs=6000&walker=1&format=svg&cropSelector=.valid-steps&dark=1&filename=ai-stance-change-history)
+![The Change history panel, where every step shows the software that made it and Lolly's own leg of the history reads green](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=1440&height=1400&dpi=192&waitMs=6000&walker=1&format=svg&waitSelector=.valid-steps&drive=click%3A.valid-steps%20%3E%20summary%3Bwait%3A600&css=.valid-steps-list%7Bmax-height%3Anone%21important%7D.valid-steps%7Bpadding%3A16px%7D&cropSelector=.valid-steps&dark=1&filename=ai-stance-change-history)
 
 The same check runs from the terminal with `lolly validate <file>`, and in any third-party C2PA validator pointed at the public Lolly root (`c2patool --trust_anchors lolly-root.pem`).
 
@@ -47,16 +47,16 @@ Lolly Verify also looks past the credential: an AI declaration, Lolly's invisibl
 
 Enrol once in **Settings**, with a sign-in provider your deployment offers (for example GitHub or Google). From then on your exports are signed by a short-lived certificate that names you. Verifiers that trust the Lolly root show you as the signer instead of an anonymous key. In Lolly Verify, your export keeps its **Made with Lolly** verdict and gains the line **Signed by \<your email\> - identity verified by \<issuer\>**.
 
-::: warning Your email travels with every file
-While you are enrolled, your email address is written into every file you export. It stays in every copy you share and cannot be removed later, even after the certificate expires. For a team, consider enrolling a shared role address rather than a personal mailbox.
+::: warning Your email is in every file you export
+This applies while you are enrolled. The address stays in every copy you share and cannot be removed later, even after the certificate expires. For a team, consider enrolling a shared role address rather than a personal mailbox.
 :::
 
-The keys stay on your device either way. Before you enrol, each export gets a fresh keypair that is discarded after that export. Enrolling replaces that with one lasting device key, generated **non-extractable**, so even Lolly's own code can only ask it to sign and never read the key. Neither key is ever transmitted. Only issuing the certificate touches the network, and only when you choose to enrol.
+The keys always stay on your device. Before you enrol, each export gets a fresh keypair that is discarded after that export. Enrolling replaces that with one lasting device key, generated **non-extractable**, so even Lolly's own code can only ask it to sign and never read the key. Neither key is ever transmitted. Only issuing the certificate touches the network, and only when you choose to enrol.
 
 <!--i:eti-clock-->
 ## How long a credential stays valid
 
-There is no trusted timestamp yet, so the certificate window does two jobs. It bounds abuse, and it decides how long a file keeps its verified badge, because a verifier compares the window with the time it checks, not the time of signing. A file checked after its certificate lapsed reads **Credential expired**: the bytes still match, but the moment of signing cannot be proven. It is never downgraded to broken and never inflated to verified.
+There is no trusted timestamp yet, so the certificate window does two jobs. It limits abuse, and it sets how long a file keeps its verified badge, because a verifier compares the window with the time it checks, not the time of signing. A file checked after its certificate lapsed reads **Credential expired**: the bytes still match, but the moment of signing cannot be proven. It is never downgraded to broken and never inflated to verified.
 
 So the lifetime is your choice, offered where the certificate is actually made.
 
@@ -67,7 +67,7 @@ So the lifetime is your choice, offered where the certificate is actually made.
 
 On the default CA, expiry is the only way a certificate is recalled.
 
-**Managed deployments.** An organisation can run the CA in managed mode, where a Vault PKI intermediate signs each certificate. There a certificate lasts 24 hours by default and 7 days at most, and renewing needs a fresh sign-in. Settings adds a **Revoke certificate** button: your device proves it holds the key, and the CA revokes that certificate. Lolly's verifier, configured with the deployment's trust bundle, then checks the revocation list. A device that was offline learns of a revocation once its cached list expires. While a certificate's status cannot be checked, exports use an anonymous credential.
+**Managed deployments.** An organisation can run the CA in managed mode, where a Vault PKI intermediate signs each certificate. There a certificate lasts 24 hours by default and 7 days at most, and renewing needs a fresh sign-in. Settings adds a **Revoke certificate** button: your device proves it has the key, and the CA revokes that certificate. Lolly's verifier, configured with the deployment's trust bundle, then checks the revocation list. A device that was offline learns of a revocation once its cached list expires. While a certificate's status cannot be checked, exports use an anonymous credential.
 
 <!--i:eti-badge-check-->
 ## What a verifier can conclude
@@ -86,7 +86,7 @@ Each step up the ladder adds one thing a verifier can prove. The first two ship 
 
 `c2pa` is a reserved URL parameter (see [URL Mode](/info/url-mode.html)). `?c2pa=90` on a share link sets a 90-day ephemeral window and pre-sets the export panel, `c2pa=off` turns the credential off and the CLI takes the same value as `--c2pa=90`.
 
-A CLI render is credentialed by default, exactly like an export from the app. `--no-provenance` is the one-word opt-out, and the way to get byte-identical output from run to run. The default signer there is the ephemeral one, because browser enrolment cannot be handed to a terminal: its device key is non-extractable by design. The CLI can still sign with an identity you already hold, with `--sign-key=<key.pem> --sign-cert=<chain.pem>`. See [Signing from the terminal](/info/cli-signing.html).
+A CLI render is credentialed by default, exactly like an export from the app. `--no-provenance` is the one-word opt-out, and the way to get byte-identical output from run to run. The default signer there is the ephemeral one, because browser enrolment cannot be handed to a terminal: its device key is non-extractable. The CLI can still sign with an identity you already have, with `--sign-key=<key.pem> --sign-cert=<chain.pem>`. See [Signing from the terminal](/info/cli-signing.html).
 
 <!--i:eti-building-->
 ## For organisations and operators

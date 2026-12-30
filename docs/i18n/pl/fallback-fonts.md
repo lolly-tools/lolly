@@ -26,8 +26,8 @@ Piętnaście czcionek, wszystkie z Google Fonts z ustalonego commita. Przy każd
 
 Każda czcionka zachowuje wszystkie grubości na swojej osi grubości, więc pogrubiony nagłówek chiński, japoński lub koreański jest pogrubiony. Czcionki Noto Sans mają oś szerokości ustawioną na stałe na normalną, co zmniejsza każdy plik o połowę. Czcionki chińskie, japońskie i koreańskie nie mają osi szerokości. Noto Sans jest podzielona według pisma, więc słowo w cyrylicy powoduje pobranie tylko liter cyrylicy. Kontury pozostają niezmienione względem źródła.
 
-::: details Gdzie znajdują się czcionki i jak są budowane
-Czcionki znajdują się w jednym wspólnym folderze, `community/fallback-fonts`, udostępnianym każdemu systemowi projektowemu z `/catalog/packs/fallback-fonts/`, tak jak zestawy emoji. `scripts/import-fallback-fonts.ts` buduje pliki z czcionek źródłowych przypiętych w `scripts/data/fallback-fonts.json`, sprawdza każdy plik źródłowy względem zapisanego SHA-256 i zapisuje teksty licencji obok czcionek.
+::: details Gdzie są czcionki i jak powstają
+Czcionki są w jednym wspólnym folderze `community/fallback-fonts`, udostępnianym każdemu systemowi projektowemu z `/catalog/packs/fallback-fonts/`, tak jak zestawy emoji. `scripts/import-fallback-fonts.ts` buduje pliki z czcionek źródłowych przypiętych w `scripts/data/fallback-fonts.json`, porównuje każdy plik źródłowy z zapisaną sumą SHA-256 i zapisuje teksty licencji obok czcionek.
 :::
 
 <!--i:eti-globe-->
@@ -44,19 +44,19 @@ Te cztery czcionki pomijają litery łacińskie, greckie i cyrylicę, które rys
 
 Chiński, japoński i koreański współdzielą większość znaków, ale wiele z nich rysują inaczej. Na przykład 直 zapisuje się inaczej po chińsku niż po japońsku. Jeden fragment tekstu bierze wszystkie współdzielone znaki z jednej z tych czcionek, nigdy z dwóch. Lolly wybiera tę czcionkę w następującej kolejności:
 
-1. Język fragmentu, z `lang` jego elementu lub najbliższego elementu nadrzędnego w dokumencie. Ustawia go wybór języka w narzędziu, na przykład Language w certyfikacie. Język interfejsu Lolly i język systemu projektowego nie są brane pod uwagę, więc dokument eksportuje się tak samo dla każdego.
-2. Pismo fragmentu: kana oznacza japoński, a hangul koreański. Gdy fragment nie zawiera żadnego z nich, Lolly odczytuje dokument, więc nagłówek z samym kanji w japońskim dokumencie jest rysowany po japońsku. Dokument zawierający zarówno kanę, jak i hangul nie rozstrzyga niczego na tym etapie.
-3. Znak używany tylko w chińskim tradycyjnym, na przykład 體 lub 說, we fragmencie albo w pozostałej części dokumentu, oznacza chiński tradycyjny, chyba że ten sam tekst zawiera też znak używany tylko w chińskim uproszczonym.
-4. W przeciwnym razie chiński uproszczony.
+1. Język fragmentu, z atrybutu `lang` jego elementu lub najbliższego elementu, który go otacza w dokumencie. Ustawia go wybór języka w narzędziu, na przykład Language w certyfikacie. Język interfejsu Lolly i język systemu projektowego się nie liczą, więc dokument eksportuje się tak samo u każdego.
+2. Pismo fragmentu: kana oznacza japoński, a hangul koreański. Gdy fragment nie ma żadnego z nich, Lolly odczytuje dokument, więc nagłówek z samych kanji w japońskim dokumencie jest rysowany po japońsku. Dokument, w którym jest i kana, i hangul, na tym etapie niczego nie rozstrzyga.
+3. Znak używany tylko w chińskim tradycyjnym, na przykład 體 lub 說, we fragmencie albo w dokumencie oznacza chiński tradycyjny, chyba że ten sam tekst ma też znak używany tylko w chińskim uproszczonym.
+4. W pozostałych przypadkach chiński uproszczony.
 
 Znak, którego wybrana czcionka nie ma, nigdy nie jest pobierany z jednej z pozostałych trzech. Pozostaje obrazem. Kana lub hangul, których wybrana czcionka nie ma, na przykład koreańskie słowa w wierszu oznaczonym jako japoński, nadal mogą pochodzić z czcionki japońskiej lub koreańskiej, ale tylko wtedy, gdy ta czcionka nie rysowałaby żadnego współdzielonego znaku wiersza.
 
-Na stronie kanwa zawierająca dwa z tych języków wymienia obie czcionki, a przeglądarka rysuje współdzielone znaki pierwszą z nich. Eksport rysuje każdy fragment jego własną czcionką.
+Na stronie płótno z dwoma z tych języków podaje obie czcionki, a przeglądarka rysuje wspólne znaki pierwszą z nich. Eksport rysuje każdy fragment jego własną.
 
 <!--i:eti-download-->
 ## Kiedy pobiera się czcionka
 
-Nic się nie pobiera, dopóki dokument nie zawiera znaku, którego nie potrafi narysować żadna czcionka jego systemu projektowego. Symbol w angielskim wierszu, na przykład ★ lub ※, nigdy nie powoduje pobrania czcionki chińskiej, japońskiej ani koreańskiej.
+Nic się nie pobiera, dopóki w dokumencie nie pojawi się znak, którego nie potrafi narysować żadna czcionka jego systemu projektowego. Symbol w angielskim wierszu, na przykład ★ lub ※, nigdy nie pobiera czcionki chińskiej, japońskiej ani koreańskiej.
 
 Gdy dokument po raz pierwszy potrzebuje czcionki zastępczej, Lolly pobiera tę jedną czcionkę i zachowuje ją na Twoim urządzeniu. Dokument japoński pobiera tylko czcionkę japońską, 2,2 MB, a dokument w chińskim tradycyjnym czcionkę tradycyjną o rozmiarze 3,8 MB. Od tej pory pismo jest rysowane offline, a czcionka pozostaje podczas porządkowania katalogu. Czcionka jest przechowywana z plikami katalogu, nigdy wśród przesłanych przez Ciebie czcionek, i nie pojawia się na liście czcionek marki.
 
@@ -65,11 +65,11 @@ Wiersz poleceń, aplikacja terminalowa i serwer MCP odczytują te same pliki z d
 <!--i:eti-eye-->
 ## Na stronie i w eksporcie
 
-Strona używa tej samej czcionki zastępczej co eksport, więc wiersz zawierający takie litery ma tę samą szerokość w obu. Tylko na tej kanwie Lolly dodaje czcionkę zastępczą po czcionkach systemu projektowego i przed każdą czcionką systemową. Narzędzie, które ustawia własną listę czcionek w stylach lub elementach, otrzymuje czcionkę zastępczą w tym samym miejscu. Kanwa, której znaki obsługuje system projektowy, zachowuje niezmienioną listę czcionek.
+Strona używa tej samej czcionki zastępczej co eksport, więc wiersz z takimi literami ma w obu tę samą szerokość. Tylko na takim płótnie Lolly dodaje czcionkę zastępczą za czcionkami systemu projektowego, a przed czcionkami systemowymi. Narzędzie, które ustawia własną listę czcionek w stylach lub na elementach, dostaje czcionkę zastępczą w tym samym miejscu. Płótno, któremu wystarczają czcionki systemu projektowego, zachowuje swoją listę bez zmian.
 
 Strona nie zmienia listy czcionek, gdy zaczyna się ona od czcionki systemowej, takiej jak `system-ui` lub Helvetica, ponieważ eksport rysuje ten tekst czcionkami systemu projektowego, a strona nie.
 
-W PDF słowa stają się konturami w czcionce zastępczej przy dowolnym ustawieniu tekstu, ponieważ żywy tekst PDF nie może zawierać pisma, którego nie ma w osadzonej czcionce. W SVG, EMF, EPS, DXF i WMF stają się konturami zawsze wtedy, gdy tekst jest zamieniany na kontury. Przy zachowaniu żywego tekstu rysują je własne czcionki czytnika. Gdy czcionka zastępcza narysowała część eksportu, panel eksportu pokazuje informację taką jak:
+W PDF słowa stają się konturami czcionki zastępczej przy każdym ustawieniu tekstu, bo żywy tekst PDF nie pokaże pisma, którego nie ma osadzona czcionka. W SVG, EMF, EPS, DXF i WMF stają się konturami zawsze, gdy tekst jest zamieniany na kontury. Żywy tekst rysują czcionki odbiorcy. Gdy część eksportu narysowała czcionka zastępcza, panel eksportu pokazuje na przykład taką informację:
 
 > Tekst japoński jest rysowany czcionką Noto Sans JP, ponieważ czcionki tego systemu projektowego nie mają tych liter.
 
@@ -78,12 +78,12 @@ Wiersz poleceń wypisuje to samo zdanie jako informację.
 <!--i:eti-image-->
 ## Co pozostaje obrazem
 
-Znak spoza czterech krajowych zestawów, na przykład 𠮷 lub znak z uzupełniającego zestawu Hongkongu, nie ma czcionki zastępczej. Rzadkie znaki, takie jak 𠮷, znaki dodane dla Hongkongu w jego zestawie uzupełniającym i pisma bez czcionki zastępczej, takie jak tamilskie, etiopskie lub syryjskie, są traktowane tak samo. Czcionki zastępczej nie ma też pismo takie jak tamilskie, etiopskie lub syryjskie. W PDF wiersz zawierający taki tekst trafia jako obraz 300 dpi, a panel eksportu wymienia pisma. W SVG fragment pozostaje żywym tekstem, który rysują własne czcionki czytnika.
+Znak spoza czterech zestawów narodowych, na przykład 𠮷 lub dodatkowy znak używany w Hongkongu, nie ma czcionki zastępczej. W PDF wiersz z takim tekstem trafia jako obraz 300 dpi, a panel eksportu wymienia pisma. W SVG fragment zostaje żywym tekstem, który rysują czcionki odbiorcy.
 
 ::: details W eksportach EPS, WMF i EMF
 EPS, WMF lub EMF z włączonym **Outline fonts** nie ma żywego tekstu, do którego mógłby się odwołać, więc fragment również trafia jako obraz 300 dpi. Obraz nanosi kolor tekstu tylko tam, gdzie są litery, więc tło jest widoczne między nimi. Panel eksportu wymienia pisma. Obraz jest rysowany tylko bez obrotu i pochylenia, więc obrócony lub pochylony fragment zatrzymuje eksport z komunikatem, który go cytuje. W WMF lub EMF obraz to para operacji bitmapowych: maska i naniesienie koloru. Microsoft Office i LibreOffice rysują je zgodnie z zamierzeniem. Aplikacja, która je ignoruje, na przykład Inkscape, pokazuje słowa na białym prostokącie.
 
-EMF z wyłączonym **Outline fonts** zachowuje taki fragment jako żywy tekst, który rysują własne czcionki czytnika. Wyjątkiem jest fragment, którego żywy tekst EMF nie potrafi zapisać, na przykład tekst z odstępami między literami. Lolly zamienia ten fragment na kontury, więc fragment, którego nie potrafi narysować żadna czcionka, również trafia tam jako obraz.
+EMF z wyłączonym **Konturuj czcionki** zachowuje taki fragment jako żywy tekst, który rysują czcionki odbiorcy. Wyjątkiem jest fragment, którego żywy tekst EMF nie odtworzy, na przykład tekst z odstępami między literami. Lolly zamienia go w kontury, więc jeśli nie narysuje go żadna czcionka, tam też trafia jako obraz.
 :::
 
 ::: warning Eksport DXF zatrzymuje się przy tekście, którego nie potrafi narysować żadna czcionka
@@ -98,6 +98,6 @@ Karta **Before you export** w Lolly Design i kontrole `render` w `lolly check` z
 <!--i:eti-stamp-->
 ## Licencje i oznaczenia autorstwa
 
-Każda czcionka zastępcza jest objęta SIL Open Font License 1.1. Każdy wpis katalogu zapisuje tę licencję ze skrótem jej tekstu, więc reguły praw w [Prawach twórców i oznaczeniach autorstwa](/info/creative-rights.html) odczytują licencję jak licencję każdej innej czcionki. Teksty licencji znajdują się obok czcionek. Pliki Noto Sans nie deklarują żadnej Reserved Font Name. Czcionki chińskie, japońskie i koreańskie należą do Adobe i zastrzegają nazwę Source. Przycięte pliki zachowują swoje nazwy Noto, które nie używają tej nazwy.
+Każda czcionka zastępcza jest na licencji SIL Open Font License 1.1. Każdy wpis w katalogu zapisuje tę licencję ze skrótem jej tekstu, więc reguły praw opisane w [Prawach do utworów i autorstwie](/info/creative-rights.html) odczytują ją tak jak licencję każdej innej czcionki. Teksty licencji są obok czcionek. Pliki Noto Sans nie mają Reserved Font Name. Czcionki chińskie, japońskie i koreańskie pochodzą od Adobe i zastrzegają nazwę Source. Przycięte pliki zachowują nazwy Noto, które jej nie używają.
 
-Licencja stwierdza, że jej warunki nie dotyczą dokumentów utworzonych przy użyciu czcionek. Eksport zawiera tylko kontury użytych liter, tak jak w przypadku czcionek systemu projektowego. Lolly nie dodaje programu czcionki, informacji o autorstwie ani nowego wpisu w poświadczeniu treści dla czcionki zastępczej.
+Warunki licencji nie dotyczą dokumentów utworzonych za pomocą tych czcionek. Eksport zawiera tylko kontury użytych liter, tak jak przy czcionkach systemu projektowego. Dla czcionki zastępczej Lolly nie dodaje pliku czcionki, informacji o autorstwie ani nowego wpisu w Content Credential.

@@ -292,7 +292,7 @@ Argo CD runs the chart's migration Job as a `PreSync` hook.
 :::
 
 ::: details Why Lolly Work does not upgrade itself
-The server would need rights over every object the chart owns, including its Secrets. The chart gives the server no Kubernetes API rights, so you run the upgrade.
+The server would need rights over every object in the chart, including its Secrets. The chart gives the server no Kubernetes API rights, so you run the upgrade.
 :::
 
 <!--lb:suse opensuse rancher k3s-->

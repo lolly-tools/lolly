@@ -2,23 +2,36 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { contentRoots, toolFile } from '../../../../packages/node-shell/src/content-roots.ts';
 import { expandQuery } from '../../../../engine/src/url-pack.ts';
 import { exampleUrl, releaseExamples, type Example } from './release-examples.ts';
 import { landscapes } from './landscape-gallery.ts';
 import { hasUnsavedEditors, protectDocumentUnload } from './document-unload.ts';
 
-test('every example reopens through the tool URL with only declared inputs', async () => {
+test('release examples reopen only declared controls and the recorded document look', async () => {
+  const demo = contentRoots({ profile: 'lolly-demo' });
   for (const id of Object.keys(releaseExamples) as Example[]) {
     const { tool, values } = releaseExamples[id];
     const url = new URL(await exampleUrl(id), 'https://lolly.tools');
+    if (tool === null) {
+      assert.equal(id, 'music');
+      assert.equal(url.hash, '#/music?style=sugar&seed=7&bars=64');
+      continue;
+    }
     assert.equal(url.pathname, '/t/' + tool);
     assert.ok(url.href.length < 2048, id);
     const query = await expandQuery(url.search.slice(1));
     assert.deepEqual(Object.fromEntries(new URLSearchParams(query)), values);
-    const manifest = JSON.parse(
-      readFileSync(new URL('../../../../community/' + tool + '/tool.json', import.meta.url), 'utf8')
-    );
+    const file = toolFile(tool, 'tool.json', demo);
+    assert.ok(file, tool);
+    const manifest = JSON.parse(readFileSync(file, 'utf8'));
     for (const [key, value] of Object.entries(values)) {
+      if (key === '_themes') {
+        const themes: Record<string, string> = { mascot: 'spearmint', chart: 'spring', conference: 'afternoon' };
+        assert.ok(themes[id]);
+        assert.deepEqual(JSON.parse(value), { '': 'dark', colourway: themes[id] });
+        continue;
+      }
       // Canvas dimensions are URL fields shared by all resizable tools.
       if (key === 'w' || key === 'h') {
         assert.ok(Number(value) > 0);

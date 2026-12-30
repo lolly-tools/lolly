@@ -7,7 +7,7 @@ Bu, yedeklerle çalışan kabuklar, araçlar veya betikler geliştirenler için 
 ![Tüm kurulumu taşıyan iki düğme: Export my data tek bir zip yazar, Import data onu geri okur](/t/url-shot?url=%2F%23%2Fsettings%3Ffocus%3Dstorage-section&width=1440&height=1800&dpi=192&waitMs=2400&css=.store-move%3Ediv%3Anth-of-type%282%29%2C.store-move%3Ep%3Alast-of-type%7Bdisplay%3Anone%7D&waitSelector=%5Bdata-store-group%3Dmove%5D&drive=click%3A%5Bdata-store-group%3Dmove%5D%3Esummary&walker=1&format=svg&cropSelector=%5Bdata-store-group%3Dmove%5D&dark=1&filename=pd-transfer-controls)
 
 ::: note Kapsam
-Paket, katalog araçlarını değil *kullanıcı verilerini* taşır. Katalog araçları ve katalog varlıkları ayrı eşitlenir ve hedefte, en kötü ihtimalle daha yüksek bir sürümde, bulundukları varsayılır. Kullanıcının oluşturduğu araçlar `profile.json` içinde taşınır. İçe aktarma hiçbir zaman bir katalog aracını kurmaz veya yükseltmez.
+Paket *kullanıcı verilerini* içerir, katalog araçlarını içermez. Katalog araçları ve katalog varlıkları ayrı eşitlenir ve hedefte bulundukları varsayılır; en kötü durumda orada daha yüksek bir sürümleri vardır. Kullanıcının yaptığı araçlar `profile.json` içindedir. İçe aktarma asla bir katalog aracı kurmaz veya yükseltmez.
 :::
 
 <!--i:eti-badge-check-->
@@ -25,21 +25,21 @@ Paket, sıradan bir `.zip` dosyasıdır. Her türlü aktarımda bozulmadan kalı
 
 İndirilen dosya sahibine göre adlandırılır: `LollyTools-<First>-<Last>-<YYYY-MM-DD>-<n>.zip`, örneğin `LollyTools-Ada-Lovelace-2026-06-26-1.zip`. Ad ve soyad profilden alınır ve belirtilmemişse dışarıda bırakılır: profil yoksa `LollyTools-2026-06-26-1.zip`, yalnızca ad varsa `LollyTools-Ada-2026-06-26-1.zip` olur. Her ad, dosya adına uygun bir token'a dönüşür (Unicode harfler ve rakamlar korunur, boşluklar ve noktalama işaretleri kaldırılır, en fazla 32 karakter). `<n>`, gün ve cihaz başına bir sıra numarasıdır; böylece aynı gün yinelenen dışa aktarmalar çakışmaz ve sıralarını korur. Adı, `data-transfer.ts` içindeki `backupFilename()` oluşturur. Ad, zip'in içeriğini değiştirmez.
 
-| Yol | Gerekli | İçerik |
+| Yol | Gerekli mi | İçerik |
 |---|---|---|
-| `manifest.json` | evet | Biçim kimliği, sürümler, sayılar ve parça başına bütünlük. Okuyucu önce bu dosyayı okur. |
-| `profile.json` | ayarlandığında | Kullanıcının `me` kaydı: ad, iletişim, portre referansı ve bayraklar; ayrıca klasörler, Trash, proje planları, kullanıcı şablonları ve kullanıcının oluşturduğu araçlar, favoriler, gizli araçlar, dil ve emoji seçimi. `host.profile` üzerinden okunur. |
-| `sessions.json` | evet | Kaydedilen her oturum: yuva, araç kimliği ve sürümü, etiket, küçük resim (veri URL'si) ve tüm girdi verileri. `host.state` üzerinden okunur. |
-| `assets.json` | evet | Yüklenen her varlığın meta verileri (görseller, yazı tipleri, marka token'ları, logolar, indirmelerin kaydedilmiş kopyaları); her biri `assets/blobs/` altındaki baytlarına işaret eder. |
-| `assets/blobs/<n>.<ext>` | varlık başına | Çoğu zaten sıkıştırılmış biçimde olduğu için sıkıştırılmadan saklanan ham varlık baytları. Uzantı yalnızca görünüm içindir; `assets.json` içindeki MIME türü belirleyicidir. |
-| `assets/blobs/<n>.c2pa` | varsa | Varlık kaydındaki `_credentialFile` ile referans verilen, ikili baytları birebir korunmuş çıkarılmış Content Credentials. Bunlar cihazın imzalama anahtarları değildir. |
-| `design-systems.json` | varsa | Bu kurulumda oluşturulan veya eklenen tasarım sistemleri, `{ active, records }` olarak. Bkz. [İçe aktarma kuralları](#import-rules). |
-| `file-history.json` | isteğe bağlı | Kendi sürümü olan, sürümlenmiş varlık anlık görüntüleri, tamamlanmış dosya işlemi raporları ve eksiksiz toplu iş bildirimleri. Kabuğun dahili `fileHistory` yedekleme bağdaştırıcısı tarafından sağlanır. |
-| `revision-history.json` | isteğe bağlı, elle alınan yedekler | Kalıcı çalışma kimlikleri, saklanan kontrol noktaları, küçük resimler ve sürekli güncellenen kurtarma taslakları. Desteklendiğinde `host.state.history.backup` tarafından sağlanır. |
-| `file-history/versions/` | anlık görüntü başına | Geçerli varlık hâlâ mevcut olsa da olmasa da önceki varlık baytları ve çıkarılmış kimlik bilgileri. |
-| `file-history/results/` | tamamlanmış işlem başına | Çıktı baytlarının birebir kopyası. Dönüştürme için seçilen hiçbir özgün dosya saklanmaz veya dahil edilmez. |
-| `prefs.json` | evet | Kullanıcıya ait yerel tercihler: `theme`, `sidebarWidth` ve `ct-metrics` etkinlik sayacı. |
-| `lolly.txt` | evet | Zip'i Lolly olmadan açan herkes için paketin okunabilir özeti (sayılar, profil, dosya adı). Her dışa aktarmada yeniden oluşturulur ve içe aktarmada tanınır; bu yüzden hiçbir zaman atlanan parça sayılmaz. Bütünlük haritasından sonra yazılır; bu yüzden harita bu dosyayı kapsamaz. |
+| `manifest.json` | evet | Format kimliği, sürümler, sayılar ve parça başına bütünlük bilgisi. Okuyucu önce bu dosyayı okur. |
+| `profile.json` | ayarlandıysa | Kullanıcının `me` kaydı: ad, iletişim bilgisi, portre fotoğrafı referansı ve bayraklar. Ayrıca klasörler, Çöp kutusu, proje taslakları, kullanıcının şablonları ve kendi yaptığı araçlar, favoriler, gizlenen araçlar, dil ve emoji seçimi. `host.profile` üzerinden okunur. |
+| `sessions.json` | evet | Kaydedilmiş her oturum: yuva, araç kimliği ve sürümü, etiket, küçük resim (data URL) ve girdi verilerinin tamamı. `host.state` üzerinden okunur. Cihazda her görsel, baytlarının karmasıyla bir kez saklanır. Yedek, eski bir derlemenin yazdığı data URL'nin aynısını yazar; bu yüzden eski bir derleme onu değişmeden geri yükler. |
+| `assets.json` | evet | Yüklenen her varlığın (görseller, yazı tipleri, marka belirteçleri, logolar, indirmelerin saklanan kopyaları) meta verileri; her biri `assets/blobs/` altındaki baytlarını gösterir. |
+| `assets/blobs/<n>.<ext>` | varlık başına | Varlığın ham baytları. Çoğu zaten sıkıştırılmış formatta olduğu için sıkıştırılmadan saklanır. Uzantı yalnızca görünüştür; geçerli olan `assets.json` içindeki MIME türüdür. |
+| `assets/blobs/<n>.c2pa` | varsa | Ayıklanan Content Credentials, bire bir ikili baytlar hâlinde; varlık kaydındaki `_credentialFile` bunlara başvurur. Bunlar cihazın imzalama anahtarları değildir. |
+| `design-systems.json` | varsa | Bu kurulumda oluşturulan veya eklenen tasarım sistemleri, `{ active, records }` biçiminde. Bkz. [İçe aktarma kuralları](#import-rules). |
+| `file-history.json` | isteğe bağlı | Sürümlü varlık anlık görüntüleri, tamamlanan dosya işlemi raporları ve toplu işlerin eksiksiz bildirimleri; kendi sürümü vardır. Kabuğun iç `fileHistory` yedekleme bağdaştırıcısı sağlar. |
+| `revision-history.json` | isteğe bağlı, elle alınan yedekler | Kalıcı oluşturma kimlikleri, saklanan kontrol noktaları, küçük resimler ve sürekli yenilenen kurtarma taslakları. Desteklenen yerlerde `host.state.history.backup` sağlar. |
+| `file-history/versions/` | anlık görüntü başına | Güncel varlık hâlâ var olsun veya olmasın, önceki varlık baytları ve ayıklanan kimlik bilgileri. |
+| `file-history/results/` | tamamlanan işlem başına | Çıktının bire bir baytları. Dönüştürme için seçilen özgün dosya saklanmaz ve eklenmez. |
+| `prefs.json` | evet | Kullanıcıya ait yerel tercihler: `theme`, `sidebarWidth` ve `ct-metrics` etkinlik sayımı. |
+| `lolly.txt` | evet | Zip'i Lolly olmadan açan herkes için paketin okunabilir özeti (sayılar, profil, dosya adı). Her dışa aktarmada yeniden oluşturulur ve içe aktarırken tanınır; bu yüzden hiçbir zaman atlanan parça sayılmaz. Bütünlük haritasından sonra yazıldığı için harita bu dosyayı kapsamaz. |
 
 ::: details Dışa aktarma zip'i nasıl yazar
 Dışa aktarma zip'i parça parça yazar (`shells/web/src/lib/zip-stream.ts`). Yüklenen dosyalar, kayıtlı sonuçlar ve kayıtlı varlık sürümleri 4 MiB dilimler halinde okunur, asla bütün olarak okunmaz. Kayıtlı sonuçlar ve sürümler önce kayıtlı SHA-256 özetleriyle denetlenir. Ardından her dosya, sağlama toplamı ve bütünlük özeti için okunur ve zip dosyaya bulunduğu yerde referans verir.
@@ -90,10 +90,10 @@ Node'da ölçülen 192 MiB'lık sentetik bir kitaplıkta, yedeği tamamlamak kit
 
 ![Paket biçimindeki bir değişiklik ya eski okuyucuların yok sayabileceği eklemeli bir değişikliktir ya da yanlış içe aktarmanın veriyi bozduğu, uyumluluğu bozan bir değişikliktir. Eklemeli değişiklik formatVersion'ı artırır ve minReader'ı korur; uyumluluğu bozan değişiklik formatVersion'ı ve minReader'ı artırır. Okuyucu, minReader en fazla kendi sürümü kadarsa içe aktarır.](/info/diagrams/concepts/backup-version-gate.svg)
 
-- Bir okuyucu, `manifest.minReader` en fazla kendi okuyucu sürümü kadarsa paketi içe aktarır. Yalnızca paket daha yeni bir okuyucu gerektirdiğinde "uygulamanın daha yeni bir sürümü gerekiyor" diyerek reddeder.
-- Yeni bir isteğe bağlı parça veya yeni bir isteğe bağlı bildirim alanı gibi **eklemeli** değişiklik, `formatVersion` değerini artırır ve `minReader` değerini olduğu gibi bırakır. Eski uygulamalar tanıdıkları her parçayı yine içe aktarır; tanımadıkları parçalar sessizce atılmaz, atlandı olarak bildirilir.
-- Bir parçanın yanlış içe aktarılmasının veriyi bozduğu veya isteğe bağlı bir parçanın zorunlu hale geldiği **uyumluluğu bozan** değişiklik, `minReader` değerini artırır. Eski uygulamalar bu durumda işleyemeyecekleri bir şeyi içe aktarmak yerine sorunsuzca reddeder. Eski uygulamalar bu durumda paketi sorunsuzca reddeder.
-- Gelecekteki bir paket `formatVersion` değerini ayarlayıp `minReader` değerini dışarıda bırakırsa okuyucular kabul kararını `formatVersion` üzerinden vermeye döner ve değişikliği uyumluluğu bozan olarak değerlendirir.
+- Okuyucu, `manifest.minReader` en fazla kendi okuyucu sürümü kadarsa paketi içe aktarır. Yalnızca paket daha yeni bir okuyucu istediğinde "uygulamanın daha yeni bir sürümü gerekiyor" diyerek reddeder.
+- Yeni bir isteğe bağlı bölüm veya yeni bir isteğe bağlı manifest alanı gibi **eklemeli** bir değişiklik `formatVersion` değerini artırır, `minReader` değerine dokunmaz. Eski uygulamalar tanıdıkları her bölümü yine içe aktarır; tanımadıkları bölümler sessizce atılmaz, atlandı olarak bildirilir.
+- Bir bölümün yanlış içe aktarılmasının veriyi bozduğu veya isteğe bağlı bir bölümün zorunlu olduğu **uyumsuz** bir değişiklik `minReader` değerini yükseltir. O zaman eski uygulamalar işleyemeyecekleri bir şeyi içe aktarmak yerine paketi reddeder.
+- Gelecekteki bir paket `formatVersion` değerini yazıp `minReader` değerini yazmazsa okuyucular kararı `formatVersion` üzerinden verir ve değişikliği uyumsuz sayar.
 
 ::: note Yazarlar için pratik kural
 Mevcut okuyucuların tümü eklediğin şeyi yok sayarak hâlâ doğru davranacaksa değişiklik eklemelidir: `formatVersion` değerini artır ve `minReader` değerini olduğu gibi bırak. Aksi halde `minReader` değerini artır.
@@ -113,8 +113,8 @@ Bildirim ne kendisini ne de yeniden oluşturulan `lolly.txt` dosyasını listele
 
 İçe aktarma iki moddan birinde çalışır.
 
-- **Merge**, **Import data…** ve eşitlemeye ilk katılımdaki **Bring it to this device** işlemlerinin yaptığıdır. Hedefteki veriler kalır ve paketin dışındaki hiçbir şeye dokunulmaz.
-- **Replace**, cihaz eşitlemesinin cihazları aynı durumda tutmak için kullandığı moddur. Eşitlenen kopyanın profil kaydını, tercihlerini, oturumlarını, görsellerini ve etkin tasarım sistemi seçimini alır. Yalnızca son eşitlemeden bu yana başka bir cihazın sildiği öğeleri kaldırır. Önceki bir kopyayı geri yüklemek önce cihazı kaydeder, ardından cihazı o kopyayla eşleştirir ve kopyanın içermediği her şeyi kaldırır. [Cihazlarını eşitle](/info/sync.html), kullanıcının gördüklerini açıklar.
+- **Birleştirme**, **Veri içe aktar…** ile eşitlemeye ilk katılımdaki **Bu cihaza getir** seçeneğinin yaptığı şeydir. Hedefteki veriler kalır ve paketin dışındaki hiçbir şeye dokunulmaz.
+- **Değiştirme**, cihaz eşitlemesinin cihazları aynı durumda tutmak için kullandığı yoldur. Eşitlenen kopyanın profil kaydını, tercihlerini, oturumlarını, görsellerini ve etkin tasarım sistemi seçimini alır. Yalnızca son eşitlemeden bu yana başka bir cihazın sildiği öğeleri kaldırır. Önceki bir kopyayı geri yüklemek önce cihazı kaydeder, sonra cihazı o kopyayla aynı yapar ve kopyada olmayan her şeyi kaldırır. İnsanların ne gördüğünü [Cihazlarını eşitle](/info/sync.html) anlatır.
 
 Birleştirme her veri türünü şöyle işler:
 
@@ -132,28 +132,28 @@ Birleştirme her veri türünü şöyle işler:
 
 **Kayıtlı oturumlar görsellerine otomatik olarak yeniden bağlanır.** Varlık referansları kimliğe göre tutulur. Köprü, görseller geri yüklendikten sonra bunları yeniden çözümler; çünkü `blob:` URL'leri yeniden yüklemede korunmaz.
 
-**Geçmiş kayıtları yazıldıktan sonra asla değişmez.** Varlık sürümlerini ve işlem kimliklerini tekrar içe aktarmak hiçbir şey eklemez; zaten farklı baytları veya geçmişi tanımlayan bir kimliğin üzerine yazılmaz, kimlik reddedilir. Aynı geçerli varlığı yeniden içe aktarmak sürümünü korur; değiştirilmiş bir geçerli varlık ise farklı bir sürüm taşımalıdır.
+**Geçmiş kayıtları yazıldıktan sonra asla değişmez.** Varlık sürümlerini ve işlem kimliklerini yeniden içe aktarmak hiçbir şey eklemez; farklı baytlar veya geçmiş için zaten kullanılmış bir kimliğin üzerine yazılmaz, kimlik reddedilir. Aynı güncel varlığı yeniden içe aktarmak sürümünü korur; değişmiş bir güncel varlığın sürümü farklı olmalıdır.
 
-**Çalışma geçmişinin birkaç kuralı daha vardır.** Hedefin yuvasını başka bir çalışma için kullandığı çalışma, ayrı bir çalışma olarak eklenir; hedefin Trash bölümündeki bir çalışma ise orada kalır. Hedefte farklı içeriği tanımlayan bir kontrol noktası kimliği varsa hedefteki korunur. Kendi denetimlerinden geçemeyen bir arşiv, profil, oturum, varlık veya tercihlerde herhangi bir değişiklik yapılmadan içe aktarmayı durdurur ve aynı içeriği tekrar içe aktarmak ek depolama alanı kullanmaz.
+**Çalışma geçmişinin birkaç kuralı daha var.** Hedefin yuvasını başka bir çalışma için kullandığı çalışma ayrı bir çalışma olarak eklenir; hedefin Çöp kutusundaki bir çalışma orada kalır. Hedefte farklı bir içerik için kullanılmış bir kontrol noktası kimliği varsa hedefteki korunur. Kendi denetimlerinden geçemeyen bir arşiv; profil, oturum, varlık veya tercihlerde herhangi bir şey değişmeden içe aktarmayı durdurur. Aynı içeriği yeniden içe aktarmak ek depolama alanı kullanmaz.
 
 **Özet, olanları bildirir.** Her içe aktarma `profile`, `sessions`, `userAssets`, `prefs`, `skipped` ve `failedAssets` döndürür.
 
-- `failedAssets`, örneğin cihaz depolaması dolu olduğu için geri yüklenemeyen yüklenmiş varlıkları sayar.
-- `skipped`, bu derlemenin tanımadığı, daha yeni bir yazıcıdan gelen parçaları sayar. Uygulama sayıyı gösterir ("… · N daha yeni öğe atlandı").
-- Dosya geçmişiyle birlikte özet, `assetVersions`, `fileOperations`, `fileBatches` ve `failedHistory` ekler. Depolama alanının tükenmesi veya değişmez kimlik çakışması kısmi geri yüklemeye neden olabilir; uygulama bu durumda kişiye kaynak yedeği saklamasını söyler.
-- Çalışma geçmişiyle birlikte, yalnızca bu içe aktarmanın eklediklerini sayan `revisions` ve `recoveryDrafts` ile her çalışmanın nasıl birleştirildiğini gösteren `added`, `kept`, `replaced`, `copies` ve `hidden` ekler. `skippedCheckpoints`, kimliği hedefte farklı içeriği tanımlayan kontrol noktalarını sayar; `historyLeftOut` ise cihazın geçmiş alanına sığmayan eski kontrol noktalarını ve taslakları sayar.
-- Yerine koyma modunda içe aktarma, `removed` ve `failedRemovals` ekler.
+- `failedAssets`, örneğin cihazın deposu dolu olduğu için geri yüklenemeyen yüklenmiş varlıkları sayar.
+- `skipped`, bu derlemenin tanımadığı, daha yeni bir yazıcıdan gelen bölümleri sayar. Uygulama sayıyı gösterir ("… · N daha yeni öğe atlandı").
+- Dosya geçmişi varsa özete `assetVersions`, `fileOperations`, `fileBatches` ve `failedHistory` eklenir. Deponun dolması veya değişmez kimlik çakışması geri yüklemenin eksik kalmasına neden olabilir; o zaman uygulama kişiden kaynak yedeği saklamasını ister.
+- Çalışma geçmişi varsa yalnızca bu içe aktarmanın eklediklerini sayan `revisions` ve `recoveryDrafts` ile her çalışmanın nasıl birleştirildiğini gösteren `added`, `kept`, `replaced`, `copies` ve `hidden` eklenir. `skippedCheckpoints`, kimliği hedefte farklı bir içerik için kullanılan kontrol noktalarını; `historyLeftOut` ise cihazın geçmiş alanına sığmayan eski kontrol noktalarını ve taslakları sayar.
+- Değiştirme yoluyla içe aktarma `removed` ve `failedRemovals` ekler.
 
 Geri yükleme; profil, oturum, varlık ve geçmiş depolarını kapsayan tek bir işlem değildir. Bulut eşitlemesi, kısmi veya desteklenmeyen bir geri yüklemenin ardından uyguladığı revizyonu **ilerletmez**, böylece kopya yeniden denemek için kullanılabilir kalır.
 
 <!--i:eti-unlink-->
 ## Neler taşınmaz
 
-- **Katalog önbellekleri** (indirilen varlık meta verileri ve blob'lar, araç dizini), hedef bunları yeniden eşitler.
-- **Katalog araçları ve katalog varlıkları**, hedefte bulundukları varsayılır. Kullanıcının eklediği marka token'ları, yazı tipleri ve logolar kullanıcı varlıklarıdır ve taşınır.
-- **`blob:` ve nesne URL'leri**, köprü bunları yükleme sırasında yeniden oluşturur.
-- **Dönüştürme işlemlerinin özgün dosyaları, etkin yürütme kiraları ve makineye özgü erişim veya imzalama sırları.** Bunlar taşınabilir geçmiş değildir. Kaydedilmiş bir sonuç bir kopyadır. Özgün kaynağın yedeklendiği anlamına gelmez.
-- **Dışa aktarma sıra sayacı**, `localStorage` içindeki günlük indirme adlandırma sayacı (`lolly-export-seq`). `PREF_KEYS` dışında tutulur, bu yüzden bir paket içinde asla taşınmaz.
+- **Katalog önbellekleri** (indirilen varlık meta verileri ve blob'lar, araç dizini); hedef bunları yeniden eşitler.
+- **Katalog araçları ve katalog varlıkları**; hedefte bulundukları varsayılır. Kullanıcının eklediği marka belirteçleri, yazı tipleri ve logolar kullanıcı varlıklarıdır ve pakete girer.
+- **`blob:` ve nesne URL'leri**; köprü bunları yükleme sırasında yeniden oluşturur.
+- **Dönüştürme işlemlerinin orijinal dosyaları, etkin yürütme kiraları ve makineye özgü erişim veya imzalama sırları.** Bunlar taşınabilir geçmiş değildir. Kaydedilmiş bir sonuç bir kopyadır. Orijinal kaynağın yedeklendiği anlamına gelmez.
+- **Dışa aktarma sıra sayacı**; `localStorage` içinde, indirilenleri günlük olarak numaralayan sayaç (`lolly-export-seq`). `PREF_KEYS` dışında tutulur, bu yüzden asla pakete girmez.
 
 Depolama göstergesi de aynı ayrımı gösterir. Saved sessions, My images ve File results & versions bir pakete girer. Varlık önbelleği, araç önizlemeleri ve çevrimdışı sabitlenenler yeniden oluşturulabilir ve geride kalır.
 
@@ -162,7 +162,7 @@ Depolama göstergesi de aynı ayrımı gösterir. Saved sessions, My images ve F
 <!--i:eti-building-->
 ## Lolly Work ile kuruluş verileri
 
-Bu paket, cihazın kişisel kitaplığını yedekler. Bir paket, bir **Lolly Work** kurulumunun yedeği değildir. Kuruluş hesapları, erişim politikaları, paylaşılan projeler, katalog sürümleri, onaylar, render işleri ve denetim kayıtları o hizmette tutulur. Paylaşılan işlere yeniden erişmek için tekrar bağlan ve oturum aç. Kişisel bir paketi içeri aktarmak bu erişimi sağlamaz.
+Bu paket cihazın kişisel kitaplığını yedekler. Bir **Lolly Work** örneğinin yedeği değildir. Kuruluş hesapları, erişim politikaları, paylaşılan projeler, katalog sürümleri, onaylar, render işleri ve denetim kayıtları o hizmette saklanır. Paylaşılan işlere yeniden erişmek için tekrar bağlan ve oturum aç. Kişisel bir paketi içe aktarmak bu erişimi vermez.
 
 İşletmenler, sunucu verilerini Lolly Work'ün kendi kılavuzlarıyla yedekler, saklar ve siler: [Yedekleme ve geri yükleme](/info/work-operations.html#backup-and-restore) ve [Lolly Work depolama ve veri yaşam döngüsü](/info/work-data-lifecycle.html). Bir cihazı temizlemek veya dışa aktarmak bu sunucu işlemlerinin hiçbirini yapmaz.
 
@@ -173,42 +173,42 @@ Bu paket, cihazın kişisel kitaplığını yedekler. Bir paket, bir **Lolly Wor
 
 İki kabuk bu güvencenin dışındadır:
 
-- **Tek seferlik CLI** taşıyacak bir şey içermez: durumu bellektedir ve tek bir çağrı boyunca sürer.
-- **TUI**, durumu `~/.lolly` içinde tutar (oturumlar, klasörler, profil). Profile görünümü kendine ait daha basit bir yedek arşivi yazar: oturum başına `saved-state/<slot>.json`, ayrıca `profile.json` ve `folders.json`; bildirim, `formatVersion`, `minReader` veya bütünlük haritası yoktur. Bu biçimin okuyucusu, adlar benzer olsa da (`lolly-backup-<stamp>.zip`) o arşivi "Lolly yedeği değil" diye reddeder. İkisini birleştirmek bilinen bir eksikliktir.
+- **Tek seferlik CLI**'da dışa aktarılacak bir şey yoktur: durumu bellektedir ve tek bir çalıştırma boyunca sürer.
+- **TUI** durumu `~/.lolly` içinde tutar (oturumlar, klasörler, profil). Profil görünümü kendine ait daha basit bir yedek arşivi yazar: oturum başına `saved-state/<slot>.json`, ayrıca `profile.json` ve `folders.json`; manifest, `formatVersion`, `minReader` veya bütünlük haritası yoktur. Bu formatın okuyucusu, adlar benzese de (`lolly-backup-<stamp>.zip`) o arşivi "Lolly yedeği değil" diye reddeder. İkisini birleştirmek bilinen bir eksiktir.
 
 <!--i:eti-clock-->
 ## Henüz taşınabilir değil
 
-Yeni taşınabilir veri türleri daha sonra ek bölümler olarak katılabilir (yeni bir `formatVersion`, aynı `minReader`). Tasarım sistemleri, `design-systems.json` ve kullanıcı varlıkları olarak zaten bu şekilde taşınır.
+Yeni taşınabilir veri türleri sonradan ek bölümler olarak katılabilir (yeni bir `formatVersion`, aynı `minReader`). Tasarım sistemleri zaten bu şekilde, `design-systems.json` ve kullanıcı varlıkları olarak pakete girer.
 
-Henüz taşınmayan veriler için iki ad ayrılmıştır:
+Henüz pakette bulunmayan veriler için iki ad ayrılmıştır:
 
-- **`tokens.json`**, grupları, kümeleri ve temalarıyla bir [W3C DTCG](https://tr.designtokens.org/format/) tasarım token'ları belgesi taşıyacaktır; bu, [Penpot'un içeri ve dışa aktardığı](https://help.penpot.app/user-guide/design-systems/design-tokens/) biçimdir. Kullanıcının kendi marka token'ları zaten `assets.json` içindeki `user/tokens/brand` varlığı olarak, bir tasarım sisteminin token'ları da o sistemin kaydıyla taşınır.
-- **`penpot/`**, araç olarak sunulan, içeri alınmış bir Penpot dosyası veya onun Lolly ile ilgili alt kümesi için ayrılmıştır.
+- **`tokens.json`**; grupları, kümeleri ve temalarıyla bir [W3C DTCG](https://tr.designtokens.org/format/) tasarım belirteçleri belgesi içerecektir. Bu, [Penpot'un içe ve dışa aktardığı](https://help.penpot.app/user-guide/design-systems/design-tokens/) formattır. Kullanıcının kendi marka belirteçleri zaten `assets.json` içinde `user/tokens/brand` varlığı olarak, bir tasarım sisteminin belirteçleri ise kendi kaydında bulunur.
+- **`penpot/`**, araç olarak sunulan, içe alınmış bir Penpot dosyası veya onun Lolly ile ilgili bölümü için ayrılmıştır.
 
 <!--i:eti-history-->
 ## Geçmiş bölümleri
 
 İki geçmiş bölümü isteğe bağlıdır ve kendi sürümleri vardır.
 
-::: details Oluşturma geçmişi (v3)
-Oluşturma geçmişi olan bir web kurulumundan elle alınan yedekler, kendine ait `{ version: 1, documents, revisions, recoveries }` şemasıyla `revision-history.json` içerir. Saklanan kimlikleri, kanonik girdi anlık görüntülerini, sürüm damgalarını, raster önizlemeleri ve ayrı yazıcı taslaklarını taşır. Geçmiş adaptörü, geçerli oturumları ve bunların en güncel revizyonlarını tek bir okuma işleminde yakalar ve `sessions.json`, eski okuyucular için aynı geçerli anlık görüntüleri kullanır.
+::: details Çalışma geçmişi (v3)
+Çalışma geçmişi olan bir web kurulumundan elle alınan yedeklerde, kendi `{ version: 1, documents, revisions, recoveries }` şemasıyla `revision-history.json` bulunur. İçinde saklanan kimlikler, standart girdi anlık görüntüleri, sürüm damgaları, piksel önizlemeler ve ayrı yazar taslakları vardır. Geçmiş, SVG önizlemelerini de cihazda tutar; formatın her okuyucusu dosyayı kabul etsin diye bunlar arşive girmez. Arşivde bir oturumun güncel görseli yoksa görsel, oturumun `sessions.json` satırında, `thumb` alanındaki data URL olarak gider ve geri yükleme görseli o oturumun durumuna geri verir. 1.2.2'den önceki derlemeler, arşivdeki her satırı atladıkları gibi bu satırı da atlar ve oturumu görselsiz geri yükler. Geçmiş bağdaştırıcısı güncel oturumları ve uçlarını tek bir okuma işleminde yakalar; `sessions.json` eski okuyucular için aynı güncel anlık görüntüleri kullanır.
 
 Geri yükleme, arşivi tek bir işlemde kalıcı olarak kaydetmeden önce yükün SHA-256 değerini ve bayt sayılarını, benzersiz kimlikleri, belge ve en güncel revizyon ilişkilerini, soy zincirini, zaman damgalarını, önizleme türlerini ve sınırları denetler. Sıkıştırılmış üst revizyon başvuruları eksik olabilir. Mevcut güncel iş asla sessizce değiştirilmez: bir çalışma her iki tarafta da varsa güncel tutulmayan taraf korumalı bir taslağa dönüşür.
 
-Arşivin aktarım sınırı 384 MiB'dir. Depolama sınırları, saklanan kontrol noktaları kırpılmadan uygulanır. Dışa aktarma, `revision-history.json` ve `sessions.json` dosyalarını parçalar hâlinde, tek bir `JSON.stringify` çağrısının ürettiği baytlarla yazar; böylece dosya metninin tamamı hiçbir zaman bellekte tutulmaz. Sınırı aşacak bir geçmiş dosyası, aştığı anda çıkarılır ve sonrasında yalnızca boyutu sayılır. Ardından arşiv, en eski otomatik kontrol noktaları olmadan yeniden oluşturulur ve dışa aktarma özeti bunları `checkpointsLeftOut` olarak sayar veya arşiv reddedilir.
+Arşivin aktarım sınırı 384 MiB'dir. Depolama sınırları, saklanan kontrol noktaları kırpılmadan uygulanır. Dışa aktarma, `revision-history.json` ve `sessions.json` dosyalarını parçalar hâlinde, tek bir `JSON.stringify` çağrısının verdiği baytlarla yazar; böylece dosya metninin tamamı asla bellekte durmaz. Sınırı aşacak bir geçmiş dosyası aştığı anda bırakılır ve sonrasında yalnızca sayılır. Arşiv daha sonra en eski otomatik kontrol noktaları olmadan yeniden yapılır ve dışa aktarma özeti bunları `checkpointsLeftOut` olarak sayar; bu da yetmezse arşiv reddedilir.
 
 Bu yeteneği olmayan bir kabuk, normal oturumları geri yükler ve geçmiş bölümünü atlanmış olarak bildirir. Yerel dosya sistemi geçmişi, adaptörü kalıcı geçmiş işlemleri sağlayana kadar desteklenmez. Özel bir işbirliğindeki konukların kalıcı geçmişi veya kurtarma arşivi yoktur.
 
 Kişisel anlık görüntü eşitlemesi, oluşturma geçmişini dışarıda bırakır. Geçmişi olan yerel bir belgeye anlık görüntü uygulamak, önceki çalışma durumunu ayrı bir kurtarma taslağı olarak saklar ve açık düzenleyicilerin yazma token'larını geçersiz kılar. Değişmez kontrol noktaları cihazda kalır. Bu, anlık görüntü değiştirilirken yerel geçmişi korur. Eşzamanlı cihaz geçmişlerini birleştirmez.
 
-Geçmiş varlık başvuruları saklanır, ancak render işlemi varlıkları yine hedefin mevcut kitaplığı üzerinden çözümler. Bu arşiv, eski varlık baytlarının veya eski araç render'larının birebir aynı olmasını henüz garanti etmez. Varlık sürümlerinin ve dosya sonuçlarının baytları kendi yedek bölümlerinde taşınır.
+Geçmişteki varlık başvuruları saklanır, ama render işlemi varlıkları yine hedefin mevcut kitaplığından alır. Bu arşiv, eski varlık baytlarının veya eski araç render'larının birebir aynı olmasını henüz garanti etmez. Varlık sürümlerinin ve dosya sonuçlarının baytları kendi yedek bölümlerindedir.
 :::
 
 ::: details Kaydedilmiş sürümler ve dosya sonuçları (v2)
-İsteğe bağlı geçmiş bölümü `{ version: 2, assetVersions: [...], operations: [...], batches: [...] }` içerir ve okuyucular, toplu işlemler içermeyen önceki history-v1 yapısını da kabul eder. Her anlık görüntü; sabit varlık kimliğini ve tam sürümü, kaydedilme zamanını, bayt uzunluğunu ve onaltılık SHA-256 değerini, ayrıca `_file` ve isteğe bağlı `_credentialFile` alanları ikili bölümlere işaret eden bir varlık kaydını verir. İşlemler; özgün dosya bilgilerini, isteği, raporu, zaman damgalarını ve isteğe bağlı sonuç `_file` alanını taşır. Depolama arka ucu adları, OPFS tanıtıcıları ve yürütme kiraları taşınmaz. Yalnızca geçmiş v1'i tanıyan okuyucular, içeri aktarmadan önce yeni geçmiş sürümünü reddeder; böylece toplu işlem üyeliği asla sessizce düşürülmez.
+İsteğe bağlı geçmiş bölümü `{ version: 2, assetVersions: [...], operations: [...], batches: [...] }` içerir; okuyucular toplu işleri olmayan önceki history-v1 yapısını da kabul eder. Her anlık görüntü; sabit varlık kimliğini ve tam sürümü, kaydedilme zamanını, bayt uzunluğunu ve onaltılık SHA-256 değerini, ayrıca `_file` ve isteğe bağlı `_credentialFile` alanları ikili bölümleri gösteren bir varlık kaydını verir. İşlemlerde orijinal dosya bilgileri, istek, rapor, zaman damgaları ve isteğe bağlı sonuç `_file` alanı bulunur. Depolama arka ucu adları, OPFS tanıtıcıları ve yürütme kiraları pakete girmez. Yalnızca history v1'i destekleyen okuyucular yeni geçmiş sürümünü içe aktarmadan önce reddeder, böylece toplu iş üyeliği asla sessizce kaybolmaz.
 
-Toplu işlem bildirimleri; hiç okunmayan dosyalar, iptal edilen üyeler, sonuç alanı ayırma hataları ve kesintiye uğrayan işler dahil, seçilen her kaynağı işlenmeden önce kaydeder. Her üyenin sabit bir işlem kimliği, kaynak başvurusu ve bilgileri, istenen çıktı adı ve son raporu vardır. Okunmamış bir kaynağın uydurulmuş bir özeti değil, beyan edilmiş bilgileri vardır. İçeri aktarma, üye kimliğini ve taşınan işlem raporlarıyla tutarlılığını doğrular. Tek tek sonuçlar kaldırıldığında Lolly Batch raporları kullanılabilir kalır, ancak bir alındı, çıktı baytlarının hâlâ saklandığı anlamına gelmez.
+Toplu iş manifestleri; hiç okunmayan dosyalar, iptal edilen üyeler, sonuç alanı ayrılamayan işler ve yarıda kalan işler dahil, seçilen her kaynağı işlemeden önce kaydeder. Her üyenin sabit bir işlem kimliği, kaynak başvurusu ve bilgileri, istenen çıktı adı ve son raporu vardır. Okunmamış bir kaynakta uydurulmuş bir özet değeri değil, beyan edilen bilgiler yazar. İçe aktarma, üye kimliğini ve paketteki işlem raporlarıyla tutarlılığını doğrular. Tek tek sonuçlar kaldırılsa da Lolly Batch raporları kullanılabilir kalır, ama bir makbuz çıktı baytlarının hâlâ saklandığı anlamına gelmez.
 
 - **Önce doğrulama.** Bilinen her geçmiş kaydı, rapor ve başvurulan dosya, profil veya varlık içeri aktarması herhangi bir veri yazmadan önce doğrulanır. Zarfta bütünlük haritası olmasa bile eksik baytlar ve uyuşmayan SHA-256 hata verir. Çıkarılan kimlik bilgileri, bunları sayısal anahtarlı nesneler olarak serileştiren eski yazıcılardan gelen içeri aktarmalar dahil, bayt dizisi olarak kalır.
 - **Çalışan işler.** Çalışan işlemler, yedekte hata raporu olan ve sonucu olmayan kesintiye uğramış kayıtlara dönüşür. Geri yükleme asla arka plan işlerini yeniden başlatmaz veya etkin bir kirayı içeri aktarmaz. Yeniden denemek, özgün dosyayı yeniden seçmek demektir; varsa kayıtlı SHA-256 değeriyle denetlenir.
@@ -220,7 +220,7 @@ Toplu işlem bildirimleri; hiç okunmayan dosyalar, iptal edilen üyeler, sonuç
 - **Bunların görüldüğü yerler.** **Convert → Recent file operations**, geçmiş kullanımını, raporları, indirmeleri ve silinmiş kitaplık varlıklarının önceki sürümlerini de bulan sürüm yöneticisini gösterir. Bir anlık görüntüyü geri yüklemek, yeni bir geçerli sürüm oluşturur ve seçilen anlık görüntüyü saklar. **Settings → Preferences → Storage**, sonuçları ve sürümleri silinebilir önbelleklerden ayrı sayar.
 - **Temizleme.** Açıkça başlatılan geçici dosya temizliği, yalnızca işlemlere ait ve başvurulmayan baytları kaldırır. Geçerli kayıtlar dosyalarını korur ve yeni OPFS dosyaları için bir saatlik bekleme süresi vardır. Kaydedilmiş sonuçlar ve varlık anlık görüntüleri otomatik olarak temizlenmez.
 
-Eski okuyucular v2 zarfını (`minReader: 1`) kabul etmeye ve bildikleri bölümleri geri yüklemeye devam eder; desteklenmeyen geçmiş bölümlerini atlanmış olarak sayar. Geçmişi tamamen kurtarmak için `fileHistory` adaptörü olan bir kabuk gerekir; bu, araçlara sunulan bir `HostV1` yeteneği değil, kabuğun içindeki bir bağlantı noktasıdır. Gerçek iki cihazlı geri yükleme, yerel Chromium kabul denetiminin kapsamındadır. Yüklü masaüstü, iOS ve Android uygulamalarında kurtarmanın kabulü hâlâ ayrıca yapılmalıdır.
+Eski okuyucular v2 zarfını (`minReader: 1`) kabul etmeye ve tanıdıkları bölümleri geri yüklemeye devam eder, desteklenmeyen geçmiş bölümlerini atlanmış sayar. Geçmişin tamamını kurtarmak için `fileHistory` bağdaştırıcısı olan bir kabuk gerekir; bu, araçlara sunulan bir `HostV1` yeteneği değildir, kabuğun içindedir. Gerçek iki cihazlı geri yükleme, yerel Chromium denetiminin kapsamındadır. Kurulu masaüstü, iOS ve Android uygulamalarındaki kurtarma hâlâ ayrıca onaylanmalıdır.
 :::
 
 <!--i:eti-code-->

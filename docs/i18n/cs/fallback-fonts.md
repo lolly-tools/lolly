@@ -27,7 +27,7 @@ Patnáct písem, všechna z Google Fonts z pevně určeného commitu. U každéh
 Každé písmo si ponechává všechny tloušťky na své ose tloušťky, takže tučný čínský, japonský nebo korejský nadpis je tučný. Písma Noto Sans mají osu šířky pevně nastavenou na normální hodnotu, což zmenšuje každý soubor na polovinu. Čínská, japonská a korejská písma osu šířky nemají. Noto Sans je rozdělené podle písem, takže slovo v cyrilici stáhne jen písmena cyrilice. Obrysy se oproti zdrojovému projektu nemění.
 
 ::: details Kde jsou písma uložená a jak se sestavují
-Písma jsou v jedné sdílené složce, `community/fallback-fonts`, poskytované každému designovému systému z `/catalog/packs/fallback-fonts/`, stejně jako sady emoji. `scripts/import-fallback-fonts.ts` sestavuje soubory ze zdrojových písem pevně určených v `scripts/data/fallback-fonts.json`, kontroluje každý zdrojový soubor proti jeho zaznamenanému SHA-256 a zapisuje licenční texty vedle písem.
+Písma jsou v jedné sdílené složce `community/fallback-fonts` a každý designový systém je dostává z `/catalog/packs/fallback-fonts/`, stejně jako sady emoji. `scripts/import-fallback-fonts.ts` sestaví soubory z původních písem pevně určených v `scripts/data/fallback-fonts.json`, zkontroluje každý původní soubor proti zaznamenanému SHA-256 a vedle písem zapíše texty licencí.
 :::
 
 <!--i:eti-globe-->
@@ -44,19 +44,19 @@ Tato čtyři písma vynechávají latinku, řecká písmena a cyrilici, které v
 
 Čínština, japonština a korejština sdílejí většinu znaků, ale mnohé z nich vykreslují odlišně. Například 直 se píše jinak v čínštině a jinak v japonštině. Jeden úsek textu přebírá všechny sdílené znaky z jednoho z těchto písem, nikdy ze dvou. Lolly vybírá písmo v tomto pořadí:
 
-1. Jazyk úseku, z `lang` jeho prvku nebo nejbližšího nadřazeného prvku v dokumentu. Nastavuje ho volba jazyka nástroje, například Language u certifikátu. Jazyk vlastního rozhraní Lolly ani jazyk designového systému se nepočítají, takže se dokument exportuje pro všechny stejně.
-2. Písmo úseku: kana znamená japonštinu a hangul korejštinu. Pokud úsek neobsahuje ani jedno, Lolly čte dokument, takže nadpis tvořený jen kandži v japonském dokumentu vykreslí japonsky. Dokument s kanou i hangulem v tomto kroku nic nerozhodne.
-3. Znak, který používá jen tradiční čínština, například 體 nebo 說, v úseku nebo případně v dokumentu znamená tradiční čínštinu, pokud tentýž text neobsahuje i znak, který používá jen zjednodušená čínština.
+1. Jazyk úseku, podle atributu `lang` jeho prvku nebo nejbližšího nadřazeného prvku v dokumentu. Nastavuje ho volba jazyka v nástroji, například Language u certifikátu. Jazyk rozhraní Lolly ani jazyk designového systému se nepočítají, takže se dokument exportuje pro všechny stejně.
+2. Písmo úseku: kana znamená japonštinu a hangul korejštinu. Když úsek neobsahuje ani jedno, čte Lolly dokument, takže nadpis psaný jen znaky kandži se v japonském dokumentu nakreslí japonsky. Dokument s kanou i hangulem v tomto kroku nic nerozhodne.
+3. Znak, který používá jen tradiční čínština, například 體 nebo 說, v úseku nebo jinde v dokumentu znamená tradiční čínštinu, pokud stejný text neobsahuje i znak, který používá jen zjednodušená čínština.
 4. Jinak zjednodušená čínština.
 
 Znak, který ve zvoleném písmu chybí, se nikdy nepřebírá z některého ze zbývajících tří. Zůstane obrázkem. Kana nebo hangul, které zvolenému písmu chybí, například korejská slova v řádku označeném jako japonský, stále mohou pocházet z japonského nebo korejského písma, ale jen pokud by dané písmo nevykreslilo žádný sdílený znak řádku.
 
-Na stránce má plátno obsahující dva z těchto jazyků v seznamu obě písma a prohlížeč vykresluje sdílené znaky prvním z nich. Export vykresluje každý úsek jeho vlastním písmem.
+Na stránce má plátno se dvěma z těchto jazyků v seznamu obě písma a prohlížeč kreslí společné znaky tím prvním. Export kreslí každý úsek jeho vlastním písmem.
 
 <!--i:eti-download-->
 ## Kdy se písmo stahuje
 
-Nic se nestahuje, dokud dokument neobsahuje znak, který žádné písmo jeho designového systému neumí vykreslit. Symbol v anglickém řádku, například ★ nebo ※, nikdy nevyvolá stažení čínského, japonského ani korejského písma.
+Nic se nestahuje, dokud dokument neobsahuje znak, který neumí nakreslit žádné písmo jeho designového systému. Symbol v anglickém řádku, například ★ nebo ※, čínské, japonské ani korejské písmo nikdy nestáhne.
 
 Když dokument poprvé potřebuje záložní písmo, Lolly stáhne právě toto písmo a uchová ho na tvém zařízení. Japonský dokument stáhne jen japonské písmo, 2,2 MB, a dokument v tradiční čínštině písmo pro tradiční čínštinu o velikosti 3,8 MB. Od té chvíle se dané písmo vykresluje offline a zůstává i po úklidu katalogu. Písmo se uchovává se soubory katalogu, nikdy mezi tvými nahranými písmy, a neobjeví se v seznamu písem tvé značky.
 
@@ -65,11 +65,11 @@ Příkazový řádek, terminálová aplikace a MCP server čtou stejné soubory 
 <!--i:eti-eye-->
 ## Na stránce a v exportu
 
-Stránka používá stejné záložní písmo jako export, takže řádek s takovými písmeny má v obou stejnou šířku. Jen na tomto plátně Lolly přidá záložní písmo za vlastní písma designového systému a před jakékoli systémové písmo. Nástroj, který nastavuje vlastní seznam písem ve stylech nebo na svých prvcích, dostane záložní písmo na stejné místo. Plátno, které pokrývá designový systém, si ponechá seznam písem beze změny.
+Stránka používá stejné záložní písmo jako export, takže řádek s takovými znaky má v obou stejnou šířku. Jen na tomto plátně Lolly přidá záložní písmo za písma designového systému a před systémová písma. Nástroj, který si nastavuje vlastní seznam písem ve stylech nebo na prvcích, dostane záložní písmo na stejné místo. Plátno, které designový systém pokrývá, si nechá seznam písem beze změny.
 
 Stránka ponechá seznam písem beze změny, pokud začíná systémovým písmem, například `system-ui` nebo Helvetica, protože export vykresluje tento text písmy designového systému, zatímco stránka ne.
 
-V PDF se slova mění na obrysy v záložním písmu při jakémkoli nastavení textu, protože živý text PDF nemůže obsahovat znakovou sadu, která vloženému písmu chybí. V SVG, EMF, EPS, DXF a WMF se mění na obrysy, kdykoli se text převádí na obrysy. Pokud text zůstává živý, vykreslují ho vlastní písma čtečky. Když záložní písmo vykreslí část exportu, panel exportu ukáže poznámku například:
+V PDF se slova změní na obrysy v záložním písmu při jakémkoli nastavení textu, protože živý text v PDF neumí zobrazit písmo světa, které vložený font nemá. V SVG, EMF, EPS, DXF a WMF se změní na obrysy vždy, když se text převádí na obrysy. Když text zůstane živý, nakreslí je písma v zařízení čtenáře. Pokud část exportu nakreslilo záložní písmo, ukáže panel exportu poznámku, například:
 
 > Japonský text je vykreslen písmem Noto Sans JP, protože písma tohoto designového systému tato písmena neobsahují.
 
@@ -78,12 +78,12 @@ Příkazový řádek vypisuje stejnou větu jako poznámku.
 <!--i:eti-image-->
 ## Co zůstává obrázkem
 
-Znak mimo čtyři národní sady, například 𠮷 nebo doplňkový znak pro Hongkong, nemá záložní písmo. Vzácné znaky jako 𠮷, znaky přidané pro Hongkong jeho doplňkovou sadou i písma bez záložního písma, například tamilské, etiopské nebo syrské, se zpracovávají stejně. Záložní písmo nemají ani písma jako tamilské, etiopské nebo syrské. V PDF se řádek obsahující takový text vloží jako obrázek s rozlišením 300 dpi a panel exportu uvede použitá písma. V SVG zůstává úsek živým textem, který vykreslují vlastní písma čtečky.
+Znak mimo čtyři národní sady, například 𠮷 nebo doplňkový znak pro Hongkong, záložní písmo nemá. V PDF se řádek s takovým textem vloží jako obrázek v 300 dpi a panel exportu vypíše, kterých písem světa se to týká. V SVG zůstane úsek živým textem, který nakreslí písma v zařízení čtenáře.
 
 ::: details V exportech EPS, WMF a EMF
 EPS, WMF nebo EMF se zapnutým **Outline fonts** nemá živý text, který by šlo použít jako náhradu, takže se úsek také vloží jako obrázek s rozlišením 300 dpi. Obrázek vykreslí barvu textu jen tam, kde jsou písmena, takže pozadí prosvítá. Panel exportu uvede použitá písma. Obrázek se vykresluje jen vzpřímeně, takže otočený nebo zešikmený úsek zastaví export se zprávou, která tento úsek cituje. Ve WMF nebo EMF tvoří obrázek dvojice bitmapových operací, maska a vykreslení. Microsoft Office a LibreOffice je vykreslují správně. Aplikace, která je ignoruje, například Inkscape, zobrazí slova na bílém obdélníku.
 
-EMF s vypnutým **Outline fonts** zachovává takový úsek jako živý text, který vykreslují vlastní písma čtečky. Výjimkou je úsek, který živý text EMF nemůže obsahovat, například text s prostrkáním. Lolly tento úsek převede na obrysy, takže úsek, který žádné písmo neumí vykreslit, se i tam vloží jako obrázek.
+EMF s vypnutou volbou **Obrysová písma** nechá takový úsek jako živý text, který nakreslí písma v zařízení čtenáře. Výjimkou je úsek, který živý text v EMF neumí zachytit, například text s prostrkáním. Ten Lolly převede na obrysy, takže úsek, který neumí nakreslit žádné písmo, se i tam vloží jako obrázek.
 :::
 
 ::: warning Export DXF se zastaví u textu, který žádné písmo neumí vykreslit
@@ -98,6 +98,6 @@ Karta **Before you export** v Lolly Design a kontroly `render` příkazu `lolly 
 <!--i:eti-stamp-->
 ## Licence a uvedení autorství
 
-Každé záložní písmo je pod licencí SIL Open Font License 1.1. Každý záznam katalogu uvádí tuto licenci s hashem licenčního textu, takže pravidla práv v [Tvůrčí práva a uvedení autorství](/info/creative-rights.html) čtou licenci stejně jako u jakéhokoli jiného písma. Licenční texty jsou vedle písem. Soubory Noto Sans nedeklarují žádný Reserved Font Name. Čínská, japonská a korejská písma patří Adobe a vyhrazují název Source. Zkrácené soubory si ponechávají názvy Noto, které tento název nepoužívají.
+Každé záložní písmo má licenci SIL Open Font License 1.1. Každá položka katalogu tuto licenci zaznamenává s otiskem jejího textu, takže ji pravidla na stránce [Práva k dílům a uvedení autorů](/info/creative-rights.html) čtou jako u kteréhokoli jiného písma. Texty licencí leží vedle písem. Soubory Noto Sans nemají žádný Reserved Font Name. Čínské, japonské a korejské písmo je od Adobe a vyhrazuje si název Source. Zkrácené soubory si nechávají názvy Noto, které tento název nepoužívají.
 
-Licence uvádí, že se její podmínky nevztahují na dokumenty vytvořené pomocí těchto písem. Export obsahuje jen obrysy použitých písmen stejně jako u vlastních písem designového systému. Lolly pro záložní písmo nepřidává program písma, údaj o autorství ani nový záznam pověření k obsahu.
+Podmínky licence se nevztahují na dokumenty vytvořené s těmito písmy. Export obsahuje jen obrysy znaků, které používá, stejně jako u vlastních písem designového systému. Kvůli záložnímu písmu Lolly nepřidává žádný program písma, uvedení autora ani novou položku Content Credential.

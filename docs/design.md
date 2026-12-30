@@ -129,7 +129,7 @@ Click your first point to close the shape. Press `Enter` to keep a line open. Yo
 :::
 
 ::: details Spline types and corners
-**Spline type** decides the curve that runs through your points.
+**Spline type** sets the curve that runs through your points.
 
 | Type | What it does |
 |---|---|
@@ -160,7 +160,7 @@ Select two or more shapes, right-click the canvas and choose one of these:
 - **Outline stroke…** turns a stroke into a filled shape with the same weight.
 - **Offset path…** grows the outline, or shrinks the outline with a negative number.
 - **Simplify** rebuilds a path with fewer segments.
-- **Fill rule** on the stroke panel decides if overlapping outlines fill (*non-zero*) or make holes (*even-odd*).
+- **Fill rule** on the stroke panel sets whether overlapping outlines fill (*non-zero*) or make holes (*even-odd*).
 
 The result is a path of Bezier curves that you can edit with the pen. The original spline type is gone. Two shapes that do not overlap cannot intersect, so nothing changes. Text and image boxes have no outline and are skipped.
 :::

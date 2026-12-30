@@ -155,7 +155,7 @@ lolly validate ./out.svg --trust-anchor=./signing-cert.pem
 Without the pin, the same file reads untrusted, with a reason. Each kind of signer has its own verdict and fix:
 
 ::: figure cli-signing-trust
-What a recipient's `lolly validate` says about each kind of signer, and the fix for each.
+What a recipient's `lolly validate` reports about each kind of signer, and the fix for each.
 :::
 
 `validate` printed these lines with no `--trust-anchor`:
@@ -188,7 +188,7 @@ LOLLY_TRUST_ANCHOR=/etc/lolly/corp-root.pem:/etc/lolly/partner-root.pem lolly va
 <!--i:eti-cpu-->
 ## Sign in CI
 
-Two variables carry the PEM **text** instead of a path, for runners with no persistent filesystem:
+Two variables take the PEM **text** instead of a path, for runners with no persistent filesystem:
 
 ```yaml
 env:
@@ -210,7 +210,7 @@ This applies to both variables. `set -x` in a step prints the whole key.
 
 Restrict which branches can read the secret, so a pull request from a fork cannot sign as you. Give the pipeline its own identity (`release-bot@…`) rather than a person's.
 
-A release gate should check the identity as well as the signature. `--json` on `validate` carries `result.files[].resolved.trusted` and `.identity`:
+A release gate should check the identity as well as the signature. `--json` on `validate` gives `result.files[].resolved.trusted` and `.identity`:
 
 ```bash
 lolly validate ./out.png --trust-anchor=./signing-cert.pem --json \
@@ -219,7 +219,7 @@ lolly validate ./out.png --trust-anchor=./signing-cert.pem --json \
 
 Signing uses two of the [usual exit codes](/info/cli-reference.html#exit-codes): `2` for a misconfigured identity (missing chain, unreadable file, mismatch, expired, bad chain order, wrong algorithm) and `6` for a missing or wrong passphrase. They differ so a pipeline that can fetch a secret can tell "give me the passphrase" from "you configured this wrong".
 
-A signed file is never byte-reproducible. A fixed identity removes the fresh certificate, but every credential still carries a fresh timestamp and manifest id. For identical bytes, render with `--no-provenance` and sign a separate copy. The render, the input digest, the exit codes and the JSON envelope's shape are deterministic.
+A signed file is never byte-reproducible. A fixed identity removes the fresh certificate, but every credential still has a fresh timestamp and manifest id. For identical bytes, render with `--no-provenance` and sign a separate copy. The render, the input digest, the exit codes and the JSON envelope's structure are deterministic.
 
 <!--i:eti-sliders-->
 ## The two flags and five variables
@@ -239,7 +239,7 @@ Lolly expands a leading `~` in either path, as `--trust-anchor` does, because a 
 <!--i:eti-monitor-->
 ## When a render uses the browser
 
-When a render goes to the paint tier ([what renders where](/info/cli-rendering.html#what-the-cli-can-render)), the web shell normally stamps the credential with its own on-device key. The web shell cannot sign with your identity: your key is a handle that cannot leave this process, and there is no way to pass the key to a browser over a URL. With `--sign-key`, the CLI applies the credential over the finished bytes, with your identity, in place of the web shell's. The web shell's credential records the pictures placed in the file, AI-made ones included, so the CLI reads that record first and writes the same ingredients into your credential. On a PDF the web shell's credential is removed before yours goes on, so the file holds one. On a TIFF the web shell writes none. The only other visible difference: the manifest records the CLI (`surface: cli`) rather than the web shell.
+When a render goes to the paint tier ([what renders where](/info/cli-rendering.html#what-the-cli-can-render)), the web shell normally stamps the credential with its own on-device key. The web shell cannot sign with your identity: your key is a handle that cannot leave this process, and there is no way to pass the key to a browser over a URL. With `--sign-key`, the CLI applies the credential over the finished bytes, with your identity, in place of the web shell's. The web shell's credential records the pictures placed in the file, AI-made ones included, so the CLI reads that record first and writes the same ingredients into your credential. On a PDF the web shell's credential is removed before yours goes on, so the file has one. On a TIFF the web shell writes none. The only other visible difference: the manifest records the CLI (`surface: cli`) rather than the web shell.
 
 This browser path was tested against a real browser in November 2026 (`tests/cli-credential-carry.browser.test.ts`). The other examples here use the browser-free path.
 
@@ -266,7 +266,7 @@ Each message is the exact text the CLI prints.
 | `The passphrase for the signing key at … is wrong (the key did not decrypt).` (exit 6) | Wrong passphrase. | Check the secret. The message never echoes what you supplied. |
 | `--no-provenance turns every provenance mark off, but --sign-key/--sign-cert asks for a signed credential.` | Two contradicting instructions. | Drop one. |
 | `A signing identity is configured, but Content Credentials are off for this run…` | The identity loaded, but the tool or the run has credentials off, so nothing was signed. | Drop `--c2pa=off`, or accept that this tool never signs (`privacy: 'on-device'` tools do not). |
-| `Warning: format "dxf" has no C2PA container - Content Credentials skipped.` | The format cannot carry a credential. Because you asked for one, the skip is a warning. | Export a format that can: `pdf`, `pdf-cmyk`, `png`, `apng`, `jpg`, `jpeg`, `gif`, `svg`, `svgz`, `tiff`, `cmyk-tiff`, `webp`, `avif`, `mp4`, `m4a`, `webm`, `mp3`, `wav`, `ogg`, `opus`, `flac` or the text formats `html`, `js`, `css` and `md`. `webm` (a Matroska part), `ogg`/`opus` (a `C2PA=` comment field) and `flac` (an application metadata block) are Lolly's own places for the manifest, so only Lolly's verifier reads those back. An `svgz` carries its credential in the compressed SVG, which `c2patool` reads once the file is decompressed. The text formats use the C2PA 2.4 text bindings, and the rest verify in third-party tools. |
+| `Warning: format "dxf" has no C2PA container - Content Credentials skipped.` | The format has no place for a credential. Because you asked for one, the skip is a warning. | Export a format that can: `pdf`, `pdf-cmyk`, `png`, `apng`, `jpg`, `jpeg`, `gif`, `svg`, `svgz`, `tiff`, `cmyk-tiff`, `webp`, `avif`, `mp4`, `m4a`, `webm`, `mp3`, `wav`, `ogg`, `opus`, `flac` or the text formats `html`, `js`, `css` and `md`. `webm` (a Matroska part), `ogg`/`opus` (a `C2PA=` comment field) and `flac` (an application metadata block) are Lolly's own places for the manifest, so only Lolly's verifier reads those back. An `svgz` has its credential in the compressed SVG, which `c2patool` reads once the file is decompressed. The text formats use the C2PA 2.4 text bindings, and the rest verify in third-party tools. |
 :::
 
 <!--i:eti-shield-check-->

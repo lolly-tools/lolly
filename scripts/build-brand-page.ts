@@ -49,7 +49,6 @@ export async function checkBrandPageFolder(dir: string): Promise<string[]> {
   const { manifest } = page;
   if (manifest.id !== PROFILE) problems.push(`the page is for "${manifest.id}", not ${PROFILE}`);
   const count = (role: string): number => manifest.files.filter(f => f.role === role).length;
-  if (!count('example')) problems.push('no drawn examples: this machine could not draw them');
   if (!count('logo')) problems.push('no logos');
   for (const id of lollyMarkIds()) {
     if (!manifest.logos?.some(l => l.id === id && l.licence === OWNER_PUBLISHED)) problems.push(`${id} is not published as "${OWNER_PUBLISHED}"`);

@@ -2,105 +2,149 @@
 
 <a id="batch-and-multi-edit"></a>
 
-**Lolly Batch** lager mange versjoner av ett design, som et kort på et dusin språk eller alle størrelser av en banner. **Lolly Multi-edit** gjør én endring, som en ny dato eller overskrift, i flere forskjellige lagrede design.
+**Lolly Batch** lager mange versjoner av ett design, for eksempel en plakat for hver by. **Lolly Multi-edit** gjør én endring, for eksempel en ny dato, i flere lagrede design.
 
-Begge kjører på enheten din og eksporterer gjennom den samme gjengivelsesveien som verktøyene.
-
-::: cols
-## Batch
-
-- Én mal, mange rader. Hver rad er ett sett med inndata og lager én fil.
-- Fyll radene ved å skrive, lime inn fra et regneark eller importere en CSV.
-- Ingen grense for antall rader; 50 vises per side.
-- Åpnes fra **Lolly Batch** i toppfeltet i Projects (`#/batch`).
-
-<a id="multi-edit"></a>
-## Lolly Multi-edit
-
-- To til åtte forskjellige lagrede design, side om side som levende kort.
-- Ett sidepanel redigerer inndataene de deler, deretter hvert korts egne.
-- Hvert design lagres tilbake der det kom fra.
-- Åpnes fra **Edit together** i markeringslinjen i Projects.
+::: try city-guangzhou city-dubai city-prague
 :::
+
+<a id="batch"></a>
 
 <!--i:eti-table-->
-<a id="make-many-versions-of-one-design"></a>
-
 ## Lag mange versjoner av ett design
 
-Åpne **Projects**-visningen og trykk **Batch** i toppfeltet. Rutenettet starter med én rad. Velg en mal i den raden, og dupliser deretter raden eller lim inn data fra et regneark. Når Batch åpnes fra en mappe, tar det deg tilbake til den mappen.
-
-![Batch med et nytt rutenett: filnavnet og radverktøyene øverst, og den første radens malliste åpen med verktøyene du kan velge](/t/url-shot?url=%2F%23%2Ftool%2Fcertificate%3FcertKind%3Dappreciation%26style%3Dmodern%26firstname%3DNadia%26lastname%3DOkafor%26awardtopic%3DStage%2520crew%252C%2520Form%2520Brisbane%26awarddate%3D2027-07-17%26presenter%3DMaya%2520Lindqvist%26presenterTitle%3DFestival%2520director%26company%3DForm%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522morning%2522%257D%26options&width=1240&height=480&dpi=192&waitMs=5000&walker=1&format=svg&dark=1&drive=click%3A.export-more-actions%20%3E%20summary%3Bclick%3A%5Bdata-action%3D%22open-in-batch%22%5D%3Bwait%3A4000%3Bclick%3A%5Bdata-select-row%3D%22r1%22%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-clear-selection%5D%3Bclick%3Atd%5Bdata-row%3D%22r2%22%5D%5Bdata-col%3D%22firstname%22%5D%3Bpress%3AS%3Bpress%3Aa%3Bpress%3Am%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r2%22%5D%5Bdata-col%3D%22lastname%22%5D%3Bpress%3AL%3Bpress%3Ae%3Bpress%3Ae%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r3%22%5D%5Bdata-col%3D%22firstname%22%5D%3Bpress%3AI%3Bpress%3An%3Bpress%3Ae%3Bpress%3As%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r3%22%5D%5Bdata-col%3D%22lastname%22%5D%3Bpress%3AC%3Bpress%3Ao%3Bpress%3As%3Bpress%3At%3Bpress%3Aa%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r4%22%5D%5Bdata-col%3D%22firstname%22%5D%3Bpress%3AT%3Bpress%3Aa%3Bpress%3Ar%3Bpress%3Ai%3Bpress%3Aq%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r4%22%5D%5Bdata-col%3D%22lastname%22%5D%3Bpress%3AA%3Bpress%3Az%3Bpress%3Ai%3Bpress%3Az%3Bpress%3ATab%3Bclick%3A%5Bdata-pro-lens%3D%22sheet%22%5D%3Bclick%3A%23lolly-unsigned-catalog%20.close-btn&filename=use-batch-toolbar)
-
-**Fyll radene.** Skriv i en celle eller lim inn en blokk fra Excel, Google Sheets eller et annet regneark. **Import CSV** legger til rader eller erstatter batchen. Når du limer inn i en celle med eksportinnstillinger, spør Lolly hvilken inndata hver innlimte kolonne skal fylle. **Export CSV** skriver rutenettet til fil. Åpne **Columns** under rutenettet for å vise flere inndata, eller bredde, høyde, enhet og DPI per rad. **Fill**-popoveren for en tall-, tekst- eller valgkolonne har også en **Design token**-del som knytter ett token til alle radene i kolonnen ([Knytt til mange dokumenter samtidig](/info/token-workflows.html#link-many-documents-at-once)).
-
-**Angi utdata.** Verktøylinjen angir zip-filens navn, **Default format**, enheter og DPI for alle radene. Formatmenyen er eksportpanelets grupperte liste over formatene katalogen tilbyr og nettleseren støtter. En rad med eget format, egen størrelse eller eget filnavn beholder sin egen innstilling.
-
-**Gjengi.** **Render all** eksporterer alle radene til én `.zip`. Når rader er valgt, virker **Render selected**, **Export selected CSV** og **Print selected rows** bare på disse radene. Fjern markeringen for å arbeide med hele batchen igjen. **Print sheet** legger radene ut på et ark som kan skrives ut. **Batch activity** rapporterer hver import og gjengivelse og kan foldes sammen.
-
-**Behold batchen.** **Sessions** lagrer alle radene i rutenettet som en navngitt batchøkt, uansett hva som er valgt. Økten åpnes igjen fra Projects. **Folders…** i samme meny åpner en Projects-mappe som rader, én per lagret økt; hvert filnavn inneholder mappestien.
-
-::: details Velge rader og celler
-Velg rader med avkrysningsboksene, eller Shift-klikk på en avkrysningsboks for et område. Avkrysningsboksen i toppfeltet velger gjeldende side, og **Select all *N* rows** tar også med radene på andre sider. Markeringene beholdes når du bytter side. **Edit input**, **Duplicate** og **Remove** virker på de valgte radene, og **Undo remove** gjenoppretter radene som sist ble fjernet. Fra en celle med fokus velger Shift+Space den raden, og Escape fjerner markeringen.
-
-Dra over celler, Shift-klikk på en celle eller bruk Shift+piltaster for å velge et rektangel. **Copy cells**, eller Ctrl+C / Command+C, kopierer verdiene for et regneark. Ctrl+A / Command+A fra en celle med fokus velger alle synlige kolonner på alle sider; fra en rads avkrysningsboks velger samme snarvei alle radene. Å velge celler lar avkryssede rader forbli avkrysset. Dobbeltklikk på en celle eller trykk Enter for å redigere teksten. Lim inn et rektangel fra utklippstavlen, eller lim inn én verdi for å fylle alle valgte celler; tomme celler og tekst over flere linjer beholder posisjonene sine.
+::: steps
+- <!--i:eti-image--> **Velg et design.** Trykk på **Make many versions** i eksportpanelet til et verktøy, eller åpne [Lolly Batch](/#/batch) og velg en mal.
+- <!--i:eti-table--> **Fyll radene.** Skriv, lim inn celler fra et regneark eller trykk på **Importer CSV**.
+- <!--i:eti-eye--> **Se på en rad.** Trykk på øyet ved siden av malen.
+- <!--i:eti-download--> **Trykk på Rendre.** Alle radene lastes ned i én `.zip`.
 :::
 
-### Start from a recording
+![Et ark i Batch med fire diplomer, ett navn på hver rad](/t/url-shot?url=%2F%23%2Ftool%2Fcertificate%3FcertKind%3Dappreciation%26style%3Dmodern%26firstname%3DNadia%26lastname%3DOkafor%26awardtopic%3DStage%2520crew%252C%2520Form%2520Brisbane%26awarddate%3D2027-07-17%26presenter%3DMaya%2520Lindqvist%26presenterTitle%3DFestival%2520director%26company%3DForm%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522morning%2522%257D%26options&width=1240&height=480&dpi=192&waitMs=5000&walker=1&format=svg&dark=1&drive=click%3A.export-more-actions%20%3E%20summary%3Bclick%3A%5Bdata-action%3D%22open-in-batch%22%5D%3Bwait%3A4000%3Bclick%3A%5Bdata-select-row%3D%22r1%22%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-clear-selection%5D%3Bclick%3Atd%5Bdata-row%3D%22r2%22%5D%5Bdata-col%3D%22firstname%22%5D%3Bpress%3AS%3Bpress%3Aa%3Bpress%3Am%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r2%22%5D%5Bdata-col%3D%22lastname%22%5D%3Bpress%3AL%3Bpress%3Ae%3Bpress%3Ae%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r3%22%5D%5Bdata-col%3D%22firstname%22%5D%3Bpress%3AI%3Bpress%3An%3Bpress%3Ae%3Bpress%3As%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r3%22%5D%5Bdata-col%3D%22lastname%22%5D%3Bpress%3AC%3Bpress%3Ao%3Bpress%3As%3Bpress%3At%3Bpress%3Aa%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r4%22%5D%5Bdata-col%3D%22firstname%22%5D%3Bpress%3AT%3Bpress%3Aa%3Bpress%3Ar%3Bpress%3Ai%3Bpress%3Aq%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r4%22%5D%5Bdata-col%3D%22lastname%22%5D%3Bpress%3AA%3Bpress%3Az%3Bpress%3Ai%3Bpress%3Az%3Bpress%3ATab%3Bclick%3A%5Bdata-pro-lens%3D%22sheet%22%5D%3Bclick%3A%23lolly-unsigned-catalog%20.close-btn&filename=use-batch-toolbar)
 
-Velg utdrag fra et lyd- eller videoopptak på enheten din.
+For en kampanje i flere kanaler, størrelser og språk bruker du [Content Matrix og Campaign Factory](/info/content-factory.html).
 
-**More actions → Start from a recording**
+::: details Fyll rader fra Excel, Google Sheets eller Airtable
+- **Lim inn** en blokk med celler, eller importer en `.csv`- eller `.xlsx`-fil. Importen legger til rader eller erstatter batchen.
+- **Koble til et ark** med **Flere handlinger** og så **Connect sheet**, for Google Sheets, Airtable eller en arbeidsbok.
+- **Spalter**, under rutenettet, viser flere felt. **Fyll**-knappen til en kolonne fyller hele kolonnen, og **Designtoken** der kobler en farge eller størrelse til et token ([Koble mange dokumenter på én gang](/info/token-workflows.html#link-many-documents-at-once)).
+- Limer du inn i en celle med eksportinnstillinger, spør Lolly hvilket felt hver kolonne skal fylle.
+:::
+
+::: details Angi filnavn, formater og størrelser
+**Eksportinnstillinger**, ved siden av **Rendre**, har navnet på ZIP-filen, standardformatet, enhetene og DPI. Der kan du også eksportere radene som CSV eller sende dem til et utskriftsark.
+
+Åpne **Spalter** for å gi hver rad egen bredde, høyde, enhet og DPI. En rad med eget format, egen størrelse eller eget filnavn bruker ikke standardverdiene.
+:::
+
+::: details Velge rader og celler
+- **Rader.** Kryss av for en rad, eller Shift-klikk på en ny avkrysningsboks for et område. Den øverste avkrysningsboksen velger siden, og **Select all *N* rows** tar med de andre sidene. Bruk så **Apply to selected**, **Edit input**, **Duplikat**, **Fjern**, **Export selected CSV** eller **Print selected rows**. **Undo remove** henter tilbake de siste radene.
+- **Celler.** Dra, Shift-klikk eller bruk Shift+piltastene. **Copy cells** (Ctrl+C eller Command+C) kopierer dem til et regneark. Én innlimt verdi fyller alle de valgte cellene.
+- **Taster.** Enter redigerer en celle. Shift+mellomrom velger raden. Ctrl+A eller Command+A velger alle cellene på alle sidene, eller alle radene når du står i en avkrysningsboks. Escape fjerner utvalget.
+:::
+
+::: details Lagre en batch, eller åpne en mappe som rader
+**Økter** lagrer alle radene i rutenettet som én batch i Prosjekter. **Folders…**, i den samme menyen, åpner en mappe i Prosjekter med én rad for hvert lagrede arbeid.
+:::
+
+::: details Bruk de samme innstillingene igjen
+Etter en nedlasting har **Make another** i eksportpanelet to valg. **Same settings with a different file** beholder innstillingene for resultatet. **A different use for this piece** åpner designet i Batch slik at du kan endre størrelse eller format.
+
+For å lagre et oppsett i Batch velger du rader og åpner **Flere handlinger → Saved setups**, eller trykker på **Alt+Shift+R**. Et oppsett har malversjonen, format, størrelse, enhet, DPI og innstillingene du krysser av for, men ikke innholdet. **Pin** beholder opptil ti oppsett ved siden av de ti nyeste.
+
+**Apply to selected** viser filnavn, størrelser og prøver før du gjengir. Hvis en rad mislykkes, gjengir **Prøv igjen** originalen på nytt. For å bruke en rettelse redigerer du raden og velger **Review corrected row**.
+:::
+
+::: details Batch eller Rendre mappe
+Vil du gjengi lagret arbeid på nytt uten et rutenett, velger du det i Prosjekter og trykker på **Rendre utvalg**, eller velger **Rendre mappe** ([Finn noe du har lagret](/info/find-your-work.html#find-something-you-saved)).
+:::
+
+### Begynn med et opptak
+
+Gjør et foredrag eller et intervju om til sitatkort og audiogrammer.
+
+1. Velg **Flere handlinger** og så **Start from a recording**, og velg en lyd- eller videofil.
+2. **Spill av** hvert utdrag og kryss av for dem du vil beholde.
+3. Velg **Quotes**, **Audiograms** eller begge, og så **Legg til**. Hvert utdrag blir en rad.
+
+Sjekk navn og tall, for talegjenkjenning kan høre feil.
+
+::: details Filstørrelse, talemodell og Content Credentials
+Lolly finner utdragene på enheten din. Første gang lastes talemodellen ned. Filer på opptil 250 MB virker. Pilene på et utdrag flytter starten og slutten ett ord om gangen.
+
+En Quote-rad lar navnet på den som snakker, stå tomt slik at du kan fylle det ut. En Audiogram-rad har teksting og gjengis som MP4, og lydklippet lagres i ressursene dine.
+
+Så lenge **Content Credentials** er krysset av, [registrerer hvert klipp og audiogram hvilket opptak det kommer fra](/info/exporting.html#content-credentials-c2pa). I en terminal bruker du [`lolly moments`](/info/cli-files.html#find-the-moments-in-a-recording).
+:::
 
 ### Fargevarianter og temaer per rad
 
-Hver rad beholder sine egne temavalg: lyst eller mørkt, og en fargevariant når designsystemet har dem. En rad som åpnes fra Projects, en mappe eller en lagret batch, gjengis og forhåndsvises med valgene økten ble lagret med. Utskriftsarket, en duplisert rad og en utfylt rad beholder dem.
+Gi hver rad sin egen fargevariant, eller lys og mørk, i kolonnen `_themes` i CSV-filen. For eksempel `{"":"dark","colourway":"beach"}`. Rutenettet har ingen kontroll for dette ennå. En rad fra et lagret arbeid beholder valgene arbeidet ble lagret med.
 
-En CSV har valgene i en `_themes`-kolonne etter størrelseskolonnene. Kolonnen har samme JSON som lenkeparameteren `_themes`, for eksempel `{"":"dark","colourway":"beach"}`. En tom celle, eller `{}`, betyr designsystemets standardverdier. Kolonnen skrives bare når en rad har valg. Ved import oppføres en celle som ikke inneholder gyldige temavalg som et problem, og raden gjengis med standardverdiene.
+::: details Tomme celler, feil og terminalen
+En tom celle eller `{}` bruker standardvalgene i designsystemet. En celle Lolly ikke kan lese, står som et problem, og raden bruker standardvalgene.
 
-::: note Angi valgene for en rad i CSV-en
-Rutenettet har ennå ingen kontroll for å endre valgene for en rad, så angi dem i CSV-en eller i den lagrede økten.
+I en terminal leser `lolly batch rows.csv --document=card.json` den samme kolonnen.
+
+- En `theme`-kolonne tar ett navn, for eksempel `beach` eller `dark`. Et navn designsystemet ikke har, stopper batchen før noen fil er skrevet.
+- `--theme=<name>` eller `--_themes=<json>` gjelder alle radene. Radens egen celle går foran.
+- `--export=<format>` eller `--format=<format>` angir formatet for alle radene. Radens egen `format`-celle går foran.
+- `--themes` virker ikke med en batch, fordi det skriver én fil for hvert tema.
 :::
 
 ### Et språk for hver rad
 
-Et verktøy som skriver sin egen tekst, som Certificate, kan ta imot en `language`-kolonne med en kort språkkode som `de`, `ja` eller `ar`. Hver rad skriver da teksten og datoen på det språket. Arabiske og urdu-rader settes opp fra høyre mot venstre. En tom celle følger appens språk. Et språk Lolly ennå ikke har en oversettelse for, skrives på engelsk, inkludert datoen, så et sertifikat blir aldri halvt oversatt.
+Et verktøy med egne tekster, som Certificate, kan ha en `language`-kolonne med en kode som `de`, `ja` eller `ar`. Teksten og datoen kommer da på det språket. Arabisk og urdu leses fra høyre til venstre. En tom celle bruker appens språk, og et språk uten oversettelse kommer på engelsk.
 
-### Translate
+### Oversett rader
 
-Merk radene og velg språk. Sjekk hver kopi før du godtar den.
+1. Kryss av for radene og trykk på **Translate**.
+2. Velg språkene. Hver rad får én kopi for hvert språk.
+3. Åpne **Exceptions**. Rett et utkast i arket, eller trykk på **Accept**.
 
-**Translate → Exceptions → Accept**
+Chrome og Edge på en datamaskin skriver utkastene på enheten din, og teksten sendes ikke noe sted. I andre nettlesere beholder kopiene den opprinnelige teksten, slik at et menneske kan oversette den.
 
-### Batch eller Render folder
+::: details Hva som oversettes, og samarbeid med en oversetter
+Første gang et språk brukes, lastes det ned til nettleseren.
 
-For å gjengi lagrede økter på nytt, velger du dem i Projects og bruker **Render selection**, eller **Render folder** for en hel mappe. [Finn og gjenopprett arbeidet ditt](/info/find-your-work.html#find-something-you-saved) dekker begge.
+Lenker, `{{placeholders}}`, navn i navnefeltene på en rad og navnene i rommet **Writing** i designsystemet ditt blir som de er. Tabeller inne i en rad, og Design-lag uten et navngitt felt, beholder den opprinnelige teksten.
+
+**Exceptions** viser utkast ingen har godtatt, tall som er endret, og tekst som er kuttet eller svært liten. Den finner ikke tekst som dekker noe annet, så se på forhåndsvisningen også.
+
+For en oversetter trykker du på **Translate** igjen og velger **Eksporter**. Oversetteren fyller ut oversettelseskolonnen i CSV-filen, og **Importer** legger teksten i radene den hører til.
+:::
+
+<a id="multi-edit"></a>
+
+<a id="lolly-multi-edit"></a>
 
 <!--i:eti-layers-->
 ## Rediger flere lagrede design sammen
 
-Kryss av mellom to og åtte lagrede økter i **Projects** og velg **Edit together** fra markeringslinjen. De åpnes side om side som levende kort på `#/multi?s=<slot>,<slot>…`. Hvert kort er en faktisk gjengivelse av økten og viser hva som blir eksportert.
+1. I **Prosjekter** velger du fra to til åtte lagrede design og trykker på **Rediger sammen**. I Batch velger du rader og trykker på **Edit side by side**.
+2. Endre et felt under **Delt**. Alle design med det feltet endres.
+3. Klikk på et kort for å endre bare det designet.
+4. Trykk på **Lagre alle**, eller **Last ned alle** for én `.zip`.
 
-Ett sidepanel styrer dem alle:
+Hvert kort beholder sin egen fargevariant og sitt eget lyse eller mørke utseende.
 
-- <!--i:sliders--> **Shared** kommer først: alle inndata som to eller flere av øktene definerer på samme måte (samme ID, type og begrensninger, regelen batchrutenettet bruker for kolonnene sine). En endring i en felles kontroll når alle økter som definerer inndataen, direkte på hvert kort. To økter fra samme verktøy deler alt; to forskjellige verktøy deler bare inndataene de har til felles. **Input actions**-menyen på Shared-kortet knytter et designtoken til alle økter som definerer inndataen.
-- <!--i:document--> Under Shared-kortet inneholder **ett sammenfoldet kort per økt** alle øktens egne inndata, som i verktøyets eget sidepanel, med en kompakt eksportblokk: **Format**, **W** / **H**, **Unit**, **DPI** og **Download**. Denne Download lagrer økten først og gjengir deretter filen med samme filnavn, format og Content Credentials som den ville fått fra verktøyet.
-- <!--i:search--> **Filter inputs…** øverst begrenser kontrollene på alle kortene samtidig.
+::: details Delte felt, enkeltdesign og tastatursnarveier
+- **Delt** har feltene som to eller flere design har felles. To design fra samme verktøy har alle feltene felles.
+- Hvert design har sitt eget sammenfoldede kort med de andre feltene, formatet, størrelsen og **Last ned**.
+- Klikk på tekst, en pris eller en logo i et design for å gå til feltet. **Alt+Click** går til det samme feltet under **Delt**.
+- **Alt+ArrowUp** og **Alt+ArrowDown** flytter til samme felt i forrige eller neste design.
+- **Filtrer felt…** begrenser alle kortene på én gang. **Inndatahandlinger**, under **Delt**, kobler et designtoken i alle designene.
+- **Side** blar gjennom design med flere sider. **Play / Pause** og tidslinjen kjører alle videoene samtidig.
+:::
 
-Klikk på et kort (eller trykk Enter på kortet) for å åpne øktens kort i sidepanelet. **Save all** skriver hver økt tilbake til sin egen lagringsplass. **Download all** lagrer først og gjengir deretter settet til én zip, slik **Render selection** gjør i Projects, og tilbyr valgfri passordlås.
-
-Hvert kort tegnes med temavalgene til sin egen økt, også et verktøy som er plassert inne i designet. Appen rundt kortene beholder sine egne farger. **Save all**, nedlastingene, **Batch grid** og **Send to Print Sheet** beholder valgene til hver økt.
-
-### Begrensninger
-
-- **Maksimalt åtte.** Hvert kort starter sitt eget aktive kjøremiljø, og åtte kort reagerer fortsatt raskt. En lenke som ber om flere, eller om en økt som ikke lenger finnes, sier fra og laster ikke inn settet delvis.
-- **Lenken er lokal.** Den angir dine egne lagringsplasser og åpner det settet på nytt på denne enheten. Den er ikke en delingslenke.
-- **For større sett** velger du **Edit as sheet** i samme markeringslinje. Det åpner utvalget som rader i batchrutenettet (`#/batch?s=…`), uten størrelsesgrense og uten krav om samme verktøy. Mapper holdes utenfor begge: åpne en mappe i rutenettet med **Sessions → Folders…**, eller gjengi en med **Render folder** i Projects.
-- **Søk når ikke Lolly Multi-edit.** Det er den eneste visningen søkefeltet ikke dekker.
+::: details Grenser
+- Lolly Multi-edit åpner opptil åtte design. Har du flere, velger du **Rediger som ark** i Prosjekter for å åpne dem som rader i Batch.
+- En `#/multi`-lenke virker bare på din egen enhet. Du kan ikke dele den.
+- Mapper kan ikke åpnes i Multi-edit. Søkefeltet dekker ikke Multi-edit.
+:::
 
 <!--i:eti-map-pin-->
 ## Veien videre
 
-- **[Eksporter en fil](/info/exporting.html)**: formatene, størrelsene og utskriftsinnstillingene hver rad kan bruke.
-- **[Maler](/info/templates.html)**: utgangspunkter som gir en god første rad.
-- **[Finn og gjenopprett arbeidet ditt](/info/find-your-work.html)**: Projects, mapper og gjengivelse av det du har lagret.
+- [Eksporter en fil](/info/exporting.html)
+- [Maler](/info/templates.html)
+- [Finn og gjenopprett arbeidet ditt](/info/find-your-work.html)

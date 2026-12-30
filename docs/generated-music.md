@@ -179,7 +179,7 @@ Choose a flavour from the chips under the genre button.
 The [music generator guide](/info/music-generator.html) has every control. To open a station there, press **Open in the music generator** in the player.
 
 ::: details Track length, blocked instruments and older links
-- **Length.** A track holds whole tunes. If the length you choose ends partway through a tune, that tune is cut at the end of a phrase and gets its own ending. A last tune with fewer than 16 bars before its ending is left out.
+- **Length.** A track is made of whole tunes. If the length you choose ends partway through a tune, that tune is cut at the end of a phrase and gets its own ending. A last tune with fewer than 16 bars before its ending is left out.
 - **Blocked instruments.** If the composer picks an instrument you blocked, the generator plays another one from the genre and puts that choice in the link. A link that sets a blocked instrument still plays that instrument.
 - **Didgeridoo and Yidaki.** Each has one note, so they turn a part into a drone, a rhythm or calls on that note.
 - **Turntable.** Short notes become stabs and chirps, and longer notes become flares and scratches.

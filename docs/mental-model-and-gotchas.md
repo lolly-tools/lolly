@@ -8,19 +8,19 @@ Lolly keeps tools, design systems, and user uploads in separate layers so one te
 | --- | --- | --- | --- |
 | `.lolly` archive vs. design system | Opening any `.lolly` file replaces the active brand | A `.lolly` archive can hold a saved project, a reusable template, or a design-system pack (`tokens.json`, fonts, logos) | Read the open preview prompt; switch active brands under **Settings > Preferences > Design systems** |
 | CLI flag scoping (`--input.<id>=`) | Every tool input always uses `--<id>=` safely | Reserved flags (`--output`, `--format`, `--width`, `--lang`) win over a bare input flag with the same name | Prefix colliding tool inputs with `--input.`, such as `--input.text=Hello` or `--input.format=square` |
-| Device-wide Assets visibility | Uploading an image scopes that file to one design system | Uploads in **Assets** live on the device and appear across every design system | Use **Logos > Custom marks** in Lolly Design System Setup when a logo belongs to one design system |
-| `SKILL.md` coverage boundaries | `SKILL.md` alone supplies every hex colour and font file | `SKILL.md` carries written brand rules and workflow guidance; font binaries and live token resolution live in the design system | Pair `SKILL.md` with `lolly://design-context` (MCP) or `lolly system status` / `lolly system inspect` (CLI) |
+| Device-wide Assets visibility | Uploading an image scopes that file to one design system | Uploads in **Assets** are stored on the device and appear across every design system | Use **Logos > Custom marks** in Lolly Design System Setup when a logo belongs to one design system |
+| `SKILL.md` coverage boundaries | `SKILL.md` alone supplies every hex colour and font file | `SKILL.md` has written brand rules and workflow guidance; font binaries and live token resolution are in the design system | Pair `SKILL.md` with `lolly://design-context` (MCP) or `lolly system status` / `lolly system inspect` (CLI) |
 | Empty Lolly Work usage charts | Charts fill as soon as people use an app | Lolly 1.3.1 and older apps send no usage counts. Newer web, desktop and mobile apps send them while a member is signed in. The command line and terminal apps send none | Use the **Audit log** and **Connected apps** pages, or send your own events to `POST /api/v1/telemetry` |
 
 ## `.lolly` archives are not all design systems
 
-The `.lolly` extension packages portable Lolly content, not one fixed object type. An exported design holds editable layers; a shared template (**Share with rules**) holds a locked layout plus allowed inputs; and a design-system file holds tokens, fonts, and logos. Importing a design-system file adds a separate design system alongside your existing ones rather than merging two brands together.
+The `.lolly` extension packages portable Lolly content, not one fixed object type. An exported design has editable layers; a shared template (**Share with rules**) has a locked layout plus allowed inputs; and a design-system file has tokens, fonts, and logos. Importing a design-system file adds a separate design system alongside your existing ones rather than merging two brands together.
 
 For partner workflows, see [Working with partners](/info/create/partners.html) and [Co-branded partner portals and agent tokens](/info/manage/partner-portals-mcp.html).
 
 ## `--input.<id>=` prevents CLI flag collisions
 
-On the `lolly` CLI, every tool input is normally passed as `--<id>=<value>` to mirror URL mode parameters. When a tool declares an input whose `id` matches a reserved CLI or export flag, pass `--input.<id>=<value>` so the CLI routes that value to the tool instead of interpreting that value as an export setting.
+On the `lolly` CLI, every tool input is normally passed as `--<id>=<value>` to mirror URL mode parameters. When a tool has an input whose `id` matches a reserved CLI or export flag, pass `--input.<id>=<value>` so the CLI routes that value to the tool instead of interpreting that value as an export setting.
 
 ```bash
 lolly qr-code --input.text="Launch day" --export=svg --output=qr.svg
@@ -30,7 +30,7 @@ Run `lolly describe <tool-id>` to inspect exact input ids, defaults, and formats
 
 ## Device-wide Assets vs. design-system custom marks
 
-Files dropped into **Assets** belong to the device store, not the active design system. Switching between Lolly Demo, Lolly Starter, and an imported brand keeps those uploads visible in pickers across all three. When a mark belongs strictly to one brand and should travel inside that brand's `.lolly` design-system file, add the SVG under **Logos > Custom marks** instead.
+Files dropped into **Assets** belong to the device store, not the active design system. Switching between Lolly Demo, Lolly Starter, and an imported brand keeps those uploads visible in pickers across all three. When a mark belongs strictly to one brand and should be in that brand's `.lolly` design-system file, add the SVG under **Logos > Custom marks** instead.
 
 ## `SKILL.md` vs. live design context
 
@@ -61,11 +61,11 @@ Use `--input.<id>=` whenever a tool input name collides with a reserved CLI or e
 
 ### Why does an image I uploaded still appear after switching design systems?
 
-Uploads placed in **Assets** are stored device-wide and remain offered across every design system. Add brand-specific marks under **Logos > Custom marks** so those marks stay scoped to one design system and travel inside its `.lolly` export.
+Uploads placed in **Assets** are stored device-wide and remain offered across every design system. Add brand-specific marks under **Logos > Custom marks** so those marks stay scoped to one design system and are included in its `.lolly` export.
 
 ### Does importing a `SKILL.md` file install brand fonts and live hex values?
 
-No. `SKILL.md` holds written standards and guidance for people and agents. Live hex resolution, themes, and font files come from the active design system via `lolly://design-context`, `lolly_inspect_tokens`, or a `.lolly` design-system pack.
+No. `SKILL.md` has written standards and guidance for people and agents. Live hex resolution, themes, and font files come from the active design system via `lolly://design-context`, `lolly_inspect_tokens`, or a `.lolly` design-system pack.
 
 ### Does opening a `.lolly` file overwrite my current design system?
 

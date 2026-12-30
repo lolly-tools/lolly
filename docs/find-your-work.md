@@ -183,7 +183,7 @@ When History is full, Lolly first removes the oldest automatic checkpoints of cr
 
 Importing deletes nothing. Where both devices have an item, the later save is kept. Your details on the new device stay, and empty ones are filled in.
 
-::: details What the backup file holds
+::: details What is in the backup file
 
 - **In the file:** your profile, folders, Trash, templates and favourites; saved sessions; uploaded images, fonts and logos; copies of your downloads; design systems; preferences; Convert results; and version history from the web app.
 - **Not in the file:** sign-ins, keys, the sync passphrase, the list of recent downloads, offline downloads and AI models.

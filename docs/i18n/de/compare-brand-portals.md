@@ -1,8 +1,8 @@
 # Lolly und Markenportale
 
-_Positionierung aktualisiert: 31. Oktober 2026. Funktionsbeispiel eines Anbieters geprüft: 28. September 2026._
+Sie können Lolly mit dem Markenportal nutzen, das Ihre Organisation bereits hat, etwa Bynder, Frontify, Marq oder Brandfolder. Das Portal bewahrt die freigegebenen Assets auf, und neue Dateien entstehen in Lolly. Lolly Work ergänzt Anmeldung, Prüfung und Regeln auf Ihrem eigenen Server.
 
-Wenn Ihre Organisation ihre freigegebenen Assets in Bynder, Frontify, Marq oder Brandfolder aufbewahrt, vergleicht diese Seite dieses Portal mit Lolly plus Lolly Work. Sie behandelt, wie Menschen Marken-Assets finden und daraus neue Dateien erstellen.
+_Positionierung aktualisiert: 31. Oktober 2026. Funktionsbeispiel eines Anbieters geprüft: 28. September 2026._
 
 <!--i:eti-folder-shared-->
 ## Ihr bestehendes Portal behalten

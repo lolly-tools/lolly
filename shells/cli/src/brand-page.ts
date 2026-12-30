@@ -5,18 +5,14 @@
  * the command writes a local folder and lists what it held back, and hosting is the
  * publisher's own act.
  */
-import { execFile } from 'node:child_process';
-import { mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { dirname, join, resolve, sep } from 'node:path';
+import { mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises';
+import { dirname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { buildBrandPage, type BrandPageExampleInputV1, type BrandPageInputV1 } from '../../../engine/src/brand-page.ts';
+import { buildBrandPage, type BrandPageInputV1 } from '../../../engine/src/brand-page.ts';
 import type { BrandPageHeldV1, BrandPageUsageV1 } from '@lolly-tools/core/brand-page-v1';
 import { designBrief } from '@lolly/engine';
-import { redistribution } from '../../../engine/src/asset-rights.ts';
 import { brandPageAddress, withRecordedBrandPage } from '../../../engine/src/brand-page-address.ts';
-import { axisOfKind, modeAxis, readTokenAxes } from '../../../engine/src/token-axes.ts';
 import { createNodeTextAPI } from '@lolly-tools/node-shell/text';
 import { emitResult } from './envelope.ts';
 import { writeOut } from './output.ts';
@@ -25,7 +21,6 @@ import { usageError } from './exit-codes.ts';
 type Flags = Record<string, string>;
 
 const REPO_ROOT = fileURLToPath(new URL('../../../', import.meta.url));
-const LOLLY_BIN = fileURLToPath(new URL('../bin/lolly.ts', import.meta.url));
 
 interface UsageFile extends BrandPageUsageV1 { fonts?: Record<string, { url?: string; licence?: string }> }
 
@@ -38,21 +33,6 @@ async function readUsageFile(path: string): Promise<UsageFile> {
   return parsed as UsageFile;
 }
 
-/** One example drawn by this CLI with no credential, imprint or record written into it, and text as outlines so it reads without the font. */
-function drawExample(values: unknown, dir: string, id: string, frame: string, env: NodeJS.ProcessEnv): Promise<string | null> {
-  const inputs = join(dir, `${id}.json`);
-  const output = join(dir, `${id}.svg`);
-  const args = [LOLLY_BIN, 'design', `--inputs=${inputs}`, `--s=${frame}`, '--export=svg', '--convertPaths=true', '--text=outline', '--c2pa=off', '--imprint=0', '--no-madewith', `--output=${output}`];
-  return new Promise((done, fail) => {
-    writeFile(inputs, JSON.stringify(values)).then(() => {
-      execFile(process.execPath, args, { env, timeout: 120_000, maxBuffer: 8 * 1024 * 1024 }, error => {
-        if (error) { done(null); return; }
-        readFile(output, 'utf8').then(done, () => done(null));
-      });
-    }, fail);
-  });
-}
-
 async function emptyOrMissing(dir: string): Promise<boolean> {
   const info = await stat(dir).catch(() => null);
   if (!info) return true;
@@ -61,7 +41,7 @@ async function emptyOrMissing(dir: string): Promise<boolean> {
 }
 
 export async function publishBrandPage(flags: Flags, json: boolean): Promise<void> {
-  if (!flags.out || flags.out === '1') throw usageError('usage: lolly system publish --out=<dir> [--origin=<url>] [--usage-file=<file>] [--include=<id,id>] [--profile=<name>] [--file=<tokens>] [--no-examples] [--no-made-with-link] [--record-address|--no-record-address]', 'MISSING_ARGUMENT');
+  if (!flags.out || flags.out === '1') throw usageError('usage: lolly system publish --out=<dir> [--origin=<url>] [--usage-file=<file>] [--include=<id,id>] [--profile=<name>] [--file=<tokens>] [--no-made-with-link] [--record-address|--no-record-address]', 'MISSING_ARGUMENT');
   for (const key of ['origin', 'usage-file', 'include', 'profile', 'file', 'name', 'id']) if (flags[key] === '1') throw usageError(`--${key} needs a value.`, 'MISSING_FLAG_VALUE');
   if (flags.origin && !/^https?:\/\//.test(flags.origin)) throw usageError('--origin must be an http or https address.', 'BAD_ORIGIN');
   // Whether this terminal's exports name the page (plan 351 B5). Off unless asked for here.
@@ -118,37 +98,6 @@ export async function publishBrandPage(flags: Flags, json: boolean): Promise<voi
   const outlines = await pageSources.brandPageOutlines(text, name, faces);
   for (const face of faces) if (!outlines.some(o => o.family === face.family && o.role === 'specimen')) held.push({ item: `Specimen of ${face.family}`, reason: 'this machine holds no file for the face, so it could not be drawn', kind: 'unknown' });
 
-  // Examples. A logo appears only if the page may publish that logo.
-  const examples: BrandPageExampleInputV1[] = [];
-  if (flags['no-examples'] !== '1') {
-    const include = new Set((flags.include ?? '').split(',').map(s => s.trim()).filter(Boolean));
-    const usable = (id: unknown): string | null => {
-      const row = sources?.input.logos?.find(l => l.id === id);
-      if (!row || !profile) return null;
-      return include.has(row.id) || redistribution({ license: row.license, rights: row.rights, brandLock: row.brandLock }).travels ? row.id : null;
-    };
-    const axes = readTokenAxes(tokens).axes;
-    const colourAxis = axisOfKind(axes, 'colourway');
-    const modeOf = modeAxis(axes);
-    const selection: Record<string, string> = {
-      ...(modeOf?.options[0] ? { [modeOf.group]: modeOf.options[0].id } : {}),
-      ...(colourAxis ? { [colourAxis.group]: colourAxis.canonical } : {}),
-    };
-    const dir = await mkdtemp(join(tmpdir(), 'lolly-brand-page-'));
-    try {
-      const env = { ...process.env, ...(profile ? { LOLLY_PROFILE: profile } : {}) };
-      for (const example of pageSources.BRAND_PAGE_EXAMPLES) {
-        // Both variants go in, and the example places the one that reads on the colours under the mark.
-        const logos = { onLight: usable(brief.logos.onLight), onDark: usable(brief.logos.onDark) };
-        const values = pageSources.brandPageExampleValues(tokens, selection, example, { logos });
-        if (values) await pageSources.fitBrandPageExampleText(values, tokens, { repoRoot: REPO_ROOT });
-        const svg = values ? await drawExample(values, dir, example.id, example.frame, env) : null;
-        if (svg) examples.push({ id: example.id, name: example.name, svg });
-        else held.push({ item: `Example ${example.name}`, reason: 'the example could not be drawn on this machine', kind: 'content' });
-      }
-    } finally { await rm(dir, { recursive: true, force: true }); }
-  }
-
   const built = await buildBrandPage({
     tokens, catalog, name,
     ...(flags.id ? { id: flags.id } : {}),
@@ -156,7 +105,7 @@ export async function publishBrandPage(flags: Flags, json: boolean): Promise<voi
     ...(usage ? { usage: { ...(usage.statement ? { statement: usage.statement } : {}), ...(usage.contact ? { contact: usage.contact } : {}), ...(usage.url ? { url: usage.url } : {}) } } : {}),
     ...(usage?.fonts ? { fontSources: usage.fonts } : {}),
     ...(sources?.input ?? {}),
-    examples, outlines, held,
+    outlines, held,
     ...(flags['no-made-with-link'] === '1' ? { madeWith: false } : {}),
     ...(flags.include ? { include: flags.include.split(',').map(s => s.trim()).filter(Boolean) } : {}),
   });

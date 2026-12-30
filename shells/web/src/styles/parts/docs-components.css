@@ -1116,7 +1116,6 @@ dialog.doc-lightbox[data-dragging] :is(.doc-lightbox-bar, .doc-lightbox-foot, .d
   dialog.doc-lightbox :is(.doc-lightbox-scrim, .doc-lightbox-bar, .doc-lightbox-foot, .doc-lightbox-nav, .doc-lightbox-btn) { transition: none; }
 }
 html[data-a11y-motion="reduce"] dialog.doc-lightbox :is(.doc-lightbox-scrim, .doc-lightbox-bar, .doc-lightbox-foot, .doc-lightbox-nav, .doc-lightbox-btn) { transition: none; }
-}
 
 /* Every format, one group for each family (docs/build.ts formatsSection). */
 .docs-content .fmt-families { display: grid; gap: 40px; margin-block: 32px 48px; }
@@ -1152,3 +1151,4 @@ html[data-a11y-motion="reduce"] dialog.doc-lightbox :is(.doc-lightbox-scrim, .do
   .docs-content .fmt-chip { min-height: 40px; padding-inline: 14px; }
 }
 @media (forced-colors: active) { .docs-content .fmt-chip { border: 1px solid ButtonText; } }
+}

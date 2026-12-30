@@ -1,8 +1,8 @@
 # Lolly und Adobe
 
-_Zuletzt geprüft: 28. September 2026._
+Lolly kann ohne Creative-Cloud-Konto Dateien konvertieren, exportieren und signieren und alltägliche Markengrafiken erstellen. Detaillierte Fotobearbeitung und komplexe Grafiken bleiben bei Photoshop, Illustrator und InDesign.
 
-Wenn Sie Photoshop, Illustrator oder InDesign für alltägliche Dateien verwenden, zeigt diese Seite, welche Aufgaben Lolly übernehmen kann und welche bei Adobe bleiben.
+_Zuletzt geprüft: 28. September 2026._
 
 <!--i:eti-award-->
 ## Was Adobe besser macht

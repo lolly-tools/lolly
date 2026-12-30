@@ -1,19 +1,20 @@
 # Araç araç Lolly karşılaştırması
 
-Bu sayfalar Lolly'nin başka bir ürünün yerini alıp almadığını, o ürünle birlikte çalışıp çalışmadığını veya işine uygun olup olmadığını anlatır. Her sayfa diğer ürünün daha iyi yaptığı şeylerle başlar.
+Lolly, markana uygun hazır dosyaları kendi cihazında üretir. Bazı tasarım uygulamalarının yerini alabilir, bazılarıyla yan yana çalışır. Aşağıdaki her sayfa, diğer ürünün daha iyi yaptığı şeyle başlar.
 
 _Son denetim: 28 Eylül 2026._
 
 <!--i:eti-grid-->
 ## Ürüne göre karşılaştır
 
-- [Lolly ve Canva](/info/compare-canva.html) - şablonlar, günlük tasarım ve ortak marka üretimi.
+- [Lolly ve Canva](/info/compare-canva.html) - şablonlar, gündelik tasarım ve ortak marka üretimi.
 - [Lolly ve Adobe](/info/compare-adobe.html) - düzenleme, dönüştürme, profesyonel çıktı ve Content Credentials.
-- [Lolly ve Figma](/info/compare-figma.html) - tasarım, canlı işbirliği ve yeniden kullanılabilir varlık üretimi.
-- [Lolly ve Penpot](/info/compare-penpot.html) - açık kaynak tasarım, ortak token'lar ve kuruluş çalışmaları.
+- [Lolly ve Figma](/info/compare-figma.html) - tasarım, canlı iş birliği ve yeniden kullanılabilir varlık üretimi.
+- [Lolly ve Penpot](/info/compare-penpot.html) - açık kaynak tasarım, ortak belirteçler ve kurumsal çalışma.
 - [Lolly ve marka portalları](/info/compare-brand-portals.html) - onaylı kitaplıklar, kilitli şablonlar, kimlik, inceleme ve raporlama.
-- [Lolly ve render API'leri](/info/compare-render-apis.html) - cihazında, CI'da veya kendi sunucunda otomatik üretim ve Bannerbear veya Placid'den [nasıl geçiş yapılacağı](/info/work-move-from-render-api.html).
-- [Lolly ve çevrimiçi dosya dönüştürücüler](/info/compare-converters.html) - kendi cihazında biçim dönüştürme.
+- [Lolly ve render API'leri](/info/compare-render-apis.html) - cihazında, CI'da veya kendi sunucunda otomatik üretim ve Bannerbear veya Placid'den [nasıl geçileceği](/info/work-move-from-render-api.html).
+- [Lolly ve çevrimiçi dosya dönüştürücüler](/info/compare-converters.html) - kendi cihazında format dönüştürme.
+- [Yapay zekâ tasarım MCP'lerinin karşılaştırması](/info/create/compare-ai-design-mcps.html) - Lolly Tools ve IMG.LY CoDesign için dosya formatları, barındırma, ajan erişimi ve lisanslama.
 
 [Lolly'nin diğerleriyle karşılaştırması](/info/positioning.html) sayfasında yetenekler tek tek karşılaştırılır. Her karşılaştırma tarihlidir. Artık ürünlerden biriyle örtüşmeyen bir iddianın düzeltilmesi gerekir.
 
@@ -47,7 +48,7 @@ Bağımsız kullanım dosyaları cihazda tutar. Paylaşılan projeler, ekip işb
 
 Bu sınırlar bu dizideki her sayfa için geçerlidir:
 
-- **Lolly Work işbirlikleri bugün tek bir sunucu düğümünde çalışır.** Ölçekleri ve işletim geçmişleri, uzun süredir var olan barındırılan ürünlerden farklıdır. [Lolly Work durumu ve yol haritası](/info/work-status.html) güncel sınırları kaydeder.
-- **[lolly.work](https://lolly.work) adresindeki site bir demo deneme ortamıdır.** Kalıcı bir kuruluş kurulumu, kalıcı depolama ve bir işletmeci gerektirir. [Lolly Work'ü kur](/info/work-install.html) ikisini de kapsar.
-- Lolly veya kendi sunucunda barındırdığın Lolly Work için **kullanıcı başına yazılım lisans ücreti yoktur**. Barındırma, depolama ve işletim yine de maliyetlidir.
-- **İmza, güvenilir imzalayan anlamına gelmez.** Bir doğrulayıcı, imzalayanı yalnızca dosyayı imzalayan sertifikaya güvendiğinde güvenilir olarak gösterir. [Content Credentials kimliği](/info/content-credentials-identity.html) bunun nasıl olduğunu açıklar.
+- **Lolly Work ortak oturumları bugün tek bir sunucu düğümünde çalışır.** Ölçeği ve işletim geçmişi, uzun süredir var olan barındırılan ürünlerden farklıdır. Güncel sınırlar [Lolly Work durumu ve yol haritası](/info/work-status.html) sayfasında.
+- **[Herkese açık demo](/info/start/what-lolly-work-does-today.html#try-the-demo) geçicidir.** Kalıcı bir kurumsal kurulum, kalıcı depolama ve bir işletmeci gerektirir. İkisi de [Lolly Work'ü kur](/info/work-install.html) sayfasında.
+- Lolly veya kendi sunucundaki Lolly Work için **kullanıcı başına yazılım lisansı ücreti yoktur**. Barındırma, depolama ve işletim yine de para tutar.
+- **İmza, güvenilen bir imzalayan demek değildir.** Bir doğrulayıcı, imzalayanı yalnızca dosyayı imzalayan sertifikaya güveniyorsa güvenilir gösterir. Nasıl çalıştığı [Content Credentials kimliği](/info/content-credentials-identity.html) sayfasında.

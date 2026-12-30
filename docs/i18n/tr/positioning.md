@@ -60,7 +60,7 @@ Lolly, yeniden kullanılabilir marka kurallarını aracın içine koyar: renkler
 
 Bir aracı bir kez denetlemek, tekrarlanabilir üretimi kolaylaştırır; çünkü her çıktı, aracın düzen kurallarını devralır. Metinlerin, yüklenen görsellerin ve kullanım haklarının yine de denetlenmesi gerekebilir; Lolly Work bunun için paylaşılan kataloglar ve onay adımları sağlar. Yaratıcı ekip için araç bir korkuluktur: veriyi, metni ve görseli yine sen getirirsin ve araç her sonucu markaya uygun tutar.
 
-![Üreticinin bütün işi: sözcükleri yazmak. Yazı tipi, renk ve aralıklar araç yapılırken belirlenmişti](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DForm%26weight%3D700%26size%3D320%26tracking%3D-10%26style%3Daccent-dot%26color%3D%257Bcolor.semantic.primary%257D%26accent%3D%257Bcolor.semantic.secondary%257D%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522spring%2522%257D&width=1240&height=640&dpi=192&waitMs=2000&walker=1&format=svg&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=aud-rules-in-the-tool)
+![Wordmark aracı; metin kutusuna Form yazılmış, denetimlerin yanında bitmiş pembe yazı logosu](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DForm%26weight%3D700%26size%3D320%26tracking%3D-10%26style%3Daccent-dot%26color%3D%257Bcolor.semantic.primary%257D%26accent%3D%257Bcolor.semantic.secondary%257D%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522spring%2522%257D&width=1240&height=640&dpi=192&waitMs=2000&walker=1&format=svg&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=aud-rules-in-the-tool)
 
 Üç fark daha:
 
@@ -75,7 +75,9 @@ Cesur tasarım, sınırlar içinde de yaşar. Poster kalitesindeki bu şehir har
 <!--i:eti-stamp-->
 ## Olasılıksal olarak yenilik yap, deterministik olarak ölçekle
 
-Çoğu "yapay zekâyla yaratıcılık" sunumu, modeli eski bir sınırın yanlış tarafına koyar. Hattatlar ve tezhip sanatçıları o sınırın yerini belirlemişti. Eskiz üzerinde serbestçe çalışırsın; her şey denenebilir ve hiçbir şey kesinleşmez. Sonra işi kesinleştiren matbaaya geçersin. Sanat eskizlerdeydi, matbaa ise onu yaymanın yoluydu ve basılı işe güvenilebilirdi, çünkü matbaa her baskıda sözünü tutardı.
+**Lolly zaman, dikkat ve token kazandırır.** İlk dosyada bir model yardım edebilir, geri kalanını araç modelsiz hazırlar.
+
+Yapay zekâyla yaratıcılık tanıtımlarının çoğu, modeli eski bir çizginin yanlış tarafına koyar. Çizginin yerini hattatlar ve tezhip ustaları belirlemişti. Eskizde serbest çalışırsın; her şey denenebilir, hiçbir şey kesinleşmez. Sonra işi kesinleştiren matbaaya geçersin. Sanat eskizlerdeydi, matbaa ise onun yayılma yoluydu. Basılı işe güvenilebilirdi, çünkü her baskı aynıydı.
 
 Lolly matbaadır. Fikirler için istediğini getir: bir model, bir tasarımcı veya kaba bir çizim; ancak bir fikrin çok sayıda dosyaya dönüşmesi gerektiği anda, herkesin geri okuyabileceği girdilerden her seferinde aynı şekilde render eden bir süreçten geçer. Yukarıdaki karşılaştırma, aslında bu kesinleştirme adımını kimin tekrarlanabilir kıldığıyla ilgilidir.
 
@@ -84,12 +86,12 @@ Lolly matbaadır. Fikirler için istediğini getir: bir model, bir tasarımcı v
 <!--i:eti-tag-->
 ## Sonsuza kadar ücretsiz
 
-**Cihazında render ediliyorsa sonsuza kadar ücretsizdir.** Motor, kabuklar, araçlar ve biçimler açık kaynaklıdır ve yayımlanmış bir sürüm geri alınamaz. Lolly Work de açık kaynaklıdır. Bir kuruluş, seçtiği altyapı ve işletim için ödeme yapar; kendi sunucunda barındırmada kullanıcı başına veya render başına yazılım lisans ücreti yoktur. [Sorular & yanıtlar](/info/faq.html), bu sözün arkasındaki hikâyeyi anlatır.
+**Cihazında render ediliyorsa sonsuza kadar ücretsizdir.** Motor, kabuklar, araçlar ve formatlar açık kaynaklıdır ve yayımlanmış bir sürüm geri alınamaz. Lolly Work de açık kaynaklıdır. Bir kuruluş seçtiği altyapı ve işletim için ödeme yapar; kendi sunucunda barındırırken kullanıcı veya render başına yazılım lisans ücreti yoktur. Arka planı [Sorular ve yanıtlar](/info/faq.html) anlatır.
 
 <!--i:eti-map-pin-->
 ## İçeriğin nerede durur
 
-Lolly'nin yaratıcı işleri, sahibi olduğun donanımda çalışabilir; tasarım token'ları, yazı tipleri, logoları ve araçları da saklayabileceğin dosyalardır. Lolly Work ile paylaşılan projeler, varlıklar, politika ve denetim kayıtları, kuruluşunun yapılandırdığı depolamada tutulur. [Güven](/info/trust.html), bunun neden önemli olduğunu açıklar; [Gizlilik Politikası](/info/privacy.html) ve [Kendin doğrula](/info/verify-yourself.html) ise sözümüze güvenmek yerine iddiayı denetlemeni sağlar.
+Lolly'nin yaratıcı işleri sahibi olduğun donanımda çalışabilir; tasarım belirteçleri, yazı tipleri, logolar ve araçlar da saklayabileceğin dosyalardır. Lolly Work'te paylaşılan projeler, varlıklar, politika ve denetim kayıtları kuruluşunun yapılandırdığı depodadır. Bunun neden önemli olduğunu [Güven](/info/trust.html) açıklar; iddiayı [Gizlilik politikası](/info/privacy.html) ve [Kendin doğrula](/info/verify-yourself.html) sayfalarıyla kontrol edebilirsin.
 
 <!--i:eti-grid-->
 ## Araç araç

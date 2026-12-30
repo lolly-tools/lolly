@@ -48,7 +48,7 @@ To see the app itself as a partner does, choose **View as partner…** in the ap
 then the programme and a company; **Stop viewing** ends the view. A banner reads "Viewing as
 Northwind IT · Resellers, EMEA" and "Changes are not saved to the partner's account."
 
-- **One tab.** The view lives in that tab only and ends after an hour. Your other tabs stay your
+- **One tab.** The view is in that tab only and ends after an hour. Your other tabs stay your
   own, and the view keeps its own storage, so your saved work and settings are untouched.
 - **Downloads, saves and copies work.** A file made while viewing records the company it was made
   for, and the person who made it is you, never the partner.
@@ -127,8 +127,8 @@ through your other programmes stays as it is." The person who scheduled the end 
 An ended programme or company shows the date of the end and the person who ended the partnership.
 For 30 days its page offers **Reopen**, which first shows who signs in again and what comes back:
 the people, templates, folders and, with **Give their projects back**, their projects. Links,
-tokens, licence choices and sessions stay ended. After the 30 days, the page says Reopen is no
-longer offered and to add the people again by list.
+tokens, licence choices and sessions stay ended. After the 30 days you cannot reopen, so add
+the people again by list.
 
 <!--i:eti-gauge-->
 ## Limits and quotas

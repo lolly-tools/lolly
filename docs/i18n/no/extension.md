@@ -11,7 +11,7 @@ Du godkjenner hver forespørsel, og skrivebordsappen gjør de samme jobbene uten
 <!--i:eti-checklist-->
 ## Før du installerer
 
-Uten utvidelsen åpnes **Lolly URL Screenshot** fortsatt, og du kan sette sammen et skjermbilde. En merknad øverst i verktøyets kontroller sier hva som mangler.
+Uten utvidelsen åpnes **Lolly URL Screenshot** fortsatt, og du kan sette opp et skjermbilde. En merknad øverst i kontrollene til verktøyet forklarer hva som mangler.
 
 ![Merknaden i URL Screenshot-verktøyet som tilbyr utvidelsen, vist når skjermbilde til fil ikke har noen vert å kjøre på](/t/url-shot?url=%2F%23%2Ftool%2Furl-shot&width=1440&height=900&dpi=192&waitMs=2400&walker=1&format=svg&cropSelector=%23capture-hint-notice&dark=1&filename=exp-url-shot-notice)
 
@@ -22,7 +22,7 @@ Alle kontroller virker uten utvidelsen: mål-URL-en, rulledybden, ventetiden for
 <!--i:eti-download-->
 ## Installer
 
-**Last den inn selv (utviklere).** Kildekoden til utvidelsen ligger i kodelageret under `shells/chrome-extension/`. Pakketrinnet bygger produksjonspakken fra den mappen. Den pakken fungerer bare med Lolly på `https://lolly.tools`.
+**Last den inn selv (utviklere).** Kildekoden til utvidelsen ligger i repositoriet under `shells/chrome-extension/`. Pakketrinnet bygger produksjonspakken fra den mappen. Pakken virker med Lolly på `https://lolly.tools` og på alle [arbeidsområdeadresser du legger til](#use-the-extension-with-your-own-lolly).
 
 1. Kjør `pnpm run pack:chrome-extension`. Den bygger pakken i `dist/chrome-extension/`.
 2. Åpne `chrome://extensions`.
@@ -33,21 +33,35 @@ Alle kontroller virker uten utvidelsen: mål-URL-en, rulledybden, ventetiden for
 ::: details For en lokal utviklingsserver eller kildemappen
 For en lokal utviklingsserver kjører du `pnpm run pack:chrome-extension:dev` og laster inn `dist/chrome-extension-dev` i stedet. Den pakken godtar også `http://localhost:5173` og har **Development** i navnet.
 
-Å laste inn selve mappen `shells/chrome-extension/` fungerer også for PNG-skjermbilder. Den mappen har ingen sidegjennomgang, som pakketrinnet bygger inn. En SVG fra den mappen inneholder et skjermbilde, ikke former.
+Å laste inn selve mappen `shells/chrome-extension/` virker også for PNG-skjermbilder. Den mappen mangler skriptet som går gjennom siden og blir lagt inn når utvidelsen pakkes. En SVG fra den mappen inneholder et skjermbilde, ikke former.
 :::
+
+<!--i:eti-link-->
+## Bruk utvidelsen med din egen Lolly
+
+Hvis organisasjonen din kjører sin egen Lolly, for eksempel `https://brand.example.com`, legger du til den adressen én gang. Du trenger versjon 0.6.0 eller nyere av utvidelsen.
+
+1. Åpne organisasjonens Lolly i en fane.
+2. Klikk på knappen **Lolly URL Screenshot** på verktøylinjen i nettleseren. Siden **Lolly workspaces** åpnes med adressen fylt ut.
+3. Trykk på **Add workspace**. Chrome spør om utvidelsen kan få tilgang til nettstedet. Velg **Tillat**.
+4. Last inn Lolly-fanen på nytt.
+
+En adresse er nøyaktig: `https://brand.example.com` dekker ikke et underdomene eller en annen port. Bruk en `https://`-adresse. En ren `http://`-adresse virker bare for en server på din egen datamaskin, for eksempel `http://localhost:8787`.
+
+Når du legger til en adresse, får nettstedet lov til å spørre. Hver forespørsel åpner fortsatt godkjenningsvinduet og trenger fortsatt sin egen **Approve once**. Trykk på **Fjern** på samme side for å hindre at en adresse spør. Da trekkes også Chromes tilgang til nettstedet tilbake.
 
 <!--i:eti-user-check-->
 ## Hva skjer når Lolly spør
 
 ![Lolly-fanen ber om én side, og du trykker Approve once i utvidelsens godkjenningsvindu. En bakgrunnsfane åpnes, leser siden og lukkes. Så får Lolly-fanen resultatet.](/info/diagrams/concepts/extension-request.svg)
 
-1. **Lolly spør.** Et lite skript forteller Lolly at utvidelsen er på plass, så et opptak eller en sidelesing kan starte uten mer oppsett.
-2. **Du godkjenner.** Utvidelsen åpner sitt eget **Approve page request**-vindu. Det viser nettstedet som spør, om det ønsker et skjermbilde eller sideinnholdet, og sidens adresse. Ingenting leses før du trykker **Approve once**. **Cancel**, eller å lukke vinduet, avslutter forespørselen.
-3. **Chrome spør én gang per nettsted.** Første gang du godkjenner en forespørsel for et nettsted, spør Chrome også om utvidelsen kan få tilgang til nettstedet. Chrome beholder tilgangen når du tillater den, men hver senere forespørsel trenger fortsatt sin egen **Approve once**.
-4. **Siden leses i en bakgrunnsfane.** Utvidelsen åpner målsiden i en bakgrunnsfane, tar et skjermbilde gjennom DevTools Protocol (samme `Page.captureScreenshot` som skrivebordsappen bruker), lukker fanen og gir resultatet tilbake til Lolly-fanen som spurte.
+1. **Lolly spør.** Et lite skript lar Lolly oppdage utvidelsen, så et skjermbilde eller en lesing av en side kan starte uten mer oppsett.
+2. **Du godkjenner.** Utvidelsen åpner sitt eget vindu, **Approve page request**. Det viser nettstedet som spør, om det vil ha et skjermbilde eller innholdet på siden, og adressen til siden. Ingenting leses før du trykker på **Approve once**. **Avbryt**, eller å lukke vinduet, avslutter forespørselen.
+3. **Chrome spør én gang per nettsted.** Første gang du godkjenner en forespørsel for et nettsted, spør Chrome også om utvidelsen kan få tilgang til det. Chrome beholder tilgangen når du har tillatt den, men hver senere forespørsel trenger fortsatt sin egen **Approve once**.
+4. **Siden leses i en bakgrunnsfane.** Utvidelsen åpner siden i en bakgrunnsfane, tar bildet gjennom DevTools Protocol (den samme `Page.captureScreenshot` som skrivebordsappen bruker), lukker fanen og gir resultatet tilbake til Lolly-fanen som spurte.
 
-::: details Slik fungerer et SVG-opptak
-For en **SVG** går utvidelsen gjennom siden i stedet for å ta et bilde av skjermen. Et skript som følger med utvidelsen, leser sidens layout i bakgrunnsfanen og gjør siden om til former og tekst som omriss. Filen holder seg skarp i alle størrelser, og hver del forblir redigerbar. Bilder på siden forblir bilder. Alt siden tegner med et lerret, en video eller en effekt SVG ikke kan uttrykke, kopieres fra et skjermbilde av samme øyeblikk. Lolly sjekker resultatet mot det skjermbildet. Når de to er for ulike, inneholder SVG-en skjermbildet i stedet.
+::: details Slik lages en SVG av en side
+For en **SVG** går utvidelsen gjennom siden og tar ikke et bilde av skjermen. Et skript som er pakket med utvidelsen, leser oppsettet på siden i bakgrunnsfanen og gjør siden om til former og tekst som konturer. Filen er skarp i alle størrelser, og alle deler kan redigeres. Bilder på siden forblir bilder. Det siden tegner med et lerret, en video eller en effekt SVG ikke kan uttrykke, kopieres fra et skjermbilde tatt i samme øyeblikk. Lolly sjekker resultatet mot det skjermbildet. Er de to for ulike, inneholder SVG-en skjermbildet i stedet.
 
 For å tegne teksten som omriss med sidens egen skrifttype gir utvidelsen Lolly skriftfilene siden lastet inn. Chrome oppbevarer ikke skriftens byte der en utvidelse kan lese dem, så utvidelsen ber siden om hver skrift på nytt. Nettleseren svarer vanligvis fra bufferen sin, og sidens egen sikkerhetspolicy gjelder fortsatt for forespørselen.
 :::
@@ -78,21 +92,21 @@ Kilden **Website** i Lolly Design System Setup starter et designsystem fra et ne
 <!--i:eti-lock-->
 ## Tillatelser
 
-Utvidelsens `manifest.json` oppgir fire tillatelser, pluss nettstedstilgang som den ber om for ett nettsted om gangen. Den setter `minimum_chrome_version: 111`, og gjeldende versjon er 0.5.0.
+`manifest.json` i utvidelsen lister fire tillatelser, pluss tilgang til nettsteder, som den ber om for ett nettsted om gangen. Den angir `minimum_chrome_version: 111`, og den gjeldende versjonen er 0.6.0.
 
 | Tillatelse | Hva den brukes til | Når den gis |
 |---|---|---|
-| `debugger` | Styrer bakgrunnsfanen gjennom DevTools Protocol, som tar skjermbildet og, for en SVG, kjører sidegjennomgangen. | Ved installasjon |
+| `debugger` | Styrer bakgrunnsfanen gjennom DevTools Protocol, som tar skjermbildet og, for en SVG, går gjennom siden. | Ved installasjon |
 | `tabs` | Åpner den midlertidige bakgrunnsfanen og lukker den etterpå, og sjekker at verken Lolly-siden eller målsiden har flyttet seg siden du godkjente. | Ved installasjon |
-| `scripting` | Kjører leseren for én side inne på nettstedet du oppga, for Website-kilden. | Ved installasjon |
-| `storage` | Noterer ID-en til en fane den åpnet, bare i øktlagring, så fanen fortsatt lukkes hvis nettleseren setter utvidelsen på pause midt i lesingen. Tømmes ved neste start; ingenting om deg lagres. | Ved installasjon |
-| `optional_host_permissions: ["http://*/*", "https://*/*"]` | Nettstedstilgang, som ikke gis ved installasjon. Når du trykker **Approve once**, ber utvidelsen Chrome om tilgang til det ene nettstedet i forespørselen. | Første gang du godkjenner en forespørsel for det nettstedet, etter at Chrome har spurt deg |
+| `scripting` | Kjører leseren for én side inne på nettstedet du oppga, for Website-kilden, og lar utvidelsen svare Lolly på arbeidsområdeadressene du legger til. | Ved installasjon |
+| `storage` | Noterer ID-en til en fane den åpnet, bare i øktlageret, slik at fanen lukkes selv om nettleseren stanser utvidelsen midt i lesingen. Tømmes ved neste oppstart. Den beholder også arbeidsområdeadressene du legger til, bare på denne enheten. | Ved installasjon |
+| `optional_host_permissions: ["http://*/*", "https://*/*"]` | Tilgang til nettsteder, ikke gitt ved installasjon. Når du trykker på **Approve once**, ber utvidelsen Chrome om tilgang til det ene nettstedet i forespørselen. Når du legger til et arbeidsområde, ber den om tilgang til den adressen. | Første gang du godkjenner en forespørsel for det nettstedet eller legger til det arbeidsområdet, etter at Chrome har spurt deg |
 
 Utvidelsen leser bare siden du godkjenner. Den leser eller sender ikke nettlesingsdataene dine.
 
 <!--i:eti-help-->
 ## Feilsøking
 
-- **Ser du fortsatt «Get the extension»?** Last Lolly-fanen på nytt.
-- **Skjer det ingenting på dette nettstedet?** Utvidelsen fungerer bare på `https://lolly.tools`, pluss `http://localhost:5173` i utviklingspakken. En annen opprinnelse, som en kopi av Lolly på egen server, trenger sitt eget bygg av utvidelsen som oppgir den opprinnelsen i både `manifest.json` og `policy.js`. Å bare redigere manifestet fungerer ikke.
-- **Mislykkes et opptak?** Sjekk at URL-en er tilgjengelig og begynner med `http://` eller `https://`. Noen sider blokkerer automatiske opptak. Hvis du trykket **Cancel**, lukket godkjenningsvinduet eller ventet mer enn 30 sekunder, starter du opptaket på nytt.
+- **Ser du fortsatt «Last ned utvidelsen»?** Last inn Lolly-fanen på nytt.
+- **Skjer det ingenting på dette nettstedet?** Utvidelsen virker på `https://lolly.tools` og på arbeidsområdeadressene du har lagt til. Kjører du Lolly på egen server, [legger du til adressen](#use-the-extension-with-your-own-lolly) og laster inn fanen på nytt. Utviklingspakken godtar også `http://localhost:5173`.
+- **Mislykkes et skjermbilde?** Sjekk at URL-en kan nås, og at den begynner med `http://` eller `https://`. Noen sider blokkerer automatiske skjermbilder. Hvis du trykket på **Avbryt**, lukket godkjenningsvinduet eller ventet lenger enn 30 sekunder, starter du på nytt.

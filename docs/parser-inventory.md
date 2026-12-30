@@ -6,12 +6,12 @@ Most of these parsers are in the engine; a few are in the shells, the services a
 
 - a file the person picked (an upload, a share target, a drop or a `file` input);
 - an asset fetched over `host.net` or read back out of storage;
-- a URL parameter, because URL mode is first-class and every link is public;
+- a URL parameter, because a link can set a tool's inputs and every link is public;
 - a stream nested inside one of those, such as an ICC profile inside a JPEG, a CMap inside a PDF content stream or an XML part inside a `.pptx` zip.
 
 ## How the list stays honest
 
-`pnpm run check:parser-assurance` enforces the tables below. Every parser row must match a real `ALL_TARGETS` entry or an owned, expiring waiver in `security/parser-assurance.json`, and stale rows, stale register entries, target drift and expired waivers fail CI. The tables themselves are generated from that register by `pnpm run build:parser-inventory`, so a row cannot drift from its entry. The weekly `fuzz-soak.yml` workflow runs every registered target and keeps any failing input.
+`pnpm run check:parser-assurance` enforces the tables below. Every parser row must match an `ALL_TARGETS` entry or an owned, expiring waiver in `security/parser-assurance.json`, and stale rows, stale register entries, target drift and expired waivers fail CI. The tables themselves are generated from that register by `pnpm run build:parser-inventory`, so a row cannot drift from its entry. The weekly `fuzz-soak.yml` workflow runs every registered target and keeps any failing input.
 
 This is coverage accounting. It is not a proof that a parser reads every file correctly or that the fuzzer has explored every state.
 
@@ -207,29 +207,29 @@ Fuzz coverage is the registered target list in `tests/fuzz/targets.ts` (`ALL_TAR
 | `engine/src/pdfx.ts` | PDF/X-4 metadata authority: XMP packet strings and descriptor objects. Interpolated values get an XML escape (`esc`), which is output hygiene, not parsing. `N_ALLOWED = new Set([1, 3, 4])` validates a caller's channel count. |
 | `engine/src/zip-crypto.ts` | ZipCrypto and WinZip AES-256 **encryption** plus zip framing, over bytes fflate already compressed in the shell. All randomness is injected via `opts.rng`. |
 | `engine/src/pdf-crypto-r6.ts` | PDF R6 AES-256 `/Encrypt` value computation. Deterministic given its inputs; the shell supplies the file key, all four salts, the Perms tail and every IV. |
-| `engine/src/packbits.ts` | PackBits RLE, both directions, over byte buffers that `psd.ts` and the TIFF path pass in. The decoder is defensive on every input and never throws (a truncated packet or either-side overrun returns `-1`), so it is covered wherever its callers are fuzzed rather than needing a container walk of its own. `tests/packbits.test.ts`. |
+| `engine/src/packbits.ts` | PackBits RLE, both directions, over byte buffers that `psd.ts` and the TIFF path pass in. The decoder is defensive on every input and never throws (a truncated packet or either-side overrun returns `-1`), so it is covered wherever its callers are fuzzed and needs no container walk of its own. `tests/packbits.test.ts`. |
 | `engine/src/metadata.ts` | Assembles the provenance record from profile plus manifest. No format or byte knowledge. |
 :::
 
-**The shells' own upload gates are not restated here.** The web shell caps upload size and inflates zips before the engine sees a part map; those caps live in `shells/web/src/lib/zip.ts`, `lib/archive-ingest.ts`, `lib/office-text.ts` and their callers.
+**The shells' own upload gates are not restated here.** The web shell caps upload size and inflates zips before the engine sees a part map; those caps are in `shells/web/src/lib/zip.ts`, `lib/archive-ingest.ts`, `lib/office-text.ts` and their callers.
 
 ## Limits of this evidence
 
 **Parsers not yet in the register.** These modules also read untrusted input and have no row yet: `engine/src/zip.ts` (`readZip` and `readZipMembers`, the shared reader behind EPUB, dotLottie, IDML, ODT and other zip containers), `engine/src/gzip.ts`, `engine/src/font-convert.ts` (`woffToSfnt`), `engine/src/psd-descriptor.ts`, `engine/src/psd-layer-semantics.ts`, `shells/web/src/bridge/pptx.ts`, `engine/src/ogg.ts` (`walkOggPages`, called by the C2PA container readers), `engine/src/text-formats.ts` (`readYaml`, through the `yaml` library with an alias cap) and `shells/web/src/lib/font-utils.ts` (`parseFontMetadata`, for uploaded fonts). Two already have fuzz targets (`pptx-bridge` and `psd-descriptor`). `check:parser-assurance` checks every row against a target but not every target against a row, so those targets passed without a row.
 
-**Named second-order bounds.** `pdf-map.ts` owns the page-wide character, token and emitted-node budgets that bound every current consumer. The parsers that work on its output keep their own narrower limits (`pdf-artwork.ts` candidates, `pdf-svg.ts` paths and clips, `pdf-redaction.ts` covers), because their public functions can also receive hand-built `PdfNode[]` values.
+**Named second-order bounds.** `pdf-map.ts` sets the page-wide character, token and emitted-node budgets that bound every current consumer. The parsers that work on its output keep their own narrower limits (`pdf-artwork.ts` candidates, `pdf-svg.ts` paths and clips, `pdf-redaction.ts` covers), because their public functions can also receive hand-built `PdfNode[]` values.
 
 ## For contributors
 
 ### The module to copy
 
-`engine/src/pptx-read.ts` is the module to copy when you add a parser. Its caps block, under the `hardening caps` comment, sits after the public types and before the first walker, so a reviewer meets the limits before the code they limit. It holds 35 named caps, from `MAX_PART_BYTES` (24 MiB per part) and `MAX_SLIDES` (2,000) to placeholder, outline-level, coordinate, alt-text and style-part limits. Read the block in the file rather than a copy here.
+`engine/src/pptx-read.ts` is the module to copy when you add a parser. Its caps block, under the `hardening caps` comment, sits after the public types and before the first walker, so a reviewer sees the limits before the code they limit. It has 35 named caps, from `MAX_PART_BYTES` (24 MiB per part) and `MAX_SLIDES` (2,000) to placeholder, outline-level, coordinate, alt-text and style-part limits. Read the block in the file.
 
-**The threat model is written down.** The module header has a `SECURITY` section that says "a hostile zip is the threat model, same as PDF", then lists what follows: every part is size-capped before parsing; slide, node, paragraph, run and table counts are capped; group-shape recursion is depth-capped; and "a malformed or hostile part NEVER throws: we return what parsed and skip the rest".
+**The threat model is written down.** The module header has a `SECURITY` section that opens with "a hostile zip is the threat model, same as PDF", then lists what follows: every part is size-capped before parsing; slide, node, paragraph, run and table counts are capped; group-shape recursion is depth-capped; and "a malformed or hostile part NEVER throws: we return what parsed and skip the rest".
 
-**Every cap has a unit and a real-world comparison.** `MAX_COORD = 1e11` carries `// EMU magnitude clamp (slide width is ~1.2e7)`, which tells the next reader the cap sits four orders of magnitude above anything legitimate, and so how safely it can change.
+**Every cap has a unit and a real-world comparison.** `MAX_COORD = 1e11` has the comment `// EMU magnitude clamp (slide width is ~1.2e7)`, so the next reader can see that the cap is four orders of magnitude above anything legitimate, and how safely it can change.
 
-**It says what it delegates.** "XML entity-expansion (billion-laughs) is the injected parser's responsibility, but we additionally bound every DFS by a visited-node counter so a pathologically deep/wide tree can't hang us." Naming the boundary is what lets a reviewer check the other side of it, and the counter is defence in depth for a shell that injects a parser without those protections.
+**The header lists what the module delegates.** "XML entity-expansion (billion-laughs) is the injected parser's responsibility, but we additionally bound every DFS by a visited-node counter so a pathologically deep/wide tree can't hang us." Naming the boundary is what lets a reviewer check the other side of it, and the counter is defence in depth for a shell that injects a parser without those protections.
 
 **The contract is one testable sentence.** Never throw, return what parsed. `tests/pptx-read.test.ts` asserts it, and the `pptx-read` fuzz target asserts it against mutated real decks.
 

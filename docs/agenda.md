@@ -23,11 +23,11 @@ One table for every screen, page and file.
 ## Start from a starter
 
 ::: cards
-- <!--i:eti-calendar--> **[Conference day](/t/agenda?template=conference-day)** One day with three tracks.
-- <!--i:eti-monitor--> **[Foyer screen](/t/agenda?template=foyer-screen)** Large times and coloured tracks.
-- <!--i:eti-map-pin--> **[Room screen](/t/agenda?template=room-screen)** What is on in one room.
-- <!--i:eti-users--> **[Interactive programme](/t/agenda?template=interactive-programme)** A page with search for attendees.
-- <!--i:eti-animation--> **[Animated overview](/t/agenda?template=animated-overview)** The programme as moving tickets.
+- <!--i:eti-calendar--> **[Conference day](/t/agenda?template=conference-day)** An A4 timetable with a colour for each track.
+- <!--i:eti-monitor--> **[Foyer screen](/t/agenda?template=foyer-screen)** Large start times on a tall screen.
+- <!--i:eti-map-pin--> **[Room screen](/t/agenda?template=room-screen)** The session on now, and the next one.
+- <!--i:eti-users--> **[Interactive programme](/t/agenda?template=interactive-programme)** A web page with search and calendar files.
+- <!--i:eti-animation--> **[Animated overview](/t/agenda?template=animated-overview)** Sessions drop in as colour tickets.
 - <!--i:eti-clock--> **[Starting soon](/t/agenda?template=starting-soon)** A countdown to the next session.
 :::
 

@@ -32,13 +32,16 @@ export function renderDocSection(html: string, rec: Pick<DocsRecord, 'p' | 'a'>)
   // These are the same boundaries docs/build.ts indexes. Figure headings without
   // an id belong to their figure, rather than starting another answer.
   const headings = [...content.querySelectorAll('h2[id], h3[id], h4[id]')];
-  // A disclosure is a section too, and its body is the text.
-  const fold = rec.a ? [...content.querySelectorAll('.doc-details[id]')].find((el) => el.id === rec.a)?.querySelector('.doc-details-body') : null;
   const index = rec.a ? headings.findIndex((h) => h.id === rec.a) : -1;
+  // A disclosure is a section too, and so is a question on the FAQ page: a fold with its
+  // own id, whose text is everything but its summary.
+  const fold = rec.a && index < 0 ? [...content.querySelectorAll('.doc-details[id], details.faq-item')].find((el) => el.id === rec.a) : undefined;
   if (rec.a && index < 0 && !fold) return null;
   const range = doc.createRange();
-  range.selectNodeContents(fold ?? content);
-  if (index >= 0) range.setStartAfter(headings[index]!);
+  range.selectNodeContents(fold?.querySelector('.doc-details-body') ?? fold ?? content);
+  const summary = fold?.querySelector(':scope > summary');
+  if (summary && range.intersectsNode(summary)) range.setStartAfter(summary);
+  else if (index >= 0) range.setStartAfter(headings[index]!);
   const next = fold ? undefined : headings[index + 1];
   if (next) range.setEndBefore(next);
   const fragment = range.cloneContents();

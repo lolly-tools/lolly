@@ -60,7 +60,7 @@ Inilalagay ng Lolly sa tool ang mga patakaran ng brand na magagamit muli: mga ku
 
 Pinapadali ng minsanang pagsusuri sa tool ang paulit-ulit na produksyon, dahil minamana ng bawat output ang mga patakaran nito sa layout. Maaaring kailangan pa ring suriin ang teksto, mga na-upload na larawan at mga karapatan sa paggamit, at nagbibigay ang Lolly Work ng mga shared catalog at hakbang sa approval para rito. Para sa creative team, nagsisilbing gabay na hangganan ang tool: ikaw pa rin ang nagbibigay ng data, teksto at larawan, at pinapanatili ng tool na sumusunod sa brand ang bawat resulta.
 
-![Ang buong gawain ng producer: i-type ang mga salita. Itinakda na ang type, kulay at spacing nang gawin ang tool](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DForm%26weight%3D700%26size%3D320%26tracking%3D-10%26style%3Daccent-dot%26color%3D%257Bcolor.semantic.primary%257D%26accent%3D%257Bcolor.semantic.secondary%257D%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522spring%2522%257D&width=1240&height=640&dpi=192&waitMs=2000&walker=1&format=svg&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=aud-rules-in-the-tool)
+![Ang Wordmark tool na may Form na naka-type sa text box at ang tapos na pink na wordmark sa tabi ng mga control](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DForm%26weight%3D700%26size%3D320%26tracking%3D-10%26style%3Daccent-dot%26color%3D%257Bcolor.semantic.primary%257D%26accent%3D%257Bcolor.semantic.secondary%257D%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522spring%2522%257D&width=1240&height=640&dpi=192&waitMs=2000&walker=1&format=svg&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=aud-rules-in-the-tool)
 
 Tatlo pang pagkakaiba:
 
@@ -75,7 +75,9 @@ Posible pa rin ang mapangahas na design sa loob ng mga hangganan. Ang mapa ng lu
 <!--i:eti-stamp-->
 ## Mag-innovate batay sa posibilidad, magpalawak nang may tiyak na resulta
 
-Inilalagay ng karamihan sa mga alok na "AI creative" ang model sa maling panig ng isang matagal nang hangganan. Itinakda na ng mga tagasulat at tagapagpalamuti ng manuskrito kung saan ito naroon. Malaya kang gumagawa sa sketch, kung saan puwedeng subukan ang kahit ano at wala pang pinal. Pagkatapos, pupunta ka sa palimbagan, na ginagawang pinal ang gawa. Nasa mga sketch ang sining, ang palimbagan ang paraan ng pagkalat nito, at mapagkakatiwalaan ang nakalimbag na gawa dahil tinutupad ng palimbagan ang pangako nito sa bawat paglimbag.
+**Nakakatipid ng oras, atensyon at token ang Lolly.** Puwedeng tumulong ang model sa unang file, at ang tool na ang gagawa ng iba nang walang model.
+
+Inilalagay ng karamihan sa mga alok na “AI creative” ang model sa maling panig ng isang lumang guhit. Matagal nang napagpasyahan ng mga eskriba at tagapagpalamuti ng aklat kung nasaan ang guhit na iyon. Malaya kang gumagawa sa sketch, kung saan masusubukan ang lahat at wala pang pinal. Pagkatapos ay pupunta ka sa palimbagan, kung saan nagiging pinal ito. Nasa mga sketch ang sining, ang palimbagan ang nagpakalat nito, at mapagkakatiwalaan ang nakalimbag na gawa dahil pare-pareho ang bawat limbag.
 
 Ang Lolly ang palimbagan. Gamitin ang anumang gusto mo sa pagbuo ng mga ideya, isang model, designer o magaspang na guhit, pero sa sandaling kailangang maging maraming file ang isang ideya, dumadaan ito sa isang bagay na pareho ang pag-render sa bawat pagkakataon, mula sa mga input na mababasa muli ng kahit sino. Ang paghahambing sa itaas ay tungkol talaga sa kung sino ang nagpapahintulot na maulit ang hakbang na iyon ng pagsasapinal.
 
@@ -84,12 +86,12 @@ Ang Lolly ang palimbagan. Gamitin ang anumang gusto mo sa pagbuo ng mga ideya, i
 <!--i:eti-tag-->
 ## Libre magpakailanman
 
-**Kung nare-render ito sa device mo, libre ito magpakailanman.** Open source ang engine, mga shell, tool at format, at hindi na mababawi ang inilabas nang bersyon. Open source din ang Lolly Work. Binabayaran ng organisasyon ang imprastraktura at operasyong pinipili nito, nang walang singil sa lisensya ng software bawat user o bawat render kapag sariling hosting. Ikinukuwento ng [Mga tanong & sagot](/info/faq.html) ang nasa likod ng pangako.
+**Kung sa device mo nagre-render, libre ito habambuhay.** Open source ang engine, mga shell, tool at format, at hindi na mababawi ang inilabas na bersyon. Open source din ang Lolly Work. Ang imprastruktura at operasyong pinili nito ang binabayaran ng organisasyon, walang singil sa lisensya ng software bawat upuan o bawat render kapag nagse-self-host. Nasa [Mga tanong at sagot](/info/faq.html) ang pinagmulan nito.
 
 <!--i:eti-map-pin-->
 ## Kung saan nakalagay ang nilalaman mo
 
-Maaaring tumakbo ang malikhaing gawain ng Lolly sa hardware na pag-aari mo, at ang mga design token, font, logo at tool nito ay mga file na puwede mong itago. Sa Lolly Work, nasa storage na kino-configure ng organisasyon mo ang mga shared project, asset, policy at audit record. Ipinapaliwanag ng [Tiwala](/info/trust.html) kung bakit mahalaga iyon, at hinahayaan ka ng [Privacy Policy](/info/privacy.html) at [Ikaw Mismo ang Mag-verify](/info/verify-yourself.html) na suriin ang pahayag sa halip na basta maniwala sa amin.
+Puwedeng tumakbo ang gawang malikhain ng Lolly sa hardware na pag-aari mo, at mga file na maitatabi mo ang mga design token, font, logo at tool nito. Sa Lolly Work, nasa storage na itinakda ng organisasyon mo ang mga shared na project, asset, patakaran at audit record. Ipinapaliwanag ng [Tiwala](/info/trust.html) kung bakit mahalaga iyon, at sa [Patakaran sa Privacy](/info/privacy.html) at [I-verify mo mismo](/info/verify-yourself.html) mo masusuri ang sinasabi namin.
 
 <!--i:eti-grid-->
 ## Bawat tool

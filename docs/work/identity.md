@@ -119,7 +119,7 @@ An empty `{}` admits invited people only. Domains match exactly, so `example.com
 The first check that applies decides:
 
 1. **Disabled.** A person disabled under one provider cannot get in through another. Re-enable each of their accounts to let them back in.
-2. **Directory pins.** With `hostedDomain` set, Google's `hd` claim must match. With `tenantId` set, Entra's `tid` claim must match. A missing claim is refused, whatever the lists say.
+2. **Directory pins.** With `hostedDomain` set, Google's `hd` claim must match. With `tenantId` set, Entra's `tid` claim must match. A missing claim is refused, whatever is in the lists.
 3. **No admission rules.** Every verified sign-in is admitted, and setup shows a warning.
 4. **Unverified email.** Refused before the lists are read, so the answer never reveals who is listed.
 5. **The lists.** An open invitation, an address in `emails` or a domain in `domains`.
