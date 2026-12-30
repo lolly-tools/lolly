@@ -101,6 +101,9 @@ private enum LollyICloud {
                 let ready = try await container.accountStatus() == .available
                 return ICloudReply(status: ready ? "ready" : "signed-out")
             }
+            if request.op == "account" {
+                return ICloudReply(status: try await container.userRecordID().recordName)
+            }
             guard let name = request.name, !name.isEmpty else { return ICloudReply(error: "failed") }
             let database = container.privateCloudDatabase
             let id = CKRecord.ID(recordName: name)

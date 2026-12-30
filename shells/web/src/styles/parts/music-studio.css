@@ -505,7 +505,7 @@
   .ms-stage.is-full.show-bar .ms-viz-bar, .ms-stage.is-full .ms-viz-bar:focus-within { opacity: 1; pointer-events: auto; }
   @media (prefers-reduced-motion: reduce) { .ms-stage.is-full .ms-viz-bar { transition: none; } }
   /* The settings: the mode, and for MilkDrop the preset, a shuffle and the cycle. */
-  .ms-viz-menu { display: grid; gap: var(--sp-2); min-width: min(300px, 86vw); }
+  .ms-viz-menu { display: grid; gap: var(--sp-2); min-width: min(300px, var(--side-clear-w) * .86); }
   .ms-viz-milk { display: grid; gap: var(--sp-2); padding-block-start: var(--sp-2); }
   .ms-viz-milk[hidden] { display: none; }
   .ms-viz-preset-row { display: flex; align-items: center; gap: var(--sp-1); }
@@ -688,7 +688,8 @@
     .ms-transport {
       position: fixed;
       z-index: var(--z-chrome);
-      inset-inline: var(--sp-3);
+      left: calc(var(--sp-3) + var(--safe-left));
+      right: calc(var(--sp-3) + var(--safe-right));
       inset-block-end: calc(var(--sp-3) + var(--safe-bottom));
       display: flex;
       flex-wrap: wrap;

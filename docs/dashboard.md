@@ -24,7 +24,7 @@ Find a setting with **Search settings**. The sections, in order:
 - <!--i:moon--> **Appearance** - the theme and [your colourway](/info/colourways.html#make-a-colourway-your-own).
 - <!--i:sparkle--> **Emoji** - the emoji set for new work. Work you already made keeps its set.
 - <!--i:eyeoff--> **Accessibility** - [comfort switches and sound](#accessibility).
-- <!--i:link--> **Connected services** - Dropbox, Nextcloud and other storage, and [Sync across devices](/info/sync.html).
+- <!--i:link--> **Connected services** - your own accounts for storage, posting and design apps. A storage row can also [keep your devices the same](/info/sync.html).
 - <!--i:globe--> **Trusted sites** - the sites a web page box or a Lolly Sandbox demo may contact without asking.
 - <!--i:download--> **Your renders** - keep a copy of each image, audio clip and video you download.
 - <!--i:database--> **Storage** - [what Lolly keeps on this device](#storage).

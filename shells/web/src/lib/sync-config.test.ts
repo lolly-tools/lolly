@@ -9,7 +9,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  getSyncConfig, saveSyncConfig, syncStateOf, resetSyncConfigForTests,
+  chooseSyncHome, getSyncConfig, saveSyncConfig, syncStateOf, resetSyncConfigForTests,
 } from './sync-config.ts';
 import { availableSyncProviders, checkNewer, markSyncDirty, resetSyncServiceForTests } from './sync-service.ts';
 import { connectS3, type S3Config } from './s3-send.ts';
@@ -40,6 +40,29 @@ test('config: defaults, merge, and the SyncState view', async () => {
   const two = await getSyncConfig();
   assert.equal(two.providerKind, 's3', 'earlier fields survive a partial save');
   assert.deepEqual(syncStateOf(two), { lastSyncedRev: 'r3', lastSyncedAt: '2025-01-01T00:00:00Z' });
+});
+
+test('chooseSyncHome: a new home forgets what the old one held, and keeps the passphrase and the switch', async () => {
+  for (const enabled of [true, false]) {
+    resetSyncConfigForTests();
+    await saveSyncConfig({
+      enabled, providerKind: 's3', passphrase: 'pw', lastSyncedRev: 'r7', lastSyncedAt: '2026-01-01T00:00:00Z',
+      conflict: { rev: 'r8', updatedAt: '2026-01-02T00:00:00Z', size: 9 }, conflictCount: 2, lastError: 'S3 said no',
+    });
+    const moved = await chooseSyncHome('webdav');
+    assert.deepEqual(moved, {
+      enabled, providerKind: 'webdav', passphrase: 'pw', lastSyncedRev: null, lastSyncedAt: null,
+      dirty: true, conflict: null, conflictCount: 2, lastError: null,
+    });
+    assert.deepEqual(await getSyncConfig(), moved, 'and that is what is stored');
+  }
+});
+
+test('chooseSyncHome: choosing the current home again changes nothing', async () => {
+  resetSyncConfigForTests();
+  const before = await saveSyncConfig({ enabled: false, providerKind: 's3', passphrase: 'pw', lastSyncedRev: 'r7', lastSyncedAt: '2026-01-01T00:00:00Z' });
+  assert.deepEqual(await chooseSyncHome('s3'), before, 'sync switched off and on again is not a first join');
+  assert.deepEqual(await getSyncConfig(), before);
 });
 
 const DAV: WebdavConfig = { baseUrl: 'https://cloud.example.org', username: 'ada', appPassword: 'pw', folder: 'Lolly' };

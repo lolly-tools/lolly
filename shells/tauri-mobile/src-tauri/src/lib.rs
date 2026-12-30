@@ -298,6 +298,7 @@ pub fn run() {
             page_scroll::page_scroll_settle,
             photos::save_export_to_photos,
             icloud::icloud_status,
+            icloud::icloud_account,
             icloud::icloud_head,
             icloud::icloud_get,
             icloud::icloud_put,

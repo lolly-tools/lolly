@@ -38,7 +38,7 @@
     max-height: min(86dvh, calc(100dvh - var(--sp-8)));
     margin: 0;
     border-radius: var(--ui-radius-panel) var(--ui-radius-panel) 0 0;
-    padding-block-end: var(--safe-bottom);
+    padding: 0 var(--safe-right) var(--safe-bottom) var(--safe-left);
   }
   .msb--sheet::backdrop { background: hsl(0 0% 0% / .42); }
 
@@ -50,7 +50,7 @@
     inset: auto;
     left: var(--sp-4);
     top: var(--sp-4);
-    width: min(392px, calc(100vw - var(--sp-4) * 2));
+    width: min(392px, calc(var(--side-clear-w) - var(--sp-4) * 2));
     height: min(640px, calc(100dvh - var(--sp-4) * 2));
     max-width: none;
     max-height: none;
@@ -222,8 +222,8 @@
   /* The genre picker on a wider screen: a panel in the middle of the screen, over a dimmed page. */
   .msb--dialog {
     position: fixed;
-    inset: 0;
-    width: min(880px, calc(100vw - var(--sp-8) * 2));
+    inset: 0 var(--safe-right) 0 var(--safe-left);
+    width: min(880px, calc(var(--side-clear-w) - var(--sp-8) * 2));
     height: min(720px, calc(100dvh - var(--sp-8) * 2));
     max-width: none;
     max-height: none;

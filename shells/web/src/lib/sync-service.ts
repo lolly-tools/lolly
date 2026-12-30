@@ -38,11 +38,13 @@
 
 import { t, tRaw } from '../i18n.ts';
 import { connectorEnabled } from '../feature-flags.ts';
-import { hasConnection } from './provider-connections.ts';
+import { getConnection, hasConnection } from './provider-connections.ts';
 import type { SyncRemote, SnapshotMeta } from './sync-remote.ts';
 import type { BackupDeps } from './sync-engine.ts';
-import { getSyncConfig, saveSyncConfig, syncStateOf, getSyncBase, saveSyncBase } from './sync-config.ts';
-import { noteLocalChange, onLocalChange, localChangeSeq, withoutLocalChanges } from './sync-changes.ts';
+import {
+  chooseSyncHome, countLocalChange, getSyncBase, getSyncConfig, saveInStep, saveSyncBase, saveSyncConfig, saveSyncResult, syncDeviceId, syncStateOf, type SyncConfig,
+} from './sync-config.ts';
+import { noteLocalChange, onLocalChange, quietLocalChanges } from './sync-changes.ts';
 import { isTauriMobileShell, isTauriShell } from './instance-choice.ts';
 import { clearSignal } from './clear-signal.ts';
 
@@ -52,15 +54,27 @@ import { clearSignal } from './clear-signal.ts';
 type SyncEngine = typeof import('./sync-engine.ts');
 type SyncScheduler = ReturnType<SyncEngine['makeSyncScheduler']>;
 
-/** Where a copy lives in the person's store: the sync snapshot, one of the seven
- *  daily copies, or the copy saved before the last apply (plans/138 Tier D, WP-S3). */
-export type SyncSlot = 'snapshot' | `day-${number}` | 'before-apply';
+/**
+ * Where a copy lives in the person's store: the sync snapshot, one of the seven daily
+ * copies, or one of this device's own safety copies (plans/138 Tier D, WP-S3):
+ *
+ *   before-apply    this device, before it took a synced copy;
+ *   before-restore  this device, before it went back to an earlier copy;
+ *   replaced        the synced copy, before this device replaced that copy.
+ *
+ * The safety copies carry the device's id in their name. With one file for all devices,
+ * a routine apply on the laptop would overwrite what the phone had been promised.
+ * `before-apply-shared` is that one file, from older builds; it is only ever read.
+ */
+export type SyncSlot = 'snapshot' | `day-${number}` | 'before-apply' | 'before-restore' | 'replaced' | 'before-apply-shared';
+const OWN_SLOTS: ReadonlySet<SyncSlot> = new Set(['before-apply', 'before-restore', 'replaced']);
 
 /** The store path for a slot, per provider; undefined = the adapter's own default
  *  (the sync snapshot). Drive has no folders under drive.file, so the name is flat. */
-function slotPath(kind: string, slot: SyncSlot): string | undefined {
+async function slotPath(kind: string, slot: SyncSlot): Promise<string | undefined> {
   if (slot === 'snapshot') return undefined;
-  const name = `lolly-backup/${slot}.lolly`;
+  const file = slot === 'before-apply-shared' ? 'before-apply' : OWN_SLOTS.has(slot) ? `${slot}-${await syncDeviceId()}` : slot;
+  const name = `lolly-backup/${file}.lolly`;
   if (kind === 'gdrive') return name.replace('/', '-');
   if (kind === 'dropbox') return `/${name}`;
   return name;
@@ -103,15 +117,8 @@ export function syncProviderLabel(kind: string): string {
   return kind;
 }
 
-/** Provider kinds this build can sync with, whether or not they are connected
- *  (the connector kill switch still applies). Feeds lib/sync-choices.ts. */
-export function syncProviderKinds(): string[] {
-  return Object.keys(REMOTES).filter((kind) => connectorEnabled(kind));
-}
-
 /** The sync providers usable right now: a SyncRemote exists, its credentials are
- *  connected on this device, AND its connector kill switch is on. Drives the
- *  /profile provider picker. */
+ *  connected on this device, AND its connector kill switch is on. */
 export function availableSyncProviders(): Array<{ kind: string; label: string }> {
   return Object.keys(REMOTES)
     .filter((kind) => (kind === 'icloud' ? icloud === 'ready' : connectorEnabled(kind) && hasConnection(kind)))
@@ -124,9 +131,9 @@ export function availableSyncProviders(): Array<{ kind: string; label: string }>
 async function remoteFor(kind: string, slot: SyncSlot = 'snapshot'): Promise<SyncRemote | null> {
   if (clearSignal.writesBlocked()) return null;   // "Clear all my data" ran: see refuseAfterClear
   const testLoader = testRemotes.get(kind);
-  if (testLoader) return refuseAfterClear(testLoader(slotPath(kind, slot)));
+  if (testLoader) return refuseAfterClear(testLoader(await slotPath(kind, slot)));
   if (!connectorEnabled(kind)) return null;
-  const remote = (await REMOTES[kind]?.(slotPath(kind, slot))) ?? null;
+  const remote = (await REMOTES[kind]?.(await slotPath(kind, slot))) ?? null;
   return remote && refuseAfterClear(remote);
 }
 
@@ -147,6 +154,47 @@ function refuseAfterClear(remote: SyncRemote): SyncRemote {
     put: (bytes, opts) => (clearSignal.writesBlocked() ? Promise.reject(new Error(clearedMessage())) : remote.put(bytes, opts)),
     ...(remote.canSyncSilently ? { canSyncSilently: () => remote.canSyncSilently!() } : {}),
   };
+}
+
+/**
+ * One sync at a time, across every tab of this browser. Two at once would name the same
+ * revision, and the slower one would then meet the faster one's copy as if another
+ * device had written there. A move to another service waits here too, so a push to the
+ * old one has finished before the new one is chosen.
+ */
+let queue: Promise<unknown> = Promise.resolve();
+/** How long a sync waits for the one before it, such as a large upload in another tab. */
+const TURN_MS = 120_000;
+function oneAtATime<T>(work: () => Promise<T>): Promise<T> {
+  const locks = (globalThis.navigator as Navigator | undefined)?.locks;
+  if (locks) {
+    let started = false;
+    return (locks.request('lolly-sync', { signal: AbortSignal.timeout(TURN_MS) }, () => { started = true; return work(); }) as Promise<T>)
+      .catch((err) => { throw started ? err : new Error(t('Another sync is still running. Try again when it is done.')); });
+  }
+  const mine = queue.then(work, work);
+  queue = mine.catch(() => {});
+  return mine;
+}
+
+/** Which account, bucket or folder of a service this device is connected to, or '' when
+ *  that cannot be told. Kept on this device only, beside the connection it is read from. */
+async function homeIdOf(kind: string): Promise<string> {
+  if (kind === 'icloud') return (await import('./icloud-sync.ts')).icloudAccount();
+  const conn = await getConnection(kind);
+  if (!conn) return '';
+  const { endpoint, bucket, prefix, baseUrl, username, folder, clientId } = conn.config ?? {};
+  return JSON.stringify([conn.account, endpoint, bucket, prefix, baseUrl, username, folder, clientId].map((part) => part ?? ''));
+}
+
+/** The settings for the place connected now. When the account, bucket or folder changed
+ *  since the last sync, the record of that sync is dropped, so the next one is a first
+ *  join: it asks, and never reads the other place's copy as a newer version. */
+export async function currentSyncConfig(): Promise<SyncConfig> {
+  const cfg = await getSyncConfig();
+  if (!cfg.providerKind) return cfg;
+  const homeId = await homeIdOf(cfg.providerKind);
+  return homeId && homeId !== cfg.homeId ? chooseSyncHome(cfg.providerKind, homeId) : cfg;
 }
 
 const testRemotes = new Map<string, (path?: string) => SyncRemote>();
@@ -196,49 +244,88 @@ async function tooLargeMessage(err: unknown): Promise<string | null> {
 /** What a push did. */
 export type SyncNowResult =
   | { status: 'pushed'; meta: SnapshotMeta }
+  /** Both sides already hold the same thing, so nothing was sent. */
+  | { status: 'current' }
   /** The store has a newer copy and this device has nothing of its own to add:
    *  the next step is to apply it, which is not a conflict. */
   | { status: 'newer'; remote: SnapshotMeta | null }
   | { status: 'conflict'; remote: SnapshotMeta | null };
 
+/** Keep the reason a sync failed for the status line, then pass it on. */
+async function failWith(cfg: SyncConfig, err: unknown): Promise<never> {
+  const refused = await tooLargeMessage(err);
+  const error = refused ? new SyncRefusedError(refused) : err instanceof Error ? err : new Error(String(err));
+  await saveSyncResult(cfg, { lastError: error.message });
+  throw error;
+}
+
+/**
+ * Keep the copy in the store before this device replaces that copy. Stops the replace
+ * when it cannot be kept: the person was told they can go back to it. A copy this device
+ * already synced needs no second one. `shown` is the revision the person was asked about:
+ * a copy that has moved on since is not theirs to replace yet, so nothing is kept or
+ * replaced and `moved` is true.
+ */
+async function keepReplacedCopy(cfg: SyncConfig, shown: string | undefined): Promise<{ meta: SnapshotMeta | null; moved: boolean }> {
+  const remote = await requireRemote(cfg.providerKind);
+  const moved = (meta: SnapshotMeta): boolean => shown !== undefined && meta.rev !== shown;
+  const head = await remote.head();
+  if (!head || moved(head) || head.rev === cfg.lastSyncedRev) return { meta: head, moved: !!head && moved(head) };
+  const stored = await remote.get();
+  if (!stored || moved(stored.meta)) return { meta: stored?.meta ?? null, moved: !!stored };
+  try {
+    await (await requireRemote(cfg.providerKind, 'replaced')).put(stored.bytes);
+  } catch (err) {
+    const reason = (err as Error)?.message ?? String(err);
+    throw new Error(tRaw('Nothing was replaced: the synced copy could not be kept first. {reason}', { reason }));
+  }
+  return { meta: stored.meta, moved: false };
+}
+
 /**
  * Push this device's state to the configured sync home now. Refused as a conflict
- * when the synced copy changed elsewhere, unless `force` says the person chose to
- * replace it. Throws with a user-presentable message when nothing is configured
- * or the data is too large.
+ * when the synced copy changed elsewhere. Throws with a user-presentable message when
+ * nothing is configured or the data is too large.
  */
-export async function syncNow(deps: BackupDeps, { force = false }: { force?: boolean } = {}): Promise<SyncNowResult> {
-  const cfg = await getSyncConfig();
+export function syncNow(deps: BackupDeps): Promise<SyncNowResult> {
+  return oneAtATime(() => push(deps));
+}
+
+/** The work of a push, for a caller that holds the lock. `replace` says the person chose
+ *  this device's version; `shown` is the revision they were shown, and a copy that has
+ *  moved on since is a new question rather than a copy to replace. */
+async function push(deps: BackupDeps, { replace = false, shown }: { replace?: boolean; shown?: string | undefined } = {}): Promise<SyncNowResult> {
+  const cfg = await currentSyncConfig();
   const remote = await requireRemote(cfg.providerKind);
   const engine = await import('./sync-engine.ts');
-  const seqAtStart = localChangeSeq();
   let result: Awaited<ReturnType<SyncEngine['pushSnapshot']>>;
   try {
-    result = await engine.pushSnapshot(deps, remote, {
-      state: syncStateOf(cfg), force, passphrase: cfg.passphrase || undefined, maxUploadBytes: maxUploadBytes(),
-    });
-  } catch (err) {
-    const refused = await tooLargeMessage(err);
-    const message = refused ?? (err as Error)?.message ?? String(err);
-    await saveSyncConfig({ lastError: message });
-    throw refused ? new SyncRefusedError(refused) : new Error(message);
-  }
+    let state = syncStateOf(cfg);
+    if (replace) {
+      const { meta, moved } = await keepReplacedCopy(cfg, shown);
+      if (moved) {
+        await recordConflict(cfg, meta);
+        return { status: 'conflict', remote: meta };
+      }
+      // Push as a device that has seen the copy just kept: a device that writes in
+      // between is still met as a conflict, and never overwritten.
+      state = { ...state, lastSyncedRev: meta?.rev ?? null };
+    } else if (!cfg.dirty && !cfg.resend && cfg.lastSyncedRev !== null && (await remote.head())?.rev === cfg.lastSyncedRev) {
+      await saveSyncResult(cfg, { conflict: null, lastError: null });
+      return { status: 'current' };
+    }
+    result = await engine.pushSnapshot(deps, remote, { state, passphrase: cfg.passphrase || undefined, maxUploadBytes: maxUploadBytes() });
+  } catch (err) { return failWith(cfg, err); }
   if (result.status === 'conflict') {
-    if (!cfg.dirty && cfg.lastSyncedRev !== null) return { status: 'newer', remote: result.remote };
-    await recordConflict(result.remote);
+    if (!replace && !cfg.dirty && cfg.lastSyncedRev !== null) {
+      await saveSyncResult(cfg, { lastError: null });
+      return { status: 'newer', remote: result.remote };
+    }
+    await recordConflict(cfg, result.remote);
     return result;
   }
   await saveSyncBase(result.ids);
-  // An edit made while the upload ran is not in this copy, so it stays waiting.
-  const settled = localChangeSeq() === seqAtStart;
-  await saveSyncConfig({
-    lastSyncedRev: result.state.lastSyncedRev,
-    lastSyncedAt: result.state.lastSyncedAt,
-    conflict: null,
-    lastError: null,
-    ...(settled ? { dirty: false } : {}),
-  });
-  if (settled) dirtyStored = false;
+  await saveInStep(cfg, result.state);
   // A daily copy beside the snapshot. Best-effort: the push already succeeded.
   const kind = cfg.providerKind;
   const slots = new Map<number, SyncRemote>();
@@ -254,21 +341,19 @@ export async function syncNow(deps: BackupDeps, { force = false }: { force?: boo
   return { status: 'pushed', meta: result.meta };
 }
 
-async function recordConflict(remote: SnapshotMeta | null): Promise<void> {
-  const cfg = await getSyncConfig();
+async function recordConflict(cfg: SyncConfig, remote: SnapshotMeta | null): Promise<void> {
   const known = cfg.conflict?.rev === remote?.rev;
-  await saveSyncConfig({
+  await saveSyncResult(cfg, {
     conflict: remote ?? { rev: '', updatedAt: '', size: 0 },
+    lastError: null,
     ...(known ? {} : { conflictCount: (cfg.conflictCount ?? 0) + 1 }),
   });
 }
 
 /** Is there a snapshot in the cloud this device hasn't written or applied? Cheap
- *  (head only). Returns {hasNewer:false} when no provider is configured. NOT gated
- *  on the enabled toggle - that governs AUTO behaviour; a manual "Check" works
- *  whenever a provider is set. */
+ *  (head only). Returns {hasNewer:false} when no provider is configured. */
 export async function checkNewer(): Promise<{ hasNewer: boolean; meta: SnapshotMeta | null }> {
-  const cfg = await getSyncConfig();
+  const cfg = await currentSyncConfig();
   const remote = await remoteFor(cfg.providerKind);
   if (!remote) return { hasNewer: false, meta: null };
   const { checkForNewer } = await import('./sync-engine.ts');
@@ -281,7 +366,7 @@ export async function checkNewer(): Promise<{ hasNewer: boolean; meta: SnapshotM
  * when there is nothing to ask.
  */
 export async function existingCopyForFirstJoin(): Promise<SnapshotMeta | null> {
-  const cfg = await getSyncConfig();
+  const cfg = await currentSyncConfig();
   if (cfg.lastSyncedRev !== null) return null;
   const remote = await remoteFor(cfg.providerKind);
   return remote ? remote.head() : null;
@@ -294,72 +379,154 @@ export async function existingCopyForFirstJoin(): Promise<SnapshotMeta | null> {
  *  makes this device match the copy exactly (restoring an earlier copy). */
 export type ApplyMode = 'sync' | 'merge' | 'all';
 
+/** This device changed after a routine apply began, so the person has a choice to make. */
+class ChangedMeanwhile extends Error {}
+
+/** How often the safety copy is made again because the person kept editing. */
+const UNDO_ATTEMPTS = 3;
+
 /**
- * Download a copy and apply it to this device, after saving this device to the
- * before-apply slot. Throws with a user-presentable message on any failure, with
- * this device unchanged. Callers reload the page afterwards.
+ * Download a copy and apply it to this device, after saving this device to one of its
+ * safety slots. Throws with a user-presentable message on any failure, with
+ * this device unchanged. Callers reload the page afterwards. `undo: null` saves nothing:
+ * only for a repeat of an apply that already did. `routine` stops with ChangedMeanwhile
+ * when this device has work of its own by the time the copy would be written. `from` in
+ * the answer is the config as it was when this device was saved, for `saveInStep`.
  */
-async function applyFrom(deps: BackupDeps, slot: SyncSlot, mode: ApplyMode): Promise<Awaited<ReturnType<SyncEngine['pullAndApply']>>> {
-  const cfg = await getSyncConfig();
+async function applyFrom(deps: BackupDeps, slot: SyncSlot, mode: ApplyMode, undo: SyncSlot | null, routine = false): Promise<Awaited<ReturnType<SyncEngine['pullAndApply']>> & { from: SyncConfig }> {
+  const cfg = await currentSyncConfig();
+  let from = cfg;
   const remote = await requireRemote(cfg.providerKind, slot);
-  const undoSlot = await requireRemote(cfg.providerKind, 'before-apply');
+  const undoSlot = undo && await requireRemote(cfg.providerKind, undo);
   const engine = await import('./sync-engine.ts');
   const base = await getSyncBase();
   const replace = mode === 'all' ? 'all' as const
     : mode === 'sync' && cfg.lastSyncedRev !== null && base ? { removable: base } : undefined;
   const opts = { passphrase: cfg.passphrase || undefined, maxUploadBytes: maxUploadBytes() };
   const profile = mode === 'merge' ? 'merge' as const : 'replace' as const;
+  const stopped = (reason: string): Error => new Error(isTauriShell()
+    ? tRaw('Nothing was changed: this device could not be saved to your sync home first. {reason}', { reason })
+    : tRaw('Nothing was changed: this browser’s data could not be saved to your sync home first. {reason}', { reason }));
+  let resume: (() => void) | null = null;
   const beforeApply = async (): Promise<void> => {
-    try {
-      await engine.saveCopy(deps, undoSlot, opts);
-    } catch (err) {
-      const reason = (await tooLargeMessage(err)) ?? (err as Error)?.message ?? String(err);
-      throw new Error(isTauriShell()
-        ? tRaw('Nothing was changed: this device could not be saved to your sync home first. {reason}', { reason })
-        : tRaw('Nothing was changed: this browser’s data could not be saved to your sync home first. {reason}', { reason }));
+    for (let attempt = 1; undoSlot; attempt++) {
+      from = await getSyncConfig();
+      try {
+        await engine.saveCopy(deps, undoSlot, opts);
+      } catch (err) {
+        throw stopped((await tooLargeMessage(err)) ?? (err as Error)?.message ?? String(err));
+      }
+      const now = await getSyncConfig();
+      if (routine && now.dirty) throw new ChangedMeanwhile();
+      // An edit made during that upload is not in the safety copy yet.
+      if (now.changes === from.changes) break;
+      if (attempt === UNDO_ATTEMPTS) throw stopped(t('Your work was still changing. Try again in a moment.'));
     }
+    resume = quietLocalChanges();
   };
-  return withoutLocalChanges(() => engine.pullAndApply(deps, remote, { ...opts, replace, profile, beforeApply }));
+  try {
+    return { ...await engine.pullAndApply(deps, remote, { ...opts, replace, profile, beforeApply }), from };
+  } catch (err) {
+    if (err instanceof ChangedMeanwhile) throw err;
+    return await failWith(cfg, err);
+  } finally { (resume as (() => void) | null)?.(); }
 }
+
+/** What an apply did. On a conflict nothing changed here, and the person has a choice to
+ *  make. After 'applied' the page must reload, because its views hold the old state. */
+export type ApplyResult = { status: 'applied' } | { status: 'conflict' };
 
 /**
  * Apply the synced copy to this device. A device with changes of its own is not
  * overwritten unless `useSynced` says the person chose the synced copy; without
  * it, the conflict is recorded and the call reports that instead.
  */
-export async function applyNewer(
-  deps: BackupDeps, { useSynced = false }: { useSynced?: boolean } = {},
-): Promise<{ status: 'applied' } | { status: 'conflict' }> {
-  const cfg = await getSyncConfig();
-  if (cfg.dirty && !useSynced) {
-    await recordConflict((await checkNewer()).meta);
-    return { status: 'conflict' };
-  }
-  const { state, ids } = await applyFrom(deps, 'snapshot', 'sync');
-  await saveSyncBase(ids);
-  await saveSyncConfig({
-    lastSyncedRev: state.lastSyncedRev, lastSyncedAt: state.lastSyncedAt,
-    dirty: false, conflict: null, lastError: null,
+export function applyNewer(deps: BackupDeps, { useSynced = false }: { useSynced?: boolean } = {}): Promise<ApplyResult> {
+  return oneAtATime(async () => {
+    const cfg = await currentSyncConfig();
+    const ask = async (): Promise<ApplyResult> => {
+      await recordConflict(cfg, (await checkNewer()).meta);
+      return { status: 'conflict' };
+    };
+    if (!useSynced && (cfg.dirty || cfg.lastSyncedRev === null)) return ask();
+    try {
+      const { state, ids, from } = await applyFrom(deps, 'snapshot', 'sync', 'before-apply', !useSynced);
+      await saveSyncBase(ids);
+      await saveInStep(from, state);
+      return { status: 'applied' };
+    } catch (err) {
+      if (err instanceof ChangedMeanwhile) return ask();
+      throw err;
+    }
   });
-  dirtyStored = false;
-  return { status: 'applied' };
 }
+
+/** How often a join takes the store's copy again when another device writes in between. */
+const JOIN_ATTEMPTS = 3;
 
 /**
  * First join, "Bring it here": add the synced copy to this device without removing
  * anything (folders, favourites, templates and Trash are merged, and this device's
- * settings stay), then push, so the store also gets what only this device had.
+ * settings stay), then push, so the store also gets what only this device had. When
+ * another device writes between the two, its copy is merged the same way. Once a copy is
+ * here the join is done: a push that fails stays waiting for automatic sync, and a copy
+ * that keeps moving on is the open choice in the service's row.
  */
-export async function joinBringHere(deps: BackupDeps): Promise<void> {
-  const { state, ids } = await applyFrom(deps, 'snapshot', 'merge');
-  await saveSyncBase(ids);
-  await saveSyncConfig({ lastSyncedRev: state.lastSyncedRev, lastSyncedAt: state.lastSyncedAt, conflict: null, lastError: null });
-  await syncNow(deps);
+export function joinBringHere(deps: BackupDeps): Promise<ApplyResult> {
+  return oneAtATime(async () => {
+    for (let attempt = 1; attempt <= JOIN_ATTEMPTS; attempt++) {
+      const first = attempt === 1;
+      const got = await applyFrom(deps, 'snapshot', 'merge', first ? 'before-apply' : null).catch((err) => {
+        if (first) throw err;
+        return null;
+      });
+      if (!got) break;
+      await saveSyncBase(got.ids);
+      await saveInStep(got.from, got.state);
+      await countLocalChange();   // what only this device had is not in the store yet
+      const sent = await push(deps).catch(() => null);
+      if (sent?.status !== 'conflict') break;
+    }
+    return { status: 'applied' };
+  });
 }
 
-/** "Keep this device": replace the synced copy with this device. */
-export async function keepThisDevice(deps: BackupDeps): Promise<void> {
-  await syncNow(deps, { force: true });
+/** "Keep this device": replace the synced copy the person was shown with this device.
+ *  The replaced copy is kept first. A copy that changed since is a new choice. */
+export function keepThisDevice(deps: BackupDeps): Promise<SyncNowResult> {
+  return oneAtATime(async () => push(deps, { replace: true, shown: (await currentSyncConfig()).conflict?.rev || undefined }));
+}
+
+/**
+ * Turn sync on through `kind`. The service is reached first, so a place that is offline
+ * or refuses the sign-in never costs the one that works.
+ */
+export function startSync(kind: string): Promise<SyncConfig> {
+  return oneAtATime(async () => {
+    await (await requireRemote(kind)).head();
+    await chooseSyncHome(kind, await homeIdOf(kind));
+    return saveSyncConfig({ enabled: true, lastError: null });
+  });
+}
+
+/** Save the passphrase. After a change the synced copy is sent again under the new one,
+ *  even when no work changed. It is not a change to the person's work: the second device
+ *  gets the passphrase in order to open a copy, and must not be asked what to keep. */
+export async function saveSyncPassphrase(passphrase: string): Promise<void> {
+  if (((await getSyncConfig()).passphrase ?? '') !== passphrase) await saveSyncConfig({ passphrase, resend: true });
+}
+
+/** How sync is doing: 'on', or the one thing that keeps it from running. */
+export type SyncHealth = 'off' | 'on' | 'choose' | 'sign-in' | 'failed';
+
+export async function syncHealth(cfg: SyncConfig): Promise<SyncHealth> {
+  if (!cfg.enabled || !cfg.providerKind) return 'off';
+  if (cfg.conflict) return 'choose';
+  // iCloud signs in with the device; every other service has a saved connection.
+  if (cfg.providerKind !== 'icloud' && cfg.providerKind in REMOTES && !(await getConnection(cfg.providerKind))) return 'sign-in';
+  const remote = await remoteFor(cfg.providerKind);
+  if (!remote || !(await isSilent(remote))) return 'sign-in';
+  return cfg.lastError ? 'failed' : 'on';
 }
 
 /** One copy the person can restore from. */
@@ -368,11 +535,11 @@ export interface RestorePoint {
   meta: SnapshotMeta;
 }
 
-/** The daily copies and the before-apply copy that exist in the store, newest first. */
+/** The daily copies and this device's safety copies that exist in the store, newest first. */
 export async function listRestorePoints(): Promise<RestorePoint[]> {
-  const cfg = await getSyncConfig();
+  const cfg = await currentSyncConfig();
   const { DAILY_SLOTS } = await import('./sync-engine.ts');
-  const slots: SyncSlot[] = ['before-apply'];
+  const slots: SyncSlot[] = [...OWN_SLOTS, 'before-apply-shared'];
   for (let day = 1; day <= DAILY_SLOTS; day++) slots.push(`day-${day}`);
   // A slot that does not exist answers null; a store that cannot be reached throws,
   // and that must reach the person rather than read as "no earlier copies".
@@ -387,14 +554,21 @@ export async function listRestorePoints(): Promise<RestorePoint[]> {
 }
 
 /**
- * Make this device match an earlier copy, then make that the synced copy. This
- * device is saved to the before-apply slot first (reading the chosen copy happens
- * before that save, so restoring the before-apply copy itself works too).
+ * Make this device match an earlier copy, then make that the synced copy. This device
+ * is saved first, in a slot other than the one being restored, so neither is lost when
+ * the restore stops part way. Once the copy is here the restore is done: an upload that
+ * fails is left to automatic sync, because a second restore would save the restored
+ * state over the work it replaced.
  */
-export async function restoreFrom(deps: BackupDeps, slot: SyncSlot): Promise<void> {
-  await applyFrom(deps, slot, 'all');
-  await saveSyncConfig({ dirty: true, conflict: null, lastError: null });
-  await syncNow(deps, { force: true });
+export function restoreFrom(deps: BackupDeps, slot: SyncSlot): Promise<ApplyResult> {
+  return oneAtATime(async () => {
+    const cfg = await currentSyncConfig();
+    await applyFrom(deps, slot, 'all', slot === 'before-restore' ? 'before-apply' : 'before-restore');
+    await saveSyncResult(cfg, { conflict: null, lastError: null });
+    await countLocalChange();
+    await push(deps, { replace: true }).catch(() => null);
+    return { status: 'applied' };
+  });
 }
 
 // ── Automatic sync ─────────────────────────────────────────────────────────────
@@ -412,35 +586,38 @@ let getBackupDeps: (() => BackupDeps) | null = null;
 /** A change arrived while the engine was still loading - replayed on arrival, so the
  *  very first edit of a session can't fall through the lazy-load window. */
 let dirtyBeforeArmed = false;
-/** Whether this session already said "dirty" to sync-config, to avoid a write per edit. */
-let dirtyStored = false;
-/** One conflict notice per session is enough; the sync section keeps the state. */
-let conflictNoticeShown = false;
+/** One notice per visit is enough; the service's row keeps the state. */
+let noticeShown = false;
 let unsubscribe: (() => void) | null = null;
 
-async function showConflictNotice(): Promise<void> {
-  if (conflictNoticeShown || typeof document === 'undefined') return;
-  conflictNoticeShown = true;
-  const { showSyncConflictNotice } = await import('./sync-apply-prompt.ts');
-  showSyncConflictNotice();
+/** Say once per visit that sync waits for the person: a choice, or a sign-in that ended. */
+async function showWaiting(why: 'choose' | 'sign-in', kind: string): Promise<void> {
+  if (noticeShown || typeof document === 'undefined') return;
+  noticeShown = true;
+  const { showSyncConflictNotice, showSyncSignInNotice } = await import('./sync-apply-prompt.ts');
+  if (why === 'choose') showSyncConflictNotice(); else showSyncSignInNotice(syncProviderLabel(kind));
 }
 
 /** One automatic push, with every outcome recorded for the status line. */
 async function autoPush(getDeps: () => BackupDeps): Promise<void> {
-  const cfg = await getSyncConfig();
-  if (!cfg.enabled || !cfg.dirty || cfg.conflict) return;
-  const remote = await remoteFor(cfg.providerKind);
-  if (!remote || !(await isSilent(remote))) return;   // never pop OAuth outside a user gesture
-  // A device that never synced with this store must not overwrite a copy there;
-  // syncNow's check turns that into a conflict, which the notice then explains.
-  let result: SyncNowResult;
-  try {
-    result = await syncNow(getDeps());
-  } catch (err) {
-    if (err instanceof SyncRefusedError) return;       // retrying will not help; the status says why
-    throw err;                                         // network or server trouble: retry later
-  }
-  if (result.status === 'conflict') await showConflictNotice();
+  // Read inside the lock: a manual sync that just finished may have sent this already.
+  const waiting = await oneAtATime(async () => {
+    const cfg = await getSyncConfig();
+    if (!cfg.enabled || !cfg.dirty || cfg.conflict) return null;
+    const remote = await remoteFor(cfg.providerKind);
+    // Never pop a sign-in outside a user gesture.
+    if (!remote || !(await isSilent(remote))) return { why: 'sign-in' as const, kind: cfg.providerKind };
+    // A device that never synced with this store must not overwrite a copy there;
+    // the push turns that into a conflict, which the notice then explains.
+    try {
+      const result = await push(getDeps());
+      return result.status === 'conflict' ? { why: 'choose' as const, kind: cfg.providerKind } : null;
+    } catch (err) {
+      if (err instanceof SyncRefusedError) return null;  // retrying will not help; the status says why
+      throw err;                                         // network or server trouble: retry later
+    }
+  });
+  if (waiting) await showWaiting(waiting.why, waiting.kind);
 }
 
 /**
@@ -481,11 +658,18 @@ async function flushPending(): Promise<void> {
   await scheduler?.flush();
 }
 
+/** Back on screen or back online: send what waits here, or look for newer work from
+ *  another device before the person starts to edit an older version. */
+let lastCheck = 0;
+const CHECK_EVERY_MS = 60_000;
+async function catchUp(): Promise<void> {
+  await pushIfWaiting();
+  if (!getBackupDeps || Date.now() - lastCheck < CHECK_EVERY_MS) return;
+  await offerNewer(getBackupDeps(), true);
+}
+
 function onChange(): void {
-  if (!dirtyStored) {
-    dirtyStored = true;
-    void saveSyncConfig({ dirty: true });
-  }
+  void countLocalChange().catch(() => {});
   if (scheduler) { scheduler.notifyChange(); return; }
   if (!getBackupDeps) return;
   dirtyBeforeArmed = true;
@@ -506,22 +690,21 @@ export function initSyncAutoPush(getDeps: () => BackupDeps): void {
 
   if (typeof document !== 'undefined') {
     document.addEventListener('visibilitychange', () => {
-      void (document.hidden ? flushPending() : pushIfWaiting());
+      void (document.hidden ? flushPending() : catchUp());
     });
   }
   if (typeof window !== 'undefined') {
     window.addEventListener('pagehide', () => { void flushPending(); });
-    window.addEventListener('online', () => { void pushIfWaiting(); });
+    window.addEventListener('online', () => { void catchUp(); });
     // The mobile apps send these when the app leaves or returns to the screen
     // (shells/tauri-mobile/src-tauri/src/lib.rs), where visibilitychange may not
     // fire. Waiting changes, whether from this visit or an earlier one, go now,
     // while the app may still run.
     window.addEventListener('lolly:app-suspended', () => { void pushIfWaiting(); });
-    window.addEventListener('lolly:app-resumed', () => { void pushIfWaiting(); });
+    window.addEventListener('lolly:app-resumed', () => { void catchUp(); });
   }
   // Changes left waiting by an earlier visit (offline, closed too soon).
   void getSyncConfig().then((cfg) => {
-    dirtyStored = !!cfg.dirty;
     if (cfg.enabled && cfg.dirty && !cfg.conflict) {
       dirtyBeforeArmed = true;
       void armScheduler();
@@ -535,32 +718,46 @@ export function markSyncDirty(): void {
   noteLocalChange();
 }
 
+/** The newer copy already offered in this visit, so each one is offered once. */
+let offered: string | null = null;
+
 /**
- * Boot touchpoint: if sync is on and a sibling device left a NEWER snapshot, offer
- * to apply it. A device with changes of its own gets the conflict notice instead.
- * Best-effort and non-blocking; a wrong/absent passphrase for an encrypted
- * snapshot sends the person to the sync section. Applying reloads so the restored
- * state is live everywhere.
+ * If sync is on and another device left a NEWER copy, offer to apply it. A device with
+ * changes of its own gets the conflict notice instead, and so does one whose choice from
+ * an earlier visit is still open, because sync stays paused until that choice is made.
+ * Best-effort and non-blocking; a copy that cannot be opened sends the person to the
+ * service's row, which says why. Applying reloads so the new state is live everywhere.
+ * `inUse` is for a check while Lolly is already open: the offer is then a line the person
+ * can leave alone, because they may be in the middle of a piece of work.
  */
-export async function maybeApplyNewerAtBoot(deps: BackupDeps): Promise<void> {
-  let newer: { hasNewer: boolean; meta: SnapshotMeta | null } = { hasNewer: false, meta: null };
-  let cfg: Awaited<ReturnType<typeof getSyncConfig>>;
+async function offerNewer(deps: BackupDeps, inUse = false): Promise<void> {
+  lastCheck = Date.now();
+  let newer: { hasNewer: boolean; meta: SnapshotMeta | null };
+  let cfg: SyncConfig;
   try {
-    cfg = await getSyncConfig();
-    if (!cfg.enabled || cfg.conflict) return;          // auto-apply only when sync is on
+    cfg = await currentSyncConfig();
+    if (!cfg.enabled) return;
+    if (cfg.conflict) { await showWaiting('choose', cfg.providerKind); return; }
     const remote = await remoteFor(cfg.providerKind);
-    if (!remote || !(await isSilent(remote))) return; // don't pop OAuth at boot
-    newer = await checkNewer();
+    if (!remote || !(await isSilent(remote))) { await showWaiting('sign-in', cfg.providerKind); return; }
+    // Behind a push that is still running, the store's own answer would look like news.
+    newer = await oneAtATime(() => checkNewer());
+    cfg = await getSyncConfig();
   } catch { return; }
-  if (!newer.hasNewer) return;
+  if (!newer.hasNewer || !newer.meta || newer.meta.rev === offered) return;
   if (cfg.dirty || cfg.lastSyncedRev === null) {
-    await recordConflict(newer.meta);
-    await showConflictNotice();
+    await recordConflict(cfg, newer.meta);
+    await showWaiting('choose', cfg.providerKind);
     return;
   }
-  const { promptSyncApply } = await import('./sync-apply-prompt.ts');
-  await promptSyncApply(() => applyNewer(deps));
+  offered = newer.meta.rev;
+  const { promptSyncApply, showNewerNotice } = await import('./sync-apply-prompt.ts');
+  const ask = (): Promise<void> => promptSyncApply(() => applyNewer(deps));
+  if (inUse) showNewerNotice(() => { void ask(); }); else await ask();
 }
+
+/** Boot touchpoint: see {@link offerNewer}. */
+export const maybeApplyNewerAtBoot = (deps: BackupDeps): Promise<void> => offerNewer(deps);
 
 /** Test seam: drop the scheduler so initSyncAutoPush can be re-armed. */
 export function resetSyncServiceForTests(): void {
@@ -569,8 +766,10 @@ export function resetSyncServiceForTests(): void {
   arming = null;
   getBackupDeps = null;
   dirtyBeforeArmed = false;
-  dirtyStored = false;
-  conflictNoticeShown = false;
+  noticeShown = false;
+  offered = null;
+  lastCheck = 0;
+  queue = Promise.resolve();
   unsubscribe?.();
   unsubscribe = null;
 }

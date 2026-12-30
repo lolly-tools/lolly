@@ -19,7 +19,7 @@
   display: flex;
   align-items: center;
   gap: var(--sp-4);
-  max-width: min(92vw, 30rem);
+  max-width: min(var(--side-clear-w) * .92, 30rem);
   padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-7);
   border-radius: var(--radius-pill);
   background: hsl(var(--card) / 0.92);
@@ -33,13 +33,13 @@
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
-  transform: translateX(-50%) translateY(8px);
+  transform: translateX(calc(-50% + var(--side-clear-shift))) translateY(8px);
   transition: opacity var(--dur-2) ease, transform var(--dur-2) var(--ease-out), visibility var(--dur-2);
 }
 .toast.is-visible {
   opacity: 1;
   visibility: visible;
-  transform: translateX(-50%) translateY(0);
+  transform: translateX(calc(-50% + var(--side-clear-shift))) translateY(0);
 }
 .toast-icon { display: inline-flex; flex: none; color: hsl(var(--muted-foreground)); }
 .toast-icon svg { width: var(--fs-xl); height: var(--fs-xl); display: block; }
@@ -48,7 +48,7 @@
 /* A toast carrying a sentence rather than a label. The default message is
    nowrap + ellipsis, which is right for "Copied link" and silently eats anything
    longer - so a multi-line notice has to opt in rather than be truncated. */
-.toast--wrap { max-width: min(92vw, 34rem); border-radius: var(--radius); padding: var(--sp-5) var(--sp-7); }
+.toast--wrap { max-width: min(var(--side-clear-w) * .92, 34rem); border-radius: var(--radius); padding: var(--sp-5) var(--sp-7); }
 .toast--wrap .toast-message { white-space: normal; overflow: visible; line-height: 1.45; }
 .toast.is-muted { padding: var(--sp-3) var(--sp-7); }
 .toast.is-muted .toast-message { color: hsl(var(--muted-foreground)); }
@@ -73,7 +73,7 @@
 @media (max-width: 640px) {
   .toast {
     bottom: calc(72px + var(--safe-bottom) + var(--vv-bottom, 0px));
-    max-width: calc(100vw - 6rem);
+    max-width: calc(var(--side-clear-w) - 6rem);
   }
 }
 

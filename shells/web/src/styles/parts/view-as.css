@@ -24,7 +24,7 @@
 .view-as-banner .btn { flex: 0 1 auto; min-height: 44px; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 html[data-viewing-as] body { padding-top: var(--view-as-h); }
 
-.view-as-sheet { box-sizing: border-box; max-width: min(440px, calc(100vw - 24px)); }
+.view-as-sheet { box-sizing: border-box; max-width: min(440px, calc(var(--side-clear-w) - 24px)); }
 .view-as-field { display: grid; gap: 4px; margin-block: 12px; }
 .view-as-field .field-select { width: 100%; min-width: 0; }
 .view-as-error { color: hsl(var(--destructive-text)); overflow-wrap: anywhere; }

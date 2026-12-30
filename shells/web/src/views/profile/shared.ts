@@ -16,6 +16,7 @@ import { helpTip } from '../../components/help-tip.ts';
 import { escape } from '../../utils.ts';
 import { icon } from '../../lib/icons.ts';
 import type { SessionEntry } from '../profile-storage-model.ts';
+import type { BackupHost } from '../../data-transfer.ts';
 import type { RevisionHistoryAPI } from '../../bridge/revision-history.ts';
 
 /** The slice of the tool-previews cache this view reads. */
@@ -64,6 +65,8 @@ export interface ProfileHost extends HostV1 {
     _deleteUserAsset?(id: string): Promise<unknown>;
     _listUserAssets?(): Promise<AssetRef[]>;
     _uploadUserAsset?(record: Record<string, unknown>): Promise<void>;
+    _exportUserAssets?(): ReturnType<BackupHost['assets']['_exportUserAssets']>;
+    _importUserAsset?(record: Record<string, unknown>): Promise<unknown>;
     _blobCacheSize?(): Promise<number>;
     _userAssetsSize?(): Promise<number>;
   };
@@ -179,8 +182,8 @@ export const NAV_SECTIONS: ReadonlyArray<ProfileNavSection> = [
   // and the exports, not the app chrome.
   { id: 'emoji-pref-section', icon: 'smile', label: 'Emoji', keywords: 'emoji set pack twemoji openmoji noto glyph artwork palette treatment mono duotone skin tones flags' },
   { id: 'a11y-section', icon: 'eye', label: 'Accessibility', keywords: 'motion contrast large text previews comfort a11y reduce sound mute focus music neurospicy atmosphere' },
-  // Sync across devices lives INSIDE this card (its own titled sub-block), so its
-  // search keywords ride here - a query for "passphrase" or "icloud" must still land.
+  // Sync is part of each storage service's row in this card, so its search keywords ride
+  // here - a query for "passphrase" or "icloud" must still land.
   { id: 'connections-section', icon: 'upload', label: 'Connected services', keywords: 'connect send drive dropbox onedrive s3 bucket nextcloud webdav providers oauth sync devices continuity snapshot backup cloud icloud across phone desktop passphrase encrypt' },
   // Plan 288: which sites Lolly may contact without asking (Sandbox demos, web page
   // boxes in Design). After the services you connect, because both say who Lolly talks to.
@@ -210,12 +213,9 @@ export function visibleProfileSections(): ReadonlyArray<ProfileNavSection> {
 export const summaryRow = (id: string, title: string, value = ''): string =>
   `<summary class="profile-collapse-summary section-card-summary"><h2 class="section-card-title">${title}</h2><span class="profile-summary-value section-card-value" data-summary="${id}">${value}</span></summary>`;
 
-// One group header inside the Connected services card (Cloud storage, Posting,
-// Design apps, Sync across devices): the same title, value and chevron as
-// summaryRow, one heading level down, plus (for a service group) the marks of
-// the services inside, shown while it is folded. views/profile-connections.ts
-// builds the service groups; the shell wraps the lazily mounted #sync-body in
-// the last one.
+// One group header inside a settings card (Storage and sync, Posting, Design apps):
+// the same title, value and chevron as summaryRow, one heading level down, plus (for a
+// service group) the marks of the services inside, shown while it is folded.
 export const groupSummaryRow = (title: string, value = '', marks = ''): string =>
   `<summary class="profile-group-sum"><h3 class="profile-group-title">${title}</h3>${marks ? `<span class="profile-group-marks" aria-hidden="true">${marks}</span>` : ''}<span class="profile-group-value" data-group-value>${value}</span>${COLLAPSE_CHEV}</summary>`;
 

@@ -239,6 +239,8 @@ html:has(.tool-view.is-chrome-hidden) .edge-dock-drop { display: none !important
 .tool-layout.is-editor .tool-stage .tl-panel {
   position: fixed;
   left: 0; right: 0;
+  /* The band reaches the screen's edges; its bar and its tracks stand between the side bars. */
+  padding-left: var(--safe-left); padding-right: var(--safe-right);
   /* A fixed bottom anchor honours the notch inset and the soft keyboard (mobile-chrome
      contract): both are 0px on desktop. */
   bottom: calc(0px + var(--safe-bottom) + var(--vv-bottom, 0px));
@@ -2105,7 +2107,7 @@ button.fc-readout:empty { display: none; }
 
 [data-native-text-editor][data-show-hidden] [data-text-mark]::after { content: attr(data-text-mark); position: absolute; left: 0; top: 0; color: var(--ui-color-action-primary); font-family: sans-serif; font-size: var(--ui-type-caption); pointer-events: none; }
 
-.text-sync-status { position:fixed; bottom:calc(72px + var(--safe-bottom) + var(--vv-bottom, 0px)); inset-inline-start:var(--ui-space-panel); z-index:48; display:flex; gap:var(--ui-space-control-inline); align-items:center; max-width:min(540px,calc(100vw - 2 * var(--ui-space-panel))); box-sizing:border-box; padding:var(--ui-space-control-inline) var(--ui-space-panel); border:1px solid var(--ui-color-border-default); border-radius:var(--ui-radius-control); background:var(--ui-color-surface-raised); color:var(--ui-color-text-default); font-size:var(--ui-type-caption); }
+.text-sync-status { position:fixed; bottom:calc(72px + var(--safe-bottom) + var(--vv-bottom, 0px)); inset-inline-start:var(--ui-space-panel); margin-left:var(--safe-left); margin-right:var(--safe-right); z-index:48; display:flex; gap:var(--ui-space-control-inline); align-items:center; max-width:min(540px,calc(var(--side-clear-w) - 2 * var(--ui-space-panel))); box-sizing:border-box; padding:var(--ui-space-control-inline) var(--ui-space-panel); border:1px solid var(--ui-color-border-default); border-radius:var(--ui-radius-control); background:var(--ui-color-surface-raised); color:var(--ui-color-text-default); font-size:var(--ui-type-caption); }
 .text-sync-status[hidden] { display:none; }
 .text-sync-status button { flex:none; min-height:var(--ui-size-target); }
 

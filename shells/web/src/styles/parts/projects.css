@@ -630,7 +630,7 @@ html[data-a11y-motion="reduce"] .projects :is(.group-drop-cover, .group-drop-cov
 
 /* Folder-image lightbox - a plain preview modal (mountModal chrome + Escape-to-close);
    clicking the figure also dismisses it. */
-.projects-imgpreview-modal { max-width: min(92vw, 1100px); }
+.projects-imgpreview-modal { max-width: min(var(--side-clear-w) * .92, 1100px); }
 .projects-imgpreview {
   margin: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; cursor: zoom-out;
 }
@@ -661,8 +661,8 @@ html[data-a11y-motion="reduce"] .projects :is(.group-drop-cover, .group-drop-cov
 .projects-bulkbar {
   /* Sits ABOVE the fixed footer bar (search + nav links), centered to its content on desktop
      and capped to the viewport width so short selections never stretch across the screen. */
-  position: fixed; left: 50%; right: auto; transform: translateX(-50%);
-  width: max-content; max-width: calc(100vw - 24px); box-sizing: border-box;
+  position: fixed; left: 50%; right: auto; transform: translateX(calc(-50% + var(--side-clear-shift)));
+  width: max-content; max-width: calc(var(--side-clear-w) - 24px); box-sizing: border-box;
   bottom: calc(4.5rem + var(--safe-bottom) + var(--vv-bottom, 0px)); z-index: 9000;
   display: flex; align-items: center; gap: 12px;
   padding: 8px 10px 8px 16px; border: 1px solid hsl(var(--border));
@@ -689,7 +689,7 @@ html[data-a11y-motion="reduce"] .projects :is(.group-drop-cover, .group-drop-cov
 @media (max-width: 560px) {
   /* Phones: a full-width ICON-ONLY row above the two-row footer (lifted to clear it). Labels
      are clipped (kept for assistive tech), so all the actions fit without wrapping. */
-  .projects-bulkbar { left: 12px; right: 12px; width: auto; max-width: none; transform: none; flex-direction: row; align-items: center; border-radius: var(--radius-pill); bottom: calc(7rem + var(--safe-bottom) + var(--vv-bottom, 0px)); padding: 8px 10px; gap: 8px; }
+  .projects-bulkbar { left: calc(12px + var(--safe-left)); right: calc(12px + var(--safe-right)); width: auto; max-width: none; transform: none; flex-direction: row; align-items: center; border-radius: var(--radius-pill); bottom: calc(7rem + var(--safe-bottom) + var(--vv-bottom, 0px)); padding: 8px 10px; gap: 8px; }
   .projects-bulkbar-clear { position: static; }
   .projects-bulkbar-count { font-size: calc(11.5px * var(--a11y-fs)); }
   .projects-bulkbar-actions { flex: 1 1 auto; justify-content: space-around; gap: 2px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }

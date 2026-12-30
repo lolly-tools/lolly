@@ -460,7 +460,7 @@
   dialog.workspace-threads-mobile-sheet {
     margin: auto 0 0 0;
     width: 100%;
-    max-width: 100%;
+    max-width: var(--side-clear-w);
     max-height: 86dvh;
     padding-bottom: calc(var(--sp-3, 8px) + var(--safe-bottom));
     border-radius: var(--radius) var(--radius) 0 0;

@@ -2680,7 +2680,7 @@ html[data-a11y-text="large"] .input-section--dense .input-section-body {
   backdrop-filter: blur(2px);
 }
 .embed-editor-panel {
-  position: absolute; inset: 5vh 5vw;
+  position: absolute; inset: 5vh calc(5vw + var(--safe-right)) 5vh calc(5vw + var(--safe-left));
   /* 5vh is 44px on a phone, less than its status bar, so the top edge never rises above
      the inset. On a screen with no inset this is the 5vh above. */
   top: max(5vh, calc(var(--safe-top) + var(--sp-2)));
@@ -4294,7 +4294,7 @@ html[data-a11y-text="large"] .input-section--dense .input-section-body {
     position: fixed;
     left: 50%;
     bottom: calc(8px + var(--safe-bottom) + var(--vv-bottom, 0px));
-    transform: translateX(-50%);
+    transform: translateX(calc(-50% + var(--side-clear-shift)));
     z-index: 55;
     box-shadow: var(--ui-elevation-floating), var(--ui-effect-bevel);
   }
@@ -4374,7 +4374,7 @@ html[data-a11y-text="large"] .input-section--dense .input-section-body {
     flex-shrink: 0;
   }
   /* .export-popup-title/-close: hoisted out of both breakpoints, near the top of this file. */
-  .export-popup-body { overflow-y: auto; padding: 0 var(--sp-7) var(--sp-7); }
+  .export-popup-body { overflow-y: auto; padding: 0 calc(var(--sp-7) + var(--safe-right)) var(--sp-7) calc(var(--sp-7) + var(--safe-left)); }
   /* Drop the sidebar-specific spacing now that the panel lives in the popup. */
   .export-popup-body .tool-actions { margin: 0; padding: 0; border-top: none; }
 }
@@ -4458,11 +4458,11 @@ html[data-a11y-text="large"] .input-section--dense .input-section-body {
   z-index: 60;
   bottom: calc(var(--sp-8) + var(--safe-bottom) + var(--vv-bottom, 0px));
   left: 50%;
-  transform: translateX(-50%);
+  transform: translateX(calc(-50% + var(--side-clear-shift)));
   display: flex;
   align-items: center;
   gap: var(--sp-6);
-  max-width: min(90vw, 640px);
+  max-width: min(var(--side-clear-w) * .9, 640px);
   padding: var(--sp-6) var(--sp-7);
   border: 1px solid hsl(var(--border));
   border-radius: var(--radius-md);

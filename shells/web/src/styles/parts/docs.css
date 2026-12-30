@@ -574,6 +574,8 @@
 
 /* three-column grid: sidebar | content | on-page TOC */
 .docs-reader-grid { display: grid; grid-template-columns: 14rem minmax(0, 1fr) 13rem; gap: 2.75rem; align-items: start; }
+/* The page's ground reaches both edges; its columns stand inside a side the system holds. */
+.docs-reader-grid, .docs-sitemap-slot, .docs-contact-slot { padding-left: var(--safe-left); padding-right: var(--safe-right); }
 .docs-content-col { min-width: 0; }
 
 /* docs sidebar rail (extracted .docs-sidebar) */

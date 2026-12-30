@@ -96,6 +96,7 @@ test('two tabs: one clears, the other cannot write, cannot turn sync back on or 
   // A push is under way in tab B when the clear starts (held at its first request).
   let openHead!: () => void;
   holdHead = new Promise((r) => { openHead = r; });
+  await cfg.countLocalChange();   // a tab in step has nothing to upload
   const pushing = svc.syncNow(deps);
   pushing.catch(() => {}); // awaited below; this only keeps the early rejection from reading as unhandled
   await until(() => headWaiting);

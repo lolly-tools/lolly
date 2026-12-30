@@ -48,7 +48,9 @@
   .start > aside.ds-tray {
     inset-inline-end: 18px;
     bottom: 18px;
-    width: min(23rem, calc(100vw - 2rem));
+    margin-left: var(--safe-left);
+    margin-right: var(--safe-right);
+    width: min(23rem, calc(var(--side-clear-w) - 2rem));
     max-height: min(70dvh, 34rem);
   }
 }
@@ -212,6 +214,8 @@
     border-radius: 18px 18px 0 0;
     box-shadow: 0 -10px 34px hsl(var(--foreground) / 0.18);
     padding-bottom: var(--ds-sheet-inset, var(--safe-bottom));
+    padding-left: var(--safe-left);
+    padding-right: var(--safe-right);
     transition: height 0.34s var(--ease-out); /* the tool sheet's settle */
   }
   .start.is-ds-tray-dragging > aside.ds-tray { transition: none; } /* 1:1 finger tracking */

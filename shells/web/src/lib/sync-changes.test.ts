@@ -8,7 +8,7 @@ import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  trackHostChanges, onLocalChange, noteLocalChange, localChangeSeq, withoutLocalChanges, resetSyncChangesForTests,
+  trackHostChanges, onLocalChange, noteLocalChange, quietLocalChanges, resetSyncChangesForTests,
 } from './sync-changes.ts';
 
 beforeEach(() => { resetSyncChangesForTests(); });
@@ -68,11 +68,12 @@ test('an import written through state.restore and a Trash mark on an upload repo
     assets: { async _setUserAssetTrashed(id: string) { calls.push(`trash:${id}`); return true; } },
   };
   trackHostChanges(host);
-  const before = localChangeSeq();
+  let seen = 0;
+  onLocalChange(() => { seen++; });
   await host.state.restore('qr-code:1');
-  assert.equal(localChangeSeq(), before + 1);
+  assert.equal(seen, 1);
   assert.equal(await host.assets._setUserAssetTrashed('user/a'), true, 'the result passes through');
-  assert.equal(localChangeSeq(), before + 2);
+  assert.equal(seen, 2);
   assert.deepEqual(calls, ['restore:qr-code:1', 'trash:user/a']);
 });
 
@@ -104,7 +105,10 @@ test('an apply’s own writes are quiet; a failed write reports nothing', async 
   let seen = 0;
   onLocalChange(() => { seen++; });
 
-  await withoutLocalChanges(async () => { await host.state.delete('x'); });
+  const resume = quietLocalChanges();
+  await host.state.delete('x');
+  resume();
+  resume();                                              // a second call changes nothing
   assert.equal(seen, 0);
   await assert.rejects(() => host.state.save('x'), /quota/);
   assert.equal(seen, 0);
@@ -112,11 +116,11 @@ test('an apply’s own writes are quiet; a failed write reports nothing', async 
 
 test('a change made before anyone listens is delivered once on subscribe', () => {
   noteLocalChange();
-  const before = localChangeSeq();
   let seen = 0;
   onLocalChange(() => { seen++; });
   assert.equal(seen, 1);
-  assert.equal(localChangeSeq(), before);
+  noteLocalChange();
+  assert.equal(seen, 2);
 });
 
 test('atomic brand adoption and recovery report one change each after success', async () => {

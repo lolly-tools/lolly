@@ -349,7 +349,7 @@
   }
 
   /* ── the keyboard shortcuts sheet (strip.ts openShortcuts) ──────────────── */
-  .rb-keys-sheet { min-width: min(calc(380px * var(--a11y-fs)), 84vw); }
+  .rb-keys-sheet { min-width: min(calc(380px * var(--a11y-fs)), var(--side-clear-w) * .84); }
   .rb-keys-table {
     display: block;
     width: 100%;

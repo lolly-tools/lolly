@@ -20,8 +20,8 @@
 .pro-toast {
   position: fixed;
   z-index: 100000;
-  left: 1.25rem;
-  right: 1.25rem;
+  left: calc(1.25rem + var(--safe-left, 0px));
+  right: calc(1.25rem + var(--safe-right, 0px));
   /* Clears a phone's home-indicator/gesture strip. */
   bottom: calc(1.25rem + var(--safe-bottom, 0px));
   width: auto;

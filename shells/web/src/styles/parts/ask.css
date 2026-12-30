@@ -33,7 +33,7 @@
 .ask-topright {
   position: fixed;
   top: var(--chrome-top);
-  right: max(0.9rem, var(--safe-right));
+  right: max(0.9rem, var(--safe-right) + 0.5rem);
   z-index: 30;
   display: flex;
   align-items: center;

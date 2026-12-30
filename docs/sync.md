@@ -8,13 +8,13 @@ Keep your projects, design systems and settings the same on your computer, phone
 ## Turn on sync
 
 ::: steps
-- <!--i:eti-link--> **Connect your storage** Open **Settings → Preferences → Connected services**.
-- <!--i:eti-folder-shared--> **Choose where** Under **Sync across devices**, choose the storage in **Where to sync**.
-- <!--i:eti-refresh--> **Turn on sync** Select **Sync across my devices**.
-- <!--i:eti-monitor--> **Repeat on each device** Connect the same storage and turn on sync there too.
+- <!--i:eti-link--> **Connect your storage** Open **Settings → Preferences → Connected services** and open your storage's row. If there is a **Stay connected** box, tick the box first.
+- <!--i:eti-refresh--> **Turn on sync** In the same row, turn on **Keep my devices in step**. The first copy uploads at once.
+- <!--i:eti-monitor--> **Repeat on each device** Connect the same storage there and turn on the same switch.
+- <!--i:eti-circle-check--> **Check the row** The row shows when this device last synced. **Sync now** syncs at once.
 :::
 
-If the storage already has Lolly data, Lolly asks first:
+If the storage already has a copy from another device, the row asks what to do:
 
 - **Bring it to this device** adds that data here and removes nothing. Where both have a project, the one saved later is kept.
 - **Replace it with this device** makes this device the synced copy.
@@ -24,16 +24,28 @@ In a browser, the buttons have "this browser" in place of "this device".
 <!--i:eti-map-pin-->
 ## Choose where to sync
 
-| Storage | lolly.tools in a browser | Desktop and mobile apps | A Lolly you host |
+| Storage | Browser | Desktop app | Mobile app |
 |---|---|---|---|
 | [Dropbox](#dropbox) | Yes | Yes | Yes |
-| [Google Drive](#google-drive) | Yes, with a sign-in each visit | If registered | Yes |
+| [Google Drive](#google-drive) | Yes, with a sign-in each visit | If registered | If registered |
 | [OneDrive](#onedrive) | If registered | If registered | If registered |
-| [Nextcloud or WebDAV](#nextcloud-or-webdav) | No | Yes | If the admin allows |
-| [S3-compatible bucket](#s3-compatible-bucket) | No | Yes | If the admin allows |
+| [Nextcloud or WebDAV](#nextcloud-or-webdav) | If your server is approved. Not on lolly.tools | If your server is approved | If your server is approved |
+| [S3-compatible bucket](#s3-compatible-bucket) | If your bucket is approved. Not on lolly.tools | If your bucket is approved | If your bucket is approved |
 | [A file you move yourself](#a-file-you-move-yourself) | Yes | Yes | Yes |
 
-**If registered** means that the site or the app is registered with the provider. **Where this device can sync**, in the sync settings, shows what works on your device and why.
+**If registered** means that the site or app is registered with the provider. **Approved** means that the server's address is on a list. The person who runs a website sets its list, and an app's list is fixed when the app is built. **Connected services** shows what your copy of Lolly can use, and names the services it cannot reach.
+
+One service syncs at a time. If you turn the switch on in a second service, Lolly asks first. The copy in the first service stays and is no longer updated.
+
+::: details Why there is a list
+The list stops injected code from sending your work somewhere else. Your own Nextcloud, WebDAV or S3 address needs a Lolly that was set up for that address. [Configure connector origins](/info/connector-origins.html) shows how.
+:::
+
+::: details Send your exports there too
+Turn on **Save every export here** in the storage's row, and each finished export is also sent there. [Export a file](/info/exporting.html#copy-share-or-send) covers sending one file.
+
+In the mobile app, a service with the tag **Through Share** cannot sync. When you export, choose that service in your device's Share menu. For iCloud Drive, choose **Save to Files** there.
+:::
 
 ::: cols
 ## What syncs
@@ -58,17 +70,17 @@ In a browser, the buttons have "this browser" in place of "this device".
 
 Lolly uploads a few seconds after a change and when you leave the app. A change made offline waits for a connection.
 
-If two devices both changed, sync stops and asks you to choose:
+If two devices both changed, sync stops and the row asks you to choose:
 
 ![Another device synced newer work while this device has changes too, so sync stops and asks you. Use the synced copy saves this device first; Keep this device keeps the copy it replaces.](/info/diagrams/concepts/sync-conflict.svg)
 
 - **Use the synced copy** saves this device's changes to your storage, then updates this device.
-- **Keep this device** makes this device the synced copy and keeps the copy it replaces.
+- **Keep this device** makes this device the synced copy, and saves the copy it replaces first.
 
-**Go back to an earlier copy.** Your storage keeps one copy a day for seven days, and the copy from before your last apply. Choose **Restore an earlier copy**.
+**Go back to an earlier copy.** Your storage keeps one copy a day for seven days. Each device also keeps its own copy from before its last apply or restore. Choose **Restore an earlier copy** in your storage's row.
 
 ::: details Apply changes from another device
-When another device has synced newer changes, Lolly offers to apply them. It first saves this device as **Before your last apply**. Items deleted on the other device are removed here too. Things you made here since the last sync are kept.
+When another device has synced newer changes, Lolly offers to apply them when it starts, when you come back to it or when you press **Sync now**. It first saves this device as **Before your last apply**. Items deleted on the other device are removed here too. Things you made here since the last sync are kept.
 
 You can also download an earlier copy and open it in Lolly, or choose the copy in **Import data…**. An encrypted copy asks for your passphrase. [Data transfer](/info/data-transfer.html#import-rules) has the rules for how a copy joins the work on a device.
 :::
@@ -76,7 +88,9 @@ You can also download an earlier copy and open it in Lolly, or choose the copy i
 <!--i:eti-lock-->
 ## Encryption is optional
 
-Enter a passphrase under **Sync across devices** and your work is encrypted on your device before the upload. Use the same passphrase on every device. The passphrase is never uploaded and never in a backup.
+In your storage's row, open **Passphrase (optional)** and enter a passphrase before you turn on **Keep my devices in step**. Your work is then encrypted on your device before the upload. Use the same passphrase on every device. The passphrase is never uploaded and never in a backup.
+
+If sync is already on, press **Sync now** after you enter the passphrase. Earlier copies stay unencrypted until newer ones replace them.
 
 ::: warning If you lose the passphrase, nobody can open the synced copies
 Lolly cannot recover them. Encryption is off until you turn it on.
@@ -98,11 +112,11 @@ Lolly can see only its own app folder in your Dropbox. If the site or app has no
 
 1. In the Dropbox App Console, create an app with **Scoped access** and **App folder** access.
 2. Add the redirect URI. In a browser, use `<the Lolly site>/oauth-return.html`. In the mobile app, use `tools.lolly.mobile:/oauth2redirect`. The desktop app needs none.
-3. Paste the **App key** into the Dropbox row in Lolly and connect.
+3. Paste the **App key** into the Dropbox row in Lolly and connect. In the mobile app, the field is under **Connect with your own Dropbox app**.
 :::
 
 ::: details Google Drive
-Lolly can see only the files it created in your Drive. In a browser the sign-in lasts for one visit, and automatic sync waits until you sign in again. On Android, Google Drive needs Google Play services on the phone. On iPhone and iPad, the app must include a Google app for iOS.
+Lolly can see only the files it created in your Drive. In a browser the sign-in lasts for one visit, and automatic sync waits until you sign in again. On Android, Google Drive needs Google Play services on the phone.
 
 On a Lolly site with no Google app, use your own:
 
@@ -113,7 +127,9 @@ On a Lolly site with no Google app, use your own:
 :::
 
 ::: details OneDrive
-Lolly can see only its own app folder in your OneDrive. Personal, work and school accounts all work.
+Lolly can see only its own app folder in your OneDrive. You can use a personal, work or school account.
+
+Microsoft serves the files from other addresses, which differ between accounts. A copy of Lolly without those addresses on its list can sign in and send small files, but cannot bring a synced copy down to a device.
 :::
 
 ::: details Nextcloud or WebDAV
@@ -127,15 +143,11 @@ In the apps, the server needs an `https://` address on the public internet. A se
 1. Create an access key that can read and write only the bucket and prefix for Lolly.
 2. In Lolly, enter the endpoint, region, bucket, key and an optional prefix, then press **Save & test**.
 
-In the apps, the endpoint needs an `https://` address on the public internet. In a browser, the bucket needs a CORS rule for the Lolly site with the methods `GET`, `PUT` and `HEAD` and the headers `authorization`, `content-type`, `x-amz-content-sha256`, `x-amz-date`, `if-match` and `if-none-match`. The rule must expose `ETag` and `Last-Modified`.
+In the apps, the endpoint needs an `https://` address on the public internet and the bucket needs no CORS rule. In a browser, the bucket needs a CORS rule for the Lolly site with the methods `GET`, `PUT` and `HEAD` and the headers `authorization`, `content-type`, `x-amz-content-sha256`, `x-amz-date`, `if-match` and `if-none-match`. The rule must expose `ETag` and `Last-Modified`.
 :::
 
 ::: details A file you move yourself
 Press **Export my data** on one device and **Import data…** on the other. This needs no network. See [Move your work to another device](/info/find-your-work.html#move-your-work-to-another-device).
-:::
-
-::: details Why lolly.tools cannot reach your own server
-The page can contact only a fixed list of hosts, which stops injected code from sending your work elsewhere. The apps can reach any public `https://` address.
 :::
 
 <!--i:eti-info-->
@@ -146,8 +158,8 @@ The page can contact only a fixed list of hosts, which stops injected code from 
 - Sync is for one person's devices. Two people can [work together](/info/collaborate.html) in a collab.
 - If Android closes the app during a sign-in, start the sign-in again.
 
-::: details Planned storage
-These are not built yet: a folder that another app keeps in step, such as Syncthing, iCloud Drive in the Apple apps, and sync between two devices on one network with no storage.
+::: details Not available yet
+iCloud sync in the iPhone and iPad app, a folder that another app keeps in step, such as Syncthing, and sync between two devices on one network with no storage.
 :::
 
 ::: details For people who host Lolly or build the apps
@@ -157,5 +169,5 @@ Register an app with each provider.
 - **Google:** a **Web application** client for the site (`VITE_GOOGLE_CLIENT_ID`), a **Desktop app** client (`VITE_GOOGLE_DESKTOP_CLIENT_ID` and its secret, which Google treats as not confidential for installed apps) and an **iOS** client for bundle id `tools.lolly.mobile` (`VITE_GOOGLE_IOS_CLIENT_ID`).
 - **Google on Android:** an **Android** client for package `tools.lolly.mobile` with the SHA-1 fingerprint of each signing certificate: debug, release and the Play App Signing key if you use one. Set `VITE_GOOGLE_ANDROID_SIGN_IN=1`. The sign-in uses Google's Play services library, which is not open source. For F-Droid or a de-Googled phone, set the Gradle property `lollyGooglePlayServices=false`, and that build has no Google Drive.
 - **Microsoft (Entra):** one registration with the scopes `Files.ReadWrite.AppFolder`, `User.Read` and `offline_access`, open to personal and work or school accounts. Under **Single-page application**, add `<site>/oauth-return.html` (`VITE_MS_CLIENT_ID`). Under **Mobile and desktop applications**, add `http://localhost/oauth-return` for the desktop apps (`VITE_MS_DESKTOP_CLIENT_ID`) and `tools.lolly.mobile:/oauth2redirect` for the mobile apps (`VITE_MS_MOBILE_CLIENT_ID`).
-- **A self-hosted site** must allow the download origins of OneDrive personal accounts, such as hosts under `*.files.1drv.com` and `my.microsoftpersonalcontent.com`. Set `VITE_CONNECTOR_ORIGINS` to the exact HTTPS origins, with no wildcards. [Configure connector origins](/info/connector-origins.html) has the steps.
+- **OneDrive file addresses:** OneDrive sync, on a site or in an app build, needs the origins that Microsoft serves the files from. For personal accounts these can include hosts under `*.files.1drv.com` and `my.microsoftpersonalcontent.com`. For work or school accounts, add your tenant's SharePoint host. Set `VITE_CONNECTOR_ORIGINS` to the exact HTTPS origins, with no wildcards, then follow [Configure connector origins](/info/connector-origins.html).
 :::

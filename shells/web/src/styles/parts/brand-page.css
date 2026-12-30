@@ -1,7 +1,7 @@
 /* Cascade layer: this lazy sheet sits in the `views` layer, like the view that opens it. */
 @layer views {
   .brand-page-sheet {
-    width: min(1320px, calc(100vw - 32px));
+    width: min(1320px, calc(var(--side-clear-w) - 32px));
     max-width: none;
     height: calc(100dvh - 40px);
     max-height: none;
@@ -81,7 +81,7 @@
   .ca-agents .bp-more > summary { min-height: var(--ui-size-target); display: flex; align-items: center; gap: var(--sp-3); }
 
   @media (max-width: 899px) {
-    .brand-page-sheet { width: 100vw; height: 100dvh; max-height: none; border-radius: 0; margin: 0; }
+    .brand-page-sheet { width: var(--side-clear-w); height: 100dvh; max-height: none; border-radius: 0; margin: 0; }
     .connect-agent-sheet { height: 100dvh; }
     .bp-head { padding: var(--ui-space-panel); }
     /* The sheet scrolls as one, with the page first and the actions always in reach. */

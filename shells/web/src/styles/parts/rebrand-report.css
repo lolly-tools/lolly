@@ -11,6 +11,8 @@
   .rb-report {
     position: fixed;
     inset: var(--rb-top-h, 0px) 0 0 0;
+    padding-left: var(--safe-left);
+    padding-right: var(--safe-right);
     /* Over the narrow decision sheet too, which sits one step above its own dimmer. */
     z-index: calc(var(--ui-layer-overlay) + 2);
     display: flex;

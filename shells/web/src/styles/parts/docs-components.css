@@ -1055,6 +1055,8 @@ dialog.doc-lightbox:not([data-many]) .doc-lightbox-count { visibility: hidden; }
   align-items: center;
   min-height: calc(var(--ui-size-target, 44px) + 20px);
   padding: 10px 16px max(12px, var(--safe-bottom));
+  margin-left: var(--safe-left, 0px);
+  margin-right: var(--safe-right, 0px);
   pointer-events: none;
 }
 .doc-lightbox-foot[hidden] { display: none; }
@@ -1085,6 +1087,8 @@ dialog.doc-lightbox[data-many] .doc-lightbox-foot { padding-inline: calc(var(--u
 .doc-lightbox-nav {
   position: absolute;
   inset-block-end: max(12px, var(--safe-bottom));
+  margin-left: var(--safe-left, 0px);
+  margin-right: var(--safe-right, 0px);
 }
 .doc-lightbox-nav[data-lb="prev"] { inset-inline-start: 12px; }
 .doc-lightbox-nav[data-lb="next"] { inset-inline-end: 12px; }

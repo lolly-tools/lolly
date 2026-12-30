@@ -36,6 +36,14 @@ export async function icloudState(): Promise<ICloudState> {
   return known;
 }
 
+/** Which Apple Account the device is signed in to, as iCloud's own opaque id for this app;
+ *  '' when the app cannot say. A copy synced under one account is no history for another. */
+export async function icloudAccount(): Promise<string> {
+  const invoke = isTauriMobileShell() ? invoker() : null;
+  const answer = await invoke?.<string>('icloud_account').catch(() => '');
+  return typeof answer === 'string' ? answer : '';
+}
+
 /** The last answer of {@link icloudState}, for a list drawn after the question. */
 export const icloudReady = (): boolean => known === 'ready';
 

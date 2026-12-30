@@ -984,8 +984,8 @@ html[data-a11y-contrast="high"] .asset-picker-panel {
   z-index: 1101;
   top: 50%;
   left: 50%;
-  transform: translate(-50%, -50%);
-  width: min(640px, 92vw);
+  transform: translate(calc(-50% + var(--side-clear-shift)), -50%);
+  width: min(640px, var(--side-clear-w) * .92);
   background: hsl(var(--popover));
   color: hsl(var(--popover-foreground));
   border: 1px solid hsl(var(--border));
@@ -1071,8 +1071,8 @@ html[data-a11y-contrast="high"] .asset-picker-panel {
   z-index: 1151;
   top: 50%;
   left: 50%;
-  transform: translate(-50%, -50%);
-  width: min(720px, 94vw);
+  transform: translate(calc(-50% + var(--side-clear-shift)), -50%);
+  width: min(720px, var(--side-clear-w) * .94);
   max-height: min(84vh, 720px);
   background: hsl(var(--popover));
   color: hsl(var(--popover-foreground));

@@ -10,8 +10,8 @@
   z-index: 1101;
   top: 50%;
   left: 50%;
-  transform: translate(-50%, -50%);
-  width: min(520px, 92vw);
+  transform: translate(calc(-50% + var(--side-clear-shift)), -50%);
+  width: min(520px, var(--side-clear-w) * .92);
   max-height: 90vh;
   background: hsl(var(--popover));
   color: hsl(var(--popover-foreground));

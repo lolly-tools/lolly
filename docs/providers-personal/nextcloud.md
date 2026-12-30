@@ -1,7 +1,9 @@
 # Nextcloud / WebDAV (kind: `webdav`)
 
-No app registration and no Lolly-side config: the USER brings their own
-server in /profile → Connected services. Built for Nextcloud (ownCloud and
+No app registration: the USER brings their own server in /profile → Connected
+services → Storage and sync. The deploy or app build must approve the server's
+address first ([README](README.md#approved-addresses)); until then there is no
+row. Built for Nextcloud (ownCloud and
 plain WebDAV servers work the same way); the sovereignty fit is the point -
 this is the provider for people who host their own files.
 
@@ -17,18 +19,21 @@ this is the provider for people who host their own files.
 **Save & test** runs a `PROPFIND` on the folder: 401 = wrong username/app
 password; a missing folder is fine (created on first send).
 
-## The CORS reality, stated plainly
+## CORS and approved addresses
 
 Browsers require the SERVER's CORS blessing for cross-origin WebDAV, and
 Nextcloud does not send CORS headers by default. Three working shapes:
 
 - **Same-origin / reverse-proxied**: the Lolly deploy and the Nextcloud live
-  behind the same origin (or the proxy adds the CORS headers) - just works.
+  behind the same origin, or the proxy adds the CORS headers. The deploy still
+  lists that origin in `VITE_CONNECTOR_ORIGINS`, its own origin included: the
+  check reads exact origins and does not count `'self'`.
 - **Self-hosted Lolly**: the instance owner allows their own cloud host in
   both the Nextcloud CORS config and the deploy's `connect-src` CSP.
 - **Desktop and mobile apps**: requests go through the apps' native request
-  command, so neither CORS nor CSP applies. That command accepts HTTPS
-  servers on public addresses only: a Nextcloud reachable only on a home
+  command, so CORS does not apply. The server's origin must be in
+  `VITE_CONNECTOR_ORIGINS` when the app is built. That command also accepts
+  HTTPS servers on public addresses only: a Nextcloud reachable only on a home
   network (a private address) is refused there. (Before 2026-09-16 the
   WebDAV calls used the webview's own fetch and needed CORS in the apps too;
   plans/138 Tier D, WP-P4, moved them.)

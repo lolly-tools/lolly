@@ -256,11 +256,11 @@
    prefix, listed first in each rule, so .cat-bulkbar still finds exactly one bar. */
 .cat-swatchbar, .cat-bulkbar {
   position: fixed; left: 50%; bottom: calc(4.8rem + var(--safe-bottom) + var(--vv-bottom, 0px));
-  transform: translateX(-50%); z-index: 9000;
+  transform: translateX(calc(-50% + var(--side-clear-shift))); z-index: 9000;
   display: flex; align-items: center; gap: 14px;
   /* max-content: at left:50% shrink-to-fit sizes against only the right half of
      the viewport (~50vw cap, early wrap) - see .gallery-bulkbar. */
-  width: max-content; max-width: calc(100vw - 24px);
+  width: max-content; max-width: calc(var(--side-clear-w) - 24px);
   padding: 8px 8px 8px 16px; border-radius: var(--radius-pill);
   background: hsl(var(--popover)); color: hsl(var(--popover-foreground));
   border: 1px solid hsl(var(--border)); box-shadow: 0 .6rem 2rem #0006;
@@ -281,7 +281,7 @@
 /* Reserve room so the bar never sits over the last row (mobile stacks the footer + bar). */
 .catalog.has-selection { padding-bottom: calc(8rem + var(--safe-bottom)); }
 @media (max-width: 640px) {
-  .cat-swatchbar, .cat-bulkbar { flex-wrap: wrap; justify-content: center; gap: var(--sp-5); width: min(92vw, 420px); max-width: calc(100vw - 16px); border-radius: var(--radius); }
+  .cat-swatchbar, .cat-bulkbar { flex-wrap: wrap; justify-content: center; gap: var(--sp-5); width: min(var(--side-clear-w) * .92, 420px); max-width: calc(var(--side-clear-w) - 16px); border-radius: var(--radius); }
   /* Icon-only actions on a phone: up to seven verbs (Favourite, Hide, Replace, Rename,
      Duplicate, Download, Delete) would overflow the pill with their text. These buttons
      carry NO aria-label - their accessible name IS the label span (bulk-bar.ts) - so the
@@ -514,6 +514,8 @@ html[data-perf-ui] .cat-details[data-paging] .cat-details-body {
   margin: 0; padding: clamp(.75rem, 3vw, 2rem);
   /* The whole screen, so the top padding takes in the status bar (0 where there is none). */
   padding-top: calc(clamp(.75rem, 3vw, 2rem) + var(--safe-top));
+  padding-left: calc(clamp(.75rem, 3vw, 2rem) + var(--safe-left));
+  padding-right: calc(clamp(.75rem, 3vw, 2rem) + var(--safe-right));
   background: hsl(var(--background));
 }
 

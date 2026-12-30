@@ -192,7 +192,7 @@
                       (dialogs.css) in case a scoped reset leaks in */
   /* was .userimg-lightbox-overlay's 6vw/6vh padding - the dialog is now its own
      positioned box, so the old inset becomes a size cap instead. */
-  max-width: 88vw;
+  max-width: calc(var(--side-clear-w) * .88);
   max-height: 88vh;
   display: flex;
   flex-direction: column;

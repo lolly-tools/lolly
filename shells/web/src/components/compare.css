@@ -51,7 +51,7 @@
 .compare-changes[data-layout="inline"] .compare-pair section:last-child { border-inline-start: 3px solid var(--ui-color-action-primary); }
 @media (max-width: 640px) { .compare-sources, .compare-identities, .compare-pair { grid-template-columns: minmax(0, 1fr); } }
 
-.compare-modal { width: min(76rem, calc(100vw - 2rem)); max-width: none; box-sizing: border-box; }
+.compare-modal { width: min(76rem, var(--side-clear-w) - 2rem); max-width: none; box-sizing: border-box; }
 .compare-visual-stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; padding: .75rem; background: var(--ui-color-surface-muted); border-radius: var(--ui-radius-control); }
 .compare-visual-stage[data-layout="pair"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .compare-visual-stage section { min-width: 0; }

@@ -53,8 +53,8 @@ the system-browser leg replaced the popup that used to require a real browser.
 
 ## Verify
 
-/profile → Connected services → Dropbox → Connect (tick "Stay connected on
-this device" to test custody) → the account email appears. Export any format →
+/profile → Connected services → Storage and sync → Dropbox → Connect (tick "Stay
+connected" first to test custody) → the account email appears. Export any format →
 Send to Dropbox → the file lands in `Apps/<app>/` and the status link opens it.
 Reload and send again: no popup - the refresh grant (production status of the
 Dropbox app can stay "development" for personal use; apply for production

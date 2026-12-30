@@ -64,6 +64,15 @@
   --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--safe-bottom-fb, 0px));
   --safe-left: max(env(safe-area-inset-left, 0px), var(--safe-left-fb, 0px));
   --safe-right: max(env(safe-area-inset-right, 0px), var(--safe-right-fb, 0px));
+
+  /* What the two side bars leave between them, for a box that belongs to neither edge:
+     a dialog, a sheet or a toast in the middle of the screen. --side-clear-w is that
+     width. --side-clear-shift is how far its middle sits from the middle of the screen,
+     so a rule that centres with a translate adds the shift there (a translate is
+     physical, so one value serves both reading directions). With no side bar they are
+     100vw and 0. */
+  --side-clear-w: calc(100vw - var(--safe-left) - var(--safe-right));
+  --side-clear-shift: calc((var(--safe-left) - var(--safe-right)) / 2);
 }
 
 :root {
