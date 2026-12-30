@@ -70,6 +70,26 @@ export function wireCanvasObjects(tview: ToolViewCtx): void {
       const values = Object.fromEntries(runtime.getModel().map(field => [field.id, field.value]));
       return { value: item.value, ...sliderBounds(item, values) };
     },
+    vectorControl(id) {
+      if (tview.urlFlags.has('readonly') || tview.collabHandle?.role === 'observer' || documentReadOnlyNote(tview.toolId)) return null;
+      const item = resolve(id)?.input;
+      if (!item || item.id !== id || item.type !== 'vector' || !item.value || typeof item.value !== 'object'
+        || Array.isArray(item.value) || item.bindToProfile || item.sharePrivacy
+        || tview.tool.manifest.lockedInputs?.includes(id)) return null;
+      const raw = item.value as Record<string, unknown>;
+      const value: Record<string, number> = {};
+      for (const [k, v] of Object.entries(raw)) if (typeof v === 'number' && Number.isFinite(v)) value[k] = v;
+      const fields: Record<string, { min: number; max: number; step: number }> = {};
+      for (const f of item.fields ?? []) {
+        fields[f.id] = {
+          min: typeof f.min === 'number' ? f.min : -100,
+          max: typeof f.max === 'number' ? f.max : 100,
+          step: typeof f.step === 'number' && f.step > 0 ? f.step : 1,
+        };
+      }
+      if (!fields.x || !fields.y) return null;
+      return { value, fields };
+    },
     commit(patch) {
       void tview.history.commitInputs(patch, t('Pose')).then(() => {
         for (const id of Object.keys(patch)) tview.session.markUserDirty(id);
