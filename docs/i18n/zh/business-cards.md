@@ -15,6 +15,10 @@
 - <!--i:eti-copy--> **制作背面** 把 **Piece** 设为 **Business card, back**。
 :::
 
+::: details 制作姓名牌或邮件签名
+在 [办公文具](/t/stationery?piece=name-badge) 中，把 **Piece** 设为 **Name badge** 或 **Email signature**。姓名牌尺寸为 90 x 60 mm，签名尺寸为 600 x 180 像素。将签名导出为 PNG，然后在邮件应用的签名设置中添加这张图片。
+:::
+
 <!--i:eti-download-->
 ## 印刷名片
 
@@ -28,4 +32,4 @@
 
 在电子表格的每一行放一个人，[Lolly Batch](/info/batch.html#make-many-versions-of-one-design) 就会为每一行制作一张名片。
 
-要使用你自己的徽标、颜色和字体，请先[搭建你的设计系统](/info/brand-studio.html)。“办公文具”还可以制作信头纸、便笺卡、姓名牌和邮件签名。
+要使用你自己的徽标、颜色和字体，请先[搭建你的设计系统](/info/brand-studio.html)。“办公文具”还可以制作信头纸和便笺卡。

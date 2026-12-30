@@ -277,7 +277,7 @@ Lolly tidak menulis takarir roll-up atau paint-on. SCC belum diperiksa di alat s
 
 ### Gambar animasi
 
-**GIF** bisa diputar di mana saja dan cocok untuk chat dan email, tetapi warnanya sedikit. **APNG** dan **WebP animasi** memiliki warna penuh dan transparansi. Tidak satu pun memiliki suara.
+Pilih **GIF** untuk chat dan email. Format ini bisa diputar di mana saja, tetapi warnanya sedikit. **APNG** dan **WebP animasi** memiliki warna penuh dan transparansi. Tidak satu pun memiliki suara.
 
 ### Audio
 

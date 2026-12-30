@@ -31,7 +31,10 @@ const MAKE_LEADS = new Set([
 
 /** Verbs a question starts with. They say what to do and not what it is about, so they
  *  do not count when a section is weighed as an answer. */
-export const isLeadVerb = (word: string): boolean => FIND_LEADS.has(word) || MAKE_LEADS.has(word);
+export const isLeadVerb = (word: string): boolean => FIND_LEADS.has(word) || MAKE_LEADS.has(word) || CHANGE_LEADS.has(word);
+
+/** Verbs that say as little about the subject, and choose no intent. */
+const CHANGE_LEADS = new Set(['change', 'set', 'put', 'turn', 'edit']);
 
 export function queryWords(tokens: readonly string[]): string[] {
   return tokens.map(token => token.replace(/^[¿¡"'“‘(]+|[?？!！。、.,:;”’"')]+$/gu, '')).filter(Boolean);
@@ -61,6 +64,15 @@ export function askLookup(tokens: readonly string[]): { intent: AskIntent; terms
   // A URL is input to a tool, never part of the tool's name.
   if (intent === 'make' && terms.at(-2) === 'for' && /^https?:\/\//.test(terms.at(-1) ?? '')) terms.splice(-2);
   return { intent, terms: terms.length ? terms : words };
+}
+
+/** What someone asks how to make, for the tools: "certificate" in "How do I make a
+ *  certificate for my class?". Empty for any other question. */
+export function madeThing(tokens: readonly string[]): string[] {
+  const asked = /^(?:how (?:do|can|could|would|should) (?:i|you|we)|can i|i(?: want| need|'d like| would like) to) (?:make|create|design|build|draw|generate) (.+)$/
+    .exec(queryWords(tokens).join(' '))?.[1] ?? '';
+  const [thing = ''] = asked.split(/ (?:of|for|with|from|in|on|to|about|and|that|as) /);
+  return thing.split(' ').filter((word) => word && !/^(?:a|an|the|my|our|some|new)$/.test(word));
 }
 
 export function classifyIntent(raw: string): AskIntent {

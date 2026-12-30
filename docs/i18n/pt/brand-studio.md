@@ -28,6 +28,10 @@ Solte os arquivos do seu logotipo na sala **Logotipos**. O Lolly sugere uma posi
 
 Há oito posições opcionais: horizontal e vertical, cada uma em principal, negativo, mono e mono negativo. Quando o Lolly perguntar **Qual é a cor principal?**, escolha uma e pressione **Usar estas cores**.
 
+::: details Crie um logotipo a partir de um nome
+Abra o [Wordmark](/t/wordmark) e digite o nome. Ele compõe a palavra na fonte do seu sistema de design e exporta um SVG com as letras em contornos. Depois solte o arquivo na sala **Logotipos**.
+:::
+
 ::: details Arquivos de logotipo, margens e logotipos extras
 - **Tipos de arquivo.** Uma posição aceita SVG, PNG, JPEG ou WebP. Um SVG dá as cores exatas. Os outros tipos dão as cores que cobrem boa parte do logotipo.
 - **Outra posição.** Pressione **Trocar posição** para ver as oito. **Substituir** troca o logotipo de uma posição ocupada.

@@ -15,6 +15,10 @@ Saisis un nom, une fonction et des coordonnées. Exporte ensuite un PDF pour un 
 - <!--i:eti-copy--> **Crée le verso** Règle **Piece** sur **Business card, back**.
 :::
 
+::: details Créer un badge ou une signature d'e-mail
+Dans [Stationery](/t/stationery?piece=name-badge), règle **Piece** sur **Name badge** ou **Email signature**. Un badge mesure 90 sur 60 mm. Une signature mesure 600 sur 180 pixels. Exporte la signature en PNG et ajoute l'image dans les réglages de signature de ton app de messagerie.
+:::
+
 <!--i:eti-download-->
 ## Imprimer la carte
 
@@ -28,4 +32,4 @@ Saisis un nom, une fonction et des coordonnées. Exporte ensuite un PDF pour un 
 
 Mets une personne par ligne dans une feuille de calcul, et [Lolly Batch](/info/batch.html#make-many-versions-of-one-design) crée une carte pour chaque ligne.
 
-Pour utiliser ton logo, tes couleurs et ta police, [configure d'abord ton design system](/info/brand-studio.html). Stationery crée aussi du papier à en-tête, des cartes de correspondance, des badges et des signatures d'e-mail.
+Pour utiliser ton logo, tes couleurs et ta police, [configure d'abord ton design system](/info/brand-studio.html). Stationery crée aussi du papier à en-tête et des cartes de correspondance.

@@ -277,7 +277,7 @@ Lolly nie zapisuje napisów typu roll-up ani paint-on. SCC nie sprawdzono w narz
 
 ### Animowane obrazy
 
-**GIF** działa wszędzie i nadaje się do czatu i e-maila, ale ma mało kolorów. **APNG** i **Animowany WebP** mają pełny kolor i przezroczystość. Żaden z nich nie ma dźwięku.
+Do czatu i e-maila wybierz **GIF**. Działa wszędzie, ale ma mało kolorów. **APNG** i **Animowany WebP** mają pełny kolor i przezroczystość. Żaden z nich nie ma dźwięku.
 
 ### Dźwięk
 

@@ -185,6 +185,10 @@ Un fișier `.lolly` este un ZIP obișnuit. Imaginile tale sunt în `assets/uploa
 
 ![Resurse, cu eșantioanele de culoare și fonturile brandului și fișierele încărcate de tine](/t/url-shot?url=%2F%23%2Fa%3Fsection%3Dswatches%2Cfonts&width=1440&height=900&dpi=96&waitMs=2400&css=.plat-swatch-grid~%2A%2C.cat-group%3Anot%28%5Bdata-group%3Dswatches%5D%2C%5Bdata-group%3Dfonts%5D%29%7Bdisplay%3Anone%7D&walker=1&format=svg&localize=1&dark=1&filename=assets)
 
+::: details Decupează, retușează sau mărește o imagine
+Deschide imaginea în **Resurse**, apasă **Editează** și alege **Decupează…**, **Retuș…** sau **Mărește rezoluția…**. Salvează rezultatul ca fișier nou în Resurse sau descarcă decupajul. Originalul rămâne cum era.
+:::
+
 ::: details Adaugă, ordonează și stochează fișiere
 - **Adaugi:** imagini, SVG, sunet, video, Lottie, PDF și PowerPoint. La un PDF sau un PowerPoint, alegi paginile. Fiecare devine o imagine SVG.
 - **Originalele:** imaginile se păstrează neschimbate în **Imaginile mele**, iar un Content Credential se verifică în continuare. La un fișier foarte mare, Lolly te întreabă înainte să-l redimensioneze.
@@ -257,6 +261,10 @@ Deschide **Setări** din meniul de la avatarul tău. [Setările Lolly](/info/das
 Apasă butonul de instalare al browserului sau *Adaugă la ecranul de pornire* pe telefon. Aplicația se deschide apoi pe tot ecranul și se actualizează singură când ești online. Înainte să rămâi fără conexiune, [descarcă ce îți trebuie](/info/dashboard.html#available-offline).
 
 Lolly are nevoie de un browser cu WebGPU ([Medii acceptate](/info/supported-environments.html)). Pe un dispozitiv lent, trece la un [aspect mai simplu](/info/configuration.html#curating-what-people-see) și îți oferă **Anulează**.
+:::
+
+::: details Actualizează aplicația
+Aplicația web se actualizează singură când ești online. Aplicația pentru calculator are **Actualizări ale aplicației** în **Setări → Preferințe**. [Lolly pe dispozitivul tău](/info/install.html) are cea mai nouă versiune a fiecărei aplicații.
 :::
 
 ::: details Sunete și muzică pentru concentrare

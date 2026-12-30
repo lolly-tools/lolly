@@ -13,8 +13,9 @@
  *    The `ask` group is skipped (it would recurse into this surface).
  */
 import { GROUP_CAP, searchProviders, type SearchGroupId, type SearchHit } from '../search/registry.ts';
-import { isLeadVerb, queryWords } from './intent.ts';
+import { isLeadVerb, madeThing, queryWords } from './intent.ts';
 import { questionWords } from './stop-words.ts';
+import { hasCjk } from '../search/words.ts';
 import { currentLang, type Lang } from '../../i18n.ts';
 import { scoreHaystack } from '../search/match.ts';
 import { loadDocsIndex, type DocsRecord, type PreparedRecord } from '../search/docs-index.ts';
@@ -45,7 +46,11 @@ const STOPWORDS = new Set([
   'when', 'where', 'which', 'who', 'can', 'could', 'should', 'would', 'will', 'to', 'of',
   'in', 'on', 'for', 'and', 'or', 'my', 'i', 'me', 'it', 'this', 'that', 'with', 'as',
   'from', 'at', 'by', 'you', 'your', 'we', 'if', 'so', 'get', 'use', 'using',
+  'need', 'want', 'there', 'have', 'has', 'please', 'some', 'any', 'im', "i'm",
 ]);
+
+/** The guides for people who build, host and run Lolly, and the page of each music genre. */
+const SPECIAL = /^(?:build|operate|manage|trust|music)\//;
 
 /**
  * Rank the docs section index against the tokens. Unlike the spotlight docs
@@ -63,34 +68,45 @@ export function rankAskLexical(entries: readonly PreparedRecord[], tokens: reado
   const local = questionWords(lang);
   const content = words.filter((t) => !STOPWORDS.has(t) && !local.has(t));
   const use = content.length ? content : words; // never strip a query to nothing
-  const subject = use.filter((t) => !isLeadVerb(t));
+  // The product's name is on every page, so finding it is no evidence.
+  const subject = use.filter((t) => !isLeadVerb(t) && t !== 'lolly');
   // A whole word, or its plural, counts for more than a longer word with the same start:
   // "connect" is in "Connect Brandfolder" and not in "SUSE connected Brandfolder".
   const whole = use.map(wholeWord);
+  // A match starts a word: "sell" is not in "reseller", or "map" in "amapiano". Chinese and
+  // Japanese have no spaces to start a word at.
+  const starts = use.map((t) => (hasCjk(t) ? null : wordStart(t)));
   const scored: Array<DocsSectionHit & { matched: number; words: number; i: number }> = [];
   for (let i = 0; i < entries.length; i++) {
     const { rec, fields } = entries[i]!;
     let score = 0;
     let matched = 0;
     let about = 0;
-    for (const tok of use) {
-      const s = scoreHaystack(fields, [tok]);
+    for (const [n, tok] of use.entries()) {
+      const s = !starts[n] || fields.some((f) => starts[n]!.test(f.text)) ? scoreHaystack(fields, [tok]) : 0;
       if (s > 0) { score += s; matched++; about += Number(subject.includes(tok)); }
     }
     const words = whole.filter((re) => fields.some((f) => re.test(f.text))).length;
     if (matched > 0) scored.push({ rec, score, matched, words, coverage: subject.length ? about / subject.length : 1, i });
   }
   // Coverage first (a section hitting more of the question wins), then a page in the
-  // reader's language ahead of an English one (`e`), then whole words, then weight. On an
-  // equal score a section comes before its page.
+  // reader's language ahead of an English one (`e`), then whole words, then a guide for
+  // people who make things, then weight. On an equal score a section comes before its page,
+  // and a short heading before a long one: "Logos" is nearer to a question about a logo.
   scored.sort((a, b) => b.matched - a.matched || Number(a.rec.e ?? 0) - Number(b.rec.e ?? 0)
-    || b.words - a.words || b.score - a.score || Number(!a.rec.h) - Number(!b.rec.h));
+    || b.words - a.words || Number(SPECIAL.test(a.rec.p)) - Number(SPECIAL.test(b.rec.p)) || b.score - a.score || Number(!a.rec.h) - Number(!b.rec.h)
+    || a.rec.h.length - b.rec.h.length);
   return scored;
 }
 
+const literal = (token: string): string => token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** Finds a word that begins with these letters. */
+const wordStart = (token: string): RegExp => new RegExp(`(?:^|[^\\p{L}\\p{N}])${literal(token)}`, 'u');
+
 /** Finds a word, or its plural, with no letter or digit on either side. */
 function wholeWord(token: string): RegExp {
-  const word = token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const word = literal(token);
   return new RegExp(`(?:^|[^\\p{L}\\p{N}])${word}(?:s|es)?(?:$|[^\\p{L}\\p{N}])`, 'u');
 }
 
@@ -173,6 +189,7 @@ export interface ProviderHitGroup { group: SearchGroupId; hits: SearchHit[] }
 /** Ask every registered provider (except `ask`) the tokens; drop empty groups. */
 export async function retrieveProviderHits(tokens: readonly string[], terms: readonly string[] = tokens): Promise<ProviderHitGroup[]> {
   if (!tokens.length) return [];
+  const thing = madeThing(tokens);
   const groups = await Promise.all(
     searchProviders()
       .filter((p) => p.id !== 'ask')
@@ -184,6 +201,7 @@ export async function retrieveProviderHits(tokens: readonly string[], terms: rea
         if (!hits.length && p.id !== 'docs' && terms.length && terms.join(' ') !== tokens.join(' ')) {
           hits = await search(terms).catch(() => []);
         }
+        if (!hits.length && thing.length && p.id === 'tools') hits = await search(thing).catch(() => []);
         return { group: p.id, hits };
       }),
   );

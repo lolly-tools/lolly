@@ -27,6 +27,7 @@ const BODY = {
       { p: 'start/make-something', a: '', t: 'Make your first file', h: '' },
       { p: 'create/exporting', a: 'size-and-print-units', t: 'Export a file', h: 'Size and print units' },
       { p: '', a: '', t: '', h: '' },
+      { p: 'start/old', a: '', t: 'A page about another tool', h: '', old: 1 },
       'not a row',
     ],
   },

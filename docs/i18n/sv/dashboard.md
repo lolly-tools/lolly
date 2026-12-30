@@ -21,7 +21,7 @@ Hitta en inställning med **Sök i inställningar**. Avsnitten, i ordning:
 - <!--i:usercheck--> **Dina uppgifter** - ditt namn, dina kontaktuppgifter och din porträttbild. Se [Profiler](/info/profile.html).
 - <!--i:seal--> **Content Credentials** - en valfri [verifierad identitet](/info/content-credentials-identity.html) för att signera exporter.
 - <!--i:palette--> **Designsystem** - [byt, lägg till, dölj eller ta bort ett](/info/brand-studio.html#manage-your-design-systems).
-- <!--i:moon--> **Utseende** - temat och [din färgvariant](/info/colourways.html#make-a-colourway-your-own).
+- <!--i:moon--> **Utseende** - **Ljust**, **Mörkt** eller **Varumärke** och [din färgvariant](/info/colourways.html#make-a-colourway-your-own).
 - <!--i:sparkle--> **Emoji** - emojiuppsättningen för nytt arbete. Arbete du redan har gjort behåller sin uppsättning.
 - <!--i:eyeoff--> **Tillgänglighet** - [omkopplare för bekvämlighet och ljud](#accessibility).
 - <!--i:link--> **Anslutna tjänster** - dina egna konton för lagring, publicering och designappar. En rad för lagring kan också [hålla dina enheter likadana](/info/sync.html).
@@ -93,7 +93,7 @@ Allt som Lolly sparar i den här webbläsaren tas bort när du har skrivit ett o
 <!--i:eti-download-->
 ## Tillgänglig offline
 
-Lolly cachar bara de skärmar du har besökt. Tryck på **Ladda ner allt** innan du blir utan anslutning, så följer appen, katalogen, de här guiderna och alla verktyg med.
+Tryck på **Ladda ner allt** innan du blir utan anslutning. Då följer appen, katalogen, de här guiderna och alla verktyg med. Utan nedladdningen har Lolly bara de skärmar du har besökt.
 
 Öppna en grupp om du vill välja:
 

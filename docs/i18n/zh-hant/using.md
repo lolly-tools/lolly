@@ -185,6 +185,10 @@ Lolly 會先檢查檔案的每個部分，並拒絕已損毀的檔案。超過 1
 
 ![「素材」頁面，顯示品牌的色票與字型，以及你自己上傳的內容](/t/url-shot?url=%2F%23%2Fa%3Fsection%3Dswatches%2Cfonts&width=1440&height=900&dpi=96&waitMs=2400&css=.plat-swatch-grid~%2A%2C.cat-group%3Anot%28%5Bdata-group%3Dswatches%5D%2C%5Bdata-group%3Dfonts%5D%29%7Bdisplay%3Anone%7D&walker=1&format=svg&localize=1&dark=1&filename=assets)
 
+::: details 裁切、修飾或放大圖片
+在**素材**中開啟圖片，按下**編輯**，再選擇**裁切…**、**修飾…**或**放大…**。可以將結果以新檔案儲存到素材，或下載裁切後的圖片。原圖維持不變。
+:::
+
 ::: details 新增、整理與存放檔案
 - **新增：**圖片、SVG、聲音、影片、Lottie、PDF 與 PowerPoint。若是 PDF 或 PowerPoint，請選擇頁面，每一頁都會成為一張 SVG 圖片。
 - **原始檔案：**圖片會原封不動保存在**我的圖片**中，Content Credential 仍可驗證。若檔案很大，Lolly 會先詢問再縮小。
@@ -257,6 +261,10 @@ Lolly 會先檢查檔案的每個部分，並拒絕已損毀的檔案。超過 1
 使用瀏覽器的安裝按鈕；在手機上則選擇「加到主畫面」。之後應用程式會以全螢幕開啟，並在連線時自動更新。在失去連線之前，請先[下載需要的內容](/info/dashboard.html#available-offline)。
 
 Lolly 需要支援 WebGPU 的瀏覽器（[支援的環境](/info/supported-environments.html)）。在速度較慢的裝置上，Lolly 會切換為[較簡單的外觀](/info/configuration.html#curating-what-people-see)，並提供**復原**。
+:::
+
+::: details 更新應用程式
+網頁版應用程式在連上網路時會自動更新。桌面版應用程式的**設定 → 偏好設定**中有**應用程式更新**。[在你的裝置上使用 Lolly](/info/install.html) 提供各個應用程式的最新版本。
 :::
 
 ::: details 音效與專注音樂

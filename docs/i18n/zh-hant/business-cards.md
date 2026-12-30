@@ -15,6 +15,10 @@
 - <!--i:eti-copy--> **製作背面** 將 **Piece** 設為 **Business card, back**。
 :::
 
+::: details 製作名牌或電子郵件簽名檔
+在 [事務用品](/t/stationery?piece=name-badge) 中，將 **Piece** 設為 **Name badge** 或 **Email signature**。名牌尺寸為 90 x 60 mm，簽名檔尺寸為 600 x 180 像素。將簽名檔匯出為 PNG，然後在電子郵件應用程式的簽名設定中加入這張圖片。
+:::
+
 <!--i:eti-download-->
 ## 印製名片
 
@@ -28,4 +32,4 @@
 
 在試算表的每一列填入一個人的資料，[Lolly Batch](/info/batch.html#make-many-versions-of-one-design) 就會為每一列製作一張名片。
 
-若要使用自己的標誌、色彩與字型，請先[設定你的設計系統](/info/brand-studio.html)。「事務用品」也能製作信紙、問候便箋、名牌與電子郵件簽名檔。
+若要使用自己的標誌、色彩與字型，請先[設定你的設計系統](/info/brand-studio.html)。「事務用品」也能製作信紙與問候便箋。

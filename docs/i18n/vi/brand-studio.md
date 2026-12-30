@@ -28,6 +28,10 @@ Thả các tệp logo vào phòng **Logo**. Lolly gợi ý một vị trí cho t
 
 Có tám vị trí tùy chọn: ngang và dọc, mỗi kiểu có bản chính, bản đảo màu, bản đơn sắc và bản đơn sắc đảo màu. Khi Lolly hỏi **Đâu là màu chính?**, chọn một màu và nhấn **Dùng các màu này**.
 
+::: details Làm logo từ một cái tên
+Mở [Wordmark](/t/wordmark) và gõ tên. Công cụ dàn chữ bằng phông của hệ thống thiết kế của bạn và xuất SVG với các chữ cái ở dạng đường viền. Sau đó thả tệp vào phòng **Logo**.
+:::
+
 ::: details Tệp logo, cắt lề và logo bổ sung
 - **Loại tệp.** Mỗi vị trí nhận SVG, PNG, JPEG hoặc WebP. SVG cho màu chính xác. Các loại khác cho những màu chiếm phần lớn logo.
 - **Vị trí khác.** Nhấn **Đổi vị trí** để xem cả tám. **Thay thế** đổi logo ở vị trí đã có logo.

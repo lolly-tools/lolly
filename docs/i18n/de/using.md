@@ -185,6 +185,10 @@ Eine `.lolly`-Datei ist eine gewöhnliche ZIP. Ihre Bilder liegen in `assets/upl
 
 ![Assets mit den Farbfeldern und Schriften der Marke sowie Ihren eigenen Uploads](/t/url-shot?url=%2F%23%2Fa%3Fsection%3Dswatches%2Cfonts&width=1440&height=900&dpi=96&waitMs=2400&css=.plat-swatch-grid~%2A%2C.cat-group%3Anot%28%5Bdata-group%3Dswatches%5D%2C%5Bdata-group%3Dfonts%5D%29%7Bdisplay%3Anone%7D&walker=1&format=svg&localize=1&dark=1&filename=assets)
 
+::: details Ein Bild zuschneiden, retuschieren oder vergrößern
+Öffnen Sie das Bild in **Assets**, drücken Sie **Bearbeiten** und wählen Sie **Zuschneiden…**, **Retuschieren…** oder **Hochskalieren…**. Speichern Sie das Ergebnis als neue Datei in Assets oder laden Sie den Zuschnitt herunter. Das Original bleibt, wie es war.
+:::
+
 ::: details Dateien hinzufügen, ordnen und speichern
 - **Hinzufügen:** Bilder, SVG, Ton, Video, Lottie, PDF und PowerPoint. Bei einem PDF oder einer PowerPoint-Datei wählen Sie die Seiten. Jede wird ein SVG-Bild.
 - **Originale:** Bilder bleiben unverändert in **Meine Bilder**, und ein Content Credential lässt sich weiterhin prüfen. Bei einer sehr großen Datei fragt Lolly, bevor sie verkleinert wird.
@@ -257,6 +261,10 @@ Auf einem geöffneten Foldable liegen die Steuerelemente auf der einen Hälfte u
 Verwenden Sie die Installieren-Schaltfläche Ihres Browsers oder auf dem Smartphone *Zum Home-Bildschirm*. Die App öffnet sich dann im Vollbild und aktualisiert sich selbst, wenn Sie online sind. Bevor Sie die Verbindung verlieren, [laden Sie herunter, was Sie brauchen](/info/dashboard.html#available-offline).
 
 Lolly braucht einen Browser mit WebGPU ([Unterstützte Umgebungen](/info/supported-environments.html)). Auf einem langsamen Gerät schaltet es ein [einfacheres Aussehen](/info/configuration.html#curating-what-people-see) ein und bietet **Rückgängig** an.
+:::
+
+::: details Die App aktualisieren
+Die Web-App aktualisiert sich selbst, wenn Sie online sind. Die Desktop-App hat **App-Updates** unter **Einstellungen → Präferenzen**. [Lolly auf Ihrem Gerät](/info/install.html) hat die neueste Version jeder App.
 :::
 
 ::: details Töne und Fokusmusik

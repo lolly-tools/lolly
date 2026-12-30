@@ -21,7 +21,7 @@ Vind een instelling met **Instellingen zoeken**. De onderdelen, op volgorde:
 - <!--i:usercheck--> **Je gegevens** - je naam, contactgegevens en portretfoto. Zie [Profielen](/info/profile.html).
 - <!--i:seal--> **Content Credentials** - een optionele [geverifieerde identiteit](/info/content-credentials-identity.html) om exports te ondertekenen.
 - <!--i:palette--> **Design systems** - [wisselen, toevoegen, verbergen of verwijderen](/info/brand-studio.html#manage-your-design-systems).
-- <!--i:moon--> **Uiterlijk** - het thema en [je kleurvariant](/info/colourways.html#make-a-colourway-your-own).
+- <!--i:moon--> **Uiterlijk** - **Licht**, **Donker** of **Merk** en [je kleurvariant](/info/colourways.html#make-a-colourway-your-own).
 - <!--i:sparkle--> **Emoji** - de emojiset voor nieuw werk. Werk dat je al hebt gemaakt, houdt zijn set.
 - <!--i:eyeoff--> **Toegankelijkheid** - [schakelaars voor je gemak en geluid](#accessibility).
 - <!--i:link--> **Gekoppelde diensten** - je eigen accounts voor opslag, plaatsen en designapps. Een rij voor opslag kan ook [je apparaten gelijk houden](/info/sync.html).
@@ -93,7 +93,7 @@ Alles wat Lolly in deze browser bewaart, wordt verwijderd nadat je ter bevestigi
 <!--i:eti-download-->
 ## Offline beschikbaar
 
-Lolly bewaart alleen de schermen die je hebt bezocht. Druk op **Alles downloaden** voordat je geen verbinding meer hebt, om de app, de catalogus, deze gidsen en alle tools mee te nemen.
+Druk op **Alles downloaden** voordat je geen verbinding meer hebt. Zo neem je de app, de catalogus, deze gidsen en alle tools mee. Zonder die download heeft Lolly alleen de schermen die je hebt bezocht.
 
 Wil je zelf kiezen, open dan een groep:
 

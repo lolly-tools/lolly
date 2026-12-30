@@ -185,6 +185,10 @@ File `.lolly` adalah ZIP biasa. Gambar Anda ada di `assets/uploads/`, karya dari
 
 ![Aset, dengan swatch dan font merek serta unggahan Anda sendiri](/t/url-shot?url=%2F%23%2Fa%3Fsection%3Dswatches%2Cfonts&width=1440&height=900&dpi=96&waitMs=2400&css=.plat-swatch-grid~%2A%2C.cat-group%3Anot%28%5Bdata-group%3Dswatches%5D%2C%5Bdata-group%3Dfonts%5D%29%7Bdisplay%3Anone%7D&walker=1&format=svg&localize=1&dark=1&filename=assets)
 
+::: details Memangkas, me-retouch atau memperbesar gambar
+Buka gambar di **Aset**, tekan **Edit** dan pilih **Pangkas…**, **Retouch…** atau **Perbesar resolusi…**. Simpan hasilnya sebagai file baru di Aset, atau unduh hasil pangkasan. Gambar asli tetap seperti semula.
+:::
+
 ::: details Tambahkan, rapikan dan simpan file Anda
 - **Tambahkan:** gambar, SVG, suara, video, Lottie, PDF dan PowerPoint. Untuk PDF atau PowerPoint, pilih halamannya. Setiap halaman menjadi gambar SVG.
 - **File asli:** gambar disimpan apa adanya di **Gambar saya**, dan Content Credential di dalamnya tetap dapat diverifikasi. Untuk file yang sangat besar, Lolly bertanya sebelum mengubah ukurannya.
@@ -257,6 +261,10 @@ Buka **Pengaturan** di menu avatar Anda. [Pengaturan Lolly](/info/dashboard.html
 Gunakan tombol instal di browser Anda, atau *Tambahkan ke Layar Utama* di ponsel. Aplikasi lalu terbuka layar penuh dan memperbarui dirinya saat Anda online. Sebelum koneksi terputus, [unduh yang Anda perlukan](/info/dashboard.html#available-offline).
 
 Lolly memerlukan browser dengan WebGPU ([Lingkungan yang didukung](/info/supported-environments.html)). Di perangkat yang lambat, Lolly mengaktifkan [tampilan yang lebih sederhana](/info/configuration.html#curating-what-people-see) dan menawarkan **Urungkan**.
+:::
+
+::: details Memperbarui aplikasi
+Aplikasi web memperbarui dirinya sendiri saat Anda online. Aplikasi desktop memiliki **Pembaruan aplikasi** di **Pengaturan → Preferensi**. [Lolly di perangkat Anda](/info/install.html) menyediakan versi terbaru setiap aplikasi.
 :::
 
 ::: details Suara dan musik fokus

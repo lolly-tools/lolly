@@ -15,6 +15,10 @@ Scrivi un nome, un ruolo e i contatti. Poi esporta un PDF per la tipografia, o u
 - <!--i:eti-copy--> **Crea il retro** Imposta **Piece** su **Business card, back**.
 :::
 
+::: details Crea un badge con il nome o una firma email
+In [Stationery](/t/stationery?piece=name-badge), imposta **Piece** su **Name badge** o **Email signature**. Un badge misura 90 per 60 mm. Una firma misura 600 per 180 pixel. Esporta la firma come PNG e aggiungi l'immagine nelle impostazioni della firma della tua app di posta.
+:::
+
 <!--i:eti-download-->
 ## Stampa il biglietto
 
@@ -28,4 +32,4 @@ Scrivi un nome, un ruolo e i contatti. Poi esporta un PDF per la tipografia, o u
 
 Metti una persona in ogni riga di un foglio di calcolo e [Lolly Batch](/info/batch.html#make-many-versions-of-one-design) crea un biglietto per riga.
 
-Per usare il tuo logo, i tuoi colori e il tuo font, [configura prima il tuo design system](/info/brand-studio.html). Stationery crea anche carta intestata, cartoncini di accompagnamento, badge con il nome e firme email.
+Per usare il tuo logo, i tuoi colori e il tuo font, [configura prima il tuo design system](/info/brand-studio.html). Stationery crea anche carta intestata e cartoncini di accompagnamento.

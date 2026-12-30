@@ -15,6 +15,10 @@ Ketik nama, jabatan dan detail kontak. Lalu ekspor PDF untuk percetakan, atau se
 - <!--i:eti-copy--> **Buat sisi belakang** Atur **Piece** ke **Business card, back**.
 :::
 
+::: details Membuat tanda nama atau tanda tangan email
+Di [Stationery](/t/stationery?piece=name-badge), atur **Piece** ke **Name badge** atau **Email signature**. Tanda nama berukuran 90 x 60 mm. Tanda tangan berukuran 600 x 180 piksel. Ekspor tanda tangan sebagai PNG, lalu tambahkan gambarnya di pengaturan tanda tangan aplikasi email Anda.
+:::
+
 <!--i:eti-download-->
 ## Cetak kartunya
 
@@ -28,4 +32,4 @@ Ketik nama, jabatan dan detail kontak. Lalu ekspor PDF untuk percetakan, atau se
 
 Tulis satu orang di setiap baris spreadsheet, dan [Lolly Batch](/info/batch.html#make-many-versions-of-one-design) membuat kartu untuk setiap baris.
 
-Untuk memakai logo, warna dan font Anda sendiri, [siapkan sistem desain Anda](/info/brand-studio.html) lebih dulu. Stationery juga membuat kop surat, kartu ucapan, tanda nama dan tanda tangan email.
+Untuk memakai logo, warna dan font Anda sendiri, [siapkan sistem desain Anda](/info/brand-studio.html) lebih dulu. Stationery juga membuat kop surat dan kartu ucapan.

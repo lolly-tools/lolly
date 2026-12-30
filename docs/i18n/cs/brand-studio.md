@@ -28,6 +28,10 @@ Přetáhni soubory s logem do sekce **Loga**. Lolly pro každý navrhne slot. Po
 
 Volitelných slotů je osm: vodorovné a svislé logo, každé v primární, inverzní, jednobarevné a jednobarevné inverzní verzi. Když se Lolly zeptá **Která barva je hlavní?**, vyber jednu a stiskni **Použít tyto barvy**.
 
+::: details Vytvoř logo z názvu
+Otevři [Wordmark](/t/wordmark) a napiš název. Nástroj vysází slovo písmem tvého designového systému a exportuje SVG s písmeny převedenými na křivky. Potom soubor přetáhni do sekce **Loga**.
+:::
+
 ::: details Soubory loga, ořezy a další loga
 - **Typy souborů.** Slot přijme SVG, PNG, JPEG nebo WebP. SVG dá přesné barvy. Ostatní typy dají barvy, které pokrývají velkou část loga.
 - **Jiný slot.** Stiskni **Změnit slot** a uvidíš všech osm. **Nahradit** vymění logo v obsazeném slotu.

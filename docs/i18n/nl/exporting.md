@@ -277,7 +277,7 @@ Lolly schrijft geen ondertitels in roll-up- of paint-onstijl. SCC is niet gecont
 
 ### Geanimeerde afbeeldingen
 
-**GIF** speelt overal en past bij chat en e-mail, maar heeft weinig kleuren. **APNG** en **Geanimeerde WebP** hebben volle kleur en transparantie. Geen van drie heeft geluid.
+Kies **GIF** voor chat en e-mail. Het speelt overal, maar heeft weinig kleuren. **APNG** en **Geanimeerde WebP** hebben volle kleur en transparantie. Geen van drie heeft geluid.
 
 ### Audio
 

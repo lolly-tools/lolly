@@ -277,7 +277,7 @@ Lolly tidak menulis kapsyen roll-up atau paint-on. SCC belum disemak dalam alat 
 
 ### Imej beranimasi
 
-**GIF** dimainkan di mana-mana dan sesuai untuk sembang dan e-mel, tetapi mempunyai sedikit warna sahaja. **APNG** dan **WebP Animasi** mempunyai warna penuh dan latar lutsinar. Ketiga-tiganya tidak mempunyai bunyi.
+Pilih **GIF** untuk sembang dan e-mel. Format ini dimainkan di mana-mana, tetapi mempunyai sedikit warna sahaja. **APNG** dan **WebP Animasi** mempunyai warna penuh dan latar lutsinar. Ketiga-tiganya tidak mempunyai bunyi.
 
 ### Audio
 

@@ -22,7 +22,9 @@ export interface AskQuestion {
   q: string;
   /** The section it opens: `path` or `path#anchor`. */
   open: string;
-  /** The tool that does the job. */
+  /** The bold name of one item or paragraph in that section, when the item is the answer. */
+  row?: string;
+  /** The tool that does the job, with settings when it must open in one mode. */
   tool?: string;
   /** A view of the app that does the job, with an existing interface label. */
   place?: { href: string; label: string };
@@ -113,4 +115,19 @@ export function prepareQuestions(file: AskQuestionFile): QuestionBook {
 /** The listed question these words ask, or null. */
 export function matchQuestion(book: QuestionBook, text: string): AskQuestion | null {
   return book.exact.get(words(text).join(' ')) ?? book.keys.get(questionKey(book, text)) ?? null;
+}
+
+/** The listed question inside a longer one, for words the ranking cannot place: "a flyer
+ *  for my garage sale" has all of "a flyer". The wording with the most words wins, and two
+ *  different questions with as many words give none. */
+export function nearQuestion(book: QuestionBook, text: string): AskQuestion | null {
+  const asked = new Set(questionKey(book, text).split('|'));
+  let best = 0;
+  let found: AskQuestion | null = null;
+  for (const [key, question] of book.keys) {
+    const parts = key.split('|');
+    if (parts.length < best || !parts.every((word) => asked.has(word))) continue;
+    if (parts.length > best) { best = parts.length; found = question; } else if (question !== found) found = null;
+  }
+  return found;
 }

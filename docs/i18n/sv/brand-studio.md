@@ -28,6 +28,10 @@ Släpp dina logotypfiler i rummet **Logotyper**. Lolly föreslår en plats för 
 
 Det finns åtta valfria platser: liggande och stående, var och en som primär, negativ, enfärgad och enfärgad negativ. När Lolly frågar **Vilken är huvudfärgen?** väljer du en och trycker på **Använd dessa färger**.
 
+::: details Gör en logotyp av ett namn
+Öppna [Wordmark](/t/wordmark) och skriv namnet. Det sätter ordet i typsnittet från ditt designsystem och exporterar en SVG med bokstäverna som konturer. Släpp sedan filen i rummet **Logotyper**.
+:::
+
 ::: details Logotypfiler, marginaler och extra logotyper
 - **Filtyper.** En plats tar emot SVG, PNG, JPEG eller WebP. En SVG ger exakta färger. De andra typerna ger de färger som täcker en stor del av logotypen.
 - **En annan plats.** Tryck på **Byt plats** för att se alla åtta. **Ersätt** byter logotypen på en plats som är fylld.

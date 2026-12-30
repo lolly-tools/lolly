@@ -28,6 +28,10 @@ Logo dosyalarını **Logolar** odasına bırak. Lolly her dosya için bir yuva �
 
 İsteğe bağlı sekiz yuva var: yatay ve dikey logonun birincil, ters, tek renk ve tek renk ters sürümleri. Lolly **Ana renk hangisi?** diye sorunca birini seç ve **Bu renkleri kullan**'a bas.
 
+::: details Bir addan logo yap
+[Wordmark](/t/wordmark) aracını aç ve adı yaz. Araç sözcüğü tasarım sisteminin yazı tipiyle dizer ve harfleri dış hat olan bir SVG dışa aktarır. Sonra dosyayı **Logolar** odasına bırak.
+:::
+
 ::: details Logo dosyaları, kırpma ve ek logolar
 - **Dosya türleri.** Bir yuva SVG, PNG, JPEG veya WebP alır. SVG renkleri aynen verir. Diğer türler logonun büyük bölümünü kaplayan renkleri verir.
 - **Başka bir yuva.** Sekizini de görmek için **Yuvayı değiştir**'e bas. **Değiştir**, dolu bir yuvadaki logonun yerine yenisini koyar.

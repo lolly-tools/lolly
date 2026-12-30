@@ -185,6 +185,10 @@ Nasa **Mga asset** ang mga logo, larawan at tunog ng design system mo, at ang mg
 
 ![Mga asset, kasama ang mga swatch at font ng brand at ang sarili mong mga upload](/t/url-shot?url=%2F%23%2Fa%3Fsection%3Dswatches%2Cfonts&width=1440&height=900&dpi=96&waitMs=2400&css=.plat-swatch-grid~%2A%2C.cat-group%3Anot%28%5Bdata-group%3Dswatches%5D%2C%5Bdata-group%3Dfonts%5D%29%7Bdisplay%3Anone%7D&walker=1&format=svg&localize=1&dark=1&filename=assets)
 
+::: details Mag-crop, mag-retouch o magpalaki ng larawan
+Buksan ang larawan sa **Mga asset**, pindutin ang **I-edit** at piliin ang **I-crop…**, **Mag-retouch…** o **I-upscale…**. I-save ang resulta bilang bagong file sa Mga asset, o i-download ang crop. Hindi nagbabago ang orihinal.
+:::
+
 ::: details Magdagdag, mag-ayos at mag-imbak ng mga file mo
 - **Magdagdag:** mga larawan, SVG, tunog, video, Lottie, PDF at PowerPoint. Para sa PDF o PowerPoint, piliin ang mga pahina. Nagiging SVG na larawan ang bawat isa.
 - **Mga orihinal:** itinatago ang mga larawan nang walang pagbabago sa **Aking mga image**, at nabeberipika pa rin ang Content Credential. Kapag napakalaki ng file, magtatanong ang Lolly bago nito paliitin.
@@ -257,6 +261,10 @@ Buksan ang **Mga Setting** sa menu ng avatar mo. Inililista ng [Mga Setting ng L
 Gamitin ang install button ng browser mo, o ang *Add to Home Screen* sa phone. Mula noon, bumubukas ang app nang full screen at nag-a-update ito kapag online ka. Bago ka mawalan ng koneksyon, [i-download ang kailangan mo](/info/dashboard.html#available-offline).
 
 Kailangan ng Lolly ang browser na may WebGPU ([Mga sinusuportahang environment](/info/supported-environments.html)). Sa mabagal na device, ino-on nito ang [mas simpleng hitsura](/info/configuration.html#curating-what-people-see) at iniaalok ang **I-undo**.
+:::
+
+::: details I-update ang app
+Kusang nag-a-update ang web app kapag online ka. Ang desktop app ay may **Mga update ng app** sa **Mga Setting → Mga preference**. Nasa [Lolly sa device mo](/info/install.html) ang pinakabagong bersyon ng bawat app.
 :::
 
 ::: details Mga tunog at focus music

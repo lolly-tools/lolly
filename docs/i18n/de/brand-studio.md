@@ -28,6 +28,10 @@ Legen Sie Ihre Logodateien im Bereich **Logos** ab. Lolly schlägt für jede Dat
 
 Es gibt acht optionale Plätze: horizontal und vertikal, jeweils als Hauptversion, negativ, einfarbig und einfarbig negativ. Wenn Lolly **Welche Farbe ist die Hauptfarbe?** fragt, wählen Sie eine und drücken **Diese Farben verwenden**.
 
+::: details Aus einem Namen ein Logo machen
+Öffnen Sie [Wordmark](/t/wordmark) und tippen Sie den Namen ein. Es setzt das Wort in der Schrift Ihres Designsystems und exportiert ein SVG mit den Buchstaben als Pfaden. Legen Sie die Datei dann im Bereich **Logos** ab.
+:::
+
 ::: details Logodateien, Ränder und weitere Logos
 - **Dateitypen.** Ein Platz nimmt SVG, PNG, JPEG oder WebP. Ein SVG liefert exakte Farben. Die anderen Typen liefern die Farben, die einen großen Teil des Logos bedecken.
 - **Ein anderer Platz.** Drücken Sie **Slot wechseln**, um alle acht zu sehen. **Ersetzen** tauscht das Logo auf einem belegten Platz aus.

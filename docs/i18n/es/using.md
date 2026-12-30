@@ -185,6 +185,10 @@ Un archivo `.lolly` es un ZIP normal. Tus imágenes están en `assets/uploads/`,
 
 ![Recursos, con las muestras y fuentes de la marca y tus propios archivos subidos](/t/url-shot?url=%2F%23%2Fa%3Fsection%3Dswatches%2Cfonts&width=1440&height=900&dpi=96&waitMs=2400&css=.plat-swatch-grid~%2A%2C.cat-group%3Anot%28%5Bdata-group%3Dswatches%5D%2C%5Bdata-group%3Dfonts%5D%29%7Bdisplay%3Anone%7D&walker=1&format=svg&localize=1&dark=1&filename=assets)
 
+::: details Recorta, retoca o amplía una imagen
+Abre la imagen en **Recursos**, pulsa **Editar** y elige **Recortar…**, **Retocar…** o **Ampliar…**. Guarda el resultado como un archivo nuevo en Recursos o descarga el recorte. El original se queda como estaba.
+:::
+
 ::: details Añadir, ordenar y guardar tus archivos
 - **Añadir:** imágenes, SVG, sonido, vídeo, Lottie, PDF y PowerPoint. En un PDF o PowerPoint, elige las páginas. Cada una se convierte en una imagen SVG.
 - **Originales:** las imágenes se conservan sin cambios en **Mis imágenes**, y su Content Credential se sigue pudiendo verificar. Si un archivo es muy grande, Lolly pregunta antes de reducirlo.
@@ -257,6 +261,10 @@ Abre **Ajustes** en el menú de tu avatar. [Ajustes de Lolly](/info/dashboard.ht
 Usa el botón de instalar de tu navegador, o *Añadir a pantalla de inicio* en un teléfono. La aplicación se abre entonces a pantalla completa y se actualiza sola cuando tienes conexión. Antes de quedarte sin conexión, [descarga lo que necesitas](/info/dashboard.html#available-offline).
 
 Lolly necesita un navegador con WebGPU ([Entornos compatibles](/info/supported-environments.html)). En un dispositivo lento activa un [aspecto más sencillo](/info/configuration.html#curating-what-people-see) y ofrece **Deshacer**.
+:::
+
+::: details Actualiza la aplicación
+La aplicación web se actualiza sola cuando tienes conexión. La aplicación de escritorio tiene **Actualizaciones de la aplicación** en **Ajustes → Preferencias**. [Lolly en tu dispositivo](/info/install.html) tiene la versión más reciente de cada aplicación.
 :::
 
 ::: details Sonidos y música para concentrarte

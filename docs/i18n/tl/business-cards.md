@@ -15,6 +15,10 @@ I-type ang pangalan, trabaho at contact details. Pagkatapos ay mag-export ng PDF
 - <!--i:eti-copy--> **Gawin ang likod** Itakda ang **Piece** sa **Business card, back**.
 :::
 
+::: details Gumawa ng name badge o email signature
+Sa [Stationery](/t/stationery?piece=name-badge), itakda ang **Piece** sa **Name badge** o **Email signature**. Ang badge ay 90 by 60 mm. Ang signature ay 600 by 180 pixels. I-export ang signature bilang PNG at idagdag ang larawan sa signature settings ng email app mo.
+:::
+
 <!--i:eti-download-->
 ## I-print ang card
 
@@ -28,4 +32,4 @@ I-type ang pangalan, trabaho at contact details. Pagkatapos ay mag-export ng PDF
 
 Maglagay ng isang tao sa bawat row ng spreadsheet, at gagawa ang [Lolly Batch](/info/batch.html#make-many-versions-of-one-design) ng card para sa bawat row.
 
-Para magamit ang sarili mong logo, mga kulay at font, [i-set up muna ang design system mo](/info/brand-studio.html). Gumagawa rin ang Stationery ng letterhead, compliments slip, name badge at email signature.
+Para magamit ang sarili mong logo, mga kulay at font, [i-set up muna ang design system mo](/info/brand-studio.html). Gumagawa rin ang Stationery ng letterhead at compliments slip.

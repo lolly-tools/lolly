@@ -185,6 +185,10 @@ Soubor `.lolly` je obyčejný ZIP. Tvoje obrázky jsou v `assets/uploads/`, díl
 
 ![Assety se vzorníky a písmy značky a tvými nahranými soubory](/t/url-shot?url=%2F%23%2Fa%3Fsection%3Dswatches%2Cfonts&width=1440&height=900&dpi=96&waitMs=2400&css=.plat-swatch-grid~%2A%2C.cat-group%3Anot%28%5Bdata-group%3Dswatches%5D%2C%5Bdata-group%3Dfonts%5D%29%7Bdisplay%3Anone%7D&walker=1&format=svg&localize=1&dark=1&filename=assets)
 
+::: details Ořízni, vyretušuj nebo zvětši obrázek
+Otevři obrázek v **Assety**, stiskni **Upravit** a vyber **Oříznout…**, **Retušovat…** nebo **Zvětšit…**. Výsledek ulož jako nový soubor v Assetech, nebo si ořez stáhni. Originál zůstane, jak byl.
+:::
+
 ::: details Přidávání, úklid a ukládání souborů
 - **Přidávání:** obrázky, SVG, zvuk, video, Lottie, PDF a PowerPoint. U PDF nebo PowerPointu vyber stránky. Z každé vznikne obrázek SVG.
 - **Originály:** obrázky se uchovávají beze změny v **Moje obrázky** a jejich Content Credential jde dál ověřit. U velmi velkého souboru se Lolly před zmenšením zeptá.
@@ -257,6 +261,10 @@ V nabídce pod svým avatarem otevři **Nastavení**. Všechny možnosti uvádí
 Použij instalační tlačítko prohlížeče nebo na telefonu *Add to Home Screen*. Aplikace se pak otevírá na celou obrazovku a sama se aktualizuje, když máš připojení. Než připojení ztratíš, [stáhni si, co potřebuješ](/info/dashboard.html#available-offline).
 
 Lolly potřebuje prohlížeč s WebGPU ([Podporovaná prostředí](/info/supported-environments.html)). Na pomalém zařízení zapne [jednodušší vzhled](/info/configuration.html#curating-what-people-see) a nabídne **Zpět**.
+:::
+
+::: details Aktualizuj aplikaci
+Webová aplikace se aktualizuje sama, když jsi online. Desktopová aplikace má **Aktualizace aplikace** v **Nastavení → Předvolby**. Na stránce [Lolly na tvém zařízení](/info/install.html) je nejnovější verze každé aplikace.
 :::
 
 ::: details Zvuky a hudba na soustředění

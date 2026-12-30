@@ -21,7 +21,7 @@
 - <!--i:usercheck--> **你的资料**：姓名、联系方式和头像。请参阅[个人资料](/info/profile.html)。
 - <!--i:seal--> **Content Credentials**：用于为导出文件签名的[已验证身份](/info/content-credentials-identity.html)，可选。
 - <!--i:palette--> **设计系统**：[切换、添加、隐藏或移除](/info/brand-studio.html#manage-your-design-systems)。
-- <!--i:moon--> **外观**：主题和[你的配色方案](/info/colourways.html#make-a-colourway-your-own)。
+- <!--i:moon--> **外观**：**浅色**、**深色**或**品牌**，以及[你的配色方案](/info/colourways.html#make-a-colourway-your-own)。
 - <!--i:sparkle--> **表情符号**：新作品使用的表情符号集。已有的作品保持原来的一套。
 - <!--i:eyeoff--> **无障碍**：[舒适度开关和声音](#accessibility)。
 - <!--i:link--> **已连接的服务**：你自己的存储、发布和设计应用账号。存储那一行还可以[让你的设备保持一致](/info/sync.html)。
@@ -93,7 +93,7 @@
 <!--i:eti-download-->
 ## 可离线使用
 
-Lolly 只缓存你访问过的界面。在断网之前按**下载全部内容**，就能带上应用、目录、这些指南和所有工具。
+在断网之前按**下载全部内容**。它会下载应用、目录、这些指南和所有工具。如果没有下载，Lolly 就只有你访问过的界面。
 
 要自行选择，请展开一个分组：
 

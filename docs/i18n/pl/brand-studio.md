@@ -28,6 +28,10 @@ Upuść pliki logo w sekcji **Logotypy**. Lolly zaproponuje slot dla każdego pl
 
 Jest osiem opcjonalnych slotów: poziomy i pionowy, każdy w wersji podstawowej, odwróconej, mono i mono odwróconej. Gdy Lolly zapyta **Który kolor jest główny?**, wybierz kolor i naciśnij **Użyj tych kolorów**.
 
+::: details Zrób logo z nazwy
+Otwórz [Wordmark](/t/wordmark) i wpisz nazwę. Narzędzie składa słowo czcionką Twojego systemu projektowego i eksportuje SVG z literami zamienionymi na krzywe. Potem upuść plik w sekcji **Logotypy**.
+:::
+
 ::: details Pliki logo, przycinanie i dodatkowe logotypy
 - **Typy plików.** Slot przyjmuje SVG, PNG, JPEG lub WebP. Plik SVG daje dokładne kolory. Pozostałe dają kolory, które zajmują dużą część logo.
 - **Inny slot.** Naciśnij **Zmień slot**, aby zobaczyć wszystkie osiem. **Zastąp** wymienia logo w zajętym slocie.

@@ -15,6 +15,10 @@ Gõ tên, chức danh và thông tin liên hệ. Sau đó xuất PDF cho nhà in
 - <!--i:eti-copy--> **Làm mặt sau** Đặt **Piece** thành **Business card, back**.
 :::
 
+::: details Làm thẻ tên hoặc chữ ký email
+Trong [Văn phòng phẩm](/t/stationery?piece=name-badge), đặt **Piece** thành **Name badge** hoặc **Email signature**. Thẻ tên có kích thước 90 x 60 mm. Chữ ký có kích thước 600 x 180 pixel. Xuất chữ ký dưới dạng PNG rồi thêm ảnh đó vào phần cài đặt chữ ký của ứng dụng email.
+:::
+
 <!--i:eti-download-->
 ## In danh thiếp
 
@@ -28,4 +32,4 @@ Gõ tên, chức danh và thông tin liên hệ. Sau đó xuất PDF cho nhà in
 
 Đặt mỗi người vào một hàng của bảng tính, [Lolly Batch](/info/batch.html#make-many-versions-of-one-design) sẽ làm một tấm danh thiếp cho từng hàng.
 
-Để dùng logo, màu sắc và phông chữ của bạn, hãy [thiết lập hệ thống thiết kế](/info/brand-studio.html) trước. Văn phòng phẩm còn làm được giấy tiêu đề, thiếp gửi kèm, thẻ tên và chữ ký email.
+Để dùng logo, màu sắc và phông chữ của bạn, hãy [thiết lập hệ thống thiết kế](/info/brand-studio.html) trước. Văn phòng phẩm còn làm được giấy tiêu đề và thiếp gửi kèm.

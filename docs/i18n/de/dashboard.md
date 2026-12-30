@@ -21,7 +21,7 @@ Mit **Einstellungen durchsuchen** finden Sie eine Einstellung. Die Abschnitte de
 - <!--i:usercheck--> **Ihre Angaben** - Ihr Name, Ihre Kontaktdaten und Ihr Porträtfoto. Siehe [Profile](/info/profile.html).
 - <!--i:seal--> **Content Credentials** - eine optionale [verifizierte Identität](/info/content-credentials-identity.html) zum Signieren von Exporten.
 - <!--i:palette--> **Designsysteme** - [wechseln, hinzufügen, ausblenden oder entfernen](/info/brand-studio.html#manage-your-design-systems).
-- <!--i:moon--> **Erscheinungsbild** - Hell, Dunkel oder Marke und [Ihre Farbvariante](/info/colourways.html#make-a-colourway-your-own).
+- <!--i:moon--> **Erscheinungsbild** - **Hell**, **Dunkel** oder **Marke** und [Ihre Farbvariante](/info/colourways.html#make-a-colourway-your-own).
 - <!--i:sparkle--> **Emoji** - das Emoji-Set für neue Arbeiten. Bestehende Arbeiten behalten ihr Set.
 - <!--i:eyeoff--> **Barrierefreiheit** - [Komfortschalter und Ton](#accessibility).
 - <!--i:link--> **Verbundene Dienste** - Ihre eigenen Konten für Speicher, Veröffentlichung und Design-Apps. Eine Speicherzeile kann auch [Ihre Geräte auf demselben Stand halten](/info/sync.html).
@@ -93,7 +93,7 @@ Damit wird alles entfernt, was Lolly in diesem Browser behält, nachdem Sie zur 
 <!--i:eti-download-->
 ## Offline verfügbar
 
-Lolly speichert nur die Bildschirme zwischen, die Sie besucht haben. Drücken Sie **Alles herunterladen**, bevor Sie die Verbindung verlieren, um die App, den Katalog, diese Anleitungen und alle Tools mitzunehmen.
+Drücken Sie **Alles herunterladen**, bevor Sie die Verbindung verlieren. Damit nehmen Sie die App, den Katalog, diese Anleitungen und alle Tools mit. Ohne den Download hat Lolly nur die Bildschirme, die Sie besucht haben.
 
 Um auszuwählen, öffnen Sie eine Gruppe:
 

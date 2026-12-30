@@ -277,7 +277,7 @@ Hindi nagsusulat ang Lolly ng mga roll-up o paint-on na caption. Hindi pa na-che
 
 ### Mga animated na larawan
 
-Gumagana kahit saan ang **GIF** at bagay sa chat at email, pero kaunti ang kulay nito. May buong kulay at transparency ang **APNG** at **Animated WebP**. Walang tunog ang alinman sa mga ito.
+Piliin ang **GIF** para sa chat at email. Gumagana ito kahit saan, pero kaunti ang kulay nito. May buong kulay at transparency ang **APNG** at **Animated WebP**. Walang tunog ang alinman sa mga ito.
 
 ### Audio
 

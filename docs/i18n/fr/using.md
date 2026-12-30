@@ -185,6 +185,10 @@ Un fichier `.lolly` est un ZIP ordinaire. Tes images sont dans `assets/uploads/`
 
 ![Éléments, avec les nuanciers et les polices de la marque et tes propres fichiers importés](/t/url-shot?url=%2F%23%2Fa%3Fsection%3Dswatches%2Cfonts&width=1440&height=900&dpi=96&waitMs=2400&css=.plat-swatch-grid~%2A%2C.cat-group%3Anot%28%5Bdata-group%3Dswatches%5D%2C%5Bdata-group%3Dfonts%5D%29%7Bdisplay%3Anone%7D&walker=1&format=svg&localize=1&dark=1&filename=assets)
 
+::: details Recadrer, retoucher ou agrandir une image
+Ouvre l'image dans **Éléments**, appuie sur **Modifier** et choisis **Recadrer…**, **Retoucher…** ou **Agrandir…**. Enregistre le résultat comme nouveau fichier dans Éléments ou télécharge le recadrage. L'original reste tel quel.
+:::
+
 ::: details Ajouter, ranger et stocker tes fichiers
 - **Ajouter :** images, SVG, son, vidéo, Lottie, PDF et PowerPoint. Pour un PDF ou un PowerPoint, choisis les pages. Chacune devient une image SVG.
 - **Originaux :** les images sont gardées telles quelles dans **Mes images**, et une Content Credential reste vérifiable. Pour un fichier très grand, Lolly demande avant de le redimensionner.
@@ -257,6 +261,10 @@ Ouvre **Paramètres** dans le menu de ton avatar. [Paramètres de Lolly](/info/d
 Utilise le bouton d'installation de ton navigateur, ou *Ajouter à l'écran d'accueil* sur un téléphone. L'application s'ouvre alors en plein écran et se met à jour quand tu es en ligne. Avant de perdre la connexion, [télécharge ce dont tu as besoin](/info/dashboard.html#available-offline).
 
 Lolly a besoin d'un navigateur avec WebGPU ([Environnements pris en charge](/info/supported-environments.html)). Sur un appareil lent, il active un [affichage simplifié](/info/configuration.html#curating-what-people-see) et propose **Annuler**.
+:::
+
+::: details Mettre l'application à jour
+L'application web se met à jour toute seule quand tu es en ligne. L'application de bureau propose **Mises à jour de l’application** dans **Paramètres → Préférences**. [Lolly sur ton appareil](/info/install.html) donne la version la plus récente de chaque application.
 :::
 
 ::: details Sons et musique de concentration

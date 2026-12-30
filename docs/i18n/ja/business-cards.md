@@ -15,6 +15,10 @@
 - <!--i:eti-copy--> **裏面を作る** **Piece**を**Business card, back**にします。
 :::
 
+::: details 名札やメール署名を作る
+[Stationery](/t/stationery?piece=name-badge)で、**Piece**を**Name badge**または**Email signature**に設定します。名札は90 x 60 mm、署名は600 x 180ピクセルです。署名はPNGで書き出し、お使いのメールアプリの署名設定で画像を追加します。
+:::
+
 <!--i:eti-download-->
 ## 名刺を印刷する
 
@@ -28,4 +32,4 @@
 
 スプレッドシートの各行に1人ずつ入力すると、[Lolly Batch](/info/batch.html#make-many-versions-of-one-design)が1行ごとに名刺を作ります。
 
-自社のロゴ、色、フォントを使うには、先に[デザインシステムを設定](/info/brand-studio.html)してください。Stationeryでは、レターヘッド、添え状、名札、メール署名も作れます。
+自社のロゴ、色、フォントを使うには、先に[デザインシステムを設定](/info/brand-studio.html)してください。Stationeryでは、レターヘッドや添え状も作れます。

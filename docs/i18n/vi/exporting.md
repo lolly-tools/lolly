@@ -277,7 +277,7 @@ Lolly không ghi phụ đề kiểu roll-up hoặc paint-on. SCC chưa được 
 
 ### Ảnh động
 
-**GIF** phát được ở mọi nơi và hợp với trò chuyện và email, nhưng ít màu. **APNG** và **WebP động** có đủ màu và độ trong suốt. Không loại nào có âm thanh.
+Chọn **GIF** cho trò chuyện và email. Định dạng này phát được ở mọi nơi, nhưng ít màu. **APNG** và **WebP động** có đủ màu và độ trong suốt. Không loại nào có âm thanh.
 
 ### Âm thanh
 

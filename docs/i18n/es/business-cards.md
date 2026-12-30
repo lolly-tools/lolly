@@ -15,6 +15,10 @@ Escribe un nombre, un cargo y los datos de contacto. Después exporta un PDF par
 - <!--i:eti-copy--> **Crea el reverso** Pon **Piece** en **Business card, back**.
 :::
 
+::: details Crea una acreditación o una firma de correo
+En [Stationery](/t/stationery?piece=name-badge), pon **Piece** en **Name badge** o **Email signature**. Una acreditación mide 90 por 60 mm. Una firma mide 600 por 180 píxeles. Exporta la firma como PNG y añade la imagen en los ajustes de firma de tu aplicación de correo.
+:::
+
 <!--i:eti-download-->
 ## Imprimir la tarjeta
 
@@ -28,4 +32,4 @@ Escribe un nombre, un cargo y los datos de contacto. Después exporta un PDF par
 
 Pon una persona en cada fila de una hoja de cálculo, y [Lolly Batch](/info/batch.html#make-many-versions-of-one-design) crea una tarjeta por fila.
 
-Para usar tu logotipo, tus colores y tu fuente, [configura antes tu sistema de diseño](/info/brand-studio.html). Stationery también crea papel con membrete, tarjetones, acreditaciones y firmas de correo.
+Para usar tu logotipo, tus colores y tu fuente, [configura antes tu sistema de diseño](/info/brand-studio.html). Stationery también crea papel con membrete y tarjetones.

@@ -185,6 +185,10 @@ Lolly önce dosyanın her parçasını denetler ve bozuk dosyayı reddeder. 100 
 
 ![Varlıklar: markanın renk örnekleri ve yazı tipleri ile kendi yüklemelerin](/t/url-shot?url=%2F%23%2Fa%3Fsection%3Dswatches%2Cfonts&width=1440&height=900&dpi=96&waitMs=2400&css=.plat-swatch-grid~%2A%2C.cat-group%3Anot%28%5Bdata-group%3Dswatches%5D%2C%5Bdata-group%3Dfonts%5D%29%7Bdisplay%3Anone%7D&walker=1&format=svg&localize=1&dark=1&filename=assets)
 
+::: details Bir görseli kırp, rötuşla veya büyüt
+Görseli **Varlıklar** içinde aç, **Düzenle**'ye bas ve **Kırp…**, **Rötuş…** ya da **Büyüt…** seçeneğini seç. Sonucu Varlıklar'da yeni bir dosya olarak kaydet veya kırpılmış halini indir. Orijinal olduğu gibi kalır.
+:::
+
 ::: details Dosyalarını ekle, düzenle ve sakla
 - **Ekle:** görsel, SVG, ses, video, Lottie, PDF ve PowerPoint. PDF veya PowerPoint için sayfaları seç. Her biri bir SVG görsel olur.
 - **Orijinaller:** görseller **Görsellerim** içinde değiştirilmeden saklanır ve Content Credential doğrulaması bozulmaz. Çok büyük bir dosyada Lolly yeniden boyutlandırmadan önce sorar.
@@ -257,6 +261,10 @@ Avatar menünde **Ayarlar**'ı aç. [Lolly Ayarları](/info/dashboard.html) sayf
 Tarayıcının yükleme düğmesini, telefonda *Ana Ekrana Ekle* seçeneğini kullan. Uygulama bundan sonra tam ekran açılır ve çevrimiçi olduğunda kendini günceller. Bağlantın kesilmeden önce [gerekenleri indir](/info/dashboard.html#available-offline).
 
 Lolly için WebGPU destekleyen bir tarayıcı gerekir ([Desteklenen ortamlar](/info/supported-environments.html)). Yavaş bir cihazda [daha sade bir görünüme](/info/configuration.html#curating-what-people-see) geçer ve **Geri al** düğmesini sunar.
+:::
+
+::: details Uygulamayı güncelle
+Web uygulaması, çevrimiçiyken kendini günceller. Masaüstü uygulamasında **Ayarlar → Tercihler** altında **Uygulama güncellemeleri** bulunur. [Cihazında Lolly](/info/install.html) sayfasında her uygulamanın en yeni sürümü vardır.
 :::
 
 ::: details Sesler ve odaklanma müziği

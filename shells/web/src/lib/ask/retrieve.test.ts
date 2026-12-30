@@ -62,6 +62,18 @@ test('a whole word leads a longer word, a page is found by its keywords and a se
   ]), 'batch#start');
 });
 
+test('a match starts a word, and a maker guide leads a technical one on the same words', async () => {
+  const { prepareRecords } = await import('../search/docs-index.ts');
+  const entries = prepareRecords([
+    { p: 'create/partners', t: 'Partners', h: '', a: '', x: 'A reseller page.' },
+    { p: 'operate/export', t: 'Export', h: 'Export', a: 'export', x: 'Export a file.' },
+    { p: 'create/exporting', t: 'Files', h: 'Export', a: 'export', x: 'Save a file.' },
+  ]);
+  assert.deepEqual(rankAskLexical(entries, tokenize('can i sell this'), 'en'), []);
+  assert.deepEqual(rankAskLexical(entries, tokenize('export'), 'en').map((h) => h.rec.p), ['create/exporting', 'operate/export']);
+  assert.equal(rankAskLexical(prepareRecords([{ p: 'a', t: 'ポスターの作成', h: '', a: '', x: '' }]), ['作成'], 'ja').length, 1);
+});
+
 test('question punctuation preserves technical terms', async () => {
   indexBody = [{ p: 'a', t: 'Commands', h: 'tool.json', a: 'tool-json', x: '' }];
   _resetDocsIndexCache();

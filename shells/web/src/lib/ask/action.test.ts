@@ -25,6 +25,11 @@ test('a tool the catalogue does not have is never offered', async () => {
   assert.equal(await answerAction(rec, { ...question, tool: 'missing' }, '#/tool/missing'), null);
 });
 
+test('a listed question without a tool has no button, and a tool may open in one mode', async () => {
+  assert.equal(await answerAction(rec, question, '#/tool/chart?x=1'), null);
+  assert.equal((await answerAction(rec, { ...question, tool: 'chart?mode=scan' }, '', '#/tool/chart?x=1'))?.href, '#/tool/chart?mode=scan');
+});
+
 test('the button opens the example the answer shows, when it is the same tool', async () => {
   const picture = '<ul class="md-try"><li><a class="md-try-link" href="#/tool/design?z=1&amp;ds=lolly">Poster</a></li></ul>';
   const example = exampleHref(picture);

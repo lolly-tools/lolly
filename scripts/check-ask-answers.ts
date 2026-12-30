@@ -26,6 +26,7 @@ globalThis.DOMParser = dom.window.DOMParser;
 globalThis.localStorage = dom.window.localStorage;
 const { rankAskLexical, blendHybrid, HYBRID_TOP } = await import('../shells/web/src/lib/ask/retrieve.ts');
 const { renderDocSection } = await import('../shells/web/src/lib/ask/doc-section.ts');
+const { sectionItem } = await import('../shells/web/src/lib/ask/answer-card.ts');
 const { parseVectorsBin, cosineTopK } = await import('../shells/web/src/lib/ask/vectors.ts');
 
 interface Example { question: string; page: string; anchor: string; facts: string[] }
@@ -58,7 +59,7 @@ const english: Example[] = [
     question: 'How do I rotate a provider credential?',
     page: 'manage/catalog',
     anchor: 'rotate-a-provider-credential',
-    facts: ['lw providers credential', 'lw providers health', 'credentialRef'],
+    facts: ['lw providers credential', 'lw providers health', 'instance.json'],
   },
   {
     question: 'How do I restore a Lolly Work backup?',
@@ -90,12 +91,14 @@ function questionFaults(question: AskQuestion, sections: ReadonlyMap<string, { p
   const faults: string[] = [];
   const record = sections.get(question.open);
   if (!record) faults.push(`no section ${question.open}`);
-  else if (!renderDocSection(readFileSync(join(info, `${record.p}.html`), 'utf8'), record)) {
-    faults.push(`section ${question.open} is empty`);
+  else {
+    const html = renderDocSection(readFileSync(join(info, `${record.p}.html`), 'utf8'), record);
+    if (!html) faults.push(`section ${question.open} is empty`);
+    else if (question.row && !sectionItem(new DOMParser().parseFromString(html, 'text/html'), question.row)) faults.push(`no "${question.row}" in ${question.open}`);
   }
   // The packs of a public clone, so the button works on lolly.tools.
   const packs = ['community', 'brands/lolly-demo/tools', 'brands/lolly-start/tools'];
-  if (question.tool && !packs.some((pack) => existsSync(join(root, pack, question.tool!, 'tool.json')))) {
+  if (question.tool && !packs.some((pack) => existsSync(join(root, pack, question.tool!.split('?')[0]!, 'tool.json')))) {
     faults.push(`no tool ${question.tool}`);
   }
   if (question.place) {

@@ -21,7 +21,7 @@ Hanapin ang isang setting gamit ang **Maghanap sa settings**. Ang mga seksyon, a
 - <!--i:usercheck--> **Ang iyong mga detalye** - pangalan, contact details at headshot mo. Tingnan ang [Mga Profile](/info/profile.html).
 - <!--i:seal--> **Content Credentials** - opsyonal na [beripikadong pagkakakilanlan](/info/content-credentials-identity.html) para sa pag-sign ng mga export.
 - <!--i:palette--> **Mga design system** - [lumipat, magdagdag, magtago o mag-alis](/info/brand-studio.html#manage-your-design-systems).
-- <!--i:moon--> **Hitsura** - ang theme at ang [colourway mo](/info/colourways.html#make-a-colourway-your-own).
+- <!--i:moon--> **Hitsura** - **Maliwanag**, **Madilim** o **Brand**, at ang [colourway mo](/info/colourways.html#make-a-colourway-your-own).
 - <!--i:sparkle--> **Emoji** - ang emoji set para sa bagong gawa. Hindi nagbabago ang set ng mga nagawa mo na.
 - <!--i:eyeoff--> **Accessibility** - [mga switch para sa ginhawa, at tunog](#accessibility).
 - <!--i:link--> **Mga nakakonektang serbisyo** - ang sarili mong mga account para sa storage, pag-post at mga design app. Puwede ring [panatilihing magkakapareho ng storage ang mga device mo](/info/sync.html).
@@ -93,7 +93,7 @@ Inaalis nito ang lahat ng itinatago ng Lolly sa browser na ito, pagkatapos mong 
 <!--i:eti-download-->
 ## Magagamit offline
 
-Ang mga screen lang na nabuksan mo na ang naka-cache sa Lolly. Pindutin ang **I-download lahat** bago ka mawalan ng koneksyon, para makuha ang app, ang catalog, ang mga gabay na ito at ang lahat ng tool.
+Pindutin ang **I-download lahat** bago ka mawalan ng koneksyon. Kinukuha nito ang app, ang catalog, ang mga gabay na ito at ang lahat ng tool. Kung wala ang download, ang mga screen lang na nabuksan mo na ang mayroon ang Lolly.
 
 Para pumili, magbukas ng grupo:
 

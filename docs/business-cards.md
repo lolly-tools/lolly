@@ -15,6 +15,10 @@ Type a name, a job and contact details. Then export a PDF for a print shop, or a
 - <!--i:eti-copy--> **Make the back** Set **Piece** to **Business card, back**.
 :::
 
+::: details Make a name badge or an email signature
+In [Stationery](/t/stationery?piece=name-badge), set **Piece** to **Name badge** or **Email signature**. A badge is 90 by 60 mm. A signature is 600 by 180 pixels. Export the signature as a PNG and add the picture in your email app's signature settings.
+:::
+
 <!--i:eti-download-->
 ## Print the card
 
@@ -28,4 +32,4 @@ Type a name, a job and contact details. Then export a PDF for a print shop, or a
 
 Put one person in each row of a spreadsheet, and [Lolly Batch](/info/batch.html#make-many-versions-of-one-design) makes a card for each row.
 
-To use your own logo, colours and font, [set up your design system](/info/brand-studio.html) first. Stationery also makes letterheads, compliments slips, name badges and email signatures.
+To use your own logo, colours and font, [set up your design system](/info/brand-studio.html) first. Stationery also makes letterheads and compliments slips.

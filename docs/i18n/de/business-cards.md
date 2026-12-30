@@ -15,6 +15,10 @@ Geben Sie Name, Position und Kontaktdaten ein. Exportieren Sie dann ein PDF für
 - <!--i:eti-copy--> **Die Rückseite erstellen** Stellen Sie **Piece** auf **Business card, back**.
 :::
 
+::: details Ein Namensschild oder eine E-Mail-Signatur erstellen
+Stellen Sie in [Stationery](/t/stationery?piece=name-badge) **Piece** auf **Name badge** oder **Email signature**. Ein Schild misst 90 mal 60 mm. Eine Signatur misst 600 mal 180 Pixel. Exportieren Sie die Signatur als PNG und fügen Sie das Bild in den Signatureinstellungen Ihrer E-Mail-App ein.
+:::
+
 <!--i:eti-download-->
 ## Die Karte drucken
 
@@ -28,4 +32,4 @@ Geben Sie Name, Position und Kontaktdaten ein. Exportieren Sie dann ein PDF für
 
 Setzen Sie in jede Zeile einer Tabelle eine Person, und [Lolly Batch](/info/batch.html#make-many-versions-of-one-design) erstellt für jede Zeile eine Karte.
 
-Für Ihr eigenes Logo, Ihre Farben und Ihre Schrift [richten Sie zuerst Ihr Designsystem ein](/info/brand-studio.html). Stationery erstellt auch Briefbögen, Kurzmitteilungskarten, Namensschilder und E-Mail-Signaturen.
+Für Ihr eigenes Logo, Ihre Farben und Ihre Schrift [richten Sie zuerst Ihr Designsystem ein](/info/brand-studio.html). Stationery erstellt auch Briefbögen und Kurzmitteilungskarten.

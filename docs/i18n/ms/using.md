@@ -185,6 +185,10 @@ Fail `.lolly` ialah ZIP biasa. Gambar anda ada dalam `assets/uploads/`, karya ka
 
 ![Aset, dengan swatch dan fon jenama serta muat naik anda sendiri](/t/url-shot?url=%2F%23%2Fa%3Fsection%3Dswatches%2Cfonts&width=1440&height=900&dpi=96&waitMs=2400&css=.plat-swatch-grid~%2A%2C.cat-group%3Anot%28%5Bdata-group%3Dswatches%5D%2C%5Bdata-group%3Dfonts%5D%29%7Bdisplay%3Anone%7D&walker=1&format=svg&localize=1&dark=1&filename=assets)
 
+::: details Pangkas, retouch atau besarkan gambar
+Buka gambar dalam **Aset**, tekan **Sunting** dan pilih **Pangkas…**, **Retouch…** atau **Tingkatkan skala…**. Simpan hasilnya sebagai fail baharu dalam Aset, atau muat turun pangkasan itu. Gambar asal kekal seperti sedia ada.
+:::
+
 ::: details Tambah, kemaskan dan simpan fail anda
 - **Tambah:** gambar, SVG, bunyi, video, Lottie, PDF dan PowerPoint. Untuk PDF atau PowerPoint, pilih halamannya. Setiap halaman menjadi gambar SVG.
 - **Fail asal:** gambar disimpan tanpa perubahan dalam **Imej saya**, dan Content Credential masih boleh disahkan. Untuk fail yang sangat besar, Lolly bertanya sebelum mengecilkannya.
@@ -257,6 +261,10 @@ Buka **Tetapan** dalam menu avatar anda. [Tetapan Lolly](/info/dashboard.html) m
 Gunakan butang pasang dalam pelayar anda, atau *Add to Home Screen* pada telefon. Selepas itu aplikasi dibuka dalam skrin penuh dan mengemas kini dirinya sendiri apabila anda dalam talian. Sebelum anda kehilangan sambungan, [muat turun apa yang anda perlukan](/info/dashboard.html#available-offline).
 
 Lolly memerlukan pelayar dengan WebGPU ([Persekitaran yang disokong](/info/supported-environments.html)). Pada peranti yang perlahan, Lolly menghidupkan [rupa yang lebih ringkas](/info/configuration.html#curating-what-people-see) dan menawarkan **Buat asal**.
+:::
+
+::: details Kemas kini aplikasi
+Aplikasi web mengemas kini dirinya sendiri apabila anda dalam talian. Aplikasi desktop mempunyai **Kemas kini aplikasi** dalam **Tetapan → Pilihan**. [Lolly pada peranti anda](/info/install.html) mempunyai versi terbaharu bagi setiap aplikasi.
 :::
 
 ::: details Bunyi dan muzik fokus

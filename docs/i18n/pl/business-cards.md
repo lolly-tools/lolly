@@ -15,6 +15,10 @@ Wpisz imię i nazwisko, stanowisko i dane kontaktowe. Potem wyeksportuj PDF do d
 - <!--i:eti-copy--> **Zrób drugą stronę** Ustaw **Piece** na **Business card, back**.
 :::
 
+::: details Zrób identyfikator lub podpis e-mail
+W [Stationery](/t/stationery?piece=name-badge) ustaw **Piece** na **Name badge** lub **Email signature**. Identyfikator ma 90 na 60 mm. Podpis ma 600 na 180 pikseli. Wyeksportuj podpis jako PNG i dodaj ten obraz w ustawieniach podpisu w swojej aplikacji pocztowej.
+:::
+
 <!--i:eti-download-->
 ## Wydrukuj wizytówkę
 
@@ -28,4 +32,4 @@ Wpisz imię i nazwisko, stanowisko i dane kontaktowe. Potem wyeksportuj PDF do d
 
 Wpisz każdą osobę w osobnym wierszu arkusza, a [Lolly Batch](/info/batch.html#make-many-versions-of-one-design) zrobi wizytówkę dla każdego wiersza.
 
-Jeśli chcesz użyć własnego logo, kolorów i czcionki, najpierw [ustaw swój system projektowy](/info/brand-studio.html). Stationery robi też papier firmowy, bileciki grzecznościowe, identyfikatory i podpisy e-mail.
+Jeśli chcesz użyć własnego logo, kolorów i czcionki, najpierw [ustaw swój system projektowy](/info/brand-studio.html). Stationery robi też papier firmowy i bileciki grzecznościowe.

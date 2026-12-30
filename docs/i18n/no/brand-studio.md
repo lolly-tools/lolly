@@ -28,6 +28,10 @@ Slipp logofilene dine i rommet **Logoer**. Lolly foreslår en plass til hver fil
 
 Det er åtte valgfrie plasser: vannrett og loddrett, hver som primær, omvendt, mono og mono omvendt. Når Lolly spør **Hvilken er hovedfargen?**, velger du en og trykker på **Bruk disse fargene**.
 
+::: details Lag en logo av et navn
+Åpne [Wordmark](/t/wordmark) og skriv inn navnet. Det setter ordet i skriften fra designsystemet ditt og eksporterer en SVG med bokstavene som konturer. Slipp deretter filen i rommet **Logoer**.
+:::
+
 ::: details Logofiler, beskjæring og flere logoer
 - **Filtyper.** En plass tar SVG, PNG, JPEG eller WebP. En SVG gir nøyaktige farger. De andre typene gir fargene som dekker en stor del av logoen.
 - **En annen plass.** Trykk på **Bytt plass** for å se alle åtte. **Erstatt** bytter ut logoen på en plass som er opptatt.

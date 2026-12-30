@@ -277,7 +277,7 @@ Lolly schreibt keine Roll-up- oder Paint-on-Untertitel. SCC wurde noch nicht in 
 
 ### Animierte Bilder
 
-**GIF** läuft überall und passt zu Chat und E-Mail, hat aber wenige Farben. **APNG** und **Animated WebP** haben alle Farben und Transparenz. Ton hat keines davon.
+Wählen Sie **GIF** für Chat und E-Mail. Es läuft überall, hat aber wenige Farben. **APNG** und **Animiertes WebP** haben alle Farben und Transparenz. Ton hat keines davon.
 
 ### Audio
 

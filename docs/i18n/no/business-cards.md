@@ -15,6 +15,10 @@ Skriv inn navn, stilling og kontaktopplysninger. Eksporter deretter en PDF til e
 - <!--i:eti-copy--> **Lag baksiden** Sett **Piece** til **Business card, back**.
 :::
 
+::: details Lag et navneskilt eller en e-postsignatur
+Sett **Piece** til **Name badge** eller **Email signature** i [Stationery](/t/stationery?piece=name-badge). Et skilt er 90 ganger 60 mm. En signatur er 600 ganger 180 piksler. Eksporter signaturen som PNG og legg til bildet i signaturinnstillingene i e-postappen din.
+:::
+
 <!--i:eti-download-->
 ## Trykk kortet
 
@@ -28,4 +32,4 @@ Skriv inn navn, stilling og kontaktopplysninger. Eksporter deretter en PDF til e
 
 Legg én person på hver rad i et regneark, så lager [Lolly Batch](/info/batch.html#make-many-versions-of-one-design) et kort for hver rad.
 
-Vil du bruke din egen logo og dine egne farger og skrifter, må du først [sette opp designsystemet ditt](/info/brand-studio.html). Stationery lager også brevark, hilsningskort, navneskilt og e-postsignaturer.
+Vil du bruke din egen logo og dine egne farger og skrifter, må du først [sette opp designsystemet ditt](/info/brand-studio.html). Stationery lager også brevark og hilsningskort.

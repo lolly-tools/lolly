@@ -277,7 +277,7 @@ Lolly n'écrit pas de sous-titres roll-up ni paint-on. Le SCC n'a été vérifi�
 
 ### Images animées
 
-**GIF** se lit partout et convient au chat et aux e-mails, mais il a peu de couleurs. **APNG** et **WebP animé** ont toutes les couleurs et la transparence. Aucun d'eux n'a de son.
+Choisis **GIF** pour le chat et les e-mails. Il se lit partout, mais il a peu de couleurs. **APNG** et **WebP animé** ont toutes les couleurs et la transparence. Aucun d'eux n'a de son.
 
 ### Audio
 

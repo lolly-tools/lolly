@@ -28,6 +28,10 @@ Lepaskan fail logo anda dalam bilik **Logo**. Lolly mencadangkan slot bagi setia
 
 Ada lapan slot, dan semuanya pilihan: mendatar dan menegak, masing-masing dalam versi utama, songsang, mono dan mono songsang. Apabila Lolly bertanya **Yang mana warna utama?**, pilih satu dan tekan **Guna warna-warna ini**.
 
+::: details Buat logo daripada nama
+Buka [Wordmark](/t/wordmark) dan taipkan nama itu. Alat ini menyusun perkataan tersebut dengan fon sistem reka bentuk anda dan mengeksport SVG dengan huruf sebagai garis luar. Kemudian letakkan fail itu di dalam bilik **Logo**.
+:::
+
 ::: details Fail logo, pemangkasan dan logo tambahan
 - **Jenis fail.** Slot menerima SVG, PNG, JPEG atau WebP. SVG memberikan warna yang tepat. Jenis lain memberikan warna yang meliputi sebahagian besar logo.
 - **Slot lain.** Tekan **Tukar slot** untuk melihat kelapan-lapannya. **Ganti** menukar logo dalam slot yang sudah diisi.

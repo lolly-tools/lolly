@@ -9,6 +9,7 @@
  * Works on markup that lib/ask/doc-section.ts or render-md.ts already made safe, in a
  * document of its own, so splitting a section never starts loading its pictures.
  */
+import { hasCjk } from '../search/words.ts';
 
 /** The parts, each as markup, or '' when the section has none. */
 export interface AnswerCard {
@@ -23,6 +24,11 @@ export interface AnswerCard {
 
 /** The most steps an answer shows before Show more. */
 export const STEPS_MAX = 4;
+
+/** A first sentence shorter than this ("Yes.", "Open the phone.") takes the next one along,
+ *  because the condition or the next step is in that one. */
+const LEAD_MIN = 32;
+const LEAD_MIN_CJK = 14;
 
 /** One finished piece in an example strip. Its link opens the piece in its tool. */
 const EXAMPLE = '.md-try > li';
@@ -106,6 +112,33 @@ function splitList(block: Element): Element | null {
   return copy;
 }
 
+/** The list item or paragraph that starts with this name in bold. */
+export function sectionItem(root: ParentNode, name: string): Element | undefined {
+  return [...root.querySelectorAll('li, p')].find((el) => {
+    const bold = el.querySelector('strong');
+    return !!bold && words(bold) === name && words(el).startsWith(name);
+  });
+}
+
+/** The part of a section that a listed question is about. `row` is the bold name of one
+ *  item or paragraph, which is then the whole answer. An example of `tool` comes first. */
+export function focusSection(html: string, { row, tool }: { row?: string; tool?: string }): string {
+  if (!row && !tool) return html;
+  const box = document.implementation.createHTMLDocument('').createElement('div');
+  box.innerHTML = html; // already sanitised by the caller, and inert in this document
+  const item = row ? sectionItem(box, row) : undefined;
+  if (item) {
+    const p = box.ownerDocument.createElement('p');
+    p.setAttribute('data-whole', '');
+    p.append(...item.childNodes);
+    for (const icon of p.querySelectorAll('svg')) icon.remove();
+    box.replaceChildren(p, ...box.querySelectorAll('.doc-note--warning'));
+  }
+  const example = tool ? box.querySelector(`.md-try-link[href^="#/tool/${tool.split('?')[0]}?"]`)?.closest(EXAMPLE) : null;
+  if (example) box.querySelector('.md-try')!.prepend(example);
+  return box.innerHTML;
+}
+
 const cache = new Map<string, AnswerCard>();
 
 /** Lay one section out. `lang` is the language the section is written in. */
@@ -168,8 +201,10 @@ function layOut(html: string, lang: string): AnswerCard {
   const leadBlock = firstText && (!list || blocks.indexOf(firstText) < blocks.indexOf(list)) ? firstText : null;
   let leadEl: Element | null = null;
   if (leadBlock) {
-    const second = sentenceStarts(leadBlock.textContent ?? '', lang)[1];
-    leadEl = second ? takeText(doc, leadBlock, second) : leadBlock;
+    const text = leadBlock.textContent ?? '';
+    const least = hasCjk(text) ? LEAD_MIN_CJK : LEAD_MIN;
+    const end = sentenceStarts(text, lang).find((at) => text.slice(0, at).trim().length >= least);
+    leadEl = end && !leadBlock.hasAttribute('data-whole') ? takeText(doc, leadBlock, end) : leadBlock;
   }
   const lead = take(leadEl);
 
@@ -186,7 +221,7 @@ function layOut(html: string, lang: string): AnswerCard {
     const more = splitList(list);
     if (more) list.after(more);
     steps = intro + take(list);
-  } else if ((leadEl ? /[:：]\s*$/.test(words(leadEl)) : !pictureHtml) && box.firstElementChild) {
+  } else if (box.firstElementChild && (leadEl ? /[:：]\s*$/.test(words(leadEl)) : !pictureHtml || box.firstElementChild.matches('.table-wrap'))) {
     // A sentence that ends in a colon needs the block it introduces, and a section that is
     // only a table or a set of cards shows its first block.
     steps = take(box.firstElementChild);

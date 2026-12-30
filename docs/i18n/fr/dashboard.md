@@ -21,7 +21,7 @@ Trouve un réglage avec **Rechercher un réglage**. Les sections, dans l'ordre :
 - <!--i:usercheck--> **Tes informations** - ton nom, tes coordonnées et ton portrait. Voir [Profils](/info/profile.html).
 - <!--i:seal--> **Content Credentials** - une [identité vérifiée](/info/content-credentials-identity.html) facultative pour signer les exports.
 - <!--i:palette--> **Design systems** - [changer de design system, en ajouter, en masquer ou en retirer un](/info/brand-studio.html#manage-your-design-systems).
-- <!--i:moon--> **Apparence** - le thème et [ta variante de couleur](/info/colourways.html#make-a-colourway-your-own).
+- <!--i:moon--> **Apparence** - **Clair**, **Sombre** ou **Marque** et [ta variante de couleur](/info/colourways.html#make-a-colourway-your-own).
 - <!--i:sparkle--> **Emoji** - le jeu d'emoji des nouvelles créations. Celles que tu as déjà faites gardent le leur.
 - <!--i:eyeoff--> **Accessibilité** - [réglages de confort et son](#accessibility).
 - <!--i:link--> **Services connectés** - tes propres comptes de stockage, de publication et d'apps de design. Un service de stockage peut aussi [garder tes appareils identiques](/info/sync.html).
@@ -93,7 +93,7 @@ Tout ce que Lolly garde dans ce navigateur est supprimé, après la saisie d'un 
 <!--i:eti-download-->
 ## Disponible hors ligne
 
-Lolly ne met en cache que les écrans que tu as visités. Avant de perdre la connexion, appuie sur **Tout télécharger** pour emporter l'application, le catalogue, ces guides et tous les outils.
+Appuie sur **Tout télécharger** avant de perdre la connexion. Tu emportes ainsi l'application, le catalogue, ces guides et tous les outils. Sans ce téléchargement, Lolly n'a que les écrans que tu as visités.
 
 Pour choisir, ouvre un groupe :
 

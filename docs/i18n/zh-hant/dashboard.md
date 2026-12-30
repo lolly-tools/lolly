@@ -21,7 +21,7 @@
 - <!--i:usercheck--> **你的資料** - 你的姓名、聯絡方式與大頭照。請見[個人資料](/info/profile.html)。
 - <!--i:seal--> **Content Credentials** - 用來簽署匯出檔的選用[已驗證身分](/info/content-credentials-identity.html)。
 - <!--i:palette--> **設計系統** - [切換、新增、隱藏或移除設計系統](/info/brand-studio.html#manage-your-design-systems)。
-- <!--i:moon--> **外觀** - 主題與[你的配色方案](/info/colourways.html#make-a-colourway-your-own)。
+- <!--i:moon--> **外觀** - **淺色**、**深色**或**品牌**，以及[你的配色方案](/info/colourways.html#make-a-colourway-your-own)。
 - <!--i:sparkle--> **表情符號** - 新作品使用的表情符號組。已完成的作品會保留原本的組合。
 - <!--i:eyeoff--> **無障礙** - [舒適度開關與聲音](#accessibility)。
 - <!--i:link--> **已連接的服務** - 你自己的儲存、發文與設計應用程式帳號。儲存服務的那一列也能[讓你的裝置保持一致](/info/sync.html)。
@@ -93,7 +93,7 @@ Lolly 會邊播放邊為這些電台作曲。每種曲風都有自己的電台�
 <!--i:eti-download-->
 ## 可離線使用
 
-Lolly 只會快取你造訪過的畫面。在失去連線之前，請按下**下載全部內容**，取得應用程式、目錄、這些指南與所有工具。
+在失去連線之前，請按下**下載全部內容**。這會下載應用程式、目錄、這些指南與所有工具。若未下載，Lolly 就只有你造訪過的畫面。
 
 若要自行選擇，請開啟其中一個群組：
 

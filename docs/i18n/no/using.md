@@ -185,6 +185,10 @@ En `.lolly`-fil er en vanlig ZIP. Bildene dine ligger i `assets/uploads/`, grafi
 
 ![Ressurser, med merkevarens fargeprøver og skrifter og dine egne opplastinger](/t/url-shot?url=%2F%23%2Fa%3Fsection%3Dswatches%2Cfonts&width=1440&height=900&dpi=96&waitMs=2400&css=.plat-swatch-grid~%2A%2C.cat-group%3Anot%28%5Bdata-group%3Dswatches%5D%2C%5Bdata-group%3Dfonts%5D%29%7Bdisplay%3Anone%7D&walker=1&format=svg&localize=1&dark=1&filename=assets)
 
+::: details Beskjær, retusjer eller forstørr et bilde
+Åpne bildet i **Ressurser**, trykk på **Rediger** og velg **Beskjær…**, **Retusjer…** eller **Oppskaler…**. Lagre resultatet som en ny fil i Ressurser, eller last ned utsnittet. Originalen blir som den var.
+:::
+
 ::: details Legg til, rydd i og lagre filene dine
 - **Legge til:** bilder, SVG, lyd, video, Lottie, PDF og PowerPoint. I en PDF eller PowerPoint velger du sidene. Hver av dem blir et SVG-bilde.
 - **Originaler:** bildene beholdes uendret i **Mine bilder**, og et Content Credential kan fortsatt verifiseres. Er filen svært stor, spør Lolly før den gjøres mindre.
@@ -257,6 +261,10 @@ På en åpen brettetelefon er kontrollene på den ene halvdelen og arbeidet ditt
 Bruk installeringsknappen i nettleseren, eller *Legg til på Hjem-skjerm* på en telefon. Da åpnes appen i fullskjerm og oppdaterer seg selv når du er på nett. Før du mister tilkoblingen, bør du [laste ned det du trenger](/info/dashboard.html#available-offline).
 
 Lolly trenger en nettleser med WebGPU ([Støttede miljøer](/info/supported-environments.html)). På en treg enhet slår appen på et [enklere utseende](/info/configuration.html#curating-what-people-see) og tilbyr **Angre**.
+:::
+
+::: details Oppdater appen
+Nettappen oppdaterer seg selv når du er på nett. Skrivebordsappen har **Appoppdateringer** under **Innstillinger → Preferanser**. [Lolly på enheten din](/info/install.html) har den nyeste versjonen av hver app.
 :::
 
 ::: details Lyder og konsentrasjonsmusikk

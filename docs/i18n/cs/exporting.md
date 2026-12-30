@@ -277,7 +277,7 @@ Titulky roll-up a paint-on Lolly nezapisuje. SCC jsme neověřili ve vysílacím
 
 ### Animované obrázky
 
-**GIF** se přehraje všude a hodí se do chatu a e-mailu, ale má málo barev. **APNG** a **Animovaný WebP** mají plné barvy a průhlednost. Žádný z nich nemá zvuk.
+Pro chat a e-mail zvol **GIF**. Přehraje se všude, ale má málo barev. **APNG** a **Animovaný WebP** mají plné barvy a průhlednost. Žádný z nich nemá zvuk.
 
 ### Zvuk
 

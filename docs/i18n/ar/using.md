@@ -185,6 +185,10 @@
 
 ![الأصول، وفيها عينات ألوان العلامة التجارية وخطوطها وملفاتك المرفوعة](/t/url-shot?url=%2F%23%2Fa%3Fsection%3Dswatches%2Cfonts&width=1440&height=900&dpi=96&waitMs=2400&css=.plat-swatch-grid~%2A%2C.cat-group%3Anot%28%5Bdata-group%3Dswatches%5D%2C%5Bdata-group%3Dfonts%5D%29%7Bdisplay%3Anone%7D&walker=1&format=svg&localize=1&dark=1&filename=assets)
 
+::: details قص صورة أو رتشها أو كبرها
+افتح الصورة في **الأصول**، واضغط **تحرير** ثم اختر **قص…** أو **رتوش…** أو **تكبير…**. احفظ النتيجة ملفا جديدا في الأصول، أو نزل الصورة المقصوصة. ويبقى الأصل كما كان.
+:::
+
 ::: details أضف ملفاتك ورتبها وخزنها
 - **الإضافة:** صور وSVG وصوت وفيديو وLottie وPDF وPowerPoint. لملف PDF أو PowerPoint، اختر الصفحات. تصبح كل صفحة صورة SVG.
 - **النسخ الأصلية:** تحفظ الصور دون تغيير في **صوري**، ويظل التحقق من Content Credential ممكنا. إذا كان الملف كبيرا جدا، يسألك Lolly قبل تغيير حجمه.
@@ -257,6 +261,10 @@
 استخدم زر التثبيت في متصفحك، أو *Add to Home Screen* على الهاتف. يفتح التطبيق بعدها بملء الشاشة ويحدث نفسه عندما تكون متصلا. قبل أن ينقطع اتصالك، [نزل ما تحتاجه](/info/dashboard.html#available-offline).
 
 يحتاج Lolly إلى متصفح يدعم WebGPU ([البيئات المدعومة](/info/supported-environments.html)). على جهاز بطيء، يفعل Lolly [مظهرا أبسط](/info/configuration.html#curating-what-people-see) ويتيح لك **تراجع**.
+:::
+
+::: details حدث التطبيق
+يحدث تطبيق الويب نفسه عندما تكون متصلا بالإنترنت. وفي تطبيق سطح المكتب تجد **تحديثات التطبيق** في **الإعدادات ← التفضيلات**. وفي [Lolly على جهازك](/info/install.html) أحدث إصدار من كل تطبيق.
 :::
 
 ::: details الأصوات وموسيقى التركيز

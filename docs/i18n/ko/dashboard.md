@@ -21,7 +21,7 @@
 - <!--i:usercheck--> **내 정보** - 이름, 연락처, 얼굴 사진. [프로필](/info/profile.html)을 참고하세요.
 - <!--i:seal--> **Content Credentials** - 내보내기에 서명할 때 쓰는 선택적 [검증된 신원](/info/content-credentials-identity.html).
 - <!--i:palette--> **디자인 시스템** - [전환, 추가, 숨기기, 제거](/info/brand-studio.html#manage-your-design-systems).
-- <!--i:moon--> **화면** - 테마와 [내 컬러웨이](/info/colourways.html#make-a-colourway-your-own).
+- <!--i:moon--> **화면** - **라이트**, **다크** 또는 **브랜드**, 그리고 [내 컬러웨이](/info/colourways.html#make-a-colourway-your-own).
 - <!--i:sparkle--> **이모지** - 새 작업물에 쓰는 이모지 세트. 이미 만든 작업물은 원래 세트를 유지해요.
 - <!--i:eyeoff--> **접근성** - [편안하게 쓰기 위한 스위치와 사운드](#accessibility).
 - <!--i:link--> **연결된 서비스** - 저장소, 게시, 디자인 앱용 내 계정. 저장소 행으로 [여러 기기를 똑같이 맞출](/info/sync.html) 수도 있어요.
@@ -93,7 +93,7 @@
 <!--i:eti-download-->
 ## 오프라인 사용 가능
 
-Lolly는 열어 본 화면만 캐시해요. 연결이 끊기기 전에 **모두 다운로드**를 누르면 앱, 카탈로그, 이 가이드, 모든 도구가 저장돼요.
+연결이 끊기기 전에 **모두 다운로드**를 누르세요. 앱, 카탈로그, 이 가이드, 모든 도구가 저장돼요. 다운로드하지 않으면 Lolly에는 열어 본 화면만 있어요.
 
 골라서 받으려면 그룹을 여세요.
 

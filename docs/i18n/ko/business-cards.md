@@ -15,6 +15,10 @@
 - <!--i:eti-copy--> **뒷면 만들기** **Piece**를 **Business card, back**으로 설정하세요.
 :::
 
+::: details 이름표나 이메일 서명 만들기
+[Stationery](/t/stationery?piece=name-badge)에서 **Piece**를 **Name badge** 또는 **Email signature**로 설정하세요. 이름표는 90 x 60 mm이고 서명은 600 x 180픽셀이에요. 서명을 PNG로 내보낸 다음 이메일 앱의 서명 설정에서 그림을 추가하세요.
+:::
+
 <!--i:eti-download-->
 ## 명함 인쇄하기
 
@@ -28,4 +32,4 @@
 
 스프레드시트에 한 행에 한 사람씩 적으면 [Lolly Batch](/info/batch.html#make-many-versions-of-one-design)가 행마다 명함을 만들어요.
 
-내 로고, 색상, 글꼴을 쓰려면 먼저 [디자인 시스템을 설정](/info/brand-studio.html)하세요. Stationery로 레터헤드, 인사 카드, 이름표, 이메일 서명도 만들 수 있어요.
+내 로고, 색상, 글꼴을 쓰려면 먼저 [디자인 시스템을 설정](/info/brand-studio.html)하세요. Stationery로 레터헤드와 인사 카드도 만들 수 있어요.

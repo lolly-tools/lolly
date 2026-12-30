@@ -277,7 +277,7 @@ Lolly non scrive sottotitoli roll-up o paint-on. SCC non è stato verificato in 
 
 ### Immagini animate
 
-**GIF** si riproduce ovunque ed è adatto a chat ed email, ma ha pochi colori. **APNG** e **WebP animato** hanno il colore pieno e la trasparenza. Nessuno di questi ha l'audio.
+Scegli **GIF** per chat ed email. Si riproduce ovunque, ma ha pochi colori. **APNG** e **WebP animato** hanno il colore pieno e la trasparenza. Nessuno di questi ha l'audio.
 
 ### Audio
 

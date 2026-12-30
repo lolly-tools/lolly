@@ -185,6 +185,10 @@ Lollyは先にファイルのすべての部分を確認し、破損したファ
 
 ![アセットに並ぶブランドのスウォッチとフォント、自分のアップロード](/t/url-shot?url=%2F%23%2Fa%3Fsection%3Dswatches%2Cfonts&width=1440&height=900&dpi=96&waitMs=2400&css=.plat-swatch-grid~%2A%2C.cat-group%3Anot%28%5Bdata-group%3Dswatches%5D%2C%5Bdata-group%3Dfonts%5D%29%7Bdisplay%3Anone%7D&walker=1&format=svg&localize=1&dark=1&filename=assets)
 
+::: details 画像を切り抜く、レタッチする、拡大する
+**アセット**で画像を開き、**編集**を押して**クロップ…**、**レタッチ…**、**アップスケール…**のいずれかを選びます。結果はアセットに新しいファイルとして保存するか、切り抜いた画像をダウンロードします。元の画像はそのまま残ります。
+:::
+
 ::: details ファイルの追加、整理、保存
 - **追加:** 画像、SVG、音声、動画、Lottie、PDF、PowerPointを追加できます。PDFとPowerPointでは、ページを選びます。1ページごとにSVG画像になります。
 - **オリジナル:** 画像は**自分の画像**に元のまま保存され、Content Credentialsの検証も通ります。とても大きなファイルでは、サイズを変える前にLollyが確認します。
@@ -257,6 +261,10 @@ Lolly Workを使う組織は、[共有カタログ](/info/organisation.html)も�
 ブラウザのインストールボタンを使います。スマートフォンでは「ホーム画面に追加」を選びます。アプリは全画面で開き、オンラインのときに自動で更新されます。接続が切れる前に、[必要なものをダウンロード](/info/dashboard.html#available-offline)しておいてください。
 
 Lollyには、WebGPUに対応したブラウザが必要です([対応環境](/info/supported-environments.html))。動作の遅いデバイスでは、[シンプルな見た目](/info/configuration.html#curating-what-people-see)に自動で切り替わり、**元に戻す**が表示されます。
+:::
+
+::: details アプリを更新する
+Webアプリは、オンラインのときに自動で更新されます。デスクトップアプリでは、**設定 → 環境設定**に**アプリの更新**があります。各アプリの最新版は[お使いのデバイスでのLolly](/info/install.html)にあります。
 :::
 
 ::: details サウンドと集中用の音楽

@@ -18,18 +18,18 @@ Otwórz menu pod awatarem w prawym górnym rogu i wybierz **Ustawienia**. Są ta
 
 Ustawienie znajdziesz przez **Szukaj w ustawieniach**. Sekcje w kolejności:
 
-- <!--i:usercheck--> **Twoje dane** – imię i nazwisko, dane kontaktowe i portret. Zobacz [Profile](/info/profile.html).
-- <!--i:seal--> **Content Credentials** – opcjonalna [zweryfikowana tożsamość](/info/content-credentials-identity.html) do podpisywania eksportów.
-- <!--i:palette--> **Systemy projektowe** – [przełącz, dodaj, ukryj lub usuń system](/info/brand-studio.html#manage-your-design-systems).
-- <!--i:moon--> **Wygląd** – motyw i [Twój wariant kolorystyczny](/info/colourways.html#make-a-colourway-your-own).
-- <!--i:sparkle--> **Emoji** – zestaw emoji dla nowych prac. Gotowe prace zachowują swój.
-- <!--i:eyeoff--> **Dostępność** – [przełączniki wygody i dźwięk](#accessibility).
-- <!--i:link--> **Połączone usługi** – Twoje własne konta do przechowywania, publikowania i aplikacji do projektowania. W wierszu usługi przechowywania możesz też [utrzymywać zgodność swoich urządzeń](/info/sync.html).
-- <!--i:globe--> **Zaufane witryny** – witryny, z którymi pole strony internetowej lub demo w Lolly Sandbox może się łączyć bez pytania.
-- <!--i:download--> **Twoje rendery** – zachowuj kopię każdego pobranego obrazu, nagrania i wideo.
-- <!--i:database--> **Pamięć** – [co Lolly przechowuje na tym urządzeniu](#storage).
-- <!--i:cpu--> **Dostępne offline** – [pliki do pobrania na czas bez połączenia](#available-offline).
-- <!--i:sliders--> **Dodatkowe opcje** – włączaj i wyłączaj części aplikacji, na przykład **Preflight druku**.
+- <!--i:usercheck--> **Twoje dane** - imię i nazwisko, dane kontaktowe i portret. Zobacz [Profile](/info/profile.html).
+- <!--i:seal--> **Content Credentials** - opcjonalna [zweryfikowana tożsamość](/info/content-credentials-identity.html) do podpisywania eksportów.
+- <!--i:palette--> **Systemy projektowe** - [przełącz, dodaj, ukryj lub usuń system](/info/brand-studio.html#manage-your-design-systems).
+- <!--i:moon--> **Wygląd** - **Jasny**, **Ciemny** lub **Marka** oraz [Twój wariant kolorystyczny](/info/colourways.html#make-a-colourway-your-own).
+- <!--i:sparkle--> **Emoji** - zestaw emoji dla nowych prac. Gotowe prace zachowują swój.
+- <!--i:eyeoff--> **Dostępność** - [przełączniki wygody i dźwięk](#accessibility).
+- <!--i:link--> **Połączone usługi** - Twoje własne konta do przechowywania, publikowania i aplikacji do projektowania. W wierszu usługi przechowywania możesz też [utrzymywać zgodność swoich urządzeń](/info/sync.html).
+- <!--i:globe--> **Zaufane witryny** - witryny, z którymi pole strony internetowej lub demo w Lolly Sandbox może się łączyć bez pytania.
+- <!--i:download--> **Twoje rendery** - zachowuj kopię każdego pobranego obrazu, nagrania i wideo.
+- <!--i:database--> **Pamięć** - [co Lolly przechowuje na tym urządzeniu](#storage).
+- <!--i:cpu--> **Dostępne offline** - [pliki do pobrania na czas bez połączenia](#available-offline).
+- <!--i:sliders--> **Dodatkowe opcje** - włączaj i wyłączaj części aplikacji, na przykład **Preflight druku**.
 
 Aplikacja na komputer ma też **Hot folder** i **Aktualizacje aplikacji**. Lolly wczytuje każdy plik, który umieścisz w hot folderze.
 
@@ -93,7 +93,7 @@ Usuwa wszystko, co Lolly przechowuje w tej przeglądarce, gdy na potwierdzenie w
 <!--i:eti-download-->
 ## Dostępne offline
 
-Lolly zapisuje w pamięci podręcznej tylko te ekrany, które już były otwarte. Zanim stracisz połączenie, naciśnij **Pobierz wszystko**, aby mieć przy sobie aplikację, katalog, te przewodniki i wszystkie narzędzia.
+Naciśnij **Pobierz wszystko**, zanim stracisz połączenie. Pobierzesz w ten sposób aplikację, katalog, te przewodniki i wszystkie narzędzia. Bez pobrania Lolly ma tylko te ekrany, które już były otwarte.
 
 Jeśli chcesz wybrać, otwórz grupę:
 
