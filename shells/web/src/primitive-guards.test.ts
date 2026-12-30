@@ -208,7 +208,7 @@ const PRIMARY_FILL_ALLOWED: Record<string, number> = {
   'styles/parts/docs.css → .docs-content .shot-tryit-open, .docs-content .shot-tryit-open:hover': 1, // M3 in-app docs "Try it in the app" navigate pill - brand action, restates the fill as a docs-scoped overlay
   // The credential mark's sheet is read verbatim by the static /info site, where buttons.css
   // never loads. Both rules mark a picture a model made; neither is an action button.
-  'styles/parts/docs-credential.css → [data-theme="dark"] .shot-cred--ai .shot-cred-btn': 1,
+  'styles/parts/docs-credential.css → [data-theme="dark"] .shot-cred--ai .shot-cred-btn,[data-theme="brand"] .shot-cred--ai .shot-cred-btn': 1,
   'styles/parts/docs-credential.css → [data-theme="dark"] .shot-cred-chip,[data-theme="brand"] .shot-cred-chip': 1,
 };
 
