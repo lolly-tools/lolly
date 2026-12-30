@@ -78,7 +78,7 @@
  *   search and 1,416 crossed the budget; every one of the other 32,454 returns the committed
  *   build's answer, point for point and digit for digit.
  * - Real artwork DOES cross it. Those 1,416 pairs are in about sixty files, the heaviest
- *   being `docs/shots/bs-palette-pane.svg` (196 pairs), `at2-manifest-about-card.svg` (144)
+ *   being `tests/fixtures/svg-lift/bs-palette-pane.svg` (196 pairs), `at2-manifest-about-card.svg` (144)
  *   and the `deck-studio` and `stationery` catalog previews. This is not a budget only a
  *   fuzzer reaches.
  * - There is no cost cliff at the line. 16,384 nodes is only 4.5 to 10.3 ms of the committed

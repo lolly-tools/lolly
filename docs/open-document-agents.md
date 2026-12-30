@@ -11,7 +11,7 @@ There are five ways in:
 | Way in | Where it works | What the agent needs |
 |---|---|---|
 | [An invitation from Share](#invite-an-agent-from-share) | Any tool, on an instance with an agent relay | The Lolly plugin in ChatGPT, a remote MCP client or Lolly's local MCP server |
-| [Ask an agent](#ask-an-agent-in-the-desktop-app) | Lolly Design, in the Lolly app for Mac | Claude Code or Codex installed and signed in on the same computer; no MCP setup |
+| [Ask an agent](#ask-an-agent-in-the-desktop-app) | Lolly Design, in the desktop app | Claude Code, Codex, Gemini CLI, Ollama or LM Studio on the same computer, with no MCP setup |
 | [The desktop app](#in-the-desktop-app) | Lolly Design, in the Lolly desktop app on the same computer | Lolly's local MCP server |
 | [A pairing code](#in-a-browser-with-a-pairing-code) | Lolly Design, in a development build or a self-hosted build that allows it | Lolly's local MCP server |
 | [Site tools in the browser](#site-tools-in-the-browser-webmcp) | The page itself, in a browser that supports site tools | The browser's own agent |
@@ -41,11 +41,11 @@ On an instance with no relay, Share offers **Agent instructions** instead: the L
 <!--i:eti-chat-->
 ## Ask an agent in the desktop app
 
-The Mac app can send one request to an agent tool you already use in a terminal, with no setup. Open Lolly Design and choose **Ask an agent** in the Lolly menu.
+The desktop app can send one request to an agent you already have on your computer. Open Lolly Design and choose **Ask an agent** in the Lolly menu.
 
 ::: timeline
-- <!--i:search--> **Lolly looks on this computer.** The search starts only when you open the panel. Lolly can ask Claude Code and Codex. Lolly lists Gemini CLI, GitHub Copilot CLI, agent apps and local model servers, but does not ask them yet.
-- <!--i:shieldcheck--> **Allow the agent once.** Before the first request to each agent, the panel says where the request goes, under whose account and who pays. Claude Code sends to Anthropic and Codex to OpenAI, under the account that tool is signed in with, paid by your plan with that provider.
+- <!--i:search--> **Lolly looks on this computer.** The search starts only when you open the panel. Lolly can ask Claude Code, Codex, Gemini CLI, Ollama and LM Studio. GitHub Copilot CLI and other agent apps are listed, and cannot take a request yet.
+- <!--i:shieldcheck--> **Allow the agent once.** Before the first request to each agent, the panel says where the request goes, under whose account and who pays. Claude Code, Codex and Gemini CLI send the request to their provider, under the account you signed in with. With Ollama or LM Studio, the request stays on your computer.
 - <!--i:sparkle--> **Say what to change.** Lolly sends your request with the open document, in the same read model a connected agent gets. Uploaded pictures are left out.
 - <!--i:check--> **Watch the change arrive.** The agent appears in People while it works. Its answer is one step in your history, and Undo takes the answer back. If you edit the document while the agent works, your edit wins and the answer is not applied.
 :::

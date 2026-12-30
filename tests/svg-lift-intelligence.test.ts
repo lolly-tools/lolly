@@ -79,7 +79,11 @@ function lift(name: string, path: string): Shot {
   return { name, src, layers: r.layers, viewBox: r.viewBox, warnings: r.warnings };
 }
 
-const shots: Shot[] = SHOTS.map((name) => lift(name, `${SHOTS_DIR}${name}.svg`));
+/** Two of the six left the docs on 2026-12-30, so they live with the fixtures now. */
+const FIXTURES_DIR = fileURLToPath(new URL('./fixtures/svg-lift/', import.meta.url));
+const FROZEN = new Set<string>(['bs-palette-pane', 'brand-studio']);
+const pathOf = (name: string): string => `${FROZEN.has(name) ? FIXTURES_DIR : SHOTS_DIR}${name}.svg`;
+const shots: Shot[] = SHOTS.map((name) => lift(name, pathOf(name)));
 
 /** `brand-studio` as captured 2026-10-21, frozen for the hero and descent cases:
  *  the live page lost its hero in the 2026-10-31 redesign (see the header). */
@@ -90,7 +94,7 @@ const hero: Shot = lift('brand-studio-hero', fileURLToPath(new URL('./fixtures/s
 // pass. Name the path in the message, so it is actionable.
 test('the six acceptance shots are on disk and every one of them lifts', () => {
   for (const s of shots) {
-    assert.ok(s.src, `${s.name}.svg is missing from docs/shots/ - it is committed, so restore it`);
+    assert.ok(s.src, `${pathOf(s.name)} is missing - it is committed, so restore it`);
     assert.ok(s.layers.length >= 2, `${s.name} must lift into a stack, got ${s.layers.length}`);
     assert.ok(s.viewBox, `${s.name} must report its viewBox - the crop map's denominator`);
   }

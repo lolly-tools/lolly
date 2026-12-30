@@ -67,7 +67,7 @@ test('no two languages share more than a few long lines', () => {
 
 test('Simplified Chinese files have no Traditional Chinese text', (t) => {
   const dir = new URL('zh/', I18N);
-  const catalogs = ['site.json', 'site/formats.json', 'site/import.json'].map((file) => new URL(file, dir));
+  const catalogs = ['site.json', 'site/formats.json'].map((file) => new URL(file, dir));
   const pages = pagesOf(dir).filter((file) => !ZH_NEEDS_TRANSLATION.has(file)).map((file) => new URL(file, dir));
   const wrong = [...catalogs, ...pages, new URL('../shells/web/src/locales/zh.json', import.meta.url)]
     .map((file) => ({ file, found: traditional(file) }))

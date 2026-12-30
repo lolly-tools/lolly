@@ -177,6 +177,8 @@ A track you save to your assets starts with the same licence and credit. You can
 
 Press space to play or stop. Double-click a bar to play from there. On a phone, the main controls and a seek bar are at the bottom of the screen.
 
+![The music generator on a phone](/t/url-shot?url=%2F%23%2Fmusic%3Fstyle%3Dsugar%26seed%3D7%26bars%3D64&width=390&height=844&dpi=192&waitMs=3200&css=.ms-track%20.ms-browse%20%5Bdata-short%5D%7Bdisplay%3Anone%7D&walker=1&format=svg&dark=1&filename=music-phone)
+
 ::: details Undo and redo
 Use the arrows beside **Render**, or Cmd or Ctrl+Z to undo and Shift+Cmd or Ctrl+Z (or Ctrl+Y) to redo. Every change to the track can be undone, and one slider drag is one step.
 :::

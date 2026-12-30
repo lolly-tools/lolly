@@ -801,7 +801,6 @@
       "icon": "upload",
       "aliases": [],
       "contentLicense": "CC-BY-SA-4.0",
-      "renderer": "renderDesignImportPage",
       "group": "Bring work in"
     },
     {

@@ -235,7 +235,7 @@ interface Page {
   description?: string;
   // A page whose body is not markdown alone. The landing has always been special-
   // cased; `render` is the general form of the same thing, for a page that hosts a
-  // COMPOSED band (the formats table, the design-import band) which markdown cannot
+  // COMPOSED band (the formats list) which markdown cannot
   // express - the band ships from one function, so the page and the landing teaser
   // can never show two different versions of it (plan 117 block 9).
   render?: (md: string, lang: Lang) => string;
@@ -342,7 +342,7 @@ const pages: Page[] = [
   { slug: 'brand-page', title: 'Brand pages', src: 'brand-page.md', pathway: 'creators', canonicalPath: 'create/brand-page', contentLicense: 'CC-BY-SA-4.0', description: 'Publish one folder that works as a press kit and an agent kit: logos, colours, type, rules and examples, with a list of what the rights on record hold back.' },
   { slug: 'kinds-of-communication', title: 'One brand, several kinds of communication', src: 'kinds-of-communication.md', pathway: 'creators', canonicalPath: 'create/kinds-of-communication', contentLicense: 'CC-BY-SA-4.0', description: 'Give each kind of communication its own look under one master brand: campaigns, offers, notices, local pieces and pieces made with a partner.' },
   { slug: 'fauna-mascots', title: 'Keep a design consistent across edits', src: 'fauna-mascots.md', pathway: 'creators', canonicalPath: 'create/fauna-mascots', contentLicense: 'CC-BY-SA-4.0', description: 'Try a koala or spotted quoll in Fauna Mascots. Hand off an editable design, compare six SVG exports and estimate when a shared tool pays for itself.' },
-  { slug: 'design-import', title: 'Import a design', src: 'design-import.md', pathway: 'creators', canonicalPath: 'create/design-import', contentLicense: 'CC-BY-SA-4.0', description: 'Open a Figma, Penpot, Illustrator, InDesign, Photoshop or SVG file in Lolly Design as editable layers, on your device, on your design system.', render: renderDesignImportPage },
+  { slug: 'design-import', title: 'Import a design', src: 'design-import.md', pathway: 'creators', canonicalPath: 'create/design-import', contentLicense: 'CC-BY-SA-4.0', description: 'Open a Figma, Penpot, Illustrator, InDesign, Photoshop or SVG file in Lolly Design as editable layers, on your device, on your design system.' },
   { slug: 'rebrand', title: 'Rebrand a deck', src: 'rebrand.md', pathway: 'creators', canonicalPath: 'create/rebrand', contentLicense: 'CC-BY-SA-4.0', description: 'Move a PowerPoint or PDF deck someone else made onto your design system, on your device: review what Lolly Rebrand suggests for each slide, decide.' },
   { slug: 'integrations', title: 'Integrations', src: 'integrations.md', pathway: 'creators', canonicalPath: 'create/integrations', contentLicense: 'CC-BY-SA-4.0', description: 'The open source projects, design apps, libraries, channels and agents Lolly works with, each with a link to its guide.' },
   { slug: 'extension', title: 'Browser extension', src: 'extension.md', pathway: 'creators', canonicalPath: 'create/extension', contentLicense: 'CC-BY-SA-4.0', description: 'Screenshot web pages and read a site for Lolly Design System Setup from the Lolly web app in a Chromium-based browser, approving every request in the extension.' },
@@ -1700,13 +1700,7 @@ const SITE_ICONS: Record<string, string> = {
   assureScan: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>`,
   assureServer: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="6" rx="2"/><rect x="2" y="15" width="20" height="6" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>`,
   // import section - flow steps + points
-  importFlowFile: `<svg viewBox="0 0 24 24" ${SITE_ICON_S}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`,
-  importFlowCanvas: `<svg viewBox="0 0 24 24" ${SITE_ICON_S}><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>`,
-  importFlowMix: `<svg viewBox="0 0 24 24" ${SITE_ICON_S}><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`,
-  importFlowRender: `<svg viewBox="0 0 24 24" ${SITE_ICON_S}><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
-  importPointEdit: `<svg viewBox="0 0 24 24" ${SITE_ICON_S}><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>`,
   importPointShield: `<svg viewBox="0 0 24 24" ${SITE_ICON_S}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>`,
-  importPointGrid: `<svg viewBox="0 0 24 24" ${SITE_ICON_S}><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>`,
   // whats-a-tool features
   toolFeatureStar: `<svg viewBox="0 0 24 24" ${SITE_ICON_S}><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
   toolFeaturePeople: `<svg viewBox="0 0 24 24" ${SITE_ICON_S}><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/></svg>`,
@@ -2121,64 +2115,8 @@ const ASSURE_DOC_LINKS = (lang: Lang) => {
 };
 
 // ── Shared bands: composed here, rendered on MORE THAN ONE page ───────────────
-// Plan 117 block 9: heavy reference content leaves the landing for its own page,
-// and the page KEEPS the layout that made it readable. So the two bands that
-// moved are functions rather than in-line template literals - one layout, two
-// call sites, no second copy to drift.
-
-/**
- * "Your design files aren't stranded" - the import band.
- *
- * Was the landing's `IMPORT_HTML`. It now opens `/info/design-import.html`, the
- * page it always linked to, in the same visual treatment (plan 117 block 9); the
- * landing keeps a one-line teaser. `cta: false` drops the "See how importing a
- * design works" row on the page that row would only point back at.
- */
-function importBand(lang: Lang, opts: { cta?: boolean } = {}): string {
-  const showCta = opts.cta !== false;
-  const importData = loadSiteJson('import.json', lang) as {
-    heading: string; lead: string;
-    sources: { mono: string; name: string; fmt: string; color: string }[];
-    flow: { icon: string; title: string; desc: string }[];
-    points: { icon: string; title: string; desc: string }[];
-    cta: string; ctaHref: string;
-  };
-  return `<section class="import-section">
-  <div class="import-inner">
-    <div class="import-lede reveal">
-      ${credentialedMascot('/info/mascots/kookaburra.webp', 'import-mascot')}
-      <div class="import-lede-text">
-        <h2>${esc(importData.heading)}</h2>
-        <p class="import-lead">${inline(importData.lead)}</p>
-      </div>
-    </div>
-    <div class="import-sources reveal reveal-1">
-      ${importData.sources.map(s => `<div class="import-source">
-        <span class="import-badge" style="--b:${s.color}">${esc(s.mono)}</span>
-        <strong>${esc(s.name)}</strong>
-        <span class="import-fmt">${esc(s.fmt)}</span>
-      </div>`).join('\n      ')}
-    </div>
-    <div class="import-flow reveal reveal-2">
-      ${importData.flow.map((f, i) => `<div class="import-step">
-        <div class="import-step-icon">${siteIcon(f.icon)}</div>
-        <strong>${esc(f.title)}</strong>
-        <p>${esc(f.desc)}</p>
-      </div>${i < importData.flow.length - 1 ? '<span class="import-arrow" aria-hidden="true">→</span>' : ''}`).join('\n      ')}
-    </div>
-    <div class="import-points reveal reveal-3">
-      ${importData.points.map(p => `<div class="import-point">
-        <div class="import-point-icon">${siteIcon(p.icon)}</div>
-        <strong>${esc(p.title)}</strong>
-        <p>${esc(p.desc)}</p>
-      </div>`).join('\n      ')}
-    </div>
-    ${showCta ? `<div class="import-cta-row reveal reveal-4">
-      <a href="${esc(localizeHref(lang, importData.ctaHref))}" class="import-more">${esc(importData.cta)}</a>
-    </div>` : ''}
-  </div>
-</section>`;
-}
+// Heavy reference content leaves the landing for its own page, and the page keeps
+// the layout that made it readable.
 
 // ── The formats register ─────────────────────────────────────────────────────
 // The structural data (tokens, direction, features, descriptions) lives in the
@@ -2327,11 +2265,6 @@ function formatsMarkdown(): string {
       const { name, full } = fmtLead(f);
       return `- **${name}**${full ? `: ${full}` : ''}. ${FMT_DIR_WORDS[f.dir]}. ${f.desc}`;
     }).join('\n')}`).join('\n\n');
-}
-
-/** /info/design-import.html: the import band opens the page it always linked to. */
-function renderDesignImportPage(md: string, lang: Lang): string {
-  return `${importBand(lang, { cta: false })}\n${mdToHtml(md)}`;
 }
 
 /** /info/formats.html: the three-zone table, dropped where the source asks for it. */
@@ -3119,8 +3052,7 @@ function buildLandingContent(md: string, lang: Lang) {
   // compromise (plans/177 CTA policy - the URLs are pinned in docs-claims).
   // Each door tab wears the mascot persona.json names. A lane with `mascot` (the
   // magpie guards Trust) shows it figure-sized beside its pane's copy, at the
-  // inline end, through the same credentialed wrapper as the import band's
-  // kookaburra - not on the side tab, where a 24px glyph read as an icon (Andy,
+  // inline end, through the credentialed mascot wrapper - not on the side tab, where a 24px glyph read as an icon (Andy,
   // 2026-09-02). It is emitted BEFORE the copy so the phone stylesheet can float
   // it and wrap the copy around it; desktop `order` moves it to the end of the
   // row. Drop a credentialed .webp into shells/web/public/info/mascots/ and
