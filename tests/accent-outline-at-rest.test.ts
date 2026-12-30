@@ -166,9 +166,6 @@ const ALLOWED: Allowed[] = [
   { file: 'shells/web/src/styles/parts/docs-credential.css', selector: '[data-theme="dark"] .shot-cred--ai .shot-cred-btn',
     reason: 'The same AI declaration in the dark theme, restated because the dark glyph rule replaces every shadow; with the marks resting closed, the ring is the only sign at rest.' },
 
-  // Needs Andy: listed in the C3 pull request and left unchanged.
-  { file: `${PARTS}docs-landing.css`, selector: '.tn-mission',
-    reason: `${WAITING} a 2px accent top rule on the mission band is reading typography, not a card or a ring.` },
 ];
 
 const FAILURE_HELP =
