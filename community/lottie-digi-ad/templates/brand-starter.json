@@ -51,7 +51,7 @@
       {
         "bgColor": "{color.semantic.primary}",
         "fgColor": "{color.semantic.on-primary}",
-        "headline": "Shoes left with us by Tuesday are mended and back on your feet by Saturday",
+        "headline": "Mended by Saturday",
         "caption": "Cobb Lane Shoe Repair",
         "animSize": "large",
         "hold": 3,

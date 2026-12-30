@@ -4,6 +4,7 @@
   "category": "Brand",
   "description": "Twelve invented company names evened out across four columns.",
   "galleryCover": true,
+  "galleryTheme": "light",
   "values": {
     "logos": [
       {
