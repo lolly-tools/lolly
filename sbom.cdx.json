@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:a96ae780-2fbd-41fa-89f3-4903ce726410",
+  "serialNumber": "urn:uuid:93d4162c-aacb-4e59-884c-5b4c23ad5aa7",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-28T19:54:43.222Z",
+    "timestamp": "2026-12-30T00:00:23.939Z",
     "tools": [
       {
         "vendor": "lolly",
@@ -17754,10 +17754,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/zbus@6.9.0",
+      "bom-ref": "pkg:cargo/zbus@6.10.0",
       "name": "zbus",
-      "version": "6.9.0",
-      "purl": "pkg:cargo/zbus@6.9.0",
+      "version": "6.10.0",
+      "purl": "pkg:cargo/zbus@6.10.0",
       "scope": "required",
       "licenses": [
         {
@@ -17769,7 +17769,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "e4adc72f1c326825fe21d3f56b348c70f0c300910f33154204b9b661f0803142"
+          "content": "864b30029321e952c93213b115aa6d5f66380f0ae60d2b754acabcf5917cec74"
         }
       ],
       "properties": [
@@ -17781,10 +17781,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/zbus_macros@6.9.0",
+      "bom-ref": "pkg:cargo/zbus_macros@6.10.0",
       "name": "zbus_macros",
-      "version": "6.9.0",
-      "purl": "pkg:cargo/zbus_macros@6.9.0",
+      "version": "6.10.0",
+      "purl": "pkg:cargo/zbus_macros@6.10.0",
       "scope": "required",
       "licenses": [
         {
@@ -17796,7 +17796,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "20a1d9475002d1c9c4384c132dc115c530a26780472885d271202e1c7366e375"
+          "content": "f55c0c0c70a7ac72d0d9ce68feec806e52223157877989ec2ad2367500962b99"
         }
       ],
       "properties": [
@@ -17808,10 +17808,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/zbus_utils@6.2.0",
+      "bom-ref": "pkg:cargo/zbus_utils@6.2.1",
       "name": "zbus_utils",
-      "version": "6.2.0",
-      "purl": "pkg:cargo/zbus_utils@6.2.0",
+      "version": "6.2.1",
+      "purl": "pkg:cargo/zbus_utils@6.2.1",
       "scope": "required",
       "licenses": [
         {
@@ -17823,7 +17823,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "7b180774785a9d3ae6695dbf0d0baac91eb4facef62f7be0007d3e3965d86fc6"
+          "content": "a7e8e49bed430910cae6500b5908ba2ed2cecdcf7a1a545a28cf0b7b31bc7434"
         }
       ],
       "properties": [
@@ -18205,10 +18205,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:cargo/zruntime@0.2.5",
-      "name": "zruntime",
-      "version": "0.2.5",
-      "purl": "pkg:cargo/zruntime@0.2.5",
+      "bom-ref": "pkg:cargo/zocket@0.3.0",
+      "name": "zocket",
+      "version": "0.3.0",
+      "purl": "pkg:cargo/zocket@0.3.0",
       "scope": "required",
       "licenses": [
         {
@@ -18220,7 +18220,34 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "48c0667dd8e1db295f4b839a567215743351653ab1668026f47bf8ebc848eb23"
+          "content": "be8eafa6d56f6eb4297814ce6df32f8a08a4f48a045e6afcc64704ef7c5cb291"
+        }
+      ],
+      "properties": [
+        {
+          "name": "lolly:source",
+          "value": "shells/tauri-desktop/src-tauri/Cargo.lock"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:cargo/zruntime@0.3.1",
+      "name": "zruntime",
+      "version": "0.3.1",
+      "purl": "pkg:cargo/zruntime@0.3.1",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e2cd8a3fd6e3ebdf7f59450972a15f22d86fb97c6e6b07b574f9c7391ec20e4f"
         }
       ],
       "properties": [
