@@ -2199,7 +2199,7 @@ ${FAQ_JS}`;
 const TENET_ORDER = ['mantra', 'values', 'mission', 'why'] as const;
 const TENET_VALUES = ['anyone', 'easy', 'honest'] as const;
 
-/** A photograph from docs/tenets-photos.ts. It illustrates the words beside it, so its alt text is empty. */
+/** A photograph from docs/tenets-photos.ts. The words of the scene say what it means, so its alt text is empty. */
 function tenetPhoto(id: string, cls = 'tn-photo', loading: 'lazy' | 'eager' = 'lazy'): string {
   const photo = TENET_PHOTOS.find(p => p.id === id);
   const file = `tenets-${id}.webp`;
@@ -7562,7 +7562,7 @@ async function build() {
     for (const f of art) copyFileSync(resolve(src, f), resolve(outDir, bank, f));
     console.log(`✓  /info/${bank}/ (${art.length} signed ${art.length === 1 ? 'artifact' : 'artifacts'})`);
   }
-  // The Tenets page's photographs, exported by Lolly Design.
+  // Raster files that ride along: the Tenets page's photographs, exported by Lolly Design.
   // The format-last figure's raster panels and originals ride along (FORMAT_LAST_FILES).
   for (const file of [...TENET_PHOTOS.map(p => `tenets-${p.id}.webp`), ...FORMAT_LAST_FILES]) {
     copyFileSync(resolve(__dirname, 'figures', file), resolve(outDir, 'figures', file));
