@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { JSDOM } from 'jsdom';
 import {
@@ -77,6 +77,17 @@ test('each native choice has a complete icon set and a single Android launcher a
       read('apple/Assets.xcassets/' + look.name + '.appiconset/Contents.json')
     );
     assert.equal(set.images.length, 3);
+    const dir = new URL(
+      '../shells/tauri-mobile/src-tauri/gen/apple/Assets.xcassets/' + look.name + '.appiconset/',
+      import.meta.url
+    );
+    assert.deepEqual(
+      readdirSync(dir)
+        .filter((name) => name.endsWith('.png'))
+        .sort(),
+      set.images.map((im: { filename: string }) => im.filename).sort(),
+      'Each icon bitmap must belong to an appearance'
+    );
     assert.equal(new Set(set.images.map((im: { filename: string }) => im.filename)).size, 3);
     assert.ok(
       manifest.includes('android:name=".Launcher' + id[0]!.toUpperCase() + id.slice(1) + '"')

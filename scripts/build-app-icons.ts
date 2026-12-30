@@ -95,9 +95,9 @@ async function replacePngSizes(dir: string, master: Buffer, match: RegExp) {
   }
 }
 
-async function appleCopies(master: Buffer, appSet: string) {
+async function appleCopies(master: Buffer) {
   const mobile = resolve(ROOT,'shells/tauri-mobile');
-  for(const dir of [appSet, join(mobile,'src-tauri/icons/ios'), resolve(ROOT,'shells/tauri-desktop/src-tauri/icons/ios')])
+  for(const dir of [join(mobile,'src-tauri/icons/ios'), resolve(ROOT,'shells/tauri-desktop/src-tauri/icons/ios')])
     await replacePngSizes(dir, master, /^AppIcon-.*x.*@.*\.png$/);
   await replacePngSizes(join(mobile,'ios-extensions/LollyMessages/Assets.xcassets/iMessage App Icon.stickersiconset'),master,/^icon-.*\.png$/);
   await sharp(master).resize(180).toFile(resolve(ROOT,'shells/web/public/icons/apple-touch-icon.png'));
@@ -236,7 +236,7 @@ async function buildChoices(renderer: SvgRasterizer) {
     put(resolve(ROOT,'shells/tauri-desktop/src-tauri/icons/'+id+'.png'),await iconPng(light,512,TRANSPARENT));
     put(resolve(ROOT,'shells/web/public/icons/'+id+'.png'),await sharp(lightIcon).resize(128).png().toBuffer());
     if(id==='spearmint') {
-      await appleCopies(lightIcon,setDir);
+      await appleCopies(lightIcon);
       await androidCopies(android,light);
     }
     const launcher='candy_'+id;
