@@ -43,7 +43,7 @@ Puwede mong itupi o iikot ang phone habang nagtatrabaho. Hindi nagbabago ang nap
 
 - Inililista ng [Mga sinusuportahang environment](/info/supported-environments.html) ang mga device na na-check na namin. Wala pa sa listahan ang iPhone Duo.
 - Kailangan ng app ang iOS 26 o mas bago. Sa app gumagana ang layout para sa phone na nakatayo sa mesa, sa iOS 27.1 o mas bago.
-- Kailangan ng dalawang window ng Lolly na magkatabi ang bersyon 1.3.2 ng app o mas bago.
+- Kailangan ng dalawang window ng Lolly na magkatabi ang bersyon 2.0 ng app o mas bago.
 - Para sa mga file, Siri at pagbabahagi, basahin ang [Lolly sa iPhone](/info/iphone.html).
 
 Na-check ang mga detalye noong 30 Disyembre 2026, para sa bersyon %download{ios} ng app.

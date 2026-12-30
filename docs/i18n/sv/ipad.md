@@ -44,7 +44,7 @@ Ditt arbete och reglagen får plats sida vid sida. Använd fingrarna, en penna e
 ## Bra att veta
 
 - Vi har kontrollerat appen på en iPad. Vi har inte kontrollerat [Safari på en iPad](/info/supported-environments.html) än.
-- Två Lolly-fönster sida vid sida kräver version 1.3.2 av appen eller senare.
+- Två Lolly-fönster sida vid sida kräver version 2.0 av appen eller senare.
 - URL Screenshot och Screen Capture kräver en dator.
 - Ditt arbete stannar på den här iPaden. [Sync](/info/sync.html) eller en `.lolly`-fil [flyttar det till en annan enhet](/info/find-your-work.html#move-your-work-to-another-device).
 

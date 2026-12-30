@@ -43,7 +43,7 @@ Je kunt de telefoon tijdens het werk dichtklappen of draaien. Je selectie en zoo
 
 - In [Ondersteunde omgevingen](/info/supported-environments.html) staan de apparaten die we hebben gecontroleerd. De iPhone Duo staat er nog niet bij.
 - De app heeft iOS 26 of nieuwer nodig. De indeling voor op tafel werkt in de app, op iOS 27.1 of nieuwer.
-- Voor twee Lolly-vensters naast elkaar heb je versie 1.3.2 van de app of nieuwer nodig.
+- Voor twee Lolly-vensters naast elkaar heb je versie 2.0 van de app of nieuwer nodig.
 - Lees voor bestanden, Siri en delen [Lolly op de iPhone](/info/iphone.html).
 
 Gecontroleerd op 30 december 2026, voor versie %download{ios} van de app.

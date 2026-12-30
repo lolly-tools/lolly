@@ -43,7 +43,7 @@ Podczas pracy możesz składać i obracać telefon. Zaznaczenie i powiększenie 
 
 - Sprawdzone urządzenia wymieniają [Obsługiwane środowiska](/info/supported-environments.html). iPhone Duo jeszcze nie ma na tej liście.
 - Aplikacja wymaga iOS 26 lub nowszego. Układ dla urządzenia stojącego na stole działa w aplikacji, w iOS 27.1 lub nowszym.
-- Dwa okna Lolly obok siebie wymagają aplikacji w wersji 1.3.2 lub nowszej.
+- Dwa okna Lolly obok siebie wymagają aplikacji w wersji 2.0 lub nowszej.
 - O plikach, Siri i udostępnianiu przeczytasz na stronie [Lolly na iPhonie](/info/iphone.html).
 
 Informacje sprawdzone 30 grudnia 2026, dla wersji %download{ios} aplikacji.

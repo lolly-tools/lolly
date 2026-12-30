@@ -44,7 +44,7 @@ Seu trabalho e os controles cabem lado a lado. Use o toque, um lápis ou um tecl
 ## Bom saber
 
 - Já verificamos o app em um iPad. Ainda não verificamos o [Safari em um iPad](/info/supported-environments.html).
-- Duas janelas do Lolly lado a lado precisam da versão 1.3.2 do app ou posterior.
+- Duas janelas do Lolly lado a lado precisam da versão 2.0 do app ou posterior.
 - URL Screenshot e Screen Capture precisam de um computador.
 - Seu trabalho fica neste iPad. O [Sync](/info/sync.html) ou um arquivo `.lolly` [leva tudo para outro dispositivo](/info/find-your-work.html#move-your-work-to-another-device).
 

@@ -43,7 +43,7 @@ Você pode dobrar ou girar o celular enquanto trabalha. A seleção e o zoom con
 
 - [Ambientes compatíveis](/info/supported-environments.html) lista os dispositivos que verificamos. O iPhone Duo ainda não está na lista.
 - O app precisa do iOS 26 ou posterior. O layout para usar o aparelho em pé sobre a mesa funciona no app, no iOS 27.1 ou posterior.
-- Duas janelas do Lolly lado a lado precisam da versão 1.3.2 do app ou posterior.
+- Duas janelas do Lolly lado a lado precisam da versão 2.0 do app ou posterior.
 - Para arquivos, Siri e compartilhamento, leia [Lolly no iPhone](/info/iphone.html).
 
 Detalhes verificados em 30 de dezembro de 2026, para a versão %download{ios} do app.

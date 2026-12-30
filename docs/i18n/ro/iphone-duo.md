@@ -43,7 +43,7 @@ Poți plia sau roti telefonul în timp ce lucrezi. Selecția și zoomul rămân 
 
 - [Medii acceptate](/info/supported-environments.html) arată dispozitivele pe care le-am verificat. iPhone Duo nu este încă în listă.
 - Aplicația are nevoie de iOS 26 sau mai nou. Aspectul pentru telefonul așezat pe masă merge în aplicație, pe iOS 27.1 sau mai nou.
-- Două ferestre Lolly una lângă alta au nevoie de versiunea 1.3.2 a aplicației sau de una mai nouă.
+- Două ferestre Lolly una lângă alta au nevoie de versiunea 2.0 a aplicației sau de una mai nouă.
 - Pentru fișiere, Siri și partajare, citește [Lolly pe iPhone](/info/iphone.html).
 
 Detalii verificate pe 30 decembrie 2026, pentru versiunea %download{ios} a aplicației.

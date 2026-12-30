@@ -44,7 +44,7 @@ Magkasya nang magkatabi ang gawa mo at ang mga control nito. Gumamit ng daliri, 
 ## Mabuting malaman
 
 - Na-check na namin ang app sa iPad. Hindi pa namin na-check ang [Safari sa iPad](/info/supported-environments.html).
-- Kailangan ng dalawang window ng Lolly na magkatabi ang bersyon 1.3.2 ng app o mas bago.
+- Kailangan ng dalawang window ng Lolly na magkatabi ang bersyon 2.0 ng app o mas bago.
 - Computer ang kailangan ng Screenshot ng URL at Screen Capture.
 - Nananatili sa iPad na ito ang gawa mo. [Inililipat ito sa ibang device](/info/find-your-work.html#move-your-work-to-another-device) ng [Sync](/info/sync.html) o ng isang `.lolly` file.
 

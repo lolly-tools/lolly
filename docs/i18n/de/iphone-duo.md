@@ -43,7 +43,7 @@ Sie können das iPhone während der Arbeit zuklappen oder drehen. Ihre Auswahl u
 
 - [Unterstützte Umgebungen](/info/supported-environments.html) listet die Geräte auf, die wir geprüft haben. Das iPhone Duo steht noch nicht auf der Liste.
 - Die App braucht iOS 26 oder neuer. Das Layout für das aufgestellte iPhone funktioniert in der App ab iOS 27.1.
-- Zwei Lolly-Fenster nebeneinander brauchen Version 1.3.2 der App oder neuer.
+- Zwei Lolly-Fenster nebeneinander brauchen Version 2.0 der App oder neuer.
 - Zu Dateien, Siri und Teilen lesen Sie [Lolly auf dem iPhone](/info/iphone.html).
 
 Angaben geprüft am 30. Dezember 2026, für Version %download{ios} der App.

@@ -47,7 +47,7 @@ Mở Tìm kiếm, chọn **Hỏi Lolly** và gõ `make the heading blue`. Lolly 
 
 ## Hợp với thiết bị của bạn
 
-Trên iPhone Duo, điều khiển nằm ở một nửa, thiết kế của bạn ở nửa kia. Phiên bản 1.3.2 cho phép mở hai cửa sổ Lolly cạnh nhau. [Lolly trên iPhone Duo](/info/iphone-duo.html) · [Lolly trên iPad](/info/ipad.html) · [Mọi thiết bị](/info/install.html)
+Trên iPhone Duo, điều khiển nằm ở một nửa, thiết kế của bạn ở nửa kia. Phiên bản 2.0 cho phép mở hai cửa sổ Lolly cạnh nhau. [Lolly trên iPhone Duo](/info/iphone-duo.html) · [Lolly trên iPad](/info/ipad.html) · [Mọi thiết bị](/info/install.html)
 
 ## Mời cả nhóm
 

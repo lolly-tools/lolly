@@ -44,7 +44,7 @@ Tvoje práce i její ovládání se vejdou vedle sebe. Používej dotyk, tužku 
 ## Dobré vědět
 
 - Aplikaci jsme na iPadu vyzkoušeli. [Safari na iPadu](/info/supported-environments.html) zatím ne.
-- Dvě okna Lolly vedle sebe potřebují aplikaci ve verzi 1.3.2 nebo novější.
+- Dvě okna Lolly vedle sebe potřebují aplikaci ve verzi 2.0 nebo novější.
 - URL Screenshot a Screen Capture potřebují počítač.
 - Tvoje práce zůstává v tomto iPadu. [Sync](/info/sync.html) nebo soubor `.lolly` [ji přenese do jiného zařízení](/info/find-your-work.html#move-your-work-to-another-device).
 

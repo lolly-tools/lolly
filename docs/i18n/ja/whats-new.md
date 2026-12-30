@@ -47,7 +47,7 @@ Street Mapで都市を検索し、テーマとフレームを選びます。
 
 ## デバイスに合わせた画面
 
-iPhone Duoでは、片側にコントロール、もう片側に作品が表示されます。バージョン1.3.2では、Lollyのウィンドウを2つ並べられるようになります。[iPhone DuoでLollyを使う](/info/iphone-duo.html) · [iPadでLollyを使う](/info/ipad.html) · [すべてのデバイス](/info/install.html)
+iPhone Duoでは、片側にコントロール、もう片側に作品が表示されます。バージョン2.0では、Lollyのウィンドウを2つ並べられるようになります。[iPhone DuoでLollyを使う](/info/iphone-duo.html) · [iPadでLollyを使う](/info/ipad.html) · [すべてのデバイス](/info/install.html)
 
 ## チーム全員を招待する
 

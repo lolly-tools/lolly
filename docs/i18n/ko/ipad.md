@@ -44,7 +44,7 @@
 ## 알아두면 좋은 점
 
 - 앱은 iPad에서 확인했어요. [iPad의 Safari](/info/supported-environments.html)는 아직 확인하지 못했어요.
-- Lolly 창 두 개를 나란히 두려면 앱 버전 1.3.2 이상이 필요해요.
+- Lolly 창 두 개를 나란히 두려면 앱 버전 2.0 이상이 필요해요.
 - URL 스크린샷과 화면 캡처에는 컴퓨터가 필요해요.
 - 작업물은 이 iPad에 남아요. [Sync](/info/sync.html)나 `.lolly` 파일로 [다른 기기로 옮길 수 있어요](/info/find-your-work.html#move-your-work-to-another-device).
 

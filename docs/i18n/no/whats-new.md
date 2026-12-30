@@ -47,7 +47,7 @@ Søk etter en by i Street Map, og velg et tema og en ramme.
 
 ## Laget for enheten din
 
-På iPhone Duo er kontrollene på den ene halvdelen og arbeidet ditt på den andre. Fra versjon 1.3.2 kan du ha to Lolly-vinduer side om side. [Lolly på iPhone Duo](/info/iphone-duo.html) · [Lolly på iPad](/info/ipad.html) · [Alle enheter](/info/install.html)
+På iPhone Duo er kontrollene på den ene halvdelen og arbeidet ditt på den andre. Fra versjon 2.0 kan du ha to Lolly-vinduer side om side. [Lolly på iPhone Duo](/info/iphone-duo.html) · [Lolly på iPad](/info/ipad.html) · [Alle enheter](/info/install.html)
 
 ## Inviter et helt team
 

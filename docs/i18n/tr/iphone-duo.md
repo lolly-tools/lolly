@@ -43,7 +43,7 @@ Telefonu yarı açık şekilde masaya koy. İşin katlama yerinin üstünde, den
 
 - [Desteklenen ortamlar](/info/supported-environments.html) sayfası kontrol ettiğimiz cihazları listeler. iPhone Duo henüz listede yok.
 - Uygulama için iOS 26 veya sonrası gerekir. Masada ayakta durma düzeni uygulamada, iOS 27.1 veya sonrasında çalışır.
-- Yan yana iki Lolly penceresi için uygulamanın 1.3.2 veya sonraki bir sürümü gerekir.
+- Yan yana iki Lolly penceresi için uygulamanın 2.0 veya sonraki bir sürümü gerekir.
 - Dosyalar, Siri ve paylaşım için [iPhone'da Lolly](/info/iphone.html) sayfasını oku.
 
 Bilgiler 30 Aralık 2026'da, uygulamanın %download{ios} sürümü için kontrol edildi.

@@ -44,7 +44,7 @@ Pekerjaan Anda dan kontrolnya muat berdampingan. Gunakan sentuhan, pensil atau k
 ## Perlu diketahui
 
 - Kami sudah memeriksa aplikasi ini di iPad. Kami belum memeriksa [Safari di iPad](/info/supported-environments.html).
-- Dua jendela Lolly berdampingan memerlukan aplikasi versi 1.3.2 atau yang lebih baru.
+- Dua jendela Lolly berdampingan memerlukan aplikasi versi 2.0 atau yang lebih baru.
 - URL Screenshot dan Screen Capture memerlukan komputer.
 - Pekerjaan Anda tetap di iPad ini. [Sync](/info/sync.html) atau file `.lolly` [memindahkannya ke perangkat lain](/info/find-your-work.html#move-your-work-to-another-device).
 

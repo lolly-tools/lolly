@@ -43,7 +43,7 @@ Bạn có thể gập hoặc xoay điện thoại khi đang làm việc. Phần 
 
 - [Môi trường được hỗ trợ](/info/supported-environments.html) liệt kê các thiết bị chúng tôi đã kiểm tra. iPhone Duo chưa có trong danh sách.
 - Ứng dụng cần iOS 26 trở lên. Bố cục khi dựng máy trên bàn chỉ có trong ứng dụng, trên iOS 27.1 trở lên.
-- Hai cửa sổ Lolly cạnh nhau cần ứng dụng phiên bản 1.3.2 trở lên.
+- Hai cửa sổ Lolly cạnh nhau cần ứng dụng phiên bản 2.0 trở lên.
 - Về tệp, Siri và chia sẻ, đọc [Lolly trên iPhone](/info/iphone.html).
 
 Thông tin được kiểm tra ngày 30 tháng 12 năm 2026, cho phiên bản %download{ios} của ứng dụng.

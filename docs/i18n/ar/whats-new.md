@@ -47,7 +47,7 @@
 
 ## مصمم لجهازك
 
-على iPhone Duo، تكون عناصر التحكم في نصف وعملك في النصف الآخر. ويضيف الإصدار 1.3.2 نافذتي Lolly جنبا إلى جنب. [Lolly على iPhone Duo](/info/iphone-duo.html) · [Lolly على iPad](/info/ipad.html) · [كل الأجهزة](/info/install.html)
+على iPhone Duo، تكون عناصر التحكم في نصف وعملك في النصف الآخر. ويضيف الإصدار 2.0 نافذتي Lolly جنبا إلى جنب. [Lolly على iPhone Duo](/info/iphone-duo.html) · [Lolly على iPad](/info/ipad.html) · [كل الأجهزة](/info/install.html)
 
 ## ادع فريقا كاملا
 

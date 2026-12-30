@@ -47,7 +47,7 @@ Ouvre la recherche, choisis **Demander à Lolly** et tape `make the heading blue
 
 ## Conçu pour ton appareil
 
-Sur iPhone Duo, les commandes sont sur une moitié et ton travail sur l'autre. La version 1.3.2 ajoute deux fenêtres Lolly côte à côte. [Lolly sur iPhone Duo](/info/iphone-duo.html) · [Lolly sur iPad](/info/ipad.html) · [Tous les appareils](/info/install.html)
+Sur iPhone Duo, les commandes sont sur une moitié et ton travail sur l'autre. La version 2.0 ajoute deux fenêtres Lolly côte à côte. [Lolly sur iPhone Duo](/info/iphone-duo.html) · [Lolly sur iPad](/info/ipad.html) · [Tous les appareils](/info/install.html)
 
 ## Inviter toute une équipe
 

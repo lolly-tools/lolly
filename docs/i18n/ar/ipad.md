@@ -44,7 +44,7 @@
 ## من المفيد أن تعرف
 
 - فحصنا التطبيق على iPad. ولم نفحص [Safari على iPad](/info/supported-environments.html) بعد.
-- لفتح نافذتي Lolly جنبا إلى جنب، تحتاج إلى الإصدار 1.3.2 من التطبيق أو أحدث.
+- لفتح نافذتي Lolly جنبا إلى جنب، تحتاج إلى الإصدار 2.0 من التطبيق أو أحدث.
 - تحتاج URL Screenshot وScreen Capture إلى كمبيوتر.
 - يبقى عملك على جهاز iPad هذا. تنقله [المزامنة](/info/sync.html) أو ملف `.lolly` [إلى جهاز آخر](/info/find-your-work.html#move-your-work-to-another-device).
 

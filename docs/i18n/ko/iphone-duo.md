@@ -43,7 +43,7 @@
 
 - 확인한 기기는 [지원 환경](/info/supported-environments.html)에 나열돼 있어요. iPhone Duo는 아직 목록에 없어요.
 - 앱에는 iOS 26 이상이 필요해요. 탁자에 세워 쓰는 레이아웃은 iOS 27.1 이상의 앱에서 작동해요.
-- Lolly 창 두 개를 나란히 두려면 앱 버전 1.3.2 이상이 필요해요.
+- Lolly 창 두 개를 나란히 두려면 앱 버전 2.0 이상이 필요해요.
 - 파일, Siri, 공유는 [iPhone에서 Lolly 사용하기](/info/iphone.html)를 읽어 보세요.
 
 2026년 12월 30일에 앱 버전 %download{ios}에서 확인한 내용이에요.

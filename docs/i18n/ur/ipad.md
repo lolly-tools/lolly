@@ -44,7 +44,7 @@
 ## کام کی باتیں
 
 - ہم نے ایپ کو iPad پر جانچا ہے۔ [iPad پر Safari](/info/supported-environments.html) کی جانچ ابھی باقی ہے۔
-- Lolly کی دو ونڈوز ساتھ ساتھ کھولنے کے لیے ایپ کا ورژن 1.3.2 یا اس کے بعد کا چاہیے۔
+- Lolly کی دو ونڈوز ساتھ ساتھ کھولنے کے لیے ایپ کا ورژن 2.0 یا اس کے بعد کا چاہیے۔
 - URL Screenshot اور Screen Capture کے لیے کمپیوٹر چاہیے۔
 - آپ کا کام اسی iPad پر رہتا ہے۔ [سنک](/info/sync.html) یا `.lolly` فائل [اسے دوسری ڈیوائس پر لے جاتی ہے](/info/find-your-work.html#move-your-work-to-another-device)۔
 

@@ -44,7 +44,7 @@ Thiết kế của bạn và các điều khiển nằm vừa vặn cạnh nhau.
 ## Nên biết
 
 - Chúng tôi đã kiểm tra ứng dụng trên iPad. Chúng tôi chưa kiểm tra [Safari trên iPad](/info/supported-environments.html).
-- Hai cửa sổ Lolly cạnh nhau cần ứng dụng phiên bản 1.3.2 trở lên.
+- Hai cửa sổ Lolly cạnh nhau cần ứng dụng phiên bản 2.0 trở lên.
 - Chụp Ảnh Màn Hình URL và Chụp màn hình cần máy tính.
 - Công việc của bạn ở lại trên iPad này. [Sync](/info/sync.html) hoặc một tệp `.lolly` [chuyển công việc sang thiết bị khác](/info/find-your-work.html#move-your-work-to-another-device).
 

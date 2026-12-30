@@ -43,7 +43,7 @@ Tu peux plier ou tourner le téléphone pendant que tu travailles. Ta sélection
 
 - [Environnements pris en charge](/info/supported-environments.html) liste les appareils que nous avons vérifiés. L'iPhone Duo n'y figure pas encore.
 - L'application nécessite iOS 26 ou plus récent. La disposition pour l'appareil posé sur une table fonctionne dans l'application, sous iOS 27.1 ou plus récent.
-- Deux fenêtres Lolly côte à côte nécessitent la version 1.3.2 de l'application ou une version plus récente.
+- Deux fenêtres Lolly côte à côte nécessitent la version 2.0 de l'application ou une version plus récente.
 - Pour les fichiers, Siri et le partage, lis [Lolly sur iPhone](/info/iphone.html).
 
 Informations vérifiées le 30 décembre 2026, pour la version %download{ios} de l'application.

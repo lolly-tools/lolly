@@ -43,7 +43,7 @@ Du kan vika eller vrida telefonen medan du arbetar. Markeringen och zoomen ändr
 
 - [Miljöer som stöds](/info/supported-environments.html) listar enheterna vi har kontrollerat. iPhone Duo finns inte på listan än.
 - Appen kräver iOS 26 eller senare. Layouten för en telefon som står på ett bord fungerar i appen, på iOS 27.1 eller senare.
-- Två Lolly-fönster sida vid sida kräver version 1.3.2 av appen eller senare.
+- Två Lolly-fönster sida vid sida kräver version 2.0 av appen eller senare.
 - Läs [Lolly på iPhone](/info/iphone.html) om filer, Siri och delning.
 
 Uppgifterna kontrollerades den 30 december 2026, för version %download{ios} av appen.

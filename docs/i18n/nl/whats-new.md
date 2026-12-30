@@ -47,7 +47,7 @@ Open Zoeken, kies **Vraag het Lolly** en typ `make the heading blue`. Lolly past
 
 ## Gemaakt voor je apparaat
 
-Op de iPhone Duo staat de bediening op de ene helft en je werk op de andere. Versie 1.3.2 voegt twee Lolly-vensters naast elkaar toe. [Lolly op de iPhone Duo](/info/iphone-duo.html) · [Lolly op de iPad](/info/ipad.html) · [Alle apparaten](/info/install.html)
+Op de iPhone Duo staat de bediening op de ene helft en je werk op de andere. Versie 2.0 voegt twee Lolly-vensters naast elkaar toe. [Lolly op de iPhone Duo](/info/iphone-duo.html) · [Lolly op de iPad](/info/ipad.html) · [Alle apparaten](/info/install.html)
 
 ## Nodig een heel team uit
 

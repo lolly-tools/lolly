@@ -43,7 +43,7 @@ Telefon můžeš při práci složit nebo otočit. Výběr i přiblížení zůs
 
 - Zařízení, která jsme vyzkoušeli, uvádějí [Podporovaná prostředí](/info/supported-environments.html). iPhone Duo na seznamu zatím není.
 - Aplikace potřebuje iOS 26 nebo novější. Rozložení pro postavení na stůl funguje v aplikaci od iOS 27.1.
-- Dvě okna Lolly vedle sebe potřebují aplikaci ve verzi 1.3.2 nebo novější.
+- Dvě okna Lolly vedle sebe potřebují aplikaci ve verzi 2.0 nebo novější.
 - O souborech, Siri a sdílení si přečti v části [Lolly na iPhonu](/info/iphone.html).
 
 Údaje ověřeny 30. prosince 2026 pro verzi aplikace %download{ios}.

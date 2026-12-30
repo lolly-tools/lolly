@@ -47,7 +47,7 @@ Buka Cari, pilih **Tanya Lolly** dan taip `make the heading blue`. Lolly menguba
 
 ## Dibuat untuk peranti anda
 
-Pada iPhone Duo, kawalan berada di satu separuh dan kerja anda di separuh yang lain. Versi 1.3.2 menambah dua tetingkap Lolly bersebelahan. [Lolly pada iPhone Duo](/info/iphone-duo.html) · [Lolly pada iPad](/info/ipad.html) · [Setiap peranti](/info/install.html)
+Pada iPhone Duo, kawalan berada di satu separuh dan kerja anda di separuh yang lain. Versi 2.0 menambah dua tetingkap Lolly bersebelahan. [Lolly pada iPhone Duo](/info/iphone-duo.html) · [Lolly pada iPad](/info/ipad.html) · [Setiap peranti](/info/install.html)
 
 ## Jemput seluruh pasukan
 

@@ -47,7 +47,7 @@ Sök efter en stad i Street Map och välj sedan ett tema och en ram.
 
 ## Gjort för din enhet
 
-På iPhone Duo ligger reglagen på ena halvan och ditt arbete på den andra. Version 1.3.2 lägger till två Lolly-fönster sida vid sida. [Lolly på iPhone Duo](/info/iphone-duo.html) · [Lolly på iPad](/info/ipad.html) · [Alla enheter](/info/install.html)
+På iPhone Duo ligger reglagen på ena halvan och ditt arbete på den andra. Version 2.0 lägger till två Lolly-fönster sida vid sida. [Lolly på iPhone Duo](/info/iphone-duo.html) · [Lolly på iPad](/info/ipad.html) · [Alla enheter](/info/install.html)
 
 ## Bjud in ett helt team
 
