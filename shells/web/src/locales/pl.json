@@ -706,7 +706,7 @@
   "Ask Lolly": "Zapytaj Lolly",
   "Ask Lolly: {q}": "Zapytaj Lolly: {q}",
   "Ask it": "Zapytaj",
-  "Ask matching model": "Zapytaj dopasowany model",
+  "Ask matching model": "Model dopasowania dla Zapytaj Lolly",
   "Ask me every time": "Pytaj za każdym razem",
   "Ask me every time instead": "Zamiast tego pytaj za każdym razem",
   "Ask the agent to connect to Lolly. It gives you a code. Type the code here.": "Poproś agenta o połączenie z Lolly. Poda Ci kod. Wpisz kod tutaj.",

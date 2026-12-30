@@ -1,6 +1,6 @@
 # How Lolly works
 
-A Lolly tool holds the rules for one kind of file: the layout, the type, the colours and which parts other people may change. You, a colleague, a script or an AI agent fill in the fields, and every file follows those rules.
+A Lolly tool has the rules for one kind of file: the layout, the type, the colours and which parts other people may change. You, a colleague, a script or an AI agent fill in the fields, and every file follows those rules.
 
 <!--i:eti-repeat-->
 ## One tool, your rules, many files
@@ -37,8 +37,8 @@ Every route runs the same engine on the same tool, so the file a script makes ma
 
 - <!--i:people--> **In the app, one at a time.** Open a tool, fill in the fields and press **Export**. [Make your first file](/info/make-something.html) walks you through one.
 - <!--i:layers--> **In the app, many at once.** [Lolly Batch](/info/batch.html#make-many-versions-of-one-design) (`#/batch`) takes a pasted or imported table and renders one finished file per row.
-- <!--i:cpu--> **From a script or an AI agent.** The [CLI](/info/cli.html) runs a tool headless, and the [MCP server](/info/mcp.html) lets an agent discover and run tools. A link to a tool holds the inputs too.
-- <!--i:server--> **Through your organisation's server.** [Lolly Work](/info/organisation.html) renders on the server under your organisation's sign-in and tool policy, keeps jobs it can resume and holds the output for download or approved delivery.
+- <!--i:cpu--> **From a script or an AI agent.** The [CLI](/info/cli.html) runs a tool headless, and the [MCP server](/info/mcp.html) lets an agent discover and run tools. A link to a tool includes its inputs.
+- <!--i:server--> **Through your organisation's server.** [Lolly Work](/info/organisation.html) renders on the server under your organisation's sign-in and tool policy, keeps jobs it can resume and stores the output for download or approved delivery.
 
 Which route a job can use depends on the tool's formats and what the host can do. Some formats need a browser, so the command line hands them to a browser tier. [Render with the CLI](/info/cli-rendering.html) lists which formats render where.
 

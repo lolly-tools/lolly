@@ -30,7 +30,7 @@ with `programme.manage` can publish without joining the programme. There are two
   change only the objects the designer chose, plus the colourway and mode, which Design's rules
   leave open. Work keeps only the file's data and rebuilds the tool with this workspace's own
   Design, so no code from the file ever runs. A file made with another version of
-  Lolly is rebuilt the same way, and its row says "Rebuilt with this workspace's Design". Files
+  Lolly is rebuilt the same way, and its row shows "Rebuilt with this workspace's Design". Files
   made from a tool other than Design are not taken yet.
 
 **Who gets it** can be the whole programme, one of its companies or several programmes. Share the
@@ -78,7 +78,7 @@ off by default and set per programme and per tool. When the switch is on, the to
 gallery and search, its **Start** chooser offers only the templates published to them, with no
 blank canvas, and a server render must name one of those templates. Copies they saved before still
 open. If any of a person's programmes turns the switch on, the tool is templates only for that
-person, and Preview says which programme turned the switch on.
+person, and Preview shows which programme turned the switch on.
 
 <!--i:eti-refresh-->
 ## New versions and retiring

@@ -14,6 +14,13 @@ Lolly Demo has 98 new photos by Andy Fitzsimon, free for any use (CC0). Open [As
 
 Lolly 3D Studio has 41 landscapes. Choose the time of day, a lens and a film look, then add your logo. [Open Brisbane River](https://lolly.tools/3d-studio?source=scenery&landscape=city&daylight=day) or read the [3D guide](/info/3d-studio.html#make-a-landscape).
 
+## Pose a mascot
+
+- ![A koala giving a thumbs up and saying Thank you!](/examples/fauna-mascots/koala-3.svg) **[Koala](https://lolly.tools/t/fauna-mascots?animal=koala&pose=thumbs-up&expression=happy&say=Thank%20you%21)**
+- ![A spotted quoll waving and saying Welcome aboard!](/examples/fauna-mascots/quoll-1.svg) **[Spotted quoll](https://lolly.tools/t/fauna-mascots?animal=quoll&pose=waving&expression=happy&say=Welcome%20aboard%21)**
+
+Pick an animal, a pose and a few words, or drag a paw to move an arm. [Fauna Mascots guide](/info/fauna-mascots.html)
+
 ## Fly through a drawing
 
 ![A coastline of layered paper in the sea on the left, and gallery cards lifting off a page on the right](/info/form-media/new-flythrough.webp)

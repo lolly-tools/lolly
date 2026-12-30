@@ -165,7 +165,7 @@ The dialog shows the size, the number of files and whether the tool is included.
 **Send to…** opens your device's share sheet. To send a whole project, choose **Download project (.lolly)** in the folder's menu. Batch sessions are left out. **Download originals** makes a ZIP of the separate files.
 :::
 
-::: details What a .lolly holds, and how opening one works
+::: details What is in a .lolly file, and how to open one
 Double-click or tap the file, choose **Open with Lolly** or use the share sheet. In the web app, press **Open**. Lolly shows the size and contents before it saves anything.
 
 - **A shared design** opens as new work in Projects, and never replaces yours.

@@ -58,7 +58,7 @@ Original Lolly prose is CC BY-SA 4.0; imported Lolly Work prose and screenshots 
 | Remove the location from a photo | [photo-metadata.md](photo-metadata.md) |
 | Lolly Batch and Lolly Multi-edit | [batch.md](batch.md) |
 | Content Matrix and Campaign Factory | [content-factory.md](content-factory.md) |
-| Email that sends | [email.md](email.md) |
+| Email | [email.md](email.md) |
 | Lolly Design System Setup | [brand-studio.md](brand-studio.md) |
 | From brand guidelines to a design system | [onboard-a-brand.md](onboard-a-brand.md) |
 | Colourways | [colourways.md](colourways.md) |

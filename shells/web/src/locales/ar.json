@@ -706,7 +706,7 @@
   "Ask Lolly": "اسأل Lolly",
   "Ask Lolly: {q}": "اسأل Lolly: ‏{q}",
   "Ask it": "اسأله",
-  "Ask matching model": "اسأل النموذج المطابق",
+  "Ask matching model": "نموذج المطابقة في «اسأل Lolly»",
   "Ask me every time": "اسألني في كل مرة",
   "Ask me every time instead": "اسألني في كل مرة بدلًا من ذلك",
   "Ask the agent to connect to Lolly. It gives you a code. Type the code here.": "اطلب من الوكيل الاتصال بـ Lolly. سيعطيك رمزًا. اكتب الرمز هنا.",

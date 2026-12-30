@@ -22,7 +22,7 @@ Add `export` and the file downloads as soon as the tool finishes rendering. `for
 
 Without `format`, the download uses the first format the tool lists. Without `filename`, the file is named after the tool id, as in `qr-code.png`.
 
-`format=` takes any value in the tool's `render.formats`. A format the tool does not list falls back gracefully. [Every format Lolly can open and make](/info/formats.html) says what each format is for.
+`format=` takes any value in the tool's `render.formats`. With a format the tool does not list, the export panel starts on the tool's first format. [Every format Lolly can open and make](/info/formats.html) explains what each format is for.
 
 ::: details Every format value
 Not every tool offers every format. The `render.formats` list in `schemas/tool.schema.json` defines the full set.
@@ -81,7 +81,7 @@ A tool that supports a transparent background has a `transparentBg` input. Pass 
 
 PNG, WebP, AVIF and SVG keep the transparency; the SVG then has no background shape. JPG and PDF ignore the setting.
 
-Tools that export a vector format also get a `convertPaths` input from the engine: the **Convert paths** control. `?convertPaths=1` outlines text and `?convertPaths=0` keeps text live. It is off by default, so text stays live unless a link or the export panel asks for outlines. It is off by default. A tool that sets `render.convertPaths: false` has no such control, and the parameter does nothing.
+Tools that export a vector format also get a `convertPaths` input from the engine: the **Convert paths** control. `?convertPaths=1` outlines text and `?convertPaths=0` keeps text live. It is off by default, so text stays live unless a link or the export panel asks for outlines. A tool that sets `render.convertPaths: false` has no such control, and the parameter does nothing.
 
 <!--i:eti-copy-->
 ## Copy to the clipboard
@@ -108,10 +108,10 @@ The copy waits for your first click on the page. A browser allows a clipboard wr
 
 ### Physical units (`unit=` + `dpi=`)
 
-`unit` says what the numbers mean: `px` (the default), `mm`, `cm`, `in`, `pt` or `pc`. With a physical unit, each format comes out at its real size:
+`unit` sets the unit of the numbers: `px` (the default), `mm`, `cm`, `in`, `pt` or `pc`. With a physical unit, each format comes out at its real size:
 
 - **PDF** is a true page of that size, in points, with no resolution. `?w=210&h=297&unit=mm&format=pdf` is an A4 page.
-- **SVG** carries the unit in its `width` and `height` (`210mm`) with a pixel `viewBox`, so it scales cleanly.
+- **SVG** has the unit in its `width` and `height` (`210mm`) with a pixel `viewBox`, so it scales.
 - **PNG, JPG and WebP** are pixels at `dpi`, which defaults to 300: 210 mm at 300 dpi is 2,480 pixels. PNG also records the DPI in a `pHYs` chunk, so print and layout software places it at the intended size.
 
 `px` follows the CSS convention of 96 pixels to the inch. The canvas takes the physical shape straight away, so the A4 link shows a portrait page before you export anything:
@@ -186,10 +186,10 @@ Without `present`, `s` is a still filter: `?s=2&format=png&export` downloads onl
 
 ![The Marks & bleed card opened by a bleed and marks link, with each mark toggle already set](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools%26format%3Dpdf-cmyk%26bleed%3D3mm%26marks%3Dcrop%2Creg%2Cbleed%2Cbars%26options&width=1440&height=900&dpi=192&waitMs=2000&format=svg&cropSelector=.export-print&walker=1&dark=1&filename=exp-print-marks-card)
 
-- **`bleed=3mm`** scales the design to fill the bleed and leaves the trim area unchanged. The PDF declares its `TrimBox` and `BleedBox` for the RIP. The TIFF grows to the full sheet, with the artwork over white to cover the bleed.
+- **`bleed=3mm`** scales the design to fill the bleed and leaves the trim area unchanged. The PDF has a `TrimBox` and a `BleedBox` for the RIP. The TIFF grows to the full sheet, with the artwork over white to cover the bleed.
 - **`marks=crop,reg,bleed,bars`** draws crop marks, registration targets, bleed marks and a colour bar in the margin. Mark length, gap and stroke weight follow print standards.
 - **`prov`** (PDF only) adds a small provenance credit in the proof margin, outside the trim.
-- **`profile=fogra51`** sets the CMYK press condition. The Print PDF declares it in its output intent; the Print TIFF records it in `ImageDescription` and keeps its pixels untagged DeviceCMYK, so the file is never mislabelled.
+- **`profile=fogra51`** sets the CMYK press condition. The Print PDF records it in its output intent; the Print TIFF records it in `ImageDescription` and keeps its pixels untagged DeviceCMYK, so the file is never mislabelled.
 - **`_spots=process`** prints every spot ink of the design system with the four process inks, so a Print PDF has only the cyan, magenta, yellow and black plates. Finishes such as foil keep their own plates. [Spot inks as process](/info/exporting.html#spot-inks-as-process) explains the choice.
 - **`_finish=foil:dark:50`** adds a finish plate to the Print PDF, worked out from the artwork. The value is a kind (`foil`, `spot-uv`, `emboss`, `deboss` or `soft-touch`), then optionally where (`whole`, `light`, `dark` or `colour`), a threshold from 0 to 100 and, for `colour`, a six-digit hex colour: `_finish=spot-uv:colour:20:ff8800`. The artwork prints unchanged and the plate overprints. [A finish from the artwork](/info/exporting.html#a-finish-from-the-artwork) explains the choice.
 
@@ -206,17 +206,17 @@ In `pdf-cmyk` the colour bar becomes a brand verification strip. The four solid 
 :::
 
 ::: details What the provenance credit says
-The `prov` credit takes its text from the export's authorship metadata: the export time *{YYYY-MM-DD HH:MM}* at the top left, *"Made with https://lolly.tools"* at the top right and *"{Tool} by {Author}"* up the bottom left. It sits outside the trim, so the final cut removes the credit.
+The `prov` credit takes its text from the export's authorship metadata: the export time *{YYYY-MM-DD HH:MM}* at the top left, *"Made with https://lolly.tools"* at the top right and *"{Tool} by {Author}"* up the bottom left. It is outside the trim, so the final cut removes the credit.
 
-The author appears only when you have chosen to share your details (Settings → **Your details** → **Use my details to create**). When the export records a colourway, the tool's name carries the colourway, as in *"Chart (Beach colourway) by Sam Rivera"*. With the **Design system** card off, or `_madewith=0`, the credit keeps its plain form. The design system's own name never appears in the credit.
+The author appears only when you have chosen to share your details (Settings → **Your details** → **Use my details to create**). When the export records a colourway, the tool's name includes the colourway, as in *"Chart (Beach colourway) by Sam Rivera"*. With the **Design system** card off, or `_madewith=0`, the credit keeps its plain form. The design system's own name never appears in the credit.
 :::
 
 ::: details When a Print PDF claims PDF/X-4
-A named condition tells a RIP what the DeviceCMYK values mean, but PDF/X-4 also needs the profile inside the file. Lolly's one bundled CMYK profile, Coated FOGRA39, converts colours for the default condition but is not embedded, because it is ICC version 4.3 and PDF/X-4 accepts versions up to 4.2. So a named condition writes the output intent and not the `GTS_PDFXVersion` conformance claim.
+A named condition defines what the DeviceCMYK values mean, but PDF/X-4 also needs the profile inside the file. Lolly's one bundled CMYK profile, Coated FOGRA39, converts colours for the default condition but is not embedded, because it is ICC version 4.3 and PDF/X-4 accepts versions up to 4.2. So a named condition writes the output intent and not the `GTS_PDFXVersion` conformance claim.
 
-Load a CMYK profile of your own, in Lolly Colour Lab or the Profile card in the export panel, and choose its *Embed* row (`profile=own` in a link). The profile is embedded as the `DestOutputProfile`, and the file claims PDF/X-4 unless something else in the export makes the claim untrue: RGB artwork the CMYK pass could not convert, `marks=prov` (its credit is set in a standard font that is not embedded) or a strong password (X-4 forbids encryption). The output intent is written either way.
+Load a CMYK profile of your own, in Lolly Colour Lab or the Profile card in the export panel, and choose its *Embed* row (`profile=own` in a link). The profile is embedded as the `DestOutputProfile`, and the file claims PDF/X-4 unless something else in the export makes the claim untrue: RGB artwork the CMYK pass could not convert, `marks=prov` (its credit is set in a standard font that is not embedded) or a strong password (X-4 forbids encryption). The output intent is always written.
 
-The intent declares the registered condition only where the profile itself proves one, through its own `targ` characterisation data or a lookup Lolly made in the ICC registry. Otherwise it declares `Custom` under the profile's own name.
+The intent gives the registered condition only where the profile itself proves one, through its own `targ` characterisation data or a lookup Lolly made in the ICC registry. Otherwise it gives `Custom` under the profile's own name.
 :::
 
 <!--i:eti-animation-->

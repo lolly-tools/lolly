@@ -2,9 +2,9 @@
 
 An asset is a file plus one entry in an index: a logo, a mascot pose, a palette, a design-token document, an event tile, a font, a music bed or a video clip. Every tool's picker offers the assets in a library.
 
-Assets are global, versioned and controlled by the design system's owner. The `type` enum in `schemas/asset.schema.json` lists every kind: `vector`, `raster`, `video`, `audio`, `lottie`, `model`, `lut`, `palette`, `tokens`, `font`, `profile`, `ratecard`, `text` and `data`. The filter menu in Assets offers only the types the library holds.
+Assets are global, versioned and controlled by the design system's owner. The `type` enum in `schemas/asset.schema.json` lists every kind: `vector`, `raster`, `video`, `audio`, `lottie`, `model`, `lut`, `palette`, `tokens`, `font`, `profile`, `ratecard`, `text` and `data`. The filter menu in Assets offers only the types in the library.
 
-![The view options menu in Assets, with the layout, the order and a filter for each file type the library holds](/t/url-shot?url=%2F%23%2Fa&width=1440&height=1000&dpi=192&waitMs=2000&drive=click%3A.cat-viewopts-btn&format=svg&walker=1&cropSelector=.cat-viewopts&dark=1&filename=at2-assets-typefilters)
+![The view options menu in Assets, with the layout, the order and a filter for each file type in the library](/t/url-shot?url=%2F%23%2Fa&width=1440&height=1000&dpi=192&waitMs=2000&drive=click%3A.cat-viewopts-btn&format=svg&walker=1&cropSelector=.cat-viewopts&dark=1&filename=at2-assets-typefilters)
 
 <!--i:eti-upload-->
 ## Two ways to add assets
@@ -46,7 +46,7 @@ catalog/assets/
 - <!--i:folder--> **Drop the file** under `catalog/assets/<namespace>/...`.
 - <!--i:document--> **Add its entry** to `catalog/assets/index.json`. Leave `checksum` as `sha256-PLACEHOLDER` and `size` as `0`; the next step fills them in.
 - <!--i:hash--> **Run `pnpm run build:catalog`.** `scripts/checksum-assets.ts` computes the SHA-256 (in SRI form) and byte size of every format and writes them into the index. `pnpm run validate:catalog` then checks every checksum against the bytes on disk.
-- <!--i:usercheck--> **Review, if your organisation reviews brand assets.** A pull request can carry that review.
+- <!--i:usercheck--> **Review, if your organisation reviews brand assets.** You can do that review in a pull request.
 - <!--i:upload--> **Merge, build the catalog and deploy.** Clients pick the asset up at their next sync.
 :::
 
@@ -79,7 +79,7 @@ Each entry is validated against `schemas/asset.schema.json`:
 
 `id`, `type`, `version`, `tier` and `formats` are required. The other fields:
 
-| Field | What it holds |
+| Field | What it is for |
 | --- | --- |
 | `name`, `description` | What people see in Assets and the picker. |
 | `tags` | What the asset is. Assets groups its tiles by tag: logos, backgrounds and icons get their own sections, and audio beds and token documents appear under **More**. |
@@ -91,7 +91,7 @@ Each entry is validated against `schemas/asset.schema.json`:
 | `license`, `attribution`, `rights`, `aiGenerated` | Where the asset comes from (below). |
 | `brandLock` | Tokens assets only. `true` makes that design system authoritative: the app uses its colours and fonts, ignores any brand the person installed and turns off brand customisation. |
 
-![The More group in Assets - one tile per index entry, each carrying the name and file type from its index.json record](/t/url-shot?url=%2F%23%2Fa%3Fsection%3Dother&width=1440&height=1400&dpi=96&waitMs=2400&format=svg&walker=1&cropSelector=.cat-group%5Bdata-group%3D%22other%22%5D&dark=1&filename=at2-assets-more-group)
+![The More group in Assets - one tile per index entry, each with the name and file type from its index.json record](/t/url-shot?url=%2F%23%2Fa%3Fsection%3Dother&width=1440&height=1400&dpi=96&waitMs=2400&format=svg&walker=1&cropSelector=.cat-group%5Bdata-group%3D%22other%22%5D&dark=1&filename=at2-assets-more-group)
 
 A tool that embeds another tool's output through `composes` ([Composition and brand overlays](/info/tool-composition.html)) receives the render as an `AssetRef` through the same `{{asset id}}` helper. That render is a runtime intermediate, not a catalog asset.
 
@@ -101,7 +101,7 @@ A tool that embeds another tool's output through `composes` ([Composition and br
 - **`id` is forever.** Once published, never rename or reuse an id. A different logo gets a different id.
 - **Bump `version` on every byte change.** Tools cache by id and version, so a missed bump means stale bytes everywhere.
 - **Always include a `checksum`.** A SHA-256 in SRI form checks integrity and stops a poisoned CDN copy.
-- **Each id has its own file.** Two ids may hold identical bytes, but never share one file. Lolly Work decides whether to serve a file from the one asset that owns the file, so a withdrawal can name what it withdraws. Lolly Work refuses a catalog with two owners for one path, and `validate:catalog` fails on such a catalog. A `name.<16 hex>.ext` address also counts as claiming `name.ext`.
+- **Each id has its own file.** Two ids may hold identical bytes, but never share one file. Lolly Work decides whether to serve a file from the one asset the file belongs to, so a withdrawal can list exactly which files it covers. Lolly Work refuses a catalog with two owners for one path, and `validate:catalog` fails on such a catalog. A `name.<16 hex>.ext` address also counts as claiming `name.ext`.
 - **Deprecate, don't delete.** Set `"deprecated": true` and optionally `"replacedBy": "new/asset/id"`. Existing references keep resolving: a deprecated asset's bytes keep loading. `replacedBy` points people and catalog screens to the successor and is **never a runtime redirect**: `get(id)` always returns the original asset, so a link or saved session renders as before. The build checks that the chain points at a real asset that is not itself deprecated.
 
 <!--i:eti-user-check-->
@@ -118,7 +118,7 @@ It means "not recorded".
 - `rights` - a structured creative-rights record (`CreativeWorkRecordV1` in `@lolly-tools/core`), kept beside the `license` and `attribution` strings.
 - `aiGenerated` - `full` or `partial` for an asset made wholly or partly with a generative model; Assets then shows a GEN AI label. Leave it out for work made by people.
 
-A `.lolly` pack carries a catalog file that records nothing about its rights (no licence, no rights record, no attribution), but warns the sender and asks whoever opens the pack to check the terms. A file whose recorded licence is not yet interpreted is held back unless the sender chooses to include the file. Record `license` and `rights` on anything meant to travel. See [Creative rights and credits](/info/creative-rights.html).
+A `.lolly` pack includes a catalog file with nothing recorded about its rights (no licence, no rights record, no attribution), but warns the sender and asks whoever opens the pack to check the terms. A file whose recorded licence is not yet interpreted is held back unless the sender chooses to include the file. Record `license` and `rights` on anything you mean to share. See [Creative rights and credits](/info/creative-rights.html).
 
 <!--i:eti-stamp-->
 ## Approval and intent in Details
@@ -127,14 +127,14 @@ A file's **Details** list in Assets shows what its Content Credential records. *
 
 An approved file you kept from a request has one **Approval** row, which links back to the request. If the file no longer matches its credential, a warning appears under the file's name, outside every section. The row then reads **Does not match the approved file** instead of the date. **Open request** stays. The `approved` tag stays too, because tags are yours to change.
 
-A PDF added through the upload area becomes editable vector assets, so its credential does not travel with them. To read a PDF's record, keep the approved file from its request or open the original in Lolly Verify.
+A PDF added through the upload area becomes editable vector assets, so they do not keep its credential. To read a PDF's record, keep the approved file from its request or open the original in Lolly Verify.
 
 To filter for approved files, use the `approved` tag on a kept file. There is no filter on the credential record, because reading the record would mean opening every file.
 
 <!--i:eti-layers-->
 ## Tiers
 
-The tier decides when a device downloads an asset.
+The tier sets when a device downloads an asset.
 
 ::: cols
 ## `core`
@@ -192,8 +192,8 @@ An icon tagged `themable` is an SVG that sets its two colours only through class
 ```
 
 - `.c1` is the **accent** and `.c2` the **base**. The defaults are plain class rules, so a page or tool that inlines the SVG can override them: `.c1 { fill: … !important }` wins.
-- The colour pairings Assets and the picker offer come from the design system's [colourways](/info/colourways.html#tools-that-use-every-lead): **Original** keeps the icon's own colours, then one pairing per colourway, with the colourway's name. A design system with no colourways offers none. Give the icons the canonical colourway's colours as defaults, so **Original** and the canonical colourway agree. An icon written as `example/icons/chat?theme=auto` takes the piece's colourway, in its pairing for the ground under the icon. An `icon-themes` palette in an older catalog is not offered, but the ids it declares still resolve.
-- A pairing chosen in the picker travels **inside the asset id**, as `example/icons/chat?theme=green`, because an asset value is kept as its id alone. Both shell bridges read that suffix (`parseThemedAssetId`) and apply the pairing when the asset resolves. `applyIconTheme` removes the style block and writes the fills as attributes, so two copies in different themes never clash over class rules in one exported SVG or PDF.
+- The colour pairings Assets and the picker offer come from the design system's [colourways](/info/colourways.html#tools-that-use-every-lead): **Original** keeps the icon's own colours, then one pairing per colourway, with the colourway's name. A design system with no colourways offers none. Give the icons the canonical colourway's colours as defaults, so **Original** and the canonical colourway agree. An icon written as `example/icons/chat?theme=auto` takes the piece's colourway, in its pairing for the ground under the icon. An `icon-themes` palette in an older catalog is not offered, but its ids still resolve.
+- A pairing chosen in the picker is saved **inside the asset id**, as `example/icons/chat?theme=green`, because an asset value is kept as its id alone. Both shell bridges read that suffix (`parseThemedAssetId`) and apply the pairing when the asset resolves. `applyIconTheme` removes the style block and writes the fills as attributes, so two copies in different themes never clash over class rules in one exported SVG or PDF.
 - The validator checks the contract for every `themable` SVG: exactly one default style block, only the classes `c1` and `c2` and no inline styles or strokes.
 
 ### Design tokens
@@ -207,9 +207,9 @@ An icon tagged `themable` is an SVG that sets its two colours only through class
 - **Platform faces.** The shell serves SUSE and SUSE Mono (variable, upright and italic, SIL OFL 1.1) and Outfit from `/fonts/` on every brand pack (`shells/web/src/styles/fonts.css`). They are the defaults when a design system sets no font.
 - **A design system's fonts.** The tokens document gives the families in `font.brand` and `font.mono`. The app and the community tools follow them through `var(--font-brand)` and `var(--font-mono)`. A brand pack ships its font files under `catalog/fonts/`, beside `catalog/assets/`, and lists each face in `catalog/assets/index.json` as a row of type `font`. The row has one file in `formats` (`ttf`, `otf` or `woff2`, with its `url` and `checksum`) and a `meta` with the `family`, the `weight` and the `style`. A weight is one number, or two for a variable range, such as `100 900`. The app then draws the face in every tool, and uses the same file when an export outlines text. A file is fetched the first time a page uses its face. A person's own font of the same family takes the pack's place, unless the design system is locked. The terminal reads the same rows when it measures or outlines text, and still finds a file in `catalog/fonts/ttf/` by its file name, such as `HarbourSans-Bold.ttf`. `pnpm run ingest:brand --name <brand> --out brands/<brand> --font <file>` adds a face to a pack that exists: the command copies the file and its licence notice, reads the family, the weight range and the style from the font, and writes the row. `validate:catalog` checks each row against its file.
 - **A person's own fonts.** Font files dropped into the **Type** room in Lolly Design System Setup, and Google Fonts fetched once, stay on the device as user font assets.
-- **A face with no file.** A font row may add `standsInFor` to its `meta`: the families the face draws when no file for them is found anywhere, such as `["Arial", "Helvetica"]`. The preview, a PNG and an outlined SVG or PDF then draw those families in the stand-in, on every machine, and each export says so once: "Arial is drawn with Harbour Sans, the stand-in this design system gives." A family with a file of its own, in the pack, among the person's fonts or among the platform faces, keeps its file. Every content profile in `profiles.json` also mounts the shared root `community/stand-in-fonts`, open faces with the same letter widths: Arimo for Arial and Helvetica, Tinos for Times New Roman, and Cousine for Courier New. A pack's own stand-in comes before these. A face from that root is fetched the first time a document asks for a family it stands in for, and its notice reads "Arial is drawn with Arimo, a stand-in Lolly supplies." `lolly check` reports `brand.font.stand-in` for a family drawn by its stand-in and `brand.font.no-file` for a family with no file and no stand-in.
+- **A face with no file.** A font row may add `standsInFor` to its `meta`: the families the face draws when no file for them is found anywhere, such as `["Arial", "Helvetica"]`. The preview, a PNG and an outlined SVG or PDF then draw those families in the stand-in, on every machine, and each export shows one notice: "Arial is drawn with Harbour Sans, the stand-in this design system gives." A family with a file of its own, in the pack, among the person's fonts or among the platform faces, keeps its file. Every content profile in `profiles.json` also mounts the shared root `community/stand-in-fonts`, open faces with the same letter widths: Arimo for Arial and Helvetica, Tinos for Times New Roman, and Cousine for Courier New. A pack's own stand-in comes before these. A face from that root is fetched the first time a document asks for a family it stands in for, and its notice reads "Arial is drawn with Arimo, a stand-in Lolly supplies." `lolly check` reports `brand.font.stand-in` for a family drawn by its stand-in and `brand.font.no-file` for a family with no file and no stand-in.
 
-When a vector export in the app outlines its text (`host.text`), the shell looks for a font file in this order: the faces a pinned version of the design system holds, the person's own fonts, the platform faces, then any face the page loads with `@font-face`. A person's font takes the place of a platform face with the same name. The terminal looks in the pack's `catalog/fonts/ttf/` first, then the platform faces.
+When a vector export in the app outlines its text (`host.text`), the shell looks for a font file in this order: the faces in a pinned version of the design system, the person's own fonts, the platform faces, then any face the page loads with `@font-face`. A person's font takes the place of a platform face with the same name. The terminal looks in the pack's `catalog/fonts/ttf/` first, then the platform faces.
 
 ### Saved tunes
 
@@ -224,7 +224,7 @@ The six tunes already released in Lolly Demo and Lolly Start (`lolly/tunes/warm-
 }
 ```
 
-`tests/catalog-tunes-licence.test.ts` holds both catalogs to this rule: any tune outside the six that records another licence or credit fails the test. [Generated music](/info/generated-music.html#what-a-track-records) says what the licence covers.
+`tests/catalog-tunes-licence.test.ts` checks both catalogs: any tune outside the six that records another licence or credit fails the test. [Generated music](/info/generated-music.html#what-a-track-records) explains what the licence covers.
 
 ### Locales
 
@@ -349,7 +349,7 @@ Lolly Work must advertise support for the requested filters and provide the boun
 :::
 
 ::: details Organisation metadata
-Organisation metadata belongs to Lolly Work. The asset inspector's **Organisation metadata** section shows these fields as organisation overlays, separate from the upstream source's facts. A curator with `catalog.edit` can change the configured text, select, date and URL fields. Other members see the values without edit controls. These fields never change names, descriptions or tags in the upstream library. Lolly Work owns the field definitions and audits every change.
+Organisation metadata belongs to Lolly Work. The asset inspector's **Organisation metadata** section shows these fields as organisation overlays, separate from the upstream source's facts. A curator with `catalog.edit` can change the configured text, select, date and URL fields. Other members see the values without edit controls. These fields never change names, descriptions or tags in the upstream library. Lolly Work keeps the field definitions and audits every change.
 :::
 
 ::: details Read text into shared search

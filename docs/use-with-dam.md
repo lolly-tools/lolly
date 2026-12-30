@@ -87,7 +87,7 @@ Only through a supported, explicitly configured write path. Brandfolder and Clou
 <!--i:eti-folder-move-->
 ## What if we later decide to move?
 
-Keep the connection working while you plan. Supported materialization copies files into organisation storage. Cutover can move supported identities and keep aliases for old addresses. Neither promises a complete transfer of upstream history, rights records or workflows. [Plan a DAM transition](/info/dam-transition.html) covers the people and evidence; [Leave a DAM](/info/work-offboarding.html) covers the commands.
+Keep the connection working while you plan. Supported materialization copies files into organisation storage. Cutover can move supported identities and keep aliases for old addresses. Neither guarantees a complete transfer of upstream history, rights records or workflows. [Plan a DAM transition](/info/dam-transition.html) covers the people and evidence; [Leave a DAM](/info/work-offboarding.html) covers the commands.
 
 The [self-hosting strategy with S3 storage](/info/manage/leave-a-dam.html#self-host-lolly-work-with-s3-storage) explains how Lolly, Lolly Work, PostgreSQL and an organisation-controlled object store work together. It separates a writable migration destination from a read-only S3 source and from a destination for finished exports.
 

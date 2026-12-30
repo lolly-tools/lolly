@@ -13,7 +13,7 @@ themselves, who is in them and how a step is decided, are in [Approvals](approva
 <!--i:eti-shield-check-->
 ## What partners can never decide
 
-Deciding approvals is one of the admin actions refused for partners whatever a grant says, along
+Deciding approvals is one of the admin actions refused for partners whatever a grant allows, along
 with editing grants, policy, programmes or the catalog, inviting people, sending messages and making
 groups. A programme's agent tokens and an admin viewing as a partner meet the same limits
 ([What partners can never do](partner-programmes.md#what-partners-can-never-do)).

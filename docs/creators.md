@@ -17,7 +17,7 @@ Pick a tool, change the words and export. [Open an example](/info/examples.html)
 - **[Text in Lolly Design](/info/text-composition.html)** - headings and flowing text.
 - **[Business cards](/info/business-cards.html)** - for a print shop or your own printer.
 - **[PDF jobs](/info/pdf-tools.html)** - compress, merge, split or sign.
-- **[Photo location](/info/photo-metadata.html)** - see what a photo holds and save a clean copy.
+- **[Photo location](/info/photo-metadata.html)** - remove the location before you share.
 - **[Lolly Darkroom](/info/darkroom.html)** - grade photos and video.
 - **[Lolly Utilities](/info/utilities.html)** - compress, convert, compare and clean files.
 - **[Content Matrix and Campaign Factory](/info/content-factory.html)** - one campaign in every size and language.

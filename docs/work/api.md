@@ -5,7 +5,7 @@ permission each one needs. To render files from a script, start with
 [Automate with the Lolly Work API](automation-api.md). That page covers discovery, schemas, the
 document verbs, jobs and batches.
 
-Errors are `{ error: { code, message } }` with a matching HTTP status. In the tables, "Action" is the permission the caller must hold ([permissions](permissions.md)),
+Errors are `{ error: { code, message } }` with a matching HTTP status. In the tables, "Action" is the permission the caller must have ([permissions](permissions.md)),
 *member* means any signed-in member and *public* means no session is needed.
 
 A few routes are on the page of their feature: personal data export and
@@ -18,13 +18,13 @@ inventory in [project portability](project-portability.md).
 <!--i:eti-user-check-->
 ## Who can call what
 
-A caller's credential decides which routes the caller can reach. The action in each table then
-decides what the caller may do there.
+Which routes a caller can reach depends on the credential. What the caller may do there depends on
+the action in each table.
 
 | Caller | How it identifies itself | What it can reach |
 |---|---|---|
 | A person | the `lw_session` cookie, from signing in on the instance or approving a device sign-in | every route their role and grants allow |
-| A service token | `Authorization: Bearer lwt_…` ([service tokens](#service-tokens)) | a scoped token reaches only the routes its scopes open and the action there allows; a token with no scopes reaches routes gated by an action its role holds: automation (but not `GET /render/…`), uploads and file references, catalog submissions of bytes or uploads, fleet, providers, governance export and apply, audit and the telemetry summary. Refused where a person decides or acts: approvals and deliveries to a destination that needs approval (a token holding `approvals.request` may ask for review of its own renders, and such a delivery then waits for a person), live collaboration, telemetry consent, comments, versions, history, access requests, project file uploads and submitting a project file to the catalog |
+| A service token | `Authorization: Bearer lwt_…` ([service tokens](#service-tokens)) | a scoped token reaches only the routes its scopes open and the action there allows; a token with no scopes reaches routes gated by an action its role has: automation (but not `GET /render/…`), uploads and file references, catalog submissions of bytes or uploads, fleet, providers, governance export and apply, audit and the telemetry summary. Refused where a person decides or acts: approvals and deliveries to a destination that needs approval (a token with `approvals.request` may ask for review of its own renders, and such a delivery then waits for a person), live collaboration, telemetry consent, comments, versions, history, access requests, project file uploads and submitting a project file to the catalog |
 | A guest | the `lw_guest` cookie, from joining through a guest-edit link | only what the link grants: the document and tool it opens (that tool's files under `/tools/*`, a catalog that lists only that tool and `GET /render/…` for it), its own session and telemetry |
 | An agent | `Authorization: Bearer <key>` on `/api/workspace/mcp` only: `POST` for MCP calls, `DELETE` to disconnect ([agent invitations](#project-agent-invitations)) | one project or document, through MCP tools; never the REST API. A service token uses [`/api/v1/mcp`](#organisation-mcp) instead |
 | An identity provider | a SCIM bearer on `/scim/v2/*` only ([SCIM](#scim-provisioning)) | the SCIM protocol routes |
@@ -85,11 +85,11 @@ brand, branding, connect? }`.
 - `branding` is described under [Catalog](#catalog).
 - `connect.packUrl` appears exactly while a pack is hosted.
 
-The manifest carries no secrets and no user data. It shares the auth rate-limit bucket. Any
+The manifest has no secrets and no user data. It shares the auth rate-limit bucket. Any
 origin may read the manifest (`Access-Control-Allow-Origin: *`, with `OPTIONS` answering the
 preflight). A client that adds this deployment's design system by URL fetches this card from its
 own page before anyone signs in. The pack is never built here: `build-instance-pack.ts` in the
-open-source repository owns the signed format, and the finished pack publishes to this instance.
+open-source repository defines the signed format, and the finished pack publishes to this instance.
 See "Connecting apps to this instance" in [operations](operations.md).
 
 `brand` is the design system this deployment hosts, for a client that adds one
@@ -124,7 +124,7 @@ brand profile. It states no colours and no font files; those are at `GET /api/br
 
 `GET /connect/pack.lolly` sends a strong `ETag` (the hosted pack's checksum, the same one
 `GET /api/v1/instance-pack` reports) with `cache-control: private, no-cache`, so a client
-re-checks a pack it holds with one header. The access gate runs first: on a
+re-checks a pack it has with one header. The access gate runs first: on a
 gated instance an unauthenticated conditional request gets `401` and no tag.
 
 ::: details Cross-origin reads of the pack
@@ -170,10 +170,10 @@ credentials that act without a person.
 | `GET /api/auth/password/set?token=…` | public | the page a one-time link opens: the address, read-only, an optional name, and a new password twice. A used, expired or unknown link, or one its issuer may no longer issue, is a `410` page |
 | `POST /api/auth/password/set` | public | the form (`token`, `name`, `password`, `confirm`, `returnTo`, `csrf`): spends the link once, sets the password, ends the account's other sessions, signs the person in and answers `303` to `returnTo`. `name` is optional, 1 to 80 characters once trimmed, and becomes the account's display name. `returnTo` is set only by the [invite page](#invite-links-and-access-requests); a value that is not a path on this origin, or none, is `/` |
 | `GET /api/auth/callback` | public | verifies the `id_token` (OIDC) or reads the GitHub profile and emails, then mints `lw_session`. A failure a browser sees is an HTML page with a way to start again; an API caller without `Accept: text/html` keeps the JSON error, except GitHub failures, which are always the page |
-| `GET /api/auth/link?idp=<id>&returnTo=<path>` | member (cookie) | runs that IdP and links the identity it returns to the current user, then redirects to `returnTo`; no new session. An identity that belongs to someone else is a `409` HTML page. A `password` entry is not linked from here: a `400` HTML page says to ask an admin for a sign-in link, with a link back to `returnTo`. See [identity](identity.md#one-person-several-sign-ins) |
+| `GET /api/auth/link?idp=<id>&returnTo=<path>` | member (cookie) | runs that IdP and links the identity it returns to the current user, then redirects to `returnTo`; no new session. An identity that belongs to someone else is a `409` HTML page. A `password` entry is not linked from here: a `400` HTML page asks the person to get a sign-in link from an admin, with a link back to `returnTo`. See [identity](identity.md#one-person-several-sign-ins) |
 | `GET /api/v1/me/identities` | member | the person's linked sign-ins: `{ identities: [{ idp, subjectHash, displayName, email, emailVerified, linkedAt, lastLoginAt, canUnlink, unlinkBlocked? }], available: [{ id, name, kind, linkPath }] }` |
-| `DELETE /api/v1/me/identities/:idp/:subjectHash` | member | `204`: the removal ends every session of the account, and the browser that asked gets a fresh session cookie in the same chain (the same `authAt` and sign-in time, cut at `authAt + sessionMaxHours`; see [identity](identity.md#session-length-and-renewal)). No cookie when the request carried no session cookie of the person's or that chain has reached its cap, and the person signs in again. `409 ACCOUNT_SIGN_IN` for the sign-in the account was created with, `409 LAST_SIGN_IN` for the last one |
-| `POST /api/v1/me/revoke-sessions` | member (own session cookie) | sign out on all devices: bumps the caller's own session epoch, so every session they hold ends on its next request, and clears `lw_session` and `lw_guest` on this browser. `204` with `cache-control: no-store`. A service token, a bearer caller or an agent acting for someone gets `401`. Five calls an hour per person, then `429 RATE_LIMITED` with `retry-after: 3600`. Audited `user.sessions.revoked` with `{ self: true }` |
+| `DELETE /api/v1/me/identities/:idp/:subjectHash` | member | `204`: the removal ends every session of the account, and the browser that asked gets a fresh session cookie in the same chain (the same `authAt` and sign-in time, cut at `authAt + sessionMaxHours`; see [identity](identity.md#session-length-and-renewal)). No cookie when the request had no session cookie of the person's or that chain has reached its cap, and the person signs in again. `409 ACCOUNT_SIGN_IN` for the sign-in the account was created with, `409 LAST_SIGN_IN` for the last one |
+| `POST /api/v1/me/revoke-sessions` | member (own session cookie) | sign out on all devices: bumps the caller's own session epoch, so every session they have ends on its next request, and clears `lw_session` and `lw_guest` on this browser. `204` with `cache-control: no-store`. A service token, a bearer caller or an agent acting for someone gets `401`. Five calls an hour per person, then `429 RATE_LIMITED` with `retry-after: 3600`. Audited `user.sessions.revoked` with `{ self: true }` |
 | `GET /api/auth/security` | member (page) | Account security: the person's passkeys, and Add a passkey and Remove when they signed in within the last 10 minutes. Signed out, it redirects to sign-in |
 | `GET /api/auth/passkeys/login`, `GET /api/auth/passkeys/client.js` | public (page) | the passkey sign-in page and the script both passkey pages load |
 | `POST /api/auth/passkeys/register/options`, `POST /api/auth/passkeys/register/verify` | member, signed in within the last 10 minutes | add a passkey: ask for options, then send the authenticator's `response` with a `label` of 1 to 80 characters. `201 { ok: true }`; `401 REAUTH_REQUIRED` once the 10 minutes have passed, `409 PASSKEY_LIMIT` at 10 passkeys, `400 PASSKEY_REFUSED` when the response does not verify |
@@ -185,7 +185,7 @@ credentials that act without a person.
 | `GET/POST /api/auth/logout-provider` | member signed in through an OIDC provider | sign out of the identity provider as well: the `GET` page asks to confirm, and its form's `POST` ends this browser's Lolly Work sessions and answers `303` to the provider's end-session endpoint. `401 NO_OIDC_SESSION` without an OIDC sign-in, `409 NO_PROVIDER_LOGOUT` when the provider offers no end-session endpoint. See [enterprise identity](enterprise-identity.md) |
 | `POST /api/v1/auth/device` | public | start device sign-in: `{deviceCode, userCode, verificationUri, interval, expiresIn}` |
 | `POST /api/v1/auth/device/token` | public | the device's poll: `{status}` of `pending`/`denied`/`expired`, or `approved` + the session cookie (single read). The cookie continues the approving browser's chain and ends no later than its `authAt + sessionMaxHours` (`sessionTtlHours` from that sign-in while renewal is off); once that chain has ended the answer is `denied`, audited `auth.denied` with `reason: 'session-max'` |
-| `GET/POST /activate` | member (page) | where a person types and confirms a device code - approval binds the approver's identity, so it lives here and nowhere else |
+| `GET/POST /activate` | member (page) | where a person types and confirms a device code - approval binds the approver's identity, so it is only here |
 | `GET /api/v1/auth/device/pending` | `fleet.view` | pending codes, oldest first |
 | `POST /api/v1/auth/device/deny` | `fleet.manage` | refuse a pending code from the console |
 
@@ -217,7 +217,7 @@ Who may sign in when `idp.admission` is set, one email address at a time. See
 | Route | Action | Notes |
 |---|---|---|
 | `GET /api/v1/invitations` | `user.invite` (admin, owner) | every invitation, newest first, revoked ones included; plus `signInUrl`, `admission: { policy, invitations }`, and what an invite message needs: `providers` (the names of the sign-ins on offer), `passwordSignIn` (a `password` entry is configured), `passwordDomains` (`policy.invites.passwordDomains`) and `inviteNote` (`instance.inviteNote`, or `null`). A pending invitation that gives owner access has `link: null` for anyone but an owner |
-| `POST /api/v1/invitations` | `user.invite` | body `{ emails: string[], groups?: string[], expiresAt?, passwordSetup?: boolean }`; `201` when anything was created, `200` otherwise. With `groups`, an address that already belongs to an account joins them now (`status: "applied"`) or is left alone (`status: "refused"`, `reason`: `self`, `account-disabled`, `owner-only`). Without `groups`, such an address is `status: "already"` and no invitation is written. A new address follows `policy.invites`: `reason` `invites-not-allowed` or `domain-not-allowed`. Each invitation in the answer carries its `link` and `expiresAt` |
+| `POST /api/v1/invitations` | `user.invite` | body `{ emails: string[], groups?: string[], expiresAt?, passwordSetup?: boolean }`; `201` when anything was created, `200` otherwise. With `groups`, an address that already belongs to an account joins them now (`status: "applied"`) or is left alone (`status: "refused"`, `reason`: `self`, `account-disabled`, `owner-only`). Without `groups`, such an address is `status: "already"` and no invitation is written. A new address follows `policy.invites`: `reason` `invites-not-allowed` or `domain-not-allowed`. Each invitation in the answer has its `link` and `expiresAt` |
 | `POST /api/v1/invitations/:id/link` | `user.invite` | New link: `200 { invitation }` with a new `link`. Every link copied earlier for this invitation, from the console or a project, stops working, and `openedAt` is cleared. Refused for an accepted or revoked invitation, and with `403 OWNER_ONLY` for an admin when the invitation gives owner access; 10 a day per invitation, then `429 RATE_LIMITED` |
 | `POST /api/v1/invitations/:id/reinvite` | `user.invite`, with the same group controls as `POST` | Invite again, for an expired or revoked invitation: body `{ expiresAt? }`; `201 { invitation }`, a new invitation with the same address, groups and projects and a new link. `409 ACTIVE_INVITATION { invitation }` when the address already has a live one |
 | `DELETE /api/v1/invitations/:id` | `user.invite` | revoke; `404` when the id is unknown or already revoked |
@@ -241,18 +241,18 @@ Who may sign in when `idp.admission` is set, one email address at a time. See
 Absent dates are `null`. `projects` are the projects the person joins on acceptance (empty
 for an invitation that only admits and groups), each with the name of the person who added
 that project. `createdVia` is `console` (this route), `project` (a project invite) or `request` (an
-approved [request](#invite-links-and-access-requests)). `inviter` and `acceptedUser` carry
+approved [request](#invite-links-and-access-requests)). `inviter` and `acceptedUser` have
 names for the console; `acceptedUser.email` is the address the account signed in with,
 which can differ from the invited one (a GitHub account with the invited address as a
 secondary one). POST answers `{ invitations: [...], signInUrl, admission }`: an invitation
-carries `created: boolean`, and an address handled without one reads
+has `created: boolean`, and an address handled without one reads
 `{ email, status: "applied" | "refused" | "already", reason?, userIds, groups, created: false }`.
 :::
 
 - `emails`: 1 to 200 addresses, trimmed, lowercased and deduplicated. Each must look
   like `local@domain` with no spaces.
 - `groups`: local group names, the same slug rule as `POST /api/v1/groups` (letters,
-  digits, `.`, `_`, `-`, 64 characters at most), at most 50. Attaching groups carries the
+  digits, `.`, `_`, `-`, 64 characters at most), at most 50. Attaching groups follows the
   controls of `PUT /api/v1/users/:id/local-groups`, listed below.
 - `policy.invites` applies to each address that gets an invitation: the `allow` tier
   (`invites-not-allowed`) and the `domains` list (`domain-not-allowed`). It does not
@@ -267,7 +267,7 @@ carries `created: boolean`, and an address handled without one reads
 - `passwordSetup`: the personal link may also set a password for the address, once, while
   it has none (see [setting a password from the link](invitations.md#setting-a-password-from-the-link)). Honoured only
   for an admin or owner while a `password` entry is configured.
-  Whoever holds such a link can set the password, so send the link privately.
+  Anyone with such a link can set the password, so send the link privately.
 - Revoking an accepted invitation that belongs to an owner needs the owner role
   (`403 OWNER_ONLY`).
 - Inviting an address closes its open request to join, if it has one.
@@ -287,14 +287,14 @@ Send each person their `link`, which opens the
 - the caller also needs `grant.edit` (`403 FORBIDDEN`);
 - a group that maps to the owner role needs the owner role (`403 OWNER_ONLY`);
 - a group that maps to any role above the caller's is refused (`403 ROLE_ESCALATION`);
-- a group holding a grant for an owner-only action needs the owner role
+- a group with a grant for an owner-only action needs the owner role
   (`403 OWNER_ONLY_ACTION`);
 - each group must be in the local registry (`400 UNKNOWN_GROUP`). An owner may also name an IdP
   group or a role group, which the first admitted sign-in adds to the registry;
 - an address that already belongs to an account gets the groups at once (`status: "applied"`,
   with the `userIds` changed), under the same controls, and is refused for your own account
   (`self`), a disabled one (`account-disabled`) and an owner's unless an owner is inviting
-  (`owner-only`). Only an account that has shown it holds the address counts: a sign-in whose
+  (`owner-only`). Only an account that has proved the address counts: a sign-in whose
   IdP verified the address, a trusted source (the reverse proxy, an IdP set to
   `emailVerification: "trusted"`), an accepted invitation for the address, or an account provisioned with
   no sign-in yet. An account that only claims the address gets an invitation, which a verified
@@ -304,7 +304,7 @@ Send each person their `link`, which opens the
 ### Workspace invite links
 
 One address that many people create an account through ([how they work](invitations.md#one-link-for-many-people)).
-These routes take a person's session. Someone who holds `user.invite` manages every link, and anyone
+These routes take a person's session. Someone who has `user.invite` manages every link, and anyone
 else who may invite new people manages only their own.
 
 | Route | Who | Notes |
@@ -317,7 +317,7 @@ else who may invite new people manages only their own.
 | `POST /api/auth/join` | public form | the page's form: `token`, `csrf` and `idp`. Starts that sign-in |
 
 A link reads `{ id, name, url, groups, maxPeople, joined, expiresAt, createdAt, createdBy, status, pause?, opens }`.
-`status` is `live`, `full`, `ended`, `off` or `paused`, and `pause` says why: `inviter`, `groups` or
+`status` is `live`, `full`, `ended`, `off` or `paused`, and `pause` gives the reason: `inviter`, `groups` or
 `invitations`. The token is signed over the link's id and is never stored.
 
 A guest link to a tool takes `"accounts": true` or `"accounts": { "maxPeople": 25 }` in
@@ -339,18 +339,18 @@ New link raises the version, so every earlier link stops working. See
 | Route | Who | Notes |
 |---|---|---|
 | `GET /l/invite/:token` | public; reads the session cookie when there is one | the invite page. `200` while the invitation is pending or accepted, `410` once it has ended. Unknown, malformed, revoked and replaced tokens all get the same `410` "This link no longer works" page. Reading it changes nothing, so a chat preview or a mail scanner leaves no trace. `link` rate-limit bucket |
-| `POST /api/auth/invite` | public; `join` needs a session | the invite page's forms: `token`, `csrf`, `action` (`start`, `password` or `join`), `idp` (for `start`) and `prompt` (`select_account`, optional). `start` records the first opening, then answers `302` to that IdP, or `200` with the email and password form. `password` answers `200` with the set-password form when this invitation may set one, else the invite page again with an error line. `join` accepts the invitation for a signed-in account that holds the address and answers `303` to the project, or `200` with the wrong-account page. A dead or ended token gets its `410` page. `auth` rate-limit bucket |
+| `POST /api/auth/invite` | public; `join` needs a session | the invite page's forms: `token`, `csrf`, `action` (`start`, `password` or `join`), `idp` (for `start`) and `prompt` (`select_account`, optional). `start` records the first opening, then answers `302` to that IdP, or `200` with the email and password form. `password` answers `200` with the set-password form when this invitation may set one, else the invite page again with an error line. `join` accepts the invitation for a signed-in account that has the address and answers `303` to the project, or `200` with the wrong-account page. A dead or ended token gets its `410` page. `auth` rate-limit bucket |
 | `POST /api/auth/request` | public, with a valid `ask` token | the forms on the refusal and wrong-account pages: `ask`, `csrf`, `action` (`join`, `switch` or `withdraw`) and `note` (optional, at most 280 characters). `200` "Request sent" whether the request was created, was already open or was held by a cap; `withdraw` answers "Request withdrawn". An expired `ask` token or form is a `403` "This page expired" page. `auth` rate-limit bucket |
 
 ::: details Form checks, page headers and the ask token
-Every form carries the `lw_form` double-submit nonce (a cookie on `Path=/api/auth`) and
+Every form has the `lw_form` double-submit nonce (a cookie on `Path=/api/auth`) and
 passes the Origin check. The pages are sent with `cache-control: no-store`,
 `x-content-type-options: nosniff`, `referrer-policy: strict-origin`,
 `x-robots-tag: noindex, nofollow` and
 `content-security-policy: default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'`.
 The `ask` token is minted only on a page the server renders after it verified a sign-in
-(the refusal and wrong-account pages). It lives 30 minutes, travels in a hidden form field
-and carries the verified address, so nobody types the address on a request.
+(the refusal and wrong-account pages). It lasts 30 minutes, is sent in a hidden form field
+and contains the verified address, so nobody types the address on a request.
 :::
 
 **Project join links.** A manager can also make one reusable link that anyone may open to
@@ -404,7 +404,7 @@ the person by hand.
 ::: details Access request error codes
 | Code | Status | Meaning |
 |---|---|---|
-| `ALREADY_ANSWERED` | 409 | someone answered first; the body's `request` says who and how |
+| `ALREADY_ANSWERED` | 409 | someone answered first; the body's `request` shows who and how |
 | `FORBIDDEN` | 403 | the caller may not answer this request now, for example a manager since demoted |
 | `REQUESTER_UNAVAILABLE` | 409 | the requester's account is disabled; the request closes as `expired` |
 | `PROJECT_ARCHIVED` | 409 | the project was archived; the request closes as `expired` |
@@ -415,13 +415,13 @@ Audit actions: `access.request`, `access.request.held` (held by a cap; `reason`
 `per-email`, `workspace-cap` or `per-invitation`), `access.approve`, `access.decline`,
 `access.withdraw` and `access.supersede`, each with subject `request:<id>` (a held request
 stores nothing, so its subject is `request`). A note is recorded only as its length
-(`noteChars`), never its text, and no payload holds a token.
+(`noteChars`), never its text, and no payload includes a token.
 
 ### Service tokens
 
 | Route | Action | Notes |
 |---|---|---|
-| `POST /api/v1/tokens` | `token.manage` (**owner**) | mint: body `{ label, role?, scopes?, tools?, ttlDays?, limits? }`. `label` says which automation holds the token (up to 80 characters). `scopes` lists `render`, `documents`, `files`, `delivery`, `catalog.read`, `audit.read` or the opt-in `approvals.request`, and a route no listed scope opens answers `403 TOKEN_SCOPE`. `limits` takes the figures `PUT …/limits` takes. With `scopes` and no `role` the token takes the `automation` role; with no `scopes`, `role` is required and is any role but `guest` or `automation`. `tools` lists up to 64 tool ids and needs the `render` or `documents` scope. `ttlDays` is a whole number from 1 to 365 (90 by default). `201` with the token record and `token`, the secret (`lwt_…`), which appears in this response and never again |
+| `POST /api/v1/tokens` | `token.manage` (**owner**) | mint: body `{ label, role?, scopes?, tools?, ttlDays?, limits? }`. `label` identifies the automation that uses the token (up to 80 characters). `scopes` lists `render`, `documents`, `files`, `delivery`, `catalog.read`, `audit.read` or the opt-in `approvals.request`, and a route no listed scope opens answers `403 TOKEN_SCOPE`. `limits` takes the figures `PUT …/limits` takes. With `scopes` and no `role` the token takes the `automation` role; with no `scopes`, `role` is required and is any role but `guest` or `automation`. `tools` lists up to 64 tool ids and needs the `render` or `documents` scope. `ttlDays` is a whole number from 1 to 365 (90 by default). `201` with the token record and `token`, the secret (`lwt_…`), which appears only in this response |
 | `GET /api/v1/tokens` | `token.manage` (**owner**) | `{ tokens, legacyUnboundedCount, scopeVocabulary }`: each token's role, `scopes`, `tools` (`null` when it has none), expiry, last-used and revocation state, never secrets, and every scope with a plain-language `label` and `description` |
 | `DELETE /api/v1/tokens/:id` | `token.manage` (**owner**) | revoke: `200 { ok: true }`, or `404` for a token that is unknown or already revoked; the very next use gets `401` |
 | `PUT /api/v1/tokens/:id/limits` | `token.manage` (**owner**) | body `{ limits }`: `callsPerMinute`, `rendersPerDay` and `rendersPerMonth`, each a whole number or `null` for no cap. A key left out takes the programme's or the instance's figure, and `limits: null` clears the token's own figures. See [limits and usage](partner-agents.md#limits-and-usage) |
@@ -455,7 +455,7 @@ REST for a service token:
 | `GET /api/v1/context/brand/design-md`, `/tokens`, `/agents-md`, `/checks`, `/skills[/:slug/*]` | `catalog.read` | the brand's DESIGN.md, tokens, AGENTS.md, checks and skills |
 | `GET /api/v1/context/partner/company[/logo/:surface]`, `/partner/templates`, `/partner/kit[/logo/:surface]` | `catalog.read` | a partner token's own company and logos, its templates and its partner kit |
 
-[What an agent reads](partner-agents.md#what-an-agent-reads) says what each holds.
+[What an agent reads](partner-agents.md#what-an-agent-reads) lists what is in each.
 
 ### SCIM provisioning
 
@@ -483,7 +483,7 @@ comments and the live room where people and agents edit together.
 
 | Route | Action |
 |---|---|
-| `GET /api/v1/projects` | member: every project they can open (admins all), including projects shared with everyone on the instance. Archived projects are left out unless you pass `?archived=1`. Rows carry `myRole`, `updatedAt`, `updatedByName`, `via` (why they can open it: `owner`, `member`, `group`, `custom-group`, `everyone` or `admin`), `audience` (`restricted` or `instance`), and their own `listed` (`pinned` or `hidden`) and `lastOpenedAt`. A shell lists a project as the person's own when `via` is a relationship, or when they pinned it or opened it recently and did not hide it; the rest is found by browsing |
+| `GET /api/v1/projects` | member: every project they can open (admins all), including projects shared with everyone on the instance. Archived projects are left out unless you pass `?archived=1`. Rows have `myRole`, `updatedAt`, `updatedByName`, `via` (why they can open it: `owner`, `member`, `group`, `custom-group`, `everyone` or `admin`), `audience` (`restricted` or `instance`), and their own `listed` (`pinned` or `hidden`) and `lastOpenedAt`. A shell lists a project as the person's own when `via` is a relationship, or when they pinned it or opened it recently and did not hide it; the rest is found by browsing |
 | `POST /api/v1/projects/:id/opened` | viewer - records that the caller opened the project, for their own recent list; `200 { lastOpenedAt, listed? }`. Visible to nobody else and never used for who viewed what |
 | `PUT /api/v1/projects/:id/listing` | viewer - body `{ listed: "pinned" \| "hidden" \| null }`: keep the project in the caller's own list, keep it out, or follow the default |
 | `POST /api/v1/projects` | `project.create` |
@@ -494,11 +494,11 @@ comments and the live room where people and agents edit together.
 | `PUT /api/v1/projects/:id/folders/:folderId/parent` | editor and `session.edit`; `{ parentId }`, a folder in this project or `null` for the root, moves the folder. `200 { parentId }`; `400 INVALID_INPUT` for a parent outside the project or inside the folder itself |
 | `DELETE /api/v1/projects/:id/folders/:folderId` | editor and `session.edit`; `204`. The folder's documents, files and subfolders move up to its parent folder, or to the project root |
 | `PUT /api/v1/projects/:id/folders/items/:kind/:ref` | editor and `session.edit`; `{ folderId }` moves a session or finished file into a folder in this project. Null returns it to the project root. Changes no document content or file bytes |
-| `GET/POST /api/v1/projects/:id/sessions` | viewer / editor and `session.create`. List rows carry `updatedByName` |
-| `GET /api/v1/sessions/:id`, `GET …/revisions` | viewer. The full session carries `myRole`, the caller's effective project role; workspace capabilities still apply |
+| `GET/POST /api/v1/projects/:id/sessions` | viewer / editor and `session.create`. List rows have `updatedByName` |
+| `GET /api/v1/sessions/:id`, `GET …/revisions` | viewer. The full session has `myRole`, the caller's effective project role; workspace capabilities still apply |
 | `PUT /api/v1/sessions/:id` | editor and `session.edit`. Session bodies (this and the `POST` above) may be up to 4 MiB; other routes take 512 KiB |
-| `DELETE /api/v1/sessions/:id` | `session.delete`, editor, and the caller must be the session's creator or a manager of the project (its owner, a manager member, or a holder of `project.manage`; admins and owners hold it by default and a deny grant applies to them too) |
-| `GET /api/v1/projects/:id/members` | viewer - who is on the project, with more for managers; the shape is [below](#the-members-answer) |
+| `DELETE /api/v1/sessions/:id` | `session.delete`, editor, and the caller must be the session's creator or a manager of the project (its owner, a manager member, or a holder of `project.manage`; admins and owners have it by default and a deny grant applies to them too) |
+| `GET /api/v1/projects/:id/members` | viewer - who is on the project, with more for managers; the fields are [below](#the-members-answer) |
 | `POST /api/v1/projects/:id/invite` | manager - body `{ emails, role, passwordSetup? }`; `200 { results: [{ email, status: added \| invited \| already \| refused, reason?, invitationId?, link?, expiresAt? }], link, message }`. A result's `link` is that address's own invite link for this project; the top-level `link` is `<appUrl or baseUrl>/#/team/project/<id>`. `message: { workspace, inviter, providers, note? }` is what Lolly needs to compose an invite message. `passwordSetup` is honoured only for an admin or owner with `user.invite` while a `password` entry is configured. New addresses follow `policy.invites`. A caller without `user.invite` may send 100 addresses an hour (`429 RATE_LIMITED`). Reasons are listed in [inviting people to a project](invitations.md#invite-people-to-a-project) |
 | `PATCH /api/v1/projects/:id/members/:userId` | manager - body `{ role }`; `409` for the owner |
 | `PUT /api/v1/projects/:id/members/:userId/expiry` | manager - body `{ expiresAt }`, an ISO time in the future or `null` to clear; within `policy.sharing.maxGrantDays`. A membership past its end date gives no access and stays listed so it can be extended; sharing with the person again, an accepted invitation or an approved request also restores it, with no end date. Editors who may share cannot set end dates: an end date a minute away is a removal, and removal is for managers. `409` for the owner |
@@ -506,12 +506,12 @@ comments and the live room where people and agents edit together.
 | `PUT /api/v1/projects/:id/sharing` | manager, or an editor when `settings.editorsCanShare` is on - any of `{ general, grants, settings }`. `grants` replaces every group grant; a directory group leaves the project's visibility when it leaves `grants`. Only a manager gives or takes manager access or changes `editorsCanShare`. `403 AUDIENCE_NOT_ALLOWED` / `ROLE_NOT_ALLOWED` / `GROUPS_OFF` follow `policy.sharing` and `policy.invites.projectRoles`; audited `project.sharing` |
 | `GET /api/v1/share-groups` | member - the groups the caller owns, manages or belongs to: `{ groups: [{ id, name, description?, memberCount, myRole: owner \| manager \| member }], enabled }` |
 | `POST /api/v1/share-groups` | `group.create` - body `{ name, description?, add?: [userId \| email] }`; the caller becomes the owner. People must be ones the caller already shares a project or group with, or an exact address of an enabled member. At most 100 owned groups and 500 people a group |
-| `GET /api/v1/share-groups/people?q=…` | member of the instance (not a guest or a service token), while `policy.sharing.customGroups` is on (`403 GROUPS_OFF`) - suggestions for adding people: `{ people: [{ id, name }], truncated }`, drawn only from the caller's projects and groups (an exact address also matches). Never carries an address. At most 60 lookups a minute per person (`429 RATE_LIMITED`) |
+| `GET /api/v1/share-groups/people?q=…` | member of the instance (not a guest or a service token), while `policy.sharing.customGroups` is on (`403 GROUPS_OFF`) - suggestions for adding people: `{ people: [{ id, name }], truncated }`, drawn only from the caller's projects and groups (an exact address also matches). Never includes an address. At most 60 lookups a minute per person (`429 RATE_LIMITED`) |
 | `GET/PATCH/DELETE /api/v1/share-groups/:id` | members read `{ …summary, members: [{ id, name, role }] }`; the owner and managers `PATCH { name?, description?, add?, remove? }`, the owner also `{ managers }`, and any member may `PATCH { remove: [own id] }` to leave; the owner or an admin deletes. Audited `share-group.*` |
 | `DELETE /api/v1/projects/:id/members/:userId` | manager, or the member themselves; `204` |
 | `DELETE /api/v1/projects/:id/invitations/:invitationId` | manager - takes the project off the invitation; a project-made invitation (`createdVia: "project"`) left with no project is revoked, a console invitation never is; `204` |
-| `POST /api/v1/projects/:id/invitations/:invitationId/link` | manager, for an invitation that carries this project - New link: `200 { link, expiresAt }`. Every earlier link for the invitation stops working, the console's included. 10 a day per invitation, then `429 RATE_LIMITED` |
-| `POST /api/v1/projects/:id/invitations/:invitationId/reinvite` | manager who may invite new people - Invite again, for an expired entry: `200` with one result row, the same shape as `invite`. Counts toward the hourly invite quota |
+| `POST /api/v1/projects/:id/invitations/:invitationId/link` | manager, for an invitation that includes this project - New link: `200 { link, expiresAt }`. Every earlier link for the invitation stops working, the console's included. 10 a day per invitation, then `429 RATE_LIMITED` |
+| `POST /api/v1/projects/:id/invitations/:invitationId/reinvite` | manager who may invite new people - Invite again, for an expired entry: `200` with one result row, as in `invite`. Counts toward the hourly invite quota |
 | `POST /api/v1/projects/:id/access-requests` | member - Ask for access or Ask to edit; see [access requests](#invite-links-and-access-requests) |
 | `POST /api/v1/sessions/bulk` | `session.edit` and `project.manage`; only sessions in projects where the caller is an editor |
 | `GET /api/v1/collab/invitees?sessionId=…&q=…` | member with read access to the session |
@@ -536,13 +536,13 @@ and revs only, never input values) and counted in `GET /api/v1/stats/overview`'s
 
 Each accepted `PUT`, and each session a `bulk` apply changes, is stored as one commit: the
 new document, its entry in `GET /api/v1/sessions/:id/revisions` and a `save` version. A
-`PUT` also carries its `session.update` audit entry when
+`PUT` also stores its `session.update` audit entry when
 `policy.activity.auditSessionUpdates` is on. A write that fails stores none of them. A
 restore on a host without a collaboration gateway, and the recovery of a live room's
 unsaved work after a crash, are stored the same way. A live room's own edits reach the
 revisions list when the room closes.
 
-While a live collab room holds a session, no `rev` can be written: `PUT` and `DELETE`
+While a session is open in a live collab room, no `rev` can be written: `PUT` and `DELETE`
 answer `409 COLLAB_ACTIVE` (no `current`, and not audited as a conflict), and `bulk` skips
 the session with `reason: "collab-active"` in its `skipped` entry. Save again once the room
 closes.
@@ -569,7 +569,7 @@ message instead of adding a second.
 
 - `email`, `effective`, `adminAccess`, `invitations` and `requests` are for managers only.
   `isMe: true` marks the caller's own row, and `via` is `owner` or `member`.
-- `canTransfer` says whether the caller may hand the project on, by the test `PATCH` applies to
+- `canTransfer` is true when the caller may hand the project on, by the test `PATCH` applies to
   `ownerId`.
 - `effective` lists the people who can open the project without a member row:
   `[{ userId, name, role, via: group | admin, group?, isMe? }]`, no email, disabled accounts left
@@ -578,7 +578,7 @@ message instead of adding a second.
 - `adminAccess` is `listed` for an admin or owner caller, who also gets the `admin` rows, and
   `note` for any other manager, who gets no `admin` rows and sees group rows at the level the
   group gives; see [who can see who has access](team-projects.md#who-can-see-who-has-access).
-- `invitations` lists the pending invitations that carry the project and those that expired in
+- `invitations` lists the pending invitations that include the project and those that expired in
   the last 30 days: `{ id, email, role, createdAt, expiresAt?, status: pending | expired,
   openedAt?, invitedByName?, passwordSetup, link? }`, where `link` is the personal link for this
   project's entry, while pending.
@@ -604,7 +604,7 @@ POST /api/v1/links
 { "kind": "embed", "target": { "toolId": "battlecards", "params": { "t": "Competitor,Strength~VMware,Price" }, "format": "svg", "open": true } }
 ```
 
-The recipient then adds the tool's own URL params to the link, as a share link carries them
+The recipient then adds the tool's own URL params to the link, as in a share link
 (`…?s=…&t=…&format=png`). Each param they set replaces the baked one, and each new set renders
 a new asset with its own `ETag`. They can also change `format` and the size (`w`, `h`, `unit`,
 `dpi`). The tool's policy still applies: a locked, hidden or disallowed input answers `422`
@@ -619,15 +619,15 @@ added to its URL.
 with `Path=/l/<id>`, lasting 12 hours at most and never past the link's expiry. A form gets a
 `303` back to the link and JSON gets `200 {"ok": true}`. A browser that opens a password link
 without the cookie gets a page with that form. Password links answer `private, no-store`,
-because the cookie, not the URL, decides who reads them. See
+because access depends on the cookie, not the URL. See
 [password links](sharing.md#password-links).
 
 A wrong password is `401 PASSWORD_INCORRECT`. Ten wrong passwords from one address within 15
 minutes lock the link for that address (`429 PASSWORD_LOCKED` with `Retry-After`).
 
 ::: warning `&pw=` puts the password in the address, and stops working later
-`&pw=…` on the `GET` is deprecated as of Lolly Work 1.1.2. Lolly Work 1.2.0 still accepts the parameter: the
-answer carries a `Deprecation` header and sets the same cookie, and the server logs one warning
+`&pw=…` on the `GET` is deprecated as of Lolly Work 1.1.2. Lolly Work %work{version} still accepts the parameter: the
+answer has a `Deprecation` header and sets the same cookie, and the server logs one warning
 per link. A later release refuses `&pw=`, so send the password in the body of the `POST`.
 :::
 
@@ -645,7 +645,7 @@ editor access and `session.edit` (`403 READ_ONLY`) and a project that is not arc
 
 | Route | Result |
 |---|---|
-| `GET /api/v1/sessions/:id/versions?limit=&before=` | `200 { versions, before? }`, newest first. `limit` is 1 to 100 (30 by default); `before` is a version id to page on from, and the answer carries one when a full page came back. `cache-control: private, no-store` |
+| `GET /api/v1/sessions/:id/versions?limit=&before=` | `200 { versions, before? }`, newest first. `limit` is 1 to 100 (30 by default); `before` is a version id to page on from, and the answer has one when a full page came back. `cache-control: private, no-store` |
 | `GET /api/v1/sessions/:id/versions/:versionId` | `200 { version }` with its `inputs` and `meta` |
 | `POST /api/v1/sessions/:id/versions` | Save the document as it is stored now, with a name: `{ label, requestId }`, a label of 1 to 120 characters. `201 { version }`; the same `requestId` again answers `200` with the first version. Audited `session.version.save` |
 | `PATCH /api/v1/sessions/:id/versions/:versionId` | Name, rename or pin a version: `{ annotationRev, label?, pinned? }`, below. `200 { version }`. Audited `session.version.annotate` |
@@ -656,7 +656,7 @@ A version is `{ id, sessionId, rev, kind, label?, contributors, createdBy?, crea
 restoredFrom?, beforeId?, bytes, at, pinned, annotationRev }`. `kind` is `auto`, `close`,
 `save`, `named`, `restore` or `before` (the document a restore replaced). `contributors`
 are `{ id, kind, edits, name }` for the people and agents who edited since the previous
-version; guests are counted together as one entry named "Guest". Names never carry
+version; guests are counted together as one entry named "Guest". Names never include
 an email address.
 
 **Name and pin.** `PATCH` changes only a version's `label` and `pinned`. Send the
@@ -679,9 +679,9 @@ a restore is a compare-and-swap on the session row. Two versions record the rest
 `requestId`: the `before` version, the document it replaced, which Undo restores, and
 the `restore` version, the document it produced. In the answer, `before` is the id to
 restore for Undo, `restored` is the restore version's id (or `null` when history had
-no room for it), `revision` is the session's revision after it and `live` says whether
+no room for it), `revision` is the session's revision after it and `live` is true when
 anyone else was in the room. The same `requestId` again answers with the first result.
-Comments are never changed. The audit entry `session.restore` holds ids and counts.
+Comments are never changed. The audit entry `session.restore` has ids and counts.
 
 Saves, name and pin changes and restores share one limit per person: 10 a minute and
 60 an hour (`429 RATE_LIMITED`, `retry-after` in seconds).
@@ -690,7 +690,7 @@ Saves, name and pin changes and restores share one limit per person: 10 a minute
 | Code | Status | When |
 |---|---|---|
 | `VERSION_LIMIT` | 409 | a named save, or naming or pinning a version, past 20 kept versions per person or 100 per document |
-| `VERSION_CHANGED` | 409 | the version's name or pin changed after the `annotationRev` you sent; the error carries the current `version` |
+| `VERSION_CHANGED` | 409 | the version's name or pin changed after the `annotationRev` you sent; the error includes the current `version` |
 | `VERSION_SPACE` | 409 | a named save, or the `before` version of a restore, does not fit the space caps (100 MiB per document; `policy.versions.maxBytes` for the instance) |
 | `RESTORE_INCOMPLETE` | 409 | the document cannot take every change of the version (a ceiling such as the number of objects); nothing was changed |
 | `SESSION_CHANGED` | 409 | the document kept changing while restoring, or it is open on another server; try again |
@@ -706,10 +706,10 @@ a request an agent makes for a person gets `403`, because an agent's access is o
 project or one document. The answer is `200 { entries, before? }`, private to you
 (`cache-control: private, no-store`).
 
-The server decides what can appear before reading anything, with the rules for reading one
+The server checks what can appear before reading anything, with the rules for reading one
 document's versions: access to the project (membership, its end date, groups and sharing)
 and `session.view` on the document. A document in a project you cannot see, a deleted
-document and a document a grant denies you never appear. Nothing in the answer says they
+document and a document a grant denies you never appear. The answer never shows that they
 exist.
 
 Without `project`, the page covers your own projects, as your Projects list shows them:
@@ -722,7 +722,7 @@ an administrator can see only as an administrator, appears once you pin the proj
 | Parameter | Meaning |
 |---|---|
 | `limit` | 1 to 100 entries, 50 by default |
-| `before` | the `before` of the page you read last, to read the next one. It identifies the last entry of that page and is otherwise opaque. A page that came back full carries one |
+| `before` | the `before` of the page you read last, to read the next one. It identifies the last entry of that page and is otherwise opaque. A page that came back full has one |
 | `project` | one project you can see, including one you hid or archived: `404` when there is none, `403` when you cannot see that project |
 | `tool` | one tool id |
 | `kind` | one or more of `auto`, `close`, `save`, `named`, `restore` and `before`, separated by commas |
@@ -732,7 +732,7 @@ an administrator can see only as an administrator, appears once you pin the proj
 
 An entry is a version as `GET /api/v1/sessions/:id/versions` lists it (above), with
 `projectId`, `projectName`, `projectArchived` (only when it is), `toolId`, `toolVersion`
-and `sessionLabel` (the document's current name, or `null`). It never carries the
+and `sessionLabel` (the document's current name, or `null`). It never includes the
 document's content or an email address. Read a version's content with
 `GET /api/v1/sessions/:id/versions/:versionId`. A malformed parameter answers
 `400 INVALID_INPUT`.
@@ -742,8 +742,8 @@ document's content or an email address. Read a version's content with
 Comments outlast the live room and have their own revisions. Every
 request requires a signed-in person (a service token gets `401`), current session read
 access (`404`, `403`, `410` as for the session) and `session.view` plus `comment.view`
-over the session (`403`). That one rule also decides who gets comment notices in the
-inbox and who gets live comment events. `policy.comments.enabled: false` disables review
+over the session (`403`). The same rule applies to comment notices in the
+inbox and to live comment events. `policy.comments.enabled: false` disables review
 on the instance.
 
 | Route | Result |
@@ -783,7 +783,7 @@ is told by a later edit that still mentions them.
 
 **Notices.** After a write is saved, the people it concerns get an inbox notice: the
 people mentioned, and for a reply the thread's author and everyone who wrote a message in
-it that is not deleted, never the writer. Resolving, reopening and deleting tell nobody.
+it that is not deleted, never the writer. Resolving, reopening and deleting send no notices.
 At most 50 people per message, and one writer causes at most 120 notices in 10 minutes.
 `notified` is false when someone who should have been told was not (over either limit,
 someone mentioned while notices are off, or a failure, which is audited as
@@ -794,7 +794,7 @@ someone mentioned while notices are off, or a failure, which is audited as
 delete, resolve and reopen sends `{ "t": "comment", "threadId": "…", "revision": n }` on
 the [collab socket](#the-collab-socket) to every seat of a person in the room who may
 read comments, the writer's own tabs included. Guests and agents get none. The frame
-carries no text; a client fetches the one thread.
+has no text; a client fetches the one thread.
 
 **Limits.** Per person: comment writes (every create and every action) 30 a minute and
 300 an hour; `comment-reads` 120 a minute; `comment-people` 60 a minute. Past a limit the
@@ -844,13 +844,13 @@ routes require a signed-in person (or an invited agent dispatching in-process th
 ### The collab socket
 
 Live co-editing runs over `GET /ws/collab/:sessionId`, a WebSocket upgrade. A browser
-upgrade carries the same session cookie an HTTP call would, and must come from this
+upgrade sends the same session cookie an HTTP call would, and must come from this
 instance's origin (`403 FORBIDDEN_ORIGIN` otherwise). The desktop and mobile apps instead
 send a one-use ticket from `POST /api/v1/collab/sessions/:id/socket-ticket` as
 `Sec-WebSocket-Protocol: lolly-collab-v1, lolly-ticket.<ticket>`. A ticket opens one
 session's room once, within 30 seconds of being issued, and stands in for the member's
 session. An upgrade that sends `Sec-WebSocket-Protocol` without a valid ticket is refused
-`401`. Tickets are held in the memory of the process that issued them, so the ticket
+`401`. Tickets are kept in the memory of the process that issued them, so the ticket
 request and the upgrade must reach the same process. The ticket route answers
 `501 UNAVAILABLE` where no collaboration gateway runs, such as a serverless deploy, and
 `429 BUSY` while too many tickets wait. Authorization happens
@@ -881,11 +881,11 @@ Clients can negotiate `interactionVersion: 1` in their join frame. Transform and
 text claims belong to the live room, expire after ten seconds without renewal and
 end on disconnect, demotion or object deletion. Acquisition covers all requested
 objects atomically. Previews use document coordinates and never write the session.
-Durable operations carry their claim ID; conflicting or expired claims are refused.
+Durable operations include their claim ID; conflicting or expired claims are refused.
 
-Canvas asset fields carry bounded `lolly-asset-v1:` references on the scalar lane.
+Canvas asset fields use bounded `lolly-asset-v1:` references on the scalar lane.
 These contain an asset ID, type, format, optional dimensions and an immutable project
-file version; local URLs, file bytes and metadata do not travel in room operations.
+file version; local URLs, file bytes and metadata are not sent in room operations.
 The session projection stores ordinary asset reference objects so project file usage,
 reopening and export keep their existing behaviour. The shell uploads a device image
 before sending its reference and restores project bytes before painting a received image.
@@ -939,7 +939,7 @@ Project keys authenticate only `POST /api/workspace/mcp`, using `Authorization: 
 ### Document agent invitations
 
 A document key admits an agent to one Lolly Design document. These routes need a signed-in
-person who can open the document and holds `collab.join`. A document the caller cannot
+person who can open the document and has `collab.join`. A document the caller cannot
 open, or one that is not a Lolly Design document, answers `404`.
 
 | Route | Access and response |
@@ -977,7 +977,7 @@ chosen over tus.
 
 1. **Begin.** Declare the file: `name`, `size`, `contentType`, `checksum` (the hex SHA-256 of
    the whole file) and `parts: [{ size, checksum }]`, one SHA-256 per part. Every part but the
-   last is `partBytes` (1 MiB) long. The answer reserves the upload and carries `parts` and
+   last is `partBytes` (1 MiB) long. The answer reserves the upload and has `parts` and
    `expiresAt`.
 2. **Send the parts**, in any order: `PUT …/parts/:n` with part `n`'s bytes. Each accepted part
    moves `expiresAt` to 15 minutes after that part, but never past the scope's `uploadTtlHours`
@@ -993,7 +993,7 @@ chosen over tus.
 
 An unfinished upload expires 15 minutes after its begin or its last accepted part, then answers
 `410 UPLOAD_EXPIRED` and counts toward no budget. Budgets count each file at its size plus 4096
-bytes for its database rows, so many tiny files fill a budget too. One person may hold 16 unfinished uploads of each kind at once. Errors keep the usual `{ "error": { "code", "message" } }` shape.
+bytes for its database rows, so many tiny files fill a budget too. One person may have 16 unfinished uploads of each kind at once. Errors keep the usual `{ "error": { "code", "message" } }` format.
 
 ### Project files
 
@@ -1048,8 +1048,8 @@ session ids when `?force=1` was needed).
 
 An unfinished upload more than an hour past its expiry is removed, parts first, when someone
 next begins an upload (up to 50 at a time) and by `POST /api/v1/retention/run` (up to 500),
-whose answer then carries `projectFilesSwept`. The long-lived server also sweeps them at boot
-and daily, whatever the retention policy says. A serverless deploy has no timer, so parts stay
+whose answer then includes `projectFilesSwept`. The long-lived server also sweeps them at boot
+and daily, whatever the retention policy is. A serverless deploy has no timer, so parts stay
 in storage there until one of those runs. They count toward no budget meanwhile.
 
 ### Uploads
@@ -1143,7 +1143,7 @@ scope `file` instead and send it in parts; `lw upload <file> --scope file` does 
 
 `role` is `original` unless the bytes are the `output` of an operation done elsewhere. An
 output may name `derivedFrom: { id, checksum }`, one of the caller's own references, and
-carry a `report`: a `FileOperationReportV1` from `@lolly-tools/core/file-operation-v1`, at most
+include a `report`: a `FileOperationReportV1` from `@lolly-tools/core/file-operation-v1`, at most
 64 KiB of JSON, that passes that contract's check. Lolly Work keeps the report the owner supplied
 and labels it so; it does not check the claims in the report.
 
@@ -1156,7 +1156,7 @@ SVG, and `delete`. `unavailable` lists an operation this reference cannot take, 
 
 Reading back streams the bytes as an attachment with `x-content-type-options: nosniff` and a
 sandboxing `content-security-policy`, whatever the declared type, so a reference never runs as
-a page. `ETag` is the quoted sha256 and `Repr-Digest` carries it as `sha-256=:…:`. Each part is
+a page. `ETag` is the quoted sha256 and `Repr-Digest` has it as `sha-256=:…:`. Each part is
 checked as it streams, and a body that fails its declared digest is cut short. One owner may
 read back twice `policy.uploads.instanceBudgetBytes` a day, counted per server process; past
 that the answer is `429 RATE_LIMITED` with `retry-after`.
@@ -1233,7 +1233,7 @@ checked against.
 | `GET /catalog/inst/<id>/<format>?v=N` | per access mode | a prior version's bytes, through every gate the head answers to |
 | `GET /api/v1/catalog/fields` | `catalog.read` | the org's field definitions, plus a `canEdit` bit so a client offers editing only to someone who may edit |
 | `PUT/DELETE /api/v1/catalog/fields/<id>` | `policy.edit` | define or retire one field; the definitions also ride the governance document |
-| `GET /api/v1/catalog/tags[?provider=<id>]` | `policy.edit` or `catalog.provider.manage` | every label the catalog carries, counted per source, with the rules hiding each one |
+| `GET /api/v1/catalog/tags[?provider=<id>]` | `policy.edit` or `catalog.provider.manage` | every label in the catalog, counted per source, with the rules hiding each one |
 | `PUT /api/v1/catalog/tags/rules` | `policy.edit` (scope `*`), `catalog.provider.manage` (scope `provider:<id>`) | `{ scope, hidden }` replaces a hidden-tag list, `{ scope, hide, show }` edits the list; applied when the index is served |
 | `GET /api/v1/catalog/collections` | `catalog.collection.manage` | the curator's view: every set as curated |
 | `GET/PUT/DELETE /api/v1/catalog/collections/<id>` | `catalog.collection.manage` | create, edit or remove one set; a `PUT` refuses any member the curator cannot see |
@@ -1247,7 +1247,7 @@ checked against.
 | `POST /api/v1/brand/changes/preview`, `POST /api/v1/brand/changes` | `brand.switch` or `instance.config`, action dependent | preview impact; apply against the reviewed revision |
 | `GET /api/brand`, `/api/brand/logo/:variant`, `/api/brand/font/:file` | public | brand chrome only (tokens, wordmark, woff2) so the sign-in screen is on-brand |
 
-The [design-system administration contract](design-system-administration.md#review-and-apply) describes additive inventory fields, action permissions, replacement requirements and `409 STALE_PREVIEW`. The public instance descriptor adds `branding: { revision, sourceId }` even when `brand` is null; authenticated org configuration carries the same pair. `X-Lolly-Brand-Revision` reports the request snapshot. A request with a different revision gets `409 BRAND_REVISION_CHANGED`, so a render cannot mix source revisions.
+The [design-system administration contract](design-system-administration.md#review-and-apply) describes additive inventory fields, action permissions, replacement requirements and `409 STALE_PREVIEW`. The public instance descriptor adds `branding: { revision, sourceId }` even when `brand` is null; authenticated org configuration has the same pair. `X-Lolly-Brand-Revision` reports the request snapshot. A request with a different revision gets `409 BRAND_REVISION_CHANGED`, so a render cannot mix source revisions.
 
 ### Catalog submit
 
@@ -1350,7 +1350,7 @@ source. Google Drive is the only browser-consent kind in this version.
 
 Both create routes accept `Idempotency-Key`. Repeating the same delivery returns its existing
 record without another provider write. Reusing the key for different bytes/metadata returns
-`409 IDEMPOTENCY_KEY_REUSED`. The raw body, or the referenced job output, must carry Lolly's
+`409 IDEMPOTENCY_KEY_REUSED`. The raw body, or the referenced job output, must include Lolly's
 C2PA export assertion. See
 [outbound delivery](delivery.md).
 
@@ -1394,7 +1394,7 @@ To publish, send a ZIP of the folder through [the parts protocol](#the-parts-pro
 |---|---|---|
 | `POST /api/v1/brand-pages` | `brand.page.publish` | Body `{ uploadId, checksum }`. `201 { page }` when live, `202 { page, approvalId }` when a chain is set, `200 { page, unchanged: true }` when this digest is already live. The server removes the upload once the files are stored |
 | `GET /api/v1/brand-pages` | `brand.page.publish` | `200 { pages, publicIndex, limits, approvalChain }` |
-| `GET /api/v1/brand-pages/:slug/revisions` | `brand.page.publish` | `200 { page, revisions }`, newest first. Each has `n`, `state`, `digest`, `size`, `fileCount`, who published it, and `preview` while it holds its files |
+| `GET /api/v1/brand-pages/:slug/revisions` | `brand.page.publish` | `200 { page, revisions }`, newest first. Each has `n`, `state`, `digest`, `size`, `fileCount`, who published it, and `preview` while it still has its files |
 | `GET /api/v1/brand-pages/:slug/revisions/:n` | `brand.page.publish`, or `approval.act` on its request | `200 { revision, held, checks, usage, colourways, files }` |
 | `GET /api/v1/brand-pages/:slug/revisions/:n/preview/*` | as above | One revision's files, with the page's headers. Never stored by a shared cache. `410` once its files are removed |
 | `POST /api/v1/brand-pages/:slug/unpublish` | `brand.page.publish` | Optional body `{ removeFiles: true }`. `200 { page, changed, removedRevisions }`. Audited |
@@ -1408,7 +1408,7 @@ A refused bundle answers `422`, or `413` over a limit, with one of these codes: 
 
 The public routes accept a token with any scope. The publishing routes are not in the scope table, so a token limited to scopes is refused there. Publishing places files at a public address, so publishing stays with people and unscoped tokens.
 
-With a chain set, a decision on the approval must carry `brandPageDigest`, the `digest` from its `brandPage` block, or it answers `409 BRAND_PAGE_SUBJECT_CHANGED`. `brandPage` appears on the approval with `slug`, `revision`, `digest`, `name`, `files`, `size`, `held` and `preview`. A request cannot be raised by hand for this subject.
+With a chain set, a decision on the approval must include `brandPageDigest`, the `digest` from its `brandPage` block, or it answers `409 BRAND_PAGE_SUBJECT_CHANGED`. `brandPage` appears on the approval with `slug`, `revision`, `digest`, `name`, `files`, `size`, `held` and `preview`. A request cannot be raised by hand for this subject.
 
 `GET /api/v1/org-config` gains `brandPages { maxBundleBytes, maxFileBytes, partBytes, approval }` and `can['brand.page.publish']` for a caller who may publish on an instance with the feature on. `GET /api/v1/discovery` gains `brandPages { enabled, index, convention }`.
 
@@ -1429,7 +1429,7 @@ With a chain set, a decision on the approval must carry `brandPageDigest`, the `
 | `GET /api/v1/brand/edits/revisions/:n` | `brand.edit`, or `approval.act` on its request | `200 { revision, lines }` |
 | `GET /api/v1/brand/edits/revisions/:n/document` | as above | The document as sent. Its SHA-256 is the revision's digest |
 
-`document` is the token document as text, and `digest` is the SHA-256 of those bytes. `base` is the mounted document's checksum, from the document route. `connect` says what becomes of the connect download: `none`, `derived`, `withdrawn` or `stopped`. `GET /api/v1/org-config` gains `brandEdits { maxDocumentBytes, approval }` and `can['brand.edit']` for someone who may send one.
+`document` is the token document as text, and `digest` is the SHA-256 of those bytes. `base` is the mounted document's checksum, from the document route. `connect` is what happens to the connect download: `none`, `derived`, `withdrawn` or `stopped`. `GET /api/v1/org-config` gains `brandEdits { maxDocumentBytes, approval }` and `can['brand.edit']` for someone who may send one.
 
 <!--i:eti-stamp-->
 ## Governance, approvals and inbox
@@ -1456,15 +1456,15 @@ messages and comment notices arrive.
 
 | Route | Action |
 |---|---|
-| `GET/POST /api/v1/approvals` | member, or a service token holding `approvals.request` for export reviews of its own renders |
+| `GET/POST /api/v1/approvals` | member, or a service token with `approvals.request` for export reviews of its own renders |
 | `GET /api/v1/approvals/approvers` | member |
 | `POST /api/v1/approvals/:id/act` | `approval.act`; a delivery also needs its [`deliveryDigest`](delivery.md#optional-human-approval) |
 | `GET /api/v1/approvals/:id/delivery-file` | an eligible reviewer, someone who acted or the requester; the exact file a waiting delivery would send |
 | `POST /api/v1/approvals/:id/withdraw` | member (submitter), or the token that asked |
 | `GET /api/v1/approvals/:id/artifact` | an eligible reviewer or someone who acted; the requester once approved. An approved request answers with the approved file and `x-lolly-approval-record`; `?file=reviewed` answers with the bytes as reviewed |
 | `POST /api/v1/approvals/match` | member; the [state of a request](approvals.md#check-the-state-of-a-request) for these inputs |
-| `GET /api/v1/inbox` | member - `{ messages, unread }` with `ETag: "ib-<16 hex>"` and `cache-control: private, no-cache`; a matching `If-None-Match` answers `304`, so a shell can check often for one header. `messages` holds the caller's messages and comment notices; `unread` counts both, and the tag moves when either changes |
-| `POST /api/v1/inbox/:id/ack` | member - dismisses the message for the caller. For a comment notice (`cn_…`) it deletes the caller's own notice row and nothing else, so the next reply in that thread shows a notice again |
+| `GET /api/v1/inbox` | member - `{ messages, unread }` with `ETag: "ib-<16 hex>"` and `cache-control: private, no-cache`; a matching `If-None-Match` answers `304`, so a shell can check often for one header. `messages` has the caller's messages and comment notices; `unread` counts both, and the tag moves when either changes |
+| `POST /api/v1/inbox/:id/ack` | member - dismisses the message for the caller. For a comment notice (`cn_…`) it deletes only the caller's own notice row, so the next reply in that thread shows a notice again |
 | `GET/POST /api/v1/messages` | `message.send` |
 
 Message targeting is groups × shell selectors × engine-version range. Besides the
@@ -1521,7 +1521,7 @@ audit, the fleet of installed apps, setup checks and the static files the server
 | Route | Action | Notes |
 |---|---|---|
 | `GET /healthz` | public | `{ ok, name, accessMode, appUrl? }` - liveness |
-| `GET /readyz` | public | `{ ok, store, checks }` - readiness. `503` while the store cannot answer or the mounted catalog is not prepared yet, and in production also while migrations are pending or the setup checks fail. `checks` gives each condition as a fixed word, with no error text: `store` (`ok`, `unreachable`), `catalog` (`ok`, `preparing`, `failed`), `licenceGate` (`ok`, or `deciding` while the [licence gate](partner-programmes.md#licences)'s mode is still being read at startup) and, in production, `migrations` (`ok`, `pending`, `unknown`) and `setup` (`ok`, `incomplete`, `unknown`). A `failed` catalog does not recover without a restart; the server log says why. While the licence gate is `deciding`, every other request waits up to 5 seconds for the mode and, if the mode is still unknown, answers `503 STARTING` with `Retry-After`; `/healthz` and `/readyz` answer meanwhile |
+| `GET /readyz` | public | `{ ok, store, checks }` - readiness. `503` while the store cannot answer or the mounted catalog is not prepared yet, and in production also while migrations are pending or the setup checks fail. `checks` gives each condition as a fixed word, with no error text: `store` (`ok`, `unreachable`), `catalog` (`ok`, `preparing`, `failed`), `licenceGate` (`ok`, or `deciding` while the [licence gate](partner-programmes.md#licences)'s mode is still being read at startup) and, in production, `migrations` (`ok`, `pending`, `unknown`) and `setup` (`ok`, `incomplete`, `unknown`). A `failed` catalog does not recover without a restart; the server log has the reason. While the licence gate is `deciding`, every other request waits up to 5 seconds for the mode and, if the mode is still unknown, answers `503 STARTING` with `Retry-After`; `/healthz` and `/readyz` answer meanwhile |
 | `GET /metrics` | token | Prometheus. With `LW_METRICS_TOKEN` set, the bearer token is required. Without one, only loopback may read it, and only on an evaluation instance with no proxy: in production, behind `proxyAuth` or with `rateLimit.trustedProxyHops` above `0`, a request without the token gets `404`, from loopback too |
 | `GET /api/v1/alerts` | `telemetry.view` | `{ alerts: [{ id, kind, level, month, value, threshold, title, detail, href }] }`: alerts the server raises for administrators, shown as the console banner. Today only the [blob offload trigger](operations.md#blob-offload-trigger) |
 
@@ -1552,7 +1552,7 @@ audit, the fleet of installed apps, setup checks and the static files the server
 
 Whether a newer Lolly Work release is published, read from the chart repository index the server
 checks once a day ([`updates`](configuration.md#updates)), with the upgrade steps for this
-instance's [`install.route`](configuration.md#install). Owners and admins hold `fleet.view`;
+instance's [`install.route`](configuration.md#install). Owners and admins have `fleet.view`;
 members have `fleet.view` only through a grant. The index is not signed, so the answer is
 information only. Nothing here changes the deployment.
 
@@ -1568,5 +1568,5 @@ information only. Nothing here changes the deployment.
 | `GET /admin`, `GET /admin/*` | the admin console (static; every call it makes is auth-enforced) |
 | `GET /info/*`, `GET /docs/*` | the signed public documentation and its Markdown twins from `instance.shellDir`, served unauthenticated ahead of the SPA fallback |
 | `GET /tools/*` | a tool's files (`tool.json`, `template.html`, `hooks.js`, ...) from the pack's `tools/<id>/`, never from the shell dist. Gated like `/catalog/*`, and a tool the caller's groups cannot see answers 404, the same absence the tool index shows. A guest may fetch the tool its link opens |
-| `GET /models/*` | the shell's on-device model files, when `instance.shellDir` is set: from the shell dist when it carries them, otherwise passed through to `instance.modelOrigin` (see [configuration](configuration.md#instance)) |
+| `GET /models/*` | the shell's on-device model files, when `instance.shellDir` is set: from the shell dist when it has them, otherwise passed through to `instance.modelOrigin` (see [configuration](configuration.md#instance)) |
 | `GET /`, `GET /*` | the Lolly web shell, when `instance.shellDir` is set. Registered last, so API/console/catalog/render/link routes always win; `api`, `catalog`, `tools`, `render`, `l`, `e`, `o`, `admin`, `scim`, `healthz`, `activate` and `connect` are reserved prefixes |

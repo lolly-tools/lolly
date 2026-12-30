@@ -120,7 +120,7 @@ Qualification must show that a result link is bound to the same validated bearer
 Run those negative cases against a test instance, not a shared production catalog.
 :::
 
-**Verify offline.** Accept a verified catalog, go offline, reload and use a cached tool. The catalog reports its offline verification state. A plain-HTTP context without WebCrypto must say that verification is unavailable rather than claim it verified the signature.
+**Verify offline.** Accept a verified catalog, go offline, reload and use a cached tool. The catalog reports its offline verification state. A plain-HTTP context without WebCrypto must report that verification is unavailable rather than claim it verified the signature.
 
 <!--i:eti-checklist-->
 ## Disclose and qualify before enabling an edge
@@ -164,7 +164,7 @@ DELIVERY_CATALOG_PUBLIC_KEY_JWK="$(cat catalog-public.jwk)" \
 Without `--samples`, the probe also checks its built-in shell samples for lolly.tools and lolly.ing. Your receipt would then depend on those hosts, and they would receive your probe's address. A file holding `[]` runs the catalog checks alone.
 :::
 
-The probe verifies the signature first and takes every expected hash from the signed index. It checks the hashed indexes, a daily rotation of hashed tool, preview and asset files with the legacy names they replace, a warm 304 for each and one missing address per hashed family, which must answer 404 without being stored. Requests carry no cookies or bearer tokens. A derived sample replaces one from your list at the same address only when it checks everything that sample does, so a reviewed credential, range, C2PA, CORS or age check still runs. A catalog that refuses anonymous readers or has an instance scope yields no samples, so private catalogs still need a reviewed sample list.
+The probe verifies the signature first and takes every expected hash from the signed index. It checks the hashed indexes, a daily rotation of hashed tool, preview and asset files with the legacy names they replace, a warm 304 for each and one missing address per hashed family, which must answer 404 without being stored. Requests include no cookies or bearer tokens. A derived sample replaces one from your list at the same address only when it checks everything that sample does, so a reviewed credential, range, C2PA, CORS or age check still runs. A catalog that refuses anonymous readers or has an instance scope yields no samples, so private catalogs still need a reviewed sample list.
 
 Include identity and compressed bytes, cold 200 and warm 304 requests, ranges, model hashes, signed images, anonymous refusals and two different authorised readers of private resources. A failed check blocks qualification, and `--observe` records gaps without qualifying the deployment. Repeat after every release and proxy configuration change, and keep a working rollback release. Follow your own production handoff and identity checks before any change to a live deployment.
 

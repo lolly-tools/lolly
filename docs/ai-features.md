@@ -1,6 +1,6 @@
 # Generated once, rendered the same
 
-Lolly uses AI in a few specific places. It can speak a script aloud, enlarge a small image, lift a subject off its background, suggest a rewording and estimate a photo's depth, and it can read the words in an image or a recording. All of them follow the same pattern: a model does one probabilistic thing, once, under guard-rails, and everything after that is a deterministic render that never guesses again.
+Lolly uses AI in a few specific places. It can speak a script aloud, enlarge a small image, lift a subject off its background, suggest a rewording and estimate a photo's depth, and it can read the words in an image or a recording. All of them follow the same pattern: a model does one probabilistic thing, once, under guard-rails, and everything after that is a deterministic render.
 
 That split makes a generated element safe to build on. The moment a voice clip or an enlarged photo exists, it stops being a model's shifting output and becomes a fixed set of bytes, and every tool that uses it works from those same bytes.
 
@@ -9,9 +9,9 @@ That split makes a generated element safe to build on. The moment a voice clip o
 <!--i:eti-pin-->
 ## One guess, then a fixed asset
 
-**Generation is the probabilistic step.** Asking a model to invent a voice, or to infer detail that was never in the pixels, is by nature a guess. Lolly boxes that guess in: it runs on your own device with no upload, it happens as one explicit, cancellable action rather than inside a render loop, and its output is disclosed for what it is. The result is saved as an ordinary asset, a clip or an image, and the model is not consulted again.
+**Generation is the probabilistic step.** Asking a model to invent a voice, or to infer detail that was never in the pixels, is by nature a guess. Lolly limits that guess: it runs on your own device with no upload, it happens as one explicit, cancellable action rather than inside a render loop, and its output is marked as AI. The result is saved as an ordinary asset, a clip or an image, and the model is not consulted again.
 
-**The render is deterministic.** Every tool's state lives in its inputs, and those inputs live in the URL, so a link is a reproducible render (see [URL Mode](/info/url-mode.html)). The [CLI](/info/cli.html) is the same render path under a different transport: the Design tool's `--narrationVoice=…` on the command line is the same value the web shell reads from `?narrationVoice=…`. One path, so a browser and a build server cannot drift.
+**The render is deterministic.** Every tool's state is in its inputs, and those inputs are in the URL, so a link is a reproducible render (see [URL Mode](/info/url-mode.html)). The [CLI](/info/cli.html) is the same render path under a different transport: the Design tool's `--narrationVoice=…` on the command line is the same value the web shell reads from `?narrationVoice=…`. With one path, a browser and a build server cannot drift.
 
 Re-open a project next year, render it in CI or send the link to a colleague on another platform, and the speech, the upscaled photo and the cutout compose exactly the same way, because none of them is generated again. Provenance rests on this too: a Content Credential that attests to *these bytes* means something only when those bytes are stable.
 
@@ -32,17 +32,17 @@ The line between "marked as AI" and "an honest edit" is a mechanical test: **did
 | Retouch | No | No model invents anything: it fills from nearby pixels | A plain edit |
 | Reading text or speech | Yes | No: produces no media at all | Nothing |
 
-Keeping the test this strict keeps the badge worth reading. It means "a model made up part of what you are looking at", not "a model was involved somewhere nearby". A badge that fired on every AI-adjacent operation would tell a viewer nothing, and over-claiming provenance is as dishonest as hiding provenance.
+A strict test keeps the badge useful. It means "a model made up part of what you are looking at", not "a model was involved somewhere nearby". A badge on every AI-adjacent operation would be no use to a viewer, and over-claiming provenance is as dishonest as hiding provenance.
 
 <!--i:eti-tag-->
 ## What gets marked
 
-- <!--i:neurobeat--> **Text to speech.** A tool's own script becomes a spoken clip on the device, offline, with no upload; a test pins that boundary (no remote models, same-origin runtime). The clip is saved as an AI-generated asset, so the [GEN AI badge](/info/what-verify-checks.html#ai-generated-content) appears wherever it is used, and a visible line says so too. Drop it into a video or an audiogram and that AI origin chains into the export's Content Credentials as an ingredient, so the composition declares that it contains AI-generated audio. A voice is a style, not a person: it is credited as a model synthesised on device, never as a performer.
+- <!--i:neurobeat--> **Text to speech.** A tool's own script becomes a spoken clip on the device, offline, with no upload; a test pins that boundary (no remote models, same-origin runtime). The clip is saved as an AI-generated asset, so the [GEN AI badge](/info/what-verify-checks.html#ai-generated-content) appears wherever it is used, and a visible line of text marks it as AI too. Drop it into a video or an audiogram and that AI origin goes into the export's Content Credentials as an ingredient, so the composition records that it contains AI-generated audio. A voice is a style, not a person: it is credited as a model synthesised on device, never as a performer.
 - <!--i:cpu--> **Upscaling.** Enlarging a small raster invents high-frequency detail the original never had: it *adds* pixels. So an upscaled copy is disclosed as a C2PA edit typed `compositeWithTrainedAlgorithmicMedia` (a real photo with model-inferred pixels, never claimed as fully generated), flagged AI-generated and shown with the GEN AI badge on [Lolly Verify](/#/verify). It runs on the device; the weights download once and the image is never uploaded. The picker ("what are you upscaling?") routes to the right engine, and its pixel-art option scales by nearest neighbour, an algorithm rather than a model, so it is marked as a plain edit.
-- <!--i:document--> **Rewording.** In Assets, a small language model (SmolLM2) on your device can propose rewrites of the sentences the text check flagged, and you accept or skip each one. A saved copy that keeps any model-written sentence is flagged as AI-assisted, and that flag travels into exports as a C2PA ingredient. Fixed clean-ups from Lolly's own word list are plain edits and have no flag.
+- <!--i:document--> **Rewording.** In Assets, a small language model (SmolLM2) on your device can propose rewrites of the sentences the text check flagged, and you accept or skip each one. A saved copy that keeps any model-written sentence is flagged as AI-assisted, and that flag goes into exports as a C2PA ingredient. Fixed clean-ups from Lolly's own word list are plain edits and have no flag.
 - <!--i:sparkle--> **An AI image from anywhere.** Whether Lolly enlarged it or you generated it in Gemini or OpenAI and brought it in, the moment the file enters Lolly its declared AI origin is read from its own credential and copied onto Lolly's manifest. Stripping the original's credential afterwards does not remove the flag, because it was copied at the instant of ingest. From then on it is a fixed asset, rendered identically by every tool.
 
-We mark synthetic speech even though today's synthetic voices are audibly robotic. That tell belongs to this year's models, not to a safeguard, so the practice has to be in place before the tell disappears. Machine-readable disclosure of synthetic audio is also what transparency rules ask for; see [AI marking and the EU AI Act](/info/eu-ai-act.html).
+We mark synthetic speech even though today's synthetic voices are audibly robotic. Later models may not sound robotic, so the practice has to be in place first. Machine-readable disclosure of synthetic audio is also what transparency rules ask for; see [AI marking and the EU AI Act](/info/eu-ai-act.html).
 
 ![Assets, where an image generated in Gemini or OpenAI and brought in sits beside the brand's own assets, each tile a permanent id every tool can call](/t/url-shot?url=%2F%23%2Fa&width=1440&height=1080&dpi=96&waitMs=2600&walker=1&format=svg&dark=1&filename=aif-assets)
 
@@ -63,7 +63,7 @@ The on-device text reader (a recognition model, downloaded once) is behind **Rea
 
 Speech to text follows the same rule. An on-device speech model (Whisper) turns a recording into timed words for subtitles, and that text is not flagged as AI-generated.
 
-![The export panel's Content Credentials card, pre-ticked, so an AI-origin ingredient rides into whatever file the render becomes rather than being left behind](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools%26format%3Dpng%26options%26c2pa%3D90%26imprint%3D1&width=1440&height=900&dpi=192&waitMs=2400&walker=1&format=svg&css=%23tool-inputs%2C%23sidebar-utils%7Bdisplay%3Anone%7D&cropSelector=.export-c2pa&dark=1&filename=aif-export-cc)
+![The export panel's Content Credentials card, pre-ticked, so an AI-origin ingredient goes into the exported file](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools%26format%3Dpng%26options%26c2pa%3D90%26imprint%3D1&width=1440&height=900&dpi=192&waitMs=2400&walker=1&format=svg&css=%23tool-inputs%2C%23sidebar-utils%7Bdisplay%3Anone%7D&cropSelector=.export-c2pa&dark=1&filename=aif-export-cc)
 
 <!--i:eti-search-->
 ## Check these claims yourself

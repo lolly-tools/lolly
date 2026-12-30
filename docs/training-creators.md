@@ -8,7 +8,7 @@ You build the course on your device, and the draft and every saved package versi
 Courses are off by default. Open **Settings → Additional options** and turn on **Training and courses** to show learning modules and course exports. Turning the feature off later keeps your saved modules and course versions.
 :::
 
-A course holds ordered lessons, formatted text, images, slides, video, audio, downloadable resources and practice quizzes. Practice questions give feedback and can be retried. A learner completes the course by acknowledging each required lesson and choosing **Finish**. Scored assessments, pass marks, branching and certificates are not part of this version.
+A course has ordered lessons, formatted text, images, slides, video, audio, downloadable resources and practice quizzes. Practice questions give feedback and can be retried. A learner completes the course by acknowledging each required lesson and choosing **Finish**. Scored assessments, pass marks, branching and certificates are not part of this version.
 
 [Deliver and update a course](/info/training-delivery.html) covers choosing a format, publishing and releasing new versions.
 
@@ -25,7 +25,7 @@ A course holds ordered lessons, formatted text, images, slides, video, audio, do
 <!--i:eti-folder-plus-->
 ## Start from your project
 
-1. Open the **Projects** view, then the folder that holds your course material.
+1. Open the **Projects** view, then the folder with your course material.
 2. Choose **Export course** and review the folder's content, including nested folders. Imported files, saved tool creations and batch rows appear together. Existing learning modules add their lessons. **Open existing module** exports a module without copying the module.
 3. Use the checkboxes to choose content and **Move up** or **Move down** to set the teaching order. Unavailable content stays listed: replace it, unselect it or choose **Exclude unavailable items**. For a long selection, **Find content** locates an item; clear the search before reordering. **Select all** and **Clear selection** apply to the whole list. Enter a course title and choose **Create course from selection**.
 4. The course opens in the editor. Review the outline, add explanations, adjust the required lessons or use **Add lesson**. Folder names become section labels. Every imported item starts as required.
@@ -44,16 +44,16 @@ Wait for **Saved on this device** before closing the tab, and use **Retry save**
 <!--i:eti-layers-->
 ## Arrange the course
 
-Each lesson holds one or more pieces of content. Learners see lessons in outline order. The outline shows each lesson's content count and marks optional lessons. Select a lesson to edit its content. On a phone, open **Lessons** to organise the outline; choosing a lesson folds the outline again.
+Each lesson has one or more pieces of content. Learners see lessons in outline order. The outline shows each lesson's content count and marks optional lessons. Select a lesson to edit its content. On a phone, open **Lessons** to organise the outline; choosing a lesson folds the outline again.
 
-Text, questions and media appear on the lesson canvas. Click inside text to edit the text. **Content options**, under a visual or recording, holds its source, rendition and accessibility fields.
+Text, questions and media appear on the lesson canvas. Click inside text to edit the text. **Content options**, under a visual or recording, has its source, rendition and accessibility fields.
 
 - Drag the grip beside a lesson to change the teaching order. **Move lesson up** and **Move lesson down** are in the lesson header.
 - Click a content header to select that content. Hold the header or drag its grip to reorder. Command-click on a Mac, or Control-click elsewhere, adds or removes items, and Shift-click selects a range. Checkboxes select content too. Editing text does not select its content block.
 - Drag selected content together, or drop it onto another lesson in the outline. **Move to lesson** does the same through a destination picker. Moved content keeps its order and goes to the end of the destination.
 - The selection bar duplicates or removes several items. **Clear selection** returns to editing, and **Undo edit** restores recent changes, moves and removals included.
 - **Insert content below**, the plus between content items, adds text, designs, media, a quiz or a resource at that position. The buttons at the bottom add content at the end.
-- **Lesson options** holds **Section (optional)** and **Required for completion**. Give related lessons the same section name and keep them together. Reference material can be optional.
+- **Lesson options** has **Section (optional)** and **Required for completion**. Give related lessons the same section name and keep them together. Reference material can be optional.
 
 With a keyboard, focus a content or lesson grip and press Space or Enter to pick it up. Arrow keys, Home or End choose a position, and Space or Enter places it; Escape cancels. The content actions menu also has **Move content up**, **Move content down** and **Remove content**, and focus stays with the item as it moves.
 
@@ -90,7 +90,7 @@ Practice answers resume with the saved attempt in a browser or LMS. They never s
 <!--i:eti-images-->
 ## Add designs, slides and media
 
-Choose **Add content** inside the selected lesson. The picker shows the receiving lesson and opens the course project when there is one. Browse projects, saved creations, the library or uploads. Each addition updates the item count; choose **Done** when finished. **Create or edit** holds the photo, capture and processing shortcuts available on your device.
+Choose **Add content** inside the selected lesson. The picker shows the receiving lesson and opens the course project when there is one. Browse projects, saved creations, the library or uploads. Each addition updates the item count; choose **Done** when finished. **Create or edit** has the photo, capture and processing shortcuts available on your device.
 
 On the canvas, content shows source names, available images, saved thumbnails and media controls. A cached thumbnail is shown only when it predates the course capture. Use **Preview course** to check what a saved tool session captured. Accessibility text stays separate from the source name.
 
@@ -107,7 +107,7 @@ On the canvas, content shows source names, available images, saved thumbnails an
 
 The learner's browser must support the media encoding; convert anything it cannot play before publishing. A tool with no suitable saved output cannot be added directly: export finished recordings and file-based utility results first, then add the files. Animated GIF and APNG imports must be converted to video.
 
-Still pages carry only their visual appearance, so add equivalent explanations as lesson text. Interactive elements inside a design become part of the exported visual or video; learner navigation and completion buttons stay native controls.
+Still pages keep only their visual appearance, so add equivalent explanations as lesson text. Interactive elements inside a design become part of the exported visual or video; learner navigation and completion buttons stay native controls.
 
 <!--i:eti-refresh-->
 ## Edit or refresh a source
@@ -168,12 +168,12 @@ Choose **Export course** at the top of the course editor. The dialog has three s
 - <!--i:download--> **Download.** A successful check shows the exact package size. Review the handoff instructions, enter version notes and choose **Save version and download ZIP**. Lolly stores the exact checked package on this device before asking the browser to download the package.
 :::
 
-Keep the ZIP and the **Download handoff report** with your delivery record. The report holds the version, checksum, destination, LMS preset, size and any remaining review items.
+Keep the ZIP and the **Download handoff report** with your delivery record. The report lists the version, checksum, destination, LMS preset, size and any remaining review items.
 
 The ZIP contains a launch page, the learner player and the finished content; LMS targets also contain the chosen manifest. No authoring credentials are included.
 
 ::: details Checking, cancelling and the size limits
-The check can be cancelled, and cancelling never creates a partial package. **Continue editing** closes the dialog while the check carries on. Changing the draft cancels a running check. Leaving the module cancels an unfinished check; reopen **Export course** to see a completed one. Changing the content, format or destination needs another check.
+The check can be cancelled, and cancelling never creates a partial package. **Continue editing** closes the dialog while the check continues. Changing the draft cancels a running check. Leaving the module cancels an unfinished check; reopen **Export course** to see a completed one. Changing the content, format or destination needs another check.
 
 After a version is saved, **Download ZIP again** fetches the same finished package. **Download help** has recovery controls that do not render again, including a choice of save location where the browser supports one. A download request does not prove that the file reached the disk, so check your download location. **Saved versions**, under the editor, recovers a package after you reopen the module.
 

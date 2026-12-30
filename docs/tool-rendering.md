@@ -5,7 +5,7 @@
 <!--i:eti-code-->
 ## The template (`template.html`)
 
-Templates are Handlebars and **logic-less by design**, so people who are not programmers can read and change them. Logic goes in `hooks.js`.
+Templates are Handlebars and **logic-less**, so people who are not programmers can read and change them. Logic goes in `hooks.js`.
 
 ```html
 <div class="my-tool">
@@ -24,7 +24,7 @@ Templates are Handlebars and **logic-less by design**, so people who are not pro
 - `{{value}}` - HTML-escapes by default. Always use this for user input.
 - `{{{value}}}` - raw, no escape. Only for trusted, system-generated HTML.
 - Block helpers: `{{#if}}`, `{{#each}}`, `{{#unless}}`. No arbitrary JS.
-- `{{@canvasSize.width}}` and `{{@canvasSize.height}}` - the tool's current size in CSS pixels (engine v1.293): the export size someone chose, else the manifest's `render.width` and `render.height`. A tool that prints the size declares `render.followsCanvasSize`, so the canvas redraws when the size changes ([When the canvas size changes](/info/tool-hooks.html#when-the-canvas-size-changes)).
+- `{{@canvasSize.width}}` and `{{@canvasSize.height}}` - the tool's current size in CSS pixels (engine v1.293): the export size someone chose, else the manifest's `render.width` and `render.height`. A tool that prints the size sets `render.followsCanvasSize`, so the canvas redraws when the size changes ([When the canvas size changes](/info/tool-hooks.html#when-the-canvas-size-changes)).
 
 `wordmark` is about as small as a template gets: one string, one face, one weight. The picture below comes from the link's parameters in `{{ }}` slots.
 
@@ -37,7 +37,7 @@ Templates are Handlebars and **logic-less by design**, so people who are not pro
 | `{{default x "fallback"}}` | `x` unless it's null/undefined, then the fallback. |
 | `{{upper s}}` / `{{lower s}}` | Upper/lower-case a string. |
 | `{{eq a b}}` | Strict equality - use inside a condition, e.g. `{{#if (eq kind "note")}}`. |
-| `{{markdown body}}` | Render a **small Markdown subset** to safe HTML: `#`…`######` headings, `**bold**`, `*italic*`, `~~strike~~`, bullet and numbered lists, pipe tables (`<table class="md-table">`, with `md-align-left`, `md-align-center` or `md-align-right` on an aligned column's cells, for your stylesheet to draw), `[label](url)` links and `![alt](url)` images. Author text is HTML-escaped **before** any tag is introduced, and link/image URLs are scheme-allowlisted (links: http/https/mailto/tel; images add data:/blob:). Any other URL renders as plain text. Images carry `class="md-image"` so a tool can size them. A list whose lines start with `>`, `<`, `^` or `v` gets a per-direction class (`md-arrow`, `md-arrow-left`, `md-arrow-up`, `md-arrow-down`) for matching arrow markers. The output is already safe HTML, so `{{markdown body}}` and `{{{markdown body}}}` both work. Used for `blocks` bodies, `table` cells and pasted Markdown. |
+| `{{markdown body}}` | Render a **small Markdown subset** to safe HTML: `#`…`######` headings, `**bold**`, `*italic*`, `~~strike~~`, bullet and numbered lists, pipe tables (`<table class="md-table">`, with `md-align-left`, `md-align-center` or `md-align-right` on an aligned column's cells, for your stylesheet to draw), `[label](url)` links and `![alt](url)` images. Author text is HTML-escaped **before** any tag is introduced, and link/image URLs are scheme-allowlisted (links: http/https/mailto/tel; images add data:/blob:). Any other URL renders as plain text. Images have `class="md-image"` so a tool can size them. A list whose lines start with `>`, `<`, `^` or `v` gets a per-direction class (`md-arrow`, `md-arrow-left`, `md-arrow-up`, `md-arrow-down`) for matching arrow markers. The output is already safe HTML, so `{{markdown body}}` and `{{{markdown body}}}` both work. Used for `blocks` bodies, `table` cells and pasted Markdown. |
 | `{{arrow text}}` | A leading `>` `<` `^` `v` becomes `→ ← ↑ ↓` (for directional labels). |
 | `{{asset ref}}` | The resolved URL of an asset input. Use in `src`/`href`. |
 | `{{asset ref "width"}}` | A specific field of the asset (`width`, `height`, …). |
@@ -45,7 +45,7 @@ Templates are Handlebars and **logic-less by design**, so people who are not pro
 | `{{framing "imageFraming"}}` | Emits the placement style and overlay marker for a framed image. Takes the framing input's **id**; see [Framing an image](/info/tool-structured-inputs.html#framing-an-image-one-pattern-every-tool). |
 | `{{icsStamp d}}` / `{{rfcText s}}` / `{{csvCell s}}` | Data-format escaping for the sibling text templates; see [Data formats](#data-formats-json-csv-ics-vcf) below. |
 
-**Emoji need nothing from you.** The runtime draws every emoji in the rendered text from the emoji set the person chose, as pinned vector artwork, after every paint and again at export. That covers emoji typed into a field, in a `blocks` body or written into the template as a default. The same link therefore looks the same on a phone, in the CLI and in a PDF. Where no set is chosen, or the set lacks a glyph, a neutral placeholder is drawn, never a system glyph. On a device with no set at all, the characters are left as the template wrote them. A template whose **root** is an `<svg>` is skipped whole, because SVG cannot put a picture inside a line of text. The export records one source ingredient in the file's Content Credentials for each distinct glyph it placed, so the set's licence travels with the file.
+**Emoji need nothing from you.** The runtime draws every emoji in the rendered text from the emoji set the person chose, as pinned vector artwork, after every paint and again at export. That covers emoji typed into a field, in a `blocks` body or written into the template as a default. The same link therefore looks the same on a phone, in the CLI and in a PDF. Where no set is chosen, or the set lacks a glyph, a neutral placeholder is drawn, never a system glyph. On a device with no set at all, the characters are left as the template wrote them. A template whose **root** is an `<svg>` is skipped whole, because SVG cannot put a picture inside a line of text. The export records one source ingredient in the file's Content Credentials for each distinct glyph it placed, so the file has a record of the set's licence.
 
 The web sidebar adds an **Insert emoji** button to plain text, long text and plain block text fields, and a table column declared with `columnEditors: ["emoji"]` opens the same picker for its cells. URL, number, read-only and managed fields keep their usual controls. The picker asks for an emoji set on first use, can remember the set for new work and respects a set a document or link already pins.
 
@@ -59,18 +59,18 @@ A template may paint into a `<canvas>` instead of markup, as `synth`, `gradient`
 | **The frame clock** | For animated output (GIF, APNG, animated WebP and frame-by-frame video), store `canvas.__lollyFrameRender = function (t) { … }` on the canvas element. It renders the exact frame at loop time `t` in `[0, 1)`; a still calls it with `0`, as set out below the table. While the shell drives frames it sets `canvas.__lollyFrameDriven = true`, so stop your own `requestAnimationFrame` loop from advancing while the flag is set. | The export cannot ask for an exact frame. A function stored on `window` instead of the canvas leaks across tool navigation. |
 | **Real-time video** | Mark the canvas `data-capture-stream`, and WebM or MP4 export records it live through `captureStream()` instead of frame by frame. | A self-looping animation is recorded frame by frame instead of as one continuous loop with no cut at the join. |
 
-The frame clock also receives two optional arguments: the clip length in seconds and the export's pixel size as `{ width, height }`. A function that declares only `t` ignores them. During a clip every call carries both, including the extra calls an export makes to find which parts of the frame stay still and the repaint that follows. A template drawn in markup can still carry a clock: give it a 0 by 0 `<canvas>` that paints nothing, as Growth and Certificate do.
+The frame clock also receives two optional arguments: the clip length in seconds and the export's pixel size as `{ width, height }`. A function that declares only `t` ignores them. During a clip every call passes both, including the extra calls an export makes to find which parts of the frame stay still and the repaint that follows. A template drawn in markup can still have a clock: give it a 0 by 0 `<canvas>` that paints nothing, as Growth and Certificate do.
 
 A raster still (PNG, JPEG, WebP, AVIF, JPEG XL, TIFF, BMP and CMYK TIFF, and each size of an icon) calls every clock once with `t` 0, no clip length and the file's pixel size, after your `beforeExport` hook has run, and sets `__lollyFrameDriven` only while it makes that picture.
 
-The other stills read the page as it stands, unless your clock declares a still pose. Set `stillPose` on the function when `t` 0 with no clip length draws the finished piece:
+The other stills read the page as it stands, unless your clock has a still pose. Set `stillPose` on the function when `t` 0 with no clip length draws the finished piece:
 
 ```js
 canvas.__lollyFrameRender = function (t, clipSec) { /* … */ };
 canvas.__lollyFrameRender.stillPose = true;
 ```
 
-Certificate declares one, so a print file never catches a moment of its reveal.
+Certificate has one, so a print file never catches a moment of its reveal.
 
 ::: details Which stills a still pose holds, and which it does not
 For a clock with `stillPose`, an SVG, SVGZ, PDF, CMYK PDF, Penpot, EPS (RGB and CMYK), EMF, WMF, DXF, Word, OpenDocument, PowerPoint, HTML, Markdown or plain-text still does two more things:
@@ -78,12 +78,12 @@ For a clock with `stillPose`, an SVG, SVGZ, PDF, CMYK PDF, Penpot, EPS (RGB and 
 - **It poses your tool first.** The shell sets the flag and calls the clock once, with `t` 0 and no size, before anything else in the export runs, including your `beforeExport` hook. The hook therefore sees the finished pose. A capture outside a tool's export, such as the docs pipeline's page capture, makes the same call before it reads the page.
 - **It keeps your tool still until the file is written.** The flag stays set while the export reads the page and is cleared afterwards, so your own loop cannot move a part under the export.
 
-**Not held, declared or not:** clips (GIF, APNG, animated WebP, animated SVG, WebM and MP4, which drive the clock frame by frame), sound, Lottie, IDML, Premiere XML and data files (JSON, CSV, calendar, contact, subtitle, stylesheet and palette files, and Markdown from a `template.md`). A ZIP or a Linux package holds each file inside under that file's own format. A sequence stage's still is the frame at its playhead, so the shell leaves the stage alone.
+**Not held, declared or not:** clips (GIF, APNG, animated WebP, animated SVG, WebM and MP4, which drive the clock frame by frame), sound, Lottie, IDML, Premiere XML and data files (JSON, CSV, calendar, contact, subtitle, stylesheet and palette files, and Markdown from a `template.md`). In a ZIP or a Linux package, each file follows the rule for its own format. A sequence stage's still is the frame at its playhead, so the shell leaves the stage alone.
 
 CLI, TUI and MCP renders that go through the web shell get the same treatment.
 :::
 
-Leave `stillPose` off when `t` 0 is not a finished piece. Growth's `t` 0 is the bare seed, and a flat Lolly Chart's is the first frame of its entrance, which would land over the poster its `beforeExport` hook poses for SVG, SVGZ and PDF and over the self-animating SVG the hook builds for a chart with a frame column. Without the declaration those stills never call the clock or set the flag, and they read the page as your own loop left the page. Chart's 3-D scenes do declare the pose: at `t` 0 with no clip length, their clock draws the finished scene, with every bar grown and the camera at its starting angle. A directed cinematic chart (a spotlight tour, a countdown, a pull-back reveal, a gate tunnel or a terrain flight) declares the pose too, and its still is the closing wide shot.
+Leave `stillPose` off when `t` 0 is not a finished piece. Growth's `t` 0 is the bare seed, and a flat Lolly Chart's is the first frame of its entrance, which would draw over the poster its `beforeExport` hook poses for SVG, SVGZ and PDF and over the self-animating SVG the hook builds for a chart with a frame column. Without the declaration those stills never call the clock or set the flag, and they read the page as your own loop left the page. Chart's 3-D scenes do set the pose: at `t` 0 with no clip length, their clock draws the finished scene, with every bar grown and the camera at its starting angle. A directed cinematic chart (a spotlight tour, a countdown, a pull-back reveal, a gate tunnel or a terrain flight) sets the pose too, and its still is the closing wide shot.
 
 **GPU rendering (WebGL, WebGPU).** Never let the export path read a GPU canvas directly. A WebGPU canvas is cleared as soon as its frame is presented and has no `preserveDrawingBuffer`, so a later read is blank. A WebGL canvas survives the read only with `preserveDrawingBuffer: true`, which costs memory and a copy per frame. Render into a detached scratch canvas instead, and draw that canvas onto the visible 2D canvas inside the same frame callback:
 
@@ -96,7 +96,7 @@ gpu.width = view.width; gpu.height = view.height;
 function present() { ctx.clearRect(0, 0, view.width, view.height); ctx.drawImage(gpu, 0, 0); }
 ```
 
-Call `present()` at the end of every render, including inside `__lollyFrameRender`. The visible canvas then always holds the last frame, every export reader sees pixels and the tool can use WebGPU or WebGL 2. The web shell needs WebGPU to start, so WebGL 2 is the fallback for a tool that cannot get a working WebGPU device. `3d` does this with three.js's `WebGPURenderer({ forceWebGL })`, falls back when there is no adapter or the device fails to start, and reports its choice as `data-backend` on the canvas. Feature-detect with `navigator.gpu.requestAdapter()`: an adapter that resolves to `null` means no WebGPU, whatever `navigator.gpu` says.
+Call `present()` at the end of every render, including inside `__lollyFrameRender`. The visible canvas then always has the last frame, every export reader sees pixels and the tool can use WebGPU or WebGL 2. The web shell needs WebGPU to start, so WebGL 2 is the fallback for a tool that cannot get a working WebGPU device. `3d` does this with three.js's `WebGPURenderer({ forceWebGL })`, falls back when there is no adapter or the device fails to start, and reports its choice as `data-backend` on the canvas. Feature-detect with `navigator.gpu.requestAdapter()`: an adapter that resolves to `null` means no WebGPU, even when `navigator.gpu` exists.
 
 <!--i:eti-palette-->
 ## Styles (`styles.css`)
@@ -105,7 +105,7 @@ Styles are scoped automatically. Write top-level selectors for your own classes.
 
 ### Design system colours in templates and styles
 
-The canvas carries the design system's colours as CSS custom properties, so a template or `styles.css` can use them with no hook. The colours follow the artefact's look (light or dark) and colourway. When the person chooses another colourway or look, every variable below takes the new colour as the tool redraws.
+The canvas has the design system's colours as CSS custom properties, so a template or `styles.css` can use them with no hook. The colours follow the artefact's look (light or dark) and colourway. When the person chooses another colourway or look, every variable below takes the new colour as the tool redraws.
 
 A tool written for any design system reads these seven:
 
@@ -119,14 +119,14 @@ A tool written for any design system reads these seven:
 | `--brand-muted` | Quieter text |
 | `--brand-edge` | Rules and borders |
 
-The rest depend on what the design system holds:
+The rest depend on what the design system has:
 
 | Variable | Holds |
 | --- | --- |
 | `--brand-lead-1` to `--brand-lead-<n>` | Every colourway's lead in the artefact's look, canonical first |
-| `--brand-lead-count` | How many lead variables the canvas carries |
-| `--brand-<id>` | A [colour role](/info/brand-studio.html#colour-roles-what-the-colours-are-called) the design system declares, by the role's permanent id, such as `--brand-accent` |
-| `--brand-on-<id>` | The colour that sits on that role, worked out by Lolly unless the token file states one |
+| `--brand-lead-count` | How many lead variables the canvas has |
+| `--brand-<id>` | A [colour role](/info/brand-studio.html#colour-roles-what-the-colours-are-called) the design system has, by the role's permanent id, such as `--brand-accent` |
+| `--brand-on-<id>` | The colour used on top of that role, worked out by Lolly unless the token file states one |
 | `--brand-token-<hex>` | Any colour token, by its path |
 
 ::: warning Always give a fallback
@@ -143,7 +143,7 @@ Both shells paint the variables from the same token reads, in the artefact's loo
 A colour role's id is permanent. Renaming the role changes only its display name, and `--brand-<id>` keeps the same name. Ids that would clash with a variable Lolly paints for itself cannot be role ids: `on-` and `token-` names, `lead-count`, `warn` and `warn-ink`. A slot a role fills keeps its own variable, so on a design system whose role Main fills the lead colour, `--brand-primary` and `--brand-main` hold the same colour.
 :::
 
-The lead variables exist only when the design system has two or more colourways, and a canvas carries at most 16 of them. With one colourway there are none. This rule draws a second stripe in the second lead, or in the partner colour when there is no family:
+The lead variables exist only when the design system has two or more colourways, and a canvas has at most 16 of them. With one colourway there are none. This rule draws a second stripe in the second lead, or in the partner colour when there is no family:
 
 ```css
 .stripe + .stripe { background: var(--brand-lead-2, var(--brand-secondary, #444)); }
@@ -151,18 +151,18 @@ The lead variables exist only when the design system has two or more colourways,
 
 The web shell and the CLI paint the same variables, and the lead variables come from one engine function in both, so a template renders the same in each. A Lolly Design page the CLI draws with no browser reads the variables too: `var(--brand-primary, #1e293b)` draws the design system's colour, and the fallback draws only when no token has that name. A variable with no fallback and no matching token sends the page to the browser tier ([Render with the CLI](/info/cli-rendering.html#a-lolly-design-deck-with-no-browser)). Until 2026-11-06 that route drew the fallback on every design system, so a CLI SVG, SVGZ or outlined PDF of a Design template used the template's own colours.
 
-A role's variable exists only on a design system that declares that role, so a tool meant for any design system reads the slots above and leaves a role's name to the person choosing a colour. For a colour input that offers only the colourway leads, see [Colourway leads as swatches](/info/tool-inputs.html#colourway-leads-as-swatches). A tool whose colours are its content can opt out of colourway switching with `tokenAxes` ([Colours that are the content](/info/tool-manifest.html#colours-that-are-the-content)).
+A role's variable exists only on a design system that has that role, so a tool meant for any design system reads the slots above and leaves a role's name to the person choosing a colour. For a colour input that offers only the colourway leads, see [Colourway leads as swatches](/info/tool-inputs.html#colourway-leads-as-swatches). A tool whose colours are its content can opt out of colourway switching with `tokenAxes` ([Colours that are the content](/info/tool-manifest.html#colours-that-are-the-content)).
 
 ### Design system fonts in templates, styles and hooks
 
-A tool sets its text in the design system's fonts, never in a font of its own. The canvas carries the fonts as two CSS custom properties:
+A tool sets its text in the design system's fonts, never in a font of its own. The canvas has the fonts as two CSS custom properties:
 
 | Variable | Holds |
 | --- | --- |
 | `--font-brand` | The text font (`font.brand`) |
 | `--font-mono` | The mono font for code, data and readouts (`font.mono`) |
 
-A design system that declares no text font or no mono font gets the app's default, SUSE or SUSE Mono. Still give a fallback, as in `var(--font-brand, 'SUSE', ui-sans-serif, system-ui, sans-serif)` or `var(--font-mono, 'SUSE Mono', ui-monospace, monospace)`, because a copy of the file outside the app has no variables.
+A design system with no text font or no mono font gets the app's default, SUSE or SUSE Mono. Still give a fallback, as in `var(--font-brand, 'SUSE', ui-sans-serif, system-ui, sans-serif)` or `var(--font-mono, 'SUSE Mono', ui-monospace, monospace)`, because a copy of the file outside the app has no variables.
 
 Three places cannot read a CSS variable and need the font names instead:
 
@@ -191,7 +191,7 @@ The SVG and PDF exporter reads each element's computed style and writes the elem
 | `overflow: hidden`; `clip-path` with `circle()`, `ellipse()`, `inset()` or `polygon()` | Kept as a clip. `clip-path: url()` or `path()` rasterises. |
 | `mask-image`, `mask` | Raster. |
 | `backdrop-filter` | A plain `blur()` is kept in snapshot exports; anything richer rasterises. |
-| Text | Outlined to paths with the real font, including `-webkit-text-stroke` and `paint-order`. Letters that font lacks come from the later fonts in its `font-family` stack, as in a browser, then from an on-demand [fallback font](/info/fallback-fonts.html); the export notice says which fallback font drew them. A line holding a character none of these fonts has stays live `<text>` in SVG, which then needs a font on the viewer's machine. In PDF that text goes in as a picture from the browser's own text renderer, and the export notice lists its scripts. Right-to-left lines keep the browser's order either way: an outline is shaped in visual order, and a live `<text>` states `direction="rtl"` and sits on the line's right edge. |
+| Text | Outlined to paths with the real font, including `-webkit-text-stroke` and `paint-order`. Letters that font lacks come from the later fonts in its `font-family` stack, as in a browser, then from an on-demand [fallback font](/info/fallback-fonts.html); the export notice shows which fallback font drew them. A line with a character none of these fonts has stays live `<text>` in SVG, which then needs a font on the viewer's machine. In PDF that text goes in as a picture from the browser's own text renderer, and the export notice lists its scripts. Right-to-left lines keep the browser's order: an outline is shaped in visual order, and a live `<text>` states `direction="rtl"` and sits on the line's right edge. |
 | `background-image` | Gradients become real gradients and a single image an `<image>`; `conic-gradient` rasterises. |
 | `transform` | 2-D transforms are kept. 3-D (`rotateY`, `perspective`) is not. |
 
@@ -199,19 +199,19 @@ The `penpot` format keeps the same vector set, as editable Penpot shapes instead
 
 ### Motion that stays in the SVG
 
-An HTML template reaches the SVG file as flat vector groups, so its CSS animation does not come along by itself. A tool can ask for one animation to stay on an element by marking the element:
+An HTML template reaches the SVG file as flat vector groups, so its CSS animation is not included by default. A tool can ask for one animation to stay on an element by marking the element:
 
 ```html
 <span class="word" data-svg-motion="my-rise 400ms cubic-bezier(0.05,0.7,0.1,1) 80ms">Word</span>
 ```
 
-The value is the name of an `@keyframes` rule in your `styles.css`, then a duration in milliseconds, an easing and a delay in milliseconds, in that order. Anything else is ignored. A part of an inline `<svg>` in the template can carry the attribute too, as Timezone's reveal does. The element needs a box of its own, so inline text wants `display: inline-block`. Lengths in the keyframes are best in `em`, which the file resolves against the element's font size.
+The value is the name of an `@keyframes` rule in your `styles.css`, then a duration in milliseconds, an easing and a delay in milliseconds, in that order. Anything else is ignored. A part of an inline `<svg>` in the template can have the attribute too, as Timezone's reveal does. The element needs a box of its own, so inline text wants `display: inline-block`. Lengths in the keyframes are best in `em`, which the file resolves against the element's font size.
 
 The attribute plays nothing on the page, because the file and the canvas have different clocks. Three rules keep them apart:
 
 - **The page at rest is the finished piece.** Give an element its animation only during playback. A still export reads the page at rest, so a PNG or a PDF never catches an empty first frame. Declare a frame clock with `stillPose` as set out above, and have the clock arm the animations during a clip and take them away for a still.
 - **The plain SVG export keeps the motion.** Formats derived from the walk, such as Penpot, EMF and DXF, get one finished picture. In an `<img>`, where nothing can seek the animation, the file shows the finished picture too. Opened on its own in a browser, the file plays once and holds.
-- **Say how long the piece lasts.** Put `data-clip-ms` on the stage. The export's Duration field follows the value, and a box in Lolly Design gets a clip that long. Design's timeline then seeks the animation, so the frame on the board is the frame the video export draws.
+- **Set how long the piece lasts.** Put `data-clip-ms` on the stage. The export's Duration field follows the value, and a box in Lolly Design gets a clip that long. Design's timeline then seeks the animation, so the frame on the board is the frame the video export draws.
 
 Quote is a working example.
 
@@ -254,8 +254,8 @@ Some tools export data beside the rendered image: a calendar invite, a contact c
   - `{{icsStamp meetingTime}}` - a `date`/`datetime-local` value → iCalendar basic form (`20260915T143000`).
   - `{{rfcText x}}` - escape an iCalendar (RFC 5545) **or** vCard (RFC 6350) text field (`\` `;` `,` newline).
   - `{{csvCell x}}` - quote a CSV field per RFC 4180 only when needed.
-- **`ttml` / `scc`** - broadcast captions from a sibling template. Unlike `srt` and `vtt`, the template does not carry the file text: `template.ttml` or `template.scc` is `{{{cuesJson}}}`, a JSON list of `{start, end, text}` cues in seconds (or `{"cues": [...]}`), and the engine writes the file. SCC refuses a caption with a character CEA-608 cannot carry. TTML downloads as `application/ttml+xml`, SCC as `text/plain`.
-- **`srt` / `vtt`** (v1.150) - the same sibling-template mechanism, for subtitle sidecars: ship `template.srt` or `template.vtt`. The cue text itself is a hook extra (a captions tool already holds one in its target input), so the template is usually a single `{{captions}}`. SRT downloads as `text/plain` (SubRip has no registered MIME), WebVTT as `text/vtt`.
+- **`ttml` / `scc`** - broadcast captions from a sibling template. Unlike `srt` and `vtt`, the template does not contain the file text: `template.ttml` or `template.scc` is `{{{cuesJson}}}`, a JSON list of `{start, end, text}` cues in seconds (or `{"cues": [...]}`), and the engine writes the file. SCC refuses a caption with a character CEA-608 cannot encode. TTML downloads as `application/ttml+xml`, SCC as `text/plain`.
+- **`srt` / `vtt`** (v1.150) - the same sibling-template mechanism, for subtitle sidecars: ship `template.srt` or `template.vtt`. The cue text itself is a hook extra (a captions tool already has one in its target input), so the template is usually a single `{{captions}}`. SRT downloads as `text/plain` (SubRip has no registered MIME), WebVTT as `text/vtt`.
 - **`css` / `scss` / `gpl`** - the same sibling-template mechanism, for palette output: ship `template.css`, `template.scss` or `template.gpl`. `color-palette` is the reference (its `ase` sibling is binary, so that one comes from an `exportStill` hook instead of a template).
 
 Example `template.ics` (see `community/meeting-planner/`):

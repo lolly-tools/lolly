@@ -44,7 +44,7 @@ Start with *find*, *show* or *open* to see assets and places in the app first. S
 <!--i:eti-pen-->
 ## Changing what is open
 
-With a tool or a Design document open, type the change in Ask or in [Lolly Search](/info/search.html).
+With a tool or Lolly Design open, type the change in Ask or in [Lolly Search](/info/search.html).
 
 | To do this | Type |
 |---|---|

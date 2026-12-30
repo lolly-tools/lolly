@@ -73,14 +73,14 @@ files and organise outputs in folders.
 
 The list shows each invitation's inviter, expiry and whether any document connection is live.
 The inviter or a project manager can revoke an invitation, which also closes its document
-connections. An archived project allows reads only. One person can hold at most 16 active
+connections. An archived project allows reads only. One person can have at most 16 active
 document and project invitations combined.
 
 <!--i:eti-history-->
 ## Invite an agent to your whole account
 
 An account invitation lets an agent act for you across this instance, with the permissions you
-hold at the moment of each call.
+have at the moment of each call.
 
 1. In Lolly, open **Ask Lolly** and choose **Invite agent**.
 2. Name the agent, choose **Viewer** or **Editor** and an expiry from one hour to seven days.
@@ -91,7 +91,7 @@ a tool you may not use refuses the agent in the same words.
 
 | Tool | What it does |
 |---|---|
-| `read_profile` | Says who the agent acts for and the policy that applies |
+| `read_profile` | Shows who the agent acts for and the policy that applies |
 | `list_projects`, `list_project_sessions`, `read_session` | Reads your projects and saved sessions |
 | `list_tools`, `describe_tool`, `validate`, `resolve_intent` | Finds a tool and checks input values |
 | `render_tool`, `get_render`, `get_render_output`, `cancel_render` | Makes a file, on a host that runs renders |
@@ -132,7 +132,7 @@ Collaborators see the agent's name and its inviter in the room. The audit trail 
 invitation and revocation by the member, the agent's connections and disconnections and every
 authenticated tool call, including reads, refused calls and partly accepted edit batches.
 
-Agent events carry `agentId`, `agentLabel`, `invitedBy` (`user:<id>`), `actingFor`, and the
+Agent events include `agentId`, `agentLabel`, `invitedBy` (`user:<id>`), `actingFor`, and the
 project or document scope from the server's invitation record. Tool-call events add the tool
 name, the outcome and operation counts where available. Credentials and document arguments are
 never copied into them. Project operations made through REST keep the same attribution.
@@ -239,7 +239,7 @@ document contents.
 The Agents inventory shows the last client report in the selected period. Unknown clients keep
 the application name they sent; older or unnamed connections show **Not reported**. Search and
 CSV export include the client, its version and any model the client reported. Activity badges
-appear only on requests that carried that report. Older tool calls are not labelled later.
+appear only on requests with that report. Older tool calls are not labelled later.
 
 ::: details Recognised clients and models
 Recognisable marks: Claude, Codex, Gemini, Qwen, GLM, DeepSeek, Jev, Laya, Kolibri and Mistral

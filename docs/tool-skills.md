@@ -31,7 +31,7 @@ skill/workflow.md
 }
 ```
 
-References must be Markdown or JSON paths inside `skill/`, with no path traversal. The generated `reference/inputs.json` holds the tool's input definitions.
+References must be Markdown or JSON paths inside `skill/`, with no path traversal. The generated `reference/inputs.json` has the tool's input definitions.
 
 | Limit | Value |
 | --- | --- |
@@ -46,7 +46,7 @@ An incompatible or malformed authored skill falls back to the manifest baseline,
 
 - **On the docs site.** The overall skill is at `/info/skills/lolly/SKILL.md`. Public tool skills are at `/info/skills/tools/<id>/SKILL.md`, each with a `metadata.json`, and `/info/skills/tools/index.json` lists them. The metadata records the tool version, the compatible version range, the skill revision and each reference file with its byte size and SHA-256 hash.
 - **Over MCP.** The resources are `lolly://skill` and `lolly://tool/{id}/skill`. The second resolves the tool the server has mounted and includes the reference contents.
-- **In tool bundles and offline pins**, which carry authored guidance and references. A generated baseline needs only the installed manifest.
+- **In tool bundles and offline pins**, which include authored guidance and references. A generated baseline needs only the installed manifest.
 
 Copied agent instructions embed the compatible guidance and name its version. Public links help agents discover skills; they are not the authority over a private or installed revision.
 
@@ -57,9 +57,9 @@ In the app, **Share** lets a person name an agent and copy instructions for that
 
 For live editing, the agent uses the adapter and capabilities the open editor reports. A Lolly Design layer adapter supports layer operations, and an input adapter supports the declared JSON input values. File bytes and device actions need their own supported routes. A read-only grant refuses changes at the operation boundary. The agent reads the current revision, checks the document's identity and inspects the result after each permitted change. The live context supplies the open editor's effective design system.
 
-A design system's own guidance is a separate layer: the brand's standards, one skill per discipline, carried with the design system. Copied instructions link the public brand skills that apply to the tool. See [Brand skills](/info/brand-skills.html).
+A design system's own guidance is a separate layer: the brand's standards, one skill per discipline, kept with the design system. Copied instructions link the public brand skills that apply to the tool. See [Brand skills](/info/brand-skills.html).
 
 <!--i:eti-refresh-->
 ## Regenerate after a change
 
-Run `node scripts/gen-agent-skill.ts` after changing authored guidance or manifests; `--check` verifies every public output and the overall `.claude` copy. Public generation reads the community and lolly-start packs by name, so a private pack on your machine cannot add guidance to the public index. Pack materialisation and catalog signing carry tool-local files through the existing content paths.
+Run `node scripts/gen-agent-skill.ts` after changing authored guidance or manifests; `--check` verifies every public output and the overall `.claude` copy. Public generation reads the community and lolly-start packs by name, so a private pack on your machine cannot add guidance to the public index. Pack materialisation and catalog signing include tool-local files through the existing content paths.

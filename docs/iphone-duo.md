@@ -42,7 +42,7 @@ You can fold or turn the phone while you work. Your selection and zoom stay the 
 ## Good to know
 
 - [Supported environments](/info/supported-environments.html) lists the devices we have checked. iPhone Duo is not on the list yet.
-- The app needs iOS 26 or later. The table layout works in the app, on iOS 27.1 or later.
+- The app needs iOS 26 or later. The layout for standing on a table works in the app, on iOS 27.1 or later.
 - Two Lolly windows side by side need version 1.3.2 of the app or later.
 - For files, Siri and sharing, read [Lolly on iPhone](/info/iphone.html).
 

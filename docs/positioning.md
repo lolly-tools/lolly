@@ -77,7 +77,7 @@ Adventurous design survives the guard-rails. This poster-grade city map is true 
 
 **Lolly saves time, attention and tokens.** A model can help with the first file, and a tool makes the rest without one.
 
-Most "AI creative" pitches put the model on the wrong side of an old line. Scribes and illuminators settled where it falls. You work loose on the sketch, where anything can be tried and nothing is committed. Then you go to the printing press, which commits. The sketches were where the art was, and the press was how it travelled, and the printed work could be trusted because the press kept its promise on every pull.
+Most "AI creative" pitches put the model on the wrong side of an old line. Scribes and illuminators settled where it falls. You work loose on the sketch, where anything can be tried and nothing is committed. Then you go to the printing press, which commits. The sketches were where the art was, and the press was how it spread, and the printed work could be trusted because every pull was the same.
 
 Lolly is the press. Bring whatever you like to the ideas, a model, a designer or a rough drawing, but the moment an idea has to become many files it goes through something that renders the same way every time, from inputs anyone can read back. The comparison above is really about who makes that committed step repeatable.
 
@@ -86,12 +86,12 @@ Lolly is the press. Bring whatever you like to the ideas, a model, a designer or
 <!--i:eti-tag-->
 ## Free forever
 
-**If it renders on your device, it is free forever.** The engine, the shells, the tools and the formats are open source, and a released version cannot be taken back. Lolly Work is open source too. An organisation pays for the infrastructure and operation it chooses, with no per-seat or per-render software licence charge for self-hosting. [Questions & answers](/info/faq.html) tells the story behind the promise.
+**If it renders on your device, it is free forever.** The engine, the shells, the tools and the formats are open source, and a released version cannot be taken back. Lolly Work is open source too. An organisation pays for the infrastructure and operation it chooses, with no per-seat or per-render software licence charge for self-hosting. [Questions & answers](/info/faq.html) has the background.
 
 <!--i:eti-map-pin-->
 ## Where your content lives
 
-Lolly's creative work can run on hardware you own, and its design tokens, fonts, logos and tools are files you can keep. With Lolly Work, shared projects, assets, policy and audit records live in storage your organisation configures. [Trust](/info/trust.html) explains why that matters, and the [Privacy Policy](/info/privacy.html) and [Verify It Yourself](/info/verify-yourself.html) let you check the claim rather than take our word.
+Lolly's creative work can run on hardware you own, and its design tokens, fonts, logos and tools are files you can keep. With Lolly Work, shared projects, assets, policy and audit records are in storage your organisation configures. [Trust](/info/trust.html) explains why that matters, and the [Privacy Policy](/info/privacy.html) and [Verify It Yourself](/info/verify-yourself.html) let you check the claim.
 
 <!--i:eti-grid-->
 ## Tool by tool

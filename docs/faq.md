@@ -60,7 +60,7 @@ Add the photo to **Assets**, open the photo and choose **Remove background…**.
 
 ## Can I share my work as a file instead of a link?
 
-Yes. Choose a **.lolly** file in the Share dialog when the piece has your own photos or a lot of text. One file holds the design, its images and, if you choose, the tool.
+Yes. Choose a **.lolly** file in the Share dialog when the piece has your own photos or a lot of text. One file has the design, its images and, if you choose, the tool.
 
 Your name goes in only if your profile allows that. Licensed art is left out unless you include the art yourself. [Sharing your work](/info/using.html#sharing-your-work) explains each choice.
 

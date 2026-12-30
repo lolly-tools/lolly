@@ -27,7 +27,7 @@ Credentials are separate from neural watermarking and are not governed here.
 AI runs only when both of these allow a feature:
 
 ::: figure work-ai-two-keys
-The deployment's capability list and the console switch must both allow a feature; the shell then holds a 60-second lease it renews every 30 seconds.
+The deployment's capability list and the console switch must both allow a feature; the shell then has a 60-second lease, renewed every 30 seconds.
 :::
 
 1. **The deployment's approval ceiling**, in the instance configuration: `policy.ai.enabled`
@@ -127,6 +127,6 @@ shell that has detected Lolly Work also remembers that its origin is managed, bu
 device marker does not replace the managed build setting.
 
 Deploy the updated shell and Lolly Work together. Older shells do not implement this contract, and older
-Lolly Work responses carry no AI policy, so updated managed shells keep AI off against them. Review open
+Lolly Work responses have no AI policy, so updated managed shells keep AI off against them. Review open
 tabs, service-worker updates and packaged clients when you promote or withdraw a release.
 :::

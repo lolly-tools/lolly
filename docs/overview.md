@@ -4,23 +4,23 @@
 
 Lolly has one engine, several shells and packs of tools. The engine draws every file, a shell runs the engine on one platform, and a tool is a folder of data that any shell can load. To learn what Lolly does and who uses Lolly, read [How Lolly works](/info/how-lolly-works.html) first.
 
-[`engine/README.md`](https://github.com/lolly-tools/lolly/blob/main/engine/README.md) maps the engine module by module and is generated from the code. [Threat Model & Trust Boundaries](/info/threat-model.html) reads the same architecture as trust boundaries and says what the engine treats as untrusted.
+[`engine/README.md`](https://github.com/lolly-tools/lolly/blob/main/engine/README.md) maps the engine module by module and is generated from the code. [Threat Model & Trust Boundaries](/info/threat-model.html) describes the same architecture as trust boundaries and lists what the engine treats as untrusted.
 
 <!--i:eti-layers-->
 ## The big picture
 
-Tools are data at the top. The engine in the middle knows nothing of any platform. The shells at the bottom implement one contract, and the catalogs supply the content.
+Tools are data at the top. The engine in the middle does not depend on any platform. The shells at the bottom implement one contract, and the catalogs supply the content.
 
 ![Tools supply a manifest, template and hooks to the shared engine. Web, Tauri and terminal shells implement the HostV1 capability bridge and read tools and assets from catalogs.](/info/diagrams/concepts/platform-layers.svg)
 
-Anything you can describe in pure data and Handlebars belongs in the **engine**. Anything that touches the DOM, the filesystem, the network or any browser or operating-system API belongs in the **host**, the shell's side of the bridge. The engine is open source. Nothing that knows about a particular brand goes into the engine.
+Anything you can describe in pure data and Handlebars belongs in the **engine**. Anything that touches the DOM, the filesystem, the network or any browser or operating-system API belongs in the **host**, the shell's side of the bridge. The engine is open source. Nothing specific to one brand goes into the engine.
 
 <!--i:eti-folder-shared-->
 ## Repository layout
 
 Lolly is one repository. Every directory below is a plain directory, except `brands/suse`: a **private** git submodule with the SUSE tool pack and catalog, which a public clone does not fetch. A content profile (`profiles.json`) sets which packs a build reads. Each process resolves its own profile, and there is no global switch. [Build Guide](/info/build-guide.html) has the clone command and how to commit a change inside the private pack.
 
-| Directory | What it holds |
+| Directory | Contents |
 |---|---|
 | `engine/` | The platform-agnostic core: loader, runtime, inputs, templates, URL mode, units and the format modules |
 | `shells/` | The web app, the Tauri desktop and mobile apps, the CLI, the TUI and the browser extension |
@@ -58,15 +58,15 @@ shells/tui/         src/main.tsx (the full-screen app), src/bridge.ts
 :::
 
 ::: note There is no repository-root `tools/` or `catalog/` directory
-`packages/node-shell/src/content-roots.ts` answers "where does tool `<id>` live" and "where is the catalog" from `profiles.json`. A real `tools/` and `catalog/` pair is written only into a build output, such as `dist/`, an RPM payload or a container image, because a browser fetches those two paths over HTTP.
+`packages/node-shell/src/content-roots.ts` uses `profiles.json` to find each tool and the catalog. A real `tools/` and `catalog/` pair is written only into a build output, such as `dist/`, an RPM payload or a container image, because a browser fetches those two paths over HTTP.
 :::
 
 <!--i:eti-monitor-->
 ## Where Lolly runs
 
-Every surface uses the same engine and the same tool files.
+Every app uses the same engine and the same tool files.
 
-- **The web app.** A progressive web app. It works offline once its service worker has cached the tools and assets. It needs no account, and state lives in IndexedDB on each device. One responsive layout serves desktop and phone. On a phone the controls become a sheet and the export controls open from a floating pill.
+- **The web app.** A progressive web app. It works offline once its service worker has cached the tools and assets. It needs no account, and state is stored in IndexedDB on each device. One responsive layout serves desktop and phone. On a phone the controls become a sheet and the export controls open from a floating pill.
 - **The desktop and mobile apps.** Tauri packages of the same web app, with native file dialogs, filesystem state and full offline use.
 - **The CLI.** `lolly <tool-id> --input=value --output=file.png` loads the same engine in a headless DOM and writes the file. It is URL mode over a different transport. See [CLI](/info/cli.html).
 - **The TUI.** A full-screen, keyboard-first terminal app. It reuses the CLI's bridge and keeps saved sessions on disk: in the desktop app's folder when the app is installed, otherwise under `~/.lolly`. It starts a scoped headless browser only when a format needs one. See [TUI](/info/tui.html).
@@ -77,7 +77,7 @@ At phone width, the controls sheet is at the top and the preview fills the scree
 
 ![An audiogram on a 430px-wide screen: the controls sheet above, the finished square artwork below and the floating export pill](/t/url-shot?url=%2F%23%2Ftool%2Faudiogram%3Faudio%3Dzzfxm%3A7%3Alofi%26title%3DField%2520notes%26subtitle%3DEpisode%252012%26style%3Dwave&width=430&height=900&dpi=192&waitMs=3200&css=%23ag-wave%7Bdisplay%3Anone!important%7D.ag-ph%7Bdisplay%3Ablock!important%7D&walker=1&format=svg&rasterDpi=110&dark=1&filename=ov2-phone-audiogram)
 
-The web app also ships **Batch** (`#/batch`, `shells/web/src/pro/`), a spreadsheet-style grid that renders many rows at once across one or many tools. See [Batch and Lolly Multi-edit](/info/batch.html#make-many-versions-of-one-design). **Settings → Capabilities** lists everything the platform declares it can do.
+The web app also ships **Batch** (`#/batch`, `shells/web/src/pro/`), a spreadsheet-style grid that renders many rows at once across one or many tools. See [Batch and Lolly Multi-edit](/info/batch.html#make-many-versions-of-one-design). **Settings → Capabilities** lists everything Lolly can do.
 
 ![The Batch grid with four room signs, one on each row](/t/url-shot?url=%2F%23%2Ftool%2Fwayfinding-signage%3Fkind%3Droom%26size%3Da3land%26heading%3DStudio%2520B%26roomNumber%3D03%26roomDetail%3DSound%2520check%2520until%252016.00%26eventName%3DForm%26signLook%3Datelier%26ground%3Dtint%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522midnight%2522%257D%26options&width=1240&height=540&dpi=192&waitMs=5000&walker=1&format=svg&dark=1&drive=click%3A.export-more-actions%20%3E%20summary%3Bclick%3A%5Bdata-action%3D%22open-in-batch%22%5D%3Bwait%3A4000%3Bclick%3A%5Bdata-select-row%3D%22r1%22%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-clear-selection%5D%3Bclick%3Atd%5Bdata-row%3D%22r2%22%5D%5Bdata-col%3D%22heading%22%5D%3Bpress%3AH%3Bpress%3Aa%3Bpress%3Al%3Bpress%3Al%3Bpress%3ASpace%3Bpress%3AB%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r3%22%5D%5Bdata-col%3D%22heading%22%5D%3Bpress%3AF%3Bpress%3Ao%3Bpress%3Ay%3Bpress%3Ae%3Bpress%3Ar%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r4%22%5D%5Bdata-col%3D%22heading%22%5D%3Bpress%3AT%3Bpress%3Ae%3Bpress%3Ar%3Bpress%3Ar%3Bpress%3Aa%3Bpress%3Ac%3Bpress%3Ae%3Bpress%3ATab%3Bclick%3A%5Bdata-pro-lens%3D%22sheet%22%5D%3Bclick%3A%23lolly-unsigned-catalog%20.close-btn&filename=ov2-batch-grid)
 
@@ -92,7 +92,7 @@ A tool is a manifest (`tool.json`), a template (`template.html`) and optional `h
 
 ![Street Map's sidebar: the Place section open on its city field and saved view, with five more sections folded below, every one drawn from the manifest](/t/url-shot?url=%2F%23%2Ftool%2Fstreet-map%3Fcity%3Damsterdam&width=1440&height=900&dpi=192&waitMs=2400&walker=1&format=svg&css=%23tool-canvas%7Bdisplay%3Anone%7D&cropSelector=%23tool-inputs&dark=1&filename=ov2-street-map-controls)
 
-Tools that compute values, such as QR encoding or chart shaping, add hooks: named lifecycle functions the runtime calls with the capability bridge injected. Hooks are a portability contract, not a security sandbox. They run within a time budget. Tools whose hooks are proven free of page globals carry `isolate: true` and run in a Worker. [Tool hooks](/info/tool-hooks.html) has the lifecycle and budgets. The [Threat Model](/info/threat-model.html) says what the in-page executor does and does not contain.
+Tools that compute values, such as QR encoding or chart shaping, add hooks: named lifecycle functions the runtime calls with the capability bridge injected. Hooks are a portability contract, not a security sandbox. They run within a time budget. Tools whose hooks are proven free of page globals set `isolate: true` and run in a Worker. [Tool hooks](/info/tool-hooks.html) has the lifecycle and budgets. The [Threat Model](/info/threat-model.html) explains what the in-page executor does and does not contain.
 
 ### 2. Tools and assets are data, not bundled code
 
@@ -111,7 +111,7 @@ Tools never touch the DOM outside their template, never call `fetch` directly an
 | `host.export` | Rasterise or serialise the render target, and the on-device file transform path |
 | `host.log` | Leveled logging to the host |
 
-Every other API is optional and additive: `tokens`, `text`, `color`, `geom`, `pdf`, `compose`, `media`, `recorder` and many more. A manifest's `requires` lists the optional APIs its hooks call without checking first. A host that lacks one refuses to mount the tool. Hooks feature-detect the rest. A few, such as `recorder`, also need a device capability the tool declares. `packages/core/src/host-v1/apis.ts` lists them all and [Host API](/info/host-api.html) documents each one. Adding a method is a minor version. Removing or changing one is a major version, and v1 keeps working when v2 ships.
+Every other API is optional and additive: `tokens`, `text`, `color`, `geom`, `pdf`, `compose`, `media`, `recorder` and many more. A manifest's `requires` lists the optional APIs its hooks call without checking first. A host that lacks one does not mount the tool. Hooks feature-detect the rest. A few, such as `recorder`, also need a device capability the tool declares. `packages/core/src/host-v1/apis.ts` lists them all and [Host API](/info/host-api.html) documents each one. Adding a method is a minor version. Removing or changing one is a major version, and v1 keeps working when v2 ships.
 
 ### 4. Asset ids are forever
 
@@ -129,29 +129,29 @@ https://lolly.tools/t/quote-card?quote=Six+voices,+one+room,+no+amplification.&n
 
 Change a parameter and you get a different file. This palette is one seed colour, a harmony and a step count:
 
-![Nine steps across four hues, all grown from the single seed colour carried in the link](/t/url-shot?url=%2F%23%2Ftool%2Fcolor-palette%3Fseed%3De0521a%26harmony%3Dtetrad-4%26steps%3D9%26full&width=1440&height=900&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=%23tool-canvas&dark=1&filename=ov2-url-palette)
+![Nine steps across four hues, all made from one seed colour](/t/url-shot?url=%2F%23%2Ftool%2Fcolor-palette%3Fseed%3De0521a%26harmony%3Dtetrad-4%26steps%3D9%26full&width=1440&height=900&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=%23tool-canvas&dark=1&filename=ov2-url-palette)
 
-The CLI builds the same URL state from its arguments and runs the same pipeline, so the CLI cannot drift from the app. `engine/src/url-mode.ts` parses and serialises the URL state. Reserved names (`format`, `width`, `dpi`, `c2pa`, `z` and others) are never passed to a tool. [Reserved URL parameters](/info/url-parameters.html) lists them all. Asset inputs travel by `id` and resolve through `host.assets.get()` before the template fills.
+The CLI builds the same URL state from its arguments and runs the same pipeline, so the CLI cannot drift from the app. `engine/src/url-mode.ts` parses and serialises the URL state. Reserved names (`format`, `width`, `dpi`, `c2pa`, `z` and others) are never passed to a tool. [Reserved URL parameters](/info/url-parameters.html) lists them all. Asset inputs are passed by `id` and resolve through `host.assets.get()` before the template fills.
 
 ### 6. Storage goes through the bridge
 
-The web app uses IndexedDB, Tauri the filesystem and the CLI memory. Tools see only `host.state.save(slot, data)` and `host.state.load(slot)`, never `localStorage`. People can keep several named sessions per tool with no account. Because the bridge is the only seam, that state is also portable. `shells/web/src/data-transfer.ts` exports the state as one `lolly-backup` file that imports on any other install ([Data transfer](/info/data-transfer.html)). [Sync](/info/sync.html) sends the same bundle to storage the person chooses.
+The web app uses IndexedDB, Tauri the filesystem and the CLI memory. Tools see only `host.state.save(slot, data)` and `host.state.load(slot)`, never `localStorage`. People can keep several named sessions per tool with no account. Because all storage goes through the bridge, that state is also portable. `shells/web/src/data-transfer.ts` exports the state as one `lolly-backup` file that imports on any other install ([Data transfer](/info/data-transfer.html)). [Sync](/info/sync.html) sends the same bundle to storage the person chooses.
 
 ### 7. Maturity tags say what a tool is
 
-Every tool declares `status: official | community | experimental`. The gallery sorts by status. Experimental tools watermark their exports by default: the runtime turns the watermark on unless the caller passes `watermark: false`. On-device tools are exempt. A team's own catalog process sits on top of these tags.
+Every manifest sets `status: official | community | experimental`. The gallery sorts by status. Experimental tools watermark their exports by default: the runtime turns the watermark on unless the caller passes `watermark: false`. On-device tools are exempt. A team's own catalog process sits on top of these tags.
 
 ### 8. Inputs are typed in the manifest
 
-An input declares a `type`: `text`, `longtext`, `number`, `boolean`, `color`, `select`, `asset`, `date`, `time`, `datetime-local`, `url`, `blocks`, `vector`, `table` or `file`. The host renders a control for each type, so tools write no control code. Any input can carry `bindToProfile`. Three types matter most:
+An input has a `type`: `text`, `longtext`, `number`, `boolean`, `color`, `select`, `asset`, `date`, `time`, `datetime-local`, `url`, `blocks`, `vector`, `table` or `file`. The host renders a control for each type, so tools write no control code. Any input can have `bindToProfile`. Three types matter most:
 
-- **`asset`**, with `filter` and `allowUpload`, is the bridge to the asset system. `allowUpload: false` limits a slot to library assets. User uploads share the library's `AssetRef` shape.
+- **`asset`**, with `filter` and `allowUpload`, is the bridge to the asset system. `allowUpload: false` limits a slot to library assets. User uploads use the same `AssetRef` type as the library.
 - **`blocks`** is a repeating field group edited in a side panel, used by Agenda, Wayfinding, Diagrams and others. Clicking a rendered block focuses its row.
-- **`file`** holds the user's own file in memory for on-device utilities such as Lolly Strip Hidden Data and Compress, and **`vector`** groups a fixed set of numbers into one control.
+- **`file`** keeps the user's own file in memory for on-device utilities such as Lolly Strip Hidden Data and Compress, and **`vector`** groups a fixed set of numbers into one control.
 
 ### 9. Templates are logic-less
 
-Templates are Handlebars, so non-developers can write them. `{{x}}` escapes, and `{{{x}}}` is an explicit opt-in. Logic lives in `hooks.js`, where it can be reviewed. Many templates use `{{{` for markup a hook computed, so each hook must escape what it hands over. The helpers are `default`, `upper`, `lower`, `eq`, `markdown`, `asset`, `framing` and `media`, plus `icsStamp`, `rfcText`, `csvCell` and `arrow` for sibling `.ics`, `.vcf` and `.csv` templates. [Templates and rendering](/info/tool-rendering.html) covers them.
+Templates are Handlebars, so non-developers can write them. `{{x}}` escapes, and `{{{x}}}` is an explicit opt-in. Logic goes in `hooks.js`, where it can be reviewed. Many templates use `{{{` for markup a hook computed, so each hook must escape what it hands over. The helpers are `default`, `upper`, `lower`, `eq`, `markdown`, `asset`, `framing` and `media`, plus `icsStamp`, `rfcText`, `csvCell` and `arrow` for sibling `.ics`, `.vcf` and `.csv` templates. [Templates and rendering](/info/tool-rendering.html) covers them.
 
 ### 10. Tools compose tools
 
@@ -160,11 +160,11 @@ A tool can embed another tool's render with no tool-to-tool imports. The engine 
 <!--i:eti-scissors-->
 ## What we chose not to do
 
-- **No arbitrary JavaScript in templates.** Logic lives in `hooks.js`.
-- **No mandatory asset server.** People add their own files to Assets in the app and hand work on as a session: a share link for inputs and settings, a `.lolly` file when uploads travel too. A shared session can become a template in a tool's chooser. An organisation that wants a governed catalog can use Lolly Work's catalogue, approvals and policies, or manage the brand pack in git and review changes there.
-- **No forced access control.** The open app is public by default. Maturity tags and watermarks carry the brand risk. Organisation sign-in, roles and policy come from Lolly Work when a team wants them.
-- **No central database.** User state lives on each device, and optional Sync copies it to storage the person chooses, never to a Lolly database.
-- **No shared code path between tools and the engine.** The engine and the community tools are open source. A brand pack such as the private `brands/suse/` carries its own tools and catalog under its own terms. No tool imports from `engine/`, so the split stays clean.
+- **No arbitrary JavaScript in templates.** Logic goes in `hooks.js`.
+- **No mandatory asset server.** People add their own files to Assets in the app and hand work on as a session: a share link for inputs and settings, a `.lolly` file when uploads are included. A shared session can become a template in a tool's chooser. An organisation that wants a governed catalog can use Lolly Work's catalogue, approvals and policies, or manage the brand pack in git and review changes there.
+- **No forced access control.** The open app is public by default. Maturity tags and watermarks handle the brand risk. Organisation sign-in, roles and policy come from Lolly Work when a team wants them.
+- **No central database.** User state stays on each device, and optional Sync copies it to storage the person chooses, never to a Lolly database.
+- **No shared code path between tools and the engine.** The engine and the community tools are open source. A brand pack such as the private `brands/suse/` has its own tools and catalog under its own terms. No tool imports from `engine/`.
 
 <!--i:eti-refresh-->
 ## The lifecycle of one render
@@ -178,7 +178,7 @@ Someone opens `https://lolly.tools/t/qr-code?url=https://example.com&ecl=H`:
 5. **Start the runtime.** `createRuntime(tool, host, initialValues)` builds the input model from profile data, defaults and the link, resolves asset references, loads the hooks and calls `onInit`.
 6. **Render.** The shell subscribes to the runtime, draws the controls from the model and writes the filled template into `#tool-canvas`.
 7. **Interact.** Typing calls `runtime.setInput`, which applies constraints, calls `onInput`, fills the template again and redraws.
-8. **Export.** **Download** calls `runtime.export(node, format)`, and the shell's `host.export` produces the file: a raster, a vector from the DOM walker, a PDF, a document or one of the other formats in `schemas/tool.schema.json`. Physical units are converted per format. Metadata and Content Credentials are embedded where the format can hold them. Experimental tools get their watermark from the host, not the tool. [Templates and rendering](/info/tool-rendering.html) and [Export a file](/info/exporting.html) cover the export step.
+8. **Export.** **Download** calls `runtime.export(node, format)`, and the shell's `host.export` produces the file: a raster, a vector from the DOM walker, a PDF, a document or one of the other formats in `schemas/tool.schema.json`. Physical units are converted per format. Metadata and Content Credentials are embedded where the format supports them. Experimental tools get their watermark from the host, not the tool. [Templates and rendering](/info/tool-rendering.html) and [Export a file](/info/exporting.html) cover the export step.
 
 ![The export panel that ?options opens: file name and format, size, and the buttons that write the file](/t/url-shot?url=%2F%23%2Ftool%2Fquote-card%3Fquote%3DSix%2520voices%252C%2520one%2520room%252C%2520no%2520amplification.%26name%3DPhase%26layout%3Dtype%26filename%3Dphase-quote%26options&width=1440&height=900&dpi=192&waitMs=2200&cropSelector=%23tool-actions&walker=1&format=svg&dark=1&filename=aud-export-popup)
 
@@ -187,4 +187,4 @@ The same lifecycle runs in Tauri, and in the CLI with a headless DOM, where the 
 <!--i:eti-stamp-->
 ## Licences
 
-Code, including `engine/`, `shells/`, `services/`, `schemas/` and the documentation generator, is MPL-2.0, in one public repository, [`lolly-tools/lolly`](https://github.com/lolly-tools/lolly). Documentation prose is CC BY-SA 4.0. Brand packs carry their own terms in each pack's `NOTICE.md`: the community tools are MPL-2.0, and the private SUSE pack is proprietary to SUSE. [About](/info/about.html) has the full licensing note.
+Code, including `engine/`, `shells/`, `services/`, `schemas/` and the documentation generator, is MPL-2.0, in one public repository, [`lolly-tools/lolly`](https://github.com/lolly-tools/lolly). Documentation prose is CC BY-SA 4.0. Each brand pack has its own terms in its `NOTICE.md`: the community tools are MPL-2.0, and the private SUSE pack is proprietary to SUSE. [About](/info/about.html) has the full licensing note.

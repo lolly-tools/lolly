@@ -120,7 +120,7 @@ lolly://t/qr-code?url=https%3A%2F%2Fexample.com&full
 Launches Lolly, opens QR Code with its `url` filled in and hides the sidebar.
 :::
 
-`lolly://<route>` is `https://lolly.tools/<route>`. The query holds the same tool inputs and reserved words as the web form. Presence flags such as `full` need no `=1`, and `z=` and `zx=` are the same packed and encrypted state. Readable flags after them still win.
+`lolly://<route>` is `https://lolly.tools/<route>`. The query has the same tool inputs and reserved words as the web form. Presence flags such as `full` need no `=1`, and `z=` and `zx=` are the same packed and encrypted state. Readable flags after them still win.
 
 ```bash
 open      "lolly://t/qr-code?url=https://example.com"     # macOS
@@ -166,15 +166,15 @@ In both links, an explicit off value or a cleared field reopens unchanged. Long 
 - Your design system choice (`ds`, `designv`), drafts in Settings forms, file-picker selections and live camera or microphone streams
 :::
 
-**Personal values need your say.** A generated link leaves out inputs bound to your profile and inputs a tool declares with `sharePrivacy: "personal"`, such as recorded speech and caption text. The Share dialog shows those values on your device and asks you to include each one separately. The address bar leaves them out as well.
+**Personal values need your say.** A generated link leaves out inputs bound to your profile and inputs a tool marks with `sharePrivacy: "personal"`, such as recorded speech and caption text. The Share dialog shows those values on your device and asks you to include each one separately. The address bar leaves them out as well.
 
-These rules change only what a generated link holds. A link that sets a personal input explicitly still loads that input. The CLI still accepts every input, and your saved sessions keep the original values.
+These rules change only what a generated link includes. A link that sets a personal input explicitly still loads that input. The CLI still accepts every input, and your saved sessions keep the original values.
 
 ::: warning A shortened link is not a locked one
-A shortened link holds its values in readable form once unpacked. Password protection is a separate choice ([Encrypted links](/info/url-mode.html#encrypted-links-zx)).
+A shortened link has its values in readable form once unpacked. Password protection is a separate choice ([Encrypted links](/info/url-mode.html#encrypted-links-zx)).
 :::
 
-**When the bytes must travel, send a file.** Share reports the local dependencies a link leaves out. A `.lolly` file carries the saved design to another device, with the files Lolly can include, such as your uploaded images. The file is separate from the generated link. Review the file before you send it on.
+**When a link leaves something out, send a file.** Share reports the local dependencies a link leaves out. A `.lolly` file takes the saved design to another device, with the files Lolly can include, such as your uploaded images. The file is separate from the generated link. Review the file before you send it on.
 
 <!--i:eti-checklist-->
 ## Three rules for every app link
@@ -272,7 +272,7 @@ Settings navigation writes `focus`, card toggles write `_open` and the settings 
 | Route | Params |
 |---|---|
 | `#/verify` | `src=<path>` checks a file served by this site. Only an absolute same-origin path is accepted, because the page fetches nothing on your behalf. `check=1` with `src` also resolves the credential reference the page shows, without the second **Fetch and check** click. |
-| `#/open` | `lolly=<path>` opens a `.lolly` served by this site (an absolute same-origin path starting with a single `/`) or a `blob:` URL the same page made. `data:`, `javascript:`, `//host` and every other origin are refused before anything is fetched. The address becomes a bare `#/open` before the fetch, so a reload never imports the file twice. A plain saved design opens straight into the editor. A file that carries a tool, a design system, templates, a renovation or a project still asks first, as a drop does. Nothing in the link grants trust. The route is for automation (`lolly run <file.lolly> --export=…` uses it) and is not a `lolly://` route. |
+| `#/open` | `lolly=<path>` opens a `.lolly` served by this site (an absolute same-origin path starting with a single `/`) or a `blob:` URL the same page made. `data:`, `javascript:`, `//host` and every other origin are refused before anything is fetched. The address becomes a bare `#/open` before the fetch, so a reload never imports the file twice. A plain saved design opens straight into the editor. A file with a tool, a design system, templates, a renovation or a project still asks first, as a drop does. Nothing in the link grants trust. The route is for automation (`lolly run <file.lolly> --export=…` uses it) and is not a `lolly://` route. |
 | `#/docs/<slug>` | Renders in the app's current language; `#/docs/<lang>/<slug>` or `?lang=` picks one. `?h=<heading>` jumps to a heading. |
 | `#/ask` | `?q=<question>` fills in the question box. |
 | `#/lab` | `?c=<any CSS colour>` opens the Lolly Colour Lab on that colour. |

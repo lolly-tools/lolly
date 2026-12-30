@@ -103,7 +103,7 @@ To choose, open a group:
 
 ::: details Stopped downloads, updates and lost files
 
-- A download that stops carries on from the same place.
+- A stopped download continues from the same place.
 - When you are back online, Lolly fetches only what a release changed.
 - A model over 50 MB is marked **large download**. An organisation's policy can turn AI downloads off.
 - Without persistent storage, the browser may delete downloads to free space. **Protect downloads** asks for that permission.

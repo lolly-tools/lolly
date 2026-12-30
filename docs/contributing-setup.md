@@ -15,7 +15,7 @@ Everything you need is public. Lolly is one repository. A plain clone builds eve
 <!--i:eti-checklist-->
 ## What you need first
 
-- **Node.js 22.23.4 or later on Node 22, 24.22.1 or later on Node 24, or 26.12.1 or later.** Older releases carry a flaw in Node's own Brotli decoder (CVE-2026-111497), so `pnpm install` refuses them, and so do the CLI, the TUI and the MCP server. Every accepted release runs the repository's TypeScript directly (`node scripts/foo.ts`) with Node's built-in type stripping. `.nvmrc` pins Node `26`; `nvm install` in the checkout picks that version.
+- **Node.js 22.23.4 or later on Node 22, 24.22.1 or later on Node 24, or 26.12.1 or later.** Older releases have a flaw in Node's own Brotli decoder (CVE-2026-111497), so `pnpm install` refuses them, and so do the CLI, the TUI and the MCP server. Every accepted release runs the repository's TypeScript directly (`node scripts/foo.ts`) with Node's built-in type stripping. `.nvmrc` pins Node `26`; `nvm install` in the checkout picks that version.
 - **pnpm.** `npm install --global pnpm` installs pnpm. `package.json` pins the exact version.
 - **git.**
 
@@ -102,9 +102,9 @@ pnpm run test:plates                   # the plate scenes only
 pnpm run test:oracles                  # the PDF oracles and the plate scenes
 ```
 
-Each scene in `tests/fixtures/plate-scenes/` is a small Lolly Design document, exported through `lolly run design --export=pdf-cmyk` and separated with `gs -sDEVICE=tiffsep`. The scene lists page regions and the ink each plate must carry there. Examples are black text on the K plate alone, a brand swatch's measured CMYK, a spot colour on its own named plate and the inks FOGRA39 gives a gradient stop. A scene with two passes also runs the file with `-dMaxSpots=0`, which makes the RIP flatten spots to their process alternate. A scene can add render flags in `args`, such as `--spots=process` or `--file=<tokens.json>`. A pass can list in `plates` the exact set of plates the separation must write, and in `inked` the plates that must carry ink.
+Each scene in `tests/fixtures/plate-scenes/` is a small Lolly Design document, exported through `lolly run design --export=pdf-cmyk` and separated with `gs -sDEVICE=tiffsep`. The scene lists page regions and the ink each plate must have there. Examples are black text on the K plate alone, a brand swatch's measured CMYK, a spot colour on its own named plate and the inks FOGRA39 gives a gradient stop. A scene with two passes also runs the file with `-dMaxSpots=0`, which makes the RIP flatten spots to their process alternate. A scene can add render flags in `args`, such as `--spots=process` or `--file=<tokens.json>`. A pass can list in `plates` the exact set of plates the separation must write, and in `inked` the plates that must have ink.
 
-A missing tool gives a declared skip that says which tool. Set `LOLLY_ORACLES_REQUIRED=1` to make a missing tool a failure, and `LOLLY_PLATES_REPORT=out.json` to write every sampled number. A scene marked `knownFailing` states the reason and is expected to fail until the exporter is fixed. Then the scene turns red until you remove the marker. Ghostscript is AGPL software. Lolly runs it only as an external program and never bundles or links the program.
+A missing tool gives a skip with the tool's name. Set `LOLLY_ORACLES_REQUIRED=1` to make a missing tool a failure, and `LOLLY_PLATES_REPORT=out.json` to write every sampled number. A scene marked `knownFailing` states the reason and is expected to fail until the exporter is fixed. Then the scene turns red until you remove the marker. Ghostscript is AGPL software. Lolly runs it only as an external program and never bundles or links the program.
 
 <!--i:eti-eye-off-->
 ## What a clone leaves out
@@ -163,7 +163,7 @@ After you edit a community tool's `tool.json`, rebuild every profile's catalog w
 <!--i:eti-lock-->
 ## The private SUSE pack
 
-`brands/suse` holds the SUSE tools and catalog, including licensed fonts and music, so it lives in a private repository mounted as a git submodule. With access, opt in:
+`brands/suse` has the SUSE tools and catalog, including licensed fonts and music, so it is in a private repository mounted as a git submodule. With access, opt in:
 
 ```bash
 git submodule update --init --checkout brands/suse

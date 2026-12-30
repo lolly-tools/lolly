@@ -36,7 +36,7 @@ Music made here is not copyright-free: it comes under CC BY 4.0, a licence that 
 
 - **No samples, no loops, no recordings.** Lolly's composer writes every note, and instruments modelled in code play them. Even the drum breaks, the record scratches, the birds and the waves are synthesised.
 - **No generative AI.** The composer is a set of rules for each genre, not a trained model, and it makes the same tune from the same genre and seed on every device.
-- **Content Credentials in every file.** Each M4A or WAV you download carries a signed record that says Lolly's music generator made the music, procedurally and with no AI. The record's digital source type is algorithmic media. The record and the file's own tags also state the licence and the credit, **Music made with Lolly (https://lolly.tools), CC BY 4.0**.
+- **Content Credentials in every file.** Each M4A or WAV you download has a signed record that Lolly's music generator made the music, procedurally and with no AI. The record's digital source type is algorithmic media. The record and the file's own tags also state the licence and the credit, **Music made with Lolly (https://lolly.tools), CC BY 4.0**.
 - **Nothing to sign up for.** The music generator runs in your browser. Your tracks stay on your device until you share them.
 
 <!--i:eti-help-->
@@ -72,7 +72,7 @@ No. Every sound is synthesised by Lolly's own code as the track plays: the drums
 
 ### What file types can I download?
 
-M4A (AAC), a small file that plays almost anywhere, and WAV, an uncompressed file for editing and mastering. Each file carries Content Credentials and states its licence and credit in its tags. To remove them, drop the file into [Lolly Verify](/#/verify) and save a **Cleaned copy**. Removing them does not remove the credit the licence asks for.
+M4A (AAC), a small file that plays almost anywhere, and WAV, an uncompressed file for editing and mastering. Each file has Content Credentials, and its tags give the licence and credit. To remove them, drop the file into [Lolly Verify](/#/verify) and save a **Cleaned copy**. Removing them does not remove the credit the licence asks for.
 
 ### Can I make a longer track or a loop?
 

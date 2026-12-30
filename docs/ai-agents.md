@@ -1,6 +1,6 @@
 # AI Agents
 
-An AI agent decides what a file says and fills in a tool's inputs. Lolly draws the result in your design system, using the tool’s layout, type and colours.
+An AI agent chooses the content and fills in a tool's inputs. Lolly draws the result in your design system, using the tool’s layout, type and colours.
 
 No image model is involved. A finished QR code, badge, chart or slide deck comes back as a file, with an editable link a person can open to adjust the design by hand.
 
@@ -41,7 +41,7 @@ The agent joins a document a person already has open and edits it alongside them
 | [Open document](/info/open-document-agents.html) | Live co-editing beside a person in Lolly Design, Deck or Chart | Scoped document invitation; changes appear live in People | Every change is a normal undo step in the shared document |
 | [Lolly Work](/info/organisation.html) | Organisation-wide templates, governed DAM assets, approvals, audit trails and personal [account invitations](/info/work-document-agents.html#invite-an-agent-to-your-whole-account) | Self-hosted server with organisation sign-in, policy rules and member-scoped `/api/workspace/mcp` invitations | Shared workspace documents, projects and rendered files within your own access |
 
-Start with the MCP server if your agent speaks MCP, and with a link if it can only write text. **Connect an agent**, in [Lolly Design System Setup](/info/brand-studio.html#connect-an-agent), gives you text to paste for each choice: an `AGENTS.md` for a project, or the MCP settings for Claude Code, Cursor or VS Code, each with a plain line on what each connection can do. On a Lolly Work instance, open **Ask Lolly** (or **Settings**) and choose **Invite agent** to create a time-limited invitation for a document, a project or your whole account, and revoke any active invitation under **Settings**.
+Start with the MCP server if your agent supports MCP, and with a link if it can only write text. **Connect an agent**, in [Lolly Design System Setup](/info/brand-studio.html#connect-an-agent), gives you text to paste for each choice: an `AGENTS.md` for a project, or the MCP settings for Claude Code, Cursor or VS Code, each with a plain line on what each connection can do. On a Lolly Work instance, open **Ask Lolly** (or **Settings**) and choose **Invite agent** to create a time-limited invitation for a document, a project or your whole account, and revoke any active invitation under **Settings**.
 
 <!--i:eti-repeat-->
 ## Hybrid human and agent workflow
@@ -49,7 +49,7 @@ Start with the MCP server if your agent speaks MCP, and with a link if it can on
 Agents and people work on the same underlying state rather than passing flat exports back and forth:
 
 ::: steps
-- <!--i:eti-sliders--> **Structure intent and inputs** The agent picks a tool (or calls `lolly_resolve_intent`) and supplies clean text, numbers and catalog asset ids.
+- <!--i:eti-sliders--> **Structure intent and inputs** The agent picks a tool (or calls `lolly_resolve_intent`) and supplies text, numbers and catalog asset ids.
 - <!--i:eti-palette--> **Render with your design system** Lolly applies your fonts, colours, rules and layout geometry locally without spending model tokens on layout math.
 - <!--i:eti-pen-tool--> **Remix in the browser if needed** A person opens the returned link to adjust wording, crop an image or refine visual hierarchy directly.
 - <!--i:eti-shield-check--> **Clean and sign before publishing** Strip personal metadata when needed, verify house rules and export with Content Credentials attached.
@@ -60,7 +60,7 @@ Agents and people work on the same underlying state rather than passing flat exp
 
 - **Repeatable outputs:** the same tool, design system and inputs produce the same layout every run; see [byte-identical output](/info/cli-automation.html#how-far-byte-identical-output-goes) for per-format details.
 - **Offline core tools:** CLI and local MCP runs render SVG-native formats, charts, QR codes and file cleanup without calling an external model or cloud service.
-- **Explicit refusal codes:** unknown fields, invalid values, unsupported formats and permission-locked inputs fail cleanly with exact paths rather than guessing silently.
+- **Explicit refusal codes:** unknown fields, invalid values, unsupported formats and permission-locked inputs fail with exact paths.
 - **Token usage:** rendering uses no model tokens. Count the agent’s prompts, tool calls and responses when estimating the whole job.
 
 <!--i:eti-file-plus-->
@@ -131,10 +131,10 @@ Report each result with one of six words: `complete`, `partial`, `approximate`, 
 A few more habits help:
 
 - **Read the feedback on a Lolly Design document and revise.** `lolly_check` (or `lolly check`) lists the design system's house rules that a layer does not follow and gives a writing score for the visible text as `verify.writing-score`. In an open document, `lolly_apply_document_changes` returns the same feedback after each change and `lolly_check_document` returns the whole report. Revise the layers the feedback names, then check again. The writing score never changes the exit code, and nothing in the feedback blocks a render.
-- **Start from what the piece has to do.** When the task gives a purpose rather than a tool, `lolly_resolve_intent` on the MCP server, or `lolly intent` on the CLI, chooses a tool for each surface, says why and lists what it could not fill. No model is involved, and the same request gives the same answer. See [Start from what the piece has to do](/info/visual-intent.html#if-you-are-writing-an-agent).
+- **Start from what the piece has to do.** When the task gives a purpose rather than a tool, `lolly_resolve_intent` on the MCP server, or `lolly intent` on the CLI, chooses a tool for each surface, gives the reason and lists what it could not fill. No model is involved, and the same request gives the same answer. See [Start from what the piece has to do](/info/visual-intent.html#if-you-are-writing-an-agent).
 - **Validate links you build yourself.** MCP compile, build and render calls refuse unknown fields and bad values with exact paths. A hand-written URL is read leniently for older links, so check one with `lolly_validate` before sharing.
 - **`_v` records a version; it does not pin one.** A newer tool still renders the link, and the CLI warns that it ignores `_v`. To catch a change from a tool update, render the same inputs again and compare.
-- **Use catalog assets, not uploads.** A picture someone uploaded lives on their device and cannot travel in a link. Reference catalog assets by id; the MCP resource `lolly://assets` lists them.
+- **Use catalog assets, not uploads.** A picture someone uploaded stays on their device and cannot be part of a link. Reference catalog assets by id; the MCP resource `lolly://assets` lists them.
 - **One design, many outputs.** Change `format`, `unit` or `width` to get the same design as an SVG, a print PDF and a social MP4.
 - **Short links.** Some tools define short `urlKey` aliases and tilde-separated lists; see [Inputs in URLs](/info/url-inputs.html).
 - **Embed a render as an image.** `https://lolly.tools/tool/<id>.<ext>?<inputs>` with an image extension (`png`, `jpg`, `jpeg`, `webp` and `svg`, plus animated `gif` and `apng`) drops into HTML as an `<img src>`. Inside the web app it renders on the device. On the open web, deployments that leave [hot-link render URLs](/info/mcp.html#hot-link-render-urls) switched on serve the browser-free formats, so the link works in a README or a wiki.
@@ -144,7 +144,7 @@ A few more habits help:
 
 - **Utilities that show rather than export.** `countdown-timer`, `strip-data`, `text-helper` and `pages` set `render.export: false`, so `&export` and `&copy` do nothing. `color-palette` is not one of them: the community Lolly Palette Lab exports images, PDF, palette files and data. A brand pack can narrow any community tool's formats, so read the manifest or `lolly_describe_tool`.
 - **Experimental tools** (`status: "experimental"` in the manifest) watermark their exports by default until they are promoted. On-device utilities are exempt.
-- **Tools that take your own file**, such as `strip-data`, transform bytes in memory. A file cannot travel in a URL, so use `lolly_transform` on the MCP server or the CLI.
+- **Tools that take your own file**, such as `strip-data`, transform bytes in memory. A URL cannot include a file, so use `lolly_transform` on the MCP server or the CLI.
 
 <!--i:eti-hammer-->
 <a id="why-a-tool-beats-an-image-model"></a>
@@ -189,9 +189,9 @@ Each deployment publishes the same set of files for agents, at the site root and
 | [`/agents.md`](/agents.md) | The short version of this page for a machine reader: entry points, the URL grammar, how to get bytes and the rules that save a round trip. |
 | [`/llms.txt`](/llms.txt) | The docs index in the [llms.txt](https://llmstxt.org) convention: one line per page, linking its markdown twin. |
 | [`/llms-full.txt`](/llms-full.txt) | Every docs page in one file, in the index's order. |
-| [`/.well-known/lolly.json`](/.well-known/lolly.json) | The discovery record: where the catalog, the manifests, the render route, the MCP endpoints and the files above live on this deployment. |
+| [`/.well-known/lolly.json`](/.well-known/lolly.json) | The discovery record: where to find the catalog, the manifests, the render route, the MCP endpoints and the files above on this deployment. |
 | [`/openapi.json`](/openapi.json) | The HTTP surface in OpenAPI 3.1: the hot-link render route with its refusals, the catalog and manifest reads and the MCP endpoint's transport. |
-| [`/info/capabilities.json`](/info/capabilities.json) | What Lolly reads and writes per format, and what each format's own metadata carries. |
+| [`/info/capabilities.json`](/info/capabilities.json) | What Lolly reads and writes per format, and what each format's own metadata includes. |
 | [`/catalog/tools/index.json`](/catalog/tools/index.json) | The generated tool index; `/tools/<id>/tool.json` is one tool's manifest with every input, default and format. |
 | [`/info/skills/lolly/SKILL.md`](/info/skills/lolly/SKILL.md) | The agent skill: one page an agent loads to drive Lolly on every surface, with references for URL mode, the surfaces, the whole catalogue, the three document tools (chart, design, deck) and Lolly Rebrand. |
 

@@ -396,7 +396,7 @@ A Content Credential is a signed [C2PA](https://c2pa.org) record of what made th
 - The [design system and colourway](#the-design-system-record).
 - Your settings. Menu choices, numbers, switches and colours are recorded as they are. Titles, names, notes, links and dates that you type are recorded only as fingerprints, so nobody can read the words in the file.
 - Your name and email as the author, only when **Use my details to create** is on in **Settings → Preferences → Your details**.
-- Pictures on the page that have a credential of their own, and any AI source they declare. For Darkroom, Filter and Lolly Asset Export, the picture is recorded as the original.
+- Pictures on the page that have a credential of their own, and any AI source recorded in them. For Darkroom, Filter and Lolly Asset Export, the picture is recorded as the original.
 - [Credited works](#source-credits), such as emoji, and [saved tunes](/info/generated-music.html#what-a-track-records) in a video or audio export. The maker of a tune is recorded only when **Use my details to create** is on.
 - For a clip cut from [a recording](/info/batch.html#start-from-a-recording): the file name and fingerprint of the recording, and the start and end of the cut. The words, the speakers and the folder are left out.
 - [An approval](/info/work-approvals.html#review-an-exported-file) from Lolly Work, when one was recorded: its id, the date and the fingerprint of the reviewed file. It has no names, emails or comments.

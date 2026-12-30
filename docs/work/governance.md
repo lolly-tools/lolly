@@ -57,7 +57,7 @@ every input without its own rules.
 :::
 
 ::: details Rules for partners and guests
-**Partners.** Order never decides. A rule for the company comes before its programme's rule, and a programme or
+**Partners.** Order does not matter. A rule for the company comes before its programme's rule, and a programme or
 company rule comes before a rule for everyone. Across programmes, the stricter rule wins ([input rules for
 partners](partner-programmes.md#input-rules-for-partners)). An input can also take the company's own logo or contact
 line under **Takes from the company** ([company details in

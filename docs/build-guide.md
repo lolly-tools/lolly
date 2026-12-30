@@ -38,7 +38,7 @@ pnpm run build:web    # output: shells/web/dist/
 3. renders the share images for every tool and every view;
 4. bundles the web app with Vite.
 
-Set `LOLLY_PROFILE` on the build to choose the brand it carries. [Host the Lolly web app](/info/deployment.html) covers what to serve and how.
+Set `LOLLY_PROFILE` to choose the brand in the build. [Host the Lolly web app](/info/deployment.html) covers what to serve and how.
 
 For an instance's own build, `LOLLY_INFO_LOCALES=en` writes the `/info` guides in English only and links every other language to lolly.tools. [Delivery deployment](/info/deploy-delivery.html#build-and-retain-actual-files) describes that and the smaller release a Lolly Work instance can serve, with `build-delivery --codings br` and `--no-validator-map`.
 

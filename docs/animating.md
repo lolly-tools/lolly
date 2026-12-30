@@ -242,7 +242,7 @@ Everything here runs on your device, and the file matches the preview.
 | **PNG** and other stills | The frame at the playhead, or [several frames](/info/exporting.html#stills-from-a-timed-composition) |
 | **SVG** or **PDF** | The frame at the playhead, as vector |
 
-A link holds the animation too, so the recipient opens the same move.
+A link includes the animation too, so the recipient sees the same move.
 
 ::: details What dotLottie keeps
 Position, scale, rotation and opacity stay as native animation on shapes, paths and still images. Shapes and paths also keep fill colour, stroke colour, stroke width, corner radius, path trim and curved motion paths. Springs are written as one value per frame.

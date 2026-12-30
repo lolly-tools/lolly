@@ -706,7 +706,7 @@
   "Ask Lolly": "詢問 Lolly",
   "Ask Lolly: {q}": "詢問 Lolly:{q}",
   "Ask it": "詢問它",
-  "Ask matching model": "詢問對應模型",
+  "Ask matching model": "詢問 Lolly 的比對模型",
   "Ask me every time": "每次都問我",
   "Ask me every time instead": "改為每次都問我",
   "Ask the agent to connect to Lolly. It gives you a code. Type the code here.": "請要求代理連線到 Lolly。它會給你一組代碼。請在此輸入代碼。",

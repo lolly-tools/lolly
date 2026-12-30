@@ -2,7 +2,7 @@
 
 You can host a Lolly course on a website, import it into a learning management system or build its packages from a script. The sections below cover what a package contains, how progress is stored, the browser event a host page can listen for and the command-line build.
 
-Course creators start with [Build a course](/info/training-creators.html) and [Deliver and update a course](/info/training-delivery.html). In the app, courses stay hidden until someone turns on the **Training and courses** feature, off by default; [Build a course](/info/training-creators.html) says where.
+Course creators start with [Build a course](/info/training-creators.html) and [Deliver and update a course](/info/training-delivery.html). In the app, courses stay hidden until someone turns on the **Training and courses** feature, off by default; [Build a course](/info/training-creators.html) shows where.
 
 A learning module is a versioned course document. The engine validates it and compiles finished content through renderers and asset resolution the shell supplies. The player runs that compiled content in the preview, in static website packages, in SCORM 1.2 and SCORM 2004 4th Edition packages and in the experimental Tin Can and cmi5 packages.
 
@@ -13,10 +13,10 @@ Course packaging belongs to the module. Tools expose the media formats they supp
 
 Serve every extracted package file from the same static HTTP(S) directory. `index.html` loads the local player and media without a Lolly service. All paths are relative. A normal link or an iframe can launch the course. Serve HTML, JavaScript, CSS and media with their normal content types. No service worker or offline installation is included.
 
-The static adapter stores progress in IndexedDB. Its key includes the current origin's URL path, module activity and release. Browser profile isolation, site-data deletion, private browsing and third-party iframe restrictions apply. Simultaneous writes from another tab cause an explicit conflict rather than silently overwriting a newer attempt. If storage cannot open, a visible session-only fallback takes over. A later failed write stays a visible failure with a retry; it does not claim a durable save.
+The static adapter stores progress in IndexedDB. Its key includes the current origin's URL path, module activity and release. Browser profile isolation, site-data deletion, private browsing and third-party iframe restrictions apply. Simultaneous writes from another tab cause an explicit conflict rather than silently overwriting a newer attempt. If storage cannot open, a visible session-only fallback takes over. A later failed write stays a visible failure with a retry.
 
 ::: note A website package keeps no learner records
-The host platform controls access to the files. This release supplies no learner identity, accounts, enrolment, grades, analytics endpoint or server progress record. It does not ask the creator for LRS credentials. Use an LMS target when the receiving LMS owns those responsibilities.
+The host platform controls access to the files. This release supplies no learner identity, accounts, enrolment, grades, analytics endpoint or server progress record. It does not ask the creator for LRS credentials. Use an LMS target when the receiving LMS has those responsibilities.
 :::
 
 <!--i:eti-graduation-cap-->
@@ -31,7 +31,7 @@ A quiz supplies a prompt, `single`, `multiple` or `true-false` mode, two to eigh
 Successful static saves include quiz choices in IndexedDB, while the public progress event keeps its completion-only fields.
 
 ::: details How quiz answers fit the attempt tuple
-The compact v1 attempt tuple accepts an optional sixth field holding two hexadecimal digits per quiz, in compiled order. Each bit marks a selected option, and `00` means no submitted answer. The largest document, 1000 blocks, fits within the 4096-character suspend limit. Old tuples stay readable, and bookmarks from another release are discarded.
+The compact v1 attempt tuple accepts an optional sixth field with two hexadecimal digits per quiz, in compiled order. Each bit marks a selected option, and `00` means no submitted answer. The largest document, 1000 blocks, fits within the 4096-character suspend limit. Old tuples stay readable, and bookmarks from another release are discarded.
 :::
 
 <!--i:eti-gauge-->
@@ -76,20 +76,20 @@ frame.addEventListener('load', () => {
 Use a same-origin iframe without an opaque sandbox origin for this pattern. DOM events do not cross iframe boundaries automatically. There is no cross-origin `postMessage` protocol in this release. A host should not depend on the player's IndexedDB name or internal encoding; those are implementation details.
 
 ::: warning The event is untrusted client input
-It establishes neither learner identity nor proof that a person paid attention. It contains no learner name, email, token or authoring inputs. A listening integration owns any further collection or transmission.
+It establishes neither learner identity nor proof that a person paid attention. It contains no learner name, email, token or authoring inputs. A listening integration is responsible for any further collection or transmission.
 :::
 
 <!--i:eti-history-->
 ## Experimental xAPI recovery
 
-The Tin Can and cmi5 players keep unsent statements and progress in the browser's IndexedDB where storage allows, so a later launch can deliver what a dropped connection or a closed page left behind. The record belongs to one attempt: the LRS endpoint, activity, learner and registration. It never holds the xAPI authorization, the launch URL or the cmi5 fetch URL.
+The Tin Can and cmi5 players keep unsent statements and progress in the browser's IndexedDB where storage allows, so a later launch can deliver what a dropped connection or a closed page left behind. The record belongs to one attempt: the LRS endpoint, activity, learner and registration. It never includes the xAPI authorization, the launch URL or the cmi5 fetch URL.
 
 A later launch of the same attempt replays the record only once that launch is authorized.
 
 ::: details The rules a replay follows
 - **Authorization first.** The player reads the attempt's progress document to confirm the new authorization before sending anything.
 - **Order is kept.** Recovered progress is written first. Older statements keep their original identifiers and timestamps and are sent in the order they were made, before the new launch's own statements.
-- **Each cmi5 session sends its own statements.** Every statement records the session that made it, and only a page of that session sends it, under that session's token. With two pages of one registration open at once, each sends only its own. A new session drops statements from earlier sessions and never relabels them. A session that had already queued its terminated statement delivers that statement and refuses to continue.
+- **Each cmi5 session sends its own statements.** Every statement records the session that made it, and only a page of that session sends it, under that session's token. With two pages of one registration open at once, each sends only its own. A new session drops statements from earlier sessions and never relabels them. A session that had already queued its terminated statement delivers that statement and does not continue.
 - **Newer progress wins.** Progress written during an outage replaces the LRS document only when that document is unchanged since the browser copy was made, so newer progress from another device wins. Review and browse launches keep that progress for a later normal launch.
 - **Refusals are handled by kind.** A statement the LRS refuses outright is dropped instead of holding back later records. A 401 on any statement means the credentials were refused, so the whole record stays for a later launch and the current launch fails. A 403 on an older statement sets that statement aside, and it is dropped only after the LRS accepts one of the new launch's own statements; if the new launch is refused as well, every record stays.
 - **Completion is not lost.** A learner who completes the module after a failed exit still has the completion sent before the terminated statement.
@@ -108,11 +108,11 @@ pnpm run cli learning build module.json --format=scorm12 --output=course.zip
 pnpm run cli learning build module.json --format=static --output=website.zip
 ```
 
-`--format` takes `static`, `scorm12`, `scorm2004`, `tincan` or `cmi5`. The input follows the SDK's `learning-module-v1.schema.json` for original courses, or `learning-module-v2.schema.json` for formatted text and practice quizzes; the editor upgrades a draft to schema 2 when either feature is added, and schema 1 drafts and saved packages stay readable. The build refuses to overwrite an existing output file. Use `--json` for a machine-readable result with the checksum.
+`--format` takes `static`, `scorm12`, `scorm2004`, `tincan` or `cmi5`. The input follows the SDK's `learning-module-v1.schema.json` for original courses, or `learning-module-v2.schema.json` for formatted text and practice quizzes; the editor upgrades a draft to schema 2 when either feature is added, and schema 1 drafts and saved packages stay readable. The build does not overwrite an existing output file. Use `--json` for a machine-readable result with the checksum.
 
 Content can come from two kinds of source:
 
-- **A saved tool session.** The CLI renders the session with the installed tool, in the block's chosen rendition. These renders carry no Content Credentials or Imprint. Still pages render each page of a paged or framed document on its own, at that page's size, and a `pageIds` list renders only the listed frames, in that order. A session saved with a different tool version renders with the installed version, and the build prints a note.
+- **A saved tool session.** The CLI renders the session with the installed tool, in the block's chosen rendition. These renders have no Content Credentials or Imprint. Still pages render each page of a paged or framed document on its own, at that page's size, and a `pageIds` list renders only the listed frames, in that order. A session saved with a different tool version renders with the installed version, and the build prints a note.
 - **A local file.** Set the asset source's `url` to a relative path beside the module JSON, with its `format` matching the file. The command reads only files inside that directory, symbolic links included.
 
 Some sessions cannot be reproduced in a terminal, and the build stops with the reason instead of packaging something different.
@@ -133,13 +133,13 @@ A stop exits with the CLI's usual codes: 2 when only a change to the module can 
 A saved session can draw on work that asks for a credit, such as an emoji set under CC BY. The build still writes the package, prints a Rights block with the credit text for each such session and exits with 4. With `--json`, `ok` is `false` and `result.rightsDecisionsRequired` lists the content blocks.
 
 ::: warning The credit is not in the package
-These renders carry no Content Credentials, so add each credit where the course shows that content before you share the course.
+These renders have no Content Credentials, so add each credit where the course shows that content before you share the course.
 :::
 
 <!--i:eti-link-->
 ## Future platform adapter boundary
 
-A future custom-platform adapter can reuse the module, compiled payload, completion reducer and player. It must define authenticated launch, learner and attempt identity, release pinning, server read/write semantics, conflict handling, retries, expiry and a verified finish acknowledgement. The receiving platform owns consent and retention rules for its records. Versioned capability negotiation must be additive; static export must continue to work without that adapter.
+A future custom-platform adapter can reuse the module, compiled payload, completion reducer and player. It must define authenticated launch, learner and attempt identity, release pinning, server read/write semantics, conflict handling, retries, expiry and a verified finish acknowledgement. The receiving platform sets consent and retention rules for its records. Versioned capability negotiation must be additive; static export must continue to work without that adapter.
 
 Cross-origin hosting will need a separately versioned message protocol with an explicit allowed origin and validated messages. Do not use wildcard destinations for learner records or place permanent secrets in the package. Shared authorship, review and retained artifacts in Lolly Work are separate from learner delivery and do not require Lolly Work to become an LMS.
 

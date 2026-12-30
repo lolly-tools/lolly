@@ -32,7 +32,7 @@ claims fill the person's account through `claimMap`.
 
 - `baseUrl` must match the URL the deployment actually answers on.
 - Set `LW_IDP_CLIENT_SECRET` only when your provider issues a confidential client.
-- `displayName` is what the sign-in button and the "managed by …" copy say. Any compliant
+- `displayName` appears on the sign-in button and in the "managed by …" copy. Any compliant
   issuer that matches the supported token and logout profile works.
 
 Routes: `GET /api/auth/config` (what the sign-in screen needs), `GET /api/auth/login`,
@@ -50,7 +50,7 @@ or external assets.
 
 Per provider, `scopes` replaces the default `openid profile email` and must include `openid`.
 `authParams` adds authorization request parameters from a fixed allowlist: `prompt`, `hd`,
-`domain_hint`, `login_hint` and `acr_values`. Nothing else is accepted. `hostedDomain` is also
+`domain_hint`, `login_hint` and `acr_values`. `hostedDomain` is also
 sent as `hd`, so Google's account picker offers the right account first. A sign-in link may
 add `prompt=select_account` or `prompt=login`; no other query parameter reaches the provider.
 
@@ -77,7 +77,7 @@ further issuers beside the primary.
   script, so every existing sign-in link (the console gate, Lolly's own sign-in gate) gains
   the buttons with no client change. `?idp=<id>` picks one directly, and `/api/auth/config`
   and `GET /api/v1/instance` list `providers` for clients that draw their own.
-- The provider that **starts** a flow finishes that flow, because its id travels in the signed state
+- The provider that **starts** a flow finishes that flow, because its id is in the signed state
   token.
 - An additional provider's subjects are stored namespaced (`<id>:<sub>`), so two issuers
   handing out the same bare subject never collide in one account. The primary's subjects stay
@@ -242,7 +242,7 @@ cookie, the same role derivation and the same audit row (`auth.login` with `prov
 
 ::: warning Enable this only behind a proxy you control
 Turn on `proxyAuth` only when both hold: the proxy strips every identity header a client
-sends before adding its own, and the proxy is the only thing that knows the shared secret.
+sends before adding its own, and only the proxy has the shared secret.
 With either missing, anyone who can reach the port can claim to be anyone.
 :::
 
@@ -275,13 +275,13 @@ match without regard to case, so `YNH_USER` and `Remote-User` both work as writt
 | Authelia | `remote-user`, `remote-email`, `remote-name`, `remote-groups` |
 | oauth2-proxy | `x-forwarded-user`, `x-forwarded-email` |
 
-**The shared secret.** The proxy must add one more header, `x-lw-proxy-auth`, carrying the
+**The shared secret.** The proxy must add one more header, `x-lw-proxy-auth`, with the
 value of the environment variable that `secretRef` gives (`LW_PROXY_AUTH_SECRET` by default).
 A request without it, or with the wrong value, is refused with `403 PROXY_SECRET_MISMATCH`
 and an `auth.proxy.rejected` audit row; the presented value is never recorded. This stops a
 process on the same host from reaching the instance port directly and claiming to be an
 owner. In production the variable is required whenever the provider is enabled, and the
-server refuses to boot without the secret.
+server does not start without the secret.
 
 **Static grants.** `groups` maps a login to groups that are added at every sign-in. This is
 how a deployment gives its first owner the `owner` group before any directory or group header
@@ -303,7 +303,7 @@ exists. Role still comes from groups, never from a direct assignment.
 - The directory fails closed: configured but not answering means `502 DIRECTORY_UNAVAILABLE`
   and no session, never a session with fewer groups than the person has.
 - The client is `server/src/iam/ldap.ts`: plain `ldap://` over TCP, meant for the loopback of
-  the host that owns the directory.
+  the host that runs the directory.
 
 The route uses the `auth` rate-limit bucket. `POST /api/auth/logout` clears the instance
 session only; ending the proxy's own session is up to the proxy.
@@ -330,7 +330,7 @@ passwordless local sign-in for development, demos and tests. The Helm values shi
 It bypasses OpenID Connect entirely, and setting an issuer does not turn it off.
 :::
 
-The server refuses to start when the dev provider is on beside a real sign-in method (an
+The server does not start when the dev provider is on beside a real sign-in method (an
 issuer, a reverse proxy or email and password) and `instance.baseUrl` is not a loopback
 address. To keep both while you prepare identity on a restricted evaluation instance, set
 `LW_ALLOW_DEV_LOGIN=1`, then remove the variable once a real owner has signed in. In

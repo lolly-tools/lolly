@@ -1,6 +1,6 @@
 # Supported environments
 
-Lolly's web app draws with WebGPU, a graphics feature of current browsers, and checks for it before it opens a tool. This page says where that check has been tested and what to try when your device does not pass.
+Lolly's web app draws with WebGPU, a graphics feature of current browsers, and checks for it before it opens a tool. This page lists where that check has been tested and what to try when your device does not pass.
 
 <!--i:eti-warning-->
 ## If Lolly says it requires WebGPU
@@ -56,13 +56,13 @@ same browsers on Windows, Linux, Android, iOS, Intel Macs or other GPUs.
 | Linux app (WebKitGTK) | Not supported: WebKitGTK has no WebGPU | WebKitGTK 2.52.6, the version Ubuntu 24.04 ships; the release notes for 2.52.6, 2.54.0 and 2.54.2 do not mention WebGPU | None: the WebGPU API is absent | 8 and 29 October 2026: the Tauri web view has no WebGPU API at all. The library lacks the API, so the result does not depend on the GPU or the machine |
 | Android app (WebView) | Pending: physical runtime not qualified | Android 11 on a device; Android 16 (API 36) in the emulator (see Recorded evidence) | No adapter on either | 15 October 2026: Android 11 has no adapter. 29 October 2026: the emulator's WebView 133 has the API and no adapter. Android 12 or later on a real device has not been checked |
 
-The macOS app row speaks for Apple silicon only.
+The macOS app row covers Apple silicon only.
 
 ::: note A pending row is not a failure
 It means the check has not yet passed on real hardware.
 :::
 
-A packaged app is released only once its own row says supported, which is why the [Windows](/info/windows.html), [Linux](/info/linux.html) and [Android](/info/android.html) builds stay at 1.1.0. The Linux app stays there until a WebKitGTK release carries WebGPU.
+A packaged app is released only once its own row is marked supported, which is why the [Windows](/info/windows.html), [Linux](/info/linux.html) and [Android](/info/android.html) builds stay at 1.1.0. The Linux app stays there until a WebKitGTK release includes WebGPU.
 
 ::: details How the checks work
 The browser corpus checks numerical results on the main thread and in a worker, photo baking, cancellation, device recovery and operation chains. Its browser startup measurement covers the device service and tool mount fence, rather than the complete gallery.

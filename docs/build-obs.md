@@ -5,7 +5,7 @@ The repository has recipes for RPM, deb, Flatpak and Arch packages. The sections
 <!--i:eti-package-->
 ## What ships today
 
-The desktop app's own build writes a `.deb`, an `.rpm` and an `.AppImage` on Linux (see [Build the desktop app](/info/build-desktop.html#production-build)). For releases, the repository carries a recipe per format. All paths are under `shells/tauri-desktop/`.
+The desktop app's own build writes a `.deb`, an `.rpm` and an `.AppImage` on Linux (see [Build the desktop app](/info/build-desktop.html#production-build)). For releases, the repository has a recipe per format. All paths are under `shells/tauri-desktop/`.
 
 | Format | Recipe | Workflow |
 |---|---|---|
@@ -14,7 +14,7 @@ The desktop app's own build writes a `.deb`, an `.rpm` and an `.AppImage` on Lin
 | Flatpak | `flatpak/tools.lolly.Desktop.yml` (app ID `tools.lolly.Desktop`), which repackages the prebuilt `.deb` | `flatpak.yml` |
 | Arch | `linux/arch/PKGBUILD`, which repackages the published `.deb`; `release/build-arch.sh` builds it | `arch-repackage.yml` |
 
-`release/README.md` gives the order for a full Linux release. Public packages carry a public brand, `lolly-start`, never the private `suse` pack.
+`release/README.md` gives the order for a full Linux release. Public packages include the public `lolly-demo` brand, never the private `suse` pack.
 
 ::: note The web app RPM is not maintained
 `shells/web/rpm/lolly-web.spec` packages the web app as a static site with an nginx configuration. Its spec is still at 1.0.7 and has never been built or published. Use the signed web image (`ghcr.io/lolly-tools/lolly-web`) or a static bundle instead. The package returns once OBS becomes the primary build system.
@@ -23,9 +23,9 @@ The desktop app's own build writes a `.deb`, an `.rpm` and an `.AppImage` on Lin
 <!--i:eti-box-->
 ## What a package carries
 
-A Linux package holds one of two artifacts:
+A Linux package contains one of two artifacts:
 
-- **The desktop app**, the `tauri build` output, as an RPM, deb, Flatpak or AppImage. It already carries the CLI sidecar (installed as `lolly-cli` by the RPM recipe) and its own embedded content.
+- **The desktop app**, the `tauri build` output, as an RPM, deb, Flatpak or AppImage. It already includes the CLI sidecar (installed as `lolly-cli` by the RPM recipe) and its own embedded content.
 - **The standalone CLI**, from `pnpm run pack:cli` (an npm-compatible package) or `pnpm run build:cli-sidecar` (a small Node launcher in `dist/cli-sidecar/bin/` plus its ESM resources in `dist/cli-sidecar/cli-lib/`, which must stay together). See [Build the CLI and TUI](/info/build-terminal.html#standalone-binary). Neither form contains tools or a catalog, so a CLI package also installs a content root (a materialised public content bundle) and points `LOLLY_ROOT` at that directory.
 
 <!--i:eti-unlink-->

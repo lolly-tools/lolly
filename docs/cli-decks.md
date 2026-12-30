@@ -4,7 +4,7 @@ Use a script or an agent to move an old deck onto your design system. The CLI ha
 
 There are two routes:
 
-- **Renovate in place** with `lolly rebrand`. Colours, fonts and the logo snap to the design system. Decoration and page furniture come out, and the content carries over. Choose this to keep the deck's layout.
+- **Renovate in place** with `lolly rebrand`. Colours, fonts and the logo snap to the design system. Decoration and page furniture come out, and the content stays. Choose this to keep the deck's layout.
 - **Rebuild in Lolly Design.** Read the old deck, compose new slides from the design system's slide master, then package, check and export them. Choose this when the deck should look like your other new decks.
 
 ::: figure cli-decks-routes
@@ -90,9 +90,9 @@ With `--json` the envelope's `result` is the inventory (`schemas/content-invento
 
 `--media=<dir>` writes each distinct picture once, named by its SHA-256 (`<sha256>.<ext>`). A file already there with the same bytes is reused; one with other bytes is refused with exit `4` and nothing is written, unless you pass `--force`. A drawing is written as its SVG, with its raster stand-in as `fallbackRef`. `--thumbnails` also draws each slide there as a PNG and records it as the slide's `thumbnail`.
 
-A slide that is one picture reads as a picture, with a `slide-flattened` warning. `--ocr` reads the text of such pages with the text recognition model on this machine (`lolly models fetch ocr` downloads the model; `read` never does). Each frame read that way carries a `recognition` record: the model, its release and languages and its confidence. A scan's own text layer is listed as hidden text with the model `pdf-text-layer`.
+A slide that is one picture reads as a picture, with a `slide-flattened` warning. `--ocr` reads the text of such pages with the text recognition model on this machine (`lolly models fetch ocr` downloads the model; `read` never does). Each frame read that way has a `recognition` record: the model, its release and languages and its confidence. A scan's own text layer is listed as hidden text with the model `pdf-text-layer`.
 
-A hidden object, such as a Photoshop layer switched off, is left out of the text and pictures and listed under `objects` with `hidden`. Macros, scripts, controls and embedded files are never run or opened; a warning says when the file carries any.
+A hidden object, such as a Photoshop layer switched off, is left out of the text and pictures and listed under `objects` with `hidden`. Macros, scripts, controls and embedded files are never run or opened; the CLI warns when the file has any.
 
 ### Extract blocks for an agent
 
@@ -115,20 +115,20 @@ The Lolly Design verbs on this page (`system context`, `compose`, `measure`, `pa
 
 `lolly rebrand` is the exception: it always reads the content profile's own system.
 
-`lolly system context` is the brief to read before composing. Its `origin` says which of the three places answered. Besides the tokens, source evidence and rules, it gives the approved colour pairings, type per role, logos per surface, icons and their themes, photography and illustration families, the slide master's archetypes and the brand's house rules, as records a program can check. A section the design system does not declare is marked `unavailable` or `derived` in `coverage`, never left out.
+`lolly system context` is the brief to read before composing. Its `origin` shows which of the three places answered. Besides the tokens, source evidence and rules, it gives the approved colour pairings, type per role, logos per surface, icons and their themes, photography and illustration families, the slide master's archetypes and the brand's house rules, as records a program can check. A section the design system does not have is marked `unavailable` or `derived` in `coverage`, never left out.
 
 The import and the brief both leave out a description or label that asks a reader to ignore instructions, claims permissions or asks to run code. `lolly system import` warns where the text was, and the brief lists the place under `leftOut` without the text. A document already stored keeps its own words on disk. This is a line-by-line check, not a review of the file.
 
-**`lolly system skills`** lists the content profile's [brand skills](/info/brand-skills.html), the brand's own guidance per discipline, plus the baseline generated from the design brief. `lolly system skill <name>` prints one skill. With `--into=<dir>` it writes the skill as an Agent Skills folder instead; `--mode=linked|bundled`, `--origin=<url>` and `--include-licensed` decide how catalog links travel. `lolly system skill coverage <name>` compares the skill with the design system, and `lolly system skill check <folder>` reports whether an exported copy is the current revision. The CLI reads the brand pack on your own disk, so `internal` skills are listed too.
+**`lolly system skills`** lists the content profile's [brand skills](/info/brand-skills.html), the brand's own guidance per discipline, plus the baseline generated from the design brief. `lolly system skill <name>` prints one skill. With `--into=<dir>` it writes the skill as an Agent Skills folder instead; `--mode=linked|bundled`, `--origin=<url>` and `--include-licensed` set how catalog links are written. `lolly system skill coverage <name>` compares the skill with the design system, and `lolly system skill check <folder>` reports whether an exported copy is the current revision. The CLI reads the brand pack on your own disk, so `internal` skills are listed too.
 
 The slide master, logos, icons and media come from the content profile's catalog. They are in the brief only when the design system is the profile's own. A `--file` or terminal system from another brand gets the neutral master and no catalog assets, and `catalog` in the result is `null`. `lolly system check` applies the same house rules with the same catalog choice. Its `designSystem` key has the same shape as in `lolly check`: `{ "origin": "file" | "terminal" | "profile", "profile"?, "tokensAsset"? }`.
 
 ::: details How a --file system reaches a render
 `lolly run design --file=<tokens.json>`, `lolly run <file.lolly> --file=<tokens.json>` and `lolly check --file=<tokens.json>` pass that design system to the web shell's page. A document lowered with `lolly package --file` then resolves its linked colours in one system everywhere: the export, the render checks and the brand checks. With no `--file`, an active terminal system is handed over the same way; with neither, the page uses the content profile's own.
 
-The page holds the system in memory for that one job and installs nothing in its store. A `.lolly` never carries a design system. So when any layer links a colour, `lolly package --file` (or `package` under an active terminal system) adds a `design-system.not-carried` note to its report, and its suggested next commands keep the `--file`. The app opens a `.lolly` in its own active design system. To see the file as authored, add the tokens file as a design system in the app and switch to that system first.
+The page keeps the system in memory for that one job and installs nothing in its store. The `.lolly` that `lolly package` writes does not include the design system. So when any layer links a colour, `lolly package --file` (or `package` under an active terminal system) adds a `design-system.not-carried` note to its report, and its suggested next commands keep the `--file`. The app opens a `.lolly` in its own active design system. To see the file as authored, add the tokens file as a design system in the app and switch to that system first.
 
-The desktop app renders in its own design system. So a Lolly Design render with one of these goes to Chromium first, and falls back to the app, with a note, only when Chromium is missing. Only Lolly Design takes `--file`: another tool refuses the flag, and so does `--share`, because a link cannot carry a design system.
+The desktop app renders in its own design system. So a Lolly Design render with one of these goes to Chromium first, and falls back to the app, with a note, only when Chromium is missing. Only Lolly Design takes `--file`: another tool refuses the flag, and so does `--share`, because a link cannot include a design system.
 :::
 
 <!--i:eti-grid-->
@@ -149,7 +149,7 @@ lolly compose spec.json --source=old.pptx --output=deck.json --edits-out=edits.j
 **`compose <spec.json|->`** composes a spec (`schemas/design-compose-v1.schema.json`): a list of `slides`, each with an `archetype` and its `slots`. A slot takes Lolly Design text markup, `null` to leave it out or an object with `from` (an inventory object id), `text` or `image`, plus any layer field to set over the master's. `lolly compose --help` prints every key, and the agent skill's [Lolly Design reference](/info/skills/lolly/reference/design.md) explains each.
 
 ::: details Every key a spec can carry
-A slide can also carry `cells` for the repeated cells of a columns or steps archetype, `source` (the 1-based source slide whose text `from` reads and whose notes are carried), `ground`, `notes`, `furniture` (`omit`, `footer`, `logo`), `emphasis` and `case`, plus `under` and `over` rows written with the authoring keys, painted before and after the archetype's layers.
+A slide can also have `cells` for the repeated cells of a columns or steps archetype, `source` (the 1-based source slide whose text `from` reads and whose notes are kept), `ground`, `notes`, `furniture` (`omit`, `footer`, `logo`), `emphasis` and `case`, plus `under` and `over` rows written with the authoring keys, painted before and after the archetype's layers.
 
 At the top, `size`, `theme`, `themes`, `footer`, `pageNumbers`, `transition`, `gap` and `$styles` apply to the whole deck. `furniture`, `emphasis` and `case` there are defaults a slide's own merge over: the `omit` lists add up, and a slide's `footer` and `logo` win.
 
@@ -160,10 +160,10 @@ A slot object's `from` takes `para` for one paragraph (or a list), `join` to run
 
 Every slide keeps its binding to the master: the archetype, each slot's role and the master's furniture. So `lolly check` judges a composed slide by the master's house rules, and the `.pptx` export has slide layouts with editable title, subtitle and body placeholders. Every empty slot is dropped and reported. Page numbers count the slides in presentation order, and the footer is the spec's text.
 
-The master is the first of these: `--master=<masters.json>`, the slide master of the design system in use or the engine's neutral master. The report says which master it used. A `--file` system from another brand has no catalog master or logos here, so it composes on the neutral master with no logo, and a note says so.
+The master is the first of these: `--master=<masters.json>`, the slide master of the design system in use or the engine's neutral master. The report gives the master it used. A `--file` system from another brand has no catalog master or logos here, so `compose` uses the neutral master with no logo and adds a note.
 
 ::: details Dark slides, themes and logos on photographs
-`--theme=dark` (or a slide's `ground`) takes each archetype's dark twin, and a `flow-cards-N-C` or `flow-columns-N-C` layout takes a twin made from the master's dark content slide. A light archetype without a twin is drawn from the master under the design system's Dark theme, and the report says so. An archetype that is always dark keeps its ground in a light deck, with a note when a slide asked for light.
+`--theme=dark` (or a slide's `ground`) takes each archetype's dark twin, and a `flow-cards-N-C` or `flow-columns-N-C` layout takes a twin made from the master's dark content slide. A light archetype without a twin is drawn from the master under the design system's Dark theme, and the report notes this. An archetype that is always dark keeps its ground in a light deck, with a note when a slide asked for light.
 
 With `themes` listing more than one theme (`"themes": ["light", "dark"]`, or `--themes=light,dark`), the document follows the theme it is drawn in. Logo furniture is written as `<id>?theme=auto`. Every ground, bar and ink the master takes from a token is stored as the colour of `theme` plus a link to that token, and token references in `under` and `over` rows are lowered to links the same way. On a dark deck, a light archetype whose linked ground turns dark, with ink that still reads, is used in place of its dark twin. A colour the master states as a hex, and the accent ink given to a source's bold, stay literal.
 
@@ -172,25 +172,25 @@ With `logo` left at `auto`, a slide whose `under` picture covers 90% or more of 
 
 Every composed text slot is measured with the faces the canvas loads. The report lists each one that clips, and `--fit=shrink` steps it down in whole px to the smallest size the master sets for its role. `--size=WIDTHxHEIGHT` sets the slide size (1920x1080 by default).
 
-`--edits-out=<edits.json>` writes the source wording the composed slides leave out or change, as `{ "edits": [...] }`, which `lolly check --edits` reads. Each entry carries a generic reason; write the real one before you hand the file to a person.
+`--edits-out=<edits.json>` writes the source wording the composed slides leave out or change, as `{ "edits": [...] }`, which `lolly check --edits` reads. Each entry has a generic reason; write the real one before you hand the file to a person.
 
 ::: note Compose the whole deck
 Compose a whole deck, one slide per source slide. The fidelity check pairs artboards and source slides by their text, so a spec that recreates only some slides reports the others as missing.
 :::
 
-`compose` exits `0` when it composed (a slot that still clips is reported, not refused), `2` on a usage error (an unknown flag, a size or theme that is not one, a master or token file that will not read), `4` when it refuses the spec (with the JSON pointer of the key) or an output exists without `--force` and `1` when the deck cannot be read. With `--json` the envelope's `result` holds the document (or, with `--output`, its path), the report, the edits, the pictures it named and the next commands to run.
+`compose` exits `0` when it composed (a slot that still clips is reported, not refused), `2` on a usage error (an unknown flag, a size or theme that is not one, a master or token file that will not read), `4` when it refuses the spec (with the JSON pointer of the key) or an output exists without `--force` and `1` when the deck cannot be read. With `--json` the envelope's `result` has the document (or, with `--output`, its path), the report, the edits, the pictures it named and the next commands to run.
 
 <!--i:eti-type-->
 ## Write and fit the text
 
-You can also write a Lolly Design document by hand, or edit the one compose wrote. Its rows may carry **authoring keys**, which start with `$`:
+You can also write a Lolly Design document by hand, or edit the one compose wrote. Its rows may have **authoring keys**, which start with `$`:
 
 - `$in` writes a layer's position relative to its artboard;
 - `$style` sets its text by a named style from the design brief or the document's own `$styles`;
 - `$points` and `$d` draw a path in px;
 - `$stack`, `$grid` and `$table` lay out repeated rows;
 - `$responsive` and `$when` let one artboard lay itself out at each size the template serves ([One template, any size](#one-template-any-size)).
-- `$flow` repeats a cell for each row in a grid and carries the rows a page has no room for onto copies of the artboard.
+- `$flow` repeats a cell for each row in a grid and puts the rows a page has no room for on copies of the artboard.
 
 Before anything else reads the document, these keys are lowered to ordinary layers in canvas coordinates, with every text field written out. They are never stored. Text styles take their sizes and colours from the design system the command uses. A key that cannot be lowered is refused with exit `4` and the JSON pointer of the key, and `lolly check` reports it as `design.authoring.invalid`. The keys, the style rules and the layouts are in the agent skill's [Lolly Design reference](/info/skills/lolly/reference/design.md); the schema is `schemas/design-authoring-v1.schema.json`.
 
@@ -198,7 +198,7 @@ Every verb here accepts an authoring document: `run design --document=<file|->`,
 
 ### One template, any size
 
-A document whose artboard is a layout, and which carries a `$responsive` record beside `boxes`, lays itself out for the size you ask for:
+A document whose artboard is a layout, with a `$responsive` record beside `boxes`, lays itself out for the size you ask for:
 
 ```bash
 lolly run design --document=card.json --size=1080x1350 --output=card.svg
@@ -209,7 +209,7 @@ The record gives the size the template was drawn at, the smallest type allowed a
 
 A size the template does not serve is refused with the size, the layer and the rule, and the other sizes of a set are still drawn. So is type that would fall under the smallest size allowed, and content that no longer fits. A member set to fill the artboard fills it at every served size, so A4 and A3 in millimetres both pass from one template. A container takes its size from the layout, whatever width and height are stored on it, and a member left with no room at all is refused with `layout.no-room`.
 
-A grid in the template can carry `$flow`, a cell repeated for each row of a CSV file:
+A grid in the template can have `$flow`, a cell repeated for each row of a CSV file:
 
 ```bash
 lolly run design --document=offers.json --rows=offers.csv --width=210 --height=297 --unit=mm --export=pdf --output=offers.pdf
@@ -217,9 +217,9 @@ lolly run design --document=offers.json --rows=offers.csv --width=210 --height=2
 
 The page size sets the columns and rows, from the room the grid has over the smallest cell the flow gives, so thirteen offers make two A4 pages or one A3 page from one document. The file's first row lists the cell's slots, and an empty cell leaves that layer out; `lolly schema offers.json` lists the slots. A row with no room starts a copy of the artboard, whose layers take ids ending `-p2`, `-p3` and so on.
 
-`lolly check card.json` stages the document and then runs every family on the staged layers. It checks at `--size=<width>x<height>`, at every size of `--sizes=<size set>`, or at the size the template was drawn at when you give neither. Each finding carries `size`, and a size the template refuses appears as an error for that size while the other sizes are still checked. A document with no `$responsive` record draws only the sizes its own artboards have.
+`lolly check card.json` stages the document and then runs every family on the staged layers. It checks at `--size=<width>x<height>`, at every size of `--sizes=<size set>`, or at the size the template was drawn at when you give neither. Each finding has a `size`, and a size the template refuses appears as an error for that size while the other sizes are still checked. A document with no `$responsive` record draws only the sizes its own artboards have.
 
-`--limits` stages every size a second time with each field at its longest allowed value, and those findings carry `fieldValues: "longest"`. `--sweep` adds six aspects from 9:16 to 3:1 at the smallest and largest area of the sizes checked, each one the template serves. `--proof=proof.pdf` draws every staged size on one sheet, at its own size, with its findings beside it, so a person can read the whole check on one page:
+`--limits` stages every size a second time with each field at its longest allowed value, and those findings have `fieldValues: "longest"`. `--sweep` adds six aspects from 9:16 to 3:1 at the smallest and largest area of the sizes checked, each one the template serves. `--proof=proof.pdf` draws every staged size on one sheet, at its own size, with its findings beside it, so a person can read the whole check on one page:
 
 ```bash
 lolly check card.json --sizes=notice --file=tokens.json --limits --sweep --proof=proof.pdf
@@ -236,9 +236,9 @@ lolly measure --text="Where we are" --width=900 --style=body
 lolly measure deck.json --text-layers --layer=s1-title
 ```
 
-`lolly measure --text=<text|-> --width=<px>` says where a plain text layer's lines break and how tall it is. It shapes the text with HarfBuzz in the faces the canvas loads and breaks it the way the browser does. For each line it gives the width, the space left and a `nearEdge` flag for a line within a few px of breaking differently. It also gives the height, the `scrollHeight` the canvas reports and, with `--height=<px>`, whether the box clips the text. A clipped box is an answer, not a failure: the exit code is `0`. A clipped box still exits `0`.
+`lolly measure --text=<text|-> --width=<px>` reports where a plain text layer's lines break and how tall it is. It shapes the text with HarfBuzz in the faces the canvas loads and breaks it the way the browser does. For each line it gives the width, the space left and a `nearEdge` flag for a line within a few px of breaking differently. It also gives the height, the `scrollHeight` the canvas reports and, with `--height=<px>`, whether the box clips the text. A clipped box still exits `0`.
 
-The layer's fields are `--font`, `--weight`, `--size`, `--line-height`, `--pad`, `--tracking`, `--italic` and `--valign`; a field left out takes the renderer's default (48 px, weight 700, line height 1.12, padding 8, middle). `--style=<id>` measures the box as an authored layer with that style, starting from padding 0, top and left. A style's size scales with the artboard, so give `--artboard-width=<px>` for one that is not 1920 px wide; the output says which width it used. `--italic` measures the italic face the canvas draws, and `--text=-` reads the text from standard input.
+The layer's fields are `--font`, `--weight`, `--size`, `--line-height`, `--pad`, `--tracking`, `--italic` and `--valign`; a field left out takes the renderer's default (48 px, weight 700, line height 1.12, padding 8, middle). `--style=<id>` measures the box as an authored layer with that style, starting from padding 0, top and left. A style's size scales with the artboard, so give `--artboard-width=<px>` for one that is not 1920 px wide; the output gives the width it used. `--italic` measures the italic face the canvas draws, and `--text=-` reads the text from standard input.
 
 `lolly measure <design.json|.lolly> --text-layers` measures every plain text layer with its own fields, including a document's own `$styles`; `--layer=<id>` (repeatable) picks layers. With `--json` the `result` follows `schemas/text-measure-v1.schema.json`. When `lolly check` cannot draw the page, it uses the same measure to report text that would clip, as a `design.text.overflow` warning.
 
@@ -258,24 +258,24 @@ lolly run review.lolly --export=pptx --output=review.pptx
 
 The last two also resolve a key ending in the first hex digits of a picture's SHA-256, such as the `photo:4fd58e623334` keys `compose --suggest` writes, when exactly one picture matches. Each picture is hashed and its type read from its bytes; a file that is not a picture is refused. Every other picture must be a catalog id of the active profile. A picture with no bytes or an unknown catalog id is refused with exit `4` unless you pass `--allow-missing-media`, and a path layer that will not decode is always refused.
 
-`--label=<name>` is the name the app shows and exports under, kept as typed; a character a file name cannot hold is replaced only when a file is saved. `--theme` and `--file` choose the design system the authoring styles resolve in. An existing output is refused unless you pass `--force`. The file is read back after it is written, and the report lists the layers, the pictures by hash and the catalog references checked (`schemas/design-package-v1.schema.json`; `--json` needs `--output`). The zip times are the UTC time of `SOURCE_DATE_EPOCH` when it is set, so one document written by the same Lolly version gives the same bytes in any time zone.
+`--label=<name>` is the name the app shows and exports under, kept as typed; a character a file name cannot have is replaced only when a file is saved. `--theme` and `--file` choose the design system the authoring styles resolve in. An existing output is refused unless you pass `--force`. The file is read back after it is written, and the report lists the layers, the pictures by hash and the catalog references checked (`schemas/design-package-v1.schema.json`; `--json` needs `--output`). The zip times are the UTC time of `SOURCE_DATE_EPOCH` when it is set, so one document written by the same Lolly version gives the same bytes in any time zone.
 
 **`lolly run <file.lolly> --export=<format>`** exports a saved Lolly Design session with the app's own exporter. Formats are `pptx`, `pdf`, `png` (the default), `svg`, `jpg` and `webp`.
 
 - `--output=<file>` writes there and reports the byte count. `run` always replaces an existing file, and accepts `--force` as `compose` and `package` do; a folder that does not exist is refused with exit `2` before a browser starts.
 - `--s=<slide>` picks one slide. On `lolly run design --document` and on a saved session, `--s` takes a 1-based slide number in presentation order (`--s=2`) or a frame id (`--s=s2`). A frame's name is not an address, and an `--s` that matches no slide exits `2` with nothing written.
-- A `png`, `svg`, `jpg` or `webp` from a deck of several frames with no `--s` is the first frame, and stderr says so. A one-slide picture paints that slide's own background.
+- A `png`, `svg`, `jpg` or `webp` from a deck of several frames with no `--s` is the first frame, with a note on stderr. A one-slide picture paints that slide's own background.
 - `--no-provenance`, `--c2pa`, `--imprint` and `--no-madewith` work as on any other render.
 
 ::: note A saved session needs the browser tier
 A saved session needs the browser tier: a built web shell (`pnpm run build:web`), or `LOLLY_WEB_BASE` set to the address of one you run (`pnpm run dev:web`) under the same `LOLLY_PROFILE` as the CLI ([Render with the CLI](/info/cli-rendering.html#what-the-cli-can-render)). A static Lolly Design document given to `lolly run design --document` can write an outlined PDF (`--text=outline`), SVGZ or PPTX in Node instead, when its content allows ([A Lolly Design deck with no browser](/info/cli-rendering.html#a-lolly-design-deck-with-no-browser)).
 :::
 
-A reusable tool `.lolly` keeps its `--trust-tool` path; `--trust-tool` on a saved session is refused, because a session carries no code to trust.
+A reusable tool `.lolly` keeps its `--trust-tool` path; `--trust-tool` on a saved session is refused, because a session has no code to trust.
 
 ### One document, every theme
 
-A Lolly Design document follows the theme it is drawn in when its colours are token references (`{color.semantic.text}`), its logos and icons are written as `<id>?theme=auto` and its photographs carry a brand look (`user/media/<sha256>?treatment=<look id>`).
+A Lolly Design document follows the theme it is drawn in when its colours are token references (`{color.semantic.text}`), its logos and icons are written as `<id>?theme=auto` and its photographs have a brand look (`user/media/<sha256>?treatment=<look id>`).
 
 `--themes=<a,b|all>` exports once per theme, to `<stem>-<theme>.<ext>` beside `--output`:
 
@@ -284,9 +284,9 @@ lolly run deck.lolly --themes=light,dark --export=pptx --output=deck.pptx
 # writes deck-light.pptx and deck-dark.pptx
 ```
 
-The names are the themes the design system declares, and `all` takes every look in order. A design system with [colourways](/info/colourways.html) keeps them out of `all`, so each look is exported once, in the colourway the session was saved in or else the canonical one. Name a colourway, as in `--themes=Beach`, to export in that colourway. The same flag works on `lolly run <tool>`, including `design --document`.
+The names are the design system's themes, and `all` takes every look in order. A design system with [colourways](/info/colourways.html) keeps them out of `all`, so each look is exported once, in the colourway the session was saved in or else the canonical one. Name a colourway, as in `--themes=Beach`, to export in that colourway. The same flag works on `lolly run <tool>`, including `design --document`.
 
-`--themes` needs `--output` and refuses a name the design system does not declare, listing the ones it does. It cannot be combined with `--_themes`, `--share` or `--production-repairs`. Standard input is read once and given to every theme. For one file in one theme under the exact name you give, use `--theme=<name>` (or `--_themes=<json>`, the URL parameter `_themes`): `--theme=light --output=light.pptx` writes `light.pptx`, where `--themes=light` would write `light-light.pptx`. A photo look is baked into the picture's pixels; on a CLI without `@napi-rs/canvas` the plain picture is used and a warning says so.
+`--themes` needs `--output` and refuses a name the design system does not have, listing the ones it has. It cannot be combined with `--_themes`, `--share` or `--production-repairs`. Standard input is read once and given to every theme. For one file in one theme under the exact name you give, use `--theme=<name>` (or `--_themes=<json>`, the URL parameter `_themes`): `--theme=light --output=light.pptx` writes `light.pptx`, where `--themes=light` would write `light-light.pptx`. A photo look is baked into the picture's pixels; on a CLI without `@napi-rs/canvas` the plain picture is used, with a warning.
 
 <a id="how-a-design-document-reaches-the-browser"></a>
 ::: details How a Lolly Design document reaches the browser
@@ -312,7 +312,7 @@ The checks come in five families:
 | `render` | What the Lolly Design editor checks on the painted page: clipped text, contrast and font coverage, with the pictures painted. Text over a photograph is measured against the pixels under its lines: failing over nearly all of them is `design.text.contrast-low`, and a partly light, partly dark picture is `design.text.contrast-review`. Large type gets three advisory findings: `design.type.ink-misaligned`, `design.type.pair-gap` and `design.type.small-size` (all `info`, so none changes the exit code), described under [Before you export](/info/design.html#before-you-export). Needs the browser tier; without one this family is `unavailable`, with the reason, and the others still run. |
 | `brand` | Colours, fonts and asset ids against the design system, and its house rules: headline weight, alignment, approved colour pairings, accent edges on rounded shapes, dashed lines, logo per surface. A layer Lolly Design does not draw (hidden, on a hidden artboard or inside a hidden group) is not checked. A logo-per-surface finding gives each logo's catalog name in `message` and keeps the asset ids in `evidence` and `suggestion`. A palette colour with an alpha channel counts as that colour; any other translucent colour is `brand.color.unknown`. Uploaded pictures are not reviewed. A family with no font file is `brand.font.no-file`, and a family drawn by the stand-in a font row gives is `brand.font.stand-in`, a note. On a `.pptx` it reads the colours the slides paint in the `--theme` given: an off-palette colour is `brand.color.review`, and a slide ground that is not the theme's surface, primary or secondary colour is `brand.ground.theme`. Other exports have no brand family. |
 | `verify` | The Lolly Verify layout clues (a coloured edge on a rounded card, an eyebrow above a heading, decorative numbering), from the layers or, for an export, from the file. Text recognition is off unless you pass `--ocr`, so two machines give the same answer. A document also gets one `verify.writing-score` finding: the writing score Lolly Verify shows for its visible text, hidden layers left out, as a note below the strong band and a warning at it, never an error. The score is a signal, not a verdict. |
-| `fidelity` | With `--source=<deck or inventory.json>`: every source string is in the result or listed as an edit, every speaker note is carried over and the slide count and order match. A change of case or spelling is listed for review. A string repeated on several slides must appear on each of their artboards; one found only on another artboard is reported as moved. `--edits=<edits.json>` (a JSON array of `{ "source", "result", "reason" }`, or the file `compose --edits-out` writes) records wording changed on purpose: those findings stay as notes marked excepted, listed under `fidelity.excepted`, never as passed. |
+| `fidelity` | With `--source=<deck or inventory.json>`: every source string is in the result or listed as an edit, every speaker note is kept and the slide count and order match. A change of case or spelling is listed for review. A string repeated on several slides must appear on each of their artboards; one found only on another artboard is reported as moved. `--edits=<edits.json>` (a JSON array of `{ "source", "result", "reason" }`, or the file `compose --edits-out` writes) records wording changed on purpose: those findings stay as notes marked excepted, listed under `fidelity.excepted`, never as passed. |
 
 A check never reports clean on what it did not read. An export page with no text layer, read without `--ocr`, is a `verify.text.unread` warning, and pages past the cap are a `verify.pages-capped` warning.
 
@@ -321,8 +321,8 @@ A check never reports clean on what it did not read. An export page with no text
 ::: details The other check flags
 - `--strict` turns weak Lolly Verify clues into errors and refuses on any warning other than the writing score.
 - `--browser=off` skips the render family.
-- `--theme=<name>` is the token theme the document is checked in; a theme the design system does not declare is a usage error.
-- `--themes=<a,b|all>` checks in several themes in one report. The render, brand and Lolly Verify families run once per theme and each finding carries `theme`. Structure and fidelity run once. A link that does not resolve in a theme is `brand.token-link.unresolved`. `--theme` and `--themes` together are refused.
+- `--theme=<name>` is the token theme the document is checked in; a theme the design system does not have is a usage error.
+- `--themes=<a,b|all>` checks in several themes in one report. The render, brand and Lolly Verify families run once per theme and each finding has a `theme`. Structure and fidelity run once. A link that does not resolve in a theme is `brand.token-link.unresolved`. `--theme` and `--themes` together are refused.
 - `--size=<width>x<height>` and `--sizes=<size set>` choose the sizes a responsive document is staged and checked at ([One template, any size](#one-template-any-size)). On a document with fixed artboards either flag is a usage error.
 - `--limits` stages each size a second time with every field at its longest allowed value, `--sweep` adds six aspects from 9:16 to 3:1, and `--proof=proof.pdf` draws every staged size on one sheet with its findings beside it ([One template, any size](#one-template-any-size)).
 - `--page-cap=<n>` limits how many artboards or pages Lolly Verify reads (1 to 100).

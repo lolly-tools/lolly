@@ -706,7 +706,7 @@
   "Ask Lolly": "Запитати Lolly",
   "Ask Lolly: {q}": "Запитати Lolly: {q}",
   "Ask it": "Запитати",
-  "Ask matching model": "Запитати відповідну модель",
+  "Ask matching model": "Модель пошуку для «Запитати Lolly»",
   "Ask me every time": "Питати щоразу",
   "Ask me every time instead": "Натомість питати щоразу",
   "Ask the agent to connect to Lolly. It gives you a code. Type the code here.": "Попросіть агента підключитися до Lolly. Він дасть вам код. Введіть код тут.",

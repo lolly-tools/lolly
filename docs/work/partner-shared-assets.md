@@ -51,7 +51,7 @@ source's last sync found, with how many files each has.
 Nothing is chosen at first, and **All of it** comes last, so pressing the button without looking
 never gives the whole source away. When the folder you choose has other folders, the line above
 the button lists them, so you can check what comes with your choice before you press the button.
-When the end date passes, the files go at once. When you give a folder, the form says how many of
+When the end date passes, the files go at once. When you give a folder, the form shows how many of
 its files record no licence.
 
 <!--i:eti-shield-check-->
@@ -64,7 +64,7 @@ file's licence on its page in the catalog. You can also **Share anyway** held fi
 programme or company, with a note: the card shows who chose each file, and **Withdraw** takes a
 choice back.
 
-![The Licences card for Resellers, EMEA: the gate set in configuration, 1 of 17 files held back because its licence is not recorded, and the sources that travel, most of them exempt](shots/partner-licences.svg)
+![The Licences card for Resellers, EMEA: the gate set in configuration, 1 of 17 files held back because its licence is not recorded, and the sources partners get, most of them exempt](shots/partner-licences.svg)
 
 In this example one logo in the Partner logos collection records no licence, so the gate holds the
 logo back: the row reads "Licence not recorded: 1". To send the logo, mark the file as your own
@@ -74,10 +74,10 @@ with **Mark** on its page in the catalog, which records the logo as owner-publis
 One setting chooses the mode, `policy.catalog.partnerRights`:
 
 - **`gate`.** A catalog file reaches a partner, or anyone holding a link a partner made, only when
-  one of four things holds: its recorded licence lets the file be passed on, your team marked it as
+  one of four things is true: its recorded licence lets the file be passed on, your team marked it as
   your own, its type is exempt or a programme manager chose to share that file anyway with that
   programme or company.
-- **`report`.** Nothing partners receive changes. The licence report says what the gate would hold
+- **`report`.** Nothing partners receive changes. The licence report lists what the gate would hold
   back, so you can prepare before you turn the gate on.
 
 Your own people receive exactly what they did before, in either mode. Some files are exempt,
@@ -91,13 +91,13 @@ A held file is absent for partners, with no hint that more may come.
 <!--i:eti-stamp-->
 ## Mark your own files
 
-Most brand teams never recorded a licence on their own logos and photographs. A mark says once that
-a set of files is your own, so they travel to partners. A mark covers one file, a folder of a
-connected source, a whole source or a pack's id prefix. A marked file travels as "Owner-published,
-not an open licence", and partners read that in its details. The mark is your own statement:
+Most brand teams never recorded a licence on their own logos and photographs. A mark records once that
+a set of files is your own, so partners get them. A mark covers one file, a folder of a
+connected source, a whole source or a pack's id prefix. A marked file reaches partners as
+"Owner-published, not an open licence", and they read that in its details. The mark is your own statement:
 "Recorded as `<holder>`'s own statement by `<name>` on `<date>`. Lolly does not check ownership."
 
-A mark reaches only files that declare nothing of their own. A file's own licence, a provider's
+A mark applies only to files with no licence declaration of their own. A file's own licence, a provider's
 value and a reviewed licence are never replaced. You can also **record the licence** of one file
 that records none, as your workspace's own record of the licence. NC and ND licences are
 recognised, not interpreted, so those files stay held. Marks and licence records need
@@ -122,12 +122,12 @@ choices.
 <!--i:eti-link-->
 ## Links, ZIPs and credits
 
-- **A link a partner makes** carries only what their gated feed holds. A held file is refused when
+- **A link a partner makes** includes only what their gated feed has. A held file is refused when
   they make the link.
 - **A link your own people make** leaves held files out, unless its maker chose them. Staff may
   include held files with a note; partners cannot.
 - **Every collection ZIP** a link serves starts with `CREDITS.txt` and `credits.json`, the same
-  credits a `.lolly` pack carries.
+  credits a `.lolly` pack has.
 - **The collection link page** shows one credit line for a file whose licence asks for a credit,
   with the licence and the source.
 

@@ -1,6 +1,6 @@
 # Determinism
 
-The same inputs, put through the same tool, produce the same render on every shell: the browser, the desktop, the terminal and the MCP endpoint. Formats that carry no clock, rendered without provenance, also produce the same bytes.
+The same inputs, put through the same tool, produce the same render on every shell: the browser, the desktop, the terminal and the MCP endpoint. Formats that do not record the time, rendered without provenance, also produce the same bytes.
 
 <!--i:eti-repeat-->
 ## One render path, two transports
@@ -23,7 +23,7 @@ And as a link:
 https://lolly.tools/t/qr-code?url=https://example.com&format=svg&export
 ```
 
-Tools sync to clients as data and can arrive before the app that runs them, so the engine checks the pairing. Every manifest declares an `engineVersion` range, and `loadTool` refuses a tool whose range excludes the running engine before it fetches the template.
+Tools sync to clients as data and can arrive before the app that runs them, so the engine checks the pairing. Every manifest has an `engineVersion` range, and `loadTool` refuses a tool whose range excludes the running engine before it fetches the template.
 
 Inside one shell, slow work settles on the same result. Hook results are time-boxed (`HOOK_BUDGET_MS` in `engine/src/runtime.ts`). A slow `onInit` or `onInput` result still applies when it arrives, unless a newer run has started; then it is dropped. So the final state follows the latest inputs: a slow network or machine changes how long a render takes to settle, not what it settles on. An export taken before a slow hook has settled can differ, and an export hook that overruns its budget fails that export instead of applying late. [Hooks](/info/tool-hooks.html) gives the budgets.
 
@@ -37,7 +37,7 @@ A generative model with a fixed seed replays an accident. It reproduces one imag
 
 ## A template
 
-A template carries a decision. The layout, the type ramp, the safe area and the brand colours are fixed by the tool, and the inputs are the parts the author chose to leave free. New values give a family of outputs, each decided once.
+The layout, the type ramp, the safe area and the brand colours are fixed by the tool, and the inputs are the parts the author chose to leave free. New values give a family of outputs.
 :::
 
 Automation needs the template's property: five hundred frames, each correct, none of them a surprise. So the [MCP endpoint](/info/mcp.html) offers renders from parameters, not image generation. An agent choosing input values inside a tool's declared bounds cannot produce an off-brand file, and the same call next month draws the same design.
@@ -51,7 +51,7 @@ Reproducible renders and reproducible bytes are separate promises, and only some
 Content Credentials and the Lolly Imprint are on by default in the app and the CLI. Each credential is signed with a fresh key and a fresh timestamp. `--no-provenance` (or `c2pa=off&imprint=0` in a link) turns a run bare. The machine paths `smoke` and `batch` render bare by default.
 :::
 
-Rendered bare, the vector formats (SVG, EMF, EPS, DXF), the data formats (JSON, CSV, VCF, MD) and PNG from an `<svg>`-based tool come out byte-identical run to run. ICS, PDF and everything the headless browser draws do not, because they carry a clock or the browser's own encode. [CLI batch and automation](/info/cli-automation.html#how-far-byte-identical-output-goes) holds the measured table for each format, with the commands used.
+Rendered bare, the vector formats (SVG, EMF, EPS, DXF), the data formats (JSON, CSV, VCF, MD) and PNG from an `<svg>`-based tool come out byte-identical run to run. ICS, PDF and everything the headless browser draws do not, because they record the time or use the browser's own encoder. [CLI batch and automation](/info/cli-automation.html#how-far-byte-identical-output-goes) has the measured table for each format, with the commands used.
 
 The measurements come from one machine, back to back. A different OS, font set or engine version changes the bytes of anything that shapes text.
 
@@ -93,16 +93,16 @@ A build step has three options: render a vector format bare and compare hashes, 
 <!--i:eti-warning-->
 ## Limits
 
-- **Time-of-render inputs.** A countdown, a date stamp or a calendar file reads the clock on purpose. For ICS, RFC 5545 requires a `DTSTAMP`, so two runs a second apart differ in that one line.
+- **Time-of-render inputs.** A countdown, a date stamp or a calendar file reads the clock. For ICS, RFC 5545 requires a `DTSTAMP`, so two runs a second apart differ in that one line.
 - **Live-data lookups.** Two shipping tools use them. The Meeting Planner asks `geocoding-api.open-meteo.com` to turn a city name into coordinates and a time zone. The input discloses this (the `notice` field in its `tool.json`) and sends only the name. The `geocode()` function in the tool's `template.html` caches the answer on the device for each city. So the first render of a new city depends on an outside service, and every later render of that city is offline and identical. Street Map downloads map squares from `tiles.openfreemap.org` for any place outside its twelve bundled city centres, and keeps them on the device in the same way. Another device, or the same one after its data is cleared, gets the map as OpenStreetMap has it that week. The [privacy policy's network table](/info/privacy.html) lists this and every other network crossing.
 - **Fonts.** Vector export turns text into real outlines, so the bytes depend on which font file was resolved. `shells/web/src/bridge/font-registry.ts` pins that with an ordered chain: brand catalog faces first, then your own uploaded fonts, then the faces the app serves, not whatever the operating system has. The CLI resolves sfnt faces under the repository root and refuses a browser-only woff2 with a clear error, not blank shapes. A machine with a different font set makes a different render; the chain makes that failure visible.
-- **Provenance marks are on by default.** A credential carries a fresh signature and timestamp, and the Imprint moves pixels. Both are wanted, and both make a default export differ from run to run.
+- **Provenance marks are on by default.** A credential has a fresh signature and timestamp, and the Imprint changes pixels. Both make a default export differ from run to run.
 - **The characterisation check is local.** It proves that a refactor did not change what a build draws on your machine, and nothing in the repository claims a cross-machine byte guarantee for the browser-tier formats.
 
 <!--i:eti-link-->
 ## Related
 
 - [Constraints](/info/constraints.html): why the inputs a render depends on are a closed, declared set.
-- [Reproducibility](/info/reproducibility.html): those inputs travelling in a link, so you still have them next year.
+- [Reproducibility](/info/reproducibility.html): those inputs in a link, so you still have them next year.
 - [Sovereign creative production](/info/sovereign-production.html): running the whole path on hardware you control.
 - [CLI batch and automation](/info/cli-automation.html#how-far-byte-identical-output-goes): the measured byte table and the `--no-provenance` flag.

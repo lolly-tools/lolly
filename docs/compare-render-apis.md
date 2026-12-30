@@ -19,10 +19,10 @@ If that is the arrangement you want, those services are a sound choice.
 <!--i:eti-home-->
 ## What self-hosting gives you
 
-- **Your content stays on your systems.** Inputs, assets and outputs live on infrastructure you chose. Rendering on a device or in CI needs no service.
-- **The rules live in the tool.** Colours, type, logos and locked inputs come from your [design system](/info/brand-studio.html), so a caller can only change what you allow. [Lolly Work](/info/compare.html#what-runs-where) applies tool visibility and input policies to every request.
+- **Your content stays on your systems.** Inputs, assets and outputs are stored on infrastructure you chose. Rendering on a device or in CI needs no service.
+- **The rules are in the tool.** Colours, type, logos and locked inputs come from your [design system](/info/brand-studio.html), so a caller can only change what you allow. [Lolly Work](/info/compare.html#what-runs-where) applies tool visibility and input policies to every request.
 - **The same tool everywhere.** A tool renders from the same inputs on a laptop, in a CI job or on a server. People can edit the same tool in the app.
-- **Records you hold.** [Render receipts](/info/work-renders.html#evidence-and-identity), an audit trail and Content Credentials where you configure a signing identity.
+- **Records you keep.** [Render receipts](/info/work-renders.html#evidence-and-identity), an audit trail and Content Credentials where you configure a signing identity.
 - **Open source and no meter.** You run the code and pay only for your own infrastructure.
 
 You take on the work those services do for you. A durable server needs a persistent database and output storage. Tools that need a browser need the Chromium worker. [Install Lolly Work](/info/work-install.html) describes both.

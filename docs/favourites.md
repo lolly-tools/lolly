@@ -92,11 +92,11 @@ either. Same documented blocker as the gallery's own Cover Flow shots
 <!--i:eti-home-->
 ## Your favourites stay on your device
 
-Your starred tools are saved on your [profile](/info/profile.html), the on-device record that holds your name, headshot and other preferences.
+Your starred tools are saved on your [profile](/info/profile.html), the on-device record of your name, headshot and other preferences.
 
 - They are kept in this browser's storage, with no account and nothing uploaded.
 - They are separate from the **design system**: starring a tool is a shortcut for you and changes nothing on anyone else's install.
-- They travel only where your whole profile does: with [Sync](/info/sync.html) through the storage you chose, or in a backup you export and import yourself. They never go to a Lolly server.
+- They go only where your whole profile goes: with [Sync](/info/sync.html) through the storage you chose, or in a backup you export and import yourself. They never go to a Lolly server.
 
 The choice between **Gallery** and **Cover Flow** is kept in this browser only and is not part of a profile export, so a new device starts on Cover Flow.
 

@@ -4,7 +4,7 @@ Preview a move to another Lolly Work instance, then copy the project there. The 
 It lists the project's folders, sessions, shared files and members.
 
 ::: note A saved preview is not a copy
-A preview cannot restore a project or grant access on another instance. To carry the work itself,
+A preview cannot restore a project or grant access on another instance. To move the work itself,
 [copy the project](#copy-a-project-to-another-instance). To prepare the destination, use the
 [platform deployment guide](platform-deployment.md), and for backup and recovery, the
 [operations guide](operations.md).
@@ -42,7 +42,7 @@ the copy goes on from where it was.
   sessions open once the tool is there.
 - **Assets from a connected library** stay links to that library, so connect the same source on
   the new instance.
-- **The folder holds private work.** Its files are readable only by your account on the computer.
+- **The folder's contents are private.** Its files are readable only by your account on the computer.
   Delete the folder when you are done.
 
 <!--i:eti-search-->

@@ -13,7 +13,7 @@ continues where it stopped and does not repeat a change it already made.
 :::
 
 The detailed release-engineering runbooks behind this page, for the public web app's
-update lanes, release classification and model checks, live in the Lolly repository's
+update lanes, release classification and model checks, are in the Lolly repository's
 [scripts guide](https://github.com/lolly-tools/lolly/blob/main/scripts/README.md#hosted-web-app-releases).
 
 <!--i:eti-file-plus-->
@@ -34,7 +34,7 @@ Re-running only failed jobs mixes results from different attempts. Mixed-attempt
 results and pull-request artifacts cannot authorize publication.
 :::
 
-The workflow carries public provenance only. Private packs, credentials, signed
+The workflow includes public provenance only. Private packs, credentials, signed
 catalogues and deployment profiles stay with the private operator. GitHub-hosted
 runners do not have production access.
 
@@ -42,7 +42,7 @@ runners do not have production access.
 This workflow only prepares a request.
 :::
 
-The caller lives in Lolly so its temporary read token can read Lolly's CI artifact.
+The caller is in Lolly so its temporary read token can read Lolly's CI artifact.
 It calls Lolly Work's reusable workflow and checks out the helper at the same pinned
 Lolly Work commit. This avoids adding a cross-repository personal access token. Keep
 both Lolly Work commit references together when updating the caller.

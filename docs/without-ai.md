@@ -2,14 +2,14 @@
 
 Lolly does not write, draw or compose your work with a generative model. A tool is a template. You give the template your words, pictures and data, and Lolly sets them out the same way every time.
 
-This page is for people who want no generated content in their files. It says what Lolly does in place of generation, where a model can appear and how to keep every one of them out.
+This page is for people who want no generated content in their files. It explains what Lolly does in place of generation, where a model can appear and how to keep every one of them out.
 
 <!--i:eti-layers-->
 ## Templates, not generation
 
 - <!--i:layers--> **A tool is a template.** A designer builds a layout once and chooses which parts other people may change. When you render, Lolly fills that layout. Nothing in the layout is made up at that moment. [Share a design with rules](/info/create-a-tool.html) shows how a template is made.
 - <!--i:document--> **Your inputs are the content.** The words are the ones you typed. The pictures are the ones you chose. A chart draws the numbers you gave.
-- <!--i:eti-repeat--> **The same inputs make the same file.** One renderer runs in the browser, the apps and the terminal, so a link renders today as it will next year. [Determinism](/info/determinism.html) says how far that reaches into the bytes and what can change them.
+- <!--i:eti-repeat--> **The same inputs make the same file.** One renderer runs in the browser, the apps and the terminal, so a link renders today as it will next year. [Determinism](/info/determinism.html) explains how far this applies to the bytes and what can change them.
 - <!--i:palette--> **Your design system sets the look.** Colours, type and logos come from the values you set, not from a guess.
 
 <!--i:eti-user-check-->
@@ -43,7 +43,7 @@ The badge means that a model made up part of what you see or hear. It does not m
 <!--i:eti-search-->
 ## Content that AI made elsewhere
 
-You can bring in a picture that a model made. Lolly reads what the file declares about its origin and carries that declaration into every file you make from the picture. Anyone who checks your file sees the GEN AI badge.
+You can bring in a picture that a model made. Lolly reads the file's record of its origin and copies that record into every file you make from the picture. Anyone who checks your file sees the GEN AI badge.
 
 Lolly reads declarations. It does not claim to detect every generated picture. [What Lolly Verify checks](/info/what-verify-checks.html) lists what a check can and cannot show.
 

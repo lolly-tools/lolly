@@ -101,6 +101,7 @@ import {
   type RawImage, type ShotDef, type ShotVerdict,
 } from './lib/shot-compare.ts';
 import { optimizeShotSvg, svgFidelityGate } from './lib/svgo-shots.ts';
+import { encodeShotPhotos } from './lib/shot-photos.ts';
 import { SHOT_SYSTEMS_FILE, readShotSystems, shotSystem } from './lib/shot-systems.ts';
 import { catalogFile, contentRoots } from '@lolly-tools/node-shell/content-roots';
 
@@ -1420,6 +1421,7 @@ async function captureOneVector(baseUrl: string, shot: ShotDef): Promise<ShotRes
   // compare reports every shot changed forever. The C2PA stamp then covers
   // the optimised bytes - nothing is stripped after signing. On svgo failure
   // the original capture proceeds unoptimised (never block a shot on it).
+  bytes = await encodeShotPhotos(bytes);
   const rawBytes = bytes;
   try { bytes = optimizeShotSvg(bytes); } catch (e) {
     console.warn(`  svgo failed for ${shot.slug} - keeping unoptimised capture (${(e as Error).message})`);

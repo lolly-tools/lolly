@@ -51,7 +51,7 @@ up to 80 characters, is the name of the automation that has the token. A token l
 choose 1 to 365. Send it as `Authorization: Bearer lwt_…`. The `lw` CLI reads it from `LW_TOKEN`
 or `--token`. The routes are in [service tokens](api.md#service-tokens).
 
-**The scopes.** Scopes say which routes a token may reach:
+**The scopes.** Scopes set which routes a token may reach:
 
 | Scope | What it opens |
 |---|---|
@@ -69,15 +69,15 @@ until a release adds it to a scope. `--tools` limits the token to the listed too
 request gives a tool id: schemas, renders, batches, jobs and the document verbs. Scopes and the
 tool list are fixed when the token is minted. To change them, mint a new token.
 
-**The role.** A token with scopes and no `--role` takes the `automation` role. That role holds
+**The role.** A token with scopes and no `--role` takes the `automation` role. That role has
 `tool.use`, `export.server`, `delivery.create`, `catalog.read` and `audit.export`, so a `render`
-token needs no admin authority. No person can hold this role. Scopes can also go with another
+token needs no admin authority. No person can have this role. Scopes can also go with another
 role, and then a route must pass both. A scope only narrows: a `viewer` token with the `render`
 scope still cannot render. A token with no scopes reaches all that its role allows and needs
 `--role`, which is any role but `guest` or `automation`.
 
 **The permission.** Rendering on the server needs `tool.use` for the tool and `export.server`.
-Admins and the `automation` role hold `export.server` by default. A grant can give it to anyone
+Admins and the `automation` role have `export.server` by default. A grant can give it to anyone
 else. A token with the `member` role cannot render until someone grants that permission. The
 other verbs need `tool.use` for any tool they name. A deny grant on `user:svc_<id>` also applies to
 a scoped token.
@@ -85,7 +85,7 @@ a scoped token.
 **What a token is.** A token acts as its own account, with its role and no groups. Its jobs and
 [file references](api.md#file-references) belong to the token, not to the owner who minted the
 token. A token is refused wherever a person has to decide or act, such as deciding an approval,
-a delivery to a destination that needs approval and live collaboration. A token holding
+a delivery to a destination that needs approval and live collaboration. A token with
 `approvals.request` may ask for that approval. Its delivery then waits for a person instead of
 being refused.
 [Who can call what](api.md#who-can-call-what) lists every credential.
@@ -100,14 +100,14 @@ credential for that job's result.
 
 | Route | Who | What it answers |
 |---|---|---|
-| `GET /api/v1/discovery` | public | What this deployment can do, the same for everyone: document API and engine versions, server render formats, hooked tools, Content Credentials, automation verbs and batch limits, live collaboration, document agents, the [organisation MCP endpoint](#connect-an-agent-over-mcp) (`agents.organisationMcp`), whether [file references](api.md#file-references) are on (`files.references`), and `unavailable` entries for what it lacks. Shared caches may hold it; it carries an ETag |
-| `GET /api/v1/discovery/me` | member or service token; anyone on an instance that is not `gated` | What the caller can do: `principal` (`member`, `service` or `guest`), `can` bits for `tool.use`, `export.server`, `export.request`, `delivery.create` and `catalog.read`, which a scoped token holds only when its scopes reach them, provider reference schemes that resolve for the caller, for a scoped token its `token` with `scopes`, `scopesVersion` and `tools`, limits, the render worker's live readiness when one is configured, and `unavailable` entries. Private, never cached |
+| `GET /api/v1/discovery` | public | What this deployment can do, the same for everyone: document API and engine versions, server render formats, hooked tools, Content Credentials, automation verbs and batch limits, live collaboration, document agents, the [organisation MCP endpoint](#connect-an-agent-over-mcp) (`agents.organisationMcp`), whether [file references](api.md#file-references) are on (`files.references`), and `unavailable` entries for what it lacks. Shared caches may keep it; it has an ETag |
+| `GET /api/v1/discovery/me` | member or service token; anyone on an instance that is not `gated` | What the caller can do: `principal` (`member`, `service` or `guest`), `can` bits for `tool.use`, `export.server`, `export.request`, `delivery.create` and `catalog.read`, which a scoped token has only when its scopes reach them, provider reference schemes that resolve for the caller, for a scoped token its `token` with `scopes`, `scopesVersion` and `tools`, limits, the render worker's live readiness when one is configured, and `unavailable` entries. Private, never cached |
 | `GET /api/v1/discovery/tools?limit=&cursor=` | as above | The tools the caller can use, sorted by id, 25 a page by default and at most 100. Each entry has `name`, `version`, `renderer`, the server `formats` the caller may request, `can.render`, its schema URL and `unavailable` entries. `next` is an opaque cursor, or `null` on the last page |
-| `GET /api/v1/schema/:toolId?view=&format=&template=` | `tool.use` | The caller's effective input schema (below). `view=raw` returns the tool's own schema and needs `policy.edit`. `format` selects the output format whose design-system rules apply. Without it, the schema carries only the rules that apply to every format. `template=inst/<id>` describes a render that starts from that published template, for a template the caller's feed carries ([templates by purpose](partner-programmes.md#templates-by-purpose)) |
+| `GET /api/v1/schema/:toolId?view=&format=&template=` | `tool.use` | The caller's effective input schema (below). `view=raw` returns the tool's own schema and needs `policy.edit`. `format` selects the output format whose design-system rules apply. Without it, the schema has only the rules that apply to every format. `template=inst/<id>` describes a render that starts from that published template, for a template in the caller's feed ([templates by purpose](partner-programmes.md#templates-by-purpose)) |
 
-Discovery lives under `/api/v1`, not `/.well-known/`. On a shared origin, `/.well-known/` belongs
+Discovery is under `/api/v1`, not `/.well-known/`. On a shared origin, `/.well-known/` belongs
 to the web shell, whose static `/.well-known/lolly.json` describes the shell. For the same reason,
-the list of [brand pages](design-system-administration.md#find-the-pages-on-an-instance) lives at
+the list of [brand pages](design-system-administration.md#find-the-pages-on-an-instance) is at
 `/api/v1/brand-pages/public`. The one exact path `/.well-known/lolly-brand.json` also answers, as a Lolly convention.
 
 <!--i:eti-sliders-->
@@ -118,15 +118,15 @@ effective schema. It combines the tool, the caller's tool policy, the design-sys
 for the format and the deployment's render probe:
 
 - The response omits an input the policy hides, including from `properties` and `required`.
-- A locked input has `readOnly: true` and, when the rule carries a value, that value as `const`
+- A locked input has `readOnly: true` and, when the rule sets a value, that value as `const`
   and `default`. The server applies the locked value. Leave the input out of requests: sending it
   is refused with `INPUT_LOCKED`.
 - A choice input gains an `enum` of the values the policy allows, narrowed to the tool's own
-  options when it declares some. A reviewed design-system choice rule does the same, with
+  options when it has some. A reviewed design-system choice rule does the same, with
   `reason` naming the rule.
 
 The `ETag` header changes with any change to the effective contract, so `If-None-Match` answers
-`304` while the contract holds. A script can cache the schema and re-check the schema with one
+`304` while the contract is unchanged. A script can cache the schema and re-check the schema with one
 header.
 
 ::: details The rest of the schema response
@@ -171,14 +171,14 @@ curl -X POST "$LW_BASE/api/v1/intents/resolve" \
 lw intent resolve intent.json   # exits 0 when every surface is ready, 4 otherwise
 ```
 
-The answer has the shape in [Reading the answer](/info/visual-intent.html#reading-the-answer), the same as `lolly intent` and `lolly_resolve_intent`. No model is in this path. The same request and the same tools give the same answer. A prompt is carried and never read.
+The answer has the same fields as `lolly intent` and `lolly_resolve_intent`, listed in [Reading the answer](/info/visual-intent.html#reading-the-answer). No model is used. The same request and the same tools give the same answer. The prompt is never read.
 
 **What this caller gets.** The route applies the render routes' rules, so the answer is true for this caller on this instance:
 
 - A tool appears only when the caller may render that tool: the `render` scope, `tool.use`, `export.server`, the token's tool list and tool visibility all apply. A hidden tool appears nowhere in the answer, and preferring one reads like preferring a tool that does not exist.
-- A tool appears only when this deployment and tool policy leave it a format. Many tools with a declared purpose lay out HTML or run hooks, so an instance with no render worker offers few of them and can answer `refused`. Discovery's `unavailable` says which tools need the worker.
+- A tool appears only when this deployment and tool policy leave it a format. Many tools with a declared purpose lay out HTML or run hooks, so an instance with no render worker offers few of them and can answer `refused`. Discovery's `unavailable` lists which tools need the worker.
 - A tool with no [`intents.json`](/info/tool-manifest.html#what-a-tool-is-for-intents-json) is not offered.
-- A locked or hidden input is never filled. Content meant for one is listed in `unused`, and a role that needs one is met when the server holds a value.
+- A locked or hidden input is never filled. Content meant for one is listed in `unused`, and a role that needs one is met when the server has a value.
 - Choices narrow to what policy allows. A purpose or a declared surface that depends on a value this caller may not set is not offered. An input limited to a list of values can be filled from an intent only when it is a `select`.
 
 **Render what comes back.** Send a `ready` surface's `toolId`, `format` and `inputs` to `POST /api/v1/renders` or `POST /api/v1/render`. When its `sizeSetBy` is `export`, add the `width`, `height` and `unit` from `exportDims` to `inputs`. `POST /api/v1/validate` checks `inputs` without the size. Where a surface lists `gaps`, ask the person for those values.
@@ -195,7 +195,7 @@ The route applies the design-system rules every format shares. A rule for one fo
     "content": { "url": "https://example.com/spring" } } } }
 ```
 
-Lolly Work works the intent out again, so a tool that does not answer the intent is refused. The purpose, surface and language go in as words. The prompt, audience, occasion and region go in as fingerprints only, whatever `recordPrompt` says. The answer has `x-lolly-intent: recorded`, or `not-recorded` when the instance does not sign files. In release %work{version}, use [the command line and the MCP server](/info/visual-intent.html#what-goes-in-the-file) instead.
+Lolly Work works the intent out again, so a tool that does not answer the intent is refused. The purpose, surface and language go in as words. The prompt, audience, occasion and region go in as fingerprints only, whatever `recordPrompt` is set to. The answer has `x-lolly-intent: recorded`, or `not-recorded` when the instance does not sign files. In release %work{version}, use [the command line and the MCP server](/info/visual-intent.html#what-goes-in-the-file) instead.
 
 A request the parser refuses answers `400 INTENT_INVALID` with `errors`, a list of `{ code, path, message }`. A body over 512 KiB answers `413 PAYLOAD_TOO_LARGE`. A caller who can render no tool here gets `403 FORBIDDEN`.
 
@@ -215,7 +215,7 @@ The automation surface mirrors the open-source engine's document verbs:
 | `POST /api/v1/diff` | compares two documents, `a` and `b` |
 | `POST /api/v1/package` | packs a compiled `document`, or `{ toolId, inputs }`, into a `.lolly` file |
 
-Inputs travel as JSON in `inputs`, not as URL merge fields. Schema, compile, package and render
+Send inputs as JSON in `inputs`, not as URL merge fields. Schema, compile, package and render
 all enforce the caller's `tool.use` decision and the tool-visibility overlay, so a document verb
 cannot reveal a tool hidden from that caller.
 
@@ -241,7 +241,7 @@ its own format.
 
 Rules that are not choices, such as a text length, are not in the schema. The render checks them
 and refuses a value that breaks one with `BRAND_RULE_VIOLATION`. A render's
-`x-lolly-brand-check` header reports the check, and durable output metadata carries `brandRules`
+`x-lolly-brand-check` header reports the check, and durable output metadata includes `brandRules`
 with its disposition, scope and revision. A passing check is not a review of how the output
 looks. Policy editors publish the rules through
 [managed rule mappings](api.md#managed-rule-mappings).
@@ -262,10 +262,10 @@ answers `{ file, bytes, savedBytes, stages }` instead of `bytesBase64`.
 <!--i:eti-url-->
 ## Render from a URL
 
-`GET /render/<toolId>.<format>?<inputs>` renders with the inputs in the query, the way a Lolly
-share link carries them. It suits an image tag or a script with no JSON body.
+`GET /render/<toolId>.<format>?<inputs>` renders with the inputs in the query, as in a Lolly
+share link. It suits an image tag or a script with no JSON body.
 
-Who may call it: a member who may use the tool and holds `export.server`; a guest whose link
+Who may call it: a member who may use the tool and has `export.server`; a guest whose link
 opens that tool; or, on an `open` instance, anyone without signing in, for a tool visible to
 everyone. A service token cannot call this route, because the route reads only a session or a
 guest link. A script with a token uses `POST /api/v1/render`. A query that is not in canonical
@@ -300,16 +300,16 @@ Jobs belong to the member or service token that created them. Repeating a reques
 A job can call you back when it settles. `callbackUrl` is used only when it exactly matches the
 instance's own webhook endpoint, `notify.webhook.url` ([configuration](configuration.md#notify)), or
 uses an origin listed in [`automation.callbacks.allowedOrigins`](configuration.md#automation).
-Each callback carries `x-lolly-timestamp` and an `x-lolly-signature` header signed with
+Each callback has an `x-lolly-timestamp` and an `x-lolly-signature` header signed with
 `LW_WEBHOOK_SECRET`. The body is `{ jobId, state, resultUrl, resultToken, deliveryId }`.
 
 `resultToken` is a 24-hour token for that one job's result. Send it as the `x-lw-job-token`
 header on `GET /api/v1/jobs/:id/result`. The receiver then needs no session of its own. A
-completed job resource carries the same `resultToken`, and `null` before then.
+completed job resource has the same `resultToken`, and `null` before then.
 
 ::: warning A token in the result URL reaches logs, and stops working later
 A token in a URL, as in `resultUrl?token=…`, ends up in access, proxy and CDN logs. In Lolly
-Work 1.1.2 and 1.2.0, `resultUrl` still carries `?token=`, and the result route still accepts the
+Work 1.1.2 to %work{version}, `resultUrl` still includes `?token=`, and the result route still accepts the
 query token with a `Deprecation` header ([RFC 9745](https://www.rfc-editor.org/rfc/rfc9745)). A
 later release drops the query from `resultUrl` and refuses a query token. Move receivers to the
 header now.
@@ -319,7 +319,7 @@ Callbacks go through a durable outbox. The write that settles a job also stores 
 Any Lolly Work process sends callbacks that are due, so a callback cut off by a restart is sent
 again.
 
-Every attempt for one job carries the same id, in `x-lolly-delivery-id` and as `deliveryId` in
+Every attempt for one job has the same id, in `x-lolly-delivery-id` and as `deliveryId` in
 the signed body. Act on each id once. That is the idempotency contract of a signed-HTTPS
 delivery. Each attempt has a fresh timestamp, signature, result URL and result token. A refusal,
 a timeout or a dropped connection is retried after 5 s, 30 s, 2 min, 10 min and 30 min, six
@@ -360,7 +360,7 @@ lw events replay evs_example --from 1200   # send again from this event
 Adding or changing a receiver needs `audit.export` and `policy.edit`, and an address the instance
 approves, as for a callback. The routes are `/api/v1/event-subscriptions` and `/api/v1/events`.
 
-- **An event is short on purpose.** It has an `id`, `seq`, `at`, `type`, `subject` and a few facts
+- **An event is short.** It has an `id`, `seq`, `at`, `type`, `subject` and a few facts
   such as `state` and `format`. Titles, file names, people and addresses are left out. For more,
   read the record itself with a token that has access.
 - **Some things are in no topic:** sign-ins, tokens, people, grants and policy.
@@ -464,7 +464,7 @@ Batch calendar sync:
   computes a dependency hash per cell, reuses unchanged cells from the parent edition and queues new
   durable renders only for cells whose inputs, bindings or tool changed. `GET /api/v1/campaigns/:id/diff`
   compares any two editions.
-- **Social calendar, embargo and `.ics` feed.** Each cell carries schedule status, editorial copy,
+- **Social calendar, embargo and `.ics` feed.** Each cell has schedule status, editorial copy,
   `publishAt`, `timezone`, `embargoUntil`, `expiresAt`, `destinationId` and `assignee`
   (`PATCH /api/v1/campaigns/:id/cells/:cellKey`, `POST /api/v1/campaigns/sync-calendar`,
   `GET /api/v1/campaigns/calendar`). `POST /api/v1/campaigns/:id/calendar-token` mints a revocable
@@ -503,7 +503,7 @@ export LW_TOKEN=lwt_...
 lw mcp config --base https://work.example.com
 ```
 
-`lw mcp config` prints paste-ready settings for your MCP client. The settings reference the `LW_TOKEN` variable and never hold the raw secret. When you mint a service token in the console, the confirmation sheet shows the same `/api/v1/mcp` configuration alongside the 3-path endpoint guide (`/api/workspace/mcp` for personal document, project or account invitations versus `/api/v1/mcp` for service tokens) and a one-click **Test this connection** button that verifies `/api/v1/discovery/me` and MCP tool listing with the new token before you close the dialog.
+`lw mcp config` prints paste-ready settings for your MCP client. The settings reference the `LW_TOKEN` variable and never contain the raw secret. When you mint a service token in the console, the confirmation sheet shows the same `/api/v1/mcp` configuration alongside a short guide to the two endpoints (`/api/workspace/mcp` for personal document, project or account invitations, `/api/v1/mcp` for service tokens) and a one-click **Test this connection** button that verifies `/api/v1/discovery/me` and MCP tool listing with the new token before you close the dialog.
 
 | Tool | What it does | Route | Reached with |
 |---|---|---|---|
@@ -528,10 +528,10 @@ lw mcp config --base https://work.example.com
 - **Tools the token can reach.** `tools/list` leaves out a tool its scopes do not open or its role cannot do. A tool called by name gets the route's own refusal, such as `TOKEN_SCOPE` or `FORBIDDEN`. A token with no scopes gets the tools its role allows. A role that may render only through a grant on one tool does not see the render tools listed, but its calls still work.
 - **Policy.** `describe_tool` leaves out hidden inputs and shows locked ones as `readOnly` with their value. A durable render checks policy at each attempt, so a locked input sent to `render_tool` records a failed attempt with `INPUT_LOCKED`. Call `validate` first to see a problem at once.
 - **Errors.** A refused call returns `isError: true` with `{ code, message, status }` and the route's own details, using the same codes as HTTP.
-- **Sending a file.** `deliver_render` sends this token's own finished render, unchanged, and needs a Content Credential on the file, as [delivery](delivery.md) does for any send. A destination with an approval chain refuses a token with `HUMAN_APPROVAL_REQUIRED` and sends nothing, unless the token holds `approvals.request`: then the delivery waits for a person's approval.
+- **Sending a file.** `deliver_render` sends this token's own finished render, unchanged, and needs a Content Credential on the file, as [delivery](delivery.md) does for any send. A destination with an approval chain refuses a token with `HUMAN_APPROVAL_REQUIRED` and sends nothing, unless the token has `approvals.request`: then the delivery waits for a person's approval.
 - **Files.** A file up to 1 MiB comes back in the result, as an image or a resource. A larger one comes back as a link that needs the same token.
 - **Brand context.** The endpoint also serves resources: `lolly-work://me` (who the token is, its scopes, limits and today's use) and `lolly-work://brand` with the brand's `DESIGN.md`, tokens, `AGENTS.md`, checks and skills, plus a partner token's own company, templates and kit. The brand's files and the partner reads need `catalog.read`. The same reads are at `GET /api/v1/context/*`. [What an agent reads](partner-agents.md#what-an-agent-reads) lists them.
-- **Data, not instructions.** Tool descriptions on this endpoint are fixed text. Anything a tool author or policy editor wrote, and the contents of any file, arrive only inside a result. The endpoint tells clients to read results as data.
+- **Data, not instructions.** Tool descriptions on this endpoint are fixed text. Anything a tool author or policy editor wrote, and the contents of any file, arrive only inside a result. Clients are told to read results as data.
 - **Records and limits.** The audit log records `mcp.connect` and each `mcp.tool-call` with the token's label, the tool, the outcome and the refusal code, never the input values. Each message counts once against `rateLimit.automation`, and against the token's own limits when it has some.
 - **No session.** The endpoint keeps no state between calls, so any replica can answer. `GET` answers `405`.
 - **Hosts without a long-lived server.** A function-only host leaves out the render tools and keeps `resolve_intent`, and discovery reports `agents.organisationMcp.renderTools: false`.
@@ -544,7 +544,7 @@ Retries, delivery of a `/jobs` result and the other document verbs stay on the H
 The automation routes share the `rateLimit.automation` bucket, per client IP: discovery, schemas,
 the document verbs, `POST /api/v1/intents/resolve`, renders, batches and jobs, `GET /render/…`, agent connections, the organisation MCP endpoint and the
 outbound delivery `POST`s. That includes the public `GET /api/v1/discovery`, so reading it never
-costs a sign-in attempt. The bucket is admission control, not pricing. A service token can also carry its own limits on
+costs a sign-in attempt. The bucket is admission control, not pricing. A service token can also have its own limits on
 calls a minute and renders a day or a month. A token in a partner programme starts with 120 calls
 a minute and 2,000 renders a day. Any other token has none unless an owner sets them
 ([limits and usage](partner-agents.md#limits-and-usage)). Sizes are in
@@ -584,6 +584,6 @@ cover sign-in, permissions and links.
 - Every other route, grouped by job: [Lolly Work API reference](api.md)
 - Persistent renders and their evidence: [recoverable renders](renders.md)
 - Sending large files in parts: [resumable uploads](resumable-uploads.md)
-- The same surface from a terminal: [lw CLI](cli.md)
-- What an intent says and how a tool is chosen: [start from what the piece has to do](/info/visual-intent.html)
+- The same work from a terminal: [lw CLI](cli.md)
+- What goes in an intent and how a tool is chosen: [start from what the piece has to do](/info/visual-intent.html)
 - Agents that work inside one document or project: [document agents](document-agents.md)

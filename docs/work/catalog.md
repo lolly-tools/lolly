@@ -81,7 +81,7 @@ The body is one JSON object of at most 4 MiB, and its tool must be in this insta
 | Quota | Counted against every group the submitter is in (`policy.submit.quota`, unlimited by default). A refused file is refunded. A returned file is not. |
 | Duplicate check | An exact copy of an asset you can see returns that asset. A copy of an asset you cannot see is stored again, so nothing hidden is revealed. |
 | Scan | Your scanner runs first, if you [connected one](operations.md#pre-store-scan-hook-for-submissions) |
-| Type | Read from the file itself, whatever its name says |
+| Type | Read from the file itself, whatever its name is |
 | Content Credentials | Detected and shown. A file without them is accepted. |
 
 You can only submit into groups you belong to. An asset with no group reaches every member, except people in a [partner programme](partner-programmes.md#what-a-programme-does). Submitted files are served in a sandbox that runs no script, SVG files included.
@@ -103,7 +103,7 @@ Point a [signed link](sharing.md) at a collection to share the whole set:
 - **`download`** serves a ZIP. Each ZIP starts with `CREDITS.txt` and `credits.json`.
 - **`embed`** is refused, because a collection is not one file.
 
-To make the link you must be able to see every asset in the set. If you cannot, the answer is `403 MEMBER_NOT_VISIBLE` with a count. Each visit checks every asset again, and the page says how many were left out. Visitors see that collection only, with no search and no way to register. A set too large to zip is refused before the download starts.
+To make the link you must be able to see every asset in the set. If you cannot, the answer is `403 MEMBER_NOT_VISIBLE` with a count. Each visit checks every asset again, and the page shows how many were left out. Visitors see that collection only, with no search and no way to register. A set too large to zip is refused before the download starts.
 :::
 
 ::: details Create a collection with the API
@@ -186,7 +186,7 @@ In the console, dates are whole days in your own time zone. An asset that ends o
 |---|---|
 | `validFrom` | not live before this instant |
 | `validUntil` | expired at or after this instant |
-| `revokedAt` | revoked for good, whatever the dates say |
+| `revokedAt` | revoked for good, whatever the dates are |
 | `onExpiry` | `hide` (default), or `warn` to keep the asset in the feed marked `expired: true` |
 :::
 
@@ -296,7 +296,7 @@ Choose which files and people a source reaches:
 
 A file that the filters leave out never enters the feed or the store. `requireApproved` reads the library's own flag. It does not check territory or channel, and it is not proof that an older file was approved.
 
-People in a [partner programme](partner-programmes.md#what-a-programme-does) see a source only through their programme's group. To give them one folder, use [provider folders](partner-programmes.md#provider-folders). The [licence gate](partner-programmes.md#licences) decides which files may reach them.
+People in a [partner programme](partner-programmes.md#what-a-programme-does) see a source only through their programme's group. To give them one folder, use [provider folders](partner-programmes.md#provider-folders). The [licence gate](partner-programmes.md#licences) controls which files may reach them.
 :::
 
 ::: details Credentials
@@ -357,7 +357,7 @@ The tools behind these pieces are in the Lolly Demo pack:
 <!--i:eti-lock-->
 ## Access modes
 
-`policy.defaultAccessMode` decides who may read the catalog:
+`policy.defaultAccessMode` sets who may read the catalog:
 
 | Mode | Who can read |
 |---|---|

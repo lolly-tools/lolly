@@ -4,7 +4,7 @@ A design token is one named brand value, such as a colour, a radius or a typefac
 
 ![One colour token feeds a tool's render, the swatches in the colour picker and a Penpot export, so a single edit reaches all three.](/info/diagrams/concepts/token-three-places.svg)
 
-Lolly stores tokens in the [W3C Design Tokens (DTCG)](https://www.designtokens.org/TR/drafts/format/) format, which [Penpot imports and exports](https://help.penpot.app/user-guide/design-systems/design-tokens/). Lolly keeps a Penpot or Tokens Studio file whole. It reads the file's colours, links, sets and themes, but it does not work out token maths such as `{scale.base}*1.5`, and a value reaches the tools only under a name Lolly reads, such as `color.semantic.primary` or `font.brand`. A token file carries the brand's values. A finished Figma or Penpot file comes in through Lolly Design's [Import a design](/info/design-import.html) instead.
+Lolly stores tokens in the [W3C Design Tokens (DTCG)](https://www.designtokens.org/TR/drafts/format/) format, which [Penpot imports and exports](https://help.penpot.app/user-guide/design-systems/design-tokens/). Lolly keeps a Penpot or Tokens Studio file whole. It reads the file's colours, links, sets and themes, but it does not work out token maths such as `{scale.base}*1.5`, and a value reaches the tools only under a name Lolly reads, such as `color.semantic.primary` or `font.brand`. A token file has the brand's values. A finished Figma or Penpot file comes in through Lolly Design's [Import a design](/info/design-import.html) instead.
 
 Lolly also reads other tools' spellings and simple maths ([Files from other token tools](#files-from-other-token-tools)).
 
@@ -47,7 +47,7 @@ Tokens Studio spellings are read as follows:
 
 Other type and composite key spellings stay uninterpreted. Other array shapes, CSS files, ASE and YAML are not token JSON imports.
 
-A string typed as `number`, `dimension` or `fontWeight` is read as maths when it holds an operator. An untyped value is read as maths only when it holds an alias and an operator, as in `{space.base} * 2`, with only numbers, spaces, supported units and arithmetic punctuation outside the braces. A date, a range or a ratio without a type stays text.
+A string typed as `number`, `dimension` or `fontWeight` is read as maths when it has an operator. An untyped value is read as maths only when it has an alias and an operator, as in `{space.base} * 2`, with only numbers, spaces, supported units and arithmetic punctuation outside the braces. A date, a range or a ratio without a type stays text.
 
 Expressions support decimals, unitless numbers, `px`, `rem`, `em`, `%`, `+`, `-`, `*`, `/`, parentheses and `{alias}` operands. Addition and subtraction require matching units. Multiplication needs a unitless operand. Division accepts a unitless divisor or cancels matching units. No conversion between units is guessed. Colours are not maths.
 
@@ -66,7 +66,7 @@ Cycles, division by zero and non-finite results stay unresolved. Functions and p
 
 ![The Tokens room on a fresh system - a card with the ways to start, the shape and spacing sliders, More tokens and the two advanced folds](/t/url-shot?url=%2F%23%2Fstart%3Ftab%3Dtokens&system=new-design-system&width=1440&height=900&dpi=192&waitMs=1600&css=.start-head%7Bdisplay%3Anone%7D&cropSelector=.be-tokens&format=svg&walker=1&dark=1&filename=bs-token-editor)
 
-Each brand pack ships its design system as a `tokens` asset in its catalog. The active content profile decides which pack is in use:
+Each brand pack ships its design system as a `tokens` asset in its catalog. The active content profile sets which pack is in use:
 
 - **Lolly Demo** (`lolly/tokens/demo`) is the design system lolly.tools opens with. Its catalog also offers **Lolly Starter** through the index's `companionDesignSystems` field.
 - **Lolly Starter** (`lolly/tokens/brand`) is the blank brand's design system.
@@ -74,7 +74,7 @@ Each brand pack ships its design system as a `tokens` asset in its catalog. The 
 
 A pack's design system is the asset its index's `brandTokens` field points at, or its only tokens asset when the field is absent. The asset is `core` tier, so it is always available offline. `pnpm run validate:catalog` validates it against [`schemas/tokens.schema.json`](../schemas/tokens.schema.json). It is versioned and checksummed like any asset.
 
-Tokens you make or import live on your device, travel as the `tokens.json` part of a `LollyBrand` pack and go into the full data backup as a user asset ([Data transfer](/info/data-transfer.html)). A device can hold several design systems. A link can name one with `ds` ([Reserved URL parameters](/info/url-parameters.html#design-system-language-and-emoji)). [Brand architectures](/info/brand-architectures.html) shows how several brands can share a system or keep their own.
+Tokens you make or import are stored on your device. They are the `tokens.json` part of a `LollyBrand` pack and a user asset in the full data backup ([Data transfer](/info/data-transfer.html)). A device can have several design systems. A link can pick one with `ds` ([Reserved URL parameters](/info/url-parameters.html#design-system-language-and-emoji)). [Brand architectures](/info/brand-architectures.html) shows how several brands can share a system or keep their own.
 
 The corner radius is the simplest dimension token. One slider writes one `shape.radius` value. The app chrome, the panels and every tool that opts in follow that value.
 
@@ -108,14 +108,14 @@ A token document is DTCG JSON. A **token** is an object with `$value` (required)
 Two choices keep Lolly compatible with Penpot while serving print:
 
 - **Colours: read every form, store perceptually, resolve to hex.** Lolly parses DTCG's newer colour object (`{colorSpace, components, alpha, hex}`) and every CSS Color 4 string: `#hex`, `rgb()`, `hsl()`, `hwb()`, `lab()`, `lch()`, `oklab()`, `oklch()` and `color(<space> …)` across 14 colour spaces (`engine/src/css-color.ts`). That covers everything Penpot writes and more. For rendering, a value resolves to a hex string (`#rrggbb`, `#rrggbbaa` or `transparent`). A bare colour keyword comes back as written. Storage is a separate choice. A derived brand writes `oklch()` into `$value`, and a swatch's **Stored as** control can pin `lch` (the default), hex, `rgb()` or `hsl()` instead. Penpot reads all of these.
-- **Print values ride in `$extensions`.** A colour's CMYK build (`cmyk`) and its named spot ink (`spot`, with a `name`, an optional `book` and an optional `finish`) live under the vendor key `com.suse.lolly`. A token may carry either, both or neither. Put a Pantone or other ink reference in `spot`, not in `$description`, because Lolly shows `$description` as the colour's name. DTCG reserves `$extensions` for this use, and Penpot passes the key through untouched. A colour stays right for print without breaking compatibility. The key uses DTCG's reverse-domain form. Token files already carry the key, so the key does not change.
-- **A colour's other values ride there too.** Standards often give one colour more than one value: the guide's, the website's, the logo artwork's. `source` says where `$value` comes from, and `alternates` lists up to 16 others, each with a `value`, a `cmyk` build or a `spot` ink and its own `source`. Lolly paints only `$value`. `lolly check` reads a layer painted in an alternate as that colour and gives its source, for example `fill #2a495e is the “Website stylesheet” value of Navy`. A field Lolly cannot read is left out, and `lolly system inspect` lists it with its JSON pointer.
+- **Print values go in `$extensions`.** A colour's CMYK build (`cmyk`) and its named spot ink (`spot`, with a `name`, an optional `book` and an optional `finish`) go under the vendor key `com.suse.lolly`. A token may have either, both or neither. Put a Pantone or other ink reference in `spot`, not in `$description`, because Lolly shows `$description` as the colour's name. DTCG reserves `$extensions` for this use, and Penpot passes the key through untouched. A colour stays right for print without breaking compatibility. The key uses DTCG's reverse-domain form. Existing token files use the key, so the key does not change.
+- **A colour's other values go there too.** Standards often give one colour more than one value: the guide's, the website's, the logo artwork's. `source` records where `$value` comes from, and `alternates` lists up to 16 others, each with a `value`, a `cmyk` build or a `spot` ink and its own `source`. Lolly paints only `$value`. `lolly check` reads a layer painted in an alternate as that colour and gives its source, for example `fill #2a495e is the “Website stylesheet” value of Navy`. A field Lolly cannot read is left out, and `lolly system inspect` lists it with its JSON pointer.
 
 A **scale** is a brand role with `group: "scale"` whose token resources are its steps in order, such as `color.ramp.tide.1` to `color.ramp.tide.5`. `host.tokens.inspect()` returns each declared scale with its steps' values, and `nearestScaleStep` in the engine picks the declared step closest to a colour.
 
 A design system states the rules for its own marks under `$extensions["com.suse.lolly"].marks`, one entry per logo identity (`default` for `asset.logo.<variant>`). Each entry takes a partner kit's three rules: `clearSpace` in mark heights, `minSize` in `px` or `mm`, and the `treatments` allowed. It can also list the `forms` that exist, each with any rule it changes (`"symbol": { "minSize": { "px": 24 } }`), and a `source` with `reference`, `locator` and `wording`. A treatment or form the lists leave out is not part of this brand. `lolly check` measures the marks a document draws against these rules, as it measures a partner's marks against a kit, and a finding is a review. The design brief gives the rules as `logos.marks`.
 
-A `fontFamily` token holds one family or an array. An array is a stack in order of preference: `["Harbour Sans", "Arial"]` draws in Harbour Sans where that face is available and in Arial where it is not, and Lolly's own face ends every stack. The type roles are `font.brand`, `font.display`, `font.mono` and `font.italic`.
+A `fontFamily` token is one family or an array. An array is a stack in order of preference: `["Harbour Sans", "Arial"]` draws in Harbour Sans where that face is available and in Arial where it is not, and Lolly's own face ends every stack. The type roles are `font.brand`, `font.display`, `font.mono` and `font.italic`.
 
 ### Sets and themes
 
@@ -125,7 +125,7 @@ Themes with the same `group` are one choice. A piece picks one option per group.
 
 ### What a theme group means
 
-A Tokens Studio `$themes` group is only a name. A design system can also say what the group's choice changes, so Lolly can treat light and dark differently from a choice of lead colour. The statement goes on each entry of the group, under the `com.suse.lolly` extension key:
+A Tokens Studio `$themes` group is only a name. A design system can also state what the group's choice changes, so Lolly can treat light and dark differently from a choice of lead colour. The statement goes on each entry of the group, under the `com.suse.lolly` extension key:
 
 ```json
 { "name": "Beach", "group": "colourway", "selectedTokenSets": { "colourway/beach": "enabled" },
@@ -139,9 +139,9 @@ A Tokens Studio `$themes` group is only a name. A design system can also say wha
 | `canonical` | one option | `true` on the option a piece uses when it chooses none. Without it, the first option is canonical |
 | `window` | one option | `{ "from": "2026-12-01", "to": "2026-12-31" }`, inclusive ISO dates, read by `by-date` |
 
-Every entry that states `kind` or `rotation` must agree. Lolly reports a disagreement and uses the first statement. A file whose theme entries cannot carry extensions can state the group facts once at the document root instead, as `"$extensions": { "com.suse.lolly": { "themeAxes": { "colourway": { "kind": "colourway", "canonical": "spearmint" } } } }`. An entry's own statement wins over the root.
+Every entry that states `kind` or `rotation` must agree. Lolly reports a disagreement and uses the first statement. A file whose theme entries cannot have extensions can state the group facts once at the document root instead, as `"$extensions": { "com.suse.lolly": { "themeAxes": { "colourway": { "kind": "colourway", "canonical": "spearmint" } } } }`. An entry's own statement wins over the root.
 
-Lolly gives behaviour to `mode` and `colourway` today. The other kinds are kept, shown and resolved as plain theme choices. A group with no kind, or with a kind this version does not know, also resolves as a plain theme choice. The inspector reports an unknown kind. `lolly system inspect --json` and `host.tokens.inspect()` list each group with its `kind` and canonical option. `host.tokens.themes()` gives each theme its `id` (when the file has one) and its group's `kind`.
+Lolly gives behaviour to `mode` and `colourway` today. The other kinds are kept, shown and resolved as plain theme choices. A group with no kind, or with a kind this version does not support, also resolves as a plain theme choice. The inspector reports an unknown kind. `lolly system inspect --json` and `host.tokens.inspect()` list each group with its `kind` and canonical option. `host.tokens.themes()` gives each theme its `id` (when the file has one) and its group's `kind`.
 
 ### Motion tokens
 
@@ -153,7 +153,7 @@ A design system can define motion for Sequence: durations, curves and springs. L
 | `cubicBezier` | `[x1, y1, x2, y2]`, x between 0 and 1 | Listed as a curve a keyframe can follow |
 | `transition` | `{ duration, delay, timingFunction }` | Its `timingFunction` is listed as a curve; its duration is shown beside the curve and never changes keyframe times |
 
-DTCG has no spring type, so a spring is any token that carries `spring` under the `com.suse.lolly` extension key. Give the token a `transition` type with a curve close to the spring, so a tool that does not read springs still gets a sensible curve:
+DTCG has no spring type, so a spring is any token with `spring` under the `com.suse.lolly` extension key. Give the token a `transition` type with a curve close to the spring, so a tool that does not read springs still gets a sensible curve:
 
 ```json
 {
@@ -180,7 +180,7 @@ Tools reach tokens three ways:
 
 - **Inputs, through the platform.** The colour field takes its swatches from `host.tokens.colors()` for the active theme, labelled and grouped by token. Choosing a token swatch stores a reference, not a frozen hex.
 - **Hooks, through `host.tokens`.** A hook can read the token set, resolve a reference or list every colourway's lead with `family()`. Community tools that do this include Lolly Chart, Mesh Gradient, Filter and Wordmark. When the document's theme or colourway changes, the runtime runs `onInput` once with the id `__tokens`, so a hook that stored colours can read them again.
-- **Templates and styles, through canvas variables.** The canvas carries the design system's semantic colours as CSS custom properties (`--brand-primary` and the rest), plus `--brand-lead-1` onwards when the design system has two or more colourways. [Templates and rendering](/info/tool-rendering.html#design-system-colours-in-templates-and-styles) lists them.
+- **Templates and styles, through canvas variables.** The canvas has the design system's semantic colours as CSS custom properties (`--brand-primary` and the rest), plus `--brand-lead-1` onwards when the design system has two or more colourways. [Templates and rendering](/info/tool-rendering.html#design-system-colours-in-templates-and-styles) lists them.
 
 ::: note The token tree does not reach a template yet
 Handing the resolved token tree to a template's context, through the `extras` mechanism and opted into from the manifest, is not built yet.
@@ -207,16 +207,16 @@ The `ref` ties the value to the token. Editing the token or switching themes res
 - **In a link,** a token colour is written as its reference (`?bg={color.brand.spearmint}`), so a shared link resolves against the recipient's tokens ([`url-mode.ts`](../engine/src/url-mode.ts)). Parsing a `{path}` gives an unresolved token value that the runtime then resolves.
 - **Editing past a token,** by typing a hex or dragging alpha, writes a plain string and unlinks the value.
 
-The link behind the next picture holds no colour values. Its three colour parameters are token paths from Lolly Demo (`{color.spectrum.green-apple}`, `{color.spectrum.reef}` and `{color.spectrum.honey}`), resolved at render time against the brand on the device.
+The link behind the next picture has no colour values. Its three colour parameters are token paths from Lolly Demo (`{color.spectrum.green-apple}`, `{color.spectrum.reef}` and `{color.spectrum.honey}`), resolved at render time against the brand on the device.
 
 ![A mesh gradient whose green, turquoise and gold all arrived as token references in the link rather than as hex values](/t/url-shot?url=%2F%23%2Ftool%2Fgradient%3Fcount%3D3%26color1%3D%257Bcolor.spectrum.green-apple%257D%26color2%3D%257Bcolor.spectrum.reef%257D%26color3%3D%257Bcolor.spectrum.honey%257D%26full&width=880&height=560&dpi=96&waitMs=2400&walker=1&format=svg&dark=1&filename=at2-token-refs-in-url)
 
 <!--i:eti-repeat-->
 ### How tools start, and the sizes a brand uses
 
-Three records sit beside the tokens, under `$extensions["com.suse.lolly"]`. All of them travel with the token file.
+The token file also has three records under `$extensions["com.suse.lolly"]`.
 
-**`toolDefaults`** says how tools open on this design system. `all` sets an input every tool shares, such as `ground`. `tools.<id>` sets any input that one tool declares, and wins over `all`.
+**`toolDefaults`** sets how tools open on this design system. `all` sets an input every tool shares, such as `ground`. `tools.<id>` sets any input that one tool declares, and wins over `all`.
 
 ```json
 "toolDefaults": {
@@ -226,9 +226,9 @@ Three records sit beside the tokens, under `$extensions["com.suse.lolly"]`. All 
 }
 ```
 
-A value a tool's input does not take is refused with its path, and the rest apply. Saved work opens as saved, and a value typed or carried in a link wins.
+A value a tool's input does not take is refused with its path, and the rest apply. Saved work opens as saved, and a value typed or set in a link wins.
 
-**`sizeSets`** lists the sizes the brand uses, in order. A size has an id, a label, a width, a height, a unit and a resolution, or is only the id of a size Lolly already knows.
+**`sizeSets`** lists the sizes the brand uses, in order. A size has an id, a label, a width, a height, a unit and a resolution, or is only the id of a size Lolly already has.
 
 ```json
 "sizeSets": [
@@ -239,7 +239,7 @@ A value a tool's input does not take is refused with its path, and the rest appl
 ]
 ```
 
-**`voice`** says how the brand writes. Every part is optional.
+**`voice`** describes how the brand writes. Every part is optional.
 
 ```json
 "voice": {
@@ -257,7 +257,7 @@ A value a tool's input does not take is refused with its path, and the rest appl
 - `maxSentenceWords` is a number from 5 to 100.
 - `examples` are for people and agents to read. Lolly checks nothing against them.
 
-Only whole words match, and links, email addresses, code and personal fields are skipped. The results are suggestions: they never stop an export or change one. A token file, a `.lolly` file and a published brand page all include the voice with its reasons, so write nothing in the voice that is not for the people who receive those files. If one row cannot be read, Lolly ignores the voice and says which row is wrong.
+Only whole words match, and links, email addresses, code and personal fields are skipped. The results are suggestions: they never stop an export or change one. A token file, a `.lolly` file and a published brand page all include the voice with its reasons, so write nothing in the voice that is not for the people who receive those files. If one row cannot be read, Lolly ignores the voice and reports which row is wrong.
 
 From a terminal, `lolly run logo-wall --sizes=notice --output=wall.svg` writes one file a size, named `wall-door-card.svg` and `wall-social-square.svg`.
 
@@ -265,7 +265,7 @@ In the app, the export panel offers the same sizes under **Sizes**, a group for 
 
 **Not yet:** the app sets one tool default, the colour treatment, with **Tools start on** in the Colours room. No control sets the others, or writes a size set. **Until then:** write those in the token file.
 
-A Lolly Design document that carries a `$responsive` record lays itself out for each size in the set, and a size the template does not serve is refused with the reason ([One template, any size](/info/cli-decks.html#one-template-any-size)). A document without the record needs an artboard of each size asked for.
+A Lolly Design document with a `$responsive` record lays itself out for each size in the set, and a size the template does not serve is refused with the reason ([One template, any size](/info/cli-decks.html#one-template-any-size)). A document without the record needs an artboard of each size asked for.
 
 **`members`** lists the programmes, products, ranges, projects, distributions, events or campaigns that belong to the brand (up to 256 entries, 8 marks each, 200-character lines). Each entry joins a member's id, label, free-text `kind`, `state` (`current`, `planned` or `retired`), theme `selection`, `marks` by ground, `line`, `fields` and optional `communications`.
 
@@ -283,7 +283,7 @@ A Lolly Design document that carries a `$responsive` record lays itself out for 
 ]
 ```
 
-**`relations`** lists parent, endorser, funder and partner brands (up to 32 entries, 8 marks each, 200-character lines). Each mark declares the `grounds` where that mark is permitted, using `light`, `dark`, `photo` or six-digit hex colours (`#rrggbb`).
+**`relations`** lists parent, endorser, funder and partner brands (up to 32 entries, 8 marks each, 200-character lines). Each mark lists the `grounds` where that mark is permitted, using `light`, `dark`, `photo` or six-digit hex colours (`#rrggbb`).
 
 ```json
 "relations": [
@@ -305,7 +305,7 @@ A Lolly Design document that carries a `$responsive` record lays itself out for 
 ## Round-trip with Penpot
 
 ::: timeline
-- <!--i:palette--> **Export from Lolly.** In Lolly Design System Setup, open the Tokens room. In its format menu, choose **Design tokens (JSON)** and press **Download**. Faces you chose in the Type room (Primary, Headings, Code, Italic) travel in the same file as font tokens. Roles left on the platform default stay out of the file.
+- <!--i:palette--> **Export from Lolly.** In Lolly Design System Setup, open the Tokens room. In its format menu, choose **Design tokens (JSON)** and press **Download**. Faces you chose in the Type room (Primary, Headings, Code, Italic) go in the same file as font tokens. Roles left on the platform default stay out of the file.
 - <!--i:upload--> **Import into Penpot.** Open a Penpot file, switch to the Tokens panel in the left sidebar and import the JSON. Your sets appear in the panel.
 - <!--i:pentool--> **Apply them.** Apply the colours and fonts to shapes and text from Penpot's Tokens panel.
 - <!--i:convert--> **Bring them back.** Import a Penpot single file, ZIP or multi-file export (`$themes.json`, `$metadata.json` and one file per set) in Lolly Design System Setup or with `ingest:brand`.
@@ -322,9 +322,9 @@ CMYK builds and spot inks survive Lolly-to-Lolly round trips through `$extension
 
 **In.** `lolly system import DESIGN.md` reads the tokens into a new design system and keeps the file beside the system. `--dry-run` reads the file and changes nothing. Colours, type families, sizes, radii and spacing map to tokens. The format's component entries have no token form in Lolly and stay out of the tokens. The reader refuses a file it cannot read, such as one with anchors, a repeated key or no tokens. It reports a single value it cannot read and leaves that value out. Prose stays text, and nothing in the file is acted on.
 
-**Out.** A [brand page](/info/brand-page.html) holds one `DESIGN.md` per colourway and mode, because the format has no theme or mode of its own. Named colours sit in a table in the body.
+**Out.** A [brand page](/info/brand-page.html) has one `DESIGN.md` per colourway and mode, because the format has no theme or mode of its own. Named colours are in a table in the body.
 
-A design system that declares [colour roles](/info/colourways.html) adds its own words: each role's name, what it is for and what Lolly reads it as, in the format's bullet form under **Colors**. A subsection, **Colour roles**, adds a table of both looks and a fenced `json` block with the same facts. The tokens above the block stay complete, so a reader that does not know the block loses nothing it asked for. When Lolly reads the file back, the block restores the roles.
+A design system with [colour roles](/info/colourways.html) adds its own words: each role's name, what it is for and what Lolly reads it as, in the format's bullet form under **Colors**. A subsection, **Colour roles**, adds a table of both looks and a fenced `json` block with the same facts. The tokens above the block stay complete, so a reader that does not support the block still gets every token. When Lolly reads the file back, the block restores the roles.
 
 <!--i:eti-tag-->
 ## Colour roles in other formats
@@ -333,22 +333,22 @@ A design system can name its colours in its own words, with a role per word. Eac
 
 | Format | What comes back from a round trip | What does not, and why |
 |---|---|---|
-| **DTCG and Tokens Studio JSON** | Everything: roles, names, descriptions, brand order, what each role fills, and every value in every colourway and look. | Nothing. The record travels in the file's `$extensions`. |
-| **`DESIGN.md`** | Role names, descriptions, brand order and what each role fills. Both looks of the file's colourway, which values follow another look, and which on-colours Lolly worked out. | Other colourways, because the format holds one per file: a brand page keeps one file for each. A link to a named colour comes back as its value, and the named colours themselves stay in the prose, since a token no component uses counts as a mistake to the format's linter. A role that is not a colour, a binding to one tool's own field, a house rule's structure and the mark on a copied value have no place in the block. |
-| **Penpot (`.penpot`)** | Names, values, links, sets and themes. Each role's name, description and place in the brand's order sit in the description of its `color.semantic.<id>` token, and any description the token already had stays on the lines after. Lolly takes the role's words back out on import, on every route, and what each role fills comes back from the links. | A role that is not a colour, a binding to one tool's own field, house rules, the mark on a copied value and CMYK anchors, because Penpot's token keeps a value, a type and a description and nothing else. A colourway group's kind comes back from its name, `colourway`, so a group renamed in Penpot stays a plain theme group. |
-| **Penpot's Tokens panel** | Names, values, links, sets and themes, when you import Lolly's JSON there. | The role record sits at the top of the JSON, and Penpot's panel has no place for that record. Use a `.penpot` file to carry a role's words. |
+| **DTCG and Tokens Studio JSON** | Everything: roles, names, descriptions, brand order, what each role fills, and every value in every colourway and look. | Nothing. The record is in the file's `$extensions`. |
+| **`DESIGN.md`** | Role names, descriptions, brand order and what each role fills. Both looks of the file's colourway, which values follow another look, and which on-colours Lolly worked out. | Other colourways, because the format has one per file: a brand page keeps one file for each. A link to a named colour comes back as its value, and the named colours themselves stay in the prose, since a token no component uses counts as a mistake to the format's linter. A role that is not a colour, a binding to one tool's own field, a house rule's structure and the mark on a copied value have no place in the block. |
+| **Penpot (`.penpot`)** | Names, values, links, sets and themes. Each role's name, description and place in the brand's order sit in the description of its `color.semantic.<id>` token, and any description the token already had stays on the lines after. Lolly takes the role's words back out on import, on every route, and what each role fills comes back from the links. | A role that is not a colour, a binding to one tool's own field, house rules, the mark on a copied value and CMYK anchors, because Penpot's token has only a value, a type and a description. A colourway group's kind comes back from its name, `colourway`, so a group renamed in Penpot stays a plain theme group. |
+| **Penpot's Tokens panel** | Names, values, links, sets and themes, when you import Lolly's JSON there. | The role record sits at the top of the JSON, and Penpot's panel has no place for that record. Use a `.penpot` file to keep a role's words. |
 | **PowerPoint (`.pptx`)** | The brand's order: the theme's six accents read the roles in that order, for the colourway the deck is drawn in. | Names and descriptions, because a theme has slots and no words. A role that fills the background, text, quiet text or hairlines takes that slot instead of an accent, and a seventh role has no accent to fill. |
 
-The words are someone's text in every format. A name or description that speaks about permissions or running code stays out, and everything else is drawn as plain text.
+The words are someone's text in every format. A name or description that mentions permissions or running code stays out, and everything else is drawn as plain text.
 
 <!--i:eti-palette-->
 ## Theme the app itself
 
-Your design system can also style Lolly's own interface in two ways: `lolly.ui.*` roles that hold one value in every theme, and a `color.chrome` group that sets the app's surfaces separately for light and dark.
+Your design system can also style Lolly's own interface in two ways: `lolly.ui.*` roles with one value in every theme, and a `color.chrome` group that sets the app's surfaces separately for light and dark.
 
 ### Lolly UI tokens
 
-Lolly carries a small application UI system, so menus, fields, panels and editor chrome stay consistent when a brand has no full component library. The system travels under a reserved namespace:
+Lolly includes a small application UI system, so menus, fields, panels and editor chrome stay consistent when a brand has no full component library. The system uses a reserved namespace:
 
 ```text
 lolly.foundation.*  # Lolly's compatible base scale
@@ -358,7 +358,7 @@ brand.*             # your identity tokens
 
 The Tokens room's **App appearance (advanced)** fold lists the Lolly roles. Each reads *Lolly default* until you save your own value, then *Your value*. The defaults affect the app and the Penpot UI-library export. Opening a brand document does not write them into the document. Saving one value adds only that `lolly.ui.*` leaf, and Reset removes the leaf.
 
-The supported roles are few: text, surface, action, selection, border and focus colours; control, panel and page spacing; radius by role; elevation, edge and focus effects; UI fonts and type sizes; feedback, overlay and navigation motion; and chrome, overlay and toast layers. Lolly checks each value before it reaches CSS. Unknown paths, unsafe CSS, the wrong type and unresolved aliases stay out of the live app rather than half applying.
+The supported roles are few: text, surface, action, selection, border and focus colours; control, panel and page spacing; radius by role; elevation, edge and focus effects; UI fonts and type sizes; feedback, overlay and navigation motion; and chrome, overlay and toast layers. Lolly checks each value before it reaches CSS. Unknown paths, unsafe CSS, the wrong type and unresolved aliases stay out of the live app.
 
 Two foundation values help when you start from a token library:
 
@@ -367,7 +367,7 @@ Two foundation values help when you start from a token library:
 - `lolly.ui.depth` takes `"lit"` (the default) or `"flat"`. Flat replaces the five drop shadows with hairlines and removes decorative gradients while keeping focus rings and the dialog scrim, and steps aside under High contrast.
 - `lolly.ui.mode` takes `"light"` or `"dark"` and sets the opening theme when the person has not stored a choice of their own, ahead of the OS colour scheme.
 
-Choose **Download visible collection** in [Components](/#/components) to get the components on show as one `.penpot` archive of editable frames, with both token layers in its `tokens.json`. Each card's **Download as .penpot** takes one component, and **Download tokens.json** takes the tokens alone. The components hold sample data, not your sessions or content. A property Penpot cannot bind natively stays an editable resolved value and does not claim a live binding.
+Choose **Download visible collection** in [Components](/#/components) to get the components on show as one `.penpot` archive of editable frames, with both token layers in its `tokens.json`. Each card's **Download as .penpot** takes one component, and **Download tokens.json** takes the tokens alone. The components use sample data, not your sessions or content. A property Penpot cannot bind natively stays an editable resolved value and does not claim a live binding.
 
 ### App chrome from a design pack
 
@@ -433,7 +433,7 @@ State a `page` and Lolly works the other surfaces out from it, in the page's hue
 | `hover` | 0.048 darker | 0.155 lighter |
 | `edge` | 0.131 darker | 0.155 lighter |
 
-An `edge` also carries more of the page's tint than the other surfaces: one and a half times the page's chroma, at least 0.01 and at most 0.04. Lightness stays between 0 and 1, and a colour that falls outside sRGB has its chroma reduced until it fits.
+An `edge` also has more of the page's tint than the other surfaces: one and a half times the page's chroma, at least 0.01 and at most 0.04. Lightness stays between 0 and 1, and a colour that falls outside sRGB has its chroma reduced until it fits.
 :::
 
 ::: details The checks a theme must pass
@@ -450,7 +450,7 @@ Each applied theme also restates the error text colour, adjusted until it reads 
 ::: details High contrast, the brand theme and unsaved work
 **High contrast.** While High contrast is on, the light and dark chrome (stated or derived), `color.chrome.accent` and flat depth step aside, and Lolly's own High contrast room shows for every pack. That room is measured against Lolly's own page. A pack's page under that room would let cards sink into the page. The brand chrome stays in force. The High contrast brand inks and edge win over the pack's own, which is why the fourth check exists. The unsaved colour is not a surface, so it applies under High contrast too.
 
-**The brand theme.** Brand chrome is read only when the document's `$themes` declares a theme named `brand`, and then from that theme's set. Asking the token engine for a theme a document does not declare returns its default sets, which would give the brand theme the light values. Without a `brand` theme, the brand theme stays as Lolly builds it from the pack's primaries. Two High contrast measurements still use the brand room Lolly builds rather than a pack's brand chrome: the repair of the accent and the error text red. The checks above do not measure the accent in any theme either, because the semantic primaries own the accent. No shipped pack states brand chrome. A pack that does should check its accent and its error text in the brand theme with High contrast on.
+**The brand theme.** Brand chrome is read only when the document's `$themes` has a theme named `brand`, and then from that theme's set. Asking the token engine for a theme a document does not have returns its default sets, which would give the brand theme the light values. Without a `brand` theme, the brand theme stays as Lolly builds it from the pack's primaries. Two High contrast measurements still use the brand room Lolly builds rather than a pack's brand chrome: the repair of the accent and the error text red. The checks above do not measure the accent in any theme either, because the semantic primaries set the accent. No shipped pack states brand chrome. A pack that does should check its accent and its error text in the brand theme with High contrast on.
 
 **Unsaved work.** When any theme states `unsaved`, the colour moves out of the app's automatic pick into a block for each theme. The brand theme takes the brand set's colour, else the dark set's. A theme that states none takes the automatic pick: the colour in the pack nearest red to yellow, or Lolly's own amber when the pack has none. The label on the colour is black or white, whichever reads better.
 :::
@@ -458,9 +458,9 @@ Each applied theme also restates the error text colour, adjusted until it reads 
 <!--i:eti-layers-->
 ## How the token engine is built
 
-Four layers carry a token from a file to a tool:
+A token goes through four layers from a file to a tool:
 
-1. **Engine:** [`engine/src/tokens.ts`](../engine/src/tokens.ts). Platform-agnostic, like `units.ts`. `createTokenSet(doc, { theme })` parses a document, passes group `$type` down, resolves `{}` aliases (chains included, safe against cycles), applies the theme and returns a flat lookup with `get`, `resolve`, `query({type})`, `colors()` and `themes()`. It knows only DTCG: no DOM, no storage and no brand.
+1. **Engine:** [`engine/src/tokens.ts`](../engine/src/tokens.ts). Platform-agnostic, like `units.ts`. `createTokenSet(doc, { theme })` parses a document, passes group `$type` down, resolves `{}` aliases (chains included, safe against cycles), applies the theme and returns a flat lookup with `get`, `resolve`, `query({type})`, `colors()` and `themes()`. It handles only DTCG, with no DOM, storage or brand.
 2. **Catalog:** the pack's `tokens` asset, described above.
 3. **User tokens:** the device-local store for tokens you create or import.
 4. **Bridge:** `host.tokens`, an optional v1 capability: `get`, `colors`, `resolve` and `themes`, plus the optional `inspect`, `axes`, `family`, `list`, `active` and `snapshot` ([Host API](/info/host-api.html) lists them). Each shell implements it over the engine model and its sources. A shell that does not implement it is not token-driven. Loading works offline: it tries the prefetched core asset, then a direct fetch, then the built-in palette.

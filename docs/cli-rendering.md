@@ -10,7 +10,7 @@ Each rung adds formats. The CLI takes the lowest rung that can write the format 
 :::
 
 1. **Nothing extra.** SVG, SVGZ, EMF, WMF, EPS, EPS-CMYK, DXF, HTML and the data formats (JSON, CSV, ICS, VCF, Markdown) are written in Node. So are the caption files (`srt`, `vtt`, `ttml`, `scc`) and the palette files (`css`, `scss`, `gpl`), filled from a tool's own text template. So are `penpot` from an `<svg>`-based tool and Lottie, IDML and Premiere XML from a Lolly Design document. So is `pptx` from a Lolly Design document whose frames are built on a slide master, unless it composes text stories.
-2. **Pixels from a vector tool.** resvg turns an `<svg>`-based tool's own SVG into pixels with no browser. PNG, BMP, JPEG XL, the HDR stills (`--hdr=1` with `png` or `jpg`) and the float formats EXR and HDR come from that frame. This rung draws only what was measured to come out as the browser draws it: a tool whose `browser-free.json`, written from measured evidence beside the manifest, says so and still matches the tool's version and files (today Asset Export, Gradient, Logo Wall, QR Code, Signature and Wordmark, and never a sideloaded or remote tool), and none of its drawings that holds an animated or WebP picture, a picture shrunk to less than half its size, a gradient that fades through transparency, a blend inside a filter, noise, pixel-snapped rectangles off the pixel grid, text in fallback faces or pixels a hook computed with a canvas. A Lolly Design page's PNG on this rung is refused and accepted the same way. The CLI says why when it passes a job up a rung. With no paint engine the export stops with that reason, says how to go on and writes nothing.
+2. **Pixels from a vector tool.** resvg turns an `<svg>`-based tool's own SVG into pixels with no browser. PNG, BMP, JPEG XL, the HDR stills (`--hdr=1` with `png` or `jpg`) and the float formats EXR and HDR come from that frame. This rung draws only what was measured to come out as the browser draws it: a tool with a `browser-free.json` beside its manifest, written from measured evidence, that still matches the tool's version and files (today Asset Export, Gradient, Logo Wall, QR Code, Signature and Wordmark, and never a sideloaded or remote tool), and none of its drawings that contains an animated or WebP picture, a picture shrunk to less than half its size, a gradient that fades through transparency, a blend inside a filter, noise, pixel-snapped rectangles off the pixel grid, text in fallback faces or pixels a hook computed with a canvas. A Lolly Design page's PNG on this rung is refused and accepted the same way. The CLI gives the reason when it passes a job up a rung. With no paint engine the export stops with that reason, explains how to go on and writes nothing.
 3. **Everything else.** JPG, WebP, AVIF, TIFF, other PPTX, video, most PDFs, PNG from page-layout tools, `ico` and `txt` need a paint engine: a running Lolly desktop app, an installed one the CLI starts in the background or the CLI's own headless Chromium.
 
 On the second rung, refusing is the default. When every reason only changes how the picture looks, such as a tool not measured yet, characters from fallback faces, or edges or colours a little apart, `--allow-browser-free` draws the picture anyway. The CLI then warns that the picture may differ from the app's and records the acceptance in the Content Credential (`accepted` beside `renderer`). The flag never draws a picture that would be wrong rather than different: a WebP or CMYK picture resvg leaves blank, an experimental tool's missing DRAFT mark, a paged document, pixels a hook computes on a canvas, HTML, live text, an animation, a CSS transform, or a picture that is turned, missing or left out. `lolly tui --allow-browser-free` makes the same choice in the terminal app. The MCP server has no such option.
@@ -19,11 +19,11 @@ On the second rung, refusing is the default. When every reason only changes how 
 
 ### Formats with no browser
 
-The CLI renders in a headless DOM (jsdom). These formats come from the template's own shapes and data, with no rasteriser. The CLI has the app's HarfBuzz text shaping (`host.text`), so text becomes vector paths at export. EPS and DXF carry text as geometry that needs no fonts. EMF keeps plain runs as editable text records unless you pass `--text=outline`. Font-driven tools, such as a wordmark built on `host.text`, render here too.
+The CLI renders in a headless DOM (jsdom). These formats come from the template's own shapes and data, with no rasteriser. The CLI has the app's HarfBuzz text shaping (`host.text`), so text becomes vector paths at export. EPS and DXF store text as geometry that needs no fonts. EMF keeps plain runs as editable text records unless you pass `--text=outline`. Font-driven tools, such as a wordmark built on `host.text`, render here too.
 
 Shaping reads `ttf`, `otf` and `woff2` fonts from the catalog and the tool's own folder under the content root. A `woff2` face is decoded first with the app's decoder.
 
-`penpot` packs the brand's colours and design tokens with the vector shapes. Type styles come from the app's own font-role read, so a CLI archive carries no library typographies. An HTML-layout tool has no root `<svg>`, so it goes to the paint tier and reports that first.
+`penpot` packs the brand's colours and design tokens with the vector shapes. Type styles come from the app's own font-role read, so a CLI archive has no library typographies. An HTML-layout tool has no root `<svg>`, so it goes to the paint tier and reports that first.
 
 `txt` is the rendered page as plain text, so it needs the paint tier. `jpg` and `jpeg` are two spellings of one format, and either flag works on any tool.
 
@@ -32,7 +32,7 @@ Shaping reads `ttf`, `otf` and `woff2` fonts from the catalog and the tool's own
 `LOLLY_RENDERER=auto` (the default) tries three renderers in order:
 
 1. a Lolly desktop app that is **already listening**: the app writes its loopback port and a per-launch token to `render.json` in its data directory, and the CLI sends the job there and reads the bytes back;
-2. an **installed** app, started in its hidden `--render-server` mode and given a bounded wait. An app too old to have that mode is never started, because it would open a window; `lolly list --json` says so by name;
+2. an **installed** app, started in its hidden `--render-server` mode and given a bounded wait. An app too old to have that mode is never started, because it would open a window, and `lolly list --json` gives the reason;
 3. the CLI's own **headless Chromium**, which drives the built web shell.
 
 `LOLLY_RENDERER=desktop` or `chromium` pins one renderer. With `desktop`, an app failure is reported and nothing renders elsewhere. `LOLLY_DESKTOP_BIN` points at an app executable in an unusual place, and `LOLLY_RENDER_SERVER` points at a `render.json` directly. `lolly list --json` reports the choice as `result.environment.renderer` (`desktop-running`, `desktop-installed`, `chromium` or `none`) and the order under `result.environment.tiers.desktop`.
@@ -62,7 +62,7 @@ Some documents take the browser route, and the CLI reports the reason: live text
 
 ### The output extension is a format request
 
-An extension picks a format and is checked like one. If the tool does not declare that format, the run stops instead of writing the tool's first format under your filename:
+An extension picks a format and is checked like one. If the tool does not have that format, the run stops instead of writing the tool's first format under your filename:
 
 ```bash
 $ lolly qr-code --output=qr.csv
@@ -98,14 +98,14 @@ lolly wordmark --text="Ship today." --width=210 --height=297 --unit=mm --export=
 <!--i:eti-stamp-->
 ## Provenance on every file
 
-Like the app, a CLI render carries two marks by default:
+Like the app, a CLI render has two marks by default:
 
 - a [Content Credential](/info/content-credentials-identity.html), signed with an anonymous on-device certificate unless you [set up your own identity](/info/cli-signing.html);
-- the [Lolly Imprint](/info/exporting.html), a pixel watermark, in the formats whose bytes can carry a mark.
+- the [Lolly Imprint](/info/exporting.html), a pixel watermark, in the formats that support a mark.
 
 It also records the [design system](/info/exporting.html#the-design-system-record) it drew with and prints that line before `✓ Wrote`. The design system is the one a `--file` tokens document names, else the active terminal design system, else the catalog's own tokens.
 
-`--no-provenance` turns off the credential, the Imprint and the durable mark. Both default marks embed a fresh timestamp, so the same flag is also the switch for byte-identical output; `smoke` and `batch` apply it themselves ([How far byte-identical output goes](/info/cli-automation.html#how-far-byte-identical-output-goes)). `--c2pa=off` and `--imprint=0` each turn off one mark. `--no-madewith` leaves out the design-system record. A tool opts out for everyone with `render.c2pa: false`. An on-device privacy utility never carries either mark.
+`--no-provenance` turns off the credential, the Imprint and the durable mark. Both default marks embed a fresh timestamp, so the same flag is also the switch for byte-identical output; `smoke` and `batch` apply it themselves ([How far byte-identical output goes](/info/cli-automation.html#how-far-byte-identical-output-goes)). `--c2pa=off` and `--imprint=0` each turn off one mark. `--no-madewith` leaves out the design-system record. A tool opts out for everyone with `render.c2pa: false`. An on-device privacy utility never adds either mark.
 
 A render whose placed sources still need a licence decision writes the file and exits `4`, so a pipeline cannot ship it unnoticed. `--rights=private` marks the render as private. That settles a choice that only matters once a file is shared ([Creative rights and credits](/info/creative-rights.html)). Check any file with `lolly validate` ([Verify a file](/info/cli-reference.html#verify-a-file-lolly-validate)).
 
@@ -114,7 +114,7 @@ A render whose placed sources still need a licence decision writes the file and 
 
 `--export=mp4`, `webm`, `gif`, `apng` or `webp-anim` drives the app's own sequence renderer inside the headless Chromium. The CLI hands the built web shell the tool's state. The shell records its timeline through WebCodecs, and the finished file comes back as bytes. A Lolly Design timeline, a deck's `pptx` and an animated tool's `gif` all take this path, so the file matches what the export panel writes.
 
-`--fps=60 --seconds=6 --codec=h264 --vq=best` renders six seconds at 60 frames a second in H.264. `--wait=2` holds two seconds before the first frame, for a tool that fades in. These are the export panel's Frame rate, Duration, Start after, Codec and Quality fields, passed as the URL parameters `fps`, `seconds`, `wait`, `codec` and `vq`. A share link carrying them renders the same clip. `--seconds` sets an exact length even for a tool that would run to the end of its material. Without these flags the tool's defaults apply: 30 frames a second and the length the tool or its material sets. Use `--codec=h264` when the file must play everywhere, because Auto may pick AV1.
+`--fps=60 --seconds=6 --codec=h264 --vq=best` renders six seconds at 60 frames a second in H.264. `--wait=2` waits two seconds before the first frame, for a tool that fades in. These are the export panel's Frame rate, Duration, Start after, Codec and Quality fields, passed as the URL parameters `fps`, `seconds`, `wait`, `codec` and `vq`. A share link with them renders the same clip. `--seconds` sets an exact length even for a tool that would run to the end of its material. Without these flags the tool's defaults apply: 30 frames a second and the length the tool or its material sets. Use `--codec=h264` when the file must play everywhere, because Auto may pick AV1.
 
 For Lolly Design movies, `--seqrange=2,5` exports the authored two-to-five-second range with its mix. `--motionblur=8,180` blends eight subframes with a 180-degree shutter. It supports SDR flat Sequence output; unsupported colour and tilt paths fail with an error. Neither setting changes audio timing.
 
@@ -159,7 +159,7 @@ lolly music jingleRock --shuffle --bars=32 --json
 lolly music 'https://lolly.tools/#/music?style=sugar&seed=7&bars=64&lead=glockenspiel' --out=sugar.wav
 ```
 
-`lolly music list` prints the genre ids, one per line. A genre with no `--seed` uses seed 2024, so the same command always writes the same tune. `--shuffle` picks a seed and reports the seed, so you can make the tune again. `--bars` (4 to 512), `--bpm` (50 to 220) and `--transpose` (-6 to 6) set the length, tempo and key shift. Every other choice travels in the link's own parameters: tune a track by ear in the app, copy its link and render the link here.
+`lolly music list` prints the genre ids, one per line. A genre with no `--seed` uses seed 2024, so the same command always writes the same tune. `--shuffle` picks a seed and reports the seed, so you can make the tune again. `--bars` (4 to 512), `--bpm` (50 to 220) and `--transpose` (-6 to 6) set the length, tempo and key shift. Every other choice is in the link's own parameters: tune a track by ear in the app, copy its link and render the link here.
 
 `--link` prints the tune's link and renders nothing. With `--json` it also reports the genre, seed, bars, key, tempo and length in seconds, with no browser started.
 
@@ -175,7 +175,7 @@ for seed in 1 2 3 4 5; do lolly music jingle --seed=$seed --bars=48 --out=jingle
 
 The frames need a paint engine; the sound does not. A timeline's mix is a closed form over decoded audio. Every number in the mix (the equal-power pan, the fades, the ducking, the BS.1770 loudness meter, the -1 dBTP true-peak limiter) comes from engine code shared with the app. `lolly mix` lets a pipeline hear a timeline, compare two mixes or feed a mastering step with no Chromium.
 
-It takes a design state as a share link, a bare query or a file holding one, or a plan JSON (`{ totalSec, clips: [{ id, src, startMs, durMs, … }], bed }`):
+It takes a design state as a share link, a bare query or a file with one, or a plan JSON (`{ totalSec, clips: [{ id, src, startMs, durMs, … }], bed }`):
 
 ```bash
 lolly mix 'https://lolly.tools/#/tool/design?bx=…' --out=mix.wav
@@ -184,7 +184,7 @@ lolly mix ./plan.json --out=mix.wav --normalize=-16
 
 `--normalize=<LKFS>` sets a loudness target (`-14`, `-16`, `-23`); without it the mix is not normalised. The limiter runs either way. The result is bit-identical to the app's; a test runs both over one specification.
 
-Node reads WAV and Lolly's generated ZzFXM songs. An mp3, m4a, opus, flac or webm clip needs a codec this shell does not have. Such a clip is **named and left out** rather than mixed as silence. A timeline where nothing decodes is refused. The catalog's own music is `.opus`, so a state that uses a shipped loop is refused and told which route works: `lolly design --export=wav`, through the paint tier. The Node plan reader also leaves out volume keyframes and the crossfades a sequence lane derives from its neighbours, with a warning. A plan JSON can carry crossfade values itself. [CLI file and media utilities](/info/cli-files.html#text-to-speech-and-back) lists the decoder limits.
+Node reads WAV and Lolly's generated ZzFXM songs. An mp3, m4a, opus, flac or webm clip needs a codec this shell does not have. Such a clip is **listed and left out**, not mixed as silence. A timeline where nothing decodes is refused. The catalog's own music is `.opus`, so a state that uses a shipped loop is refused with the route that works: `lolly design --export=wav`, through the paint tier. The Node plan reader also leaves out volume keyframes and the crossfades a sequence lane derives from its neighbours, with a warning. A plan JSON can include crossfade values. [CLI file and media utilities](/info/cli-files.html#text-to-speech-and-back) lists the decoder limits.
 
 <!--i:eti-images-->
 ## Pictures into a list
@@ -229,7 +229,7 @@ lolly run logo-wall --logos-data=sponsors/sponsors.csv --tierHeadings=0 --tierSi
 lolly run logo-wall --logos-data=sponsors/sponsors.csv --transparentBg=0 --background=ffffff --output=sponsors.png
 ```
 
-With **Tier sizes** on Step down, the default, each tier below the first puts one more logo in a row than the tier above, so higher tiers read larger. Same size gives every tier the **Columns** setting. Presence, Size % and Balance sizes still apply to each logo inside its tier. Step and repeat ignores tiers. A wall whose logos carry no tier is one even grid. In the app, the **Tier** field is in each logo's block. A link carries the tier in the row: `--logos='[{"logo":"acme.svg","tier":"Gold partners"}]'`.
+With **Tier sizes** on Step down, the default, each tier below the first puts one more logo in a row than the tier above, so higher tiers read larger. Same size gives every tier the **Columns** setting. Presence, Size % and Balance sizes still apply to each logo inside its tier. Step and repeat ignores tiers. A wall whose logos have no tier is one even grid. In the app, the **Tier** field is in each logo's block. In a link, the tier is in the row: `--logos='[{"logo":"acme.svg","tier":"Gold partners"}]'`.
 
 ### A wall at another shape
 
@@ -249,14 +249,14 @@ Four of Lolly Logo Wall's steps read pixels: Balance sizes, Trim margins, Remove
 <!--i:eti-shapes-->
 ## Composed tools
 
-Some tools place another tool's render as an asset, declared in the manifest (`composes`), with no tool-to-tool imports. No tool in the public catalog declares `composes` today; a brand pack's tool can, such as a badge that places a `qr-code` render. The runtime resolves the composed render on mount, so the outer tool renders with **no extra flags**.
+Some tools place another tool's render as an asset, declared in the manifest (`composes`), with no tool-to-tool imports. No tool in the public catalog uses `composes` today; a brand pack's tool can, such as a badge that places a `qr-code` render. The runtime resolves the composed render on mount, so the outer tool renders with **no extra flags**.
 
 On the CLI an SVG child composes and stays vector. A raster child is left out, and the outer tool renders without that slot. The app composes a raster child.
 
 <!--i:eti-link-->
 ## Run a share link
 
-A pasted `lolly.tools` tool link can be the **first argument**. The CLI splits the link into a tool id and its inputs. Any flag after the link overrides what the link carried:
+A pasted `lolly.tools` tool link can be the **first argument**. The CLI splits the link into a tool id and its inputs. Any flag after the link overrides the link:
 
 ```bash
 lolly 'https://lolly.tools/t/qr-code?url=https://example.com&color=%230c322c' --export=svg --output=qr.svg
@@ -264,7 +264,7 @@ lolly 'https://lolly.tools/#/tool/qr-code?url=https://example.com&color=%230c322
 lolly 'https://lolly.tools/tool/qr-code.svg?url=https://example.com' --output=qr.svg
 ```
 
-The first is the link from the app's address bar and Share dialog, the second the older route form and the third the embed URL, whose extension picks the format. The `/tool/<id>` spelling, a bare `/<id>` and a `lolly://` link work too. Anything else is a usage error naming the URL, never a render of the tool's defaults.
+The first is the link from the app's address bar and Share dialog, the second the older route form and the third the embed URL, whose extension picks the format. The `/tool/<id>` spelling, a bare `/<id>` and a `lolly://` link work too. Anything else is a usage error with the URL, never a render of the tool's defaults.
 
 The reverse is `--share` (or `--link`), which prints a link for the inputs you passed instead of rendering:
 
@@ -275,7 +275,7 @@ lolly qr-code --url=https://example.com --share
 <!--i:eti-help-->
 ## When the browser tier fails, ask it why (--tier-b-debug)
 
-A failed paint-tier render exits `3` and says which step ran out of time. `--tier-b-debug` (or `LOLLY_TIER_B_DEBUG=1`) keeps the headless page's console, page errors and network log, times every step and **on failure** writes them to `<output>.tier-b-debug.log`, or to `lolly-tier-b-debug-<tool>.<format>.log` in the working directory when there is no `--output`. A run that succeeds writes nothing, and each section stops at 500 lines.
+A failed paint-tier render exits `3` and reports which step ran out of time. `--tier-b-debug` (or `LOLLY_TIER_B_DEBUG=1`) keeps the headless page's console, page errors and network log, times every step and **on failure** writes them to `<output>.tier-b-debug.log`, or to `lolly-tier-b-debug-<tool>.<format>.log` in the working directory when there is no `--output`. A run that succeeds writes nothing, and each section stops at 500 lines.
 
 ```bash
 $ lolly wordmark --export=jpg --tier-b-debug --output=fail.jpg
@@ -306,7 +306,7 @@ NETWORK (1)
 ```
 :::
 
-A Lolly Design document reaches the page as a `.lolly` file, and that step has its own time limit. When the page has not asked for the file within 45 seconds, the error says what the page showed: still loading on a busy machine, part way through opening the file or stopped at its WebGPU startup check.
+A Lolly Design document reaches the page as a `.lolly` file, and that step has its own time limit. When the page has not asked for the file within 45 seconds, the error reports what the page showed: still loading on a busy machine, part way through opening the file or stopped at its WebGPU startup check.
 
 <!--i:eti-sliders-->
 ## Flags
@@ -324,7 +324,7 @@ Every reserved flag below works on `lolly run` and on the bare `lolly <tool-id>`
 | `--missing-font=fail\|fallback` | What a named font family with no font file here does. `fail`, the default, writes nothing and exits `4` with the family and the input or Design layer that asks for the family. `fallback` draws the words in another face and warns with the family. Generic families and every face the design system, the catalog or the platform has never stop a render ([what the check reads](/info/cli-reference.html#shell-completion-lolly-completion)). |
 | `--html-fallback` | Opt in: when the format cannot be produced here, write HTML under a `.html` name instead of failing. Hook, integrity and PDF finishing failures still fail. |
 | `--allow-browser-free` | Opt in: draw a PNG, BMP, JPEG XL, EXR, HDR or HDR still without a browser where the browser-free route refused the picture only because it may differ from the app's. Warns (a gate warning, so `--strict` exits `4`) and records the acceptance in the Content Credential. A picture that would be wrong is still refused ([What the CLI can render](#what-the-cli-can-render)). |
-| `--export-report=<path>` | After the file is written, compare what was asked for with what the file holds, read from its bytes: container, size, page count, resolution, duration and frames, alpha, colour model, HDR signalling, Content Credentials presence, encryption and fonts. The JSON report is bound to the bytes by SHA-256 (`-` writes it to stderr). A value the file cannot supply is a gap, never a pass, and each difference warns, so `--strict` exits `4` when the file is not what was asked for. A credential is reported as present, not verified; run `lolly validate` for that. For a PDF the report adds 32 accessibility checks, each passed, failed, not applicable or needing a person; it never says a PDF is accessible or compliant. With `--bleed` or `--marks`, a PDF with a trim box is compared with the trim, one with only a media box with the whole sheet and a CMYK TIFF with the whole sheet's pixels. On-device transforms refuse the flag. |
+| `--export-report=<path>` | After the file is written, compare what was asked for with what is in the file, read from its bytes: container, size, page count, resolution, duration and frames, alpha, colour model, HDR signalling, Content Credentials presence, encryption and fonts. The JSON report is bound to the bytes by SHA-256 (`-` writes it to stderr). A value the file cannot supply is a gap, never a pass, and each difference warns, so `--strict` exits `4` when the file is not what was asked for. A credential is reported as present, not verified; run `lolly validate` for that. For a PDF the report adds 32 accessibility checks, each passed, failed, not applicable or needing a person; it never says a PDF is accessible or compliant. With `--bleed` or `--marks`, a PDF with a trim box is compared with the trim, one with only a media box with the whole sheet and a CMYK TIFF with the whole sheet's pixels. On-device transforms refuse the flag. |
 :::
 
 ::: details Size, print and colour
@@ -337,17 +337,17 @@ Every reserved flag below works on `lolly run` and on the bare `lolly <tool-id>`
 | `--press-profile=<cond>` | CMYK press condition (`fogra39`, `fogra51`, `swop`, `gracol`), named in the PDF's output intent. `--profile` is its alias. |
 | `--spots=process` | Print the design system's spot inks with the four process inks, as `_spots=process` does on a link. Any other value is a usage error. |
 | `--finish=foil:dark:50` | Add a finish plate to a Print PDF, worked out from the artwork, as `_finish=` does on a link: `<kind>[:<from>[:<threshold>[:<hex>]]]`. A value that does not read is a usage error. A tool with an input of its own called `finish` takes the plate as `--_finish=`. |
-| `--depth=8\|16\|float`, `--hdr=1` | Bits per channel, and the HDR view transform. A float format over an 8-bit render is refused (exit `4`). With `--hdr=1`, **PNG** is written at 16 bits in Rec.2100 PQ (`--depth=8` is answered rather than obeyed, because 8-bit PQ bands in the shadows) and **JPG** as an ISO 21496-1 gain-map file, an ordinary SDR JPEG that older viewers show unchanged. Both are encoded in this shell, so they match an app export byte for byte, and an `<svg>`-based tool writes a gain-map JPEG with no browser. `avif`, `tiff` and 10-bit `mp4`/`webm` go to the paint tier. `webp` stays 8-bit SDR everywhere. `--hdr` with `--durable` exits `3` (`HDR_DURABLE_UNAVAILABLE`), because the durable mark needs the browser's encoder. |
+| `--depth=8\|16\|float`, `--hdr=1` | Bits per channel, and the HDR view transform. A float format over an 8-bit render is refused (exit `4`). With `--hdr=1`, **PNG** is written at 16 bits in Rec.2100 PQ (`--depth=8` is ignored, with a note, because 8-bit PQ bands in the shadows) and **JPG** as an ISO 21496-1 gain-map file, an ordinary SDR JPEG that older viewers show unchanged. Both are encoded in this shell, so they match an app export byte for byte, and an `<svg>`-based tool writes a gain-map JPEG with no browser. `avif`, `tiff` and 10-bit `mp4`/`webm` go to the paint tier. `webp` stays 8-bit SDR everywhere. `--hdr` with `--durable` exits `3` (`HDR_DURABLE_UNAVAILABLE`), because the durable mark needs the browser's encoder. |
 | `--lang=<code>` | Content language (`de`, `ja`, `ar`, …). |
 :::
 
 ::: details Provenance and rights
 | Flag | Meaning |
 |---|---|
-| `--c2pa[=7\|30\|90\|365]` | Content Credentials, signed with an on-device certificate of that lifetime in days (default 30). **On by default**; `--c2pa=off` opts out, and an SVG that inlines credentialed artwork loses that artwork's credential too, so the file reads as holding none. Sign with your own identity with `--sign-key`/`--sign-cert` ([Signing from the terminal](/info/cli-signing.html)). |
-| `--imprint` | The Lolly Imprint pixel watermark. **On by default** for `png`, `jpg`, `webp`, `avif`, `tiff`, `bmp`, `jxl`, `jxl-lossless`, `pdf`, `pdf-cmyk` and `pptx`; `--imprint=0` opts out. In `pdf`, `pdf-cmyk` and `pptx` the mark rides only the raster images the file embeds, so a page of text and shapes carries none. On a browser-free PNG the CLI embeds the mark itself. A render too small to carry a detectable mark says so and is written unmarked. |
+| `--c2pa[=7\|30\|90\|365]` | Content Credentials, signed with an on-device certificate of that lifetime in days (default 30). **On by default**; `--c2pa=off` opts out, and an SVG that inlines credentialed artwork loses that artwork's credential too, so the file has none. Sign with your own identity with `--sign-key`/`--sign-cert` ([Signing from the terminal](/info/cli-signing.html)). |
+| `--imprint` | The Lolly Imprint pixel watermark. **On by default** for `png`, `jpg`, `webp`, `avif`, `tiff`, `bmp`, `jxl`, `jxl-lossless`, `pdf`, `pdf-cmyk` and `pptx`; `--imprint=0` opts out. In `pdf`, `pdf-cmyk` and `pptx` the mark is only in the raster images the file embeds, so a page of text and shapes has none. On a browser-free PNG the CLI embeds the mark itself. A render too small for a detectable mark is written unmarked, with a note. |
 | `--no-provenance` | No credential, no Imprint, no durable mark: the switch for byte-identical output. Combining it with an explicit `--c2pa`, `--imprint` or `--durable` is a usage error. |
-| `--no-madewith` | Leave out the [design-system record](/info/exporting.html#the-design-system-record): the design system, version and colourway in the metadata and credential, the brand page address when its publisher opted in, and the colourway beside the tool in the description. **On by default**; `--_madewith=0` is the same switch. The record holds no timestamp, so `--no-provenance` leaves it alone. |
+| `--no-madewith` | Leave out the [design-system record](/info/exporting.html#the-design-system-record): the design system, version and colourway in the metadata and credential, the brand page address when its publisher opted in, and the colourway beside the tool in the description. **On by default**; `--_madewith=0` is the same switch. The record has no timestamp, so `--no-provenance` leaves it alone. |
 | `--rights=private` | This render stays private, so no delivery claim is recorded. The **Rights** block still prints what the placed sources ask for, but a choice that only matters once a file is shared is not owed, and the run exits `0`. There is no flag for ignoring a licence condition. |
 | `--durable=1` | The opt-in durable (TrustMark-format) mark. **Off** by default: it is a neural encode and needs the encoder model on this machine. |
 | `--password=<pw>`, `--password-stdin` | An open password for a rendered `pdf` or `zip`. `--password` is visible in `ps`, so prefer `--password-stdin`; giving both is an error. It is 40-bit RC4 on a PDF and ZipCrypto on a ZIP: a deterrent, not protection for confidential files. The CLI reads the finished file back, and writes nothing if the file is not locked. Any other format, a `pdf` with `--bleed` or `--marks`, a `pdf` password beyond plain ASCII and a utility that does not lock its file all exit `4` with no file. A locked render always takes the Chromium renderer, and `LOLLY_RENDERER=desktop` refuses one, because the desktop renderer has no private way to take a password. |
@@ -366,17 +366,17 @@ Every reserved flag below works on `lolly run` and on the bare `lolly <tool-id>`
 | Flag | Meaning |
 |---|---|
 | `--share`, `--link` | Print a `lolly.tools` link for these inputs instead of rendering. |
-| `--z=<token>` | Expand a packed link token into the inputs it holds. |
+| `--z=<token>` | Expand a packed link token into its inputs. |
 | `--zx=<token>`, `--link-password=<pw>` | A password-protected link's state, and its password. A missing or wrong password exits `6`, never a render of the tool's defaults. |
 | `--themes=<a,b\|all>` | Export once per theme, to `<stem>-<theme>.<ext>` beside `--output` ([One document, every theme](/info/cli-decks.html#one-document-every-theme)). |
 | `--designv=<slug\|latest>` | The design-system version to render against ([URL parameters](/info/url-parameters.html)). |
 | `--emoji=<set@version>`, `--emojifx=<treatment>`, `--emojistyle=<json>` | The emoji set, its brand treatment and an exact style snapshot ([URL parameters](/info/url-parameters.html)). |
 | `--user-profile=<file.json>` | A user-profile JSON file that pre-fills `bindToProfile` inputs. A path that cannot be read or parsed exits `2`. |
-| `--<inputId>-data=<file>` | Fill an input from CSV, TSV, JSON, Markdown or `.xlsx`: rows into a `blocks` input, a `table` (first row as headings) or a `text`/`longtext` field. `--<inputId>-sheet=<name\|index>` picks a sheet; without it the first is read, and the CLI says so. A path in a picture column of the rows is read from disk. |
+| `--<inputId>-data=<file>` | Fill an input from CSV, TSV, JSON, Markdown or `.xlsx`: rows into a `blocks` input, a `table` (first row as headings) or a `text`/`longtext` field. `--<inputId>-sheet=<name\|index>` picks a sheet; without it the CLI reads the first and prints a note. A path in a picture column of the rows is read from disk. |
 | `--<inputId>-file=<picture>` | Add one row with this picture to a list that takes dropped pictures, such as Lolly Logo Wall's `--logos-file`. Repeat it for more; `-` reads the picture from stdin ([Pictures into a list](#pictures-into-a-list)). |
 | `--<inputId>-files=<paths\|->` | Add one row for each path in a file, one path per line; `-` reads the list from stdin. |
-| `--<inputId>-from=<address\|folder>` | Add one row with the current logo from a published brand page, and report what the page says about use. Repeat it for more pages. A link cannot set this flag. |
-| `--<inputId>-surface=light\|dark` | The surface the logo from a brand page is for. Without it, a literal `--background` colour decides, and otherwise the logo for a light surface is used. |
+| `--<inputId>-from=<address\|folder>` | Add one row with the current logo from a published brand page, and report the page's usage statement. Repeat it for more pages. A link cannot set this flag. |
+| `--<inputId>-surface=light\|dark` | The surface the logo from a brand page is for. Without it, the CLI goes by a literal `--background` colour, and otherwise uses the logo for a light surface. |
 | `<picture>…` after the tool id | The same rows, for a tool with exactly one such list. |
 | `--verify` | For an on-device utility, print one line per file once its export checks ran. A failed check writes nothing and exits `1`. |
 | `--tier-b-debug` | Keep the headless page's logs and write them beside the output on failure ([When the browser tier fails](#when-the-browser-tier-fails-ask-it-why-tier-b-debug)). |

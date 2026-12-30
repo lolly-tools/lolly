@@ -42,7 +42,7 @@ Choose the destination before you copy. The [offboarding path chooser](/info/man
 
 For a supported exit source, materialize a representative permitted set into the intended durable store. Compare originals with direct source downloads, including multi-attachment assets and files with important metadata. Record each failure and check what the copy keeps.
 
-Provider drift reporting shows changes after a copy, within its documented timestamp limits. When the connector does not carry required history or rights evidence, keep those records through a separately verified export.
+Provider drift reporting shows changes after a copy, within its documented timestamp limits. When the connector does not include required history or rights evidence, keep those records through a separately verified export.
 
 Orange Logic currently exposes renditions through its connector and refuses cutover. Optimizely CMP is a source to keep, not an exit target. A connector in the directory does not prove a complete migration path. [Leave a DAM](/info/work-offboarding.html) gives the per-source conditions and commands.
 

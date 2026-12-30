@@ -41,7 +41,7 @@ Outfit for headings, SUSE for text, SUSE Mono for code.
 
 Australian animals, one for each kind of work.
 
-- ![A koala holding a spearmint lolly](/info/mascots/koala.webp) **Koala** Builders
+- ![A koala holding a spearmint lolly](/info/mascots/koala.webp) **Koala** Tool makers
 - ![A smiling quokka sitting up with a spearmint lolly](/info/mascots/quokka.webp) **Quokka** Creators
 - ![A platypus holding a lolly stick in its bill](/info/mascots/platypus.webp) **Platypus** Operators
 - ![A kookaburra holding a lolly in its beak](/info/mascots/kookaburra-lolly.webp) **Kookaburra** Developers

@@ -86,13 +86,13 @@ Helm defaults to production; the evaluation overlay and example JSON select eval
 | `pack` | `./packs/demo` | the brand pack mount: catalog, tools, design tokens, fonts, logos. The default is the small demo pack committed at `packs/demo`; the server warns at boot if the path does not exist, and the catalog is empty until it does |
 | `catalogPublicationGeneration` | *unset* | operator-provisioned, positive safe integer identifying an immutable mounted release; `0` and negative numbers are refused. Production requires a generation, supplied here or by a verified signed source envelope. Advance the number when changing an unsigned pack or its engine pin; never decrease a generation or reuse one for different bytes. |
 | `catalogPublicKey` | *unset* | a public P-256 key as a JWK (`kty: "EC"`, `crv: "P-256"`, no private `d`) that verifies a mounted catalog's signed publication sequence |
-| `shellDir` | *unset* | path to a built Lolly `shells/web/dist`. Set ⇒ the shell is served at `/` on one origin (session cookies work, the shell's `org/` governance seam activates) |
+| `shellDir` | *unset* | path to a built Lolly `shells/web/dist`. Set ⇒ the shell is served at `/` on one origin (session cookies work, the shell's `org/` governance turns on) |
 | `shellReleasePointer` | *unset* | `true` serves immutable shell releases instead of one dist: `shellDir/current.json` selects the current release under `shellDir/releases/`, and the previous and retained releases keep answering for clients still on them. Needs an absolute `shellDir` |
-| `appUrl` | *unset* | where the Lolly app lives when it is *not* same-origin (a Vite dev server, a split deploy). The console sends "Open Lolly" and deep links to this address |
-| `modelOrigin` | `https://lolli.li` | where the served shell's on-device models come from when the shell dist does not carry them. The public shell build does not: its model files live on the project's release host. A request for `/models/...` that `shellDir` cannot answer is passed to this exact origin, so the browser stays on one origin and an interrupted download resumes (Range, If-Range and the validators go through). `null` keeps every model request on this server, for a dist built with its models or a deployment that offers none. HTTPS only, without a path (a loopback `http://` origin is accepted for local testing) |
+| `appUrl` | *unset* | where the Lolly app is when it is *not* same-origin (a Vite dev server, a split deploy). The console sends "Open Lolly" and deep links to this address |
+| `modelOrigin` | `https://lolli.li` | where the served shell's on-device models come from when the shell dist does not include them. The public shell build does not: its model files are on the project's release host. A request for `/models/...` that `shellDir` cannot answer is passed to this exact origin, so the browser stays on one origin and an interrupted download resumes (Range, If-Range and the validators go through). `null` keeps every model request on this server, for a dist built with its models or a deployment that offers none. HTTPS only, without a path (a loopback `http://` origin is accepted for local testing) |
 | `connectorOrigins` | *unset* | exact HTTPS origins (no paths, wildcards or credentials; at most 32) that the served shell's custom connectors may reach. Added to the shell's `connect-src` only; every other directive and header is unchanged. Use it where the ingress cannot replace response headers, for example a shared cluster with snippet annotations disabled. The shell build's `VITE_CONNECTOR_ORIGINS` must list the same origins, and each provider's CORS must allow the workspace origin |
 | `brandTokens` | *unset* | map source IDs (`mounted` or `profile:<name>`) to explicit tokens asset IDs; required when a source has multiple independent heads |
-| `connectPack` | *unset* | a `.lolly` instance pack to HOST from boot - a path relative to `pack` (or absolute). Seeded only before any durable branding decision, while no download is suppressed or hosted, so an ephemeral deploy offers `/connect/pack.lolly` without an owner ever uploading; an owner's own upload always wins, and a file naming a different instance base is refused loudly at seed time |
+| `connectPack` | *unset* | a `.lolly` instance pack to HOST from boot - a path relative to `pack` (or absolute). Seeded only before any durable branding decision, while no download is suppressed or hosted, so an ephemeral deploy offers `/connect/pack.lolly` without an owner ever uploading; an owner's own upload always wins, and a file with a different instance base is refused at seed time |
 | `inviteNote` | *unset* | one plain-text line shown on the invite page and at the end of copied invite messages, such as which sign-in to use when an organisation blocks one. Trimmed, at most 240 characters, no line breaks; an empty line is the same as unset. See [invite links](invitations.md#personal-links) |
 | `homeView` | *unset* | the view a signed-in member's Lolly opens on when they arrive at the bare address: `tools` (the tools gallery) or `projects` (their Projects). Unset means tools. A link to a tool, a team project or a view still opens where it points, and choosing Tools later still shows the tools. Sent to members' shells in `GET /api/v1/org-config` as `home`; a shell that predates the setting ignores `home` |
 | `homeUrl` | *unset* | optional destination for the Home button and arrival at the bare address, overriding `homeView`. A root-relative URL such as `/#/p?team=project-id`, or an HTTPS URL for an organisation's own landing page. Credentials, protocol-relative URLs and executable schemes are refused. Explicit document and view links keep their destinations |
@@ -110,7 +110,7 @@ existing fence and sequence history; deleting them would remove rollback protect
 `catalogPublicationGeneration`, or mount a pack whose `catalog/tools/index.sig.json` has a
 signed sequence and set `catalogPublicKey` to the key that verifies the signature. The demo pack in the
 image is unsigned, so production with the demo pack needs `catalogPublicationGeneration: 1`.
-Without either, `/readyz` answers `503` with `"catalog": "failed"` and the log says which
+Without either, `/readyz` answers `503` with `"catalog": "failed"` and the log shows which
 condition failed; restart after fixing the configuration.
 
 Under a non-`open` access mode, a `shellDir` that is missing or predates the `org/`
@@ -124,7 +124,7 @@ in evaluation only; production still refuses the old shell.
 | `issuer` | `""` | Exact OIDC issuer URL; see the supported profile in the enterprise identity guide |
 | `clientId` | `""` | the client this deploy authenticates as |
 | `displayName` | `""` | human name on the sign-in button ("Keycloak", "Company SSO", "ZITADEL"). Empty ⇒ "SSO" |
-| `groupsClaim` | `groups` | the claim carrying group membership |
+| `groupsClaim` | `groups` | the claim with group membership |
 | `claimMap` | `given_name` / `family_name` / `email` / `title` | which claims fill firstname, lastname, email, title. `email_verified` vouches only for the `email` claim: a remapped email counts as verified only when it equals `email`, otherwise only under `emailVerification: trusted` |
 | `roleGroups` | `{}` | exact groups for owner/admin/brand-manager/approver/author/member/viewer. Highest match wins; unmatched accounts are members. Omitted owner/admin/approver/author retain literal legacy names; omitted brand-manager/member/viewer have no mapping, so `brand-manager` is held only through this mapping ([roles](permissions.md#roles)). An explicit empty array disables that role mapping. Each group can appear once. Applies to IdP and local groups, including existing accounts after restart. |
 | `additional` | `[]` | further IdPs beside the primary - each `{ id, kind?, issuer, clientId, displayName, groupsClaim?, claimMap?, clientSecretRef? }`. `kind` is `oidc` (default), `github` or `password`. A GitHub entry takes no `issuer`, needs `clientSecretRef`, refuses `scopes`, `authParams`, `hostedDomain` and `tenantId`, and accepts only `emailVerification: "claim"` (see the [GitHub recipe](identity-providers.md#github)). A `password` entry is described below. Unset claims inherit the primary's; the secret rides the env var `clientSecretRef` names; subs store namespaced `<id>:<sub>`. With several houses, plain `/api/auth/login` serves a chooser. Each entry may also set the per-IdP keys below (`hostedDomain`, `tenantId`, `emailVerification`, `scopes`, `authParams`); those are never inherited from the primary. See [more than one IdP](identity-providers.md#more-than-one-idp) |
@@ -173,7 +173,7 @@ For people who cannot use the instance's other sign-ins. Add one entry to `idp.a
 | `id` | - | the slug in `/api/auth/login?idp=<id>`. `password` is reserved for this kind |
 | `kind` | - | `password` |
 | `label` | `Email and password` | the chooser button and the sign-in list in a person's Lolly Settings; `displayName` is accepted instead |
-| `linkByEmail` | `false` | as for every `additional` entry, unset means no. `true` lets a password sign-in join the existing person who holds the same verified email. The other way round never happens: a password sign-in is stored unverified (an admin typed the address, no mailbox proved it), so no later sign-in through another provider joins an account by it |
+| `linkByEmail` | `false` | as for every `additional` entry, unset means no. `true` lets a password sign-in join the existing person who has the same verified email. The other way round never happens: a password sign-in is stored unverified (an admin typed the address, no mailbox proved it), so no later sign-in through another provider joins an account by it |
 
 - At most one `password` entry. It takes no `issuer`, `clientId`, `clientSecretRef`,
   `groupsClaim`, `claimMap`, `hostedDomain`, `tenantId`, `scopes` or `authParams`, and
@@ -242,7 +242,7 @@ replace the offboarding integration.
 | `sharing.instance.enabled` | `true` | whether a project may be shared with everyone signed in to this instance (never guests or service tokens). `false` also stops shares made before the change |
 | `sharing.instance.maxRole` | `commenter` | the highest role that audience may get: `viewer`, `commenter` or `editor`. Lowering it lowers existing shares too |
 | `sharing.customGroups` | `true` | whether members may make their own groups (`group.create`) and share projects with them. These groups never count as directory groups for grants |
-| `sharing.maxGrantDays` | *unset* | the longest end date a membership or group grant may carry, in whole days (1 to 3660). Unset means no limit |
+| `sharing.maxGrantDays` | *unset* | the longest end date a membership or group grant may have, in whole days (1 to 3660). Unset means no limit |
 | `nearby.enabled` | `true` | instance-mediated "nearby" presence: the `collab.nearby` capability bit and both `/api/v1/collab/nearby` routes. `false` keeps the whole surface dark fleet-wide |
 
 `policy.invites` is optional; leaving it out keeps the defaults above. Unknown keys and values
@@ -284,27 +284,27 @@ default, and suggests the password tick for `example.com` addresses:
 | `comments.mentions` | `true` | `@` mentions in comments and the `comment-people` list behind them; `false` stores no mentions and refuses that list. See [canvas comments](api.md#canvas-comments) |
 | `comments.notices` | `true` | inbox notices for mentions and replies; `false` writes none and hides the ones already written (they are still removed at 30 days) |
 | `comments.emailTitles` | `false` | name the document in mention email. Off, a private document's title is not sent to a mail provider. Mention email is off in this release |
-| `versions.maxBytes` | `1073741824` | bytes of saved-version content all documents together may hold (1 GiB); one document may hold at most 100 MiB. Over it the oldest automatic versions are removed first, then a named save or a restore answers `409 VERSION_SPACE`. See [data lifecycle](data-lifecycle.md#session-versions) |
+| `versions.maxBytes` | `1073741824` | bytes of saved-version content all documents together may store (1 GiB); one document may store at most 100 MiB. Over it the oldest automatic versions are removed first, then a named save or a restore answers `409 VERSION_SPACE`. See [data lifecycle](data-lifecycle.md#session-versions) |
 
 ### Files and uploads
 
 | Key | Default | What it does |
 |---|---|---|
-| `projectFiles.enabled` | `true` | shared files inside team projects. They also need a durable store: on the memory store they are off whatever this says. See [shared files](team-projects.md#shared-files) |
+| `projectFiles.enabled` | `true` | shared files inside team projects. They also need a durable store: on the memory store they are off whatever this is set to. See [shared files](team-projects.md#shared-files) |
 | `projectFiles.maxFileBytes` | `26214400` | largest single file (25 MiB); at most `4294967296` (4 GiB, migration 0075). Over it: `413 PROJECT_FILE_TOO_LARGE` |
-| `projectFiles.projectBudgetBytes` | `134217728` | bytes of files one project may hold (128 MiB). Over it: `413 PROJECT_FILE_BUDGET` |
-| `projectFiles.instanceBudgetBytes` | `268435456` | bytes of files all projects together may hold (256 MiB). Over it: `413 INSTANCE_FILE_BUDGET` |
+| `projectFiles.projectBudgetBytes` | `134217728` | bytes of files one project may store (128 MiB). Over it: `413 PROJECT_FILE_BUDGET` |
+| `projectFiles.instanceBudgetBytes` | `268435456` | bytes of files all projects together may store (256 MiB). Over it: `413 INSTANCE_FILE_BUDGET` |
 | `projectFiles.uploadTtlHours` | `24` | the longest an unfinished upload stays open; at most 720. It expires sooner, 15 minutes after its begin or its last accepted part. An expired upload counts toward no budget; once it is an hour past expiry it is removed at the next upload or retention run |
 | `uploads.enabled` | `false` | scoped uploads: private, resumable uploads a person or a service token names by reference as a catalog submission original, an automation input or a [file reference](api.md#file-references). Off by default, and upgrading leaves them off; turning them on adds `uploads.instanceBudgetBytes` to what the blob store may hold (see below). See [resumable uploads](resumable-uploads.md) |
 | `uploads.maxFileBytes` | `67108864` | largest single upload (64 MiB); at most `4294967296` (4 GiB). A catalog original is also capped at `submit.maxBytes`. Over it: `413 UPLOAD_TOO_LARGE` |
-| `uploads.ownerBudgetBytes` | `134217728` | bytes one person or service token may hold in uploads that have not expired (128 MiB). Over it: `413 UPLOAD_BUDGET` |
-| `uploads.instanceBudgetBytes` | `268435456` | bytes all owners together may hold (256 MiB). Over it: `413 INSTANCE_UPLOAD_BUDGET` |
+| `uploads.ownerBudgetBytes` | `134217728` | bytes one person or service token may have in uploads that have not expired (128 MiB). Over it: `413 UPLOAD_BUDGET` |
+| `uploads.instanceBudgetBytes` | `268435456` | bytes all owners together may have (256 MiB). Over it: `413 INSTANCE_UPLOAD_BUDGET` |
 | `uploads.uploadTtlHours` | `24` | the longest an unfinished upload stays open; at most 720. It expires sooner, 15 minutes after its begin or its last accepted part |
 | `uploads.readyTtlHours` | `24` | how long a finished upload can be named after it finished; at most 720. A catalog submission removes its upload sooner |
 | `uploads.fileTtlHours` | `168` | how long a finished file reference can be read and named after it finished (a week); at most 720. Its owner can delete it sooner |
-| `approvalArtifacts.enabled` | `true` | whether an [approval request can carry its file](approvals.md#review-an-exported-file). Nothing is stored until a chain is bound to a tool and someone asks for a review. Off, shells send a request with the tool's id and no file |
-| `approvalArtifacts.maxFileBytes` | `67108864` | largest file one request can carry (64 MiB); at most `536870912` (512 MiB). Over it: `413 UPLOAD_TOO_LARGE` |
-| `approvalArtifacts.instanceBudgetBytes` | `1073741824` | bytes all stored request files may hold (1 GiB). Over it: `413 APPROVAL_ARTIFACT_BUDGET` |
+| `approvalArtifacts.enabled` | `true` | whether an [approval request can include its file](approvals.md#review-an-exported-file). Nothing is stored until a chain is bound to a tool and someone asks for a review. Off, shells send a request with the tool's id and no file |
+| `approvalArtifacts.maxFileBytes` | `67108864` | largest file one request can include (64 MiB); at most `536870912` (512 MiB). Over it: `413 UPLOAD_TOO_LARGE` |
+| `approvalArtifacts.instanceBudgetBytes` | `1073741824` | bytes all stored request files may use (1 GiB). Over it: `413 APPROVAL_ARTIFACT_BUDGET` |
 | `approvalArtifacts.closedRetentionDays` | `30` | days a rejected request keeps its file; `0` keeps the file with the record. A withdrawn request's file goes at once |
 | `approvalArtifacts.approvedRetentionDays` | `0` | days an approved request keeps its file; `0` keeps the file with the record |
 | `approvalArtifacts.recordInCredentials` | `true` | whether a request may ask for its [approval to be recorded in the approved file's Content Credentials](approvals.md#review-an-exported-file). It also needs a signing identity. `false` leaves every approved file as reviewed |
@@ -381,7 +381,7 @@ Set a `catalog.versionKeep` ceiling only when you want to bound blob growth - se
 |---|---|---|
 | `telemetry` | `standard` | `off`, `aggregate`, `standard` |
 | `telemetryAttribution` | `opt-in` | `opt-in` strips the user id until the user consents; `default` attributes at `standard` |
-| `activity.mode` | `delegated` | `off` disables the activity timeline and agent activity dashboard; `owner-only` restricts them to owners; `delegated` also admits principals holding `audit.export`. Audit reads of those feeds record the reader and filter names, without query values. Security audit endpoints retain their own permissions |
+| `activity.mode` | `delegated` | `off` disables the activity timeline and agent activity dashboard; `owner-only` restricts them to owners; `delegated` also admits principals with `audit.export`. Audit reads of those feeds record the reader and filter names, without query values. Security audit endpoints retain their own permissions |
 | `activity.auditSessionUpdates` | `true` | record routine API document saves as `session.update`. Set `false` to omit those new events; other security events and shared document history remain |
 | `retention.telemetryDays` | `0` | delete telemetry events older than this; `0` keeps everything |
 | `retention.deletedDocumentsDays` | `0` | permanently delete documents deleted more than this many days ago, with their revisions, comments, notices and collaboration state; `0` keeps them. See [data lifecycle](data-lifecycle.md#deleted-documents) |
@@ -399,7 +399,7 @@ What each telemetry level stores, and what is never recorded, is in [telemetry](
 | `allowHooksInFastPath` | `false` | whether the in-process jsdom path may run a tool's `hooks.js`. Default refuses hooked tools with `501 HOOKED_TOOL_NEEDS_CHROMIUM`. When on, a tool whose manifest `requires` identifies a `host.*` API the in-process host lacks is refused with `501 TOOL_REQUIRES_UNMET` before any hook runs. Hooks run in a `node:vm` context with the DOM and host bridge but no `process`, `require` or `fetch` - contained, not isolated. Turn on only for a pack you curate end to end; the server warns at boot when it is on for any pack other than the bundled `packs/demo` |
 | `worker.url` | `""` | the Chromium render worker. Set (with `LW_RENDER_WORKER_SECRET`) ⇒ hooked/HTML-heavy tools dispatch there instead of `501`. **This pair is the render-topology switch** - the deployment's capability set is advertised to shells via org_config's `render` block either way ([deployment](deployment.md)) |
 | `worker.timeoutMs` | `20000` | per-job timeout |
-| `worker.dispatch` | `push` | how jobs reach the worker. `push` posts each job to `worker.url`. `pull` holds each job in Lolly Work until a worker leases it and reports the answer back; start the workers with `LW_RENDER_PULL_URL` set to this instance. `worker.url` is still required and still serves file previews |
+| `worker.dispatch` | `push` | how jobs reach the worker. `push` posts each job to `worker.url`. `pull` keeps each job in Lolly Work until a worker leases it and reports the answer back; start the workers with `LW_RENDER_PULL_URL` set to this instance. `worker.url` is still required and still serves file previews |
 | `worker.pull.leaseMs` | `15000` | pull dispatch: how long a lease lasts without renewal, from 1000 to 120000 milliseconds |
 | `worker.pull.queueTimeoutMs` | `30000` | pull dispatch: how long a job waits for a worker before it fails as `503 RENDER_BUSY`, from 1000 to 600000 milliseconds |
 | `worker.connectRetryMs` | `30000` | how long a job keeps trying a worker that refuses the connection, from 0 to 120000 milliseconds. A worker that is restarting, or out of its Service while its slots are full, counts as busy: the job tries again with a short backoff and, when the time is up, fails as `503 RENDER_BUSY` with `Retry-After`. Any other worker failure is returned at once. Push dispatch only |
@@ -468,10 +468,10 @@ Authelia, oauth2-proxy) states who the person is in request headers. See
 | `enabled` | `false` | enables `GET /api/auth/proxy?returnTo=…`. Satisfies the gated-access requirement on its own (no `idp.issuer` needed) |
 | `displayName` | `""` | the sign-in button copy ("YunoHost"). Required when enabled |
 | `secretRef` | `LW_PROXY_AUTH_SECRET` | env var NAME holding the shared secret; the header `x-lw-proxy-auth` must equal its value or the sign-in is `403` |
-| `headers.user` | `ynh_user` | header carrying the stable login (required). Names are matched case-insensitively |
-| `headers.email` | `ynh_user_email` | header carrying the mail address |
-| `headers.name` | `ynh_user_fullname` | header carrying the display name; split into first and last name when the directory gives neither |
-| `headers.groups` | `""` | header carrying a comma-separated group list; empty = the proxy sends none |
+| `headers.user` | `ynh_user` | header with the stable login (required). Names are matched case-insensitively |
+| `headers.email` | `ynh_user_email` | header with the mail address |
+| `headers.name` | `ynh_user_fullname` | header with the display name; split into first and last name when the directory gives neither |
+| `headers.groups` | `""` | header with a comma-separated group list; empty = the proxy sends none |
 | `groups` | `{}` | static grants unioned in at sign-in: `{ "<login>": ["owner"] }` |
 | `directory` | `null` | optional LDAP read of the person's own entry, once per sign-in. Fail-closed: configured but unreachable means `502` and no session |
 | `directory.url` | `ldap://127.0.0.1:389` | plain `ldap://` over TCP; `ldaps` is refused |
@@ -497,7 +497,7 @@ Authelia, oauth2-proxy) states who the person is in request headers. See
 
 ## `blobs`
 
-Where instance-owned catalog bytes live (materialized copies, published assets).
+Where instance-owned catalog bytes are stored (materialized copies, published assets).
 
 | Key | Default | What it does |
 |---|---|---|
@@ -532,7 +532,7 @@ declared the digest, which Lolly Work checks before completing the upload. Objec
 versions have no recorded digest. For those, Lolly Work reports the S3 ETag, which is not a content
 digest, and reads the bytes back wherever it needs the SHA-256.
 
-Every caller in this release hands the driver a file it already holds in memory, within that
+Every caller in this release hands the driver a file it already has in memory, within that
 path's own byte cap: catalog submission, materialization, render and automation outputs,
 design-system pack downloads, staged deliveries and project file parts. The S3 driver sends such
 a file in parts without copying it again, but an upload streams from the client to the bucket
@@ -552,8 +552,8 @@ and serve every object as `application/octet-stream`; Predastore releases before
 example. Browsers then refuse to display uploaded images. When it starts, Lolly Work writes a small
 object under the prefix (`<prefix>/.lolly-probe-<uuid>`), reads the object back, deletes the probe
 and logs the result; if that probe cannot run, the first write tries again. On such a store each blob gets a small JSON record
-beside the blob, at `<prefix>/.lolly-meta/<blobId>`, holding its size, SHA-256, content type and ETag.
-Reads use the record whenever the object's own headers carry no digest, and ignore a record whose
+beside the blob, at `<prefix>/.lolly-meta/<blobId>`, with its size, SHA-256, content type and ETag.
+Reads use the record whenever the object's own headers have no digest, and ignore a record whose
 ETag no longer matches the object, so a record left from earlier bytes is never applied to newer
 ones. Deleting a blob deletes its record. The records sit under the same prefix, so the
 permissions above cover them.
@@ -659,7 +659,7 @@ instance without one sends no purge tags and makes no provider calls.
 | `providers[].publicOnly` | `false` | the hostname answers public reads only; the instance's own hostnames cannot be `publicOnly` |
 | `providers[].credentialRef` | *unset* | environment variable holding the API key or token; unset means a sealed credential stored with `lw edge credential` |
 | `providers[].options` | - | Bunny: `pullZoneId`, `regions` (`["europe"]` or absent). Cloudflare: `zoneId`, `plan` (`free` default, `pro`, `business`, `enterprise`) |
-| `providers[].jurisdiction` | - | facts you state about the provider; they fill what Lolly Work cannot know and never contradict what it does know |
+| `providers[].jurisdiction` | - | facts you state about the provider; they fill gaps in Lolly Work's own facts and never contradict them |
 
 A configuration that breaks the jurisdiction rule, has an unknown key or marks the
 instance's own hostname `publicOnly` stops the server at boot. See [Put a CDN in front of Lolly Work](edge-cdn.md)
@@ -687,7 +687,7 @@ route then answers `404`. [Move from a hosted render API](move-from-render-api.m
 | `enabled` | `false` | turn on the routes. While off, `/brand/<id>/` goes to the web shell if one is mounted, and every other route answers `404` |
 | `maxBundleBytes` | `67108864` (64 MiB) | the largest bundle, and the most that its files may add up to |
 | `maxFileBytes` | `33554432` (32 MiB) | the largest single file, at most `maxBundleBytes` |
-| `instanceBudgetBytes` | `1073741824` (1 GiB) | what all revisions of all pages may hold, at least `maxBundleBytes` |
+| `instanceBudgetBytes` | `1073741824` (1 GiB) | what all revisions of all pages may use, at least `maxBundleBytes` |
 | `keepRevisions` | `10` | how many revisions of each page keep their files, from 1 to 1000. Older ones stay in the history with their digests |
 | `approvalChain` | *unset* | a chain id. Set, each revision waits for that chain, and a publish is refused if the chain does not exist |
 
@@ -735,7 +735,7 @@ relay never fails or slows a request. What gets sent, and to whom, is written up
 | Key | Default | What it does |
 |---|---|---|
 | `smtp.host` | - | the org's SMTP relay |
-| `smtp.port` | `587` | submission port; `465`-style implicit TLS wants `secure: true` |
+| `smtp.port` | `587` | submission port; `465`-style implicit TLS needs `secure: true` |
 | `smtp.secure` | `false` | implicit TLS from the first byte. Off, STARTTLS is taken whenever the relay offers it |
 | `smtp.from` | - | the From address on every notification |
 | `smtp.user` | *unset* | AUTH PLAIN user; the password rides `LW_SMTP_PASSWORD`, never this file |
@@ -751,7 +751,7 @@ mails each recipient's verified address, or the address of an invitee or a perso
 who has no account yet.
 
 ::: note People notices stay in the inbox in this release
-The request page tells people that the instance does not send email yet, and the console never shows "Emailed" for a mail that did not go.
+The request page shows that the instance does not send email yet, and the console never shows "Emailed" for a mail that did not go.
 :::
 
 Email turns on only when all three are true: `people.email` is `true`, `smtp` is set, and the
@@ -822,10 +822,10 @@ see [account lifecycle operations](account-lifecycle.md#siem-projection-format).
 
 ## `featureFlags`
 
-Unset by default. Lolly Work's own governance then decides every feature flag
+Unset by default. Lolly Work's own governance then sets every feature flag
 ([feature flags](governance.md#feature-flags)), and nothing about flags leaves the instance.
 `ofrep` connects your organisation's flag service through the OpenFeature Remote Evaluation
-Protocol (OFREP). That service then decides the default of the flags it lists, person by
+Protocol (OFREP). That service then sets the default of the flags it lists, person by
 person, and Lolly Work's own settings become the fallback. The web app still reads one resolved
 value per flag from Lolly Work and never contacts the flag service, so the app needs no vendor
 software.
@@ -845,13 +845,13 @@ software.
 | Key | Default | What it does |
 |---|---|---|
 | `url` | required | the service's base URL; Lolly Work posts to `<url>/ofrep/v1/evaluate/flags/<key>`. HTTPS in production; plain HTTP only to a loopback address on an evaluation instance |
-| `flags` | every flag but `ai` | the governed flag ids the service decides. Managed AI is never offered to a flag service |
+| `flags` | every flag but `ai` | the governed flag ids the service sets. Managed AI is never offered to a flag service |
 | `keyPrefix` | none | text put before the flag id to form the service's flag key: with `lolly.`, Lolly Work asks for `lolly.export-preflight` |
 | `timeoutMs` | `500` | time allowed for one request, from 50 to 5000 milliseconds |
 | `cacheSeconds` | `30` | how long one answer is reused for the same flag, groups and role, from 1 to 3600 |
 | `contextGroups` | every group | when set, only these group names are sent; a person's other groups stay in Lolly Work |
 | `targetingKey` | `"none"` | `"cohort"` adds a `targetingKey` for a service that requires one; **What Lolly Work sends** explains the key |
-| `auth` | `"bearer"` | how `LW_OFREP_TOKEN` travels: `Authorization: Bearer`, or `X-API-Key` with `"api-key"` |
+| `auth` | `"bearer"` | how `LW_OFREP_TOKEN` is sent: `Authorization: Bearer`, or `X-API-Key` with `"api-key"` |
 
 An unknown key, a flag id Lolly Work does not govern or a value out of range stops the server at
 start, so a typo cannot leave a flag without a rule.
@@ -878,7 +878,7 @@ as an error. After a timeout, a connection failure or a server error Lolly Work 
 seconds, or after the service's `Retry-After` up to one minute; every other answer is reused
 for `cacheSeconds`. `lw_ofrep_evaluation_errors_total{flag,reason}` counts each fallback and
 `lw_ofrep_requests_total{flag}` counts requests ([monitoring](operations.md#monitoring)). The
-console's Feature flags page shows the service, the flags it decides and its last answer.
+console's Feature flags page shows the service, the flags it sets and its last answer.
 
 **Which services.** flagd and GO Feature Flag support OFREP. For another service, check that
 the service, or a relay in front of the service, answers
@@ -989,7 +989,7 @@ instead ([hiding tags](catalog.md#hiding-tags)).
 | `LW_OFREP_TOKEN` | with `featureFlags.ofrep`, when the flag service asks for a credential | sent to the flag service as a bearer token, or as `X-API-Key` with `featureFlags.ofrep.auth: "api-key"`. The Helm chart reads it from `secrets.ofrepToken` or from the same key in `existingSecret` |
 | `LW_RENDER_WORKER_SECRET` | with a render worker | shared HMAC key; must match the worker |
 | `LW_C2PA_SIGNING_KEY` | to sign exports | PKCS#8 private-key PEM |
-| `LW_CATALOG_SIGNING_KEY` | when the shell pins a catalog key | ECDSA P-256 private key (PKCS#8 PEM or private JWK JSON) that signs each caller's tool index, tool file digests and verified optional media resources at `/catalog/tools/index.sig.json`. Its public half is served at `GET /api/v1/catalog/public-key`, so a web app from Lolly 1.1.3 served at `/` accepts the catalogue without a rebuild ([the catalogue key](operations.md#the-catalogue-key)). Unset: the catalog is served unsigned, both paths answer 404, and the signature path does so even when the pack carries a build-time signature, because that envelope can never match the index served per caller |
+| `LW_CATALOG_SIGNING_KEY` | when the shell pins a catalog key | ECDSA P-256 private key (PKCS#8 PEM or private JWK JSON) that signs each caller's tool index, tool file digests and verified optional media resources at `/catalog/tools/index.sig.json`. Its public half is served at `GET /api/v1/catalog/public-key`, so a web app from Lolly 1.1.3 served at `/` accepts the catalogue without a rebuild ([the catalogue key](operations.md#the-catalogue-key)). Unset: the catalog is served unsigned, both paths answer 404, and the signature path does so even when the pack has a build-time signature, because that envelope can never match the index served per caller |
 | `LW_BLOBS_S3_CREDENTIAL` | with `blobs.driver: s3` | `<accessKeyId>:<secretAccessKey>` for the blob bucket |
 | `<credentialRef>` | per config-managed provider, delivery destination or edge provider | resolved at boot, never persisted |
 
