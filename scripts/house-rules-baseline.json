@@ -41,7 +41,7 @@
     "H5": 1
   },
   "shells/web/src/styles/parts/ask.css": {
-    "H4": 11,
+    "H4": 10,
     "H5": 2
   },
   "shells/web/src/styles/parts/asset-shared.css": {
@@ -88,12 +88,12 @@
     "H5": 1
   },
   "shells/web/src/styles/parts/docs-landing.css": {
-    "H4": 90,
-    "H5": 11
+    "H4": 84,
+    "H5": 9
   },
   "shells/web/src/styles/parts/docs.css": {
-    "H4": 10,
-    "H5": 3
+    "H4": 6,
+    "H5": 2
   },
   "shells/web/src/styles/parts/editor.css": {
     "H4": 5

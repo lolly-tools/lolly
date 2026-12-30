@@ -11,7 +11,7 @@ Her isteği sen onaylarsın ve masaüstü uygulaması aynı işleri uzantı olma
 <!--i:eti-checklist-->
 ## Yüklemeden önce
 
-Uzantı olmadan da **Lolly URL Screenshot** açılır ve bir görüntü hazırlayabilirsin. Aracın denetimlerinin üst kısmındaki bir not, neyin eksik olduğunu belirtir.
+Uzantı olmadan da **Lolly URL Screenshot** açılır ve bir ekran görüntüsü hazırlayabilirsin. Aracın denetimlerinin üstündeki bir not neyin eksik olduğunu açıklar.
 
 ![Dosyaya yakalama işlemini çalıştıracak bir ana ortam olmadığında URL Screenshot aracında gösterilen, uzantıyı öneren not](/t/url-shot?url=%2F%23%2Ftool%2Furl-shot&width=1440&height=900&dpi=192&waitMs=2400&walker=1&format=svg&cropSelector=%23capture-hint-notice&dark=1&filename=exp-url-shot-notice)
 
@@ -22,7 +22,7 @@ Her denetim uzantı olmadan çalışır: hedef URL, kaydırma derinliği, beklem
 <!--i:eti-download-->
 ## Yükle
 
-**Kendin yükle (geliştiriciler).** Uzantının kaynak kodu, depodaki `shells/chrome-extension/` yolundadır. Paketleme adımı, üretim paketini bu klasörden oluşturur. Bu paket yalnızca `https://lolly.tools` adresindeki Lolly ile çalışır.
+**Kendin yükle (geliştiriciler).** Uzantının kaynağı depoda, `shells/chrome-extension/` klasöründe. Paketleme adımı üretim paketini bu klasörden oluşturur. Bu paket `https://lolly.tools` adresindeki Lolly ile ve [eklediğin her çalışma alanı adresinde](#use-the-extension-with-your-own-lolly) çalışır.
 
 1. `pnpm run pack:chrome-extension` komutunu çalıştır. Paketi `dist/chrome-extension/` içine oluşturur.
 2. `chrome://extensions` adresini aç.
@@ -33,21 +33,35 @@ Her denetim uzantı olmadan çalışır: hedef URL, kaydırma derinliği, beklem
 ::: details Yerel geliştirme sunucusu veya kaynak klasörü için
 Yerel geliştirme sunucusu için `pnpm run pack:chrome-extension:dev` komutunu çalıştır ve bunun yerine `dist/chrome-extension-dev` yükle. Bu paket `http://localhost:5173` adresini de kabul eder ve adında **Development** bulunur.
 
-`shells/chrome-extension/` klasörünün kendisini yüklemek de PNG ekran görüntüleri için çalışır. Bu klasörde, paketleme adımının eklediği sayfa taraması yoktur. Bu klasörden alınan bir SVG, şekiller değil, ekran görüntüsü içerir.
+`shells/chrome-extension/` klasörünün kendisini yüklemek de PNG ekran görüntüleri için çalışır. O klasörde, paketleme adımının eklediği sayfa taraması yoktur. O klasörden gelen bir SVG şekiller değil, ekran görüntüsü içerir.
 :::
+
+<!--i:eti-link-->
+## Uzantıyı kendi Lolly'nle kullan
+
+Kuruluşun `https://brand.example.com` gibi bir adreste kendi Lolly'sini çalıştırıyorsa bu adresi bir kez ekle. Uzantının 0.6.0 veya daha yeni sürümü gerekir.
+
+1. Kuruluşunun Lolly'sini bir sekmede aç.
+2. Tarayıcının araç çubuğunda **Lolly URL Screenshot** düğmesine tıkla. **Lolly workspaces** sayfası, adres doldurulmuş olarak açılır.
+3. **Add workspace** düğmesine bas. Chrome, uzantının o siteye erişip erişemeyeceğini sorar. **Allow**'u seç.
+4. Lolly sekmesini yenile.
+
+Adres birebir eşleşir: `https://brand.example.com` bir alt alan adını veya başka bir bağlantı noktasını kapsamaz. `https://` ile başlayan bir adres kullan. Düz `http://` yalnızca kendi bilgisayarındaki bir sunucuda çalışır, örneğin `http://localhost:8787`.
+
+Bir adres eklemek o sitenin istek göndermesine izin verir. Her istekte onay penceresi yine açılır ve her biri için ayrıca **Approve once** gerekir. Bir adresin istek göndermesini durdurmak için aynı sayfada **Remove** düğmesine bas. Chrome'un o siteye verdiği erişim de aynı anda geri bırakılır.
 
 <!--i:eti-user-check-->
 ## Lolly bir istekte bulunduğunda ne olur
 
 ![Lolly sekmesi tek bir sayfa ister ve uzantının onay penceresinde Approve once düğmesine basarsın. Bir arka plan sekmesi açılır, sayfayı okur ve kapanır. Ardından Lolly sekmesi sonucu alır.](/info/diagrams/concepts/extension-request.svg)
 
-1. **Lolly ister.** Küçük bir betik, Lolly'ye uzantının mevcut olduğunu bildirir; böylece ek kurulum olmadan yakalama veya sayfa okuma başlatılabilir.
-2. **Sen onaylarsın.** Uzantı kendi **Approve page request** penceresini açar. İstekte bulunan siteyi, ekran görüntüsü mü yoksa sayfa içeriği mi istediğini ve sayfanın adresini gösterir. **Approve once** düğmesine basana kadar hiçbir şey okunmaz. **Cancel** düğmesi veya pencereyi kapatmak isteği sonlandırır.
-3. **Chrome her site için bir kez sorar.** Bir site için ilk kez istek onayladığında Chrome da uzantının o siteye erişip erişemeyeceğini sorar. İzin verdiğinde Chrome bu erişimi korur, ancak sonraki her istek yine ayrı bir **Approve once** onayı gerektirir.
-4. **Sayfa bir arka plan sekmesinde okunur.** Uzantı hedef sayfayı bir arka plan sekmesinde açar, DevTools Protocol üzerinden yakalar (masaüstü uygulamasının kullandığı aynı `Page.captureScreenshot`), sekmeyi kapatır ve sonucu istekte bulunan Lolly sekmesine geri verir.
+1. **Lolly ister.** Küçük bir betik Lolly'nin uzantıyı fark etmesini sağlar, böylece ek kurulum olmadan ekran görüntüsü alınabilir veya sayfa okunabilir.
+2. **Sen onaylarsın.** Uzantı kendi **Approve page request** penceresini açar. İsteği yapan siteyi, ekran görüntüsü mü yoksa sayfa içeriği mi istediğini ve sayfanın adresini gösterir. **Approve once**'a basana kadar hiçbir şey okunmaz. **Cancel** veya pencereyi kapatmak isteği sonlandırır.
+3. **Chrome her site için bir kez sorar.** Bir site için ilk isteği onayladığında Chrome da uzantının o siteye erişip erişemeyeceğini sorar. İzin verdiğinde Chrome bu erişimi korur, ama sonraki her istek yine kendi **Approve once** onayını ister.
+4. **Sayfa arka plandaki bir sekmede okunur.** Uzantı hedef sayfayı arka plandaki bir sekmede açar, DevTools Protocol üzerinden yakalar (masaüstü uygulamasının kullandığı aynı `Page.captureScreenshot`), sekmeyi kapatır ve sonucu isteği yapan Lolly sekmesine verir.
 
 ::: details SVG yakalama nasıl çalışır
-**SVG** için uzantı, ekranın resmini çekmek yerine sayfayı tarar. Uzantıyla paketlenen bir betik, arka plan sekmesinde sayfanın düzenini okur ve sayfayı şekillere ve dış çizgilere dönüştürülmüş metne çevirir. Dosya her boyutta net kalır ve her parçası düzenlenebilir kalır. Sayfadaki resimler resim olarak kalır. Sayfanın tuval, video veya SVG'nin ifade edemediği bir efektle çizdiği her şey, aynı anın ekran görüntüsünden kopyalanır. Lolly, sonucu o ekran görüntüsüyle karşılaştırarak denetler. İkisi çok fazla farklılık gösterdiğinde SVG bunun yerine ekran görüntüsünü içerir.
+**SVG** için uzantı, ekranın resmini çekmek yerine sayfayı tarar. Uzantıyla gelen bir betik, arka plandaki sekmede sayfanın yerleşimini okur ve sayfayı şekillere ve anahat metne dönüştürür. Dosya her boyutta net, her parçası düzenlenebilir kalır. Sayfadaki görseller görsel kalır. Sayfanın tuval, video veya SVG'nin ifade edemediği bir efektle çizdiği her şey, aynı anın ekran görüntüsünden kopyalanır. Lolly sonucu o ekran görüntüsüyle karşılaştırır. İkisi çok farklıysa SVG onun yerine ekran görüntüsünü içerir.
 
 Metni sayfanın kendi yazı tipiyle dış çizgilere dönüştürmek için uzantı, sayfanın yüklediği yazı tipi dosyalarını Lolly'ye verir. Chrome, bir yazı tipinin baytlarını uzantının okuyabileceği bir yerde tutmaz; bu yüzden uzantı, sayfadan her yazı tipini yeniden ister. Tarayıcın genellikle önbelleğinden yanıt verir ve sayfanın kendi güvenlik politikası bu istek için de geçerlidir.
 :::
@@ -78,21 +92,21 @@ Bir adresi yapıştırmak yalnızca alanı doldurur. Okumayı başlatıp **Appro
 <!--i:eti-lock-->
 ## İzinler
 
-Uzantının `manifest.json` dosyası dört izin bildirir, ayrıca her seferinde tek bir site için site erişimi ister. `minimum_chrome_version: 111` değerini ayarlar ve güncel sürüm 0.5.0'dır.
+Uzantının `manifest.json` dosyası dört izin ve her seferinde tek bir site için istediği site erişimini listeler. `minimum_chrome_version: 111` değerini belirler; güncel sürüm 0.6.0'dır.
 
-| İzin | Ne için kullanılır | Ne zaman verilir |
+| İzin | Ne işe yarar | Ne zaman verilir |
 |---|---|---|
-| `debugger` | Arka plan sekmesini, ekran görüntüsünü alan ve SVG için sayfa taramasını çalıştıran DevTools Protocol üzerinden yönetir. | Yükleme sırasında |
-| `tabs` | Geçici arka plan sekmesini açıp sonrasında kapatır ve onayından bu yana ne Lolly sayfasının ne de hedef sayfanın başka bir adrese geçmediğini denetler. | Yükleme sırasında |
-| `scripting` | Website kaynağı için belirttiğin sitenin içinde tek sayfalık okuyucuyu çalıştırır. | Yükleme sırasında |
-| `storage` | Açtığı sekmenin kimliğini yalnızca oturum depolamasına kaydeder; böylece tarayıcı okuma sırasında uzantıyı askıya alsa bile sekme kapanır. Sonraki başlangıçta temizlenir; seninle ilgili hiçbir şey saklanmaz. | Yükleme sırasında |
-| `optional_host_permissions: ["http://*/*", "https://*/*"]` | Site erişimi, yükleme sırasında verilmez. **Approve once** düğmesine bastığında uzantı, Chrome'dan o istekteki tek siteye erişim ister. | Chrome sana sorduktan sonra, o site için bir isteği ilk kez onayladığında |
+| `debugger` | Arka plandaki sekmeyi DevTools Protocol üzerinden yönetir; ekran görüntüsünü alır ve SVG için sayfayı tarar. | Kurulumda |
+| `tabs` | Geçici arka plan sekmesini açar ve sonra kapatır; onayından bu yana Lolly sayfasının da hedef sayfanın da değişmediğini kontrol eder. | Kurulumda |
+| `scripting` | Website kaynağı için, belirttiğin sitede tek sayfalık okuyucuyu çalıştırır ve uzantının eklediğin çalışma alanı adreslerinde Lolly'ye yanıt vermesini sağlar. | Kurulumda |
+| `storage` | Açtığı sekmenin kimliğini yalnızca oturum deposuna not eder; böylece tarayıcı okuma sırasında uzantıyı askıya alsa bile sekme kapanır. Sonraki başlatmada temizlenir. Eklediğin çalışma alanı adreslerini de yalnızca bu cihazda saklar. | Kurulumda |
+| `optional_host_permissions: ["http://*/*", "https://*/*"]` | Kurulumda verilmeyen site erişimi. **Approve once** düğmesine bastığında uzantı, Chrome'dan o istekteki tek siteye erişim ister. Çalışma alanı eklemek o adrese erişim ister. | O site için bir isteği ilk onayladığında veya o çalışma alanını ilk eklediğinde, Chrome sana sorduktan sonra |
 
 Uzantı yalnızca onayladığın sayfayı okur. Gezinme verilerini okumaz veya göndermez.
 
 <!--i:eti-help-->
 ## Sorun giderme
 
-- **Hâlâ "Get the extension" mı görüyorsun?** Lolly sekmesini yeniden yükle.
-- **Bu sitede hiçbir şey olmuyor mu?** Uzantı yalnızca `https://lolly.tools` adresinde ve geliştirme paketinde ek olarak `http://localhost:5173` adresinde çalışır. Kendi barındırdığın bir Lolly kopyası gibi başka bir kaynak, o kaynağı hem `manifest.json` hem de `policy.js` içinde listeleyen ayrı bir uzantı derlemesi gerektirir. Yalnızca manifest dosyasını düzenlemek işe yaramaz.
-- **Yakalama başarısız mı oluyor?** URL'nin erişilebilir olduğunu ve `http://` veya `https://` ile başladığını denetle. Bazı sayfalar otomatik yakalamayı engeller. **Cancel** düğmesine bastıysan, onay penceresini kapattıysan veya 30 saniyeden fazla beklediysen yakalamayı yeniden başlat.
+- **Hâlâ "Get the extension" yazısını mı görüyorsun?** Lolly sekmesini yenile.
+- **Bu sitede hiçbir şey olmuyor mu?** Uzantı `https://lolly.tools` adresinde ve eklediğin çalışma alanı adreslerinde çalışır. Kendi sunucundaki bir Lolly için [adresini ekle](#use-the-extension-with-your-own-lolly), sonra sekmeyi yenile. Geliştirme paketi `http://localhost:5173` adresini de kabul eder.
+- **Görüntü alınamıyor mu?** URL'nin erişilebilir olduğunu ve `http://` veya `https://` ile başladığını kontrol et. Bazı sayfalar otomatik görüntü almayı engeller. **Cancel** düğmesine bastıysan, onay penceresini kapattıysan veya 30 saniyeden uzun beklediysen yeniden başlat.

@@ -1,51 +1,97 @@
 # Lolly para sa mga Builder
 
-Ang teknikal na dokumentasyon - para sa kahit sino na gumagawa ng mga tool, nag-i-integrate ng Lolly sa isang pipeline, nag-se-self-host nito, o nag-e-extend ng platform.
+Gumawa ng mga Lolly file mula sa link, script, command line o AI agent.
 
-**Ano ang mapapala mo.** Gumawa ng tool nang isang beses at hindi na babalik-balik sa'yo ang request. Ang paulit-ulit na "pwede mo ba akong gawan ng…" na kumakain ng iyong hapon ay magiging isang template na ang ibang tao mismo ang magpu-fill in - nang tama, nang wala ka na sa loop. Ang iyong trabaho ay plain HTML/CSS/JS: version-controlled, diffable, reviewable, at tumatakbo sa isang open engine na walang vendor lock-in, kaya nananatili itong sa'yo. I-automate ang production run at mapupunta na ang oras mo sa interesting na problema, hindi sa ika-sampung-libong export.
+::: try attendance-bars
+:::
 
-Ang Lolly ay isang platform-agnostic **engine** na nagpapatakbo ng parehong render path sa ilang **shells** (web PWA, Tauri desktop/mobile, CLI, TUI). Ang mga tool ay **data, hindi bundled code** - isang manifest kasama ang template at optional na hooks - kaya ang mga bagong tool ay naililipat (ship) nang walang app update. Magsimula sa [Overview](/info/overview.html) para sa architecture, tapos sundan ang track na bagay sa ginagawa mo.
+Binubuksan ng link na ito ang chart na may sarili mong mga numero:
 
-Bago sa platform? Ang **[Quickstart](/info/quickstart.html)** ay naghahanda ng brand at ng first render mo bago ka pumunta nang malalim.
+```
+https://lolly.tools/t/chart?chartType=bar&data=City,Day,Night%0ABrisbane,4200,6100%0ADubai,3900,6800
+```
 
-## Unawain ang architecture
+<!--i:eti-train-->
+## Apat na paraan para magsimula
 
+::: cards
+- <!--i:eti-link--> **[Link](/info/url-mode.html)** Puwedeng ilagay sa address ang bawat field ng tool. Walang i-install at walang account.
+- <!--i:eti-keyboard--> **[Command line](/info/cli.html)** Mag-render ng isang file o isang folder ng mga file sa script o build.
+- <!--i:eti-chat--> **[AI agent](/info/mcp.html)** Magkonekta ng assistant at humingi ng chart, badge o deck.
+- <!--i:eti-building--> **[Server ng organisasyon mo](/info/work-automation-api.html)** Magpadala ng mga job sa Lolly Work API at kunin ang mga file.
+:::
 
+Parehong mga tool ang gamit ng bawat paraan, kaya pareho ang file na makukuha ng script at ng tao.
 
-- **[Overview](/info/overview.html)** - kung bakit umiiral ang Lolly, ang paghihiwalay ng engine/shell/tools, ang capability bridge, at ang mga naisaayos nang architectural commitment.
-- **[Design Tokens](/info/design-tokens.html)** - ang DTCG token model kung saan ipinapahayag ang mga brand, at kung paano ito ginagamit (consume) ng mga tool.
+<!--i:eti-hammer-->
+## Gumawa ng sarili mong tool
 
-## Gumawa ng mga tool
+Ang tool ay folder na may listahan ng mga input, template at kaunting CSS. Ang Lolly ang gumuguhit ng form, preview at export menu.
 
-Bawat kontrol sa ibaba ay ginawa mula sa isang declared input sa `tool.json`. Isusulat mo ang linya sa manifest, iginuguhit ng host ang widget, at ang parehong model ang nagpapatakbo sa CLI at sa URL.
+::: steps
+- <!--i:eti-pen-tool--> **[Gumawa ng tool](/info/authoring-tools.html)** Sundan ang gabay na may gumaganang halimbawa.
+- <!--i:eti-chat--> **[O ipagawa sa agent](/info/agents-make-tools.html)** Isinusulat ng agent ang tool, tsine-check ang mga file at pinagsasama-sama para mabuksan mo.
+- <!--i:eti-file-plus--> **[Magdagdag ng mga template](/info/tool-starters.html)** Bigyan ang mga tao ng tapos na halimbawang puwede nilang simulan.
+:::
 
-![One declared input, one generated control: a url, a colour, a select, a number, a boolean](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code&width=1440&height=900&dpi=192&waitMs=2000&cropSelector=.tool-inputs&walker=1&format=svg&dark=1&filename=aud-manifest-controls)
+<!--i:eti-search-->
+## Lahat ng gabay
 
-**[Lolly Chart](/info/chart.html)** · [`section`](/info/tool-inputs.html)
+::: cols
+## Mga link at agent
 
-- **[Authoring Tools](/info/authoring-tools.html)** - ang kumpletong gabay: manifest, template, styles, hooks, composition, at publishing.
-- **[Authoring Assets](/info/authoring-assets.html)** - mga catalog asset, tiers, locales, palettes, themable icons, at fonts.
-- **[Host API](/info/host-api.html)** - ang `HostV1` capability bridge na kinasusulatan ng bawat tool (ang tanging API na nakikita ng mga tool).
-- **[URL Mode](/info/url-mode.html)** - bawat input bilang isang URL parameter; reserved params, compact encoding, packed links.
+- [Gumuhit ng larawan mula sa web address](/info/render-from-url.html)
+- [Mga link na may ginagawa pagbukas](/info/url-export.html)
+- [Mga link papunta sa mga lugar sa app](/info/url-app-links.html)
+- [Mga AI agent](/info/ai-agents.html)
+- [Mag-edit ng nakabukas na dokumento kasama ang agent](/info/open-document-agents.html)
+- [Mag-imbita ng agent sa shared na dokumento](/info/work-document-agents.html)
+- [Magsimula sa layunin ng gawa](/info/visual-intent.html)
+- [Mga brand skill](/info/brand-skills.html)
 
-## Patakbuhin at i-integrate
+## Command line
 
-- **[CLI](/info/cli.html)** - headless rendering; ang parehong render path gaya ng GUI, na dinidiktahan ng `--foo=bar` argv.
-- **[TUI](/info/tui.html)** - ang interactive terminal shell.
-- **[MCP Server](/info/mcp.html)** - ang native endpoint na nagbibigay-daan sa isang AI agent na tumuklas (discover) at magpatakbo ng mga tool.
-- **[AI Agents](/info/ai-agents.html)** - pagpapatakbo sa Lolly mula sa isang model: ang URL mismo ang API.
-- **[Chrome Extension](/info/extension.html)** - kumuha (capture) ng live URL bilang isang reusable asset.
+- [Mag-render gamit ang CLI](/info/cli-rendering.html)
+- [Mga file](/info/cli-files.html)
+- [Mga deck](/info/cli-decks.html)
+- [Mga batch at job](/info/cli-automation.html)
+- [Mag-check bago mag-publish](/info/production-checks.html)
+- [Pumirma mula sa terminal](/info/cli-signing.html)
+- [Ang terminal app](/info/tui.html)
 
-## I-ship at patakbuhin ito
+## Mga file ng design system
 
-- **[Build Guide](/info/build-guide.html)** - i-build ang bawat target: CLI, TUI, desktop, mobile.
-- **[Deployment](/info/deployment.html)** - ang web app, ang mga app, at ang backend services; kung saan tumatakbo ang bawat piraso.
-- **[Configuration](/info/configuration.html)** - mga profile, brand pack, capability gating, feature flags, at catalog validation.
+- [Mga design token](/info/design-tokens.html)
+- [Mga workflow ng token](/info/token-workflows.html)
+- [Mga brand pack](/info/brand-pack.html)
+- [Mga asset](/info/authoring-assets.html)
+- [Mag-import ng design](/info/design-import.html)
+- [Mag-set up ng design system](/info/brand-studio.html)
 
-## Tiwala at datos
+## Lolly Work
 
-**[Content Credentials](/info/creative-rights.html)** · [Lolly Verify](/#/verify)
+- [Ang API](/info/work-api.html)
+- [Ang lw command line](/info/work-cli.html)
+- [Mga learning system](/info/learning-integration.html)
+- [Mga upload na puwedeng ituloy](/info/work-resumable-uploads.html)
 
-- **[Content Credentials Identity](/info/content-credentials-identity.html)** - CA-issued signing para sa on-device C2PA; mga engine contract at ang operator runbook.
-- **[Data Transfer](/info/data-transfer.html)** - ang `lolly-backup` bundle: envelope, integrity, at cross-shell guarantees.
-- **[About](/info/about.html)** - ang proyekto, ang hangganan (boundary) ng lisensya nito, at ang repository.
+## Paano binuo ang Lolly
+
+- [Architecture](/info/overview.html)
+- [Mga constraint](/info/constraints.html)
+- [Determinism](/info/determinism.html)
+- [Reproducibility](/info/reproducibility.html)
+- [Kunin ang source](/info/contributing-setup.html)
+- [Gabay sa pag-build](/info/build-guide.html)
+- [Mga profile at configuration](/info/configuration.html)
+- [Threat model](/info/threat-model.html)
+
+## Sanggunian
+
+- [Host API](/info/host-api.html)
+- [Manifest ng tool](/info/tool-manifest.html)
+- [Mga nakareserbang URL parameter](/info/url-parameters.html)
+- [CLI reference](/info/cli-reference.html)
+- [Paglilipat ng data](/info/data-transfer.html)
+- [Glossary](/info/glossary.html)
+:::

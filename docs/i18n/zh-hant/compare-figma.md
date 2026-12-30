@@ -1,8 +1,8 @@
 # Lolly 與 Figma
 
-_最後查核：2026 年 9 月 28 日。_
+Lolly 用來製作依循同一份設計的重複檔案，例如換上新文字的同一款貼文、徽章或投影片。若要設計應用程式並製作原型，Figma 會更適合。
 
-如果你的設計師使用 Figma，本頁會說明 Figma 有哪些 Lolly 沒有的功能，以及 Lolly 在哪些地方接手重複工作。
+_最後查核：2026 年 9 月 28 日。_
 
 <!--i:eti-award-->
 ## Figma 做得更好的地方
@@ -19,7 +19,7 @@ _最後查核：2026 年 9 月 28 日。_
 
 Lolly 將設計轉成[可重複使用且帶有規則的工具](/info/create-a-tool.html)。工具可在瀏覽器或 CLI 中執行。它從連結、指令碼或批次格線取得輸入。一個範本既能供個人編輯單一檔案，也能供團隊製作大量檔案。
 
-![Lolly Design 的開放畫布，工具列的 Lolly 選單中有 Import a design](/info/shots/design.svg)
+![在 Lolly Design 中開啟的音樂節海報](/info/shots/design.svg)
 
 [私人協作](/info/collaborate.html)會直接配對兩部裝置，不需要帳號，在共用網路上也不需要網際網路。獨立使用 Lolly 可離線渲染。支援的匯出預設開啟 Content Credentials，你也可以將它關閉。
 

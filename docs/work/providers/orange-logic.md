@@ -43,7 +43,7 @@ turn on semantic search or treat a semantic result set as the full catalog.
 Use the advanced **Providers > Orange Logic** form or `lw`.
 
 <!--i:eti-lock-->
-## Credential shape
+## Credential format
 
 JSON with `clientId` and `clientSecret` for your organisation's application account. Lolly Work
 exchanges them on the configured origin, keeps the token in memory in its driver instance and

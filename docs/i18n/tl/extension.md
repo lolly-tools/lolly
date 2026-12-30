@@ -11,7 +11,7 @@ Inaaprubahan mo ang bawat request, at ginagawa ng desktop app ang parehong mga g
 <!--i:eti-checklist-->
 ## Bago ka mag-install
 
-Kahit walang extension, bumubukas pa rin ang **Lolly URL Screenshot** at puwede kang bumuo ng shot. Sinasabi ng tala sa itaas ng mga kontrol ng tool kung ano ang kulang.
+Kahit walang extension, bumubukas pa rin ang **Lolly URL Screenshot** at puwede kang maghanda ng shot. Ipinapaliwanag ng tala sa itaas ng mga control ng tool kung ano ang kulang.
 
 ![Ang tala ng URL Screenshot tool na nag-aalok ng extension, na ipinapakita kapag walang host na mapapatakbuhan ang pag-capture sa file](/t/url-shot?url=%2F%23%2Ftool%2Furl-shot&width=1440&height=900&dpi=192&waitMs=2400&walker=1&format=svg&cropSelector=%23capture-hint-notice&dark=1&filename=exp-url-shot-notice)
 
@@ -22,7 +22,7 @@ Gumagana ang bawat kontrol kahit walang extension: ang target na URL, lalim ng p
 <!--i:eti-download-->
 ## Mag-install
 
-**Ikaw mismo ang mag-load (mga developer).** Nasa repository sa `shells/chrome-extension/` ang source ng extension. Binubuo ng hakbang sa packaging ang production package mula sa folder na iyon. Gumagana lang ang package na iyon sa Lolly sa `https://lolly.tools`.
+**Ikaw ang mag-load (mga developer).** Nasa repository ang source ng extension sa `shells/chrome-extension/`. Mula sa folder na iyon binubuo ng packaging step ang production package. Gumagana ang package na iyon sa Lolly sa `https://lolly.tools`, at sa anumang [address ng workspace na idagdag mo](#use-the-extension-with-your-own-lolly).
 
 1. Patakbuhin ang `pnpm run pack:chrome-extension`. Binubuo nito ang package sa `dist/chrome-extension/`.
 2. Buksan ang `chrome://extensions`.
@@ -33,21 +33,35 @@ Gumagana ang bawat kontrol kahit walang extension: ang target na URL, lalim ng p
 ::: details Para sa lokal na development server, o sa source folder
 Para sa lokal na development server, patakbuhin ang `pnpm run pack:chrome-extension:dev` at i-load sa halip ang `dist/chrome-extension-dev`. Tinatanggap din ng package na iyon ang `http://localhost:5173` at may **Development** sa pangalan nito.
 
-Gumagana rin para sa mga PNG screenshot ang pag-load sa mismong folder na `shells/chrome-extension/`. Walang page walk ang folder na iyon, na isinasama ng hakbang sa packaging. Screenshot ang laman ng SVG mula sa folder na iyon, hindi mga hugis.
+Gumagana rin para sa mga PNG screenshot ang pag-load ng mismong folder na `shells/chrome-extension/`. Walang page walk ang folder na iyon, dahil ang hakbang sa packaging ang naglalagay nito. Screenshot, hindi mga hugis, ang laman ng SVG mula sa folder na iyon.
 :::
+
+<!--i:eti-link-->
+## Gamitin ang extension sa sarili mong Lolly
+
+Kung may sariling Lolly ang organisasyon mo, tulad ng `https://brand.example.com`, idagdag ang address na iyon nang isang beses. Kailangan mo ang bersyon 0.6.0 o mas bago ng extension.
+
+1. Buksan sa isang tab ang Lolly ng organisasyon mo.
+2. I-click ang button na **Lolly URL Screenshot** sa toolbar ng browser. Bubukas ang pahinang **Lolly workspaces** na nakalagay na ang address.
+3. Pindutin ang **Add workspace**. Itatanong ng Chrome kung puwedeng ma-access ng extension ang site na iyon. Piliin ang **Allow**.
+4. I-reload ang tab ng Lolly.
+
+Eksakto ang address: hindi saklaw ng `https://brand.example.com` ang subdomain o ibang port. Gumamit ng `https://` address. Gumagana lang ang karaniwang `http://` para sa server sa sarili mong computer, tulad ng `http://localhost:8787`.
+
+Kapag nagdagdag ka ng address, puwedeng humiling ang site na iyon. Binubuksan pa rin ng bawat request ang approval window at kailangan pa rin nito ng sariling **Approve once**. Pindutin ang **Alisin** sa parehong pahina para hindi na makahiling ang isang address. Sabay ring ibinabalik ang access ng Chrome sa site na iyon.
 
 <!--i:eti-user-check-->
 ## Ano ang nangyayari kapag humiling ang Lolly
 
 ![Humihiling ang tab ng Lolly ng isang page at pinipindot mo ang Approve once sa approval window ng extension. Bumubukas ang isang background tab, binabasa ang page at nagsasara. Pagkatapos, natatanggap ng tab ng Lolly ang resulta.](/info/diagrams/concepts/extension-request.svg)
 
-1. **Humihiling ang Lolly.** Sinasabi ng maliit na script sa Lolly na naroon ang extension, kaya puwedeng magsimula ang capture o pagbasa ng page nang walang karagdagang setup.
-2. **Inaaprubahan mo.** Binubuksan ng extension ang sarili nitong window na **Approve page request**. Ipinapakita nito ang site na humihiling, kung screenshot o nilalaman ng page ang gusto nito at ang address ng page. Walang binabasa hangga't hindi mo pinipindot ang **Approve once**. Tinatapos ng **Cancel**, o ng pagsasara ng window, ang request.
-3. **Isang beses nagtatanong ang Chrome bawat site.** Sa unang pag-apruba mo ng request para sa isang site, nagtatanong din ang Chrome kung maaaring i-access ng extension ang site na iyon. Pinapanatili ng Chrome ang access na iyon kapag pinayagan mo na, pero kailangan pa rin ng bawat susunod na request ang sarili nitong **Approve once**.
-4. **Binabasa ang page sa background tab.** Binubuksan ng extension ang target na page sa background tab, kinukuha ito sa pamamagitan ng DevTools Protocol (ang parehong `Page.captureScreenshot` na ginagamit ng desktop app), isinasara ang tab at ibinabalik ang resulta sa tab ng Lolly na humiling.
+1. **Nagtatanong ang Lolly.** May maliit na script na nagpapaalam sa Lolly na naroon ang extension, kaya puwedeng magsimula ang capture o pagbasa ng pahina nang walang dagdag na setup.
+2. **Nag-a-approve ka.** Binubuksan ng extension ang sarili nitong window na **Approve page request**. Ipinapakita nito ang site na humihiling, kung screenshot o laman ng pahina ang gusto nito, at ang address ng pahina. Walang binabasa hanggang pindutin mo ang **Approve once**. Tinatapos ng **Cancel**, o ng pagsara ng window, ang request.
+3. **Isang beses bawat site nagtatanong ang Chrome.** Sa unang pag-approve mo ng request para sa isang site, itatanong din ng Chrome kung puwedeng i-access ng extension ang site na iyon. Natatandaan ng Chrome ang access kapag pinayagan mo, pero kailangan pa rin ng bawat susunod na request ang sarili nitong **Approve once**.
+4. **Sa background tab binabasa ang pahina.** Binubuksan ng extension ang pahina sa background tab, kinukuha ito gamit ang DevTools Protocol (ang parehong `Page.captureScreenshot` na gamit ng desktop app), isinasara ang tab at ibinabalik ang resulta sa Lolly tab na humiling.
 
 ::: details Paano gumagana ang SVG capture
-Para sa **SVG**, iniisa-isa ng extension ang mga bahagi ng page sa halip na kunan ng larawan ang screen. Binabasa ng script na kasama sa extension ang layout ng page sa background tab at ginagawang mga hugis at outlined na text ang page. Nananatiling matalas ang file sa anumang laki at nae-edit pa rin ang bawat bahagi. Nananatiling mga larawan ang mga larawan sa page. Anumang iginuguhit ng page gamit ang canvas, video o epektong hindi kayang ipakita ng SVG ay kinokopya mula sa screenshot ng parehong sandali. Ikinukumpara ng Lolly ang resulta sa screenshot na iyon. Kapag masyadong malaki ang pagkakaiba ng dalawa, screenshot na lang ang laman ng SVG.
+Para sa **SVG**, binabasa ng extension ang pahina sa halip na kunan ng larawan ang screen. Binabasa ng script na kasama sa extension ang layout ng pahina sa background tab at ginagawa itong mga hugis at text na outline. Malinaw ang file sa kahit anong laki at nae-edit ang bawat bahagi. Nananatiling larawan ang mga larawan sa pahina. Kinokopya mula sa screenshot ng parehong sandali ang anumang iginuguhit ng pahina gamit ang canvas, video o effect na hindi kaya ng SVG. Ikinukumpara ng Lolly ang resulta sa screenshot na iyon. Kapag masyadong malayo ang dalawa, ang screenshot na lang ang laman ng SVG.
 
 Para gawing outline ang text sa sariling typeface ng page, ibinibigay ng extension sa Lolly ang mga font file na ni-load ng page. Hindi itinatago ng Chrome ang mga byte ng font kung saan mababasa ang mga ito ng extension, kaya hinihingi muli ng extension sa page ang bawat font. Karaniwang sumasagot ang browser mo mula sa cache nito, at naaangkop pa rin sa request na iyon ang sariling security policy ng page.
 :::
@@ -78,21 +92,21 @@ Pinupunan lang ng pag-paste ng address ang field. Walang binabasa hangga't hindi
 <!--i:eti-lock-->
 ## Mga pahintulot
 
-Nagdedeklara ang `manifest.json` ng extension ng apat na pahintulot, kasama ang access sa site na hinihingi nito nang paisa-isang site. Itinatakda nito ang `minimum_chrome_version: 111`, at 0.5.0 ang kasalukuyang bersyon.
+May apat na pahintulot sa `manifest.json` ng extension, kasama ang access sa site na hinihingi nito nang isa-isa. Itinatakda nito ang `minimum_chrome_version: 111`, at 0.6.0 ang kasalukuyang bersyon.
 
-| Pahintulot | Para saan ito | Kailan ito ibinibigay |
+| Permission | Para saan ito | Kailan ibinibigay |
 |---|---|---|
-| `debugger` | Kinokontrol ang background tab sa pamamagitan ng DevTools Protocol, na kumukuha ng screenshot at, para sa SVG, nagpapatakbo ng page walk. | Sa pag-install |
-| `tabs` | Binubuksan ang pansamantalang background tab at isinasara ito pagkatapos, at sinusuri kung hindi lumipat ang page ng Lolly o ang target na page mula nang mag-apruba ka. | Sa pag-install |
-| `scripting` | Pinapatakbo ang reader ng isang page sa loob ng site na tinukoy mo, para sa Website source. | Sa pag-install |
-| `storage` | Itinatala ang id ng tab na binuksan nito, sa session storage lang, para magsara pa rin ang tab kung pansamantalang ihinto ng browser ang extension habang nagbabasa. Nililinis sa susunod na pagsisimula; walang iniimbak tungkol sa iyo. | Sa pag-install |
-| `optional_host_permissions: ["http://*/*", "https://*/*"]` | Access sa site, na hindi ibinibigay sa pag-install. Kapag pinindot mo ang **Approve once**, humihingi ang extension sa Chrome ng access sa iisang site sa request na iyon. | Sa unang pag-apruba mo ng request para sa site na iyon, matapos magtanong sa iyo ang Chrome |
+| `debugger` | Pinapatakbo ang background tab sa pamamagitan ng DevTools Protocol, na kumukuha ng screenshot at, para sa SVG, binabasa ang buong pahina. | Sa pag-install |
+| `tabs` | Binubuksan ang pansamantalang background tab at isinasara ito pagkatapos, at tinitiyak na hindi lumipat ang pahina ng Lolly o ang target na pahina mula nang mag-apruba ka. | Sa pag-install |
+| `scripting` | Pinapatakbo ang one-page reader sa loob ng site na pinangalanan mo, para sa Website source, at hinahayaan ang extension na sumagot sa Lolly sa mga address ng workspace na idinagdag mo. | Sa pag-install |
+| `storage` | Itinatala ang id ng tab na binuksan nito, sa session storage lang, para maisara pa rin ang tab kung ihinto ng browser ang extension habang nagbabasa. Kini-clear sa susunod na pagsisimula. Itinatago rin nito ang mga address ng workspace na idinagdag mo, sa device na ito lang. | Sa pag-install |
+| `optional_host_permissions: ["http://*/*", "https://*/*"]` | Site access, hindi ibinibigay sa pag-install. Kapag pinindot mo ang **Approve once**, humihingi ang extension sa Chrome ng access sa isang site na nasa request na iyon. Kapag nagdagdag ng workspace, humihingi ito ng access sa address na iyon. | Sa unang beses na mag-apruba ka ng request para sa site na iyon o magdagdag ng workspace na iyon, pagkatapos kang tanungin ng Chrome |
 
 Ang page lang na inaaprubahan mo ang binabasa ng extension. Hindi nito binabasa o ipinapadala ang data ng pag-browse mo.
 
 <!--i:eti-help-->
 ## Pag-troubleshoot
 
-- **Nakikita pa rin ang "Get the extension"?** I-reload ang tab ng Lolly.
-- **Walang nangyayari sa site na ito?** Gumagana lang ang extension sa `https://lolly.tools`, kasama ang `http://localhost:5173` sa development package. Kailangan ng ibang origin, tulad ng kopya ng Lolly na ikaw ang nagho-host, ng sarili nitong build ng extension na naglilista ng origin na iyon sa parehong `manifest.json` at `policy.js`. Hindi sapat ang pag-edit lang ng manifest.
-- **Nabigo ang capture?** Tingnan kung naaabot ang URL at nagsisimula sa `http://` o `https://`. Hinaharangan ng ilang page ang awtomatikong capture. Kung pinindot mo ang **Cancel**, isinara ang approval window o naghintay nang higit sa 30 segundo, simulan muli ang capture.
+- **Nakikita pa rin ang “Get the extension”?** I-reload ang tab ng Lolly.
+- **Walang nangyayari sa site na ito?** Gumagana ang extension sa `https://lolly.tools` at sa mga address ng workspace na idinagdag mo. Para sa self-hosted na Lolly, [idagdag ang address nito](#use-the-extension-with-your-own-lolly), pagkatapos ay i-reload ang tab. Tinatanggap din ng development package ang `http://localhost:5173`.
+- **Hindi gumana ang pagkuha?** Tiyaking naaabot ang URL at nagsisimula ito sa `http://` o `https://`. May mga pahinang humaharang sa awtomatikong pagkuha. Kung pinindot mo ang **Kanselahin**, isinara mo ang approval window o naghintay ka nang lampas sa 30 segundo, simulan ulit ang pagkuha.

@@ -57,7 +57,7 @@ You need a checkout from [Get the source](/info/contributing-setup.html), plus t
 There is no init step. The Android Studio (Gradle) project is committed in `shells/tauri-mobile/src-tauri/gen/android/`, and the Xcode project in `shells/tauri-mobile/src-tauri/gen/apple/`.
 
 ::: warning Do not run tauri android init on a checkout
-The Android project holds hand-maintained code: the share-target and file-open handling in `MainActivity.kt`, the intent filters and FileProvider in `AndroidManifest.xml`, and `res/xml/file_paths.xml`. Regenerating the project can overwrite those files. The same goes for `tauri ios init`.
+The Android project has hand-maintained code: the share-target and file-open handling in `MainActivity.kt`, the intent filters and FileProvider in `AndroidManifest.xml`, and `res/xml/file_paths.xml`. Regenerating the project can overwrite those files. The same goes for `tauri ios init`.
 :::
 
 <!--i:eti-code-->

@@ -156,6 +156,15 @@ test('parseShotRecipes: system= names a fixture design system and must be kebab-
   assert.ok(bad.problems.some((p) => p.includes('system=')));
 });
 
+test('parseShotRecipes: touch= and fold= ask for a touch device and a half-open screen', () => {
+  const read = (extra: string) => parseShotRecipes(`![x](/t/url-shot?url=%2F%23%2Ftool%2Fchart&filename=chart-${extra.replace(/\W/g, '-')}&${extra})`);
+  assert.deepEqual([read('touch=1').recipes[0]?.touch, read('touch=1').recipes[0]?.fold], [true, undefined]);
+  // A fold is a touch device whether or not the recipe repeats touch=1.
+  assert.deepEqual([read('fold=tabletop').recipes[0]?.touch, read('fold=tabletop').recipes[0]?.fold], [true, 'tabletop']);
+  assert.equal(read('width=430').recipes[0]?.touch, undefined);
+  assert.match(read('fold=half').problems.join('\n'), /fold= must be book or tabletop/);
+});
+
 test('parseShotRecipes: identical duplicates share a baseline; conflicts and bad params are problems', () => {
   const same = '/t/url-shot?url=%2F%23%2F&format=svg&filename=gallery';
   const dup = parseShotRecipes(`![a](${same})\n![b](${same})`);

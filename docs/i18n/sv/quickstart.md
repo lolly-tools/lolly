@@ -1,95 +1,65 @@
 # Start
 
-Ställ in verktygen med dina egna färger och typsnitt och återanvänd det arbete du redan har. Du behöver inget konto, och skapande och export sker på din enhet.
+Öppna en färdig design, ändra texten och exportera din egen version. Du behöver inget konto.
 
-::: steps
-- <!--i:eti-sparkles--> **[Skapa en fil](/info/make-something.html)** En QR-kod på några minuter, med varje steg visat.
-- <!--i:eti-palette--> **[Lägg in ditt varumärke](#put-your-brand-in)** Börja med en färg, en tokenfil eller en färdig design.
-- <!--i:eti-folder-move--> **[Ta med ditt arbete](#bring-in-what-you-already-have)** Designer, presentationer och data som du redan har, lästa på din enhet.
-- <!--i:eti-repeat--> **[Skapa fler av samma slag](#make-many-share-and-automate)** Dela en länk, fyll ett kalkylblad eller kör verktyget från ett skript.
+::: try pull-quote festival-poster foyer-sign attendance-bars
 :::
 
-[Vad är Lolly?](/info/what-is-lolly.html) är en fem minuters introduktion. [Så fungerar Lolly](/info/how-lolly-works.html) visar vem som gör vad.
+[Fler exempel](/info/examples.html) · [Skapa din första fil, steg för steg](/info/make-something.html) · [Vad är Lolly?](/info/what-is-lolly.html)
 
 <!--i:eti-palette-->
 ## Lägg in ditt varumärke
 
-lolly.tools öppnas med **Lolly Demo**, Lollys eget exempeldesignsystem ([Möt Lolly Demo](/info/lolly-demo.html)). Ditt designsystem ersätter Lolly Demo. Det är en liten uppsättning designtokens (färger, typsnitt och några regler) som varje verktyg ritar med. Ställ in det en gång så följer allt du skapar ditt varumärke från början.
-
-Välj den väg som passar det du har:
-
-- <!--i:palette--> **En färg.** Öppna vyn **Design System Setup** (`#/start`), namnge ditt designsystem och välj en primärfärg. Lolly härleder en tillgänglig palett från den färgen, med ljusa och mörka ytor, text och accenter. Välj ett typsnitt så har du ett fungerande varumärke.
-- <!--i:upload--> **En tokenfil.** **Add from…**, högst upp i Lolly Design System Setup, tar emot en DTCG-tokenfil, en tokenfil från Tokens Studio eller Penpot, en SVG eller ett `LollyBrand`-paket. Paletten fylls från filen. När designsystemet är tomt öppnar **Start from a reference** på Board samma väljare.
-- <!--i:pentool--> **En färdig design.** I Lolly Design väljer du **Import a design** och släpper en Figma-, Penpot-, Illustrator-, InDesign-, Affinity-, Photoshop-, PowerPoint- eller SVG-fil ([alla format](/info/design-import.html#what-comes-in-from-each-app)). Se [Ta med det du redan har](#bring-in-what-you-already-have) nedan.
-
-**Gör den till din** · Välj en färg eller importera en fil. Du kan också börja med en projektinbjudan.
+lolly.tools öppnas i [Lolly Demo](/info/lolly-demo.html), ett designsystem som exempel. Ställ in ditt eget, så använder alla verktyg dina färger, typsnitt och din logotyp.
 
 ![Rummet Colours i Lolly Design System Setup för ett nytt designsystem: ett levande färgprov, ett fält och hela det första beslutet](/t/url-shot?url=%2F%23%2Fstart%3Farea%3Dcolor&system=new-design-system&width=1440&height=740&dpi=192&waitMs=1800&format=svg&walker=1&dark=1&filename=bs-colours-new-system)
 
-[Lolly Design System Setup](/info/brand-studio.html) · Board, Colours, Type, Logos, Tokens, Files, Sound, Writing, Rules, Skills.
+Öppna [Lolly Design System Setup](/#/start) och börja med det du har:
 
-Typsnitt sparas på din enhet. Ett Google Font som du väljer lagras som en varumärkestillgång, så att din typografi fungerar offline och inget hämtas när ett verktyg ritar.
+- <!--i:palette--> **En färg.** Välj din huvudfärg. Lolly gör en palett av den, med ett ljust och ett mörkt utseende.
+- <!--i:upload--> **En tokenfil.** **Lägg till från…** tar emot en tokenfil från Penpot eller Tokens Studio, en SVG eller ett `LollyBrand`-paket.
+- <!--i:pentool--> **En färdig design.** Välj **Importera en design** i Lolly Design och öppna en [fil från Figma, Penpot, Illustrator, InDesign eller PowerPoint](/info/design-import.html#what-comes-in-from-each-app).
+- <!--i:document--> **Varumärkesriktlinjer.** [Från varumärkesriktlinjer till designsystem](/info/onboard-a-brand.html) går igenom en hel identitet.
 
-### Visa, byt och dela ett designsystem
+Du kan stanna efter en färg. [Lolly Design System Setup](/info/brand-studio.html) förklarar varje rum.
 
-- **Visa det aktiva.** **Settings → Design system** visar det aktiva designsystemet som ett omslag och sidor, skrivskyddat.
-- **Byt mellan dem.** **Settings → Preferences → Design systems** listar alla designsystem på den här enheten. En organisation kan använda flera designsystem eller ett med flera färgvarianter. [Varumärkesarkitekturer](/info/brand-architectures.html) kartlägger uppläggen.
-- **Dela ett.** Exportera designsystemet som ett `LollyBrand`-paket: en fil som en kollega importerar för att få samma palett, typsnitt och regler.
+::: details Visa, byt och dela ett designsystem
+- **Visa det aktiva** i **Inställningar → Designsystem**.
+- **Byt** i **Inställningar → Preferenser → Designsystem**. En organisation kan ha flera. [Varumärkesarkitekturer](/info/brand-architectures.html) jämför uppläggen.
+- **Dela** ett designsystem som en `LollyBrand`-fil. En kollega importerar filen och får samma färger, typsnitt och regler.
+- **Ett hanterat designsystem** kommer från din organisation och har ett lås. Gör en kopia om du vill redigera det.
 
-Ett designsystem som följer med din version eller tillhandahålls av din organisation är **hanterat**: det visas med ett lås och är skrivskyddat. Om du vill ändra det skapar du en redigerbar kopia under **Settings → Preferences → Design systems**.
-
-![Fliken Design system i Settings: det aktiva designsystemet som ett omslag och sidor](/t/url-shot?url=%2F%23%2Fd%3Ftab%3Dbrand&width=1440&height=900&dpi=192&waitMs=1800&format=svg&walker=1&localize=1&dark=1&filename=dashboard-brand&waitSelector=%5Bdata-issue-ready%5D)
-
-Ditt designsystem består av DTCG-tokens, det format som Penpot läser och skriver och som Tokens Studio tar in i Figma. Paletten du designar med och paletten Lolly tillämpar är ett och samma dokument. [Designtokens](/info/design-tokens.html) beskriver detaljerna.
+![Fliken Designsystem i Inställningar: det aktiva designsystemet som ett omslag med sidor](/t/url-shot?url=%2F%23%2Fd%3Ftab%3Dbrand&width=1440&height=900&dpi=192&waitMs=1800&format=svg&walker=1&localize=1&dark=1&filename=dashboard-brand&waitSelector=%5Bdata-issue-ready%5D)
+:::
 
 ::: details För utvecklare: bygg ett varumärkespaket från kommandoraden
-`ingest:brand` bygger ett återanvändbart varumärkespaket i en utcheckad kodbas. Det stöder de tre behållare som Penpot och Tokens Studio exporterar: en enda `tokens.json`, en katalog med filer för varje uppsättning och `$metadata.json` eller ett `project.penpot`-arkiv.
+`ingest:brand` läser en `tokens.json`, en mapp med tokenuppsättningar och `$metadata.json` eller ett `project.penpot`-arkiv.
 
 ```bash
 pnpm run ingest:brand ./my-tokens.json --name acme --label "Acme" --activate
 ```
 
-`--activate` registrerar varumärket som en profil och bygger och validerar dess katalog. Det ändrar aldrig standardprofilen: kör med `LOLLY_PROFILE=acme` för att använda det nya paketet. [Konfiguration](/info/configuration.html) förklarar hur varumärkespaket och profiler hänger ihop.
+`--activate` registrerar varumärket som en profil och bygger dess katalog. Kör med `LOLLY_PROFILE=acme` för att använda det nya paketet. Se [Konfiguration](/info/configuration.html) och [Designtokens](/info/design-tokens.html).
 :::
 
 <!--i:eti-folder-move-->
 ## Ta in det du redan har
 
-**Lolly Design-filer.** Färdigt arbete från Figma, Penpot, Illustrator, InDesign eller en SVG-app öppnas i Lolly Design som en redigerbar layout. Text går fortfarande att ändra, former förblir former och bilder hamnar i ditt bibliotek. Filen läses i din webbläsare och inget laddas upp. [Importera en design](/info/design-import.html) listar varje format och vad som bevaras.
+- <!--i:pentool--> **Designer** öppnas i Lolly Design med text och lager som går att redigera. [Importera en design](/info/design-import.html) listar varje format.
+- <!--i:document--> **Presentationer.** Släpp in en PowerPoint-fil och använd bilderna, eller [flytta hela presentationen till ditt designsystem](/info/rebrand.html).
+- <!--i:layers--> **Data.** Klistra in en tabell eller släpp en CSV-fil för att fylla i ett diagram, en agenda eller en uppsättning biljetter.
 
-**Presentationer.** Släpp en PowerPoint-fil i formatet `.pptx` på Lolly för att spara dess bilder som tillgångar. Skriv en ny presentation från Markdown i **Lolly Markdown Slides**. [Byt varumärke på en presentation](/info/rebrand.html) överför en presentation till ditt designsystem.
-
-**Data.** Klistra in eller släpp en CSV- eller JSON-tabell för att fylla i ett verktygs upprepade fält. [Lolly Batch](/info/batch.html#make-many-versions-of-one-design) skapar en färdig fil per rad.
-
-### Öppna en fil via en länk
-
-[Design](/design?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf) · [Unpack](/unpack?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf) · [Verify](/verify?open=https%3A%2F%2Flolly.tools%2Fsamples%2Fopen-in-lolly.pdf)
-
-### Från engångsjobb till mall
-
-En importerad layout är en vanlig Lolly Design-session. **Share with rules** gör sessionen till ett verktyg. Du väljer vilka delar andra får ändra, och de fyller bara i dem.
-
-![Behåll originalet i Lolly Design, välj indata och gränser i en redigeringskopia och dela sedan ett återanvändbart .lolly-verktyg som mottagarna fyller i](/info/diagrams/concepts/share-with-rules.svg)
-
-[Dela en design med regler](/info/create-a-tool.html) går igenom varje steg.
+Dina filer läses på din enhet. En webbplats kan också [öppna en fil i Lolly från en länk](/info/url-app-links.html#open-a-file-from-a-link).
 
 <!--i:eti-repeat-->
 ## Skapa många, dela och automatisera
 
-- <!--i:download--> **Exportera.** Verktygen skapar SVG, PDF, PNG, JPG, WebP, video och mer, i verkliga tryckstorlekar när det behövs. Varje verktyg har sina egna format. Se [Exportera en fil](/info/exporting.html).
-- <!--i:link--> **Dela en länk.** Ett verktygs inställningar följer med i länken, så länken öppnar samma fil var som helst.
-- <!--i:layers--> **Skapa en per rad.** Styr ett verktyg från ett kalkylblad i [Lolly Batch](/info/batch.html#make-many-versions-of-one-design).
-- <!--i:cpu--> **Automatisera.** Samma rendering körs från [CLI](/info/cli.html) och från en [AI-agent](/info/ai-agents.html).
+En affisch och fyra rader i ett kalkylark:
 
-En länk är en fullständig begäran. Diagramtypen, rubriken och datatabellen i diagrammet nedan skrevs in i adressfältet.
+::: try city-brisbane city-guangzhou city-dubai city-prague
+:::
 
-![Ett stapeldiagram över registreringar per månad och kanal i designsystemets färger, där varje värde kom som en frågeparameter i stället för ett klick](/t/url-shot?url=%2F%23%2Ftool%2Fchart%3Fct%3Dbar%26sty%3Dposter%26pl%3Droles%26transparentBg%3Dfalse%26d%3DMonth%2CWeb%2CApp%2CPartners%250AJan%2C120%2C60%2C25%250AFeb%2C180%2C95%2C40%250AMar%2C265%2C150%2C70%250AApr%2C340%2C210%2C110%250AMay%2C455%2C290%2C160%250AJun%2C560%2C380%2C230%26t%3DSignups%2520this%2520year%26st%3DBy%2520channel%252C%2520January%2520to%2520June%26full&width=1440&height=900&dpi=192&waitMs=4000&cropSelector=%23tool-canvas&walker=1&format=svg&dark=1&filename=vt-d3-url-chart)
-
-<!--i:eti-map-pin-->
-## Gå vidare
-
-- <!--i:people--> **[Skapa](/info/creators.html)**: skapa, animera, spela in, dela och exportera.
-- <!--i:code--> **[Automatisera](/info/builders.html)**: designsystem, skapa verktyg, kommandoraden, länkar och agenter.
-- <!--i:usercheck--> **[Hantera](/info/operators.html)**: köra Lolly för ett team med Lolly Work.
-- <!--i:server--> **[Driftsätt](/info/operate.html)**: vara värd för Lolly och Lolly Work.
-- <!--i:shieldcheck--> **[Tillit](/info/trust.html)**: integritet, säkerhet och att själv kontrollera en fil.
+- <!--i:layers--> **Skapa en fil för varje rad** i [Lolly Batch](/info/batch.html#make-many-versions-of-one-design).
+- <!--i:link--> **Dela en länk** som öppnar samma design på en annan skärm, eller [bestäm vilka delar andra får ändra](/info/create-a-tool.html).
+- <!--i:download--> **Exportera** för tryck, skärm eller video. [Exportera en fil](/info/exporting.html) går igenom storlekar och format.
+- <!--i:cpu--> **Automatisera** med [en AI-assistent](/info/collaborating-with-agents.html), [kommandoraden](/info/cli.html) eller [MCP](/info/mcp.html).

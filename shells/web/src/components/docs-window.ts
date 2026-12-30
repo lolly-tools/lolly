@@ -14,7 +14,9 @@
 import '../styles/parts/docs-chrome.css';
 import '../styles/parts/docs.css';
 import '../styles/parts/docs-prose.css';
+import '../styles/parts/docs-hubs.css';
 import '../styles/parts/docs-components.css';
+import '../styles/parts/docs-language.css';
 import '../styles/parts/docs-credential-app.css';
 import { enhanceDocsCredentials } from '../lib/docs-credential.ts';
 import '../styles/parts/docs-window.css';
@@ -32,9 +34,13 @@ import {
 import { createDockWindow, type DockWindow } from '../lib/dock-window.ts';
 import { docsCopyLabels } from '../lib/docs-clipboard.ts';
 import { enhanceDocsReading } from '../lib/docs-enhance.ts';
+import { enhanceDocsPictures } from '../lib/docs-pictures.ts';
 import { ensureLandingStyles } from '../lib/docs-landing.ts';
-import { extractPathways, extractSidebar, rewriteDocLinks, toAppHref, toReaderHref } from '../lib/docs-nav.ts';
 import {
+  adoptPageTitle, extractPathways, extractSidebar, markPageLanguage, rewriteDocLinks, toAppHref, toReaderHref,
+} from '../lib/docs-nav.ts';
+import {
+  docPageTitle,
   fetchDocHtml,
   findDocFragment,
   rehostFragment,
@@ -138,6 +144,7 @@ let backBtn: HTMLButtonElement | null = null;
 let fwdBtn: HTMLButtonElement | null = null;
 let tocBtn: HTMLButtonElement | null = null;
 let copyBtn: HTMLButtonElement | null = null;
+let newsBtn: HTMLButtonElement | null = null;
 let expandBtn: HTMLButtonElement | null = null;
 
 let loadSeq = 0;
@@ -161,8 +168,10 @@ function syncReaderChrome(): void {
   const label = asking ? t('Ask Lolly') : tRaw('Documentation');
   docWin.el.setAttribute('aria-label', label);
   readerDialog?.el.setAttribute('aria-label', label);
-  // A conversation has no address to share.
+  // A conversation has no address to share, and its header has Invite agent instead of
+  // What's new.
   if (copyBtn) copyBtn.hidden = asking;
+  if (newsBtn) newsBtn.hidden = asking;
   if (backBtn) backBtn.disabled = historyIndex <= 0;
   if (fwdBtn) fwdBtn.disabled = historyIndex >= historyStack.length - 1;
 }
@@ -274,6 +283,7 @@ function rebuildToc(doc?: Document, article?: HTMLElement): void {
       item.type = 'button';
       item.className = 'docs-win-toc-item';
       item.dataset.level = h.tagName.slice(1);
+      if (article.lang) { item.lang = article.lang; item.dir = article.dir; }
       item.textContent = h.textContent?.trim() ?? '';
       item.addEventListener('click', () => {
         setContentsOpen(false);
@@ -320,7 +330,9 @@ async function showAsk(seq: number, seed?: string): Promise<void> {
   try {
     const mod = await docsWindowSeams.loadAskPanel();
     if (!isDocsWindowOpen() || seq !== loadSeq) return;
-    mounted = await mod.mountAskPanel(pane, getHostRef(), { seed });
+    mounted = await mod.mountAskPanel(pane, getHostRef(), {
+      seed, agent: { slot: docWin!.tools, className: 'docs-win-btn' },
+    });
   } catch {
     if (isDocsWindowOpen() && seq === loadSeq) renderStatus(tRaw('Could not open this. Please try again.'));
     return;
@@ -382,9 +394,7 @@ async function loadCurrentTarget(askSeed?: string): Promise<void> {
   const isLanding = target.slug === 'index';
   const isImmersive = fragment.classList.contains('docs-immersive');
   if (isLanding || isImmersive) ensureLandingStyles();
-  const pageTitle = (doc.querySelector('title')?.textContent || '')
-    .replace(/\s*[-\u2013\u2014]\s*Lolly\s*$/, '')
-    .trim();
+  const pageTitle = docPageTitle(doc);
   docWin!.title.textContent = !isLanding && pageTitle ? pageTitle : tRaw('Documentation');
 
   const opening = doc.querySelector('.guide-opening');
@@ -395,13 +405,9 @@ async function loadCurrentTarget(askSeed?: string): Promise<void> {
   });
 
   if (!isLanding && !isImmersive && !node.querySelector('h1')) {
-    const bandTitle = [...doc.querySelectorAll('h1')].find((h) => !fragment.contains(h));
-    if (bandTitle) {
-      const h1 = document.importNode(bandTitle, true) as HTMLElement;
-      h1.classList.add('docs-page-title');
-      node.prepend(h1);
-    }
+    adoptPageTitle(doc, fragment, node);
   }
+  markPageLanguage(doc, node);
 
   const writeText = (text: string) => docsWindowSeams.copyText(text);
   const disposeMarks = enhanceDocsCredentials(node, { writeText });
@@ -411,11 +417,14 @@ async function loadCurrentTarget(askSeed?: string): Promise<void> {
     copyIcon: icon('clipboard'),
   });
 
-  readingCleanup = () => { disposeMarks(); disposeReading(); };
   bodyEl.replaceChildren(node);
+  // The picture viewer reads which twin of a picture is on screen, so it comes last.
+  const disposePictures = enhanceDocsPictures(node);
+  readingCleanup = () => { disposeMarks(); disposeReading(); disposePictures(); };
   const langAttr = doc.documentElement.lang || lang;
+  // An English article in another language keeps the language of its own markup.
   for (const el of [node, tocEl]) {
-    if (!el) continue;
+    if (!el || (el === node && node.lang)) continue;
     el.lang = langAttr;
     el.dir = doc.documentElement.dir === 'rtl' ? 'rtl' : 'ltr';
   }
@@ -469,6 +478,7 @@ function ensureWindow(): DockWindow {
     const { openWhatsNew } = await import('./whats-new.ts');
     if (news.isConnected) openWhatsNew(news);
   });
+  newsBtn = news;
   frame.tools.append(news, copyBtn, expandBtn);
   tocBtn.append(t('Contents'));
   tocBtn.setAttribute('aria-controls', 'docs-win-contents');

@@ -1,31 +1,69 @@
 # 管理
 
-Lolly 在每個人的裝置上執行。這些頁面寫給運行 **Lolly Work** 的人；它是此專案的開源組織伺服器，提供登入、共用專案、受管理素材、審閱與伺服器工作。
+用 **Lolly Work** 管理團隊。這個開源伺服器為 Lolly 加上登入、共用專案、品牌素材庫與核准。
 
-從[在你的組織使用 Lolly](/info/organisation.html)開始，了解成員可以使用什麼，或閱讀 [Lolly Work 架構](/info/work-overview.html)了解伺服器的功能。
+![在 Lolly 中開啟的價目表，帶有合作夥伴自己的標誌](/info/shots/work/partner-template-tool.svg)
 
-<!--i:eti-lock-->
-## 設定存取與政策
+這位合作夥伴只輸入了價格。Lolly Work 填入他們的標誌與聯絡方式，其餘部分都已鎖定。
 
-- [導入與治理](/info/adoption-governance.html)說明推行方式與品牌規則的作用。
-- [身分與工作階段](/info/work-identity.html)說明登入與群組對應。[角色與授權](/info/work-permissions.html)說明角色、授權與擁有者保護機制。
-- [政策與治理](/info/work-governance.html)說明工具覆蓋設定、鎖定的輸入與政策。[管理組織 AI 政策](/info/work-ai-policy.html)說明核准與執行限制。
-- [帳號資料控制](/info/work-account-lifecycle.html)與 [Lolly Work 儲存與資料生命週期](/info/work-data-lifecycle.html)說明匯出、離職處理、保留及其限制。
-- [設定檔、品牌與工具設定](/info/configuration.html)說明 Lolly 建置版本包含哪些工具與設計系統。
+## 管理員的工作
 
-<!--i:eti-link-->
-## 連接素材與審閱作品
+- ![成員頁面，有邀請成員的按鈕](/info/shots/work/people-directory.svg) **[邀請成員](/info/work-invitations.html)** 傳送連結，並選擇對方所屬的群組。
+- ![連結頁面，每個連結都有撤銷按鈕](/info/shots/work/share-links.svg) **[停用分享連結](/info/work-sharing.html)** 撤銷工作區中的任何連結。
+- ![工具政策頁面，每個工具都有一條規則](/info/shots/work/tool-policy.svg) **[鎖定工具](/info/work-governance.html)** 固定標誌、顏色或尺寸。
+- ![合作夥伴計畫的範本頁面](/info/shots/work/partner-programme-templates.svg) **[發布範本](/info/work-partner-templates.html)** 選擇哪些合作夥伴可以使用這個範本。
 
-- [搭配現有的 DAM 使用 Lolly](/info/use-with-dam.html)說明來源的權威性與連接後的製作流程。[SUSE Brandfolder 紀實](/info/suse-brandfolder.html)記錄一次導入。[規劃 DAM 轉移](/info/dam-transition.html)說明之後可選擇的遷移。
+[開啟公開示範](/info/start/what-lolly-work-does-today.html#try-the-demo)，以範例行銷人員或管理員的身分登入。[角色與授權](/info/work-permissions.html)列出每個角色能做的事。若要架設自己的伺服器，請從[部署](/info/operate.html)開始。
 
-- [設計系統管理](/info/work-design-system-administration.html)說明來源清單、經審閱的變更與回復。
-- [目錄與內容](/info/work-catalog.html)說明共用素材與開放規則。[供應商指南](/info/work-provider-guides.html)列出各來源平台的設定與驗證要求。
-- [核准](/info/work-approvals.html)說明審閱鏈與職責分離。[渲染與分享](/info/work-sharing.html)說明連結與伺服器輸出。
-- [邀請代理程式加入文件](/info/work-document-agents.html)說明限定範圍的文件存取、到期與撤銷。邀請不會授予部署或基礎設施存取權。
+<!--i:eti-checklist-->
+## 日常工作
+
+::: steps
+- <!--i:eti-users--> **[邀請成員](/info/work-invitations.html)** 傳送連結，並選擇每個人可以做什麼。
+- <!--i:eti-images--> **[連接素材庫](/info/work-provider-guides.html)** 使用 DAM、雲端硬碟或儲存貯體中的檔案。
+- <!--i:eti-badge-check--> **[核准作品](/info/work-approvals.html)** 設定由誰簽核，以及先後順序。
+- <!--i:eti-building--> **[設定合作夥伴](/info/work-run-a-partner-programme.html)** 將你的範本提供給每家公司，並配上各自的標誌。
+- <!--i:eti-refresh--> **[更新](/info/work-operations.html)** 閱讀主控台中的通知，然後升級。
+- <!--i:eti-history--> **[備份](/info/work-operations.html#backup-and-restore)** 每份備份都還原一次，證明副本可用。
+:::
+
+## 團隊製作的檔案
+
+::: try foyer-sign lineup-screen crew-certificate
+:::
 
 <!--i:eti-search-->
-## 尋找下一項工作
+## 所有指南
 
-- [創作](/info/creators.html)提供創作工作與團隊實作指南。
-- [部署](/info/operate.html)說明如何安裝與維護 Lolly 及 Lolly Work 伺服器。實例的設定與個人的內容設定檔是分開的。
-- [信任](/info/trust.html)說明資料流向、簽章與安全邊界。
+::: cols
+## 成員與存取
+
+- [登入與工作階段](/info/work-identity.html)
+- [角色與授權](/info/work-permissions.html)
+- [帳號資料控制](/info/work-account-lifecycle.html)
+- [邀請代理](/info/work-document-agents.html)
+
+## Rules
+
+- [採用與治理](/info/adoption-governance.html)
+- [政策與治理](/info/work-governance.html)
+- [AI 政策](/info/work-ai-policy.html)
+- [建置版本包含哪些內容](/info/configuration.html)
+- [資料儲存位置](/info/work-data-lifecycle.html)
+
+## 品牌素材庫
+
+- [使用你現有的 DAM](/info/use-with-dam.html)
+- [目錄與內容](/info/work-catalog.html)
+- [設計系統](/info/work-design-system-administration.html)
+- [規劃 DAM 轉換](/info/dam-transition.html)
+- [SUSE 如何使用 Brandfolder](/info/suse-brandfolder.html)
+
+## 輸出
+
+- [分享渲染結果與連結](/info/work-sharing.html)
+- [團隊專案](/info/work-team-projects.html)
+- [渲染工作與批次](/info/work-renders.html)
+- [交付目的地](/info/work-delivery.html)
+- [自動化 API](/info/work-automation-api.html)
+:::

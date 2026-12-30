@@ -1,8 +1,8 @@
 # Lolly a Penpot
 
-_Poslední kontrola: 28. září 2026._
+Penpot je pro navrhování rozhraní a prototypů, Lolly pro výrobu hotových souborů z návrhu. Obojí je open source a čte stejné designové tokeny, takže je tým může používat společně.
 
-Pokud tvůj tým navrhuje v Penpot, Lolly funguje vedle něj. Oba mají otevřený zdrojový kód a čtou stejné designové tokeny. Tato stránka říká, ke kterému úkolu je každý z nich určený.
+_Poslední kontrola: 28. září 2026._
 
 <!--i:eti-award-->
 ## Co Penpot zvládá lépe

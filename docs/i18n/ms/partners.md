@@ -1,152 +1,157 @@
 # Bekerja dengan rakan kongsi
 
-Banyak karya membawa dua jenama, seperti logo penaja pada poster acara, tawaran penjual semula di bawah nama pengeluar, pengumuman bersama atau kajian kes yang ditulis bersama pembekal. Halaman ini untuk kedua-dua pihak.
+Buat karya dengan dua jenama dalam Lolly, seperti poster acara dengan logo penaja atau tawaran pengedar. **Jenama utama** ialah jenama yang sistem reka bentuknya melukis karya itu. **Rakan kongsi** ialah jenama yang satu lagi, dan logonya dimasukkan sebagai karya seni.
 
-Pada halaman ini, **jenama utama** ialah jenama yang sistem reka bentuknya digunakan untuk menghasilkan karya, dan **rakan kongsi** ialah jenama lain pada karya itu. Mana-mana pihak boleh membuat karya tersebut. [Seni bina jenama](/info/brand-architectures.html#co-branding) membandingkan penjenamaan bersama dengan susunan jenama lain.
+![Dinding penaja dalam tiga peringkat pada latar hijau gelap, setiap logo dilukis dengan warna putih: dua rakan kongsi Gold, tiga rakan kongsi Silver dan lima rakan kongsi Community, setiap peringkat di bawah tajuknya sendiri dan setiap peringkat lebih rendah bersaiz lebih kecil](/t/url-shot?url=%2F%23%2Ftool%2Flogo-wall%3Flogos%3D%255B%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fyour-logo.svg%2522%252C%2522tier%2522%253A%2522Gold%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Flogo-here.svg%2522%252C%2522tier%2522%253A%2522Gold%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fcompany.svg%2522%252C%2522tier%2522%253A%2522Silver%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fsponsor.svg%2522%252C%2522tier%2522%253A%2522Silver%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fbrand-name.svg%2522%252C%2522tier%2522%253A%2522Silver%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fsample-co.svg%2522%252C%2522tier%2522%253A%2522Community%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fexample.svg%2522%252C%2522tier%2522%253A%2522Community%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Florem-ipsum.svg%2522%252C%2522tier%2522%253A%2522Community%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fplaceholder.svg%2522%252C%2522tier%2522%253A%2522Community%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fpartner-name.svg%2522%252C%2522tier%2522%253A%2522Community%2520partners%2522%257D%255D%26columns%3D3%26gap%3D64%26padding%3D96%26background%3D033633%26headingColor%3Dffffff%26vectorizeAll%3Dtrue%26inkColor%3Dffffff%26transparentBg%3Dfalse&width=1440&height=900&dpi=192&waitMs=4000&cropSelector=%23tool-canvas&format=svg&walker=1&filename=partners-logo-wall&try=1)
 
-<!--i:eti-info-->
-## Cara Lolly mengendalikan dua jenama sekarang
-
-- **Satu sistem reka bentuk melukis setiap karya.** Warna, tipografi dan peraturan organisasi jenama utama terpakai. Tanda rakan kongsi dimasukkan sebagai karya seni: gambar daripada Assets, atau tanda tersuai yang disimpan dalam sistem reka bentuk.
-- **Jenama dibawa sebagai fail.** Fail sistem reka bentuk (`.lolly`) membawa token, fon dan logo. Alat boleh guna semula yang dibuat dengan **Share with rules** membawa satu reka letak siap dengan input yang anda benarkan. Kemahiran jenama dibawa sebagai failnya sendiri.
-- **Jenama juga boleh mempunyai alamat.** [Halaman jenama](/info/brand-page.html) menerbitkan logo, warna, tipografi dan peraturan untuk dibaca oleh rakan kongsi, dengan token dan kemahiran untuk alat mereka.
-- **Lolly hanya menyemak peraturan jenama utama.** Lolly tidak mengetahui peraturan rakan kongsi, seperti ruang kosong atau saiz minimum, jadi semak perkara itu berdasarkan garis panduan rakan kongsi. Dalam program rakan kongsi Lolly Work, kit rakan kongsi syarikat menyimpan peraturannya, dan Lolly Design menyemak tanda syarikat berdasarkan kit itu.
-- **Seluruh program rakan kongsi berjalan pada Lolly Work.** Apabila penjual semula, pengedar atau rakan kongsi lain membuat karya menggunakan jenama anda pada Lolly Work anda, program rakan kongsi memberikan setiap syarikat rakan kongsi hanya alat, fail dan templat yang anda pilih. Program itu menyimpan logo dan butiran syarikat, mengisikannya ke dalam templat anda dan merekodkan syarikat dalam setiap fail. [Jalankan program rakan kongsi](/info/manage/run-a-partner-programme.html) ialah panduan untuk pasukan yang mengendalikannya.
-
-<!--i:eti-folder-shared-->
-## Kongsi jenama anda dengan rakan kongsi
-
-### Pilih apa yang hendak dihantar
-
-| Hantar | Cara | Yang diterima rakan kongsi | Sesuai untuk |
-| --- | --- | --- | --- |
-| Fail sistem reka bentuk | **Export** dalam bar di bahagian atas [Lolly Design System Setup](/info/brand-studio.html#move-a-brand-between-devices) | Token, fon, logo dan pilihan tema anda, sebagai sistem reka bentuk yang boleh mereka pilih | Rakan kongsi yang membuat banyak karya menggunakan jenama anda |
-| Alat boleh guna semula | Dalam Lolly Design, **Share with rules** ([Kongsi reka bentuk dengan peraturan](/info/create-a-tool.html)) | Satu reka letak siap dengan input yang anda benarkan, seperti nama dan logo mereka. Fail membawa warna yang telah ditentukan, fon dan imej, supaya sistem reka bentuk mereka sendiri tidak boleh menggayakan semula karya seni tetap | Risalah, lencana atau sepanduk dengan penjenamaan bersama yang diisi oleh setiap rakan kongsi |
-| Kemahiran jenama | Ruang **Skills**: **Download skill (.zip)** atau **Copy as one file** | Standard bertulis anda, untuk orang dan ejen mereka | Mana-mana yang di atas, apabila ejen melakukan sebahagian kerja |
-| Halaman jenama | **Publish a brand page** dalam Lolly Design System Setup, atau `lolly system publish`, menulis folder yang anda hoskan ([Halaman jenama](/info/brand-page.html)) | Logo, warna, tipografi dan peraturan semasa anda pada satu alamat, dengan token dan kemahiran untuk alat mereka. Fail logo dan fon muncul apabila haknya membenarkan, dan halaman menyenaraikan apa yang diketepikan | Berkongsi dengan orang yang tidak anda hantar fail |
-| Token | **Tokens (.json)** dalam menu **More** studio | Dokumen token reka bentuk biasa, tanpa fon atau logo | Alat reka bentuk atau binaan rakan kongsi sendiri |
-
-![Lolly Design System Setup pada Lolly Demo, terbuka di ruang Skills: Export pada bar, menu More terbuka pada Tokens (.json), serta Download skill (.zip) dan Copy as one file di sebelah kemahiran yang dipilih](/t/url-shot?url=%2F%23%2Fstart%3Farea%3Dskills&width=1200&height=900&dpi=192&waitMs=1800&waitSelector=.skills-reader-actions&drive=click%3A%5Bdata-ds-more%5D%3Bwait%3A500&format=svg&walker=1&dark=1&filename=partners-send)
-
-::: warning Fon anda disertakan dalam fail
-Fon yang anda tambah disertakan dalam fail sistem reka bentuk, jadi semak sama ada lesennya membenarkan anda menyerahkan fail itu kepada pihak lain.
+::: cards
+- <!--i:eti-image--> **[Letakkan logo rakan kongsi](#place-a-partner-s-mark)** Pada poster, slaid atau risalah anda sendiri.
+- <!--i:eti-grid--> **[Buat dinding penaja](#sponsor-and-event-logo-walls)** Satu peringkat bagi setiap tahap penaja.
+- <!--i:eti-folder-shared--> **[Kongsi jenama anda](#share-your-brand-with-a-partner)** Fail, templat atau halaman.
+- <!--i:eti-download--> **[Bekerja dengan jenama mereka](#work-in-a-brand-you-were-given)** Buka fail yang mereka hantar kepada anda.
 :::
-
-Alat boleh guna semula meminta pengesahan anda sebelum menyertakan imej yang lesennya mengehadkan perkongsian ([Pratonton dan kongsi](/info/create-a-tool.html#preview-and-share)).
-
-### Buat templat jenama bersama
-
-Alat boleh guna semula mengekalkan unsur setiap rakan kongsi dalam reka letak anda. Rakan kongsi hanya mengubah perkara yang anda benarkan.
-
-1. Dalam Lolly Design, buat karya dalam sistem reka bentuk anda. Lukis kotak imej di tempat logo rakan kongsi akan diletakkan, dan tinggalkan ruang di sekeliling kotak mengikut keperluan reka letak.
-2. Pilih **Share with rules** daripada menu File. Pilih kotak imej dan pilih **Make editable**. Dalam **Rules**nya, benarkan muat naik pengganti, tetapkan saiz piksel minimum dan format muat naik yang anda terima (SVG jika boleh). Tetapkan **Image fit** kotak kepada **Contain (fit inside)** untuk memastikan logo lebar atau tinggi kekal di dalam kotak.
-3. Jadikan nama atau tawaran rakan kongsi boleh disunting juga, dengan had aksara.
-4. Tekan **Preview** dan cuba logo yang sangat lebar, logo yang sangat tinggi dan nama yang panjang.
-5. Pilih **Share .lolly**, dan tulis arahan untuk rakan kongsi: versi logo mereka yang perlu dimuat naik, seperti logo mendatar warna penuh untuk latar belakang cerah.
-
-![Share with rules pada kad acara jenama bersama: kotak logo rakan kongsi dipilih dan boleh disunting, dan Rulesnya membenarkan muat naik imej sekurang-kurangnya 480 kali 110 piksel, dalam PNG atau SVG](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fboxes%3D%255B%257B%2522id%2522%253A%2522board%2522%252C%2522name%2522%253A%2522Build%2520day%2520card%2522%252C%2522kind%2522%253A%2522frame%2522%252C%2522x%2522%253A0%252C%2522y%2522%253A0%252C%2522w%2522%253A1600%252C%2522h%2522%253A900%252C%2522shape%2522%253A%2522rect%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.sugar%257D%2522%252C%2522clipChildren%2522%253Atrue%257D%252C%257B%2522id%2522%253A%2522dot-large%2522%252C%2522name%2522%253A%2522Large%2520circle%2522%252C%2522kind%2522%253A%2522box%2522%252C%2522x%2522%253A1040%252C%2522y%2522%253A70%252C%2522w%2522%253A480%252C%2522h%2522%253A480%252C%2522shape%2522%253A%2522circle%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.pandanus%257D%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522dot-small%2522%252C%2522name%2522%253A%2522Small%2520circle%2522%252C%2522kind%2522%253A%2522box%2522%252C%2522x%2522%253A1330%252C%2522y%2522%253A380%252C%2522w%2522%253A240%252C%2522h%2522%253A240%252C%2522shape%2522%253A%2522circle%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.green-apple%257D%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522band%2522%252C%2522name%2522%253A%2522Partner%2520band%2522%252C%2522kind%2522%253A%2522box%2522%252C%2522x%2522%253A0%252C%2522y%2522%253A680%252C%2522w%2522%253A1600%252C%2522h%2522%253A220%252C%2522shape%2522%253A%2522rect%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.avocado%257D%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522lolly%2522%252C%2522name%2522%253A%2522Lolly%2520logo%2522%252C%2522kind%2522%253A%2522image%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A96%252C%2522w%2522%253A260%252C%2522h%2522%253A90%252C%2522image%2522%253A%2522lolly%2Flogo%2Fhorizontal%2522%252C%2522fit%2522%253A%2522contain%2522%252C%2522imgpos%2522%253A%2522left%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522headline%2522%252C%2522name%2522%253A%2522Headline%2522%252C%2522kind%2522%253A%2522text%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A260%252C%2522w%2522%253A880%252C%2522h%2522%253A180%252C%2522text%2522%253A%2522Build%2520day%25202026%2522%252C%2522fg%2522%253A%2522%257Bcolor.brand.liquorice%257D%2522%252C%2522fontSize%2522%253A120%252C%2522weight%2522%253A%2522700%2522%252C%2522font%2522%253A%2522display%2522%252C%2522align%2522%253A%2522left%2522%252C%2522valign%2522%253A%2522middle%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522sub%2522%252C%2522name%2522%253A%2522Subtitle%2522%252C%2522kind%2522%253A%2522text%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A450%252C%2522w%2522%253A880%252C%2522h%2522%253A90%252C%2522text%2522%253A%2522Twelve%2520hours%2520of%2520making%252C%2520with%2520friends%2522%252C%2522fg%2522%253A%2522%257Bcolor.brand.basalt%257D%2522%252C%2522fontSize%2522%253A48%252C%2522align%2522%253A%2522left%2522%252C%2522valign%2522%253A%2522middle%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522with%2522%252C%2522name%2522%253A%2522In%2520partnership%2520with%2522%252C%2522kind%2522%253A%2522text%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A750%252C%2522w%2522%253A400%252C%2522h%2522%253A80%252C%2522text%2522%253A%2522In%2520partnership%2520with%2522%252C%2522fg%2522%253A%2522%257Bcolor.brand.basalt%257D%2522%252C%2522fontSize%2522%253A34%252C%2522align%2522%253A%2522left%2522%252C%2522valign%2522%253A%2522middle%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522partner%2522%252C%2522name%2522%253A%2522Partner%2520logo%2522%252C%2522kind%2522%253A%2522image%2522%252C%2522x%2522%253A500%252C%2522y%2522%253A735%252C%2522w%2522%253A480%252C%2522h%2522%253A110%252C%2522image%2522%253A%2522%2Ftools%2Flogo-wall%2Fassets%2Fpartner-name.svg%2522%252C%2522fit%2522%253A%2522contain%2522%252C%2522frame%2522%253A%2522board%2522%257D%255D%26w%3D1600%26h%3D900&width=1280&height=1000&dpi=192&waitMs=3000&drive=click%3Abutton%5Baria-label%3D%22File%20menu%22%5D%3Bwait%3A500%3Bclick%3Atext%3DShare%20with%20rules%3Bwait%3A2500%3Bclick%3A%23tool-canvas%20%5Bdata-box-id%3D%22partner%22%5D%3Bclick%3Abutton%3Ahas-text%28%22Make%20editable%22%29%3Bwait%3A1200%3Bclick%3A.dr-input%20.dr-advanced%20%3E%20summary%3Bpress%3AControlOrMeta%2BA%7Con%3D%5Bdata-rule%3D%22image%3AminWidth%22%5D%3Bpress%3A4%3Bpress%3A8%3Bpress%3A0%3Bpress%3AControlOrMeta%2BA%7Con%3D%5Bdata-rule%3D%22image%3AminHeight%22%5D%3Bpress%3A1%3Bpress%3A1%3Bpress%3A0%3Bclick%3A%5Bdata-rule%3D%22image-format%3Ajpeg%22%5D%3Bclick%3A%5Bdata-rule%3D%22image-format%3Awebp%22%5D%3Bclick%3A%5Bdata-rule%3D%22image-format%3Aavif%22%5D&format=svg&walker=1&dark=1&filename=partners-template-rules)
-
-Rakan kongsi menyeret fail ke dalam Lolly, menyemak gesaan kepercayaan, mengisi input dan memuat turun format yang anda benarkan ([Gunakan alat yang siap](/info/create-a-tool.html#use-the-finished-tool)). Lolly mengekalkan logo di dalam kotak yang anda lukis. Lolly tidak membaca peraturan ruang kosong rakan kongsi, jadi logo hanya mendapat ruang yang anda tinggalkan di sekeliling kotak.
-
-### Serahkan kemahiran jenama anda kepada ejen
-
-Kemahiran membimbing orang dan ejen. Lolly menyemak peraturan organisasi.
-
-- Dalam Lolly Design System Setup, buka ruang **Skills** (`#/start?area=skills`), pilih kemahiran dan tekan **Download skill (.zip)**. Pautan katalog folder menghala ke Lolly anda, dan `lolly.json`nya merekodkan asal salinan itu. **Copy as one file** meletakkan teks yang sama pada papan keratan untuk tetingkap sembang.
-- Dari terminal, `lolly system skill <name> --into=<dir>` menulis folder yang sama ([Dalam folder untuk alat ejen setempat](/info/brand-skills.html#in-a-folder-for-a-local-agent-tool)).
-- Mesin anda sendiri menyenaraikan kemahiran bertanda `internal` serta yang bertanda `public`, jadi pilih yang hendak dihantar ([Kemahiran awam dan dalaman](/info/brand-skills.html#public-and-internal-skills)).
-- Bagi sistem reka bentuk tanpa kemahirannya sendiri, Lolly menulis panduan asas daripada token dan peraturan organisasinya, dan ruang itu menyenaraikan panduan asas tersebut.
-- Salinan tidak dikemas kini sendiri. Apabila anda menerbitkan semakan baharu sesuatu kemahiran, hantar folder itu sekali lagi.
-
-<!--i:eti-download-->
-## Bekerja dengan jenama yang diberikan kepada anda
-
-Untuk rakan kongsi yang menerima fail sistem reka bentuk. Apabila jenama utama menjalankan program rakan kongsi pada Lolly Worknya sendiri, anda mendaftar masuk di sana: skrin utama anda dibuka pada kad syarikat anda dan templat yang diterbitkan untuk anda ([Apa yang rakan kongsi lihat](/info/manage/run-a-partner-programme.html#what-partners-see)).
-
-1. **Buka fail.** Seret fail ke Lolly atau tekan **Open**; **Add from…** dalam Lolly Design System Setup juga menerima fail itu. Pratonton menyenaraikan kandungan fail sebelum apa-apa ditulis. Fail sistem reka bentuk menambah sistem reka bentuk berasingan di bawah nama jenama utama dan mengaktifkannya. Sistem reka bentuk anda sendiri kekal pada peranti. Fail yang sebaliknya menyambungkan apl kepada Lolly milik jenama utama menyenaraikan dahulu kesannya pada seluruh peranti anda; [Gunakan Lolly di organisasi anda](/info/organisation.html) menerangkan jenis fail itu.
-2. **Kenali jenama.** Dalam Lolly Design System Setup, **Board** menunjukkan kandungan sistem reka bentuk, **Logos** mengandungi tandanya dan **Rules** menyenaraikan peraturan organisasi yang disemak Lolly. **Skills** menunjukkan panduan asas yang ditulis Lolly daripada token dan peraturan; kemahiran jenama utama sendiri tiba sebagai fail berasingan, jika mereka menghantarnya.
-3. **Beralih antara jenama.** **Settings → Preferences → Design systems** menukar sistem reka bentuk untuk seluruh peranti, dan **Settings → Design system** mempunyai jalur kulit untuk dipilih semasa menukar. Siapkan karya satu jenama sebelum anda beralih.
-4. **Letakkan tanda anda sendiri.** Muat naik logo anda ke **Assets**, tempat ia ditawarkan dalam setiap sistem reka bentuk, atau tambahkannya sebagai **tanda tersuai** dalam sistem reka bentuk jenama utama (ruang **Logos**, **Custom marks**), tempat ia disertakan dalam fail sistem reka bentuk itu. Sistem reka bentuk yang menunjukkan ikon kunci adalah baca sahaja, jadi gunakan Assets di situ. [Letakkan tanda rakan kongsi](#place-a-partner-s-mark) menyenaraikan semakannya.
-5. **Semak sebelum mengeksport.** Dalam Lolly Design, kad **Before you export** pada panel eksport menyenaraikan dapatan berdasarkan peraturan organisasi jenama utama, lapisan demi lapisan ([Sebelum anda mengeksport](/info/design.html#before-you-export)). Kad **Design system** menunjukkan sistem reka bentuk yang direkodkan fail.
-6. **Hantar semula kerja.** Hantar fail yang dieksport, atau reka bentuk boleh sunting sebagai `.lolly` ([Berkongsi kerja anda](/info/using.html#sharing-your-work)). Reka bentuk dibuka dalam mana-mana sistem reka bentuk yang aktif, jadi jenama utama membuka reka bentuk anda dengan sistem reka bentuk mereka sendiri aktif.
-
-::: note Fail sistem reka bentuk tidak dikemas kini
-Fail sistem reka bentuk ialah salinan jenama pada hari eksport. Tiada apa-apa yang mengemas kini salinan itu.
-:::
-
-Apabila jenama utama menghantar fail yang lebih baharu, buka fail dengan cara yang sama. Kemudian semak sistem reka bentuk yang aktif dalam **Settings → Preferences → Design systems**, dan buang salinan lama di situ apabila anda tidak memerlukannya lagi.
-
-![Design systems dalam Settings: Lolly Demo aktif, Lolly Starter mempunyai butang Use yang menukar seluruh peranti, dan Open or import a file menerima fail sistem reka bentuk](/t/url-shot?url=%2F%23%2Fsettings%3Ffocus%3Ddesign-systems-section&width=1440&height=1200&dpi=192&waitMs=2400&cropSelector=%23design-systems-section&format=svg&walker=1&dark=1&filename=partners-design-systems)
 
 <!--i:eti-image-->
 ## Letakkan tanda rakan kongsi
 
-| Cara | Langkah | Paling sesuai untuk |
-| --- | --- | --- |
-| Gambar dalam Assets | Seret fail ke kawasan muat naik dalam **Assets**, kemudian pilihnya dalam medan imej alat, atau dalam Lolly Design dengan **Image** daripada menu tambah pada rel | Karya sekali guna. Muat naik milik peranti, jadi ia ditawarkan tanpa mengira sistem reka bentuk yang aktif |
-| Tanda tersuai | Ruang **Logos**, **Custom marks**: taip nama untuk tanda, kemudian **Choose file…** | Rakan kongsi yang kerap bekerjasama dengan anda. Tanda milik sistem reka bentuk dan disertakan dalam failnya |
-| Gabungan tanda yang siap | Buat gabungan kedua-dua tanda dalam alat lukisan anda, kemudian tambahkannya sebagai tanda tersuai | Gabungan tanda "bersama" atau "dengan kerjasama" yang digunakan berulang kali |
-
-::: check Sebelum mengeksport, semak tanda
-- **Fail yang betul.** Gunakan fail yang dibekalkan rakan kongsi, SVG jika ada. Logo yang disalin daripada halaman web atau slaid menjadi kabur apabila dicetak.
-- **Versi yang betul untuk latar belakang.** Gunakan versi songsang atau satu warna pada latar belakang gelap atau sarat, apabila garis panduan rakan kongsi menawarkannya.
-- **Nisbah.** Tetapkan **Image fit** kotak imej kepada **Contain (fit inside)**, dan tanda tidak akan diregangkan.
-- **Ruang kosong dan saiz.** Tinggalkan ruang di sekeliling tanda mengikut garis panduan rakan kongsi, dan pastikan tanda melebihi saiz minimum mereka. Lolly tidak mengukur kedua-duanya.
-- **Jenama yang diutamakan.** Laraskan saiz kedua-dua tanda mengikut garis panduan kedua-dua jenama tentang jenama yang diutamakan.
-- **Hak.** Lolly menunjukkan lesen yang direkodkan untuk aset katalog. Fail yang anda muat naik sendiri tiada rekod lesen, dan butirannya menyatakan *Licence not recorded*, jadi simpan kebenaran rakan kongsi untuk menggunakan tanda mereka bersama rekod anda sendiri ([Hak dan kredit kreatif](/info/creative-rights.html)).
+::: steps
+- <!--i:eti-upload--> **Tambah logo.** Lepaskan fail yang dihantar oleh rakan kongsi pada **Aset**. SVG paling baik.
+- <!--i:eti-image--> **Letakkan logo.** Pilih logo itu dalam medan imej sesuatu alat, atau dengan **Imej** dalam Lolly Design.
+- <!--i:eti-crop--> **Kekalkan nisbahnya.** Tetapkan **Muatan imej** kotak itu kepada **Muat (sesuai di dalam)**.
+- <!--i:eti-circle-check--> **Semak karya.** Buka **Sebelum anda eksport** dalam panel eksport.
 :::
 
 ![Before you export pada kad jenama bersama: sistem reka bentuk ialah Lolly Demo, logo rakan kongsi dicatat sebagai imej di luar aset sistem reka bentuk, dan keempat-empat peraturan organisasi tiada apa-apa untuk dicatat](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fboxes%3D%255B%257B%2522id%2522%253A%2522board%2522%252C%2522name%2522%253A%2522Build%2520day%2520card%2522%252C%2522kind%2522%253A%2522frame%2522%252C%2522x%2522%253A0%252C%2522y%2522%253A0%252C%2522w%2522%253A1600%252C%2522h%2522%253A900%252C%2522shape%2522%253A%2522rect%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.sugar%257D%2522%252C%2522clipChildren%2522%253Atrue%257D%252C%257B%2522id%2522%253A%2522dot-large%2522%252C%2522name%2522%253A%2522Large%2520circle%2522%252C%2522kind%2522%253A%2522box%2522%252C%2522x%2522%253A1040%252C%2522y%2522%253A70%252C%2522w%2522%253A480%252C%2522h%2522%253A480%252C%2522shape%2522%253A%2522circle%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.pandanus%257D%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522dot-small%2522%252C%2522name%2522%253A%2522Small%2520circle%2522%252C%2522kind%2522%253A%2522box%2522%252C%2522x%2522%253A1330%252C%2522y%2522%253A380%252C%2522w%2522%253A240%252C%2522h%2522%253A240%252C%2522shape%2522%253A%2522circle%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.green-apple%257D%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522band%2522%252C%2522name%2522%253A%2522Partner%2520band%2522%252C%2522kind%2522%253A%2522box%2522%252C%2522x%2522%253A0%252C%2522y%2522%253A680%252C%2522w%2522%253A1600%252C%2522h%2522%253A220%252C%2522shape%2522%253A%2522rect%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.avocado%257D%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522lolly%2522%252C%2522name%2522%253A%2522Lolly%2520logo%2522%252C%2522kind%2522%253A%2522image%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A96%252C%2522w%2522%253A260%252C%2522h%2522%253A90%252C%2522image%2522%253A%2522lolly%2Flogo%2Fhorizontal%2522%252C%2522fit%2522%253A%2522contain%2522%252C%2522imgpos%2522%253A%2522left%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522headline%2522%252C%2522name%2522%253A%2522Headline%2522%252C%2522kind%2522%253A%2522text%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A260%252C%2522w%2522%253A880%252C%2522h%2522%253A180%252C%2522text%2522%253A%2522Build%2520day%25202026%2522%252C%2522fg%2522%253A%2522%257Bcolor.brand.liquorice%257D%2522%252C%2522fontSize%2522%253A120%252C%2522weight%2522%253A%2522700%2522%252C%2522font%2522%253A%2522display%2522%252C%2522align%2522%253A%2522left%2522%252C%2522valign%2522%253A%2522middle%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522sub%2522%252C%2522name%2522%253A%2522Subtitle%2522%252C%2522kind%2522%253A%2522text%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A450%252C%2522w%2522%253A880%252C%2522h%2522%253A90%252C%2522text%2522%253A%2522Twelve%2520hours%2520of%2520making%252C%2520with%2520friends%2522%252C%2522fg%2522%253A%2522%257Bcolor.brand.basalt%257D%2522%252C%2522fontSize%2522%253A48%252C%2522align%2522%253A%2522left%2522%252C%2522valign%2522%253A%2522middle%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522with%2522%252C%2522name%2522%253A%2522In%2520partnership%2520with%2522%252C%2522kind%2522%253A%2522text%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A750%252C%2522w%2522%253A400%252C%2522h%2522%253A80%252C%2522text%2522%253A%2522In%2520partnership%2520with%2522%252C%2522fg%2522%253A%2522%257Bcolor.brand.basalt%257D%2522%252C%2522fontSize%2522%253A34%252C%2522align%2522%253A%2522left%2522%252C%2522valign%2522%253A%2522middle%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522partner%2522%252C%2522name%2522%253A%2522Partner%2520logo%2522%252C%2522kind%2522%253A%2522image%2522%252C%2522x%2522%253A500%252C%2522y%2522%253A735%252C%2522w%2522%253A480%252C%2522h%2522%253A110%252C%2522image%2522%253A%2522%2Ftools%2Flogo-wall%2Fassets%2Fpartner-name.svg%2522%252C%2522fit%2522%253A%2522contain%2522%252C%2522frame%2522%253A%2522board%2522%257D%255D%26w%3D1600%26h%3D900&width=1440&height=1000&dpi=192&waitMs=3000&drive=click%3A.edge-dock-tab%3Ahas-text%28%22Export%22%29%3Bwait%3A2500%3Bclick%3A%5Bdata-action%3D%22preflight-open%22%5D%3Bwait%3A1200&cropSelector=.preflight-modal&format=svg&walker=1&dark=1&filename=partners-before-export)
 
-[Rekod sistem reka bentuk](/info/exporting.html#the-design-system-record) eksport menyatakan sistem reka bentuk dan colourway jenama utama. Ia tidak merekodkan jenama rakan kongsi, kecuali dalam program rakan kongsi Lolly Work, yang turut menyatakan syarikat rakan kongsi dan program yang menjadi tujuan karya itu dibuat.
+::: check Semak perkara ini dengan garis panduan rakan kongsi
+- Versi logo untuk latar yang gelap atau sibuk.
+- Ruang kosong di sekeliling logo dan saiz minimumnya. Lolly tidak mengukur kedua-duanya.
+- Jenama mana antara kedua-duanya yang utama.
+- Kebenaran untuk menggunakan logo. Fail yang dimuat naik menunjukkan *Licence not recorded* ([Hak kreatif dan kredit](/info/creative-rights.html)).
+:::
 
-### Berikan kemahiran setiap jenama kepada ejen
+::: details Simpan logo atau gabungan logo yang kerap anda gunakan
+Untuk rakan kongsi yang kerap bekerja dengan anda, buka bilik **Logo** dalam [Lolly Design System Setup](/info/brand-studio.html). Di bawah **Tanda tersuai**, taip nama dan tekan **Pilih fail…**. Tanda tersuai dimiliki oleh sistem reka bentuk itu dan berpindah bersama failnya. Muat naik dalam **Aset** dimiliki oleh peranti anda dan ditawarkan dalam setiap sistem reka bentuk.
 
-Apabila ejen melakukan kerja, berikan kemahiran kedua-dua jenama kepada ejen tanpa mengubahnya, dan beritahu ejen jenama yang diutamakan. Kemahiran setiap jenama mengekalkan nama dan id masing-masing. Lolly tidak menggabungkan kemahiran dua jenama atau memutuskan jenama yang menang.
+Untuk gabungan logo “dengan” atau “dengan kerjasama”, lukis kedua-dua logo bersama dalam alat lukisan anda dan tambah gabungan yang siap itu sebagai tanda tersuai. Lolly tidak membuat gabungan itu untuk anda.
+:::
+
+::: details Apa yang direkodkan oleh fail tentang rakan kongsi
+[Rekod sistem reka bentuk](/info/exporting.html#the-design-system-record) sesuatu eksport mengandungi sistem reka bentuk dan skema warna jenama utama. Rekod itu tidak menyebut rakan kongsi, kecuali dalam program rakan kongsi Lolly Work, yang turut merekodkan syarikat rakan kongsi dan programnya.
+:::
 
 <!--i:eti-grid-->
 ## Dinding logo penaja dan acara
 
-Alat [Lolly Logo Wall](/#/tool/logo-wall) menyusun logo dalam grid sekata untuk papan penaja, slaid rakan kongsi atau latar sidang media. Dalam acara, hos biasanya jenama utama: dinding dibuat dalam sistem reka bentuk hos, dan logo setiap penaja diletakkan pada dinding sebagai karya seni.
+[Lolly Logo Wall](/#/tool/logo-wall) menyusun logo dalam grid yang sekata untuk papan penaja, slaid atau latar sidang media.
 
-![Dinding penaja dalam tiga peringkat pada latar hijau gelap, setiap logo dilukis dengan warna putih: dua rakan kongsi Gold, tiga rakan kongsi Silver dan lima rakan kongsi Community, setiap peringkat di bawah tajuknya sendiri dan setiap peringkat lebih rendah bersaiz lebih kecil](/t/url-shot?url=%2F%23%2Ftool%2Flogo-wall%3Flogos%3D%255B%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fyour-logo.svg%2522%252C%2522tier%2522%253A%2522Gold%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Flogo-here.svg%2522%252C%2522tier%2522%253A%2522Gold%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fcompany.svg%2522%252C%2522tier%2522%253A%2522Silver%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fsponsor.svg%2522%252C%2522tier%2522%253A%2522Silver%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fbrand-name.svg%2522%252C%2522tier%2522%253A%2522Silver%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fsample-co.svg%2522%252C%2522tier%2522%253A%2522Community%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fexample.svg%2522%252C%2522tier%2522%253A%2522Community%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Florem-ipsum.svg%2522%252C%2522tier%2522%253A%2522Community%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fplaceholder.svg%2522%252C%2522tier%2522%253A%2522Community%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fpartner-name.svg%2522%252C%2522tier%2522%253A%2522Community%2520partners%2522%257D%255D%26columns%3D3%26gap%3D64%26padding%3D96%26background%3D033633%26headingColor%3Dffffff%26vectorizeAll%3Dtrue%26inkColor%3Dffffff%26transparentBg%3Dfalse&width=1440&height=900&dpi=192&waitMs=4000&cropSelector=%23tool-canvas&format=svg&walker=1&filename=partners-logo-wall&try=1)
+1. Lepaskan logo pada **Logo**.
+2. Beri setiap logo **Peringkat**, seperti “Rakan emas”. Setiap peringkat mempunyai tajuk dan barisnya sendiri, dan peringkat yang lebih tinggi lebih besar.
+3. Pilih **Latar belakang**, dan tetapkan **Lajur** serta jarak di bawah **Reka letak**.
+4. Eksport sebagai PNG, SVG, PDF atau PDF CMYK untuk cetakan. Pada saiz lain, dinding disusun semula untuk memenuhi halaman.
 
-1. Buka Lolly Logo Wall dan seret logo ke **Logos**. Setiap logo mendapat set kawalannya sendiri.
-2. Berikan **Tier** kepada setiap logo, seperti "Rakan kongsi Gold". Setiap peringkat mendapat barisnya sendiri, mengikut susunan peringkat mula-mula muncul, di bawah tajuknya sendiri; **Tier headings** mematikan tajuk. Dengan **Tier sizes** pada **Step down**, setiap peringkat lebih rendah memuatkan satu lagi logo setiap baris, jadi peringkat lebih tinggi kelihatan lebih besar. **Presence** dan **Size %** melaraskan satu logo dalam peringkatnya.
-3. Biarkan **Balance sizes** hidup. Lolly Logo Wall menetapkan saiz setiap logo mengikut berat visualnya, jadi logo berat mengecil dan logo ringan membesar, dan setiap peringkat kelihatan sekata.
-4. **Trim margins** memangkas setiap logo hingga ke karya seninya. Matikan pilihan itu apabila fail logo sudah menyertakan ruang kosong yang diminta pemiliknya.
-5. **Remove white backgrounds** membuang kotak putih yang sering mengiringi logo yang disalin daripada slaid.
-6. Tetapkan **Columns**, jarak dan pelapik di bawah **Layout**. **Background** bermula dengan warna permukaan sistem reka bentuk anda.
-7. Untuk dinding satu warna, hidupkan **Render all as vector** dan pilih **Ink colour**, atau tetapkan **Filter** satu logo kepada **Greyscale**. Gunakan versi satu warna hanya apabila garis panduan setiap penaja membenarkannya.
-8. Untuk latar sidang media, pilih **Grid**, **Brick** atau **Checker** di bawah **Step & repeat**, dan tetapkan bilangan **Rows**.
+Lolly tidak mengetahui peraturan penaja, jadi semak dinding yang siap dengan garis panduan setiap penaja.
 
-Eksport dinding sebagai PNG, SVG, PDF atau PDF CMYK untuk cetakan. Tetapkan saiz dan bentuk lain dalam panel eksport, seperti story tinggi 1080 x 1920 atau halaman A4, dan kanvas menyusun semula dinding untuk mengisi bentuk itu, dengan lebih sedikit atau lebih banyak logo dalam setiap baris. Eksport sepadan dengan kanvas. Untuk meletakkan dinding pada poster, pilih **Image** daripada menu tambah pada rel dalam Lolly Design, lukis bingkai dan pilih Lolly Logo Wall pada tab **Tools** pemilih ([Alat dalam reka bentuk](/info/design.html#tools-inside-a-design)). Untuk kapsyen antara logo, **Dynamic layout** yang ditetapkan kepada **grid** dalam Lolly Design mengandungi satu kotak imej bagi setiap logo ([Reka letak dalam Lolly Design](/info/design-layout.html#dynamic-layouts)).
+::: details Saiz logo, dinding satu warna dan latar sidang media
+- **Imbangkan saiz** mengecilkan logo yang berat dan membesarkan logo yang ringan, supaya setiap peringkat kelihatan sekata. **Kehadiran** dan **Saiz %** melaraskan satu logo.
+- **Pangkas jidar** memotong setiap logo hingga ke lukisannya. Matikan pilihan ini apabila fail sudah mempunyai ruang kosong yang diminta oleh pemiliknya.
+- **Buang latar putih** membuang kotak putih di sekeliling logo yang disalin daripada slaid.
+- **Tajuk peringkat** menyembunyikan atau menunjukkan tajuk. **Saiz peringkat** yang ditetapkan kepada **Menurun berperingkat** mengecilkan setiap peringkat di bawahnya.
+- **Render semua sebagai vektor** dengan **Warna dakwat** membuat dinding satu warna. **Penapis** sesuatu logo boleh ditetapkan kepada **Skala kelabu**. Gunakan pilihan ini hanya jika setiap penaja membenarkan versi satu warna.
+- **Pengulangan** mempunyai **Grid**, **Bata** dan **Catur** untuk latar sidang media.
+:::
 
-Dalam terminal, `lolly run logo-wall logos/*.png --output=wall.svg` membina dinding daripada folder gambar, dan CSV dengan lajur `logo` dan `tier` membina dinding berperingkat. SVG dan PNG tidak memerlukan pelayar ([Dinding penaja berperingkat](/info/cli-rendering.html#a-sponsor-wall-with-tiers)).
+::: details Dua logo bersebelahan, atau satu jalur di kaki halaman
+**Arrangement**, di bawah **Reka letak**, mempunyai dua lagi pilihan.
 
-Apabila penaja menerbitkan [halaman jenama](/info/brand-page.html), `lolly run logo-wall --logos-from=<address or folder>` mengambil logo semasa mereka untuk permukaan itu dan mencetak pernyataan halaman mereka tentang penggunaannya. Ulang bendera bagi setiap penaja.
+- **Pair** meletakkan dua logo bersebelahan, atau satu di atas yang lain pada kanvas segi empat sama atau tinggi. **Joiner** meletakkan **Rule** (garisan), **Cross** (pangkah) atau **None** di antaranya. **Backing plate** meletakkan plat di belakang logo yang tidak dibenarkan pada warna latar itu. **Caption** menambah satu baris seperti “Dengan kerjasama”.
+- **Strip** menyusun semua logo pada ketinggian yang sama dalam satu baris, untuk kaki poster. Jalur yang panjang mengambil dua baris atau lebih, dan **Divider** menunjukkan atau menyembunyikan garisan antara logo.
 
-Lolly Logo Wall tidak mengetahui peraturan mana-mana penaja. Tiers dan Presence menetapkan saiz relatif antara satu sama lain, bukan saiz minimum penaja, dan tiada apa-apa yang menyemak ruang kosong antara logo bersebelahan. Semak dinding yang siap berdasarkan garis panduan setiap penaja pada saiz ia akan dicetak atau dipaparkan.
+Notis di bawah **Arrangement** muncul apabila sesuatu logo terlalu kecil untuk dibaca. Eksport daripada terminal kemudian berhenti dan memberikan ketinggiannya.
+:::
 
-<!--i:eti-hammer-->
-## Perkara yang belum dilakukan Lolly
+::: details Dinding logo dalam poster, pada kain atau daripada terminal
+- **Dalam poster.** Pilih **Imej** dalam Lolly Design, lukis bingkai dan pilih Lolly Logo Wall pada tab **Alatan** ([Alat di dalam reka bentuk](/info/design.html#tools-inside-a-design)). Untuk kapsyen antara logo, gunakan **Susun atur dinamik** yang ditetapkan kepada **grid** ([Susun atur dalam Lolly Design](/info/design-layout.html#dynamic-layouts)).
+- **Pada kain dan objek.** Templat Lolly Design **Garment placement sheet** dan **Object placement sheet** menunjukkan zon cetakan dalam milimeter yang tepat pada A4 dan A3, dengan tempat untuk logo rakan kongsi.
+- **Daripada terminal.** `lolly run logo-wall logos/*.png --output=wall.svg` membuat dinding daripada folder. CSV dengan lajur `logo` dan `tier` membuat dinding berperingkat ([Dinding penaja berperingkat](/info/cli-rendering.html#a-sponsor-wall-with-tiers)).
+- **Daripada halaman jenama penaja.** `lolly run logo-wall --logos-from=<address or folder>` mengambil logo terkini daripada [halaman jenama](/info/brand-page.html) dan mencetak peraturan penggunaan halaman itu. Ulang flag itu bagi setiap penaja.
+:::
 
-- Karya dilukis dalam satu sistem reka bentuk. Warna, tipografi dan peraturan rakan kongsi bukan sistem reka bentuk dalam karya, dan tanda rakan kongsi ialah gambar.
-- Di luar program rakan kongsi Lolly Work, peraturan rakan kongsi tidak disimpan atau disemak dalam apl: ruang kosong, saiz minimum dan olahan yang dibenarkan seperti satu warna atau songsang.
-- Kit rakan kongsi, pakej ringan yang mengandungi logo, warna dan peraturan rakan kongsi untuk digunakan dalam kerja jenama lain, sampai ke apl hanya melalui program rakan kongsi Lolly Work. Di tempat lain, semakan kit dijalankan dari terminal: `lolly check --kit=<file>` mengukur tanda rakan kongsi dalam dokumen Lolly Design ([Semak hasil penciptaan semula](/info/cli-decks.html#check-the-recreation)).
-- Lolly tidak menjana gabungan dua tanda untuk susunan "bersama", "dengan kerjasama" atau "oleh". Tambah gabungan tanda yang siap sebagai tanda tersuai.
-- Satu sistem reka bentuk aktif untuk seluruh peranti, jadi dua jenama tidak boleh dibuka bersebelahan.
-- Fail sistem reka bentuk yang dieksport daripada apl tidak membawa kemahiran jenama, jadi hantar kemahiran itu sebagai failnya sendiri.
-- Logo yang diambil daripada halaman jenama ialah gambar dalam barisnya, dan baris itu tidak mengingati halaman tersebut. Tiada apa-apa yang menunjukkan penerbit halaman, jadi semak alamatnya sendiri.
-- Apl web yang dihoskan tidak boleh mengambil halaman jenama lain, kerana Content Security Policynya hanya membenarkan hos yang dinamakan. Ambil logo dalam terminal, atau simpan fail dan tambah fail dalam **Assets**.
+<a id="choose-what-to-send"></a>
+
+<!--i:eti-folder-shared-->
+## Kongsi jenama anda dengan rakan kongsi
+
+| Untuk membolehkan rakan kongsi | Hantar | Daripada |
+| --- | --- | --- |
+| Membuat banyak karya dalam jenama anda | Fail sistem reka bentuk | **Eksport** dalam [Lolly Design System Setup](/info/brand-studio.html#move-a-brand-between-devices) |
+| Mengisi satu risalah, lencana atau sepanduk jenama bersama | Alat yang boleh digunakan semula | **Kongsi dengan peraturan** dalam Lolly Design |
+| Melihat logo, warna dan peraturan semasa anda di satu alamat | [Halaman jenama](/info/brand-page.html) | **Terbitkan halaman jenama** dalam Lolly Design System Setup |
+| Mengikut piawaian bertulis anda | Kemahiran jenama anda | **Muat turun kemahiran (.zip)** dalam bilik **Kemahiran** |
+| Menggunakan warna anda dalam perisian lain | Token anda | **Token (.json)** dalam menu **Lagi** |
+
+::: warning Fon anda ada dalam fail itu
+Fail sistem reka bentuk mengandungi fon yang anda tambah. Pastikan lesennya membenarkan anda mengedarkannya.
+:::
+
+Apabila rakan kongsi membuat karya pada Lolly Work anda sendiri, [program rakan kongsi](/info/manage/run-a-partner-programme.html) memberi setiap syarikat hanya alat, fail dan templat yang anda pilih. [Portal rakan kongsi dan token MCP rakan kongsi](/info/manage/partner-portals-mcp.html) ialah perbandingan ringkasnya.
+
+### Buat templat jenama bersama
+
+![Share with rules pada kad acara jenama bersama: kotak logo rakan kongsi dipilih dan boleh disunting, dan Rulesnya membenarkan muat naik imej sekurang-kurangnya 480 kali 110 piksel, dalam PNG atau SVG](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fboxes%3D%255B%257B%2522id%2522%253A%2522board%2522%252C%2522name%2522%253A%2522Build%2520day%2520card%2522%252C%2522kind%2522%253A%2522frame%2522%252C%2522x%2522%253A0%252C%2522y%2522%253A0%252C%2522w%2522%253A1600%252C%2522h%2522%253A900%252C%2522shape%2522%253A%2522rect%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.sugar%257D%2522%252C%2522clipChildren%2522%253Atrue%257D%252C%257B%2522id%2522%253A%2522dot-large%2522%252C%2522name%2522%253A%2522Large%2520circle%2522%252C%2522kind%2522%253A%2522box%2522%252C%2522x%2522%253A1040%252C%2522y%2522%253A70%252C%2522w%2522%253A480%252C%2522h%2522%253A480%252C%2522shape%2522%253A%2522circle%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.pandanus%257D%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522dot-small%2522%252C%2522name%2522%253A%2522Small%2520circle%2522%252C%2522kind%2522%253A%2522box%2522%252C%2522x%2522%253A1330%252C%2522y%2522%253A380%252C%2522w%2522%253A240%252C%2522h%2522%253A240%252C%2522shape%2522%253A%2522circle%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.green-apple%257D%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522band%2522%252C%2522name%2522%253A%2522Partner%2520band%2522%252C%2522kind%2522%253A%2522box%2522%252C%2522x%2522%253A0%252C%2522y%2522%253A680%252C%2522w%2522%253A1600%252C%2522h%2522%253A220%252C%2522shape%2522%253A%2522rect%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.avocado%257D%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522lolly%2522%252C%2522name%2522%253A%2522Lolly%2520logo%2522%252C%2522kind%2522%253A%2522image%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A96%252C%2522w%2522%253A260%252C%2522h%2522%253A90%252C%2522image%2522%253A%2522lolly%2Flogo%2Fhorizontal%2522%252C%2522fit%2522%253A%2522contain%2522%252C%2522imgpos%2522%253A%2522left%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522headline%2522%252C%2522name%2522%253A%2522Headline%2522%252C%2522kind%2522%253A%2522text%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A260%252C%2522w%2522%253A880%252C%2522h%2522%253A180%252C%2522text%2522%253A%2522Build%2520day%25202026%2522%252C%2522fg%2522%253A%2522%257Bcolor.brand.liquorice%257D%2522%252C%2522fontSize%2522%253A120%252C%2522weight%2522%253A%2522700%2522%252C%2522font%2522%253A%2522display%2522%252C%2522align%2522%253A%2522left%2522%252C%2522valign%2522%253A%2522middle%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522sub%2522%252C%2522name%2522%253A%2522Subtitle%2522%252C%2522kind%2522%253A%2522text%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A450%252C%2522w%2522%253A880%252C%2522h%2522%253A90%252C%2522text%2522%253A%2522Twelve%2520hours%2520of%2520making%252C%2520with%2520friends%2522%252C%2522fg%2522%253A%2522%257Bcolor.brand.basalt%257D%2522%252C%2522fontSize%2522%253A48%252C%2522align%2522%253A%2522left%2522%252C%2522valign%2522%253A%2522middle%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522with%2522%252C%2522name%2522%253A%2522In%2520partnership%2520with%2522%252C%2522kind%2522%253A%2522text%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A750%252C%2522w%2522%253A400%252C%2522h%2522%253A80%252C%2522text%2522%253A%2522In%2520partnership%2520with%2522%252C%2522fg%2522%253A%2522%257Bcolor.brand.basalt%257D%2522%252C%2522fontSize%2522%253A34%252C%2522align%2522%253A%2522left%2522%252C%2522valign%2522%253A%2522middle%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522partner%2522%252C%2522name%2522%253A%2522Partner%2520logo%2522%252C%2522kind%2522%253A%2522image%2522%252C%2522x%2522%253A500%252C%2522y%2522%253A735%252C%2522w%2522%253A480%252C%2522h%2522%253A110%252C%2522image%2522%253A%2522%2Ftools%2Flogo-wall%2Fassets%2Fpartner-name.svg%2522%252C%2522fit%2522%253A%2522contain%2522%252C%2522frame%2522%253A%2522board%2522%257D%255D%26w%3D1600%26h%3D900&width=1280&height=1000&dpi=192&waitMs=3000&drive=click%3Abutton%5Baria-label%3D%22File%20menu%22%5D%3Bwait%3A500%3Bclick%3Atext%3DShare%20with%20rules%3Bwait%3A2500%3Bclick%3A%23tool-canvas%20%5Bdata-box-id%3D%22partner%22%5D%3Bclick%3Abutton%3Ahas-text%28%22Make%20editable%22%29%3Bwait%3A1200%3Bclick%3A.dr-input%20.dr-advanced%20%3E%20summary%3Bpress%3AControlOrMeta%2BA%7Con%3D%5Bdata-rule%3D%22image%3AminWidth%22%5D%3Bpress%3A4%3Bpress%3A8%3Bpress%3A0%3Bpress%3AControlOrMeta%2BA%7Con%3D%5Bdata-rule%3D%22image%3AminHeight%22%5D%3Bpress%3A1%3Bpress%3A1%3Bpress%3A0%3Bclick%3A%5Bdata-rule%3D%22image-format%3Ajpeg%22%5D%3Bclick%3A%5Bdata-rule%3D%22image-format%3Awebp%22%5D%3Bclick%3A%5Bdata-rule%3D%22image-format%3Aavif%22%5D&format=svg&walker=1&dark=1&filename=partners-template-rules)
+
+1. Dalam Lolly Design, buat karya itu dan lukis kotak imej untuk logo rakan kongsi, dengan ruang kosong di sekeliling kotak.
+2. Pilih **Kongsi dengan peraturan** daripada menu Fail. Pilih kotak itu dan tekan **Jadikan boleh sunting**.
+3. Dalam **Peraturan**, benarkan muat naik imej dan tetapkan saiz minimum serta formatnya. Tetapkan **Muatan imej** kepada **Muat (sesuai di dalam)**.
+4. Jadikan nama atau tawaran rakan kongsi boleh disunting, dengan had aksara.
+5. Tekan **Pratonton** dan cuba logo yang lebar, logo yang tinggi dan nama yang panjang. Kemudian tekan **Kongsi .lolly**.
+
+Rakan kongsi membuka fail itu dalam Lolly, mengisi medan dan memuat turun karya. Sistem reka bentuk mereka sendiri tidak mengubah susun atur anda ([Kongsi reka bentuk dengan peraturan](/info/create-a-tool.html)).
+
+::: details Beri kemahiran setiap jenama kepada ejen
+Apabila ejen membuat karya itu, berikan kemahiran kedua-dua jenama dan nyatakan jenama mana yang utama. Lolly tidak menggabungkan kemahiran dua jenama atau memilih antara kedua-duanya.
+
+Untuk menghantar kemahiran anda, buka bilik **Kemahiran** dan tekan **Muat turun kemahiran (.zip)** untuk mendapatkan folder, atau **Salin sebagai satu fail** untuk tetingkap sembang. Dalam terminal, `lolly system skill <name> --into=<dir>` menulis folder yang sama ([Guna kemahiran dengan ejen setempat](/info/brand-skills.html#in-a-folder-for-a-local-agent-tool)).
+
+- Bilik itu menyenaraikan kemahiran `internal` dan juga `public`, jadi pilih yang mana hendak dihantar ([Kemahiran umum dan dalaman](/info/brand-skills.html#public-and-internal-skills)).
+- Salinan tidak dikemas kini. Hantar folder itu sekali lagi selepas anda menerbitkan perubahan.
+- Fail sistem reka bentuk daripada aplikasi tidak menyertakan kemahiran. Hantar kemahiran sebagai fail berasingan.
+:::
+
+<!--i:eti-download-->
+## Bekerja dengan jenama yang diberikan kepada anda
+
+1. **Buka fail.** Lepaskan fail `.lolly` pada Lolly, atau tekan **Buka**. Jenama itu menjadi sistem reka bentuk yang berasingan dan yang aktif. Sistem reka bentuk anda sendiri kekal pada peranti.
+2. **Lihat jenama itu.** Dalam [Lolly Design System Setup](/info/brand-studio.html), **Papan** menunjukkan seluruh sistem reka bentuk, **Logo** mengandungi logonya dan **Peraturan** menyenaraikan semakannya.
+3. **Tambah logo anda.** Muat naik logo itu ke **Aset**, kemudian [letakkan pada karya](#place-a-partner-s-mark).
+4. **Semak sebelum mengeksport.** **Sebelum anda eksport** menyenaraikan apa yang melanggar peraturan jenama utama ([Sebelum anda mengeksport](/info/design.html#before-you-export)).
+5. **Hantar fail itu kembali**, atau hantar reka bentuk yang boleh disunting sebagai `.lolly` ([Berkongsi kerja anda](/info/using.html#sharing-your-work)).
+
+Untuk kembali kepada jenama anda sendiri, gunakan **Tetapan → Pilihan → Sistem reka bentuk**.
+
+::: note Fail sistem reka bentuk tidak dikemas kini
+Apabila jenama utama menghantar fail yang lebih baharu, buka fail itu dengan cara yang sama. Kemudian semak sistem reka bentuk mana yang aktif dan buang salinan lama.
+:::
+
+::: details Program rakan kongsi, fail sambungan atau sistem reka bentuk yang dikunci
+- **Program rakan kongsi.** Anda log masuk ke Lolly Work jenama utama. Halaman pertamanya mempunyai kad syarikat anda dan templat untuk anda ([Apa yang dilihat oleh rakan kongsi](/info/manage/run-a-partner-programme.html#what-partners-see)).
+- **Fail sambungan.** Sesetengah fail menyambungkan aplikasi kepada Lolly milik jenama utama. Lolly menyenaraikan kesannya pada peranti anda sebelum anda menerima ([Gunakan Lolly di organisasi anda](/info/organisation.html)).
+- **Sistem reka bentuk yang dikunci.** Kunci bermaksud baca sahaja. Simpan logo anda dalam **Aset**, kerana anda tidak boleh menambah tanda tersuai.
+- **Dua jenama serentak.** Dalam pelayar, buka tab kedua dan tandakan **Hanya dalam tab ini** dalam menu sistem reka bentuk.
+- **Reka bentuk yang anda hantar kembali** dibuka dalam mana-mana sistem reka bentuk yang aktif pada jenama utama.
+:::
+
+::: details Apa yang belum dilakukan oleh Lolly
+- Satu karya menggunakan satu sistem reka bentuk. Logo rakan kongsi ialah gambar, dan warna, tipografi serta peraturan rakan kongsi bukan sebahagian daripada karya itu.
+- Lolly hanya menyemak peraturan jenama utama. Kit rakan kongsi dengan peraturan rakan kongsi sampai ke aplikasi melalui program rakan kongsi Lolly Work. Di tempat lain, `lolly check --kit=<file>` menjalankan semakan yang sama dalam terminal ([Semak karya yang dibuat semula](/info/cli-decks.html#check-the-recreation)).
+- Logo daripada halaman jenama ialah gambar tanpa pautan ke halaman itu. Lolly tidak menunjukkan siapa yang menerbitkan sesuatu halaman, jadi semak alamatnya sendiri.
+- Aplikasi web yang dihoskan tidak boleh membuka halaman jenama lain, kerana dasar keselamatannya hanya membenarkan hos yang dinamakan. Ambil logo itu dalam terminal, atau simpan failnya dan tambahkannya pada **Aset**.
+:::
 
 <!--i:eti-map-pin-->
 ## Ke mana selepas ini
 
-- **[Seni bina jenama](/info/brand-architectures.html)**: penjenamaan bersama, label putih dan susunan lain, dengan perkara yang perlu dilakukan dalam Lolly bagi setiap satu.
-- **[Jalankan program rakan kongsi](/info/manage/run-a-partner-programme.html)**: apa yang rakan kongsi dapat pada Lolly Work anda, dan cara menyediakan serta menjalankan program.
-- **[Kongsi reka bentuk dengan peraturan](/info/create-a-tool.html)**: alat boleh guna semula dengan reka letak tetap dan input yang anda pilih.
-- **[Kemahiran jenama](/info/brand-skills.html)**: cara kemahiran ditulis, dibaca dan diserahkan kepada ejen.
-- **[Lolly Design System Setup](/info/brand-studio.html)**: logo, tanda tersuai dan pemindahan sistem reka bentuk antara peranti.
-- **[Halaman jenama](/info/brand-page.html)**: terbitkan jenama anda pada satu alamat, dan ambil logo rakan kongsi daripada halaman mereka.
-- **[Hak dan kredit kreatif](/info/creative-rights.html)**: perkara yang direkodkan Lolly tentang karya yang dilukisnya.
+- [Seni bina jenama](/info/brand-architectures.html)
+- [Jalankan program rakan kongsi](/info/manage/run-a-partner-programme.html)
+- [Kongsi reka bentuk dengan peraturan](/info/create-a-tool.html)
+- [Halaman jenama](/info/brand-page.html)

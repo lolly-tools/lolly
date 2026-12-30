@@ -1,8 +1,8 @@
 # Lolly și Penpot
 
-_Ultima verificare: 28 septembrie 2026._
+Penpot este pentru proiectarea de interfețe și prototipuri, iar Lolly este pentru a face fișiere finale dintr-un design. Ambele sunt open source și citesc aceleași tokenuri de design, așa că o echipă le poate folosi împreună.
 
-Dacă echipa ta face design în Penpot, Lolly funcționează alături de Penpot. Ambele sunt open-source și citesc aceleași tokenuri de design. Această pagină spune cărei sarcini îi este destinat fiecare.
+_Ultima verificare: 28 septembrie 2026._
 
 <!--i:eti-award-->
 ## Ce face Penpot mai bine

@@ -1,119 +1,73 @@
 # Official installation routes
 
-These are the packages the [Lolly project](https://github.com/lolly-tools) maintains
-upstream, with what each one has passed so far. Use this page to check a route before
-you rely on it and to verify what you downloaded. It also shows how to mirror every
-download for a restricted network. To choose a route, start at [Run Lolly Work](self-host.md).
-
-Lolly Work is free open-source software under MPL-2.0. The project takes no hosting
-commission or usage payment. You provide and run the hosting, domains, identity and
-backups. Forks may redistribute Lolly; the source links and release signatures
-identify the upstream packages.
+Each Lolly Work package has a different test record. This page lists what passed, how to verify a download and how to mirror every file for a restricted network. To pick a host, start at [Deploy](/info/operate.html).
 
 <!--i:eti-badge-check-->
 ## What each route has passed
 
-| Route | Upstream source | Current state |
-|---|---|---|
-| Helm and Rancher | [Lolly Work chart](https://github.com/lolly-tools/lolly-work/tree/main/deploy/helm) | The chart carries the release version, the same number as Lolly Work and the Lolly apps. Lolly Chart %work{chart} is published in the chart repository and listed on Artifact Hub, where the project is a verified publisher |
-| Server and optional worker | Public `ghcr.io/lolly-tools/lolly-work-server` and `lolly-work-render-worker` | Signed %work{version} images (current), 1.2.4, 1.2.2, 1.2.1, 1.2.0, 1.1.3, 1.1.2 and 1.1.1 images are published for amd64 and arm64. The ready-made package's 1.1.3 server passes container qualification in CI on amd64 and arm64. The render worker's arm64 image has no runtime qualification |
-| Ready-made package (VM or private server) | [Shared distribution package](https://github.com/lolly-tools/lolly-work/tree/main/deploy/marketplaces) | Pins the 1.1.3 server, the complete matching neutral web app and PostgreSQL. The 1.1.3 web app takes the installation's catalogue key from the server that serves it, so a signed-in browser lists the tools; [a browser check of the 1.1.3 package](https://github.com/lolly-tools/lolly-work/blob/main/deploy/marketplaces/QUALIFICATION.md) passed on MulgaDC Spinifex, as a new installation and as an update from the 1.1.1 package. Record a fresh acceptance for each target |
-| UpCloud | [Infrastructure module](https://github.com/lolly-tools/lolly-work/tree/main/deploy/upcloud) plus the ready-made package | [Ubuntu 24.04 amd64 reference for 1.1.1](https://github.com/lolly-tools/lolly-work/blob/main/deploy/marketplaces/QUALIFICATION.md#upcloud-reference-for-111): fresh install, public HTTPS, built-in owner and member sign-in, a checked SVG, reboot and an independent application restore passed. An upgrade across versions and recovery on a second host are open. **Not ready as a module:** no recorded acceptance has used the infrastructure module to create the machine; its own checks validate the configuration only |
-| Evroc | [Infrastructure module](https://github.com/lolly-tools/lolly-work/tree/main/deploy/evroc) | **Not ready.** A separate European foundation that passes the provider's schema checks but has not been boot-tested on Evroc. Boot and runtime acceptance stay specific to each target |
-| YunoHost | [Project package](https://github.com/lolly-tools/lolly-work_ynh) | The only Lolly package for YunoHost from 1.2.0; the static `lolly_ynh` package is discontinued. Manifest `1.2.2~ynh1` follows 1.2.0~ynh2 beta (which fixed sign-in, invitation joins and password-protected share links in 1.2.0~ynh1). YunoHost package_check of the 1.2 series is pending. For 1.1.3~ynh2, on amd64, package_check passed install, backup and restore, upgrade from 1.1.0~ynh3 and change URL on YunoHost 12.1 and 13.0, and a signed-in browser on a fresh YunoHost 13 install lists the tools. Each installation makes its own catalogue signing key. The overall run reports level 0 only because the package is not yet in YunoHost's catalogue; catalogue registration and arm64 acceptance are pending |
-| Coolify | [Project Compose recipe](https://github.com/lolly-tools/lolly-work/tree/main/deploy/coolify) | **Not ready.** The recipe is generated for Coolify's "Docker Compose Empty" import, with the proxy, generated secrets and domain variable wired, but it has not been imported into a running Coolify. It is not in Coolify's one-click catalogue, which this project does not yet qualify for |
-| Dokploy | [Upstream blueprint](https://github.com/lolly-tools/lolly-work/tree/main/deploy/dokploy) | **Not ready.** The blueprint is generated and ready to import, but it has not been imported into a running Dokploy. Runtime acceptance on a target and admission to the public catalogue are pending |
+| Package | Version | What passed | Not run yet |
+|---|---|---|---|
+| [Helm chart](https://github.com/lolly-tools/lolly-work/tree/main/deploy/helm) | %work{chart} | Install, repeated upgrades and a rollback on K3s | An install from Rancher's app catalogue |
+| Server and render worker images | %work{version} | Signed for amd64 and arm64. Automated tests run the server on both | The render worker on arm64 |
+| [Ready-made package](https://github.com/lolly-tools/lolly-work/tree/main/deploy/marketplaces) | %work{package} | Install, sign-in, export, restart and a database restore on amd64 and arm64 | A recovery on a second host |
+| [YunoHost](https://github.com/lolly-tools/lolly-work_ynh) | %work{package} | Install, upgrade, backup, restore and a change of address on Debian 12, amd64 | arm64 |
+| [UpCloud](https://github.com/lolly-tools/lolly-work/tree/main/deploy/upcloud) | 1.1.1 | The ready-made package on Ubuntu 24.04, with HTTPS, sign-in, a reboot and a restore | A machine made by the infrastructure module |
+| [MulgaDC Spinifex](aws-compatible.md) | 1.1.3 | The ready-made package on Debian 13, new and updated from 1.1.1 | Amazon Web Services |
+| [Evroc](https://github.com/lolly-tools/lolly-work/tree/main/deploy/evroc) | | The module passes the provider's configuration checks | A machine on Evroc |
+| [Dokploy](https://github.com/lolly-tools/lolly-work/tree/main/deploy/dokploy) | %work{package} | | An import into a running Dokploy |
+| [Coolify](https://github.com/lolly-tools/lolly-work/tree/main/deploy/coolify) | %work{package} | | An import into a running Coolify |
 
-The [channel record](https://github.com/lolly-tools/lolly-work/blob/main/deploy/marketplaces/CHANNELS.md)
-shows which release each channel has and how its latest publication attempt went.
-A failed or pending attempt never replaces a channel's last published version. The
-[distribution maintainer guide](https://github.com/lolly-tools/lolly-work/blob/main/deploy/marketplaces/README.md)
-records publication, account custody and update requirements; prepared channels stay
-marked pending until real publication and acceptance receipts exist.
+Test your own instance before you rely on a package. [Check before production](production-readiness.md) has the list.
+
+::: details Where the test records are
+- The [qualification record](https://github.com/lolly-tools/lolly-work/blob/main/deploy/marketplaces/QUALIFICATION.md) has the UpCloud run of 16 October 2026 and the MulgaDC Spinifex run of 29 October 2026.
+- YunoHost's package_check passed install, upgrade, backup, restore and change of address for `1.3.0~ynh1` on 18 December 2026. Its overall level is 0 until the package is in YunoHost's catalogue. The static `lolly_ynh` package is discontinued.
+- The [channel record](https://github.com/lolly-tools/lolly-work/blob/main/deploy/marketplaces/CHANNELS.md) shows which release each channel has.
+- Coolify and Dokploy do not list Lolly Work in their catalogues.
+:::
 
 **The Helm chart repository** is at
-`https://github.com/lolly-tools/lolly-work/releases/download/helm-index`. Its
-immutable packages use separate `chart-v*` releases with Sigstore bundles. Before you
-use the repository, confirm that `index.yaml` is public and lists the reviewed chart. Adding the
-repository to Rancher is separate from inclusion in a built-in catalogue, and Artifact
-Hub's Verified publisher and Official labels are claimed only once granted.
-[Install on Kubernetes](platform-deployment.md#install-from-the-chart-repository-or-rancher)
-has the commands.
+`https://github.com/lolly-tools/lolly-work/releases/download/helm-index`. The chart is on [Artifact Hub](https://artifacthub.io/packages/helm/lolly-work/lolly-work), where the project is a verified publisher. [Lolly Work on Kubernetes](platform-deployment.md) has the commands.
 
 ### YunoHost package checks
 
-The package is built in `deploy/yunohost/` and mirrored at release time.
-`scripts/yunohost-release.ts` generates the release source addresses and checksums;
-do not edit them by hand. Repository tests cover rendered configuration, sign-in and
-role mapping, the web app's headers, script syntax and package contracts.
+::: details For maintainers: check a YunoHost release
+`scripts/yunohost-release.ts` generates the source addresses and checksums, so do not edit them by hand. Before a release:
 
-Before claiming a qualified YunoHost release:
+1. Run the [package linter](https://github.com/YunoHost/package_linter).
+2. Run [package_check](https://github.com/YunoHost/package_check) on a throwaway Linux host with Incus or LXD. It installs, upgrades, moves, backs up and restores the app.
+3. Keep the test logs and the archive checksums.
 
-1. Run the official [package linter](https://github.com/YunoHost/package_linter) for
-   static packaging checks.
-2. Run [package_check](https://github.com/YunoHost/package_check) on a throwaway Linux
-   host with Incus or LXD. That run covers real installation, several instances,
-   upgrade, URL changes and a backup with its restore, which the repository tests do
-   not.
-3. Keep the real test logs and archive checksums.
-
-The repository workflow blocks static code errors and reports catalogue registration
-and working-state metadata separately. Those publication checks stay pending until the
-mirrored package is registered and qualified.
+Catalogue registration and the working state are separate checks. They stay pending until the package is registered.
+:::
 
 <!--i:eti-shield-check-->
 ## Release verification
 
-Each Lolly Work release publishes receipts for its images, source and signatures: the current
-[Lolly Work %work{version} release](https://github.com/lolly-tools/lolly-work/releases/tag/v%work{version})
-and the earlier [Lolly Work 1.1.3](https://github.com/lolly-tools/lolly-work/releases/tag/v1.1.3),
-[Lolly Work 1.1.2](https://github.com/lolly-tools/lolly-work/releases/tag/v1.1.2) and
-[Lolly Work 1.1.1](https://github.com/lolly-tools/lolly-work/releases/tag/v1.1.1) releases.
-The ready-made package reuses the 1.1.3 release and its checksum-verified, signed Lolly
-web archive. It downloads that archive from `lolli.li` on first installation and fetches
-models from the same place when someone uses them, so it needs network access;
-[external services and mirrors](#external-services-and-mirrors) shows how to replace
-each source with your own copy.
+Every release is signed. The digests and signatures of the images are in `release-source-images.json` on the [Lolly Work %work{version} release](https://github.com/lolly-tools/lolly-work/releases/tag/v%work{version}).
 
-**Container images.** Verify by digest with `cosign verify`, using the issuer
-`https://token.actions.githubusercontent.com` and the exact identity in the release's
-`release-source-images.json`:
+**Container images.** Check the server image by digest, then the worker image the same way:
 
-| Release | Image | Signing identity |
-|---|---|---|
-| %work{version} | server and worker | `https://github.com/lolly-tools/lolly-work/.github/workflows/release.yml@refs/tags/v%work{version}` |
-| 1.2.4, 1.2.2, 1.2.1, 1.2.0 | server and worker | `https://github.com/lolly-tools/lolly-work/.github/workflows/release.yml@refs/tags/v<version>` |
-| 1.1.3 | server and worker | `https://github.com/lolly-tools/lolly-work/.github/workflows/release.yml@refs/tags/v1.1.3` |
-| 1.1.2 | server and worker | `https://github.com/lolly-tools/lolly-work/.github/workflows/release.yml@refs/tags/v1.1.2` |
-| 1.1.1 | server | the same workflow at `refs/heads/main` |
-| 1.1.1 | worker | the same workflow at `refs/tags/v1.1.1` |
+```bash
+cosign verify ghcr.io/lolly-tools/lolly-work-server@sha256:<digest> \
+  --certificate-identity https://github.com/lolly-tools/lolly-work/.github/workflows/release.yml@refs/tags/v%work{version} \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
 
-::: note A published image is not a qualified device
-A successful build or multi-architecture manifest does not make every device
-qualified.
-:::
+For another release, change the version at the end of the identity. The 1.1.1 server image is the exception: its identity ends in `refs/heads/main`.
 
-**The Helm chart**: download its `.tgz`, `SHA256SUMS`,
-`chart-release.json` and `.tgz.sigstore.json` from the exact chart release. Check the
-sums, then verify the archive with `cosign verify-blob`, its bundle, the same OIDC issuer
-and the identity
-`https://github.com/lolly-tools/lolly-work/.github/workflows/publish-helm.yml@refs/heads/main`.
-The source record gives the exact chart commit; chart and application versions are
-independent.
+**The Helm chart.** [Check the chart signature](platform-deployment.md#check-the-chart-signature) has the commands.
 
-**Where your data lives.** Lolly Work keeps accounts, projects, uploaded content, password
-hashes and its audit history in your PostgreSQL database, and the ready-made package
-starts with telemetry off. Loading a model contacts `lolli.li`, but that is not where
-Lolly Work stores projects. [Server surface](/info/trust/server-surface.html) lists what each
-server receives and keeps.
+**The web app archive.** The ready-made package and the YunoHost package check its checksum when they download the archive from `lolli.li`.
+
+**Your data.** Accounts, projects, uploads, password hashes and the audit log are in your PostgreSQL database. [Server surface](/info/trust/server-surface.html) lists what each server receives.
 
 <!--i:eti-globe-->
 ## External services and mirrors
 
-The official packages download from the public services below. The general
-requirements for an offline deployment are in
-[deployment, air-gap](deployment.md#air-gap).
+The packages download from public services. For a network with no internet access, read [air-gap](deployment.md#air-gap) too.
 
+::: details Every address the packages contact
 | Source | Used for | When it is contacted | Your own copy |
 |---|---|---|---|
 | `ghcr.io/lolly-tools` | The Lolly Work server image for Helm, the ready-made package (including UpCloud) and Dokploy; the optional render worker image. YunoHost uses the `lolli.li` Lolly Work archive instead | Image pull at installation and update. Kubernetes also pulls on any node without the image | Copy each multi-platform image by digest into your registry |
@@ -124,6 +78,7 @@ requirements for an offline deployment are in
 | Your OIDC provider, when used | Single sign-on with `LOLLY_AUTH_MODE=oidc` | Every sign-in, from the server and the browser | A provider inside your network, or built-in email and password sign-in |
 | GitHub and the npm registry | Chart releases; source checkout and `pnpm install` for `prepare-marketplace-instance.ts`; the YunoHost server install | Once per preparation, on the machine that writes the installation folder. YunoHost uses them on the host itself | Prepare on a connected workstation and copy the folder to the host |
 | Optional browser services | Font picker, cloud-storage connectors, media embeds and a few public data sources the web app's browser policy allows | Only when someone uses that feature | None; the feature does not work without access. The list is in [`shell-headers.ts`](https://github.com/lolly-tools/lolly-work/blob/main/server/src/api/shell-headers.ts) |
+:::
 
 Beyond this list, the server connects out only for features an operator turns on, such
 as catalogue sources, delivery destinations and AI providers. Pages in the optional
@@ -150,8 +105,8 @@ worker on, `workerImage`. `SHELL_URL` and `SHELL_SHA256` are `shell.url` and
    ```bash
    skopeo copy --all --preserve-digests \
      docker://ghcr.io/lolly-tools/lolly-work-server@sha256:SERVER_DIGEST \
-     docker://registry.example.com/lolly/lolly-work-server:1.1.3
-   skopeo inspect --raw docker://registry.example.com/lolly/lolly-work-server:1.1.3 \
+     docker://registry.example.com/lolly/lolly-work-server:%work{package}
+   skopeo inspect --raw docker://registry.example.com/lolly/lolly-work-server:%work{package} \
      | sha256sum
    ```
 
@@ -177,7 +132,7 @@ worker on, `workerImage`. `SHELL_URL` and `SHELL_SHA256` are `shell.url` and
      content:
        image: registry.example.com/lolly/lolly-work-server@sha256:SERVER_DIGEST
        environment:
-         LW_SHELL_URL: https://mirror.example.com/lolly/1.1.3/shell.tar.gz
+         LW_SHELL_URL: https://mirror.example.com/lolly/%work{package}/shell.tar.gz
      server:
        image: registry.example.com/lolly/lolly-work-server@sha256:SERVER_DIGEST
      db:
@@ -279,7 +234,7 @@ app is a different release, with its own checksum, catalogue key pins and accept
 The project does not publish or qualify such a bundle yet.
 
 When a web app is built with an empty base, the browser asks the instance for `/models/...`.
-Lolly Work (from 1.1.2 onward, including %work{version}) answers from the web app folder when
+Lolly Work answers from the web app folder when
 the files are there, and otherwise passes the request to `instance.modelOrigin` (default
 `https://lolli.li`, see [configuration](configuration.md)). The browser then talks only to the
 instance, and the Lolly Work server talks to the model host. Set `modelOrigin` to `null` when
@@ -288,21 +243,11 @@ the web app has its own models or the installation offers none.
 <!--i:eti-help-->
 ## Operation and support
 
-The packages share the single collaboration owner every Lolly Work deployment has; more
-Kubernetes capacity, a redundant database or a marketplace listing does not add
-application high availability ([why](deployment.md#one-process-owns-live-collaboration)).
-The default package has no Chromium worker, so advertise only the formats the configured
-instance can actually make.
+Every package runs one application process, so more nodes or a redundant database do not make the application highly available ([why](deployment.md#one-process-owns-live-collaboration)). The default package has no Chromium worker, so it cannot make files that need a browser.
 
-Keep the instance environment, signing keys and PostgreSQL data, and check an
-independent restore before an upgrade. Follow
-[keep Lolly Work running](operations.md) and keep the previous server, content and
-configuration together. Recovering from a migration may need a restored database or a
-forward repair; an image downgrade alone is not a recovery procedure.
+Restore a backup before each upgrade, and keep the previous server, content and configuration together. [Keep Lolly Work running](operations.md) has the steps.
 
-Support is through [upstream issues](https://github.com/lolly-tools/lolly-work/issues),
-with best-effort community maintenance. Report vulnerabilities through the
-repository's `SECURITY.md` route.
+Lolly Work is free, open-source software under MPL-2.0. The project takes no hosting fee, and you run the hosting. Ask for help in [upstream issues](https://github.com/lolly-tools/lolly-work/issues), which the community answers when it can. Report a vulnerability as `SECURITY.md` in the repository describes.
 
 ::: note No support contract or certification
 A provider's certification applies only to its own qualified offering, and a listing does

@@ -2,16 +2,146 @@
   "id": "annual-report",
   "name": "Annual report",
   "category": "Reports",
-  "description": "A picture-led cover, flowing pages and a back page.",
+  "description": "A toy library report with a large cover picture, tables and accounts.",
   "values": {
+    "brandLogo": false,
+    "accent": "{color.semantic.primary}",
+    "headingWeight": 700,
     "coverTitle": "Annual report 2026",
-    "coverSubtitle": "A year of building in the open",
-    "coverText": "Northline Studio",
+    "coverSubtitle": "Bramble Street Toy Library",
+    "coverText": "Published in February 2027 for members and funders.",
     "coverImage": {
-      "id": "lolly/demo/sample-landscape"
+      "source": "remote",
+      "id": "https://lolly.tools/tool/design.svg?boxes=%5B%7B%22id%22%3A%22page%22%2C%22kind%22%3A%22frame%22%2C%22x%22%3A0%2C%22y%22%3A0%2C%22w%22%3A1588%2C%22h%22%3A1034%2C%22shape%22%3A%22rect%22%2C%22bg%22%3A%22var(--brand-primary)%22%2C%22clipChildren%22%3Atrue%7D%2C%7B%22id%22%3A%22l1%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A60%2C%22y%22%3A-20%2C%22w%22%3A1700%2C%22h%22%3A1000%2C%22text%22%3A%22Play%22%2C%22fontSize%22%3A760%2C%22fg%22%3A%22var(--brand-on-primary)%22%2C%22pad%22%3A0%2C%22font%22%3A%22display%22%2C%22weight%22%3A800%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22lineHeight%22%3A1%2C%22tracking%22%3A-30%7D%2C%7B%22id%22%3A%22l2%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22box%22%2C%22x%22%3A830%2C%22y%22%3A372%2C%22w%22%3A760%2C%22h%22%3A1219%2C%22shape%22%3A%22rect%22%2C%22bg%22%3A%22transparent%22%2C%22image%22%3A%7B%22source%22%3A%22library%22%2C%22id%22%3A%22lolly%2Fdemo%2Fsample-portrait%22%7D%2C%22fit%22%3A%22contain%22%7D%5D&width=1588&height=1034",
+      "_unresolved": true
     },
-    "coverLogoSize": "large",
-    "accent": "{color.semantic.primary}"
+    "content": [
+      {
+        "kind": "text",
+        "heading": "A busy year on Bramble Street",
+        "body": "We lent **1,840 toys** in 2026, which is 390 more than the year before. Membership grew from 258 families to 312, and for the first time we opened on Wednesday evenings as well as Saturdays.\n\nThe library is one room above the post office. It is run by 27 volunteers, who gave 1,460 hours between them. This report sets out what we lent, what we mended and where the money went.",
+        "width": "wide",
+        "size": "auto",
+        "break": "auto"
+      },
+      {
+        "kind": "image",
+        "image": {
+          "source": "remote",
+          "id": "https://lolly.tools/tool/chart.svg?chartType=bar&data=Month%2CLoans%0AJan%2C118%0AFeb%2C124%0AMar%2C139%0AApr%2C151%0AMay%2C146%0AJun%2C133%0AJul%2C188%0AAug%2C204%0ASep%2C142%0AOct%2C156%0ANov%2C161%0ADec%2C178&heading=Toys+lent+each+month&showAxes=true&showGrid=false&showLegend=false&showValues=true&labelSize=26&valueSize=26&titleSize=40&titleWeight=700&barPadding=0.16&cornerRadius=0&transparentBg=true&width=1400&height=640",
+          "_unresolved": true
+        },
+        "caption": "August was the busiest month, with 204 loans in the school holidays.",
+        "width": "wide",
+        "size": "medium",
+        "break": "auto"
+      },
+      {
+        "kind": "text",
+        "heading": "What families borrowed",
+        "body": "| Kind of toy | Loans |\n|---|---|\n| Building sets | 412 |\n| Puzzles | 351 |\n| Board games | 318 |\n| Ride-ons | 296 |\n| Dressing up | 274 |\n| Outdoor toys | 189 |\n| **Total** | **1,840** |",
+        "width": "column",
+        "size": "auto",
+        "break": "auto"
+      },
+      {
+        "kind": "text",
+        "heading": "The mending table",
+        "body": "Volunteers mend toys on the first Tuesday of each month and finished **214** in the year. Wheels and battery covers were the most common faults.\n\n- 31 toys were past mending and were taken apart for spares\n- 12 puzzles were made whole again with laser-cut pieces\n- 6 members learned to solder",
+        "width": "column",
+        "size": "auto",
+        "break": "auto"
+      },
+      {
+        "kind": "text",
+        "heading": "Wednesday evenings",
+        "body": "We opened from 5 pm to 7 pm every Wednesday from March. By December those two hours brought in a third of all visits. Eleven families who work on Saturdays joined after the change.",
+        "width": "column",
+        "size": "auto",
+        "break": "auto"
+      },
+      {
+        "kind": "text",
+        "heading": "What did not work",
+        "body": "The delivery round in July reached only nine homes and cost more than we planned. We stopped after five weeks. We also lost 17 toys that were never returned, most of them small figures from larger sets.",
+        "width": "column",
+        "size": "auto",
+        "break": "auto"
+      },
+      {
+        "kind": "text",
+        "heading": "Income and spending",
+        "body": "| Income | £ |\n|---|---|\n| Council grant | 8,500 |\n| Memberships, 312 at £20 | 6,240 |\n| Donations | 3,115 |\n| Jumble sale | 1,245 |\n| **Total income** | **19,100** |",
+        "width": "column",
+        "size": "medium",
+        "break": "auto"
+      },
+      {
+        "kind": "text",
+        "heading": "Where it went",
+        "body": "| Spending | £ |\n|---|---|\n| Rent | 7,200 |\n| New toys | 5,380 |\n| Heating and light | 2,260 |\n| Repairs and parts | 1,940 |\n| Insurance | 1,120 |\n| **Total spending** | **17,900** |",
+        "width": "column",
+        "size": "medium",
+        "break": "auto"
+      },
+      {
+        "kind": "text",
+        "heading": "What is left",
+        "body": "We ended the year with £1,200 more than we started with. The committee has set this aside for a second shelf unit and for the rent rise due in June 2027.",
+        "width": "column",
+        "size": "auto",
+        "break": "auto"
+      },
+      {
+        "kind": "text",
+        "heading": "Volunteers",
+        "body": "Nine people joined in 2026 and four moved away. A usual Saturday needs five: two on the desk, two with the toys and one at the door.",
+        "width": "column",
+        "size": "auto",
+        "break": "auto"
+      },
+      {
+        "kind": "image",
+        "image": {
+          "source": "remote",
+          "id": "https://lolly.tools/tool/design.svg?boxes=%5B%7B%22id%22%3A%22page%22%2C%22kind%22%3A%22frame%22%2C%22x%22%3A0%2C%22y%22%3A0%2C%22w%22%3A1412%2C%22h%22%3A1240%2C%22shape%22%3A%22rect%22%2C%22bg%22%3A%22var(--brand-primary)%22%2C%22clipChildren%22%3Atrue%7D%2C%7B%22id%22%3A%22l1%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A56%2C%22y%22%3A10%2C%22w%22%3A1500%2C%22h%22%3A700%2C%22text%22%3A%222%2C000%22%2C%22fontSize%22%3A500%2C%22fg%22%3A%22var(--brand-on-primary)%22%2C%22pad%22%3A0%2C%22font%22%3A%22display%22%2C%22weight%22%3A800%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22lineHeight%22%3A1%2C%22tracking%22%3A-26%7D%2C%7B%22id%22%3A%22l2%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22box%22%2C%22x%22%3A330%2C%22y%22%3A400%2C%22w%22%3A820%2C%22h%22%3A940%2C%22shape%22%3A%22rect%22%2C%22bg%22%3A%22transparent%22%2C%22image%22%3A%7B%22source%22%3A%22library%22%2C%22id%22%3A%22lolly%2Fdemo%2Fsample-character%22%7D%2C%22fit%22%3A%22contain%22%7D%5D&width=1412&height=1240",
+          "_unresolved": true
+        },
+        "caption": "We lent 1,840 toys in 2026. The target for 2027 is 2,000.",
+        "width": "wide",
+        "size": "tall",
+        "break": "page"
+      },
+      {
+        "kind": "text",
+        "heading": "Plans for 2027",
+        "body": "1. Lend 2,000 toys, with at least 150 from the new sensory shelf.\n2. Open on Friday mornings for childminders from April.\n3. Print a picture catalogue so that children can choose before they come.\n4. Find a ground-floor room, because the stairs keep some families away.",
+        "width": "column",
+        "size": "auto",
+        "break": "auto"
+      },
+      {
+        "kind": "text",
+        "heading": "Thank you",
+        "body": "To the post office for the room and the kettle. To Hana Birchall, who has run the mending table since 2021. To every child who brought back a jigsaw with all of its pieces. To the council, whose grant covers the rent and part of the heating.",
+        "width": "column",
+        "size": "auto",
+        "break": "auto"
+      }
+    ],
+    "backHeading": "Come and borrow something",
+    "backText": "Open Wednesdays 5 pm to 7 pm and Saturdays 10 am to 1 pm. Membership is £20 a year for a family.",
+    "backCompany": "Bramble Street Toy Library",
+    "backEmail": "hello@brambletoys.example",
+    "backPhone": "01632 960 418",
+    "backWebsite": "brambletoys.example",
+    "aboutHeading": "Who we are",
+    "aboutText": "A volunteer-run library of about 900 toys. Families borrow up to four at a time and keep them for three weeks.",
+    "backImage": {
+      "source": "remote",
+      "id": "https://lolly.tools/tool/design.svg?boxes=%5B%7B%22id%22%3A%22page%22%2C%22kind%22%3A%22frame%22%2C%22x%22%3A0%2C%22y%22%3A0%2C%22w%22%3A1588%2C%22h%22%3A720%2C%22shape%22%3A%22rect%22%2C%22bg%22%3A%22var(--brand-secondary)%22%2C%22clipChildren%22%3Atrue%7D%2C%7B%22id%22%3A%22l1%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22box%22%2C%22x%22%3A120%2C%22y%22%3A30%2C%22w%22%3A1360%2C%22h%22%3A830%2C%22shape%22%3A%22rect%22%2C%22bg%22%3A%22transparent%22%2C%22image%22%3A%7B%22source%22%3A%22library%22%2C%22id%22%3A%22lolly%2Fdemo%2Fsample-wide%22%7D%2C%22fit%22%3A%22contain%22%7D%5D&width=1588&height=720",
+      "_unresolved": true
+    }
   },
   "galleryCover": true
 }

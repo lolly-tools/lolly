@@ -1,6 +1,6 @@
 # Configure connector origins
 
-This page is for an operator who needs Lolly to reach the organisation's own storage or services, such as a SharePoint tenant, an S3 bucket or a WebDAV server. List the exact origins, rebuild the frontend and deploy the web server header that contains them. If a line in **Settings → Connected services** sent you here, pass this page to the person who runs your Lolly.
+Let Lolly reach your organisation's own storage and services, such as a SharePoint tenant, an S3 bucket or a WebDAV server. List the exact origins, rebuild the web app and deploy its new web server header. If **Settings → Connected services** sent you here, pass this page to the person who runs your Lolly.
 
 <!--i:eti-shield-check-->
 ## What is allowed by default
@@ -9,7 +9,7 @@ The default policy permits the fixed public Google, Microsoft Graph, Dropbox and
 
 **Connected services** in Settings follows the list, in the web, desktop and mobile apps:
 
-- **S3 bucket, Nextcloud / WebDAV and Mastodon** are offered once the list holds an origin of your own. In the mobile app, Mastodon goes through the Share menu instead.
+- **S3 bucket, Nextcloud / WebDAV and Mastodon** are offered once the list has an origin of your own. In the mobile app, Mastodon goes through the Share menu instead.
 - **Bluesky** needs `https://bsky.social` or your own server's origin.
 - **Discord** needs `https://discord.com`.
 
@@ -32,7 +32,7 @@ VITE_CONNECTOR_ORIGINS="https://storage.example.com https://tenant.sharepoint.co
 - **No secrets.** Never paste a token or a signed URL into this setting.
 
 ::: note Settings do not approve an origin
-Typing an address in Settings does not approve its origin; only this list does. One origin of your own is enough to show the forms, so a form can also appear for a server that is not on the list. Lolly then refuses to contact that server.
+Typing an address in Settings does not approve its origin; only this list does. One origin of your own is enough to show the forms, so a form can also appear for a server that is not on the list. Lolly then does not contact that server.
 :::
 
 <!--i:eti-upload-->
@@ -41,17 +41,17 @@ Typing an address in Settings does not approve its origin; only this list does. 
 ::: timeline
 - <!--i:sliders--> **Set the variable** on the frontend build.
 - <!--i:box--> **Rebuild and sign the frontend.** Native builds include the list inside the app, so a native policy change needs a newly built and signed frontend; it never changes an installed app's permissions at runtime.
-- <!--i:document--> **Render the web server's header file.** Run `node scripts/configure-connector-origins.ts INPUT OUTPUT` with the variable set. It accepts any configuration file that declares a `connect-src` policy and changes only `connect-src`. Review the rendered file.
+- <!--i:document--> **Render the web server's header file.** Run `node scripts/configure-connector-origins.ts INPUT OUTPUT` with the variable set. It accepts any configuration file that has a `connect-src` policy and changes only `connect-src`. Review the rendered file.
 - <!--i:server--> **Deploy the rendered file and reload the server.** Setting the build variable alone does not change the headers a host sends. Validate the configuration before reloading. The app's files and their signed receipt stay unchanged.
 - <!--i:globe--> **Save local work and reopen the app,** because a browser keeps the policy it loaded with the page.
 :::
 
-Each deployment shape takes the list its own way:
+How to set the list depends on your host:
 
 - **Sovereign Helm profile:** set `connectorOrigins`, an array of exact HTTPS DNS origins. The rendered policy is part of the workload configuration checksum.
 - **Web container:** pass `VITE_CONNECTOR_ORIGINS` as a public build argument; the image renders nginx in its isolated verification stage.
 - **YunoHost:** the `csp_extra_connect_src` setting belonged to the discontinued static `lolly_ynh` package. [Lolly Work for YunoHost](/info/work-install.html#7-yunohost), the YunoHost package from 1.2.0, serves the app under a fixed policy and has no setting for extra connector origins.
-- **Lolly Work:** where the ingress in front of an instance cannot replace response headers, list the same origins in `instance.connectorOrigins` ([configuration](/info/work-configuration.html#instance)). The served app's `connect-src` gains them, and nothing else changes.
+- **Lolly Work:** where the ingress in front of an instance cannot replace response headers, list the same origins in `instance.connectorOrigins` ([configuration](/info/work-configuration.html#instance)). This adds them to the served app's `connect-src`.
 - **RPM or public VM:** install the rendered nginx file through the deployment's normal configuration process, and validate nginx before reloading.
 - **Development servers** apply the same connection policy plus their exact development WebSocket origin.
 

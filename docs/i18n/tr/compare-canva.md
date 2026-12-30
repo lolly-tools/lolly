@@ -1,8 +1,8 @@
 # Lolly ve Canva
 
-_Son denetim: 28 Eylül 2026._
+Lolly; sosyal medya gönderileri, slaytlar, el ilanları ve bir markaya uyan diğer dosyalar için Canva'ya açık kaynaklı bir alternatiftir. Ücretsizdir, hesap istemez ve kendi cihazında çalışır. Geniş bir hazır şablon ve stok görsel kitaplığı istiyorsan Canva daha uygundur.
 
-Ekibin Canva'da sosyal medya gönderileri, slaytlar ve el ilanları yapıyorsa bu sayfa Lolly'nin nerede aynı işi yaptığını ve Canva'nın nerede daha uygun olduğunu anlatır.
+_Son denetim: 28 Eylül 2026._
 
 <!--i:eti-award-->
 ## Canva neyi daha iyi yapar

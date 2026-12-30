@@ -1,8 +1,8 @@
 # Lolly e Canva
 
-_Ultima verifica: 28 settembre 2026._
+Lolly è un'alternativa open source a Canva per post social, slide, volantini e altri file che seguono un brand. È gratis, non richiede un account e funziona sul tuo dispositivo. Canva è più adatto quando vuoi una grande libreria di modelli pronti e immagini stock.
 
-Se il tuo team crea post social, slide e volantini in Canva, questa pagina spiega dove Lolly svolge lo stesso lavoro e dove Canva è più adatto.
+_Ultima verifica: 28 settembre 2026._
 
 <!--i:eti-award-->
 ## Cosa fa meglio Canva

@@ -1,8 +1,8 @@
 # Lolly et les API de rendu
 
-_Dernière vérification : 5 novembre 2026._
+Lolly crée des images à partir de modèles sur ton propre ordinateur, en CI ou sur un serveur que tu contrôles. Tu peux l'utiliser à la place d'une API hébergée comme Bannerbear ou Placid. [Quitter une API de rendu hébergée](/info/work-move-from-render-api.html) donne les étapes.
 
-Si tu génères des images à partir de modèles via une API, cette page indique ce qui change lorsque tu exécutes cette production sur ton propre appareil, en CI ou sur un serveur que tu contrôles. [Migrer depuis une API de rendu hébergée](/info/work-move-from-render-api.html) donne les étapes.
+_Dernière vérification : 5 novembre 2026._
 
 <!--i:eti-award-->
 ## Ce que les API de rendu hébergées font mieux
@@ -19,11 +19,11 @@ Si c'est le fonctionnement que tu souhaites, ces services sont un choix judicieu
 <!--i:eti-home-->
 ## Ce que l'auto-hébergement t'apporte
 
-- **Ton contenu reste sur tes systèmes.** Les entrées, les ressources et les sorties résident sur l'infrastructure que tu as choisie. Le rendu sur un appareil ou en CI n'a besoin d'aucun service.
-- **Les règles sont dans l'outil.** Les couleurs, la typographie, les logos et les entrées verrouillées viennent de ton [design system](/info/brand-studio.html), donc l'appelant ne peut changer que ce que tu autorises. [Lolly Work](/info/compare.html#what-runs-where) applique la visibilité des outils et les politiques d'entrée à chaque requête.
-- **Le même outil partout.** Un outil effectue le rendu à partir des mêmes entrées sur un ordinateur portable, dans une tâche CI ou sur un serveur. Les personnes peuvent modifier le même outil dans l'application.
-- **Des enregistrements que tu détiens.** Des [accusés de rendu](/info/work-renders.html#evidence-and-identity), une piste d'audit et Content Credentials lorsque tu configures une identité de signature.
-- **Open source et sans facturation à l'usage.** Tu exécutes le code et ne paies que ta propre infrastructure.
+- **Ton contenu reste sur tes systèmes.** Les entrées, les ressources et les fichiers produits sont stockés sur l'infrastructure que tu as choisie. Un rendu sur un appareil ou en CI n'a besoin d'aucun service.
+- **Les règles sont dans l'outil.** Les couleurs, la typographie, les logos et les entrées verrouillées viennent de ton [design system](/info/brand-studio.html), donc celui qui appelle l'outil ne peut changer que ce que tu autorises. [Lolly Work](/info/compare.html#what-runs-where) applique à chaque requête la visibilité des outils et les politiques d'entrée.
+- **Le même outil partout.** Un outil fait son rendu à partir des mêmes entrées sur un ordinateur portable, dans une tâche CI ou sur un serveur. Les gens peuvent modifier le même outil dans l'application.
+- **Des enregistrements que tu gardes.** Des [reçus de rendu](/info/work-renders.html#evidence-and-identity), une piste d'audit et des Content Credentials quand tu configures une identité de signature.
+- **Open source et sans compteur.** Tu exécutes le code et tu ne paies que ta propre infrastructure.
 
 Tu prends en charge le travail que ces services font pour toi. Un serveur durable a besoin d'une base de données persistante et d'un stockage des sorties. Les outils qui ont besoin d'un navigateur nécessitent le worker Chromium. [Installer Lolly Work](/info/work-install.html) décrit les deux.
 

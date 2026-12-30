@@ -1466,6 +1466,13 @@
       "owner": "tests"
     },
     {
+      "file": "tests/docs-locale-page.test.ts",
+      "fullName": "a built English page in Arabic has the note, the EN marks and Arabic links",
+      "reason": "built /info/ar output is absent",
+      "capability": "docs-build",
+      "owner": "tests"
+    },
+    {
       "file": "tests/docs-masthead.test.ts",
       "fullName": "every docs page carries the sections once, in the bar; the landing carries them in its page",
       "reason": "no built /info on disk - run `pnpm run build:info`",
@@ -1483,6 +1490,20 @@
       "file": "tests/docs-landing-fragment.test.ts",
       "fullName": "every built /info landing wraps its body in the .docs-landing fragment marker",
       "reason": "no built /info on disk (run pnpm run build:info) - enforced where the site is built",
+      "capability": "docs-build",
+      "owner": "tests"
+    },
+    {
+      "file": "tests/docs-meta-descriptions.test.ts",
+      "fullName": "no two pages share a description",
+      "reason": "no built /info on disk",
+      "capability": "docs-build",
+      "owner": "tests"
+    },
+    {
+      "file": "tests/docs-meta-descriptions.test.ts",
+      "fullName": "the guides, formats, conversions, music and specification are all read",
+      "reason": "no built /info on disk",
       "capability": "docs-build",
       "owner": "tests"
     },
@@ -1518,6 +1539,34 @@
       "file": "tests/docs-nav-budget.test.ts",
       "fullName": "a page shows its trail over the title and ends with Previous and Next in rail order",
       "reason": "no built /info on disk - run `pnpm run build:info`",
+      "capability": "docs-build",
+      "owner": "tests"
+    },
+    {
+      "file": "tests/docs-structured-data.test.ts",
+      "fullName": "a date in the sitemap or on a page is a day that has passed",
+      "reason": "no built /info on disk",
+      "capability": "docs-build",
+      "owner": "tests"
+    },
+    {
+      "file": "tests/docs-structured-data.test.ts",
+      "fullName": "every English page has breadcrumbs that lead to pages",
+      "reason": "no built /info on disk",
+      "capability": "docs-build",
+      "owner": "tests"
+    },
+    {
+      "file": "tests/docs-structured-data.test.ts",
+      "fullName": "no address in the agent files is missing from the site",
+      "reason": "no built /info on disk",
+      "capability": "docs-build",
+      "owner": "tests"
+    },
+    {
+      "file": "tests/docs-structured-data.test.ts",
+      "fullName": "the app and Lolly Work are described with their released versions",
+      "reason": "no built /info on disk",
       "capability": "docs-build",
       "owner": "tests"
     },
@@ -1679,13 +1728,6 @@
       "file": "tests/docs-md-links.test.ts",
       "fullName": "no built docs page links a relative .md target or into plans/",
       "reason": "no built /info on disk - run `pnpm run build:info`",
-      "capability": "docs-build",
-      "owner": "tests"
-    },
-    {
-      "file": "tests/docs-meta-descriptions.test.ts",
-      "fullName": "descriptions are not all the same site-wide sentence",
-      "reason": "no built /info on disk",
       "capability": "docs-build",
       "owner": "tests"
     },

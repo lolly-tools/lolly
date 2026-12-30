@@ -60,7 +60,7 @@ Lolly đặt quy tắc thương hiệu có thể dùng lại vào công cụ: m�
 
 Kiểm tra công cụ một lần giúp việc sản xuất lặp lại dễ hơn, vì mỗi đầu ra kế thừa quy tắc bố cục của nó. Nội dung chữ, hình ảnh tải lên và quyền sử dụng vẫn có thể cần kiểm tra, và Lolly Work cung cấp danh mục dùng chung cùng các bước phê duyệt cho việc đó. Với nhóm sáng tạo, công cụ là hàng rào bảo vệ: bạn vẫn mang đến dữ liệu, nội dung chữ và hình ảnh, và công cụ giữ mọi kết quả đúng chuẩn thương hiệu.
 
-![Toàn bộ công việc của người tạo: gõ các từ. Kiểu chữ, màu sắc và khoảng cách đã được quyết định khi công cụ được tạo](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DHello&width=1440&height=900&dpi=192&waitMs=2000&walker=1&format=svg&filename=aud-rules-in-the-tool)
+![Công cụ Wordmark với chữ Form trong ô văn bản và logo chữ màu hồng đã hoàn chỉnh bên cạnh các điều khiển](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DForm%26weight%3D700%26size%3D320%26tracking%3D-10%26style%3Daccent-dot%26color%3D%257Bcolor.semantic.primary%257D%26accent%3D%257Bcolor.semantic.secondary%257D%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522spring%2522%257D&width=1240&height=640&dpi=192&waitMs=2000&walker=1&format=svg&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=aud-rules-in-the-tool)
 
 Ba điểm khác biệt nữa:
 
@@ -75,7 +75,9 @@ Thiết kế táo bạo vẫn có chỗ trong các giới hạn bảo vệ. Bả
 <!--i:eti-stamp-->
 ## Đổi mới theo xác suất, mở rộng theo tính tất định
 
-Hầu hết lời chào mời về "sáng tạo bằng AI" đặt mô hình ở sai phía của một ranh giới lâu đời. Người chép sách và người vẽ trang trí bản thảo đã định rõ ranh giới ấy. Bạn tự do với bản phác thảo, nơi có thể thử mọi thứ và chưa chốt điều gì. Rồi bạn đến máy in, nơi chốt kết quả. Nghệ thuật nằm trong bản phác thảo, và máy in đưa nó đi xa, còn tác phẩm in ra có thể được tin cậy vì máy in giữ lời hứa qua mỗi lượt in.
+**Lolly tiết kiệm thời gian, sự chú ý và token.** Mô hình có thể giúp bạn với tệp đầu tiên, còn công cụ làm những tệp tiếp theo mà không cần mô hình.
+
+Hầu hết lời chào mời về “sáng tạo bằng AI” đặt mô hình ở sai phía của một ranh giới lâu đời. Người chép sách và người vẽ minh họa bản thảo đã vạch ra ranh giới ấy. Bạn thoải mái với bản phác thảo, nơi có thể thử mọi thứ và chưa chốt điều gì. Rồi bạn đến máy in, nơi mọi thứ được chốt. Nghệ thuật nằm ở bản phác thảo, máy in là cách nghệ thuật đi xa, và bản in đáng tin vì lượt in nào cũng như nhau.
 
 Lolly là máy in đó. Hãy dùng bất cứ thứ gì bạn thích để lên ý tưởng, một mô hình, một nhà thiết kế hay một bản vẽ nháp, nhưng khi ý tưởng phải trở thành nhiều tệp, nó đi qua một hệ thống kết xuất giống nhau ở mọi lần, từ đầu vào mà ai cũng có thể đọc lại. So sánh bên trên thực chất nói về ai làm cho bước chốt đó có thể lặp lại.
 
@@ -84,12 +86,12 @@ Lolly là máy in đó. Hãy dùng bất cứ thứ gì bạn thích để lên 
 <!--i:eti-tag-->
 ## Miễn phí mãi mãi
 
-**Nếu kết xuất trên thiết bị của bạn, nó miễn phí mãi mãi.** Bộ máy, lớp vỏ, công cụ và định dạng đều là mã nguồn mở, và phiên bản đã phát hành không thể bị thu hồi. Lolly Work cũng là mã nguồn mở. Tổ chức trả tiền cho hạ tầng và hoạt động vận hành mà mình chọn, không có phí giấy phép phần mềm theo chỗ ngồi hay lượt kết xuất khi tự lưu trữ. [Hỏi & đáp](/info/faq.html) kể câu chuyện đằng sau cam kết.
+**Nếu kết xuất trên thiết bị của bạn thì miễn phí mãi mãi.** Engine, các shell, công cụ và định dạng đều là nguồn mở, và phiên bản đã phát hành không thể bị thu hồi. Lolly Work cũng là nguồn mở. Tổ chức trả tiền cho hạ tầng và việc vận hành mà mình chọn, không có phí giấy phép phần mềm theo người dùng hay theo lượt kết xuất khi tự lưu trữ. [Câu hỏi và trả lời](/info/faq.html) kể rõ bối cảnh.
 
 <!--i:eti-map-pin-->
 ## Nội dung của bạn nằm ở đâu
 
-Công việc sáng tạo trong Lolly có thể chạy trên phần cứng bạn sở hữu, và token thiết kế, phông chữ, logo, công cụ của nó là những tệp bạn có thể giữ. Với Lolly Work, dự án dùng chung, tài nguyên, chính sách và bản ghi kiểm toán nằm trong bộ lưu trữ do tổ chức của bạn cấu hình. [Niềm tin](/info/trust.html) giải thích vì sao điều đó quan trọng, còn [Chính sách quyền riêng tư](/info/privacy.html) và [Tự kiểm chứng](/info/verify-yourself.html) cho phép bạn kiểm tra tuyên bố thay vì chỉ tin lời chúng tôi.
+Công việc sáng tạo trong Lolly chạy được trên phần cứng bạn sở hữu, còn token thiết kế, phông chữ, logo và công cụ là những tệp bạn giữ được. Với Lolly Work, dự án dùng chung, tài sản, chính sách và bản ghi kiểm toán nằm trong bộ lưu trữ do tổ chức của bạn cấu hình. [Tin cậy](/info/trust.html) giải thích vì sao điều đó quan trọng, còn [Chính sách quyền riêng tư](/info/privacy.html) và [Tự xác minh](/info/verify-yourself.html) giúp bạn kiểm chứng.
 
 <!--i:eti-grid-->
 ## Theo từng công cụ

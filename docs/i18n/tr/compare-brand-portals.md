@@ -1,8 +1,8 @@
 # Lolly ve marka portalları
 
-_Konumlandırma güncellendi: 31 Ekim 2026. Sağlayıcı yeteneği örneği denetlendi: 28 Eylül 2026._
+Lolly'yi kuruluşunun kullandığı Bynder, Frontify, Marq veya Brandfolder gibi bir marka portalıyla birlikte kullanabilirsin. Onaylı varlıklar portalda kalır, insanlar yeni dosyaları Lolly'de hazırlar. Lolly Work, kendi sunucunda oturum açma, inceleme ve kurallar ekler.
 
-Kuruluşun onaylı varlıklarını Bynder, Frontify, Marq veya Brandfolder'da tutuyorsa bu sayfa o portalı Lolly ve Lolly Work ile karşılaştırır. İnsanların marka varlıklarını nasıl bulduğunu ve bunlardan nasıl yeni dosyalar yaptığını kapsar.
+_Konumlandırma güncellendi: 31 Ekim 2026. Sağlayıcı yeteneği örneği denetlendi: 28 Eylül 2026._
 
 <!--i:eti-folder-shared-->
 ## Mevcut portalını koruma

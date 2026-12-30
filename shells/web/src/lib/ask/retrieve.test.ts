@@ -20,7 +20,7 @@ globalThis.localStorage = dom.window.localStorage;
 let indexBody: unknown = [];
 globalThis.fetch = (async () => ({ ok: true, json: async () => indexBody })) as unknown as typeof fetch;
 
-const { retrieveDocsSections, retrieveProviderHits } = await import('./retrieve.ts');
+const { rankAskLexical, retrieveDocsSections, retrieveProviderHits } = await import('./retrieve.ts');
 const { _resetDocsIndexCache } = await import('../search/docs-index.ts');
 const { registerProvider, resetProviders } = await import('../search/registry.ts');
 const { tokenize } = await import('../search/match.ts');
@@ -39,6 +39,27 @@ test('docs sections rank heading > title > body, best first, capped', async () =
   assert.ok(hits[0]!.score > hits[1]!.score && hits[1]!.score > hits[2]!.score);
   const capped = await retrieveDocsSections(tokenize('colour'), 2);
   assert.equal(capped.length, 2);
+});
+
+test('a whole word leads a longer word, a page is found by its keywords and a section leads its page', async () => {
+  const first = async (question: string, records: unknown[]) => {
+    indexBody = records;
+    _resetDocsIndexCache();
+    const [hit] = await retrieveDocsSections(tokenize(question), 1);
+    return hit && `${hit.rec.p}#${hit.rec.a}`;
+  };
+  assert.equal(await first('how do I connect a library', [
+    { p: 'story', t: 'How a team connected a library', h: '', a: '', x: '' },
+    { p: 'setup', t: 'Library setup', h: 'Onboarding', a: 'onboarding', x: 'Connect a library with a key.' },
+  ]), 'setup#onboarding');
+  assert.equal(await first('make a flyer', [
+    { p: 'other', t: 'Other', h: 'Something', a: 'something', x: 'make' },
+    { p: 'design', t: 'Lolly Design', h: '', a: '', x: 'Make a layout.', k: 'poster, flyer' },
+  ]), 'design#');
+  assert.equal(await first('batch', [
+    { p: 'batch', t: 'Batch', h: '', a: '', x: '' },
+    { p: 'batch', t: 'Batch', h: 'Start', a: 'start', x: '' },
+  ]), 'batch#start');
 });
 
 test('question punctuation preserves technical terms', async () => {
@@ -67,6 +88,18 @@ test('natural-language questions strip stopwords and match content terms (OR, no
   const hits = await retrieveDocsSections(tokenize('how do I export a transparent png'), 5);
   assert.ok(hits.length >= 1, 'a full question must still find its section');
   assert.equal(hits[0]!.rec.h, 'Transparency');
+});
+
+test('each language drops its own question words, and leads with its own pages', async () => {
+  const { prepareRecords } = await import('../search/docs-index.ts');
+  const entries = prepareRecords([
+    { p: 'd', t: 'Ich und einen', h: 'Wie einen', a: 'wie', x: 'wie ich einen' },
+    { p: 'e', t: 'QR code', h: 'QR code', a: 'qr-en', x: 'Make a QR code.', e: 1 },
+    { p: 'f', t: 'Loslegen', h: 'Code', a: 'qr-de', x: 'Der QR-Code entsteht im Browser.' },
+  ]);
+  const ids = (lang: 'de' | 'fr') => rankAskLexical(entries, tokenize('Wie erstelle ich einen QR Code?'), lang).map((h) => h.rec.p);
+  assert.deepEqual(ids('de'), ['f', 'e']);
+  assert.ok(ids('fr').includes('d'), 'another language keeps the words that are not its own');
 });
 
 test('coverage wins: matching more content terms outranks a single strong-field hit', async () => {

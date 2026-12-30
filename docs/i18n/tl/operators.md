@@ -1,31 +1,69 @@
 # Pamahalaan
 
-Tumatakbo ang Lolly sa device ng bawat tao. Para ang mga pahinang ito sa sinumang nagpapatakbo ng **Lolly Work**, ang open-source na server ng proyekto para sa organisasyon, para sa sign-in, mga pinagsasaluhang proyekto, pinamamahalaang asset, review at server job.
+Patakbuhin ang team sa **Lolly Work**, ang open-source na server na nagdaragdag ng sign-in, mga shared project, brand library at mga approval sa Lolly.
 
-Magsimula sa [Gamitin ang Lolly sa organisasyon mo](/info/organisation.html) para makita kung ano ang makukuha ng mga miyembro, o sa [Arkitektura ng Lolly Work](/info/work-overview.html) para malaman kung ano ang ginagawa ng server.
+![Listahan ng presyo na may sariling logo ng partner, nakabukas sa Lolly](/info/shots/work/partner-template-tool.svg)
 
-<!--i:eti-lock-->
-## Itakda ang access at policy
+Presyo ang tinype ng partner na ito. Pinunan ng Lolly Work ang logo at contact nila, at naka-lock ang natitirang bahagi ng sheet.
 
-- Sinasaklaw ng [Pagsisimulang gumamit & Pamamahala](/info/adoption-governance.html) ang rollout at papel ng mga patakaran ng brand.
-- Sinasaklaw ng [Pagkakakilanlan at mga session](/info/work-identity.html) ang sign-in at group mapping. Ipinapaliwanag ng [Mga role at pahintulot](/info/work-permissions.html) ang mga role, pahintulot at proteksyon para sa may-ari.
-- Sinasaklaw ng [Policy at pamamahala](/info/work-governance.html) ang mga tool overlay, naka-lock na input at policy. Sinasaklaw ng [Pamahalaan ang AI policy ng organisasyon](/info/work-ai-policy.html) ang mga approval at limitasyon sa pagpapatakbo.
-- Sinasaklaw ng [Mga kontrol sa data ng account](/info/work-account-lifecycle.html) at [Storage at lifecycle ng data ng Lolly Work](/info/work-data-lifecycle.html) ang mga export, pag-alis ng miyembro, pagpapanatili ng data at mga limitasyon ng mga ito.
-- Sinasaklaw ng [Mga profile, brand at configuration ng tool](/info/configuration.html) kung aling mga tool at design system ang kasama sa build ng Lolly.
+## Ano ang ginagawa ng admin
 
-<!--i:eti-link-->
-## Ikonekta ang mga asset at i-review ang gawa
+- ![Ang People page, na may button na Invite people](/info/shots/work/people-directory.svg) **[Mag-imbita ng mga tao](/info/work-invitations.html)** Magpadala ng link at piliin ang mga grupo ng tao.
+- ![Ang Links page, na may button na Revoke para sa bawat link](/info/shots/work/share-links.svg) **[Ihinto ang ibinahaging link](/info/work-sharing.html)** Bawiin ang kahit anong link sa workspace.
+- ![Ang Tool policy page, na may panuntunan para sa bawat tool](/info/shots/work/tool-policy.svg) **[I-lock ang tool](/info/work-governance.html)** Itakda ang logo, isang kulay o isang laki.
+- ![Ang Templates page ng isang partner program](/info/shots/work/partner-programme-templates.svg) **[Mag-publish ng template](/info/work-partner-templates.html)** Piliin kung aling mga partner ang puwedeng gumamit ng template.
 
-- Ipinapaliwanag ng [Gamitin ang Lolly sa umiiral mong DAM](/info/use-with-dam.html) ang awtoridad ng pinagmulan at konektadong paggawa. Itinatala ng [Salaysay ng SUSE Brandfolder](/info/suse-brandfolder.html) ang isang karanasan sa pagsisimulang gumamit. Sinasaklaw ng [Magplano ng paglipat ng DAM](/info/dam-transition.html) ang opsyonal na paglipat sa hinaharap.
+[Buksan ang pampublikong demo](/info/start/what-lolly-work-does-today.html#try-the-demo) at mag-sign in bilang sample na marketer o admin. Inililista ng [Roles at grants](/info/work-permissions.html) kung ano ang puwedeng gawin ng bawat role. Para magpatakbo ng sarili mong server, magsimula sa [Pag-deploy](/info/operate.html).
 
-- Sinasaklaw ng [Pangangasiwa ng design system](/info/work-design-system-administration.html) ang imbentaryo ng mga pinagmulan, mga na-review na pagbabago at rollback.
-- Sinasaklaw ng [Catalog at nilalaman](/info/work-catalog.html) ang mga pinagsasaluhang asset at mga patakaran sa pagpapakita. Ibinibigay ng [Mga gabay sa provider](/info/work-provider-guides.html) ang mga kinakailangan sa setup at pag-verify ng bawat pinagmulang platform.
-- Sinasaklaw ng [Mga approval](/info/work-approvals.html) ang sunod-sunod na review at paghihiwalay ng mga tungkulin. Sinasaklaw ng [Pag-render at pagbabahagi](/info/work-sharing.html) ang mga link at server output.
-- Sinasaklaw ng [Mag-imbita ng agent sa dokumento](/info/work-document-agents.html) ang access sa dokumento na limitado ang saklaw, pag-expire at pagbawi. Hindi nagbibigay ng access sa deployment o imprastraktura ang imbitasyon.
+<!--i:eti-checklist-->
+## Araw-araw
+
+::: steps
+- <!--i:eti-users--> **[Mag-imbita ng mga tao](/info/work-invitations.html)** Magpadala ng link at piliin kung ano ang puwedeng gawin ng bawat isa.
+- <!--i:eti-images--> **[Magkonekta ng library](/info/work-provider-guides.html)** Gamitin ang mga file sa DAM, drive o bucket mo.
+- <!--i:eti-badge-check--> **[Mag-approve ng gawa](/info/work-approvals.html)** Itakda kung sino ang nag-aapruba, at sa anong pagkakasunod.
+- <!--i:eti-building--> **[Mag-set up ng mga partner](/info/work-run-a-partner-programme.html)** Ibigay sa bawat kumpanya ang mga template mo na may sarili nilang logo.
+- <!--i:eti-refresh--> **[Mag-update](/info/work-operations.html)** Basahin ang abiso sa console, pagkatapos ay mag-upgrade.
+- <!--i:eti-history--> **[Mag-backup](/info/work-operations.html#backup-and-restore)** I-restore ang bawat backup nang isang beses para mapatunayang gumagana ang kopya.
+:::
+
+## Mga file na ginagawa ng team
+
+::: try foyer-sign lineup-screen crew-certificate
+:::
 
 <!--i:eti-search-->
-## Hanapin ang susunod na gawain
+## Lahat ng gabay
 
-- Nasa [Gumawa](/info/creators.html) ang mga malikhaing gawain at playbook ng team.
-- Sinasaklaw ng [Mag-deploy](/info/operate.html) ang pag-install at pagpapanatili ng Lolly at Lolly Work server. Hiwalay ang configuration ng instance sa content profile ng tao.
-- Ipinapaliwanag ng [Tiwala](/info/trust.html) ang mga daloy ng data, lagda at hangganan ng seguridad.
+::: cols
+## Mga tao at access
+
+- [Sign-in at mga session](/info/work-identity.html)
+- [Roles at grants](/info/work-permissions.html)
+- [Mga kontrol sa data ng account](/info/work-account-lifecycle.html)
+- [Mag-imbita ng agent](/info/work-document-agents.html)
+
+## Rules
+
+- [Pag-adopt at pamamahala](/info/adoption-governance.html)
+- [Patakaran at pamamahala](/info/work-governance.html)
+- [Patakaran sa AI](/info/work-ai-policy.html)
+- [Ano ang kasama sa build](/info/configuration.html)
+- [Saan iniimbak ang data](/info/work-data-lifecycle.html)
+
+## Brand library
+
+- [Gamitin ang DAM na mayroon ka na](/info/use-with-dam.html)
+- [Catalog at content](/info/work-catalog.html)
+- [Mga design system](/info/work-design-system-administration.html)
+- [Planuhin ang paglipat ng DAM](/info/dam-transition.html)
+- [Paano ginagamit ng SUSE ang Brandfolder](/info/suse-brandfolder.html)
+
+## Output
+
+- [Magbahagi ng mga render at link](/info/work-sharing.html)
+- [Mga team project](/info/work-team-projects.html)
+- [Mga render job at batch](/info/work-renders.html)
+- [Mga destinasyon ng paghahatid](/info/work-delivery.html)
+- [Automation API](/info/work-automation-api.html)
+:::

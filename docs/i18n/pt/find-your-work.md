@@ -1,63 +1,55 @@
 # Encontre e recupere seu trabalho
 
-Encontre um design que você nunca salvou, um arquivo que baixou, a versão da semana passada ou seu trabalho depois que o navegador foi limpo. Comece pela tabela.
-
-O trabalho pessoal fica no navegador ou app em que você o criou, naquele dispositivo, a menos que você ative o [Sync](/info/sync.html). Uma organização que usa o Lolly Work opcional também mantém **Team projects** no servidor dela.
+O Lolly guarda seu trabalho no navegador ou app que você usou. Encontre o seu caso na tabela:
 
 | O que você fez | Onde procurar |
 |---|---|
-| Pressionou **Save as** ou **Save** | **Projects** |
-| Pressionou **Download** | Os downloads do seu navegador e uma cópia em **Assets** |
-| Nenhum dos dois, em uma [ferramenta que salva enquanto você trabalha](#which-tools-save-as-you-work) | **Projects** e **History** |
-| Nenhum dos dois, em uma ferramenta que não salva | Apenas a aba em que você trabalhou, até fechá-la |
-| Apagou no app | **Trash**, em **Projects**, **Assets** ou **Settings → Storage**, por 30 dias |
+| Pressionou **Salvar como** ou **Salvar** | [**Projetos**](#find-something-you-saved) |
+| Pressionou **Baixar** | Na sua [pasta de downloads](#find-a-file-you-downloaded) e em **Ativos** |
+| Não salvou, em uma [ferramenta que salva enquanto você trabalha](#which-tools-save-as-you-work) | **Projetos** e [**Histórico**](#go-back-to-an-earlier-version) |
+| Não salvou, em outra ferramenta | Na aba em que você trabalhou, até fechá-la |
+| Excluiu no app | [**Lixeira**](#get-back-something-you-deleted), por 30 dias |
 
 ::: figure find-your-work-places
-Onde seu trabalho fica: o armazenamento do próprio navegador guarda Projects, History e Trash; os downloads vão para as pastas do seu dispositivo; o Sync e um arquivo de backup são as cópias fora do navegador.
+Onde o Lolly guarda seu trabalho
 :::
 
-::: details Encontre trabalho compartilhado no Lolly Work (opcional)
-Abra o Lolly da sua organização, entre e procure em **Projects → Team projects**. Essa instância contém sessões compartilhadas e mostra aquelas às quais você tem acesso. Entrar em outro dispositivo pode restaurar o acesso a essas sessões. Entrar não restaura sua biblioteca pessoal nem o backup do dispositivo.
+Com o [Sync](/info/sync.html) ligado, seus outros dispositivos também têm o seu trabalho.
 
-Em uma [colaboração de trabalho](/info/collaborate.html#collabs-through-lolly-work-optional), espere por **Saved to work** antes de sair. Se um projeto compartilhado não aparecer, confira se você está conectado à instância certa e pergunte ao operador sobre acesso ou retenção. Limpar os dados do navegador remove as cópias locais, sem remover a cópia no servidor da organização. Veja [Use o Lolly na sua organização](/info/organisation.html).
+::: details Encontrar trabalho compartilhado no Lolly Work (opcional)
+Faça login no Lolly da sua organização e procure em **Projetos → Projetos de equipe**. Você vê as sessões a que tem acesso, em qualquer dispositivo. Fazer login não traz de volta seu trabalho pessoal.
+
+Em uma [colaboração de trabalho](/info/collaborate.html#collabs-through-lolly-work-optional), espere por **Saved to work** antes de sair. Se faltar um projeto compartilhado, confira se você está no espaço de trabalho certo e pergunte ao operador sobre o acesso. Limpar os dados do navegador não remove a cópia no servidor da organização.
 :::
 
 <!--i:eti-search-->
 ## Encontre algo que você salvou
 
-1. Pressione **Home** no canto superior esquerdo da ferramenta.
-2. Abra a aba **Projects** no topo da tela inicial (o ícone de pasta no celular).
-3. Tudo o que você salvou em **My library** está na primeira tela. Cada projeto é uma pasta. Para pesquisar em todas as pastas, digite em **Search all projects…** no rodapé da tela.
+1. Pressione **Início** no canto superior esquerdo da ferramenta.
+2. Abra a aba **Projetos**, um ícone de pasta no celular.
+3. Abra a pasta do projeto ou digite na barra de busca na parte de baixo da tela.
 
-Um item recebe o nome de arquivo que você digitou no painel de exportação. Sem um nome de arquivo, recebe o nome da ferramenta, como **QR Code**. Abrir o item restaura todas as configurações. Para salvar um trabalho novo, veja [Salvando & continuando](/info/using.html#saving-continuing).
+Um item tem o nome de arquivo que você digitou ou, se não digitou nenhum, o nome da ferramenta. Abrir um item traz de volta todas as configurações.
 
-::: note Não está em Projects?
-- Pode estar em **Trash**: veja [Recupere algo que você apagou](#get-back-something-you-deleted).
-- Outro navegador, uma janela privada ou outro dispositivo começa vazio, a menos que você use o [Sync](/info/sync.html) ou [transfira seu trabalho](#move-your-work-to-another-device).
-- Se você só pressionou **Download**, veja [Encontre um arquivo que você baixou](#find-a-file-you-downloaded).
-:::
+Se você não encontrar um item:
 
-::: details Trabalhando com Projects
-Você também pode abrir a tela **Projects** em **Settings → Storage → Saved sessions → Organise in Projects**. Ela funciona como um gerenciador de arquivos:
+- Procure na [Lixeira](#get-back-something-you-deleted).
+- A busca em uma pasta abrange aquela pasta e as subpastas. Escolha **Search all projects** para procurar no resto.
+- Outro navegador, uma janela privada ou outro dispositivo começa vazio. Use o [Sync](/info/sync.html) ou [mova seu trabalho](#move-your-work-to-another-device).
+- Confira qual conta e qual espaço de trabalho estão abertos.
 
-![Projects antes de salvar qualquer coisa: os blocos New folder, New asset e Templates, o relógio de History no canto superior direito e a barra Search all projects no rodapé](/t/url-shot?url=%2F%23%2Fp&width=1440&height=900&dpi=192&waitMs=1200&walker=1&format=svg&localize=1&dark=1&filename=projects)
-<!--
-SHOT NOTE (projects): build-docs-shots.ts gives every shot a fresh browser
-context with no storage seeding, so this frame is always the empty Projects
-root. The alt says so. Revisit (and re-caption) if the pipeline gains a
-storage-seeding hook.
--->
+::: details Trabalhar em Projetos
 
-- <!--i:folder--> **Pastas dentro de pastas.** Coloque sessões salvas em pastas e pastas dentro de pastas, em qualquer profundidade. Crie ou renomeie uma pasta, ou arraste um bloco para uma pasta para movê-lo. Uma trilha de navegação leva você de volta aos níveis anteriores. Sessões salvas sem pasta ficam na raiz de **Projects**.
-- <!--i:clock--> **Ordene do seu jeito.** **View options**, o botão de controles deslizantes no canto superior direito, oferece **Grid** ou **List** e ordena por **Name**, **Date added**, **Last modified** (o padrão), **Size** e, dentro de uma pasta, **By tool**. As pastas sempre vêm primeiro. Sessões e pastas são ordenadas dentro dos respectivos grupos.
-- <!--i:document--> **Guarde trabalhos novos diretamente.** **New asset** abre o seletor compartilhado. Escolha **Templates** para começar com um template salvo. Abra o template para editar ou pressione **+ Add** para salvar uma criação nova na hora.
-- <!--i:checklist--> **Seleção múltipla (desktop).** Marque a caixa de seleção de um bloco, arraste uma caixa de seleção sobre uma área vazia ou use **Shift/Cmd-click**. Para abrir o menu de contexto de um bloco, **clique com o botão direito** nele. A barra de seleção oferece **Render selection**, **Move to…**, **New folder** e **Delete** (para Trash). **Edit together** abre de duas a oito sessões de ferramenta única lado a lado, com uma só barra lateral. **Edit as sheet** abre uma seleção de qualquer tamanho ou combinação como linhas na grade de processamento em lote.
-- <!--i:download--> **Renderize uma pasta ou seleção inteira.** **Render folder** exporta cada sessão salva em uma pasta e suas subpastas como um único `.zip` com a mesma hierarquia. **Render selection** faz o mesmo com uma seleção múltipla. Uma sessão única é renderizada em seu próprio arquivo.
-- <!--i:link--> **Vá direto ao trabalho salvo de uma ferramenta.** Marque uma ou mais ferramentas na galeria Tools e escolha **View sessions** na barra de seleção. Projects passa a mostrar apenas as sessões feitas com essas ferramentas. **Clear** restaura a visualização completa.
-- <!--i:link--> **Compartilhe uma sessão salva.** Clique com o botão direito em uma sessão (no celular, pressione **•••** no bloco dela) e escolha **Share link**. O link reabre a sessão com as mesmas configurações. Imagens do seu dispositivo não viajam com um link. Para a caixa Share completa, veja [Compartilhando seu trabalho](/info/using.html#sharing-your-work).
-- <!--i:pentool--> **Renomeie ou copie uma sessão.** O mesmo menu tem **Rename**, **Duplicate** (uma cópia na mesma pasta) e **Move to…**.
+- **Pastas.** Coloque sessões em pastas e pastas dentro de pastas. Arraste um bloco até uma pasta ou escolha **Mover para…**. Uma mensagem oferece então **Desfazer**.
+- **Opções de exibição**, o botão com controles deslizantes no canto superior direito, tem **Grade**, **Cartão** e **Lista**. Ordene por nome, data de adição, última modificação, tamanho ou, em uma pasta, por ferramenta.
+- **Novo recurso** abre o seletor. Escolha **Modelos** para começar por um modelo salvo.
+- **Selecionar vários** no computador: marque blocos, arraste uma caixa ao redor deles ou use Shift e clique. Depois escolha **Renderizar seleção**, **Mover para…**, **Nova pasta** ou **Excluir**.
+- **Editar juntos** abre de duas a oito sessões lado a lado. **Editar como planilha** abre qualquer seleção como linhas na grade do Batch.
+- **Renderizar pasta** exporta todas as sessões de uma pasta e das subpastas em um único `.zip`.
+- **O menu de um bloco** tem **Compartilhar link**, **Renomear**, **Duplicar** e **Mover para…**. Clique com o botão direito no bloco ou, no celular, pressione **•••**. Um link não inclui imagens do seu dispositivo. Veja [Compartilhar seu trabalho](/info/using.html#sharing-your-work).
+- **Ver sessões** mostra só o trabalho feito com algumas ferramentas. Antes, marque as ferramentas na galeria.
 
-![O popover View options em Projects: Layout com Grid e List e Sort by definido como Last modified, ao lado de um botão que inverte a ordem](/t/url-shot?url=%2F%23%2Fp&width=900&height=700&dpi=192&waitMs=1400&drive=click%3A.projects-viewopts&cropSelector=.projects-viewmenu&walker=1&format=svg&dark=1&filename=misc-projects-sort)
+![Opções de exibição em Projetos](/t/url-shot?url=%2F%23%2Fp&width=900&height=700&dpi=192&waitMs=1400&drive=click%3A.projects-viewopts&cropSelector=.projects-viewmenu&walker=1&format=svg&dark=1&filename=misc-projects-sort)
 <!--
 SHOT NOTE (misc-projects-sort): trigger button confirmed as
 `.filter-fab.projects-viewopts` in views/projects.ts (openViewOpts() is bound
@@ -83,63 +75,61 @@ not visible in the closed menu, so the alt does not list them.
 <!--i:eti-refresh-->
 ## Se você fechou a aba ou saiu da ferramenta
 
-O que volta depende de como você saiu e da ferramenta:
-
-- **Você fechou a aba ou voltou em outro momento.** O trabalho não salvo se perde, exceto nas [ferramentas que salvam enquanto você trabalha](#which-tools-save-as-you-work). Abra esse trabalho em **Projects**.
-- **Você recarregou a página na mesma aba.** Suas configurações voltam pelo endereço da página. Nas ferramentas que não salvam enquanto você trabalha, o endereço não guarda imagens e arquivos do seu dispositivo nem texto de uma linha com mais de 150 caracteres, então eles não voltam.
-- **Você pressionou Home ou o botão de voltar no canto superior esquerdo.** Se você mudou algo desde a última vez que salvou, baixou ou copiou, uma caixa **Unsaved edits** pergunta se quer salvar antes. **Save & leave** salva o trabalho e leva você a **Projects** ou de volta à pasta do projeto de onde abriu o trabalho. **Leave anyway** descarta suas alterações. Um item salvo volta ao último salvamento, e uma criação que você nunca salvou sai de **Projects**. **Cancel** mantém você na ferramenta.
+- **Você fechou a aba.** O trabalho não salvo se perde, exceto nas [ferramentas que salvam enquanto você trabalha](#which-tools-save-as-you-work). Abra esse trabalho em **Projetos**.
+- **Você recarregou a página.** Suas configurações voltam. Em uma ferramenta que não salva enquanto você trabalha, as imagens e os arquivos do seu dispositivo se perdem, assim como textos de uma linha com mais de 150 caracteres.
+- **Você pressionou Início ou o botão de voltar no app.** O Lolly pergunta sobre as edições não salvas. **Save & leave** as salva, e **Sair mesmo assim** as descarta.
 
 ::: warning Fechar a aba não pede confirmação
-Fechar a aba, recarregar e usar o botão Voltar do próprio navegador nunca pede confirmação. Para garantir, pressione **Save as** ou **Save** no painel de exportação antes de sair de uma ferramenta.
+Fechar a aba, recarregar e usar o botão Voltar do próprio navegador nunca pedem confirmação. Pressione **Salvar como**, ou **Salvar** no painel de exportação, antes de sair de uma ferramenta.
 :::
 
-Quando a recuperação automática não está disponível, uma nota ao lado dos controles de edição diz o que guardar:
-
-- Em uma ferramenta que trabalha com um arquivo que você traz, salve suas configurações e guarde também os arquivos originais.
-- Em uma ferramenta de gravação ou um utilitário sem a ação Save, salve ou baixe o resultado antes de sair.
-- Os apps para desktop e celular avisam quando você precisa salvar manualmente.
-- Em uma colaboração privada, a pessoa que convidou guarda o documento e seu histórico, incluindo as alterações da outra pessoa. A pessoa que entrou trabalha em uma cópia temporária e deve salvar uma cópia separada antes que a sessão termine.
-
-::: note Saiu sem salvar por engano?
-Nas ferramentas que salvam enquanto você trabalha, History guarda uma cópia das edições descartadas por 30 dias. Abra a página **History**, encontre-as em **Changes** e pressione **Open as a copy**. Nas outras ferramentas, as alterações se perdem.
-:::
+**Se você escolheu Sair mesmo assim por engano**, abra a página **Histórico**, encontre as edições em **Alterações** e pressione **Abrir como cópia**. O Histórico guarda edições descartadas por 30 dias, só nas ferramentas que salvam enquanto você trabalha.
 
 ::: details Quais ferramentas salvam enquanto você trabalha
-No app web, toda ferramenta que cria um documento salva enquanto você trabalha, como Lolly Design, Lolly Chart, QR Code, Text e Lolly Sandbox. Estas ferramentas não salvam:
+No app web, toda ferramenta que cria um documento salva enquanto você trabalha, como Lolly Design, Lolly Chart, Text e QR Code. Sua primeira mudança adiciona o trabalho a **Projetos**.
 
-- ferramentas que trabalham com um arquivo que você traz, como Redact, Sign ou Convert Image, porque o Lolly nunca guarda uma cópia desse arquivo;
-- ferramentas que gravam da sua câmera, microfone ou tela, como Record, Lolly Screen Capture e Lolly Voice Recorder;
-- uma ferramenta sem nada para mudar, como Countdown.
+Estas não salvam enquanto você trabalha:
 
-Nas outras ferramentas, sua primeira alteração guarda o trabalho em **Projects** como se você tivesse salvado. As alterações seguintes são guardadas assim que a ferramenta termina de desenhar. Uma criação não salva fica em Projects depois que você fecha a aba e reabre com as alterações marcadas como não salvas.
+- ferramentas que trabalham em um arquivo que você traz, como Redact ou Sign. O Lolly nunca guarda uma cópia desse arquivo.
+- ferramentas que gravam, como Record e Lolly Screen Capture
+- uma ferramenta sem nada para mudar, como Countdown
+- os apps para computador e celular
+- qualquer ferramenta enquanto você trabalha ao vivo com outra pessoa
 
-**Leave anyway** ainda descarta essas alterações. Abrir a ferramenta de novo pela tela inicial começa uma nova criação; abra a anterior em Projects.
+Abrir a ferramenta de novo pela tela inicial começa uma nova criação. Abra a anterior em **Projetos**.
 
-3D e Lolly Darkroom salvam enquanto você trabalha, mas não guardam um arquivo que você carrega neles, como um modelo 3D ou uma LUT. History e **Save** guardam o nome, o tipo e o tamanho do arquivo, sem guardar o arquivo. Quando você abre o trabalho de novo, uma nota diz qual é o arquivo, e a ferramenta funciona sem ele até que você o carregue novamente. Guarde seus arquivos originais.
+**3D e Lolly Darkroom** não guardam um arquivo que você carrega neles, como um modelo 3D ou uma LUT. Guarde o original, porque a ferramenta pede esse arquivo de novo.
 
-Com o [Sync](/info/sync.html) ativado, uma criação guardada dessa forma vai para seus outros dispositivos. As versões dela ficam no dispositivo em que foram feitas.
+**Com o Sync ligado**, o trabalho vai para seus outros dispositivos. As versões anteriores ficam no dispositivo em que foram feitas.
 
-Se uma criação estiver aberta em duas abas e você salvar nas duas, o último salvamento é mantido. O trabalho substituído fica em **Protected drafts** no History da criação, com **Open draft as a copy**.
+**Em duas abas**, fica o último salvamento. O outro trabalho aparece em **Rascunhos protegidos** no Histórico, com **Abrir rascunho como cópia**.
+:::
 
-Isso funciona apenas no app web, não nos apps para desktop ou celular, nem enquanto você trabalha ao vivo com outra pessoa.
+::: details Quando você precisa salvar por conta própria
+Uma nota ao lado dos controles de edição mostra o que guardar.
+
+- **Uma ferramenta que trabalha no seu arquivo:** salve suas configurações e guarde o arquivo original.
+- **Uma ferramenta de gravação ou um utilitário sem Salvar:** salve ou baixe o resultado antes de sair.
+- **Uma colaboração privada em que você entrou:** você tem uma cópia temporária. Salve a sua antes que a sessão termine. Quem convidou você fica com o documento e o histórico dele.
 :::
 
 <!--i:eti-download-->
 ## Encontre um arquivo que você baixou
 
-Em um navegador, **Download** entrega o arquivo ao navegador. O navegador salva o arquivo na pasta de downloads (geralmente **Downloads**) ou pergunta onde salvar. O Lolly não recebe a informação de onde o arquivo foi salvo, então procure na lista de downloads do navegador.
+Procure na lista de downloads do navegador. O Lolly não é informado sobre onde o navegador colocou o arquivo.
 
-Se nenhum arquivo apareceu, confira o painel de exportação enquanto ainda está na ferramenta. Abaixo de **Download**, uma linha informa o nome do arquivo e o horário, com **Retry download**. No Chrome, Edge e em outros navegadores Chromium, a linha também oferece **Save file…** para escolher uma pasta. A linha e seu arquivo ficam disponíveis até você sair da ferramenta, recarregar ou exportar de novo.
+Se nenhum arquivo apareceu, pressione **Tentar o download de novo**, abaixo de **Baixar**, antes de sair da ferramenta. No Chrome, no Edge e em outros navegadores Chromium, **Salvar arquivo…** permite escolher uma pasta.
 
-O Lolly também guarda duas coisas depois de cada download:
+O Lolly também guarda:
 
-- **Uma cópia do arquivo**, em **Assets**, dentro de **Your uploads**, enquanto **Save my renders to my library** estiver ativado em **Settings → Your renders** (**Settings** fica no rodapé da tela inicial). A configuração começa ativada. Um vídeo ou arquivo com mais de 50 MB pede confirmação antes, e um zip não é copiado.
-- **As configurações que você usou**, nos últimos 24 downloads. **Recent exports**, abaixo do trabalho salvo em **Projects**, reabre a ferramenta com essas configurações. Imagens e arquivos que você adicionou do seu dispositivo não são incluídos. A mesma lista fica em **Settings → Activity & stats → Latest exports** e na aba **Changes** de **History**.
+- **Uma cópia do arquivo**, em **Ativos**, na seção **Seus uploads**. Para um vídeo ou um arquivo com mais de 50 MB, o app pergunta antes, e um zip não é copiado. Para interromper as cópias, desligue **Salvar minhas renderizações na minha biblioteca** em **Configurações → Preferências → Suas renderizações**.
+- **As configurações dos seus últimos 24 downloads**, em **Exportações recentes**, dentro de **Projetos**. Imagens e arquivos do seu dispositivo não estão incluídos.
 
-::: details Nos apps para desktop e celular
-- **App para desktop:** **Download** salva em uma pasta **Lolly** dentro da sua pasta **Downloads**, sem caixa de diálogo. A linha abaixo de **Download** diz onde o arquivo foi salvo, como "Salvo em Downloads/Lolly", com **Show in folder**. **Open Exports Folder**, no menu **Window** ou **Exports**, abre a pasta a qualquer momento. Um arquivo com o mesmo nome de um anterior é salvo como "name (1)".
-- **iPhone e iPad:** o arquivo é salvo no app **Files**, em **Lolly**, e o painel de compartilhamento se abre. A linha abaixo de **Download** diz "Salvo em Files → Lolly".
-- **Android:** o menu de compartilhamento se abre. Escolha para onde o arquivo vai.
+::: details Nos apps para computador e celular
+
+- **Computador:** os arquivos vão para uma pasta **Lolly** dentro da sua pasta **Downloads**. Pressione **Mostrar na pasta** abaixo de **Baixar** ou escolha **Open Exports Folder** no menu **Window** ou **Exportações**. Um segundo arquivo com o mesmo nome é salvo como “name (1)”.
+- **iPhone e iPad:** imagens e vídeos vão para **Fotos**. Todos os arquivos também ficam no app **Arquivos**, em **Lolly**. O Lolly pode adicionar itens a Fotos, mas não consegue ler a sua biblioteca. Para outros arquivos, ou sem permissão, abre o menu de compartilhamento. Para mudar a permissão, abra **Ajustes → Apps → Lolly → Fotos** no seu dispositivo.
+- **Android:** abre o menu de compartilhamento. Escolha para onde o arquivo vai.
 
 No iPhone, iPad e Android, um arquivo novo substitui um anterior com o mesmo nome.
 :::
@@ -147,32 +137,35 @@ No iPhone, iPad e Android, um arquivo novo substitui um anterior com o mesmo nom
 <!--i:eti-history-->
 ## Volte a uma versão anterior
 
-- **Durante esta visita:** **Undo** volta pelas suas últimas 100 alterações, até você sair da ferramenta ou recarregar. Veja [Desfazer e refazer](/info/using.html#undo-and-redo).
-- **Nas [ferramentas que salvam enquanto você trabalha](#which-tools-save-as-you-work):** as versões anteriores de cada criação são guardadas.
-- **Tudo no dispositivo:** com o [Sync](/info/sync.html) ativado, **Restore an earlier copy**, em **Settings → Connected services**, restaura uma das últimas sete cópias diárias ou a cópia anterior à sua última aplicação. Tudo neste dispositivo passa a corresponder a essa cópia.
+Em [ferramentas que salvam enquanto você trabalha](#which-tools-save-as-you-work):
 
-Para abrir uma versão anterior:
+1. Pressione **Histórico**, o botão de relógio ao lado de **Desfazer** e **Refazer**. No celular, pressione antes **•••**.
+2. Encontre a versão pela data e hora.
+3. Pressione **Abrir como cópia**. A cópia fica em **Projetos**, e o trabalho que estava aberto continua igual.
 
-1. Pressione **History**, o botão de relógio ao lado de **Undo** e **Redo**. No Lolly Design, **History** fica na barra superior. No celular, pressione **•••** e depois **History**. Em ferramentas sem **Undo**, como Text e Lolly Sandbox, **History** fica ao lado de **Home** no canto superior esquerdo.
-2. Encontre a versão pela data e hora. As linhas **Automatic checkpoint** são registradas enquanto você trabalha; as linhas **Saved version** são os momentos em que você salvou.
-3. Pressione **Open as a copy**. A versão abre como uma nova criação, e a que estava aberta fica como estava. A cópia fica em **Projects**, com "(cópia)" depois do nome.
+Para guardar uma versão, pressione **Name version**, digite um nome e pressione **Keep milestone**.
 
-Para guardar uma versão com um nome, pressione **Name version**, digite um nome e pressione **Keep milestone**. As versões nomeadas são listadas na página **History**, em **Milestones**.
+Em qualquer ferramenta, **Desfazer** volta pelas suas últimas 100 mudanças até você sair da ferramenta ou recarregar a página. Com o Sync ligado, [**Restaurar uma cópia anterior**](/info/sync.html#how-sync-keeps-your-work-safe) devolve tudo no dispositivo a um dia anterior.
 
-::: details O painel History e a página History
-O painel **History** também lista linhas **Recovered work**, e **Protected drafts** guarda suas edições mais recentes entre pontos de controle, com **Open draft as a copy**. **Lolly Compare** e **Check assets** ajudam você a escolher antes de abrir uma cópia. Mude **This creation** para **All history on this device** para ver todas as criações.
+::: details O painel Histórico e a página Histórico
+**O painel.** No Lolly Design, **Histórico** fica na barra superior. Em ferramentas sem **Desfazer**, fica ao lado de **Início**.
 
-Os pontos de controle automáticos ficam mais espaçados com o tempo: um por minuto na última hora, um por hora no último dia, um por dia por 30 dias e depois um por semana. Todas as versões salvas e nomeadas são mantidas. Apagar uma criação também move suas versões para **Trash**, e **Delete forever** as remove.
+- As linhas **Checkpoint automático** são criadas enquanto você trabalha. As linhas **Versão salva** são os momentos em que você salvou.
+- **Rascunhos protegidos** tem suas edições mais recentes entre um checkpoint e outro.
+- **Lolly Compare** e **Verificar ativos** ajudam você a escolher uma versão.
+- **Todo o histórico neste dispositivo** mostra todas as criações.
 
-Quando o armazenamento de History fica cheio, os pontos de controle automáticos mais antigos de criações que você não abriu por 30 dias são removidos primeiro. Mesmo assim, um salvamento é sempre mantido. Ele é gravado como o trabalho atual, e History informa que esse salvamento não é guardado como versão. **Settings → Storage** mostra quanto espaço History usa.
+**A página.** No app web, pressione o botão de relógio no canto superior direito da tela inicial ou abra `#/history`.
 
-A página **History** (`#/history`) abrange todas as criações neste navegador. Para abrir a página, pressione o botão de relógio no canto superior direito da tela inicial ou de **Projects**, escolha **Saved sessions** no menu do perfil (no celular, o botão redondo com o logo no canto superior direito) ou pressione **Open app history** no painel History de uma ferramenta. Os apps para desktop e celular não têm uma página History. Neles, o botão de relógio da tela inicial e **Saved sessions** abrem **Your recent work**: suas sessões salvas e exportações mais recentes, com um link para Projects.
+- **Recentes** tem suas criações, com **Retomar**.
+- **Alterações** tem checkpoints, downloads e resultados do Convert. Um download tem **Reopen settings**.
+- **Milestones** tem as versões com nome.
 
-- **Recent** lista suas criações, com as mais recentes primeiro e **Resume**.
-- **Changes** reúne pontos de controle, downloads e resultados do Convert em uma linha do tempo. Um download tem **Reopen settings**.
-- **Milestones** lista as versões nomeadas.
+Nos apps para computador e celular, o botão de relógio abre **Seu trabalho recente**, com suas últimas sessões salvas e exportações.
 
-Cada criação é um bloco com sua imagem. **Grid** ou **List** muda o layout. Filtre por projeto, ferramenta e data (em **Filters** no celular). O menu de um bloco (clique com o botão direito ou mantenha pressionado) oferece **Resume**, **Versions**, **Show in Projects** e **Move to Trash**. Para remover vários, selecione-os e escolha **Move to Trash**, que oferece Undo.
+**Por quanto tempo as versões são guardadas.** O Lolly guarda um checkpoint automático por minuto na última hora, um por hora no último dia, um por dia durante 30 dias e depois um por semana. As versões salvas e as que têm nome ficam todas. Excluir uma criação leva as versões dela para a **Lixeira**.
+
+Quando o Histórico está cheio, o Lolly remove primeiro os checkpoints automáticos mais antigos de criações que você não abre há 30 dias. Um salvamento ainda fica como o trabalho atual, e o Histórico mostra uma nota se não conseguiu guardá-lo como versão.
 :::
 
 <!--i:eti-folder-move-->
@@ -180,74 +173,68 @@ Cada criação é um bloco com sua imagem. **Grid** ou **List** muda o layout. F
 
 | Para | Use |
 |---|---|
-| Manter seus dispositivos sincronizados | **Sync across devices**, em **Settings → Connected services**: veja [Sincronize seus dispositivos](/info/sync.html) |
-| Transferir tudo uma vez | **Export my data** e **Import data…**, abaixo |
-| Entregar um design ou um projeto | Um arquivo `.lolly`: **Export**, depois **Share**, depois **Download .lolly**; para um projeto inteiro, **Download project (.lolly)** no menu da pasta. Pressione **Open** no outro dispositivo. Veja [O arquivo .lolly](/info/using.html#the-lolly-file) |
+| Manter seus dispositivos iguais | [Sync](/info/sync.html) |
+| Mover tudo uma vez | **Exportar meus dados**, abaixo |
+| Enviar um design ou projeto | [Um arquivo .lolly](/info/using.html#the-lolly-file) |
 
-Um link de compartilhamento leva suas configurações, mas não as imagens ou os arquivos que você adicionou do seu dispositivo.
+1. No dispositivo antigo, abra **Configurações → Preferências → Armazenamento** e pressione **Exportar meus dados** em **Mover para outro dispositivo**. Você recebe um único arquivo `.zip`.
+2. Copie o arquivo para o dispositivo novo.
+3. No dispositivo novo, pressione **Importar dados…** no mesmo lugar, escolha o arquivo e pressione **Importar**.
 
-::: note A importação adiciona conteúdo e não apaga nada
-Pastas, favoritos e templates do arquivo são adicionados aos que já estão no outro dispositivo. Quando um item salvo está nos dois, a cópia salva mais recentemente é mantida. Seus dados e configurações naquele dispositivo ficam como estão. Os vazios são preenchidos a partir do arquivo. **Bring it to this device**, no Sync, funciona da mesma forma.
-:::
+A importação não apaga nada. Quando os dois dispositivos têm o mesmo item, fica o salvo mais recentemente. Seus dados no dispositivo novo ficam, e os campos vazios são preenchidos.
 
-Para transferir tudo uma vez:
+::: details O que há no arquivo de backup
 
-1. No dispositivo antigo, abra **Settings → Storage** e, em **Move to another device**, pressione **Export my data**. O Lolly baixa um arquivo `.zip` cujo nome começa com `LollyTools-`.
-2. Transfira o arquivo por USB, e-mail para você mesmo, AirDrop ou uma pasta compartilhada.
-3. No dispositivo novo, abra **Settings → Storage**, pressione **Import data…**, escolha o arquivo e pressione **Import**.
+- **No arquivo:** seu perfil, pastas, Lixeira, modelos e favoritos; sessões salvas; imagens, fontes e logotipos enviados; cópias dos seus downloads; sistemas de design; preferências; resultados do Convert; e o histórico de versões do app web.
+- **Fora do arquivo:** logins, chaves, a frase-senha do Sync, a lista de downloads recentes, downloads offline e modelos de IA.
+- **O histórico de versões** está só neste arquivo, não no Sync nem em um arquivo `.lolly`. Se o histórico for grande demais, os checkpoints automáticos mais antigos ficam de fora, e a exportação mostra quantos.
+- **Uma cópia do Sync** também abre com **Importar dados…**. Uma cópia criptografada pede a sua frase-senha.
+- **Export my data & render everything** adiciona um segundo zip, com cada sessão salva como um arquivo pronto.
+- **O app de terminal** tem um formato de backup próprio, que os outros apps não conseguem ler.
 
-::: note O que fica para trás
-Os acessos a contas, as chaves e a frase-senha de sincronização ficam em cada dispositivo. A lista de downloads recentes, os downloads offline e os modelos de IA não são transferidos por nenhum meio. O histórico de versões só é transferido em um arquivo **Export my data**, não pelo Sync nem por um `.lolly`. Quando o histórico é grande demais para um arquivo, os pontos de controle automáticos mais antigos ficam de fora e a linha de exportação informa quantos. Você pode baixar e abrir uma cópia que o Sync guarda no seu armazenamento ou escolher a cópia em **Import data…**, como um arquivo de backup. Uma cópia criptografada pede sua frase-senha.
-:::
-
-::: details O que o arquivo de backup contém
-O arquivo se chama `LollyTools-<First>-<Last>-<YYYY-MM-DD>-<n>.zip`. As partes do nome vêm do seu perfil e são omitidas se não estiverem definidas. `<n>` conta as exportações feitas no mesmo dia. Ele contém seu perfil, com suas pastas, Trash, templates e favoritos; todas as sessões salvas com suas miniaturas; suas imagens, fontes e logos enviados e as cópias dos seus downloads; seus sistemas de design; suas preferências (tema, largura da barra lateral, estatísticas de atividade local); versões salvas e resultados do Convert; e, no app web, o histórico de versões das suas criações.
-
-O cache do catálogo não é incluído. O dispositivo novo baixa o cache de novo. Cada parte tem uma soma de verificação, então a importação detecta um arquivo danificado durante a transferência. As sessões salvas voltam a se vincular às imagens importadas. Os apps web, para desktop e celular leem o mesmo arquivo. O app de terminal grava um backup próprio mais simples, que este formato não lê. **Export my data & render everything** gera o mesmo arquivo mais um segundo zip com cada sessão salva renderizada no seu formato de saída. O formato completo está em [Transferência de dados](/info/data-transfer.html).
+[Transferência de dados](/info/data-transfer.html) descreve o formato por inteiro.
 :::
 
 <!--i:eti-globe-->
 ## Se você limpar os dados do navegador
 
-No app web, o Lolly guarda tudo no armazenamento do navegador para este site: trabalhos salvos, imagens, fontes, sistemas de design, histórico de versões e downloads offline. Limpar os dados deste site no navegador remove tudo isso, e o Lolly não pode recuperar nada. O que resta é o que já saiu do navegador: arquivos que você baixou, um arquivo **Export my data**, uma cópia do [Sync](/info/sync.html) e links que você compartilhou.
-
-::: warning Antes de limpar os dados do navegador
-Pressione **Export my data** em **Settings → Storage** e guarde o arquivo em outro lugar.
+::: warning Limpar os dados deste site remove seu trabalho
+O Lolly não consegue trazer seu trabalho de volta. Antes, pressione **Exportar meus dados** em **Configurações → Preferências → Armazenamento** e guarde o arquivo em outro lugar.
 :::
 
-Quando o app inicia, o Lolly pede ao navegador que não limpe seu armazenamento quando o dispositivo ficar com pouco espaço, e o navegador decide. Em **Settings → Available offline**, uma linha que começa com **Protected** significa que o navegador concordou. "O navegador pode limpar os downloads se o dispositivo ficar com pouco espaço" significa que não concordou, e **Protect downloads** pede de novo.
+Você perde o trabalho salvo, imagens, fontes, sistemas de design, o histórico de versões e os downloads offline. Você ainda tem os arquivos que baixou, um arquivo de **Exportar meus dados**, uma cópia do [Sync](/info/sync.html) e os links que compartilhou.
 
-Se o navegador não concordou, ele pode limpar os trabalhos salvos e os downloads quando faltar espaço, então guarde um arquivo **Export my data** recente.
+![Armazenamento nas Configurações, em um celular](/t/url-shot?url=%2F%23%2Fprofile%3Ffocus%3Dstorage-section&width=430&height=1600&dpi=192&waitMs=2400&css=.welcome-dialog%2C.personalize-nudge%2C.store-selbar%2C.profile-row-value%2C.profile-group-value%2C%23store-hero-num%2C%23store-headroom%7Bdisplay%3Anone%7D&format=svg&waitSelector=%5Bdata-store-group%3Dmove%5D&drive=click%3A%5Bdata-store-group%3Dwork%5D%3Esummary%3Bclick%3A%5Bdata-store-group%3Dcaches%5D%3Esummary&walker=1&cropSelector=%23storage-section&dark=1&filename=pv-storage-clear)
 
-**Settings → Storage** mostra quanto espaço cada tipo de dado usa. A linha **History** conta pontos de controle automáticos, suas prévias e rascunhos de recuperação. **Remove automatic checkpoints older than 30 days** libera esse espaço e mantém as versões salvas e nomeadas. **Clear cache** remove os arquivos baixados do catálogo, que são baixados de novo quando necessário. **Clear all my data** pede que você digite uma palavra, desativa o Sync e remove tudo o que o Lolly guarda neste navegador: seu perfil e suas configurações, sessões salvas com seu histórico e Trash, uploads, fontes e sistemas de design, o registro de downloads, resultados do Convert, modelos de IA baixados e cópias offline. Os arquivos que você baixou ficam onde você os salvou. O app então inicia como em uma primeira visita.
+**Limpar todos os meus dados**, no fim de Armazenamento, pede que você digite uma palavra e desliga o Sync. Depois remove do navegador as mesmas coisas, além do seu perfil, das configurações, da Lixeira, dos resultados do Convert e dos modelos de IA.
 
-![O cartão de armazenamento em uma tela com largura de celular: todas as categorias de dados no dispositivo nomeadas, com o botão Clear all my data no rodapé](/t/url-shot?url=%2F%23%2Fprofile%3Ffocus%3Dstorage-section&width=430&height=1600&dpi=192&waitMs=2400&css=.welcome-dialog%2C.personalize-nudge%2C.store-selbar%2C.profile-row-value%2C.profile-group-value%2C%23store-hero-num%2C%23store-headroom%7Bdisplay%3Anone%7D&format=svg&waitSelector=%5Bdata-store-group%3Dmove%5D&drive=click%3A%5Bdata-store-group%3Dwork%5D%3Esummary%3Bclick%3A%5Bdata-store-group%3Dcaches%5D%3Esummary&walker=1&cropSelector=%23storage-section&dark=1&filename=pv-storage-clear)
+**Quando falta espaço**, o navegador pode limpar o armazenamento do Lolly por conta própria. Para pedir que ele guarde seu trabalho, abra **Configurações → Preferências → Disponível offline** e pressione **Proteger downloads**. Se aparecer **Protected** ali, o navegador aceitou. Se não, mantenha uma exportação recente.
 
-Nos apps para desktop e celular, as sessões salvas são arquivos na pasta de dados do próprio app, e todo o resto fica no armazenamento do próprio app. Limpar um navegador web não afeta esses dados.
+Limpar um navegador não afeta os apps para computador e celular. [Configurações](/info/dashboard.html#storage) tem os botões que liberam espaço.
 
-::: details Onde os apps para desktop e celular guardam as sessões salvas
-Um arquivo por sessão salva, em uma pasta `saved-state`:
+::: details Onde os apps para computador e celular guardam as sessões salvas
+Há um arquivo para cada sessão salva, em uma pasta `saved-state`:
 
 - macOS: `~/Library/Application Support/tools.lolly.Desktop/saved-state/`
 - Windows: `%APPDATA%\tools.lolly.Desktop\saved-state\`
 - Linux: `~/.local/share/tools.lolly.Desktop/saved-state/` ou o mesmo caminho em `$XDG_DATA_HOME`
-- iPhone, iPad e Android: dentro do armazenamento do próprio app, que o app Files não mostra
+- iPhone, iPad e Android: o armazenamento do próprio app, que o app Arquivos não mostra
 
-Imagens, sistemas de design e a lista de downloads recentes ficam no armazenamento interno do app, não nessas pastas. O app de terminal e a linha de comando leem a mesma pasta `saved-state`: veja [Onde ficam as sessões salvas](/info/cli-reference.html#where-saved-sessions-live).
+As imagens das sessões ficam em `saved-state/previews/`. As imagens enviadas e os sistemas de design ficam no armazenamento interno do app. O app de terminal e a linha de comando [leem a mesma pasta](/info/cli-reference.html#where-saved-sessions-live).
 :::
 
 <!--i:eti-trash-->
 ## Recupere algo que você apagou
 
-Apagar uma sessão salva, uma pasta, um dos seus uploads ou uma das suas fontes no app move o item para **Trash** por 30 dias, onde quer que você o apague: **Projects**, **Assets**, **Settings → Storage** ou a lista de sessões salvas de uma ferramenta. Uma pasta e todo o seu conteúdo vão para Trash como uma única entrada. Uma sessão mantém seu histórico de versões em Trash. Logo depois de apagar, uma mensagem oferece **Undo**. Mais tarde:
+Pressione **Desfazer** na mensagem que aparece depois de uma exclusão. Mais tarde, em até 30 dias:
 
-1. Abra **Trash**: o bloco **Trash** em **Projects**, o botão **Trash** em **Assets → Your uploads** ou a linha **Trash** em **Settings → Storage**. Os três abrem a mesma lista.
-2. Pressione **Restore** ao lado do item. Ele volta para sua pasta, e uma fonte recupera as funções que tinha no sistema de design.
+1. Abra a **Lixeira** em **Projetos**, em **Ativos → Seus uploads** ou em **Configurações → Preferências → Armazenamento**.
+2. Pressione **Restaurar** ao lado do item. Ele volta para a pasta em que estava.
 
-**Delete forever** remove um item de vez. **Empty Trash** pede confirmação antes e depois remove todos os itens de Trash. Itens com mais de 30 dias são removidos de vez.
+Sessões salvas, pastas, uploads e fontes vão para a Lixeira, e uma sessão mantém ali o histórico de versões. **Excluir para sempre** e **Esvaziar lixeira** removem os itens de vez.
 
 ::: warning Algumas exclusões são imediatas
-Apagar um sistema de design, um logo ou sua foto de perfil não move o item para Trash. A linha de comando e o app de terminal também apagam imediatamente.
+Um sistema de design, um logotipo ou sua foto de perfil não vai para a Lixeira. A linha de comando e o app de terminal também excluem na hora.
 :::
 
-Com o [Sync](/info/sync.html) ativado, **Restore an earlier copy** pode restaurar o estado de todo o dispositivo em um dia anterior, e um arquivo **Export my data** restaura o que o arquivo contém.
+Um arquivo de **Exportar meus dados** ou **Restaurar uma cópia anterior**, no Sync, pode trazer de volta o que a Lixeira não tem.

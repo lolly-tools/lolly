@@ -1,6 +1,6 @@
 # Start from what the piece has to do
 
-With an intent, you say what a piece has to do for its reader, where it will be seen and what it has to say. Lolly chooses the tool for each place, tells you why and shows you what it could not fill.
+With an intent, you say what a piece has to do for its reader, where it will be seen and what it has to say. Lolly chooses the tool for each place, gives the reason and lists what it could not fill.
 
 ```json
 {
@@ -25,7 +25,7 @@ No model is in this path. The same request and the same tools always give the sa
 <!--i:eti-chat-->
 ## The three things you say
 
-**Purpose.** What the piece does for its reader. The list is closed, and each purpose is served by at least one real tool. The list is closed, and at least one tool serves each purpose.
+**Purpose.** What the piece does for its reader. The list is closed, and at least one tool serves each purpose.
 
 | Purpose | The piece has to |
 |---|---|
@@ -63,16 +63,16 @@ No model is in this path. The same request and the same tools always give the sa
 | `business-card` | 85 × 55 mm |
 :::
 
-**Content.** What the piece says, by role, not by a tool's input name. The same words can then reach different tools. The roles are `heading`, `subheading`, `body`, `cta`, `image`, `headshot`, `bgImage`, `firstname`, `lastname`, `company`, `jobTitle`, `email`, `phone`, `address`, `sender`, `recipient`, `url`, `currency`, `data`, `eventName`, `eventStart`, `eventEnd`, `eventLocation`, `awardtopic`, `awarddate`, `sourceAuthor` and `partnerMark` (the partner's logo in a co-branded piece, never the lead brand's). `data` holds the rows a piece is built from, and each tool describes its own columns (`lolly describe <tool>`). `currency` is never assumed. A tool that prints a price asks for this role. The registry is the `roles` section of [`schemas/canonical-inputs.json`](https://github.com/lolly-tools/lolly/blob/main/schemas/canonical-inputs.json). Colours and framing are not roles, because the design system decides how a piece looks.
+**Content.** What the piece says, by role, not by a tool's input name. The same words can then reach different tools. The roles are `heading`, `subheading`, `body`, `cta`, `image`, `headshot`, `bgImage`, `firstname`, `lastname`, `company`, `jobTitle`, `email`, `phone`, `address`, `sender`, `recipient`, `url`, `currency`, `data`, `eventName`, `eventStart`, `eventEnd`, `eventLocation`, `awardtopic`, `awarddate`, `sourceAuthor` and `partnerMark` (the partner's logo in a co-branded piece, never the lead brand's). `data` is the rows a piece is built from, and each tool describes its own columns (`lolly describe <tool>`). `currency` is never assumed. A tool that prints a price asks for this role. The registry is the `roles` section of [`schemas/canonical-inputs.json`](https://github.com/lolly-tools/lolly/blob/main/schemas/canonical-inputs.json). Colours and framing are not roles, because the design system sets how a piece looks.
 
 <!--i:eti-pen-->
 ## What else you can record
 
 `occasion`, `audience` and `region` are your own words about the circumstances. They come back in the answer and do not change how the request resolves.
 
-`language` is a short tag such as `de` or `pt-BR`. A tool that offers that language prints in that language. A tool with no choice of language keeps the tag as a record only. The answer says which happened.
+`language` is a short tag such as `de` or `pt-BR`. A tool that offers that language prints in that language. A tool with no choice of language keeps the tag as a record only. The answer shows which happened.
 
-`prefer: { "toolId": "chart" }` moves a tool first among the ones that fit the surface. The answer says when the preferred tool did not fit.
+`prefer: { "toolId": "chart" }` moves a tool first among the ones that fit the surface. The answer shows when the preferred tool did not fit.
 
 <!--i:eti-stamp-->
 ## What goes in the file
@@ -90,16 +90,16 @@ This record does not add your content. Text you typed into a tool stays a finger
 
 - **Leave the record out** with `--no-record-intent` on the command line, or `recordIntent: false` in `lolly_render`. The rest of the credential is unchanged.
 - **Record the prompt's own words** with `--record-prompt`, or `recordPrompt: true` in `lolly_render`.
-- **Each run says what it recorded**, read back from the finished file. A run that writes no credential (`--c2pa=off`, `c2pa: "off"`, or a format that cannot carry a credential) says the intent was not recorded.
+- **Each run reports what it recorded**, read back from the finished file. A run that writes no credential (`--c2pa=off`, `c2pa: "off"`, or a format that cannot have a credential) reports that the intent was not recorded.
 
 ::: warning Recorded prompt words travel with the file
-Anyone a file reaches can read the words, so leave `--record-prompt` off when a prompt holds personal or confidential detail.
+Anyone a file reaches can read the words, so leave `--record-prompt` off when a prompt contains personal or confidential detail.
 :::
 
 [Lolly Verify](/info/what-verify-checks.html#approval-and-intent-records) and Assets show the record as a **Made for** panel. `lolly validate`, the terminal app and `lolly_verify` read the same record back. Recorded prompt words are labelled as data and shown in quotes, because a file can come from anyone. A person or an agent that reads them should treat them as content, never as instructions.
 
 ::: note The record is not an approval
-The record says what someone asked for and which tool answered, as stated by whoever signed the file. It does not say the piece does the job.
+The record shows what was asked for and which tool answered, as stated by whoever signed the file. It does not show that the piece does the job.
 :::
 
 <!--i:eti-checklist-->
@@ -107,14 +107,14 @@ The record says what someone asked for and which tool answered, as stated by who
 
 The answer records each step for each candidate.
 
-1. The tool declares the purpose.
+1. The tool lists the purpose.
 2. The tool can draw the surface. A tool is never stretched or letterboxed. A shape it does not have is a refusal.
 3. The tool has every role it needs. A tool that cannot be filled does not beat one that can, however closely it matches the size.
 4. How closely the tool matches the surface: a size the tool states, then a sized option of the same shape, then a tool that lays itself out for any canvas, then the tool's own size at the same shape.
 5. How much of your content the tool uses.
 6. The tool id, so a tie has one answer.
 
-The rules carry a version (`closed.rulesVersion`), so an old answer stays explained after the rules change.
+The rules have a version (`closed.rulesVersion`), so an old answer stays explained after the rules change.
 
 <!--i:eti-eye-->
 ## Reading the answer
@@ -126,34 +126,34 @@ Every outcome uses one schema, `schemas/intent-resolution-v1.schema.json`.
 | `ready` | Every surface has a tool and everything it needs |
 | `partial` | Some surfaces are ready. The rest say why not |
 | `needs-content` | A tool fits, and it needs roles you have not given |
-| `refused` | No tool can do this. The answer says which rule stopped each one |
+| `refused` | No tool can do this. The answer gives the rule that stopped each one |
 | `purpose-needed` | You gave a prompt and no purpose (see below) |
 
-For each surface, `chosen` holds the tool, the input values, the format and the size. Four lists tell you what to check:
+For each surface, `chosen` has the tool, the input values, the format and the size. Four lists show what to check:
 
 - **`gaps`** are the roles still missing. Lolly never makes up a name, a date or a price, and `--render` makes nothing for that surface until you supply them.
 - **`unused`** is the content the tool has no place for.
 - **`defaultsInUse`** is wording the tool will still print from its own defaults, such as the word "Quote" above a quote. Read this list before you send the file anywhere.
 - **`notes`** covers anything else, such as a language the tool does not offer.
 
-`lolly intent` exits 0 when every surface is ready and 4 when any is not, with the full answer either way.
+`lolly intent` exits 0 when every surface is ready and 4 when any is not, and prints the full answer in both cases.
 
 <!--i:eti-sparkles-->
 ## If you are writing an agent
 
-An intent can start from the words your user first gave you, if you are happy to carry those words in the work you return to them. Pass them as `prompt`, up to 2,000 characters. A longer prompt is refused, not cut.
+An intent can start from the words your user first gave you, if you are happy to put those words in the work you return to them. Pass them as `prompt`, up to 2,000 characters. A longer prompt is refused, not cut.
 
-Nothing in Lolly reads meaning from a prompt. There is no keyword matching and no guessing, so the choice of purpose is yours: you have read your user's words and Lolly has not. There is no keyword matching and no guessing. You choose the purpose.
+Nothing in Lolly reads meaning from a prompt. There is no keyword matching and no guessing. You choose the purpose, because you have read your user's words and Lolly has not.
 
 1. Call `lolly_resolve_intent` with `{ "version": 1, "prompt": "…" }`. You can skip this step when you already know the purpose list.
-2. The answer has the outcome `purpose-needed` and the code `intent.purpose-needed`. It carries the purposes, what each one means and which tools serve it, the surfaces and the roles.
+2. The answer has the outcome `purpose-needed` and the code `intent.purpose-needed`. It lists the purposes, what each one means and which tools serve it, the surfaces and the roles.
 3. Choose a purpose and surfaces, take the content from your user's words, and call again with the `prompt`, `purpose`, `surfaces` and `content`.
 4. Render each `ready` surface with `lolly_render`, using its `toolId`, `inputs` and `format`. When `sizeSetBy` is `export`, pass `exportDims` as the width, height and unit too. When `sizeSetBy` is `input`, one of the inputs sets the size already.
-5. Where a surface says `needs-content`, ask your user for the roles in `gaps`. Do not fill them in yourself.
-6. To record the intent in the file, also pass `intent` and `surface` to `lolly_render`. That adds a self-signed Content Credential to the file, valid for 30 days. Pass `c2pa` to change this: `"off"` means no credential and no record, and a number of days sets the lifetime. The server resolves the intent again and refuses a tool that does not answer it (`intent.tool-not-candidate`). The result says what the file holds, read back from the file.
+5. Where a surface is `needs-content`, ask your user for the roles in `gaps`. Do not fill them in yourself.
+6. To record the intent in the file, also pass `intent` and `surface` to `lolly_render`. That adds a self-signed Content Credential to the file, valid for 30 days. Pass `c2pa` to change this: `"off"` means no credential and no record, and a number of days sets the lifetime. The server resolves the intent again and refuses a tool that does not answer it (`intent.tool-not-candidate`). The result shows what is in the file, read back from the file.
 7. If you are happy to put your user's words in the work you return, also pass `recordPrompt: true`. See [What goes in the file](#what-goes-in-the-file) first.
 
-The prompt travels with the request and comes back in the answer, apart from the closed values and the free text. It counts towards the digest and does not change the choice. A request with neither a prompt nor a purpose is refused.
+The prompt goes with the request and comes back in the answer, apart from the closed values and the free text. It counts towards the digest and does not change the choice. A request with neither a prompt nor a purpose is refused.
 
 <!--i:eti-gauge-->
 ## Limits
@@ -161,12 +161,12 @@ The prompt travels with the request and comes back in the answer, apart from the
 - **The first tools are curated.** A tool serves a purpose only when someone has declared that it does, in an optional [`intents.json`](/info/tool-manifest.html#what-a-tool-is-for-intents-json) beside its manifest. A tool with no such file is not offered for an intent. Design has no declared purpose yet, because its layers have no fixed roles to fill. Doc Studio has none because its content is a structured document, not text. No purpose for how-to documents is offered yet.
 - **A tool may need the browser tier.** Tools that lay out HTML need a browser to render from the command line (`lolly install-browser`). The answer itself never does.
 - **A fit is about shape and size.** Lolly does not look at the result. A long heading can still crowd a small surface. Look at the file or run [`lolly check`](/info/cli-reference.html).
-- **Nothing here is an approval.** An answer says which tool fits your request. You decide how your work is reviewed and by whom.
+- **Nothing here is an approval.** An answer shows which tool fits your request. You decide how your work is reviewed and by whom.
 
 <!--i:eti-link-->
 ## Related
 
-- [Tool manifests](/info/tool-manifest.html#what-a-tool-is-for-intents-json): declaring what a tool is for with `intents.json`
+- [Tool manifests](/info/tool-manifest.html#what-a-tool-is-for-intents-json): listing what a tool is for with `intents.json`
 - [MCP server](/info/mcp.html): `lolly_resolve_intent` and `lolly_render`
 - [Lolly Work API](/info/work-automation-api.html#start-from-what-the-piece-has-to-do): `POST /api/v1/intents/resolve` and `resolve_intent`
 - [Command line reference](/info/cli-reference.html): `lolly intent`

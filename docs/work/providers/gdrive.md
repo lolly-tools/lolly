@@ -100,7 +100,7 @@ to the settings or the credential cancels the earlier activation check.
 :::
 
 <!--i:eti-lock-->
-## Credential shape
+## Credential format
 
 The OAuth credential, captured by the browser or the CLI rather than typed:
 
@@ -130,7 +130,7 @@ lw providers auth acme-gdrive
   so a partner programme can be given one subfolder
   ([Provider folders](../partner-programmes.md#provider-folders)). `options.maxDepth` (default 4,
   at most 10) and `options.maxFolders` (default 500, at most 5,000) limit how far it reads; a
-  sync that stops at `maxFolders` says so.
+  sync that stops at `maxFolders` reports that.
 
 <!--i:eti-shield-check-->
 ## Verify

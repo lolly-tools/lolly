@@ -7,22 +7,22 @@
 <!--i:eti-clock-->
 ## 十秒內看看它如何運作
 
-開啟 [`/verify`](/#/verify)，將檔案拖放到頁面上。不需上傳、不需帳號，也不需等待伺服器。這裡檢查的是〈我們對 AI 的立場〉中的[生成的昆士蘭風暴圖片](/info/ai-stance.html)：由 Gemini 生成，再由 Lolly 開啟、標記與轉換的圖片。每個徽章都在裝置上，從檔案本身的位元組計算得出。
+開啟 [`/verify`](/#/verify)，將檔案拖放到頁面上。不需上傳、不需帳號，也不需等待伺服器。這裡檢查的是〈我們對 AI 的立場〉中的[生成的昆士蘭風暴圖片](/info/ai-stance.html)：由 Gemini 生成，再由 Lolly 開啟、標記與轉換的圖片。結果裡的每一項都在裝置上，從檔案本身的位元組推算得出。
 
-![手機寬度螢幕上的 Lolly Verify：風暴圖片、綠色的 Made with Lolly 判定，以及下方堆疊的憑證完整與位元組未變更徽章](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=440&height=1500&dpi=192&waitMs=6000&waitSelector=.valid-steps&walker=1&format=svg&rasterDpi=96&cropSelector=.valid-top&dark=1&filename=cc-verify-mobile)
+![手機上的 Lolly Verify：風暴圖片以 Lolly 製作，已簽署且未經更動，並宣告為 AI 製作](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=440&height=1500&dpi=192&waitMs=6000&waitSelector=.valid-steps&walker=1&format=svg&rasterDpi=96&css=.vf-body%7Bdisplay%3Anone%21important%7D&cropSelector=.valid-result&dark=1&filename=cc-verify-mobile)
 
-判定由幾個徽章組成，每個都是一項獨立的事實：
+最先呈現的是六個答案，每一個都單獨檢查：
 
-- <!--i:lock--> **Made with Lolly**：憑證完整，*而且*記錄了 Lolly 匯出。
-- <!--i:seal--> **The credential is intact**：已簽署的 C2PA manifest 可解析，且其宣告本身的簽章通過驗證。
-- <!--i:hash--> **The bytes have not changed**：檔案的雜湊值仍與簽署時相符。只要改動一個像素，這個徽章就會改變。
-- <!--i:sparkle--> **GEN AI**：這些像素由機器製作，檔案也如此宣告。Lolly 會讀出這項宣告，而非隱藏這個事實。
+- <!--i:seal--> **憑證**：簽章有效，檔案簽署之後位元組沒有任何改變。只要改動一個像素，這個答案就會不同。
+- <!--i:sliders--> **製作工具**：檔案中記錄的軟體。這裡是 Google 的生成器和 Lolly。
+- <!--i:sparkle--> **AI**：檔案宣告這張圖片由機器製作。
+- <!--i:document--> **授權**、**個人資料**和**隱藏內容**：這個檔案裡什麼都沒有發現。
 
-完整歷史記錄會隨檔案傳遞。這裡保留了九個步驟：先是 Google 在生成圖片與加入浮水印時記錄的五個步驟，再是 Lolly 在開啟、標記與轉換本頁副本時記錄的四個步驟。Lolly Verify 直接從位元組讀取它們，並繪成時間軸。
+完整的歷史都在檔案中。這裡有九個步驟：先是 Google 在生成圖片與加上浮水印時記錄的五個步驟，再是 Lolly 在開啟、標記與轉換本頁副本時記錄的四個步驟。開啟 **Credential journey**，即可用時間軸查看。
 
-![Lolly Verify 從風暴圖片讀出的變更歷史記錄：先是 Google 記錄的五個步驟，再是 Lolly 的四個，最後成為本頁的 WebP](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=1440&height=1400&dpi=192&waitMs=6000&walker=1&format=svg&cropSelector=.valid-steps&dark=1&filename=ai-stance-change-history)
+![Lolly Verify 從風暴圖片讀出的變更歷史記錄：先是 Google 記錄的五個步驟，再是 Lolly 的四個，最後成為本頁的 WebP](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=1440&height=1400&dpi=192&waitMs=6000&walker=1&format=svg&waitSelector=.valid-steps&drive=click%3A.valid-steps%20%3E%20summary%3Bwait%3A600&css=.valid-steps-list%7Bmax-height%3Anone%21important%7D.valid-steps%7Bpadding%3A16px%7D&cropSelector=.valid-steps&dark=1&filename=ai-stance-change-history)
 
-下列檢查是這個示範背後的保證，每一項都可重現。[Content Credentials](/info/content-credentials-identity.html) 說明每種判定。
+下列檢查是這個示範背後的保證，每一項都可重現。[Content Credentials](/info/content-credentials-identity.html) 說明每種結果。
 
 <!--i:eti-globe-->
 ## 在瀏覽器中，不需其他工具
@@ -38,11 +38,12 @@
 ::: details Network 分頁中還可能看到什麼
 有些功能只在你使用時才會連上網路，每項都能在同一個分頁中看到：
 
-- 在 Lolly Design System Setup 中新增 **Google Font** 時，會從 Google 擷取該字型家族；第一次擷取前會顯示一次同意對話框，說明此事；
-- 點擊 **ICC 印刷設定檔預設集**時，會從 color.org 的 ICC 公開登錄庫擷取該設定檔；
-- 播放選用的內建**廣播**時，會從電台串流播放；
-- 在 **Meeting Planner** 中輸入地點時，會向 open-meteo 的地理編碼服務查詢該地點的座標與時區，每個城市查詢一次（結果儲存在你的裝置上），輸入欄位也會在你輸入的位置說明；
-- **Lolly URL Screenshot** 會載入你輸入的網址，你可以看到這個過程。
+- 在 Lolly Design System Setup 中新增 **Google Font** 時，會向 Google 取得該字型家族；第一次取得之前，會顯示一次同意對話框；
+- 點擊 **ICC 印刷描述檔預設集**時，會從 ICC 在 color.org 的公開登錄庫取得該描述檔；
+- 播放選用的內建**收音機**時，會從電台串流播放；
+- 在**會議規劃工具**中輸入地點時，會向 open-meteo 的地理編碼服務查詢該地點的座標與時區，每個城市查詢一次（結果儲存在你的裝置上），輸入欄位旁會有說明；
+- 在 **Lolly Street Map** 中檢視內建的十二個城市中心以外的地點時，會從 openfreemap.org 下載該部分的地圖，每個區域下載一次（儲存在你的裝置上），「城市」欄位旁會有說明；
+- **Lolly URL Screenshot** 會載入你輸入的網址，而且你會看到載入過程。
 
 宣告網路能力的工具，只能從其 manifest 允許清單中的主機擷取資料，且這項檢查在失敗時會拒絕存取。目前發布的工具沒有任何一個宣告網路能力，因此瀏覽器強制執行的 Content-Security-Policy 將上述清單限制在其主機範圍內。[隱私政策](/info/privacy.html)提供所有這些流量的正式對照表，包括政策更新與已啟用回報等受管理實例流量。
 :::
@@ -50,7 +51,7 @@
 <!--i:eti-code-->
 ## 從終端機檢查
 
-**6. 渲染端點只回傳公開資料。** 唯一會將輸入內容放入 URL 的伺服器功能，也就是熱連結渲染，已在這裡啟用。[隱私政策](/info/privacy.html)說明這對你放入連結的輸入內容有何意義。
+**6. 渲染端點只使用公開資料回應。** 熱連結渲染是唯一會將輸入內容放進 URL 的伺服器功能，在這裡已啟用。[隱私權政策](/info/privacy.html)說明這對你放進連結的輸入內容有什麼影響。
 
 ```bash
 curl -s -o /dev/null -w '%{http_code}\n' 'https://lolly.tools/tool/qr-code.svg?url=test'
@@ -111,14 +112,14 @@ CA 確實會保留短效的工作狀態：速率限制儲存桶會在其時間�
 <!--i:eti-flask-->
 ## 透過測試強制維持
 
-上述原始碼檢查並非一次性的稽核：它們已固定在測試套件中，因此無法悄悄失效。[`tests/no-trackers.test.ts`](https://github.com/lolly-tools/lolly/blob/main/tests/no-trackers.test.ts) 檢查的追蹤器名稱清單比上述掃描更長，若有以下情況就會使建置失敗：
+上述原始碼檢查也在測試套件中。[`tests/no-trackers.test.ts`](https://github.com/lolly-tools/lolly/blob/main/tests/no-trackers.test.ts) 檢查的追蹤器名稱清單比上面的掃描更長，出現以下情況時會讓建置失敗：
 
 - 它掃描的已發布原始碼中，任何地方出現分析或追蹤 SDK，包括應用程式、引擎、伺服器、擴充功能與工具套件程式碼；
 - 該原始碼中出現任何第三方 DNS-over-HTTPS 解析器；
 - CA 簽發記錄重新出現在原始碼**或**產生的伺服器套件中；
 - 隱私政策缺少法律要求的聲明（具名的資料控管者、法律依據、申訴權）。
 
-在複製的儲存庫中自行執行這些測試（Node 22.18 或更新版本；此檔案不需要 `pnpm install`）：
+在複製的儲存庫中自行執行測試（Node 22、24 或 26；這個檔案不需要 `pnpm install`）：
 
 ```bash
 node --test tests/no-trackers.test.ts

@@ -1,8 +1,8 @@
 # Lolly a Figma
 
-_Poslední kontrola: 28. září 2026._
+Lolly vytváří opakované soubory podle jednoho návrhu, například stejný příspěvek, jmenovku nebo snímek s novými slovy. Figma se hodí víc pro návrh a prototyp aplikace.
 
-Pokud tvoji návrháři pracují v aplikaci Figma, tato stránka říká, co Figma umí a Lolly ne a kde Lolly přebírá opakovanou práci.
+_Poslední kontrola: 28. září 2026._
 
 <!--i:eti-award-->
 ## Co Figma zvládá lépe
@@ -19,7 +19,7 @@ Obě umožňují uspořádat písmo, tvary a obrázky na plátně a pracovat s o
 
 Lolly mění návrh na [opakovaně použitelný nástroj s pravidly](/info/create-a-tool.html). Nástroj běží v prohlížeči nebo CLI. Přijímá vstupy z odkazu, skriptu nebo dávkové tabulky. Jedna šablona slouží člověku upravujícímu jeden soubor i týmu vytvářejícímu mnoho souborů.
 
-![Volné plátno Lolly Design s položkou Import a design v nabídce Lolly na liště nástrojů](/info/shots/design.svg)
+![Festivalový plakát otevřený v Lolly Design](/info/shots/design.svg)
 
 [Soukromá spolupráce](/info/collaborate.html) propojuje dvě zařízení přímo, bez účtu a ve společné síti i bez internetu. Samostatná Lolly vykresluje offline. Content Credentials jsou pro podporované exporty ve výchozím stavu zapnuté a můžeš je vypnout.
 

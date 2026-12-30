@@ -1097,6 +1097,21 @@
       "slug": "deployment",
       "anchor": "organisation-services-with-lolly-work",
       "label": "UpCloud and Evroc"
+    },
+    "host-the-web-app": {
+      "slug": "deployment",
+      "anchor": "build-the-files",
+      "label": "Build the files"
+    },
+    "run-it-on-kubernetes": {
+      "slug": "build-kubernetes",
+      "anchor": "install-the-chart",
+      "label": "Install the chart"
+    },
+    "which-brand-ships": {
+      "slug": "deployment",
+      "anchor": "choose-which-design-system-ships",
+      "label": "Choose which design system ships"
     }
   },
   "mcp": {
@@ -1124,6 +1139,101 @@
       "slug": "determinism",
       "anchor": "how-far-byte-identical-renders-go",
       "label": "Reproducibility: what is and is not byte-stable"
+    },
+    "open-endpoint-configuration-and-connection-check": {
+      "slug": "mcp",
+      "anchor": "check-the-open-endpoint-with-curl",
+      "label": "Check the open endpoint with curl"
+    },
+    "gemini-web-app-gemini-google-com": {
+      "slug": "mcp",
+      "anchor": "gemini-web-app",
+      "label": "Gemini web app"
+    },
+    "z-ai-and-glm": {
+      "slug": "mcp",
+      "anchor": "z-ai-glm",
+      "label": "Z.ai GLM"
+    },
+    "any-web-chat-without-custom-mcp": {
+      "slug": "mcp",
+      "anchor": "any-web-chat",
+      "label": "Any web chat"
+    },
+    "an-open-webui-without-mcp-support-or-a-client-that-reads-openapi": {
+      "slug": "mcp",
+      "anchor": "tokens-small-models-and-an-open-webui-without-mcp",
+      "label": "Tokens, small models and an Open WebUI without MCP"
+    },
+    "find-a-tool-and-check-its-inputs": {
+      "slug": "mcp",
+      "anchor": "how-an-agent-uses-the-server",
+      "label": "How an agent uses the server"
+    },
+    "inspect-measure-and-package-a-document": {
+      "slug": "mcp",
+      "anchor": "look-at-measure-and-check-a-document",
+      "label": "Look at, measure and check a document"
+    },
+    "look-up-design-tokens": {
+      "slug": "mcp",
+      "anchor": "look-at-measure-and-check-a-document",
+      "label": "Look at, measure and check a document"
+    },
+    "choose-tools-for-a-brief": {
+      "slug": "mcp",
+      "anchor": "start-from-a-purpose-and-record-it-in-the-file",
+      "label": "Start from a purpose, and record it in the file"
+    },
+    "build-an-editable-link-or-render-a-file": {
+      "slug": "mcp",
+      "anchor": "how-an-agent-uses-the-server",
+      "label": "How an agent uses the server"
+    },
+    "edit-in-chat-and-inspect-a-preview": {
+      "slug": "mcp",
+      "anchor": "update-a-draft-or-undo-an-edit",
+      "label": "Update a draft or undo an edit"
+    },
+    "transform-verify-and-check-files": {
+      "slug": "mcp",
+      "anchor": "change-unpack-or-verify-a-file",
+      "label": "Change, unpack or verify a file"
+    },
+    "what-the-tool-arguments-take": {
+      "slug": "mcp",
+      "anchor": "the-thirty-tools",
+      "label": "The thirty tools"
+    },
+    "edit-a-design-document-by-layer-id": {
+      "slug": "mcp",
+      "anchor": "edit-a-lolly-design-document-by-layer-id",
+      "label": "Edit a Lolly Design document by layer id"
+    },
+    "add-a-text-layer-and-change-its-contents": {
+      "slug": "mcp",
+      "anchor": "add-move-or-remove-layers",
+      "label": "Add, move or remove layers"
+    },
+    "rebrand-renovate-a-deck-in-stages": {
+      "slug": "mcp",
+      "anchor": "lolly-rebrand-renovate-a-deck-in-stages",
+      "label": "Lolly Rebrand: renovate a deck, in stages"
+    },
+    "compose-measure-and-package-a-design-document": {
+      "slug": "mcp",
+      "anchor": "compose-measure-and-package-a-lolly-design-document",
+      "label": "Compose, measure and package a Lolly Design document"
+    },
+    "redaction-needs-the-full-endpoint": {
+      "slug": "mcp",
+      "anchor": "redact-a-file",
+      "label": "Redact a file"
+    },
+    "the-settings": {
+      "slug": "mcp",
+      "anchor": "budget-and-size-settings",
+      "label": "Budget and size settings"
     }
   },
   "url-parameters": {
@@ -1398,6 +1508,41 @@
       "slug": "exporting",
       "anchor": "format-ids-for-links-and-the-cli",
       "label": "Format ids for links and the CLI"
+    },
+    "how-export-works": {
+      "slug": "exporting",
+      "anchor": "copy-share-or-send",
+      "label": "Copy, share or send"
+    },
+    "on-a-phone": {
+      "slug": "exporting",
+      "anchor": "export-in-four-steps",
+      "label": "Export in four steps"
+    },
+    "a-table-becomes-one-document": {
+      "slug": "exporting",
+      "anchor": "tools-with-several-pages",
+      "label": "Tools with several pages"
+    },
+    "a-csv-becomes-one-file-per-row": {
+      "slug": "exporting",
+      "anchor": "many-files-at-once",
+      "label": "Many files at once"
+    },
+    "several-designs-get-one-edit": {
+      "slug": "exporting",
+      "anchor": "many-files-at-once",
+      "label": "Many files at once"
+    },
+    "what-travels-with-your-file": {
+      "slug": "exporting",
+      "anchor": "what-is-recorded-in-the-file",
+      "label": "What is recorded in the file"
+    },
+    "what-is-written-where-and-which-runs-leave-the-record-out": {
+      "slug": "exporting",
+      "anchor": "where-each-format-keeps-the-design-system-record",
+      "label": "Where each format keeps the design-system record"
     }
   },
   "design-import": {
@@ -1515,6 +1660,46 @@
       "slug": "formats",
       "anchor": "bringing-files-in",
       "label": "Bringing files in"
+    },
+    "replace-the-board": {
+      "slug": "design-import",
+      "anchor": "choose-how-the-file-comes-in",
+      "label": "Choose how the file comes in"
+    },
+    "as-artboards": {
+      "slug": "design-import",
+      "anchor": "choose-how-the-file-comes-in",
+      "label": "Choose how the file comes in"
+    },
+    "as-timed-scenes": {
+      "slug": "design-import",
+      "anchor": "choose-how-the-file-comes-in",
+      "label": "Choose how the file comes in"
+    },
+    "indesign-limits-and-the-command-line": {
+      "slug": "design-import",
+      "anchor": "indesign-files",
+      "label": "InDesign files"
+    },
+    "what-an-idml-import-carries": {
+      "slug": "design-import",
+      "anchor": "indesign-files",
+      "label": "InDesign files"
+    },
+    "what-idml-approximates-or-leaves-out": {
+      "slug": "design-import",
+      "anchor": "indesign-files",
+      "label": "InDesign files"
+    },
+    "dxf-limits-and-the-command-line": {
+      "slug": "design-import",
+      "anchor": "dxf-drawings-and-floor-plans",
+      "label": "DXF drawings and floor plans"
+    },
+    "affinity-limits-and-the-command-line": {
+      "slug": "design-import",
+      "anchor": "affinity-files",
+      "label": "Affinity files"
     }
   },
   "sequence-editor": {
@@ -1547,6 +1732,21 @@
       "slug": "sequence-editor",
       "anchor": "detach-audio",
       "label": "Detach audio"
+    },
+    "through-edits-and-join": {
+      "slug": "sequence-editor",
+      "anchor": "join-clips-after-a-split",
+      "label": "Join clips after a split"
+    },
+    "onion-skin": {
+      "slug": "sequence-editor",
+      "anchor": "preview-and-playback",
+      "label": "Preview and playback"
+    },
+    "mixing-loudness-and-preview-storage": {
+      "slug": "sequence-editor",
+      "anchor": "loudness-limits-and-preview-sound",
+      "label": "Loudness, limits and preview sound"
     }
   },
   "interactive-pages": {
@@ -1719,6 +1919,16 @@
       "slug": "3d-studio",
       "anchor": "expert-controls",
       "label": "Expert controls"
+    },
+    "place-a-scene-in-design": {
+      "slug": "3d-studio",
+      "anchor": "place-a-scene-in-lolly-design",
+      "label": "Place a scene in Lolly Design"
+    },
+    "3d-studio": {
+      "slug": "3d-studio",
+      "anchor": "lolly-3d-studio",
+      "label": "Lolly 3D Studio"
     }
   },
   "using": {
@@ -1851,6 +2061,21 @@
       "slug": "exporting",
       "anchor": "export-a-file",
       "label": "Export a file"
+    },
+    "select-several-colours-or-open-one-colour-s-details": {
+      "slug": "using",
+      "anchor": "take-your-palette-and-fonts-anywhere",
+      "label": "Take your palette and fonts anywhere"
+    },
+    "a-link": {
+      "slug": "using",
+      "anchor": "the-link",
+      "label": "The link"
+    },
+    "a-lolly-file": {
+      "slug": "using",
+      "anchor": "the-lolly-file",
+      "label": "The .lolly file"
     }
   },
   "profile": {
@@ -1903,12 +2128,27 @@
       "slug": "profile",
       "anchor": "profile-design-system-and-capabilities",
       "label": "Profile means two other things"
+    },
+    "as-yourself": {
+      "slug": "profile",
+      "anchor": "you-a-team-or-a-role",
+      "label": "As yourself"
+    },
+    "as-a-team": {
+      "slug": "profile",
+      "anchor": "you-a-team-or-a-role",
+      "label": "As a team"
+    },
+    "as-a-role": {
+      "slug": "profile",
+      "anchor": "you-a-team-or-a-role",
+      "label": "As a role"
     }
   },
   "brand-studio": {
     "the-expert-wings": {
       "slug": "brand-studio",
-      "anchor": "the-expert-sections",
+      "anchor": "shade-curves-contrast-and-print-settings",
       "label": "The expert wings"
     },
     "one-colour-a-whole-palette": {
@@ -1958,7 +2198,7 @@
     },
     "overview": {
       "slug": "brand-studio",
-      "anchor": "board",
+      "anchor": "the-board-the-bar-and-starter-items",
       "label": "Overview"
     },
     "usage-rules": {
@@ -1970,6 +2210,66 @@
       "slug": "brand-studio",
       "anchor": "every-colour-a-tool-reads",
       "label": "Roles: what tools read"
+    },
+    "the-expert-sections": {
+      "slug": "brand-studio",
+      "anchor": "shade-curves-contrast-and-print-settings",
+      "label": "The expert sections"
+    },
+    "the-rooms": {
+      "slug": "brand-studio",
+      "anchor": "links-to-each-room",
+      "label": "The rooms"
+    },
+    "board": {
+      "slug": "brand-studio",
+      "anchor": "the-board-the-bar-and-starter-items",
+      "label": "Board"
+    },
+    "starter-and-yours": {
+      "slug": "brand-studio",
+      "anchor": "the-board-the-bar-and-starter-items",
+      "label": "Starter and yours"
+    },
+    "starter": {
+      "slug": "brand-studio",
+      "anchor": "the-board-the-bar-and-starter-items",
+      "label": "Starter"
+    },
+    "yours": {
+      "slug": "brand-studio",
+      "anchor": "the-board-the-bar-and-starter-items",
+      "label": "Yours"
+    },
+    "as-the-palette-grows": {
+      "slug": "brand-studio",
+      "anchor": "the-first-colour",
+      "label": "As the palette grows"
+    },
+    "explore-shades-harmonies": {
+      "slug": "brand-studio",
+      "anchor": "find-more-colours",
+      "label": "Explore shades & harmonies"
+    },
+    "find-matching-colours": {
+      "slug": "brand-studio",
+      "anchor": "find-more-colours",
+      "label": "Find matching colours"
+    },
+    "committing-a-generated-palette": {
+      "slug": "brand-studio",
+      "anchor": "rebuild-the-whole-palette",
+      "label": "Committing a generated palette"
+    },
+    "the-compare-stage": {
+      "slug": "brand-studio",
+      "anchor": "type",
+      "label": "The compare stage"
+    },
+    "what-a-reference-reads-and-the-design-context-report": {
+      "slug": "brand-studio",
+      "anchor": "review-a-reference",
+      "label": "What a reference reads, and the design context report"
     }
   },
   "search": {
@@ -1982,6 +2282,16 @@
       "slug": "search",
       "anchor": "limits",
       "label": "What it doesn't do"
+    },
+    "the-bar-shows-on": {
+      "slug": "search",
+      "anchor": "open-search",
+      "label": "Open search"
+    },
+    "the-bar-steps-aside-in": {
+      "slug": "search",
+      "anchor": "open-search",
+      "label": "Open search"
     }
   },
   "ask": {
@@ -1989,6 +2299,21 @@
       "slug": "ask",
       "anchor": "asking-a-question",
       "label": "What it is"
+    },
+    "where-it-lives": {
+      "slug": "ask",
+      "anchor": "asking-a-question",
+      "label": "Where it lives"
+    },
+    "offline": {
+      "slug": "ask",
+      "anchor": "what-stays-on-your-device",
+      "label": "Offline"
+    },
+    "privacy": {
+      "slug": "ask",
+      "anchor": "what-stays-on-your-device",
+      "label": "Privacy"
     }
   },
   "favourites": {
@@ -2098,8 +2423,8 @@
     },
     "invite-links": {
       "slug": "work-invitations",
-      "anchor": "invite-links",
-      "label": "Invite links"
+      "anchor": "personal-links",
+      "label": "Personal links"
     },
     "setting-a-password-from-the-link": {
       "slug": "work-invitations",
@@ -2140,6 +2465,11 @@
       "slug": "work-permissions",
       "anchor": "checking-your-work",
       "label": "Checking your work"
+    },
+    "how-a-sign-in-works": {
+      "slug": "work-identity",
+      "anchor": "one-person-several-sign-ins",
+      "label": "One person, several sign-ins"
     }
   },
   "work-sharing": {
@@ -2271,6 +2601,953 @@
       "slug": "work-partner-people",
       "anchor": "8-end-the-partnership-on-a-date",
       "label": "8. End the partnership on a date"
+    }
+  },
+  "quickstart": {
+    "open-a-file-from-a-link": {
+      "slug": "url-app-links",
+      "anchor": "open-a-file-from-a-link",
+      "label": "Open a file from a link"
+    },
+    "from-a-one-off-to-a-template": {
+      "slug": "quickstart",
+      "anchor": "make-many-share-and-automate",
+      "label": "Make many, share and automate"
+    },
+    "where-to-go-next": {
+      "slug": "quickstart",
+      "anchor": "make-many-share-and-automate",
+      "label": "Make many, share and automate"
+    }
+  },
+  "work-platform-deployment": {
+    "evaluate-on-a-cluster": {
+      "slug": "work-platform-deployment",
+      "anchor": "try-it-with-one-command",
+      "label": "Try it with one command"
+    },
+    "move-from-evaluation-to-production": {
+      "slug": "work-platform-deployment",
+      "anchor": "try-it-with-one-command",
+      "label": "Try it with one command"
+    }
+  },
+  "work-self-host": {
+    "the-paths-in-brief": {
+      "slug": "work-self-host",
+      "anchor": "what-runs-where",
+      "label": "What runs where"
+    }
+  },
+  "work-aws-compatible": {
+    "choose-a-shape": {
+      "slug": "work-aws-compatible",
+      "anchor": "pick-an-installation",
+      "label": "Pick an installation"
+    },
+    "render-capacity": {
+      "slug": "work-aws-compatible",
+      "anchor": "measured-render-speed",
+      "label": "Measured render speed"
+    }
+  },
+  "work-deployment": {
+    "the-install-shapes": {
+      "slug": "work-deployment",
+      "anchor": "the-installations-compared",
+      "label": "The installations compared"
+    },
+    "verifying-the-images": {
+      "slug": "work-official-installations",
+      "anchor": "release-verification",
+      "label": "Release verification"
+    },
+    "related": {
+      "slug": "work-deployment",
+      "anchor": "the-installations-compared",
+      "label": "The installations compared"
+    }
+  },
+  "work-invitations": {
+    "invite-links": {
+      "slug": "work-invitations",
+      "anchor": "personal-links",
+      "label": "Personal links"
+    },
+    "two-ways-to-invite": {
+      "slug": "work-invitations",
+      "anchor": "ways-to-invite",
+      "label": "Ways to invite"
+    }
+  },
+  "work-provider-webdav": {
+    "credential-shape": {
+      "slug": "work-provider-webdav",
+      "anchor": "credential-format",
+      "label": "Credential format"
+    }
+  },
+  "work-provider-s3": {
+    "credential-shape": {
+      "slug": "work-provider-s3",
+      "anchor": "credential-format",
+      "label": "Credential format"
+    }
+  },
+  "work-provider-git": {
+    "credential-shape": {
+      "slug": "work-provider-git",
+      "anchor": "credential-format",
+      "label": "Credential format"
+    }
+  },
+  "work-provider-brandfolder": {
+    "credential-shape": {
+      "slug": "work-provider-brandfolder",
+      "anchor": "credential-format",
+      "label": "Credential format"
+    }
+  },
+  "work-provider-optimizely-cmp": {
+    "credential-shape": {
+      "slug": "work-provider-optimizely-cmp",
+      "anchor": "credential-format",
+      "label": "Credential format"
+    }
+  },
+  "work-provider-imagerelay": {
+    "credential-shape": {
+      "slug": "work-provider-imagerelay",
+      "anchor": "credential-format",
+      "label": "Credential format"
+    }
+  },
+  "work-provider-canto": {
+    "credential-shape": {
+      "slug": "work-provider-canto",
+      "anchor": "credential-format",
+      "label": "Credential format"
+    }
+  },
+  "work-provider-acquia-dam": {
+    "credential-shape": {
+      "slug": "work-provider-acquia-dam",
+      "anchor": "credential-format",
+      "label": "Credential format"
+    }
+  },
+  "work-provider-intelligencebank": {
+    "credential-shape": {
+      "slug": "work-provider-intelligencebank",
+      "anchor": "credential-format",
+      "label": "Credential format"
+    }
+  },
+  "work-provider-cloudinary": {
+    "credential-shape": {
+      "slug": "work-provider-cloudinary",
+      "anchor": "credential-format",
+      "label": "Credential format"
+    }
+  },
+  "work-provider-orange-logic": {
+    "credential-shape": {
+      "slug": "work-provider-orange-logic",
+      "anchor": "credential-format",
+      "label": "Credential format"
+    }
+  },
+  "work-provider-penpot": {
+    "credential-shape": {
+      "slug": "work-provider-penpot",
+      "anchor": "credential-format",
+      "label": "Credential format"
+    }
+  },
+  "work-provider-dropbox": {
+    "credential-shape": {
+      "slug": "work-provider-dropbox",
+      "anchor": "credential-format",
+      "label": "Credential format"
+    }
+  },
+  "work-provider-gdrive": {
+    "credential-shape": {
+      "slug": "work-provider-gdrive",
+      "anchor": "credential-format",
+      "label": "Credential format"
+    }
+  },
+  "work-provider-o365": {
+    "credential-shape": {
+      "slug": "work-provider-o365",
+      "anchor": "credential-format",
+      "label": "Credential format"
+    }
+  },
+  "install": {
+    "mac": {
+      "slug": "mac",
+      "anchor": "good-to-know",
+      "label": "Mac"
+    },
+    "android": {
+      "slug": "android",
+      "anchor": "good-to-know",
+      "label": "Android"
+    },
+    "windows": {
+      "slug": "windows",
+      "anchor": "good-to-know",
+      "label": "Windows"
+    },
+    "linux": {
+      "slug": "linux",
+      "anchor": "packages",
+      "label": "Linux"
+    },
+    "tumbleweed": {
+      "slug": "linux",
+      "anchor": "tumbleweed",
+      "label": "Tumbleweed"
+    },
+    "leap": {
+      "slug": "linux",
+      "anchor": "leap",
+      "label": "Leap"
+    },
+    "why-leap-15-6-has-no-rpm": {
+      "slug": "linux",
+      "anchor": "leap",
+      "label": "Why Leap 15.6 has no RPM"
+    },
+    "debian-and-ubuntu": {
+      "slug": "linux",
+      "anchor": "debian-and-ubuntu",
+      "label": "Debian and Ubuntu"
+    },
+    "arch": {
+      "slug": "linux",
+      "anchor": "arch",
+      "label": "Arch"
+    },
+    "building-the-arch-package-by-hand-and-hyprland": {
+      "slug": "linux",
+      "anchor": "arch",
+      "label": "Building the Arch package by hand, and Hyprland"
+    },
+    "flatpak": {
+      "slug": "linux",
+      "anchor": "flatpak",
+      "label": "Flatpak"
+    },
+    "appimage": {
+      "slug": "linux",
+      "anchor": "appimage",
+      "label": "AppImage"
+    },
+    "updates": {
+      "slug": "linux",
+      "anchor": "good-to-know",
+      "label": "Updates"
+    },
+    "the-terminal-the-sdk-the-browser-extension-and-building-it-yourself": {
+      "slug": "build-desktop",
+      "anchor": "production-build",
+      "label": "Building the desktop app"
+    }
+  },
+  "casting": {
+    "clean-output-parameters": {
+      "slug": "casting",
+      "anchor": "links-for-a-display-for-developers",
+      "label": "Clean output parameters"
+    },
+    "state-sync-protocol": {
+      "slug": "casting",
+      "anchor": "links-for-a-display-for-developers",
+      "label": "State-sync protocol"
+    },
+    "iphone-duo-and-external-displays": {
+      "slug": "casting",
+      "anchor": "iphone-and-ipad",
+      "label": "iPhone Duo and external displays"
+    },
+    "verification-boundaries": {
+      "slug": "casting",
+      "anchor": "iphone-and-ipad",
+      "label": "Verification boundaries"
+    }
+  },
+  "operate": {
+    "choose-and-install": {
+      "slug": "operate",
+      "anchor": "pick-what-you-have",
+      "label": "Pick what you have"
+    },
+    "build-and-package": {
+      "slug": "operate",
+      "anchor": "check-and-build",
+      "label": "Check and build"
+    }
+  },
+  "operators": {
+    "set-access-and-policy": {
+      "slug": "operators",
+      "anchor": "people-and-access",
+      "label": "People and access"
+    },
+    "connect-assets-and-review-work": {
+      "slug": "operators",
+      "anchor": "brand-library",
+      "label": "Brand library"
+    },
+    "find-the-next-task": {
+      "slug": "operators",
+      "anchor": "every-guide",
+      "label": "Every guide"
+    }
+  },
+  "partner-portals-mcp": {
+    "standalone-co-branding-vs-governed-partner-portal": {
+      "slug": "partner-portals-mcp",
+      "anchor": "with-and-without-lolly-work",
+      "label": "With and without Lolly Work"
+    },
+    "start-here": {
+      "slug": "partner-portals-mcp",
+      "anchor": "with-and-without-lolly-work",
+      "label": "With and without Lolly Work"
+    },
+    "how-governed-partner-mcp-tokens-work": {
+      "slug": "partner-portals-mcp",
+      "anchor": "give-an-agent-a-token",
+      "label": "Give an agent a token"
+    },
+    "which-scopes-can-a-partner-agent-token-hold": {
+      "slug": "partner-portals-mcp",
+      "anchor": "give-an-agent-a-token",
+      "label": "Give an agent a token"
+    },
+    "what-are-the-default-rate-and-render-limits-on-partner-agent-tokens": {
+      "slug": "partner-portals-mcp",
+      "anchor": "give-an-agent-a-token",
+      "label": "Give an agent a token"
+    },
+    "how-is-a-lolly-work-partner-mcp-token-different-from-a-personal-invitation": {
+      "slug": "partner-portals-mcp",
+      "anchor": "how-is-a-partner-token-different-from-a-personal-invitation",
+      "label": "How is a partner token different from a personal invitation?"
+    },
+    "can-one-partner-s-agent-read-another-partner-company-s-logos-or-templates": {
+      "slug": "partner-portals-mcp",
+      "anchor": "can-one-partner-s-agent-read-another-company-s-logos-or-templates",
+      "label": "Can one partner's agent read another company's logos or templates?"
+    },
+    "what-happens-to-active-partner-agent-tokens-when-a-partnership-ends": {
+      "slug": "partner-portals-mcp",
+      "anchor": "what-happens-to-agent-tokens-when-a-partnership-ends",
+      "label": "What happens to agent tokens when a partnership ends?"
+    }
+  },
+  "what-is-lolly": {
+    "what-you-can-make-remix-and-automate": {
+      "slug": "what-is-lolly",
+      "anchor": "what-you-can-make",
+      "label": "What you can make"
+    },
+    "a-city-map": {
+      "slug": "what-is-lolly",
+      "anchor": "what-you-can-make",
+      "label": "What you can make"
+    },
+    "a-chart": {
+      "slug": "what-is-lolly",
+      "anchor": "what-you-can-make",
+      "label": "What you can make"
+    },
+    "your-content-stays-yours": {
+      "slug": "what-is-lolly",
+      "anchor": "where-it-runs",
+      "label": "Where it runs"
+    },
+    "find-your-way": {
+      "slug": "what-is-lolly",
+      "anchor": "when-a-team-needs-more",
+      "label": "When a team needs more"
+    }
+  },
+  "make-something": {
+    "make-the-code": {
+      "slug": "make-something",
+      "anchor": "change-the-words",
+      "label": "Change the words"
+    },
+    "next": {
+      "slug": "make-something",
+      "anchor": "other-first-projects",
+      "label": "Other first projects"
+    }
+  },
+  "lolly-demo": {
+    "opal-and-its-colourways": {
+      "slug": "lolly-demo",
+      "anchor": "colours",
+      "label": "Colours"
+    },
+    "crossland-and-etiquette": {
+      "slug": "lolly-demo",
+      "anchor": "type-and-icons",
+      "label": "Type and icons"
+    }
+  },
+  "lolly-demo-in-use": {
+    "clinic-do-and-don-t": {
+      "slug": "lolly-demo-in-use",
+      "anchor": "interface-do-and-don-t",
+      "label": "Interface do and don't"
+    }
+  },
+  "faq": {
+    "what-are-the-feature-flags": {
+      "slug": "faq",
+      "anchor": "faq-how-do-i-turn-a-feature-on-or-off",
+      "label": "How do I turn a feature on or off?"
+    }
+  },
+  "organisation": {
+    "signing-in-with-a-code": {
+      "slug": "organisation",
+      "anchor": "in-a-browser",
+      "label": "In a browser"
+    },
+    "who-to-ask": {
+      "slug": "organisation",
+      "anchor": "leaving",
+      "label": "Leaving"
+    }
+  },
+  "creators": {
+    "make-it-yours": {
+      "slug": "creators",
+      "anchor": "your-design-system",
+      "label": "Your design system"
+    },
+    "find-and-keep-your-work": {
+      "slug": "creators",
+      "anchor": "find-and-share-your-work",
+      "label": "Find and share your work"
+    },
+    "animate": {
+      "slug": "creators",
+      "anchor": "animate-record-and-present",
+      "label": "Animate, record and present"
+    },
+    "record-and-present": {
+      "slug": "creators",
+      "anchor": "animate-record-and-present",
+      "label": "Animate, record and present"
+    },
+    "collaborate": {
+      "slug": "creators",
+      "anchor": "find-and-share-your-work",
+      "label": "Find and share your work"
+    },
+    "post": {
+      "slug": "creators",
+      "anchor": "find-and-share-your-work",
+      "label": "Find and share your work"
+    },
+    "team-playbooks-and-comparisons": {
+      "slug": "creators",
+      "anchor": "for-your-team",
+      "label": "For your team"
+    }
+  },
+  "builders": {
+    "designers": {
+      "slug": "builders",
+      "anchor": "make-your-own-tool",
+      "label": "Make your own tool"
+    },
+    "developers": {
+      "slug": "builders",
+      "anchor": "links-and-agents",
+      "label": "Links and agents"
+    },
+    "lolly-work-automation": {
+      "slug": "builders",
+      "anchor": "lolly-work",
+      "label": "Lolly Work"
+    },
+    "build-and-contribute": {
+      "slug": "builders",
+      "anchor": "how-lolly-is-built",
+      "label": "How Lolly is built"
+    }
+  },
+  "trust": {
+    "at-a-glance-what-lolly-protects-and-how-you-can-check-every-claim": {
+      "slug": "trust",
+      "anchor": "what-you-can-check-today",
+      "label": "What you can check today"
+    },
+    "where-did-this-content-come-from": {
+      "slug": "trust",
+      "anchor": "check-any-file",
+      "label": "Check any file"
+    },
+    "can-i-check-that-for-myself": {
+      "slug": "trust",
+      "anchor": "what-you-can-check-today",
+      "label": "What you can check today"
+    },
+    "what-happens-to-my-data": {
+      "slug": "trust",
+      "anchor": "your-files-and-data",
+      "label": "Your files and data"
+    },
+    "where-we-stand": {
+      "slug": "trust",
+      "anchor": "what-we-believe",
+      "label": "What we believe"
+    },
+    "the-refusal-and-why-it-is-free": {
+      "slug": "trust",
+      "anchor": "what-we-believe",
+      "label": "What we believe"
+    }
+  },
+  "design": {
+    "how-each-format-carries-a-stroke": {
+      "slug": "design",
+      "anchor": "strokes-in-each-file-format",
+      "label": "Strokes in each file format"
+    },
+    "how-each-format-carries-them": {
+      "slug": "design",
+      "anchor": "gradient-text-and-tiles-in-each-file-format",
+      "label": "Gradient text and tiles in each file format"
+    }
+  },
+  "animating": {
+    "a-keyframe-is-a-pose-at-a-moment": {
+      "slug": "animating",
+      "anchor": "move-a-box-in-four-steps",
+      "label": "Move a box in four steps"
+    },
+    "the-playhead-is-the-arm": {
+      "slug": "animating",
+      "anchor": "change-a-keyframe",
+      "label": "Change a keyframe"
+    },
+    "the-keyframes-popup": {
+      "slug": "animating",
+      "anchor": "change-a-keyframe",
+      "label": "Change a keyframe"
+    },
+    "while-on-screen": {
+      "slug": "animating",
+      "anchor": "text-that-arrives-in-pieces",
+      "label": "Text that arrives in pieces"
+    },
+    "reuse-a-curve": {
+      "slug": "animating",
+      "anchor": "curves-and-easing",
+      "label": "Curves and easing"
+    },
+    "which-strokes-can-be-animated": {
+      "slug": "animating",
+      "anchor": "key-one-property-at-a-time",
+      "label": "Key one property at a time"
+    },
+    "see-one-property-s-keyframes": {
+      "slug": "animating",
+      "anchor": "show-one-property-or-count-in-frames",
+      "label": "Show one property, or count in frames"
+    },
+    "times-in-milliseconds-seconds-or-frames": {
+      "slug": "animating",
+      "anchor": "show-one-property-or-count-in-frames",
+      "label": "Show one property, or count in frames"
+    }
+  },
+  "formats": {
+    "why-both-ways-matters": {
+      "slug": "formats",
+      "anchor": "bringing-files-in",
+      "label": "Bringing files in"
+    },
+    "where-to-go-next": {
+      "slug": "formats",
+      "anchor": "bringing-files-in",
+      "label": "Bringing files in"
+    }
+  },
+  "collaborating-with-agents": {
+    "what-you-bring-what-the-model-brings-and-what-lolly-holds-steady": {
+      "slug": "collaborating-with-agents",
+      "anchor": "ask-a-chat-for-a-finished-file",
+      "label": "Ask a chat for a finished file"
+    },
+    "what-you-bring": {
+      "slug": "collaborating-with-agents",
+      "anchor": "ask-a-chat-for-a-finished-file",
+      "label": "Ask a chat for a finished file"
+    },
+    "what-the-model-brings": {
+      "slug": "collaborating-with-agents",
+      "anchor": "ask-a-chat-for-a-finished-file",
+      "label": "Ask a chat for a finished file"
+    },
+    "on-your-phone-or-tablet": {
+      "slug": "collaborating-with-agents",
+      "anchor": "siri-cutouts-and-text-reading-on-a-phone",
+      "label": "On your phone or tablet"
+    },
+    "open-a-tool-with-siri-or-apple-shortcuts": {
+      "slug": "collaborating-with-agents",
+      "anchor": "siri-cutouts-and-text-reading-on-a-phone",
+      "label": "Siri and Apple Shortcuts"
+    },
+    "lift-cutouts-read-text-and-caption-voice-clips-on-the-device": {
+      "slug": "collaborating-with-agents",
+      "anchor": "siri-cutouts-and-text-reading-on-a-phone",
+      "label": "Cutouts, text and captions on the device"
+    },
+    "finish-an-agent-drafted-link-on-mobile-with-compare-looks": {
+      "slug": "collaborating-with-agents",
+      "anchor": "siri-cutouts-and-text-reading-on-a-phone",
+      "label": "Finish a link on a phone"
+    },
+    "in-your-browser-with-built-in-and-downloadable-models": {
+      "slug": "collaborating-with-agents",
+      "anchor": "co-edit-an-open-tab-from-your-browser-s-assistant",
+      "label": "In your browser"
+    },
+    "co-edit-an-open-tab-from-your-browser-s-assistant-sidebar-webmcp": {
+      "slug": "collaborating-with-agents",
+      "anchor": "co-edit-an-open-tab-from-your-browser-s-assistant",
+      "label": "Your browser's assistant (WebMCP)"
+    },
+    "check-hardware-readiness-and-cache-offline-packs-before-a-flight": {
+      "slug": "collaborating-with-agents",
+      "anchor": "download-models-before-you-travel",
+      "label": "Download models before you travel"
+    },
+    "on-your-computer-with-local-models-and-desktop-agents": {
+      "slug": "collaborating-with-agents",
+      "anchor": "use-a-local-model-with-no-cloud-account",
+      "label": "Local models on your computer"
+    },
+    "pair-claude-code-codex-gemini-cli-copilot-cursor-or-vs-code": {
+      "slug": "collaborating-with-agents",
+      "anchor": "let-a-desktop-agent-work-in-the-open-document",
+      "label": "Pair a desktop agent"
+    },
+    "why-agent-edits-in-lolly-are-safe-to-try": {
+      "slug": "collaborating-with-agents",
+      "anchor": "edit-an-open-design-with-an-agent",
+      "label": "Undo an agent edit"
+    },
+    "with-any-frontier-chat-model": {
+      "slug": "collaborating-with-agents",
+      "anchor": "ask-a-chat-for-a-finished-file",
+      "label": "Use a chat model"
+    },
+    "worked-example-a-connected-mcp-chat-that-hands-back-a-file-and-an-editable-link": {
+      "slug": "collaborating-with-agents",
+      "anchor": "ask-a-chat-for-a-finished-file",
+      "label": "A chat that returns a file and a link"
+    },
+    "worked-example-b-invite-a-chat-assistant-into-a-live-document-you-have-open": {
+      "slug": "collaborating-with-agents",
+      "anchor": "edit-an-open-design-with-an-agent",
+      "label": "Invite an assistant into an open document"
+    },
+    "worked-example-c-zero-plugin-url-handoff-on-a-locked-down-browser-or-mobile-chat": {
+      "slug": "collaborating-with-agents",
+      "anchor": "ask-for-a-link-when-connectors-are-blocked",
+      "label": "A link from any text chat"
+    },
+    "connected-to-lolly-work-with-your-team": {
+      "slug": "collaborating-with-agents",
+      "anchor": "agents-in-lolly-work",
+      "label": "Agents in Lolly Work"
+    },
+    "pick-the-narrowest-invitation-scope-for-the-job": {
+      "slug": "collaborating-with-agents",
+      "anchor": "agents-in-lolly-work",
+      "label": "What an invitation covers"
+    },
+    "tag-agent-in-canvas-comments-and-batch-matrix-exception-cells": {
+      "slug": "collaborating-with-agents",
+      "anchor": "mention-an-agent-in-a-comment",
+      "label": "Mention an agent in a comment"
+    },
+    "stay-within-organisation-ai-policy-automatically": {
+      "slug": "collaborating-with-agents",
+      "anchor": "organisation-ai-policy",
+      "label": "Organisation AI policy"
+    },
+    "privacy-creative-rights-and-content-credentials": {
+      "slug": "collaborating-with-agents",
+      "anchor": "what-stays-on-your-device",
+      "label": "Privacy"
+    },
+    "what-stays-on-your-device-versus-what-crosses-an-invitation": {
+      "slug": "collaborating-with-agents",
+      "anchor": "what-stays-on-your-device",
+      "label": "What stays on your device"
+    },
+    "creative-rights-and-honest-content-credentials": {
+      "slug": "collaborating-with-agents",
+      "anchor": "content-credentials-for-work-made-with-a-model",
+      "label": "Content Credentials"
+    },
+    "where-to-go-next": {
+      "slug": "collaborating-with-agents",
+      "anchor": "next",
+      "label": "Next"
+    }
+  },
+  "utilities": {
+    "change-a-format-or-a-size": {
+      "slug": "utilities",
+      "anchor": "convert",
+      "label": "Convert"
+    },
+    "strip-hidden-data-and-redact": {
+      "slug": "utilities",
+      "anchor": "hidden-data-and-redact",
+      "label": "Hidden data and Redact"
+    }
+  },
+  "work-catalog": {
+    "the-exit---materialize-a-source-into-your-own-store": {
+      "slug": "work-catalog",
+      "anchor": "leaving-a-dam",
+      "label": "Leaving a DAM"
+    },
+    "the-earlier-extractedtext-path": {
+      "slug": "work-catalog",
+      "anchor": "reviewed-text-from-the-assets-inspector",
+      "label": "Reviewed text from the Assets inspector"
+    },
+    "notes-on-cloudinary-orange-logic-image-relay-canto-and-optimizely-cmp": {
+      "slug": "work-catalog",
+      "anchor": "catalog-providers",
+      "label": "Catalog providers"
+    },
+    "paging-browsing-caching-and-ranges": {
+      "slug": "work-catalog",
+      "anchor": "large-catalogs",
+      "label": "Large catalogs"
+    }
+  },
+  "collaborate": {
+    "if-the-reply-reaches-the-wrong-window": {
+      "slug": "collaborate",
+      "anchor": "get-the-reply-back",
+      "label": "If the reply reaches the wrong window"
+    },
+    "what-each-part-needs": {
+      "slug": "collaborate",
+      "anchor": "with-no-internet",
+      "label": "What each part needs"
+    }
+  },
+  "onboard-a-brand": {
+    "files-unpack-does-not-read": {
+      "slug": "onboard-a-brand",
+      "anchor": "long-pdfs-and-files-unpack-does-not-read",
+      "label": "Files Unpack does not read"
+    },
+    "the-app-s-own-room": {
+      "slug": "onboard-a-brand",
+      "anchor": "how-the-app-s-own-screens-change",
+      "label": "The app's own room"
+    },
+    "more-than-one-brand-campaign-or-look": {
+      "slug": "onboard-a-brand",
+      "anchor": "where-to-go-next",
+      "label": "More than one brand, campaign or look"
+    },
+    "marks": {
+      "slug": "onboard-a-brand",
+      "anchor": "logos",
+      "label": "Marks"
+    },
+    "get-a-mark-out-of-a-pdf": {
+      "slug": "onboard-a-brand",
+      "anchor": "get-a-logo-out-of-a-pdf",
+      "label": "Get a mark out of a PDF"
+    },
+    "clean-a-lifted-mark": {
+      "slug": "onboard-a-brand",
+      "anchor": "clean-a-logo-taken-from-a-pdf",
+      "label": "Clean a lifted mark"
+    }
+  },
+  "work-renders": {
+    "http": {
+      "slug": "work-renders",
+      "anchor": "http-routes",
+      "label": "HTTP routes"
+    },
+    "leases-caching-and-storage-bounds": {
+      "slug": "work-renders",
+      "anchor": "execution-evidence",
+      "label": "Execution evidence"
+    },
+    "an-example-request-with-a-contract-and-a-repair-plan": {
+      "slug": "work-renders",
+      "anchor": "production-still-and-motion-checks-and-permitted-repairs",
+      "label": "Production still and motion checks and permitted repairs"
+    },
+    "what-each-kind-of-requirement-can-check": {
+      "slug": "work-renders",
+      "anchor": "production-still-and-motion-checks-and-permitted-repairs",
+      "label": "Production still and motion checks and permitted repairs"
+    }
+  },
+  "sync": {
+    "which-storage-works-where": {
+      "slug": "sync",
+      "anchor": "choose-where-to-sync",
+      "label": "Which storage works where"
+    },
+    "use-your-own-dropbox-app": {
+      "slug": "sync",
+      "anchor": "dropbox",
+      "label": "Use your own Dropbox app"
+    },
+    "use-your-own-google-app": {
+      "slug": "sync",
+      "anchor": "google-drive",
+      "label": "Use your own Google app"
+    }
+  },
+  "darkroom": {
+    "darkroom": {
+      "slug": "darkroom",
+      "anchor": "lolly-darkroom",
+      "label": "Lolly Darkroom"
+    }
+  },
+  "create-a-tool": {
+    "run-a-shared-tool-from-the-command-line": {
+      "slug": "create-a-tool",
+      "anchor": "partner-programmes-and-the-command-line",
+      "label": "Partner programmes, and the command line"
+    },
+    "save-as-a-template": {
+      "slug": "create-a-tool",
+      "anchor": "other-starting-points",
+      "label": "Other starting points"
+    },
+    "share-with-rules": {
+      "slug": "create-a-tool",
+      "anchor": "other-starting-points",
+      "label": "Other starting points"
+    },
+    "export": {
+      "slug": "create-a-tool",
+      "anchor": "other-starting-points",
+      "label": "Other starting points"
+    }
+  },
+  "music-generator": {
+    "the-studio-at-a-glance": {
+      "slug": "music-generator",
+      "anchor": "the-tracks",
+      "label": "The tracks"
+    }
+  },
+  "generated-music": {
+    "where-the-newer-instruments-sounds-come-from": {
+      "slug": "generated-music",
+      "anchor": "how-the-instruments-are-modelled",
+      "label": "How the instruments are modelled"
+    },
+    "what-you-hear-in-each-genre": {
+      "slug": "generated-music",
+      "anchor": "the-genres-instruments",
+      "label": "The genres’ instruments"
+    }
+  },
+  "work-delivery": {
+    "the-opt-in-interoperability-checks": {
+      "slug": "work-delivery",
+      "anchor": "check-a-destination-against-a-live-system",
+      "label": "Check a destination against a live system"
+    }
+  },
+  "brand-page": {
+    "made-with-lolly": {
+      "slug": "brand-page",
+      "anchor": "your-words-on-use",
+      "label": "\"Made with Lolly\""
+    }
+  },
+  "work-operations": {
+    "notes-on-migrations-0075-and-0076": {
+      "slug": "work-operations",
+      "anchor": "who-applies-migrations",
+      "label": "Who applies migrations"
+    }
+  },
+  "work-design-system-administration": {
+    "what-get-api-v1-brand-profiles-returns": {
+      "slug": "work-design-system-administration",
+      "anchor": "use-the-command-line-or-the-api",
+      "label": "Use the command line or the API"
+    },
+    "the-rules-routes-and-the-mapping-format": {
+      "slug": "work-design-system-administration",
+      "anchor": "when-to-map-again-and-the-api",
+      "label": "When to map again, and the API"
+    }
+  },
+  "rebrand": {
+    "the-review-screen": {
+      "slug": "rebrand",
+      "anchor": "work-through-the-review-list",
+      "label": "Work through the review list"
+    },
+    "suggestions-and-decisions": {
+      "slug": "rebrand",
+      "anchor": "work-through-the-review-list",
+      "label": "Work through the review list"
+    },
+    "words-you-will-see": {
+      "slug": "rebrand",
+      "anchor": "what-the-cards-mean",
+      "label": "What the cards mean"
+    },
+    "good-to-know": {
+      "slug": "rebrand",
+      "anchor": "open-your-own-deck",
+      "label": "Open your own deck"
+    }
+  },
+  "brand-architectures": {
+    "arrangements-at-a-glance": {
+      "slug": "brand-architectures",
+      "anchor": "which-arrangement-are-you",
+      "label": "Which arrangement are you?"
+    }
+  },
+  "partners": {
+    "how-lolly-handles-two-brands-today": {
+      "slug": "partners",
+      "anchor": "share-your-brand-with-a-partner",
+      "label": "Share your brand with a partner"
+    },
+    "hand-your-brand-skills-to-an-agent": {
+      "slug": "partners",
+      "anchor": "give-each-brand-s-skills-to-an-agent",
+      "label": "Give each brand's skills to an agent"
     }
   }
 }

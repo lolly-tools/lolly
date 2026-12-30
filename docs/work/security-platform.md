@@ -26,7 +26,7 @@ Offline work needs the app, the tool and every asset or model it uses to be on t
 
 **The engine** loads the tool and its inputs and makes the output through the host app, and Lolly Work also uses it for server rendering. Catalog signatures authenticate tool files, and Content Credentials record an output's provenance. Neither proves code safe or content true. Read [Content Credentials](c2pa.md) and [server rendering](sharing.md).
 
-**Files and keys** have a lifecycle wherever they live. Device encryption is the endpoint's job, and browser storage is not a promise of disk encryption. Shared sessions, server records, stored files, downloaded copies and backups each need their own retention decision. Read [data lifecycle](data-lifecycle.md).
+**Files and keys** have a lifecycle wherever they are stored. Device encryption is the endpoint's job, and browser storage does not guarantee disk encryption. Shared sessions, server records, stored files, downloaded copies and backups each need their own retention decision. Read [data lifecycle](data-lifecycle.md).
 
 <!--i:eti-checklist-->
 ## What operators should check

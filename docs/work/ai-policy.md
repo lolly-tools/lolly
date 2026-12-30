@@ -1,7 +1,7 @@
 # Manage organisation AI policy
 
-Managed AI is off by default. It is a service switch for the whole deployment, not a personal
-preference, and it covers the features below.
+Managed AI is off by default. Two settings turn it on for the whole deployment: a list in the instance
+configuration and a switch in the console.
 
 <!--i:eti-sparkles-->
 ## What managed AI covers
@@ -24,15 +24,15 @@ Credentials are separate from neural watermarking and are not governed here.
 <!--i:eti-badge-check-->
 ## Turn it on: two keys
 
-AI runs only when both of these say yes:
+AI runs only when both of these allow a feature:
 
 ::: figure work-ai-two-keys
-The deployment's capability list and the console switch must both allow a feature; the shell then holds a 60-second lease it renews every 30 seconds.
+The deployment's capability list and the console switch must both allow a feature; the shell then has a 60-second lease, renewed every 30 seconds.
 :::
 
 1. **The deployment's approval ceiling**, in the instance configuration: `policy.ai.enabled`
    and the list of reviewed `capabilities`.
-2. **The console switch**: an operator sets **Managed AI** to **On** on **This Deploy → Feature
+2. **The console switch**: an operator sets **Managed AI** to **On** in **Settings → Feature
    flags**. `policy.edit` authorizes the change (admin and owner by default, or a delegated
    grant), and the `policy.flag.edit` audit event records the old and new setting.
 
@@ -127,6 +127,6 @@ shell that has detected Lolly Work also remembers that its origin is managed, bu
 device marker does not replace the managed build setting.
 
 Deploy the updated shell and Lolly Work together. Older shells do not implement this contract, and older
-Lolly Work responses carry no AI policy, so updated managed shells keep AI off against them. Review open
+Lolly Work responses have no AI policy, so updated managed shells keep AI off against them. Review open
 tabs, service-worker updates and packaged clients when you promote or withdraw a release.
 :::

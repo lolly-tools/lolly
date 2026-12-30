@@ -14,7 +14,7 @@ Lolly 誕生於印刷機問世以來，媒體製作方式最大的變革之中�
 
 檢查檔案時，你會看到這樣的情況。檔案中保留了九個步驟：五個由 Google 在生成圖片與加入浮水印時記錄，再加上四個由 Lolly 在開啟、建立、標記與轉換本頁版本時記錄。Lolly 沒有生成任何內容，它的記錄也如此說明。
 
-![Lolly 從完成的檔案讀出的變更歷史記錄：先是 Google 記錄的五個步驟，再是 Lolly 的四個，最後成為本頁的 WebP](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=1440&height=1400&dpi=192&waitMs=6000&walker=1&format=svg&cropSelector=.valid-steps&dark=1&filename=ai-stance-change-history)
+![Lolly 從完成的檔案讀出的變更歷史記錄：先是 Google 記錄的五個步驟，再是 Lolly 的四個，最後成為本頁的 WebP](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=1440&height=1400&dpi=192&waitMs=6000&walker=1&format=svg&waitSelector=.valid-steps&drive=click%3A.valid-steps%20%3E%20summary%3Bwait%3A600&css=.valid-steps-list%7Bmax-height%3Anone%21important%7D.valid-steps%7Bpadding%3A16px%7D&cropSelector=.valid-steps&dark=1&filename=ai-stance-change-history)
 
 在 Andy 描繪的景象中，以匱乏心態面對 AI，就像洪水正奔流過平原，卻還在喝水槽裡變質的水。生成內容很快就會近乎無限。當某樣東西變得無限，它的價值就會移向周圍仍稀缺的事物：信任、來源證明、品牌一致性與人的判斷。Lolly 不是用來盛洪水的更大水桶，而是灌溉系統：引導水流的渠道，以及讓事物真正生長的土壤。
 
@@ -22,7 +22,7 @@ Lolly 誕生於印刷機問世以來，媒體製作方式最大的變革之中�
 ## 五項承諾，道出立場
 
 - <!--i:layers--> **歡迎 AI 作為輸入，絕不允許冒充。** 代理是 Lolly 的一等使用者：透過 [MCP 伺服器](/info/mcp.html)與 [URL 模式](/info/url-mode.html)，在完全相同的限制下，執行與人相同的工具。任何代理都不得對輸出的真實性質作出虛假表示。[輸入，而非冒充](/info/input-not-impersonation.html)劃出這條界線。
-- <!--i:shieldcheck--> **AI 必須表明自己。** 像素由 AI 生成時，匯出檔案就會明說：檔案的 Content Credentials 中有機器可讀的宣告，任何人驗證檔案時也會看到 GEN AI 徽章。當你已宣告為 AI 製作的媒體放入設計時，匯出檔案自己的憑證也會表明：包含複合來源標記，以及已簽署、機器可讀的 AI 揭露。Lolly 也會讀取並顯示其他地方製作的檔案中的 AI 宣告，並在可能存在 SynthID 浮水印時標示；它讀取的是宣告，而非浮水印本身。同一規則也約束 Lolly 自己在裝置上執行的改寫器：它寫出的每個句子，都在選詞中帶有公開的統計浮水印，並在此處與工具中揭露，因此模型寫出的文字即使複製為純文字，仍會表明來源，任何人都能在 [Lolly Verify](/#/verify) 中檢查該文字（[檢查如何運作](/info/what-verify-checks.html#text-reworded-by-lolly)）。這套方法刻意公開：人人都能驗證，無人掌握秘密。閱聽者有權知道媒體如何製作。
+- <!--i:shieldcheck--> **AI 必須表明自己。** 像素由 AI 生成時，匯出檔案就會明說：檔案的 Content Credentials 中有機器可讀的宣告，任何人驗證檔案時也會看到清楚可見的 AI 標示。當你已宣告為 AI 製作的媒體放入設計時，匯出檔案自己的憑證也會表明：包含複合來源標記，以及已簽署、機器可讀的 AI 揭露。Lolly 也會讀取並顯示其他地方製作的檔案中的 AI 宣告，並在可能存在 SynthID 浮水印時標示；它讀取的是宣告，而非浮水印本身。同一規則也約束 Lolly 自己在裝置上執行的改寫器：它寫出的每個句子，都在選詞中帶有公開的統計浮水印，並在此處與工具中揭露，因此模型寫出的文字即使複製為純文字，仍會表明來源，任何人都能在 [Lolly Verify](/#/verify) 中檢查該文字（[檢查如何運作](/info/what-verify-checks.html#text-reworded-by-lolly)）。這套方法刻意公開：人人都能驗證，無人掌握秘密。閱聽者有權知道媒體如何製作。
 - <!--i:check--> **來源證明預設開啟。** 匯出預設帶有 [Content Credentials](/info/content-credentials-identity.html)，並非藏在深處的設定。這條鏈涵蓋編輯與組成素材，因此作品的歷史會隨作品傳遞。你可以對 Lolly 產生的任何檔案[自行驗證](/info/verify-yourself.html)。
 - <!--i:people--> **人始終是作者。** 文字、圖片、配色、需要判斷的決定：工具擴大這份判斷的作用，絕不取代人。自動化處理的是繁瑣部分：品牌檢查、以每種尺寸重新匯出、手動在地化。留下的是創作主導權。
 - <!--i:globe--> **要渠道，不要水桶。** 今天的模型是起點，不是極限，因此我們拒絕打造任何價值仰賴壟斷模型存取權的東西。引擎開放原始碼，在你自己的裝置上渲染，也能離線運作。沒有模型護城河、沒有用量計量器，也沒有圍繞洪水本身製造稀缺的生意。長久的投資在於水流周邊的基礎設施，而這些基礎設施正是我們免費提供的東西。
@@ -57,4 +57,4 @@ Lolly 誕生於印刷機問世以來，媒體製作方式最大的變革之中�
 <!--i:eti-search-->
 ## 親自檢查這些承諾
 
-以上每項承諾都由公開的程式碼庫落實，而不只是寫在政策 PDF 裡：來源追溯路徑、GEN AI 標示與無追蹤器保證都附有測試，[自行驗證](/info/verify-yourself.html)頁面則帶你用實際匯出的檔案核對這些聲明。
+以上每項承諾都由公開的程式碼庫落實，而不只是寫在政策 PDF 裡：來源追溯路徑、AI 標示與無追蹤器保證都附有測試，[自行驗證](/info/verify-yourself.html)頁面則帶你用實際匯出的檔案核對這些聲明。

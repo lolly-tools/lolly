@@ -1,10 +1,10 @@
 # Account data controls
 
-Someone leaves. This page is for the owner who ends their access today, then reviews what
-they leave behind. It also covers exporting the metadata Lolly Work holds about a person, through
-the API or `lw`. Shared content, audit rows and your configured retention stay in place
-throughout; how long to keep them is a policy decision for your deployment, and these
-commands do not make that decision.
+End a person's access, give their projects to someone else and export or erase their account data. An
+owner can do this through the API or with `lw`.
+
+Shared content, audit rows and your retention settings stay as they are. Your organisation decides how
+long to keep them.
 
 ::: timeline
 - <!--i:search--> **Preview.** See the credentials and links the person issued, before anything changes.

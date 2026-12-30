@@ -1,7 +1,7 @@
 {
   "community/timezone/src/renderer.ts": 1,
   "docs/agents-pages.ts": 2,
-  "docs/build.ts": 37,
+  "docs/build.ts": 36,
   "docs/page-seal.ts": 4,
   "docs/shot-anatomy.ts": 3,
   "docs/shot-provenance.ts": 1,
@@ -299,7 +299,7 @@
   "scripts/check-bundle-budget.ts": 4,
   "scripts/check-code-comment-vernacular.ts": 1,
   "scripts/check-docs-nav.ts": 3,
-  "scripts/check-docs-vernacular.ts": 14,
+  "scripts/check-docs-vernacular.ts": 11,
   "scripts/check-emoji-packs.ts": 4,
   "scripts/check-engine-purity.ts": 2,
   "scripts/check-first-load.ts": 1,

@@ -1,6 +1,6 @@
 # Lolly compared, tool by tool
 
-These pages say whether Lolly replaces another product, works alongside that product or does not fit your work. Each page starts with what the other product does better.
+Lolly makes finished files that follow your brand, on your own device. It can replace some design apps and works beside others. Each page below starts with what the other product does better.
 
 _Last checked: 28 September 2026._
 

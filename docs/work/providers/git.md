@@ -23,7 +23,7 @@ merge, so the repository history is the catalog's history.
   can be fetched.
 
 <!--i:eti-lock-->
-## Credential shape
+## Credential format
 
 A single token string, or none for a public repository. It is sent as
 `Authorization: Bearer <token>` unless `options.authHeader` gives another header name, such as

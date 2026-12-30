@@ -42,7 +42,7 @@
   "Export a still or a loop - turntable, hover, pulse, wobble, pop and more - and place a saved scene in a Design document like any other picture.": "导出静态图或循环动画 - 旋转展示、悬浮、脉动、摇摆、弹出等等 - 并把已保存的场景像其他图片一样放进设计文档。",
   "Live camera": "实时相机",
   "Motion-reactive filters": "动作响应滤镜",
-  "Hit “Go live” on a photo filter - halftone, scanline, posterize, duotone or pixel-stretch - and it tracks your webcam in real time, so the effect responds to movement.": "在照片滤镜--半调、扫描线、色调分离、双色调或像素拉伸--上点击“开启直播”，它会实时跟踪你的网络摄像头，让效果随动作而变化。",
+  "Press “Use camera” on a photo filter - halftone, scanline, posterize, duotone or pixel-stretch - and it tracks your webcam in real time, so the effect responds to movement.": "在照片滤镜--半调、扫描线、色调分离、双色调或像素拉伸--上点击“使用摄像头”，它会实时跟踪你的网络摄像头，让效果随动作而变化。",
   "Stays on your device": "留在你的设备上",
   "Frames are read and processed locally and never leave the device; the camera is released the moment you stop or leave the tool.": "帧在本地读取和处理，从不离开设备；一旦你停止或离开工具，相机就立即释放。",
   "Or just a snapshot": "或者只拍一张",

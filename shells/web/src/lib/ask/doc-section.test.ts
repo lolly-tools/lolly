@@ -65,6 +65,12 @@ test('scripts, event handlers, embeds and external media cannot enter an answer'
   assert.ok(out.includes('Words'));
 });
 
+test('icons come from the docs sprite and nowhere else', () => {
+  const use = (href: string): string => `<svg><use href="${href}"/></svg>`;
+  const doc = parse(renderDocSection(page(`<p>Icons ${use('/info/docs-icons.e7804b2ef97b58d6.svg#eti-lock')}${use('https://evil.test/a.svg#x')}${use('/info/shots/a.svg#x')}${use('data:image/svg+xml,x#x')}${use('#paint')}<svg><use xlink:href="//evil.test/a.svg#x"/></svg></p>`), rec)!);
+  assert.deepEqual([...doc.querySelectorAll('use')].map((el) => el.getAttribute('href')), ['/info/docs-icons.e7804b2ef97b58d6.svg#eti-lock', '#paint']);
+});
+
 test('SVG paint references keep local gradients and refuse remote resources', () => {
   const doc = parse(renderDocSection(page('<figure class="docs-figure"><div class="docs-figure-art"><style>.bar { fill: url(#paint) }</style><svg><defs><linearGradient id="paint"><stop offset="0" stop-color="red"/></linearGradient></defs><rect fill="url(#paint)"/><path fill="url(https://evil.test/paint.svg)" style="filter:url(https://evil.test/filter.svg)"/></svg></div></figure>'), rec)!);
   assert.equal(doc.querySelector('rect')?.getAttribute('fill'), 'url(#paint)');
@@ -94,11 +100,29 @@ test('page loads follow published redirects, cache successes and retry offline m
   try {
     assert.equal(await loadDocSection(record), null);
     offline = false;
-    assert.ok((await loadDocSection(record))?.includes('Published example'));
+    assert.ok((await loadDocSection(record))?.html.includes('Published example'));
     const count = urls.length;
-    assert.ok((await loadDocSection(record))?.includes('Published example'));
+    assert.ok((await loadDocSection(record))?.html.includes('Published example'));
     assert.equal(urls.length, count);
     assert.deepEqual(urls, ['/info/chart.html', '/info/chart.html', '/info/create/chart.html']);
+  } finally { globalThis.fetch = original; }
+});
+
+test('a section with no picture takes one from its own part of the page, never from another part', async () => {
+  const original = globalThis.fetch;
+  const shot = (name: string): string => `<p><span class="shot"><img src="/info/shots/${name}.svg" alt="${name}" width="800" height="600"></span></p>`;
+  const html = `<html lang="ar" dir="rtl"><main class="docs-content"><p>Intro</p>
+    <h2 id="one">One</h2><p>First</p><h3 id="deep">Deep</h3><p>Words only</p>${'<h3 id="near">Near</h3>'}${shot('near')}
+    <h2 id="two">Two</h2><p>Second</p><h2 id="three">Three</h2>${shot('far')}</main></html>`;
+  globalThis.fetch = async () => new Response(html);
+  const section = (a: string): ReturnType<typeof loadDocSection> => loadDocSection({ p: 'pictures', a, t: 'Pictures', h: a, x: '', i: '' });
+  try {
+    assert.match((await section('deep'))?.picture ?? '', /shots\/near\.svg/);
+    assert.equal((await section('two'))?.picture, '');
+    assert.match((await section(''))?.picture ?? '', /shots\/near\.svg/, 'the introduction takes the first picture of the page');
+    const deep = await section('deep');
+    assert.equal(deep?.lang, 'ar');
+    assert.equal(deep?.dir, 'rtl');
   } finally { globalThis.fetch = original; }
 });
 
@@ -123,4 +147,12 @@ test('a quoted figure keeps its imprint controls and signed file links', () => {
   assert.equal(content.querySelector('.shot-cred-btn')?.getAttribute('aria-label'), 'Inspect');
   assert.equal(content.querySelector('a[download]')?.getAttribute('href'), '/info/shots/art.svg');
   assert.equal(content.querySelector('a')?.getAttribute('href'), '#/verify?src=%2Finfo%2Fshots%2Fart.svg');
+});
+
+test('a question on the FAQ page answers with what its fold holds', () => {
+  const faq = page('<details class="doc-details faq-item" id="faq-a"><summary>First?</summary><p>One answer.</p></details><details class="doc-details faq-item" id="faq-b"><summary>Second?</summary><p>Other.</p></details>');
+  const out = renderDocSection(faq, { p: 'start/faq', a: 'faq-a' })!;
+  assert.match(out, /One answer\./);
+  assert.doesNotMatch(out, /First\?|Other/);
+  assert.equal(renderDocSection(faq, { p: 'start/faq', a: 'faq-missing' }), null);
 });

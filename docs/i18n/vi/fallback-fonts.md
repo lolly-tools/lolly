@@ -26,8 +26,8 @@ Mười lăm phông chữ, tất cả từ Google Fonts tại một commit cố 
 
 Mỗi phông giữ mọi độ đậm trên trục độ đậm của nó, nên đề mục đậm bằng tiếng Trung, Nhật hoặc Hàn vẫn đậm. Các phông Noto Sans cố định trục chiều rộng ở mức bình thường, giúp giảm một nửa dung lượng mỗi tệp. Các phông Trung, Nhật và Hàn không có trục chiều rộng. Noto Sans được chia theo hệ chữ, nên một từ Cyrillic chỉ tải các chữ Cyrillic. Đường viền giữ nguyên từ nguồn gốc.
 
-::: details Phông chữ nằm ở đâu và được tạo thế nào
-Các phông nằm trong một thư mục dùng chung, `community/fallback-fonts`, được phục vụ cho mọi hệ thống thiết kế từ `/catalog/packs/fallback-fonts/`, như các bộ emoji. `scripts/import-fallback-fonts.ts` tạo các tệp từ phông nguồn được cố định trong `scripts/data/fallback-fonts.json`, kiểm tra từng tệp nguồn theo SHA-256 đã ghi và ghi văn bản giấy phép cạnh các phông.
+::: details Phông nằm ở đâu và được tạo thế nào
+Các phông nằm trong một thư mục dùng chung, `community/fallback-fonts`, và được phục vụ cho mọi hệ thống thiết kế từ `/catalog/packs/fallback-fonts/`, như các bộ emoji. `scripts/import-fallback-fonts.ts` tạo các tệp từ những phông nguồn được cố định trong `scripts/data/fallback-fonts.json`, kiểm tra từng tệp nguồn theo SHA-256 đã ghi và đặt văn bản giấy phép cạnh các phông.
 :::
 
 <!--i:eti-globe-->
@@ -44,19 +44,19 @@ Bốn phông này bỏ các chữ Latin, Hy Lạp và Cyrillic, vốn do các ph
 
 Tiếng Trung, Nhật và Hàn dùng chung phần lớn ký tự nhưng vẽ nhiều ký tự theo cách khác nhau. Ví dụ, 直 được viết một cách trong tiếng Trung và một cách khác trong tiếng Nhật. Một đoạn văn bản lấy toàn bộ ký tự dùng chung từ một phông trong số này, không bao giờ từ hai phông. Lolly chọn phông theo thứ tự sau:
 
-1. Ngôn ngữ của đoạn, từ `lang` của phần tử chứa nó hoặc phần tử bao quanh gần nhất trong tài liệu. Cài đặt ngôn ngữ của công cụ, như Language của chứng nhận, đặt giá trị đó. Ngôn ngữ giao diện của Lolly và ngôn ngữ của hệ thống thiết kế không được tính, nên tài liệu xuất ra giống nhau cho mọi người.
-2. Hệ chữ của đoạn: kana nghĩa là tiếng Nhật và Hangul nghĩa là tiếng Hàn. Khi đoạn không có cả hai, Lolly đọc tài liệu, nên đề mục chỉ có kanji trong tài liệu tiếng Nhật được vẽ theo tiếng Nhật. Tài liệu có cả kana và Hangul không quyết định được gì ở bước này.
-3. Ký tự chỉ tiếng Trung phồn thể dùng, như 體 hoặc 說, trong đoạn hoặc nếu không có thì trong tài liệu, nghĩa là tiếng Trung phồn thể, trừ khi cùng văn bản cũng chứa ký tự chỉ tiếng Trung giản thể dùng.
+1. Ngôn ngữ của đoạn, từ `lang` của phần tử chứa đoạn hoặc phần tử bao quanh gần nhất trong tài liệu. Cài đặt ngôn ngữ của công cụ, như Language của chứng chỉ, đặt giá trị đó. Ngôn ngữ giao diện của Lolly và ngôn ngữ của hệ thống thiết kế không được tính, nên tài liệu xuất ra giống nhau cho mọi người.
+2. Hệ chữ của đoạn: kana nghĩa là tiếng Nhật và Hangul nghĩa là tiếng Hàn. Khi đoạn không có cả hai, Lolly đọc tài liệu, nên tiêu đề chỉ có kanji trong tài liệu tiếng Nhật được vẽ theo tiếng Nhật. Tài liệu có cả kana và Hangul thì bước này không quyết định được gì.
+3. Một ký tự chỉ có trong tiếng Trung phồn thể, như 體 hoặc 說, nằm trong đoạn hoặc nếu không thì trong tài liệu, nghĩa là tiếng Trung phồn thể, trừ khi cùng văn bản cũng có ký tự chỉ dùng trong tiếng Trung giản thể.
 4. Nếu không, dùng tiếng Trung giản thể.
 
 Ký tự mà phông đã chọn thiếu không bao giờ được lấy từ một trong ba phông còn lại. Nó vẫn là ảnh. Kana hoặc Hangul mà phông đã chọn thiếu, như từ tiếng Hàn trong dòng được đánh dấu là tiếng Nhật, vẫn có thể lấy từ phông Nhật hoặc Hàn, nhưng chỉ khi phông đó không vẽ ký tự dùng chung nào của dòng.
 
-Trên trang, canvas chứa hai ngôn ngữ trong số này liệt kê cả hai phông, và trình duyệt vẽ các ký tự dùng chung bằng phông đầu tiên. Bản xuất vẽ từng đoạn bằng phông riêng của đoạn đó.
+Trên trang, canvas có hai trong số các ngôn ngữ này liệt kê cả hai phông và trình duyệt vẽ các ký tự dùng chung bằng phông đầu tiên. Bản xuất vẽ từng đoạn bằng phông của đoạn đó.
 
 <!--i:eti-download-->
 ## Khi nào phông được tải xuống
 
-Không có gì được tải xuống cho đến khi tài liệu chứa ký tự mà không phông nào của hệ thống thiết kế vẽ được. Ký hiệu trong một dòng tiếng Anh, như ★ hoặc ※, không bao giờ khiến phông Trung, Nhật hoặc Hàn được tải xuống.
+Không có gì được tải xuống cho đến khi tài liệu có một ký tự mà không phông nào của hệ thống thiết kế vẽ được. Ký hiệu trong một dòng tiếng Anh, như ★ hoặc ※, không bao giờ khiến phông tiếng Trung, Nhật hoặc Hàn được tải xuống.
 
 Lần đầu tài liệu cần phông dự phòng, Lolly tải đúng phông đó và giữ trên thiết bị của bạn. Tài liệu tiếng Nhật chỉ tải phông Nhật, 2,2 MB, còn tài liệu tiếng Trung phồn thể tải phông phồn thể 3,8 MB. Từ đó hệ chữ được vẽ ngoại tuyến, và phông vẫn còn khi danh mục được dọn dẹp. Phông được giữ cùng các tệp của danh mục, không bao giờ nằm trong các phông bạn đã tải lên, và không xuất hiện trong danh sách phông của thương hiệu.
 
@@ -65,11 +65,11 @@ Dòng lệnh, ứng dụng terminal và máy chủ MCP đọc cùng các tệp t
 <!--i:eti-eye-->
 ## Trên trang và trong bản xuất
 
-Trang dùng cùng phông dự phòng với bản xuất, nên dòng chứa những chữ đó có cùng chiều rộng ở cả hai. Chỉ trên canvas đó, Lolly thêm phông dự phòng sau các phông của hệ thống thiết kế và trước mọi phông hệ thống. Công cụ đặt danh sách phông riêng, trong kiểu dáng hoặc trên các phần tử của nó, nhận phông dự phòng ở cùng vị trí. Canvas mà hệ thống thiết kế hỗ trợ đầy đủ giữ nguyên danh sách phông.
+Trang dùng cùng phông dự phòng với bản xuất, nên dòng có những chữ đó rộng bằng nhau ở cả hai. Chỉ trên canvas đó, Lolly thêm phông dự phòng sau các phông của hệ thống thiết kế và trước mọi phông của máy. Công cụ tự đặt danh sách phông, trong biểu định kiểu hoặc trên các phần tử, nhận phông dự phòng ở cùng vị trí. Canvas mà hệ thống thiết kế đã hỗ trợ đủ thì giữ nguyên danh sách phông.
 
 Trang không đổi danh sách phông khi nó bắt đầu bằng phông hệ thống, như `system-ui` hoặc Helvetica, vì bản xuất vẽ văn bản đó bằng các phông của hệ thống thiết kế còn trang thì không.
 
-Trong PDF, các từ trở thành đường viền bằng phông dự phòng với mọi cài đặt văn bản, vì chữ sống trong PDF không thể mang hệ chữ mà phông nhúng thiếu. Trong SVG, EMF, EPS, DXF và WMF, chúng trở thành đường viền mỗi khi văn bản được chuyển thành đường viền. Khi giữ chữ sống, các phông riêng của trình đọc vẽ chúng. Khi phông dự phòng vẽ một phần của bản xuất, bảng xuất hiện ghi chú như:
+Trong PDF, các từ thành đường viền bằng phông dự phòng với mọi cài đặt văn bản, vì văn bản thật trong PDF không hiện được hệ chữ mà phông nhúng không có. Trong SVG, EMF, EPS, DXF và WMF, chúng thành đường viền mỗi khi văn bản được chuyển thành đường viền. Khi giữ nguyên văn bản, phông trên máy người đọc vẽ các từ đó. Khi phông dự phòng đã vẽ một phần của bản xuất, bảng xuất hiện ghi chú như:
 
 > Văn bản tiếng Nhật được vẽ bằng Noto Sans JP, vì các phông của hệ thống thiết kế này không có những chữ đó.
 
@@ -78,12 +78,12 @@ Dòng lệnh in cùng câu đó dưới dạng ghi chú.
 <!--i:eti-image-->
 ## Những gì vẫn là ảnh
 
-Ký tự ngoài bốn bộ ký tự quốc gia, như 𠮷 hoặc ký tự bổ sung của Hồng Kông, không có phông dự phòng. Các ký tự hiếm như 𠮷, các ký tự thêm cho Hồng Kông từ bộ bổ sung và các hệ chữ không có phông dự phòng, như Tamil, Ethiopic hoặc Syriac, đều được xử lý như nhau. Các hệ chữ như Tamil, Ethiopic hoặc Syriac cũng không có. Trong PDF, dòng chứa văn bản như vậy được đưa vào dưới dạng ảnh 300 dpi, và bảng xuất liệt kê các hệ chữ. Trong SVG, đoạn vẫn là chữ sống, do các phông riêng của trình đọc vẽ.
+Ký tự nằm ngoài bốn bộ chữ quốc gia, như 𠮷 hoặc ký tự bổ sung của Hồng Kông, không có phông dự phòng. Trong PDF, dòng có văn bản như vậy được đưa vào dưới dạng ảnh 300 dpi và bảng xuất liệt kê các hệ chữ. Trong SVG, đoạn đó vẫn là văn bản, do phông trên máy người đọc vẽ.
 
 ::: details Trong bản xuất EPS, WMF và EMF
 EPS, WMF hoặc EMF với **Outline fonts** bật không có chữ sống để dự phòng, nên đoạn cũng được đưa vào dưới dạng ảnh 300 dpi. Ảnh chỉ tô màu văn bản ở nơi có chữ, nên nền hiện xuyên qua. Bảng xuất liệt kê các hệ chữ. Ảnh chỉ được vẽ thẳng đứng, nên đoạn bị xoay hoặc nghiêng dừng việc xuất với thông báo trích dẫn đoạn đó. Trong WMF hoặc EMF, ảnh là một cặp thao tác bitmap, một mặt nạ và một lớp tô. Microsoft Office và LibreOffice vẽ chúng đúng như dự định. Ứng dụng bỏ qua chúng, như Inkscape, hiện các từ trên một ô trắng.
 
-EMF với **Outline fonts** tắt giữ đoạn đó dưới dạng chữ sống, do các phông riêng của trình đọc vẽ. Ngoại lệ là đoạn mà chữ sống EMF không thể chứa, như văn bản có giãn cách chữ. Lolly chuyển đoạn đó thành đường viền, nên đoạn không phông nào vẽ được cũng được đưa vào dưới dạng ảnh.
+EMF có **Font đường viền** đang tắt giữ đoạn như vậy ở dạng văn bản, do phông trên máy người đọc vẽ. Ngoại lệ là đoạn mà văn bản EMF không thể hiện đúng, như văn bản có giãn cách chữ. Lolly chuyển đoạn đó thành đường viền, nên đoạn không phông nào vẽ được cũng được đưa vào dưới dạng ảnh.
 :::
 
 ::: warning Bản xuất DXF dừng ở văn bản không phông nào vẽ được
@@ -98,6 +98,6 @@ Thẻ **Before you export** của Lolly Design và các phép kiểm tra `render
 <!--i:eti-stamp-->
 ## Giấy phép và ghi công
 
-Mọi phông dự phòng đều theo SIL Open Font License 1.1. Mỗi mục trong danh mục ghi giấy phép đó cùng mã băm văn bản giấy phép, nên các quy tắc quyền trong [Quyền sáng tạo và ghi công](/info/creative-rights.html) đọc giấy phép như của mọi phông khác. Văn bản giấy phép nằm cạnh các phông. Các tệp Noto Sans không khai báo Reserved Font Name. Các phông Trung, Nhật và Hàn là của Adobe và bảo lưu tên Source. Các tệp cắt gọn giữ tên Noto, vốn không dùng tên đó.
+Mọi phông dự phòng đều theo SIL Open Font License 1.1. Mỗi mục trong danh mục ghi giấy phép đó kèm mã băm của văn bản giấy phép, nên các quy tắc về quyền trong [Quyền sáng tạo và ghi công](/info/creative-rights.html) đọc giấy phép như với mọi phông khác. Văn bản giấy phép nằm cạnh các phông. Các tệp Noto Sans không có Reserved Font Name. Các phông tiếng Trung, Nhật và Hàn là của Adobe và bảo lưu tên Source. Các tệp cắt gọn giữ tên Noto, vốn không dùng tên đó.
 
-Giấy phép nêu rằng các điều khoản của nó không áp dụng cho tài liệu tạo bằng các phông này. Bản xuất chỉ chứa đường viền của những chữ nó dùng, như với các phông riêng của hệ thống thiết kế. Lolly không thêm chương trình phông, dòng ghi công hay mục chứng thực nội dung mới cho phông dự phòng.
+Các điều khoản của giấy phép không áp dụng cho tài liệu làm bằng những phông này. Bản xuất chỉ có đường viền của những chữ được dùng, như với phông của chính hệ thống thiết kế. Lolly không thêm chương trình phông, dòng ghi công hay mục Content Credentials mới cho phông dự phòng.

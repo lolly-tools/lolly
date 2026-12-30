@@ -37,7 +37,7 @@ lw login --email admin@example.test         # the dev provider (dev.enabled only
 
 | You want to | Commands | More |
 |---|---|---|
-| See who you are, what is connected and whether the audit chain holds | `whoami`, `summary`, `fleet`, `instance`, `links`, `audit`, `preview` | [Reading](#reading) |
+| See who you are, what is connected and whether the audit chain is intact | `whoami`, `summary`, `fleet`, `instance`, `links`, `audit`, `preview` | [Reading](#reading) |
 | Host the signed instance pack | `instance pack`, `instance pack-rm` | [Hosting the instance pack](#hosting-the-instance-pack) |
 | Let people sign in | `invite` / `invites` (`add`, `ls`, `rm`) | [Invitations](#invitations) |
 | Give automation its own identity | `tokens` | [Service tokens](#service-tokens) |
@@ -160,7 +160,7 @@ providers, fleet, audit). The member-workflow commands refuse them. A scoped tok
 what its scopes open, and other commands answer `403 TOKEN_SCOPE`. The scopes are in the
 [automation guide](automation-api.md#before-you-start-a-token-and-a-permission).
 
-`--scopes` without `--role` gives the token the `automation` role. That role carries what the
+`--scopes` without `--role` gives the token the `automation` role. That role gives what the
 scopes need and none of an admin's other authority, and it always needs scopes. A `--tools`
 list needs the `render` or `documents` scope. `--days <n>` sets the lifetime.
 `lw tokens limits <id>` shows a token's calls a minute and renders a day and a month.
@@ -176,7 +176,7 @@ lw mcp config --base https://work.example.com
 lw mcp config --name brand --token-env WORK_TOKEN --json
 ```
 
-This prints settings for an MCP client to reach the [organisation MCP endpoint](automation-api.md#connect-an-agent-over-mcp). The command makes no request. The settings name an environment variable (`LW_TOKEN` unless you pass `--token-env`) and never hold the token.
+This prints settings for an MCP client to reach the [organisation MCP endpoint](automation-api.md#connect-an-agent-over-mcp). The command makes no request. The settings name an environment variable (`LW_TOKEN` unless you pass `--token-env`) and never include the token.
 
 <!--i:eti-pin-->
 ## Visual intents
@@ -186,7 +186,7 @@ lw intent resolve intent.json
 lw intent resolve - --json < intent.json
 ```
 
-This sends a [visual intent](/info/visual-intent.html) to [`POST /api/v1/intents/resolve`](automation-api.md#start-from-what-the-piece-has-to-do) and prints the tool chosen for each surface, what is missing and what went unused. It renders nothing. It exits `0` when every surface is ready and `4` otherwise, with the full answer either way. The answer covers only the tools this caller can render on this instance. A refused request exits `1`.
+This sends a [visual intent](/info/visual-intent.html) to [`POST /api/v1/intents/resolve`](automation-api.md#start-from-what-the-piece-has-to-do) and prints the tool chosen for each surface, what is missing and what went unused. It renders nothing. It exits `0` when every surface is ready and `4` otherwise, with the full answer in both cases. The answer covers only the tools this caller can render on this instance. A refused request exits `1`.
 
 <!--i:eti-refresh-->
 ## Recoverable renders
@@ -207,7 +207,7 @@ status, restart recovery and retained output. Retrying creates a new resource
 linked to the original. Output and evidence downloads need an explicit file
 path. [Execution evidence](renders.md#execution-evidence) records observed source,
 context and asset digests with explicit coverage limits. For new outputs the
-evidence file also holds the [render identity](renders.md#render-identity). Add
+evidence file also has the [render identity](renders.md#render-identity). Add
 `--callback-url <url>` to `submit` to [be told when it finishes](renders.md#be-told-when-a-render-finishes).
 `deliver` sends the finished output to an [organisation destination](delivery.md#delivering-an-automation-output).
 
@@ -241,7 +241,7 @@ lw approvals artifact <id> --out card.png --reviewed   # the bytes as reviewed
 
 `artifact` works for an eligible reviewer, for someone who acted on the request and for the
 requester once the request is approved. It checks the whole file against its recorded digest before
-writing anything. It says whether the approval is recorded in that file. These commands need a
+writing anything. It prints whether the approval is recorded in that file. These commands need a
 person's session from `lw login`. A service token cannot read approvals, because a decision about
 a file is a person's act. Decide in the console, where the file is on screen. See [review an exported file](approvals.md#review-an-exported-file).
 
@@ -412,8 +412,8 @@ never materialized (3): image:GH56I, image:JK78L, video:MN90P
 remedy: lw providers materialize acme-canto --remote-id <remoteId> - idempotent per (provider, remoteId), so a re-run resumes rather than duplicates.
 ```
 
-It compares the `sourceUpdatedAt` stamped on each copy with the `updatedAt` the source carries
-now. A copy taken when the source carried no timestamp is compared with its `materializedAt`
+It compares the `sourceUpdatedAt` stamped on each copy with the `updatedAt` the source has
+now. A copy taken when the source had no timestamp is compared with its `materializedAt`
 instead. It stores nothing and re-materializes nothing.
 
 `compared` counts only the copies that could be compared. Every other copy is counted and
@@ -428,7 +428,7 @@ read with care: 3 comparison(s) used a stamp that names no timezone (shape NN/NN
 
 The stamp **shapes** are printed, never the stamps. Digits become `N` and letters `A`:
 `NNNNNNNNNN` is an epoch integer, `NN/NN/NNNN NN:NN` a local date and time with no zone. A
-line tells a driver fix the format without leaking an upstream value.
+line gives the format for a driver fix without leaking an upstream value.
 :::
 
 <!--i:eti-file-plus-->
@@ -446,7 +446,7 @@ lw catalog approve inst/ab12cd34
 lw catalog return  inst/ab12cd34 --body "wrong logo lockup"
 ```
 
-`submit` needs the `catalog.submit` action, which the author role carries. With no
+`submit` needs the `catalog.submit` action, which the author role has. With no
 `policy.submit.chain` configured, the asset is live on return. With a chain, the command prints the
 state as `submitted` and waits for `approve` or `return`. Identical bytes are reported as a
 duplicate and nothing is stored a second time:
@@ -589,7 +589,7 @@ lw c2pa init [--org "Acme"] [--out ./c2pa] [--days 365]
 
 `lw audit retire-key` records a retired-key boundary in the audit log after
 `LW_SESSION_SECRET` was rotated. Rows signed under the old value then read as retired, not as
-a broken chain. It runs with the server's own environment. The container image carries it as
+a broken chain. It runs with the server's own environment. The container image includes it as
 `node scripts/audit-retire-key.ts`. Pass the head you recorded before the rotation with
 `--expect-head`. It refuses (exit 2, nothing written) when the rows do not look like a key
 change. `--allow-interleaved` and `--no-witness` override two of those checks, and the audit

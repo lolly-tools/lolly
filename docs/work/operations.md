@@ -1,528 +1,279 @@
 # Keep Lolly Work running
 
-Once people rely on your instance, four jobs come round again and again: upgrading to
-a new release, proving that a backup restores, rotating secrets and keeping an eye on
-health and storage. This page takes them in that order, then covers the settings you tune
-less often.
-
-::: cards
-- <!--i:eti-refresh--> **[Upgrades](#upgrades)** Pick the release operation, then check, back up, migrate, roll out and check again.
-- <!--i:eti-history--> **[Backup and restore](#backup-and-restore)** What a complete restore needs, and a restore into a separate target.
-- <!--i:eti-lock--> **[Secret rotation](#secret-rotation)** What rotating each secret costs, and the clean break when the old value is gone.
-- <!--i:eti-gauge--> **[Monitoring](#monitoring)** The health routes and the gauges worth an alert.
-:::
-
-The short version: check pending migrations and take a backup before every upgrade.
-Keep the session and link secrets the same across restarts. Restore into a separate
-database before you trust a backup. Alert on the audit chain and on source errors.
+Upgrade Lolly Work, back it up, rotate its secrets and watch its health. Take a backup and check for pending migrations before every upgrade.
 
 <!--i:eti-refresh-->
 ## Upgrades
 
-Choose the release operation before you change anything:
-
-| Change | Workflow |
-|---|---|
-| Compatible web app change, with the backend, engine and tools unchanged | [Shell deployment workflow](shell-deployment-workflow.md): publish a qualified web app build and keep the current image |
-| Qualified application image only, with compatible schema and configuration | [Guarded app-only update](https://github.com/lolly-tools/lolly-work/blob/main/deploy/helm/APP-UPDATES.md): an explicit target, before and after digests, a dry-run plan and a reviewed apply |
-| Database schema | Independent backup and migration review; Helm's pre-upgrade migration Job must succeed before the new application serves traffic |
-| Mounted web app or pack, engine contract or instance configuration | A separate content or configuration release with matching compatibility and signature checks; an application image cannot replace mounted files |
-| Database, storage, DNS, cluster or host | An infrastructure or migration runbook and independent recovery; the app-only helper does not make this move |
-| YunoHost package | The package's own upgrade and backup lifecycle, with a review of custom configuration and a real Linux qualification run |
-| The ready-made package | Its [update steps](ready-made-package.md#back-up-restore-and-update) |
-
-Then, for every release:
-
 ::: timeline
-- <!--i:checklist--> **Check what is pending.** Run `pnpm run migrate:status` and keep the previous qualified artifacts.
-- <!--i:database--> **Back up and restore.** Take a fresh backup and restore it into a separate target before you continue.
-- <!--i:layers--> **Migrate.** Complete any schema operation first: the image-only helper never runs the Helm migration Job or database migrations.
-- <!--i:upload--> **Roll out.** Apply the release, and record the same digest in your Helm or GitOps values so reconciliation cannot bring back an old image.
-- <!--i:check--> **Check readiness.** Look at the Deployment and `/readyz`; `/healthz` only shows the process is alive.
-- <!--i:people--> **Check what people use.** Sign in, reconnect to a live session and try the exports you have turned on.
-- <!--i:hash--> **Check the audit chain.** Run `lw audit head` and look at the chain gauge.
+- <!--i:checklist--> **Check what is pending.** Run `pnpm run migrate:status`, and keep the release you run now.
+- <!--i:database--> **Back up, then test the backup.** Restore a fresh backup into a separate target.
+- <!--i:layers--> **Migrate the database.** Do this first if the release has a migration.
+- <!--i:upload--> **Roll out the release.** Record the same image digest in your Helm or GitOps values.
+- <!--i:check--> **Check that it is ready.** `/readyz` must answer 200.
+- <!--i:people--> **Try what people use.** Sign in, rejoin a live session and export a file.
+- <!--i:hash--> **Check the audit chain.** Run `lw audit head`.
 :::
 
-::: warning Do not replay an old plan
-A failed or unclear update needs a look at the current resources, then a fresh,
-reviewed forward fix or application rollback. Do not restore an older database over
-new writes either.
+::: warning If an update fails
+Look at what is running now, then make a new fix or roll the application back. Do not replay the old plan, and do not restore an older database over new data.
 :::
 
-### Who applies migrations
+::: details Which route to use for each kind of change
+| Change | Route |
+|---|---|
+| Application image only | [Guarded app-only update](https://github.com/lolly-tools/lolly-work/blob/main/deploy/helm/APP-UPDATES.md) for Helm. It never runs a database migration |
+| Database schema | A backup, a review of the migration, then the Helm migration Job before the new version starts |
+| Web app only | [Shell deployment workflow](shell-deployment-workflow.md) |
+| Pack, engine or instance configuration | A release of its own. A new application image does not replace mounted files |
+| Database, storage, DNS, cluster or host | Your own migration plan with a tested restore |
+| YunoHost package | The package's upgrade and backup steps, with a check of any custom configuration |
+| Ready-made package | Its [update steps](ready-made-package.md#back-up-restore-and-update) |
+:::
 
-Two store drivers share one interface and pass the same conformance tests:
-
-| Driver | When | Notes |
-|---|---|---|
-| memory | no `DATABASE_URL` | evaluation only: state ends with the process, and replicas do not share it |
-| PostgreSQL | `DATABASE_URL` set | durable records and database-backed asset bytes; use the version your deployment profile qualifies |
-
-Migrations are the files in `migrations/*.sql`, applied in file-name order, tracked in
-`schema_migrations`, each in its own transaction.
+::: details Who applies migrations
+Without `DATABASE_URL`, everything is kept in memory and is lost when the process stops. Use that for evaluation only. With PostgreSQL, these commands apply the files in `migrations/`:
 
 ```bash
 pnpm run migrate            # apply pending migrations
 pnpm run migrate:status     # exit 1 if anything is pending
-lw migrate [--check]        # same, run where the database is reachable (not via LW_BASE)
+lw migrate [--check]        # the same, run where the database can be reached
 ```
 
-The owner-gated route `GET /api/v1/system/migrations` (`instance.config`) returns the
-pending list.
+- **Helm:** set `migrate.enabled=true`. One Job applies the migrations before new pods start. The application makes no schema changes (`LW_AUTO_MIGRATE=false`) and refuses to start while a migration is pending.
+- **One node, local or Compose:** leave `LW_AUTO_MIGRATE` unset. The server applies migrations when it starts.
 
-- **Helm with its migration Job**: `migrate.enabled=true` sets `LW_AUTO_MIGRATE=false`.
-  The application runs no schema changes and **refuses to start on a pending
-  schema**. The chart runs one migrate Job as a pre-install and pre-upgrade hook that
-  must succeed before new pods start, so a skipped migration fails loudly instead of
-  serving a half-migrated database.
-- **One node** (local or Compose): leave `LW_AUTO_MIGRATE` unset. The server applies
-  pending migrations at startup, with no separate step.
-
-::: details Notes on migrations 0075 and 0076
-**0075** adds the `uploads` table for scoped uploads and raises the project file size
-check to 4 GiB. It changes no budget: the configured project file limits stay as they
-are, and scoped uploads stay off until `policy.uploads.enabled` is set. Turning them on
-adds a second instance budget on the same asset store; read
-[configuration](configuration.md#policy) first.
-
-**0076** adds the `file` scope, three nullable columns (`role`, `derived_from` and
-`report`) and `metadata_bytes` to the `uploads` table, and checks that only a file
-reference uses them. `metadata_bytes` is the size of a reference's `derived_from` and
-report as JSON, which the budgets charge on top of its bytes. It is 0 on every existing
-row, so existing rows keep their values and no budget changes.
-[File references](api.md#file-references) share the scoped uploads' switch and budgets,
-so they stay off until `policy.uploads.enabled` is set. Once it is, every member or
-service token with `tool.use` can keep and read back its own references for
-`policy.uploads.fileTtlHours` (a week by default).
+An owner can also read the pending list from `GET /api/v1/system/migrations`. The [1.1.2 release notes](release-1-1-2.md#migrations) cover migrations 0072 to 0076. Scoped uploads and [file references](api.md#file-references) stay off until you set `policy.uploads.enabled`, which adds a second storage budget.
 :::
 
-### Collaboration ownership and replacement
+::: details Collaboration ownership and replacement
+[One process](deployment.md#one-process-owns-live-collaboration) runs all live sessions, so an upgrade stops the old pod before the new one starts (`Recreate`, with 60 seconds to finish). People reconnect once. Saved edits are safe, and edits not yet saved wait in each person's app.
 
-One process owns live collaboration, and a rollout replaces it rather than running two
-side by side; [how a deployment fits together](deployment.md#one-process-owns-live-collaboration)
-explains why. The default `Recreate` strategy and 60-second grace period let the old
-owner drain its sockets and release its room leases before the new one starts.
+Keep the session and link secrets the same across restarts. The render cache starts empty after an upgrade.
+:::
 
-Expect a short reconnect window, and test reconnecting with a client that was already
-open. Acknowledged edits are durable; unacknowledged edits wait in each client's
-outbox. The session and link secrets must stay the same across restarts and releases,
-because they are not generated per pod. The render cache belongs to the process and
-warms up again after a replacement.
+::: details The web app at /
+If you serve the web app (`instance.shellDir`), update it with the server. In every access mode except `open`, the server refuses to start without a web app that can apply your sign-in and policy. `LW_ALLOW_STALE_SHELL=1` changes this to a warning. Use it only for a short time.
+:::
 
-### The web app at /
+::: details The catalogue key
+A release of Lolly accepts only a catalogue signed by Lolly's publisher. Lolly Work signs each person's catalogue with this instance's own key, `LW_CATALOG_SIGNING_KEY`, and the web app reads the public half from `GET /api/v1/catalog/public-key`.
 
-If you serve the web app (`instance.shellDir`), keeping it current is part of the
-upgrade. Under any access mode except `open`, the server refuses to start on a missing
-web app, or one too old to apply policy, because that would serve employees without
-the sign-in gate and locked inputs while the instance looked governed.
-`LW_ALLOW_STALE_SHELL=1` turns the refusal into a loud warning; use it knowingly and
-briefly.
-
-#### The catalogue key
-
-A release web app has the publisher's catalogue key built in and refuses any catalogue
-that key did not sign. Lolly Work signs each person's catalogue with this instance's own key,
-`LW_CATALOG_SIGNING_KEY`, because each person sees a different set of tools. From Lolly
-1.1.3, the web app reads the public half of the instance key from
-`GET /api/v1/catalog/public-key` at the address that served the web app, and accepts a
-catalogue signed with that key. Nothing in the web app is patched or rebuilt.
-
-- **Same address only.** The web app takes the instance key only from the address that
-  served its own code. Whoever runs that address already decides which code the web app
-  runs, so believing that address about its catalogue key trusts nobody new. A web app on
-  lolly.tools or on any other static host never asks for the key and keeps the key built
-  into its release.
-- **Only for that key.** The instance key verifies only a catalogue that has its key
-  ID. A catalogue signed by any other key, or not signed at all, is refused as before.
-- **One operator per address.** A proxy that sends this address's `/api/` paths to a
-  service run by someone else would let that party offer a key. Serve Lolly Work and its web
-  app from an address you alone operate.
-- **No key, no catalogue.** With `LW_CATALOG_SIGNING_KEY` unset the route answers 404,
-  as a server from before 1.1.3 does, and the web app refuses the catalogue. A key that
-  does not load answers 503, and the server log says why without printing the key.
-
-**Rotating the key.** Set a new `LW_CATALOG_SIGNING_KEY` and restart. A web app reads the
-public key again each time the catalogue syncs, so it takes the new key at its next sync,
-and from then on a catalogue signed with the old key is refused.
-
-**Offline.** Each browser saves the last key it read for this address beside the
-catalogue it accepted. Offline, or while the route gives no answer, the browser checks
-the saved catalogue against the saved key. A 404 from the route removes the saved key.
-
-**Older web apps.** A web app from before 1.1.3 does not read the route. Serve one built
-with this instance's public key, or use the ready-made package, whose first start writes
-the instance key into the web app it installs.
-
-**The desktop and mobile apps** keep the key built into each app when connected to an
-instance, so this instance's own catalogue reaches only an app built with this instance's
-key. Pairing an app with a server, which is planned, can include the key ID beside the
-server's certificate fingerprint, so the app can check the key it reads against one it
-was given in person. The same limit applies to an
-[edit from the studio](design-system-administration.md#what-apps-get): a store app does not receive one.
+- **In a browser,** the web app uses the key only from its own address, from Lolly 1.1.3. For an older one, build it with this instance's public key.
+- **In the desktop and mobile apps,** the person accepts the key when they connect to the instance, from Lolly 1.2.2. If the key changes later, they connect again.
+- **If the key is not set,** the route answers 404 and the web app refuses the catalogue. If the key cannot be loaded, the route answers 503 and the server log has the reason.
+- **Offline,** the app checks its saved catalogue against the saved key.
+- **Use an address that you alone run.** If a proxy sends `/api/` to somebody else's service, they could offer their own key.
+:::
 
 <!--i:eti-history-->
 ## Backup and restore
 
-Restore a Lolly Work backup into a separate, empty target. Recover the database, asset bytes, configuration and keys from the same recovery point. With `blobs.driver: "pg"`, asset bytes live in PostgreSQL. With S3, recover the referenced objects separately.
+Restore a Lolly Work backup into a separate, empty target. Take the database, files, configuration and keys from the same moment.
 
-| Recovery input | Keep and check |
+| Back up | Notes |
 |---|---|
-| PostgreSQL | A consistent dump or tested point-in-time recovery with its checksum and its schema and release identity, then an independent restore |
-| S3-compatible asset bytes | The bucket's referenced bytes and versions, with separately tested recovery; a database dump does not include them |
-| Configuration and governance | The current `instance.json` and `lw export`, with the destination address, identity and source settings and permission mappings reviewed |
-| Keys and credentials | Protected recovery copies of the signing, source-sealing and other keys you need, kept apart from non-secret configuration |
-| Pack, web app and engine | Exact release manifests and digests, the engine contract, the configured private pack and any files needed to reproduce the signed release |
-| Outside sources | Permission to reconnect, and any originals the source holds; references are not copies of outside bytes |
+| PostgreSQL | a dump or point-in-time recovery, with its checksum and release version |
+| Files | already in the database with `blobs.driver: "pg"`. With S3, back up the bucket separately |
+| Configuration | `instance.json` and the output of `lw export` |
+| Keys and secrets | protected copies, kept apart from the configuration |
+| Pack, web app and engine | the exact release, with anything you could not build again |
 
-Keep off-host copies, and the keys to decrypt them, recoverable on their own. A
-successful upload or Kubernetes Job is not a tested restore. The optional
-[encrypted PostgreSQL backup workflow](https://github.com/lolly-tools/lolly-work/blob/main/deploy/suse/POSTGRESQL-BACKUPS.md)
-starts suspended. Before you turn its schedule on, it requires an independent download
-and decryption and a restore into a throwaway database, and its archive size limit
-must fit your database. YunoHost's package backup includes its app and data folders
-and the database; protect that archive, and check its install, upgrade and restore
-lifecycle as [official installation routes](official-installations.md#yunohost-package-checks)
-describes.
+To restore:
 
-Published build artifacts can be rebuilt only while the exact source, dependencies,
-signing custody and private assets are still available. Keep any private pack bytes
-and any release you cannot reproduce. The server prints the audit head to its log at
-startup and every hour: collect that into an independently kept log system and check
-it arrives, because printing alone keeps nothing outside this deployment. Keep a
-snapshot beside the backup too ([audit](audit.md)).
+::: steps
+- <!--i:eti-download--> **Restore the data.** Put back the database and files, then check their checksums.
+- <!--i:eti-package--> **Restore the release.** Apply the same version, configuration, keys, pack and web app.
+- <!--i:eti-link--> **Reconnect.** Check sign-in callbacks and asset sources. Stored source passwords need the original `LW_CREDENTIAL_SECRET`.
+- <!--i:eti-badge-check--> **Test.** Sign in as an owner and as an editor, open shared files, rejoin a live session and export.
+:::
 
-**To restore:**
-
-1. Restore the database and asset bytes and verify their checksums.
-2. Apply the reviewed schema and release. Restore the configuration and keys, then
-   mount the matching pack and web app.
-3. Keep identity callbacks and source access, or rebind them as a reviewed step.
-   Stored source credentials need their original `LW_CREDENTIAL_SECRET`; without that
-   secret, re-enter them.
-4. Check sign-in for the owner and for a viewer or editor, shared uploaded assets,
-   document and agent permissions, live editing with a reconnect and a few
-   representative exports.
-5. Record what the restore covered and how long it took.
-
-A drill on a new host, and high-availability testing, are separate from recovering a
-dump on an existing cluster.
+::: details Before you rely on a backup
+- A finished upload or a green Kubernetes Job is not a tested restore. Record what each restore covered and how long the restore took.
+- Keep a copy away from the host, with the key that decrypts the copy.
+- The optional [encrypted PostgreSQL backup](https://github.com/lolly-tools/lolly-work/blob/main/deploy/suse/POSTGRESQL-BACKUPS.md) starts suspended. Test a download, a decryption and a restore before you turn on its schedule, and check its size limit against your database.
+- YunoHost's backup includes the app, its data and the database. See [official installation routes](official-installations.md#yunohost-package-checks).
+- The server prints the audit head to its log at startup and every hour. Collect the log on another system, and keep a copy of the head with the backup. See [audit](audit.md).
+- Files that stay in an outside asset source are not in your backup.
+- Restoring onto a new host needs its own test.
+:::
 
 <!--i:eti-lock-->
 ## Secret rotation
 
-| Secret | Cost of rotating |
+Make each secret with `openssl rand -hex 32` and keep it in your platform's secret store.
+
+| Secret | What a change does |
 |---|---|
-| `LW_SESSION_SECRET` | No sign-ins lost inside the window. Deploy the new value with `LW_SESSION_SECRET_PREVIOUS=<old>`, then drop PREVIOUS once the longest session lifetime has passed. Both verify; every new session signs with the current value. The audit log's MACs come from this secret too, so every older row stops verifying: run `lw audit retire-key` once after the rotation, while PREVIOUS is still set ([audit](audit.md#rotating-the-session-secret)) |
-| `LW_LINK_SECRET` | None inside the window, with the same two steps and `LW_LINK_SECRET_PREVIOUS`. Keep PREVIOUS as long as your longest-lived outstanding links (embed links default to 90 days), then drop PREVIOUS. Links signed with the old key stop working at that moment, not before |
-| `LW_CREDENTIAL_SECRET` | Stored source credentials can no longer be unsealed; re-enter them |
-| `LW_METRICS_TOKEN` | Update the scraper |
-| `LW_RENDER_WORKER_SECRET` | Rotate the application and the worker together |
-| `LW_C2PA_SIGNING_KEY` | New signatures use the new identity; old exports stay verifiable against the old chain |
-| `LW_CATALOG_SIGNING_KEY` | Restart with the new key. A web app from Lolly 1.1.3 takes the new public key at its next catalogue sync ([the catalogue key](#the-catalogue-key)). A web app built with the old public key refuses the catalogue until it is built with the new one |
+| `LW_SESSION_SECRET` | everybody signs in again, unless you keep the old value |
+| `LW_LINK_SECRET` | share and embed links stop, unless you keep the old value |
+| `LW_CREDENTIAL_SECRET` | stored source passwords cannot be read. Enter them again |
+| `LW_METRICS_TOKEN` | update your scraper |
+| `LW_RENDER_WORKER_SECRET` | change the server and the worker together |
+| `LW_C2PA_SIGNING_KEY` | new files use the new identity. Old files can still be checked |
+| `LW_CATALOG_SIGNING_KEY` | restart. A web app takes the new key at its next catalogue sync, and connected apps [connect again](#the-catalogue-key) |
 
-Generate each secret once (`openssl rand -hex 32`), keep it in your platform's secret
-manager and rotate it only as planned.
-
-### When the old value is gone
-
-The PREVIOUS variables need the old value. A platform that stores secrets write-only,
-such as a hosting platform's "sensitive" environment variable, cannot give it back,
-so a rotation there is a clean break:
-
-- **`LW_SESSION_SECRET`**: everyone signs in again, and outstanding guest and state
-  tokens stop verifying. Every audit row written before the rotation fails its MAC
-  until you record a retired-key boundary with `lw audit retire-key --reason "…"`, or
-  in the server container `node scripts/audit-retire-key.ts --reason "…"`.
-  - Before the rotation, record the head while the old value still runs
-    (`node scripts/audit-head.ts --json` in the server container), and pass it with
-    `--expect-head <seq>:<hash>`.
-  - Run the command after every host that writes to the database runs the new value
-    and you have signed in once, so no row signed with the old value comes after the
-    boundary and one row shows the new key.
-  - [Audit](audit.md#rotating-the-session-secret) says what the command checks and
-    what it cannot.
-- **`LW_LINK_SECRET`**: every issued share and embed link stops verifying; issue again
-  the ones still needed.
+**To keep the old value,** set `LW_SESSION_SECRET_PREVIOUS` or `LW_LINK_SECRET_PREVIOUS` with the new secret. For sessions, also run `lw audit retire-key` once while both are set. Remove the old value when the longest session or link has ended. Embed links last 90 days by default.
 
 ::: warning Change every host before any takes traffic
-Set the same new values on every host that serves this database, including each
-replica and any rollback deployment kept elsewhere, before any of them takes traffic.
+This includes each replica and any rollback deployment that uses the same database.
+:::
+
+::: details When the old value is gone
+Some platforms never show a stored secret again, so you cannot set `_PREVIOUS`.
+
+- **`LW_SESSION_SECRET`:** everyone signs in again, and guest links stop working. Older audit rows fail their check until you run `lw audit retire-key --reason "…"`, or `node scripts/audit-retire-key.ts --reason "…"` in the server container.
+  - Before the change, record the head with `node scripts/audit-head.ts --json` and pass it as `--expect-head <seq>:<hash>`.
+  - Run the command after every host has the new value and you have signed in once.
+  - [Audit](audit.md#rotating-the-session-secret) explains what the command checks.
+- **`LW_LINK_SECRET`:** every share and embed link stops working. Issue again the ones you need.
 :::
 
 <!--i:eti-gauge-->
 ## Monitoring
 
-```
-GET /healthz     unauthenticated, cheap - liveness (the process answers)
-GET /readyz      unauthenticated - readiness, the Helm chart's readinessProbe: 503 until the store answers, the catalog is prepared and, in production, migrations and setup checks pass; `checks` in the body says which one is holding it back
-GET /metrics     Prometheus; loopback-only unless LW_METRICS_TOKEN is set
-```
+- `GET /healthz` answers while the process runs.
+- `GET /readyz` answers 200 when the database, catalog and setup are ready, or 503 with the reason.
+- `GET /metrics` is for Prometheus. Set `LW_METRICS_TOKEN` to read it from another host.
 
-Gauges worth an alert:
+Set an alert on these first. [Metrics and alerts](metrics.md) has the full list, suggested alert rules and a Grafana dashboard.
 
-| Gauge | Alert when |
+| Alert when | Gauge |
 |---|---|
-| `lw_audit_chain_intact` | `0`: look into it at once |
-| `lw_provider_last_error` | `1` for a source you depend on |
-| `lw_provider_assets` | it drops sharply (an exposure or upstream change) |
-| `lw_provider_credential_expiry_days` | `<= 14`: rotate before the vendor's schedule forces it (only present where an expiry was given at credential entry) |
-| `lw_siem_lag` | it grows while forwarding is configured: the receiver stopped confirming |
-| `lw_rate_limit_buckets` | it nears `rateLimit.maxBuckets` |
-| `lw_process_resident_memory_bytes` | it climbs across a render-heavy day |
-| `lw_blob_stored_bytes` | it nears 10 GiB with `driver="pg"`: see [blob offload trigger](#blob-offload-trigger) |
-| `lw_blob_read_bytes_total` | `increase()` over 30 days nears 100 GiB with `driver="pg"` |
-| `lw_ofrep_evaluation_errors_total` | its `rate()` stays above zero while `featureFlags.ofrep` is set: people are getting Lolly Work's own flag settings, not your flag service's. The `reason` label (`timeout`, `network`, `unauthorized`, `not_found`, `rate_limited`, `server`, ...) says why; compare with `lw_ofrep_requests_total` |
+| the audit chain is broken. Look at this at once | `lw_audit_chain_intact` is `0` |
+| an asset source stops syncing | `lw_provider_last_error` is `1` |
+| a source password ends in 14 days | `lw_provider_credential_expiry_days` |
+| files in PostgreSQL reach 10 GiB | `lw_blob_stored_bytes` |
+| the audit log is not reaching your SIEM | `lw_siem_lag` grows |
 
-`lw_origin_bytes_total{class}` counts the response body bytes the server wrote, after
-compression, by each route's delivery class (`public-immutable`, `public-revalidate`,
-`public-bounded`, `link`, `instance-private` and `person-private`). It does not alert;
-it shows how much traffic a CDN in front could take, since a CDN may serve only the
-public classes. HEAD, 204 and 304 answers count nothing.
-
-The Helm chart's ServiceMonitor needs `metricsToken`, because without a token
-`/metrics` answers only on an evaluation instance's loopback address.
-[Metrics and alerts](metrics.md) lists every metric with its type and labels, and
-covers the suggested alerts and the Grafana dashboard the chart can install, both off
-by default.
-
-**Outbound traffic for models.** When Lolly Work serves the web app, a request for
-`/models/...` that the web app folder cannot answer is passed to
-`instance.modelOrigin`, `https://lolli.li` by default, for any visitor. Set it to
-`null`, or to a mirror you run, where outbound traffic is restricted; see
-[configuration](configuration.md).
-
-<!--i:eti-upload-->
-## OpenTelemetry export
-
-A platform team that runs its own observability stack can have Lolly Work push traces,
-metrics and logs to an OpenTelemetry Collector or any backend that accepts OTLP.
-Export is off until you set an endpoint. Without one, Lolly Work starts no timer, opens
-no connection and sends nothing.
-
-Lolly Work speaks OTLP over HTTP. Point it at the collector's HTTP port, usually 4318:
-
-```bash
-OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector.observability.svc:4318
-OTEL_SERVICE_NAME=lolly-work            # the default when unset
-OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production
-```
-
-With the Helm chart, set the `otel` values instead. The chart turns them into the same
-variables on the server container only; the migrate Job and the render worker export
-nothing.
-
-```yaml
-otel:
-  enabled: true
-  endpoint: http://otel-collector.observability.svc:4318
-  resourceAttributes:
-    deployment.environment.name: production
-  # A backend that wants an API key: a Secret key holding the whole
-  # OTEL_EXPORTER_OTLP_HEADERS value, never the key itself in values.
-  headersSecret: { name: otlp-auth, key: headers }
-```
-
-Elsewhere, set the variables in the server's environment: under `environment:` in
-Compose, or in the unit or shell that starts the server.
-
-<a id="variables-work-reads"></a>
-### Variables Lolly Work reads
-
-| Variable | Default | What |
-|---|---|---|
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | none: export off | base URL; Lolly Work adds `/v1/traces`, `/v1/metrics` and `/v1/logs` |
-| `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT`, `_METRICS_ENDPOINT`, `_LOGS_ENDPOINT` | none | one signal's full URL, used as given. Setting only one sends only that signal |
-| `OTEL_EXPORTER_OTLP_PROTOCOL` (and per signal) | `http/protobuf` | `http/protobuf` or `http/json`. `grpc` is refused with a warning at boot |
-| `OTEL_EXPORTER_OTLP_HEADERS` (and per signal) | none | `key=value` pairs, comma separated, values percent-encoded. Sent with every export and never printed |
-| `OTEL_EXPORTER_OTLP_COMPRESSION` (and per signal) | `none` | `gzip` or `none` |
-| `OTEL_EXPORTER_OTLP_TIMEOUT` (and per signal) | `10000` | milliseconds per export request |
-| `OTEL_EXPORTER_OTLP_CERTIFICATE`, `_CLIENT_CERTIFICATE`, `_CLIENT_KEY` (and per signal) | none | file paths: a CA bundle to trust, and a client certificate and key for mutual TLS |
-| `OTEL_SERVICE_NAME` | `lolly-work` | `service.name`; wins over a `service.name` in the resource attributes |
-| `OTEL_RESOURCE_ATTRIBUTES` | none | extra resource attributes, `key=value` pairs |
-| `OTEL_TRACES_EXPORTER`, `OTEL_METRICS_EXPORTER`, `OTEL_LOGS_EXPORTER` | `otlp` | `none` turns one signal off |
-| `OTEL_SDK_DISABLED` | `false` | `true` turns all export off, whatever else is set |
-| `OTEL_TRACES_SAMPLER`, `OTEL_TRACES_SAMPLER_ARG` | `parentbased_always_on` | `always_on`, `always_off`, `traceidratio` and their `parentbased_` forms; the argument is the ratio |
-| `OTEL_PROPAGATORS` | `tracecontext` | `none` stops Lolly Work reading an incoming `traceparent` |
-| `OTEL_BSP_*`, `OTEL_BLRP_*` | 2048 queued, batches of 512, every 5 s for spans and 1 s for logs | the span and log batch settings from the OpenTelemetry specification |
-| `OTEL_METRIC_EXPORT_INTERVAL`, `OTEL_METRIC_EXPORT_TIMEOUT` | `60000`, `30000` | how often the metrics are read and sent |
-| `OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE` | `cumulative` | `delta` for a backend that needs deltas; `lowmemory` is read as `delta` |
-
-A setting Lolly Work cannot follow prints one warning line at boot, giving the variable and
-never a header value. The boot line lists each signal's endpoint without user
-information or query.
-
-Lolly Work sends protobuf by default because the OpenTelemetry default is protobuf and some
-vendors' direct intakes accept nothing else. JSON is there for a collector you want
-to read by eye. Lolly Work does not send gRPC: a collector accepts both HTTP encodings on
-port 4318, and refusing at boot is clearer than sending HTTP to a gRPC port.
-
-### What is sent
-
-| Signal | Contents |
+::: details More gauges, CDN traffic and model downloads
+| Alert when | Gauge |
 |---|---|
-| Traces | one server span per HTTP request, named by method and route pattern (`GET /api/v1/users/:id`), with `http.request.method`, `http.route`, `http.response.status_code`, `url.scheme` and `network.protocol.version`. A 5xx answer marks the span as an error with `error.type` set to the status. Under it, a span per database statement with `db.system.name`, `db.operation.name` and `db.collection.name` (the table), and a `render` span with the tool id, the output format and whether a render worker is configured. A render the durable queue runs is a trace of its own |
-| Metrics | the series `GET /metrics` serves, with the same names, labels and help text: counters as monotonic sums, gauges as gauges. Alerts written against `/metrics`, such as the [monitoring](#monitoring) list, can use the same names |
-| Logs | the server's structured log records: the message, its level, the method, route, status and duration of an access line, and an error's type. A record made during a traced request carries that request's trace and span ids |
+| a source suddenly has fewer assets | `lw_provider_assets` |
+| the limiter nears `rateLimit.maxBuckets` | `lw_rate_limit_buckets` |
+| memory climbs on a busy render day | `lw_process_resident_memory_bytes` |
+| reads from PostgreSQL near 100 GiB in 30 days | `lw_blob_read_bytes_total` |
+| your flag service fails, so people get Lolly Work's own flag settings | `lw_ofrep_evaluation_errors_total` |
 
-Each export also includes a resource: `service.name`, `service.version`,
-`service.instance.id` (random per process), the `telemetry.sdk.*` and
-`process.runtime.*` attributes, and your `OTEL_RESOURCE_ATTRIBUTES`. Lolly Work adds no host
-name; a home server's host name is often a person's name. Add `host.name` yourself if
-you want one.
+- `lw_origin_bytes_total{class}` shows how much traffic a CDN could take. Only the public classes can go through a CDN.
+- The Helm chart's ServiceMonitor needs `metricsToken`.
+- A request for `/models/...` that the web app cannot answer goes to `instance.modelOrigin`, which is `https://lolli.li` by default. Set it to `null` or to your own mirror if outbound traffic is restricted.
+:::
 
-Logs follow `LW_LOG_HTTP` and `LW_LOG_FORMAT`: the per-request access record is sent
-only when the access line is on. Boot and background messages go to stdout only.
+::: details Rate limiting
+Limits per address cover sign-in, telemetry, links, the automation API and brand pages. Other paths have no limit here. Behind a proxy, set `rateLimit.trustedProxyHops` to the number of proxies you run. A wrong number counts everybody as one client, or lets a false header avoid the limit. See [configuration](configuration.md#ratelimit).
+:::
 
-### What is never sent
-
-Lolly Work's [telemetry](telemetry.md) rules apply to this export too: nothing about
-identity leaves the instance. Each exported attribute comes from a fixed list in the
-server. A value read from a request is kept only when it belongs to a known set (the
-HTTP method) or follows a naming rule (a tool id, a format).
-
-- No URL path and no query string. A span has the route pattern, so
-  `/api/v1/users/:id` and never the id.
-- No header, cookie, session, bearer token, client address or user agent.
-- No request or response body, and no database statement text or parameter.
-- No error message. An error travels as its type, such as `RENDER_BUSY` or
-  `TypeError`; the message stays in the stdout log.
-- No incoming `tracestate`.
-- No user id, email address or display name anywhere.
-
-Lolly Work's test suite runs the export against a capturing receiver, sends requests that
-include emails, cookies, bearer tokens, forwarded addresses, query values, bodies and
-user ids, and fails if any of them appears in the bytes of any export, in either
-encoding.
-
-### Delivery and back-pressure
-
-A finished span or log record joins a bounded queue; the request does not wait for
-the export. Encoding and sending happen on a timer, one request at a time per signal.
-A record that arrives at a full queue is dropped. Lolly Work retries a 429, 502, 503 or 504
-with backoff inside the export timeout; any other refusal drops the batch. Both
-cases count:
-
-| Series | Meaning |
-|---|---|
-| `lw_otlp_exported_total{signal}` | spans, data points or log records the receiver accepted |
-| `lw_otlp_dropped_total{signal,reason}` | items lost, with `reason` `queue_full` or `export_failed` |
-
-These appear on `/metrics` and in the exported metrics, only while export is on. The
-first failed export prints a warning, then at most one every five minutes.
-
-On `SIGTERM` Lolly Work drains live rooms as before, then sends what is queued and a last
-metric reading, within five seconds, before it exits.
-
-Three consequences to plan for:
-
-- **The metrics read the database.** The gauges are collected at each export interval,
-  as they are at each Prometheus scrape. A database that scales to zero does not
-  sleep while metric export is on.
-- **An incoming `traceparent` is honoured.** A request that arrives with one continues
-  that trace and follows its sampled flag under the default sampler. Strip or replace
-  the header at your ingress if outside callers should not choose what is sampled.
-- **Health checks are requests.** Probes of `/healthz` and `/readyz` produce spans;
-  drop them in the collector if you do not want them.
+::: details Console headers
+The console loads everything from its own address. Its Content Security Policy blocks framing, script evaluation and inline scripts, except two that are allowed by hash. Inline styles are allowed. It also sends `nosniff`, `no-referrer` and `X-Frame-Options: DENY`.
+:::
 
 <!--i:eti-layers-->
 ## Blob growth and version retention
 
-Every version of an instance asset keeps its own bytes, and the default
-(`policy.catalog.versionKeep: 0`) keeps every version for ever. That is the right
-default: an organisation that has just moved its brand history out of a DAM should
-not find the product deleting the originals it moved. It does mean the asset store
-grows with contributions, not with the number of assets.
+Every version of a library file is kept, so storage grows each time somebody replaces one. For example, 200 pictures of 8 MiB replaced four times a year add about 6 GiB a year.
 
-Do the sums before they surprise you. A brand team replacing 200 hero images four
-times a year at 8 MiB each adds roughly 6 GiB a year, on top of the originals. Where
-the bytes live decides the cost. With `blobs.driver: "pg"` the history is in your
-database and in every database backup, which is usually the number that matters
-first. With `"s3"` it goes to object storage, which is cheap but still yours to manage
-over time. See [configuration](configuration.md#blobs).
+- **Keep fewer versions.** Set `policy.catalog.versionKeep` to the number to keep for each asset. `0`, the default, keeps all of them.
+- **Delete one version** with `lw catalog version-rm <assetId> <n>`.
 
-Two ways to bound the growth, and they combine:
+The current version and assets [on hold](catalog.md#holds) are never deleted.
 
-- **Retention.** Set `policy.catalog.versionKeep` to the number of versions to keep per
-  asset, the current one included. Trimming happens when a new version arrives, oldest
-  first, and deletes the trimmed versions' bytes. The served version is never trimmed,
-  even when a rollback made an old one current, and an asset
-  [on hold](catalog.md#holds) is never trimmed at all, so a legal hold keeps the history
-  it was set to preserve. Lowering the number does not sweep backwards: it applies to
-  each asset the next time that asset gains a version.
-- **Deleting a version by hand.** `lw catalog version-rm <assetId> <n>`, refused for the
-  served version and for an asset on hold.
+::: details When a lower number takes effect
+Old versions are removed the next time an asset gets a new version, oldest first. The setting does not go back over assets that do not change.
+:::
 
-Neither replaces watching the store. `GET /metrics` shows the stored and read
-totals, and with `blobs.driver: "pg"` the server raises its own alert at the
-thresholds in the next section.
-
-<!--i:eti-folder-move-->
-## Blob offload trigger
-
-With `blobs.driver: "pg"`, project files and instance assets are `bytea` rows in
-PostgreSQL. That keeps an instance to one database to run and back up. Moving the
-bytes to object storage pays off only once the database has enough of them, so the
-server measures two figures and raises an alert when either reaches its threshold:
+::: details Blob offload trigger
+With `blobs.driver: "pg"`, files are kept in PostgreSQL. Plan a move to object storage when one of these is reached:
 
 | Figure | Threshold | Metric |
 |---|---|---|
-| Bytes stored in PostgreSQL | 10 GiB | `lw_blob_stored_bytes{driver="pg"}` |
-| Bytes read from PostgreSQL in one calendar month (UTC) | 100 GiB | `lw_blob_read_bytes_total{driver="pg"}` |
+| Stored in PostgreSQL | 10 GiB | `lw_blob_stored_bytes{driver="pg"}` |
+| Read from PostgreSQL in a calendar month (UTC) | 100 GiB | `lw_blob_read_bytes_total{driver="pg"}` |
 
-Both thresholds are provisional and will be reviewed before object-storage offload
-is built. The alert needs no monitoring stack:
+Admins and owners then see a banner in the console. With [notifications](#notifications) on, they also get one email for each threshold in a month, and the webhook gets `blob.offload.threshold`. The thresholds are provisional. The `s3` driver has no such alert and reports no stored total.
 
-- Administrators (the admin and owner roles) see a banner above every console page
-  while a threshold is exceeded. The console reads it from `GET /api/v1/alerts`.
-- The daily check that also watches source credentials sends them one email per
-  threshold per month, and a `blob.offload.threshold` webhook event, through the
-  [notification](#notifications) channels. Without a `notify` block nothing is sent,
-  and the banner still shows.
-- Each email is recorded in the `instance_blob_months` table, so a restart or a second
-  replica does not send it again.
-
-The monthly read figure is in the same table. Each server writes the bytes it has
-read there about once a minute while reads continue, whenever the figures are read
-and when it shuts down, so the month's total survives restarts and adds up across
-replicas. A crash loses only the reads not yet written. `lw_blob_read_bytes_total`
-counts from process start, like any Prometheus counter; compare
-`increase(lw_blob_read_bytes_total[30d])` with the threshold.
-
-The `s3` driver reports reads but no stored total, because totalling a bucket means
-listing every object, and the store's own metrics already show its size. Neither the
-`s3` driver nor the memory store raises the alert.
-
-An alert changes nothing by itself: it says the move to object storage is due for
-planning.
-
-::: warning Do not switch `blobs.driver` to clear the banner
-Changing the driver on a live instance does not copy the existing bytes, and the step that
-copies and checks them is not available yet.
+**Do not switch `blobs.driver` on a live instance.** Existing files are not copied, and there is no tool to move them yet.
 :::
 
-<!--i:eti-sliders-->
-## Rate limiting
+<!--i:eti-mail-->
+## Notifications
 
-Per-address token buckets cover five surfaces: sign-in, telemetry, links, the automation
-API and published brand pages; [configuration](configuration.md#ratelimit) lists each
-bucket. Behind a reverse proxy, set `rateLimit.trustedProxyHops` to the number of proxies
-you actually run. `0` means never trust `X-Forwarded-For`. A wrong value either limits the
-whole world as one client or lets a header fool the limiter. Other console and API paths
-are not throttled.
+People always get messages in the console's inbox. Add a [`notify`](configuration.md#notify) block to send email through your own relay, or JSON to your own webhook.
+
+![Broadcast messages: announcements and notices targeted by group, shell and engine version](shots/broadcast-messages.svg)
+
+::: details What is sent, and to whom
+| Moment | Email goes to | Webhook event |
+|---|---|---|
+| Approval requested | the people who can approve, never the requester | `approval.requested` |
+| Approval decided | the requester | `approval.decided` |
+| Submission enters review | the reviewers | `submission.queued` |
+| Submission decided | the submitter | `submission.decided` |
+| Broadcast message sent | nobody | `message.sent` |
+| Storage threshold reached | admins and owners | `blob.offload.threshold` |
+
+Webhooks have an `x-lolly-timestamp` header and `x-lolly-signature: sha256=<hmac(timestamp.body)>`, keyed by `LW_WEBHOOK_SECRET`. Check both, and refuse old timestamps. A failed send is tried once more, then counted in `lw_notify_total{outcome="failed"}`. It never blocks the person's request.
+:::
+
+::: details SIEM forwarding
+Set [`siem.url`](configuration.md#siem) to send the audit log to Splunk, Sentinel or another collector in signed batches. Check the signature in the same way as for webhooks.
+
+Watch `lw_siem_lag`, the number of events not yet confirmed. If the receiver stops, the number grows and nothing is lost. On function hosting, poll `GET /api/v1/audit` with a service token instead.
+:::
+
+<!--i:eti-monitor-->
+## Connecting apps to this instance
+
+People connect the desktop or mobile app themselves. [Use Lolly at your organisation](/info/start/organisation.html) has their steps. In a browser, they open the instance's own address.
+
+- **By address.** In the app, open **Settings > Workspace**, enter the workspace address and choose **Connect**.
+- **By file.** Send people a signed `.lolly` instance pack. Opening the pack connects the app and installs your brand.
+
+::: details Host a signed instance pack
+Make the pack with `build-instance-pack.ts` from the open-source repository, with this instance's address. An owner then uploads the pack with `lw instance pack <file.lolly>`, or in the console under **Monitoring > Connected apps**. You can also mount a pack at startup with `instance.connectPack`. An uploaded pack comes first.
+
+People download the pack from `/connect/pack.lolly`. Members must sign in, unless the instance is `open`. A pack for another address is refused. An app built with a pinned key refuses a pack without the right signature.
+:::
+
+::: details Network needs and what an app sends
+- The desktop and mobile apps need no CORS setting. Browser users need the web app and the API at the same address.
+- The person signs in through the system browser and approves a code.
+- Live sessions use a ticket from `POST /api/v1/collab/sessions/:id/socket-ticket`. It lasts 30 seconds and works once, for one room.
+- Each request has an `X-Lolly-Client` header with the app, its version, the engine version and the platform. While the person is signed in, it also has an install id, so the app appears under **Connected apps**. There is no background reporting.
+- Renaming or forgetting an app there changes only the list.
+:::
+
+::: details Enrolment, and leaving
+While a person is signed in, your policy applies and shared work is stored on the server.
+
+- **The person leaves** with **Leave** in **Settings > Workspace**. This removes the organisation's brand, tools, catalog and install id. Personal work stays.
+- **You disable the account,** and its live sessions end at the next request.
+
+There is no remote wipe. Files that people already exported keep their Content Credentials.
+:::
+
+<!--i:eti-trash-->
+## Retention and erasure
+
+[`policy.retention`](configuration.md#telemetry-activity-and-retention) sets how long telemetry, audit rows, deleted documents and finished render files are kept. `0` keeps everything. The server applies the policy when it starts and once a day. On function hosting, schedule `lw retention run`. [Data lifecycle](data-lifecycle.md#deleted-documents) lists what is removed.
+
+To erase an account, look first, then erase:
+
+```bash
+lw users erase-preview <id>
+lw users erase <id>
+```
+
+::: details What an erasure does
+The account's identity row is removed and its telemetry no longer points to the person. If something blocks the erasure, neither changes. The answer `409 ERASE_UPLOADS_REMAIN` means an upload is still running, so run the command again.
+
+This does not prove that a whole erasure request is complete. [Account data controls](account-lifecycle.md) and [data lifecycle](data-lifecycle.md) list what stays.
+:::
 
 <!--i:eti-shield-check-->
 ## Pre-store scan hook for submissions
 
-::: note No scanner ships, and none runs by default
-An unconfigured instance stores whatever a member with `catalog.submit` sends, exactly as it
-stores whatever a federated source hands back. The project ships only the hook: wiring a
-scanner up, and keeping it current, is yours.
-:::
-
-Wire one in `instance.json` under `submit.scanHook`. It is **instance configuration,
-not organisation policy**: it never appears in the policy-as-code document, in
-`org-config` or anywhere an app can read. The fields are listed in
-[configuration](configuration.md#submit).
+Lolly Work has no virus scanner. Connect your own, and every submitted file is checked before it is stored.
 
 ```json
 {
@@ -538,217 +289,103 @@ not organisation policy**: it never appears in the policy-as-code document, in
 }
 ```
 
-The hook runs **before anything is stored**: a refusal means the bytes were never
-written to the asset store and no record was created.
+A refused file is never stored.
 
-- **`exec`** sends the bytes on standard input and reads exit `0` as clean and anything
-  else as a refusal, with whatever the command printed as the reason (the
-  `clamdscan -` pattern). It suits a single-node install: one configuration block, no
-  new service.
-- **`http`** posts the bytes and reads any 2xx as clean and any other status as a
-  refusal, with the response body as the reason. The request includes
-  `x-lolly-submit-sha256` so a gateway can cache its own verdicts. It suits
-  serverless shapes and ICAP gateways.
+::: details Scanner types, outages and the audit record
+- **`exec`** sends the file on standard input. Exit code `0` is clean, and anything else is a refusal. The printed text is the reason.
+- **`http`** posts the file with an `x-lolly-submit-sha256` header. A 2xx answer is clean, and anything else is a refusal.
+- **`onError`** covers a scanner that does not answer. `reject`, the default, refuses the file. `allow` lets the file in.
 
-`onError` covers the third case, neither clean nor infected: the scanner did not answer
-at all, through a timeout, a refused connection or a missing program. The default,
-`reject`, refuses submissions rather than quietly turning the gate off. Set `allow`
-only if you would rather take the bytes than block contributions during an outage.
-
-The verdict is audited under `catalog.submit` either way. A refusal has the code and
-the scanner's reason. An accepted submission records what the hook did as `scan`:
-
-- `clean`: the hook answered and passed the bytes.
-- `unavailable`: the hook could not answer and `onError: "allow"` let the bytes through.
-- `absent`: no hook is configured.
-
-An outage you chose to ride out never reads as a clean scan, so "which files went in unscanned last
-Tuesday" stays a question you can answer.
-
-<!--i:eti-mail-->
-## Notifications
-
-Without a `notify` block the instance sends nothing, ever; approvals and reviews live in
-the in-product inbox alone. With one, the moments that write an inbox message also reach
-people where they work:
-
-| Moment | Mail goes to | Webhook event |
-|---|---|---|
-| Approval requested | the step's eligible approvers and nominees (never the requester) | `approval.requested` |
-| Approval decided | the requester | `approval.decided` |
-| Submission enters review | the review step's approvers | `submission.queued` |
-| Submission decided | the submitter | `submission.decided` |
-| Broadcast message sent | *(nobody: mail would duplicate the inbox)* | `message.sent` |
-| Blob offload threshold reached | administrators (admin and owner roles), once a month per threshold | `blob.offload.threshold` |
-
-Admins write broadcast messages in the console:
-
-![Broadcast messages: announcements and notices targeted by group, shell and engine version](shots/broadcast-messages.svg)
-
-Mail is plain text through your own relay (`notify.smtp`, see
-[configuration](configuration.md#notify)); a person without an email address is
-skipped. Webhook events are posted to `notify.webhook.url` as JSON, with an
-`x-lolly-timestamp` header and `x-lolly-signature: sha256=<hmac(timestamp.body)>` keyed
-by `LW_WEBHOOK_SECRET`. Check both and refuse old timestamps, and forgeries and replays
-fail on arrival. Delivery tries once more, then counts and logs the failure
-(`lw_notify_total{outcome="failed"}`); it never blocks or fails the request
-that triggered the delivery. Neither channel reports home: both targets are your own, set in
-your configuration and reached only when your members act.
-
-<!--i:eti-external-link-->
-## SIEM forwarding
-
-`siem.url` streams the audit log to your Splunk, Sentinel or collector as signed JSON
-batches; [configuration](configuration.md#siem) describes the block and its loss-free
-cursor. Check `x-lolly-signature` and `x-lolly-timestamp` at the receiver exactly as for
-notification webhooks.
-
-Alert on `lw_siem_lag`, the events not yet confirmed. A healthy forwarder keeps it near
-zero, and a dead receiver makes it grow without losing anything. On a serverless
-deployment, where the forwarding loop cannot run, a service token polling
-`GET /api/v1/audit` is the supported path.
-
-<!--i:eti-trash-->
-## Retention and erasure
-
-`policy.retention` bounds the two tables that grow with use and says how long deleted
-documents stay before they are purged;
-[configuration](configuration.md#policy) has the keys and their rules (anchored audit
-trims, delivery before deletion, `0` keeps everything).
-[Data lifecycle](data-lifecycle.md#deleted-documents) lists what a purge removes. The long-running server applies
-the policy at startup and daily. On serverless, schedule `lw retention run` (a service
-token works); the route and the timer run the same code. The same block can also expire
-finished render outputs after a set number of days (`retention.renderOutputDays`): a daily
-sweep on the long-lived server removes their bytes and keeps each render's record and receipt
-([output retention](renders.md#hosting-and-recovery)).
-
-**Account erasure is narrow by design.** Run `lw users erase-preview <id>` first: it
-reports retained references and affected telemetry without changing data.
-`lw users erase <id>` then removes the account's identity row and de-attributes its
-telemetry in one step, or changes neither if a retained reference or a database error
-blocks the erasure. The account's unfinished uploads are removed first; if a scoped upload is
-still in progress, the erasure answers `409 ERASE_UPLOADS_REMAIN` with nothing else
-changed, and you run it again. What blocks an erasure, and what it leaves behind, is in
-[account data controls](account-lifecycle.md) and
-[data lifecycle](data-lifecycle.md). A successful account operation does not prove the
-whole request is fulfilled.
-
-<!--i:eti-code-->
-## Console headers
-
-The console loads its assets and API calls from its own address. Its HTML sends a
-Content Security Policy that allows the two preference scripts by their content hashes
-and blocks other inline scripts, script evaluation and framing. Console responses also
-send `nosniff`, `no-referrer` and `X-Frame-Options: DENY`. The policy allows inline
-styles for the console's existing controls and theme.
-
-<!--i:eti-palette-->
-## Changing the deployment design system
-
-Use the console or `lw brand` to preview selection, retirement and download changes.
-Apply migration 0037 before turning on changes. Decisions and their audit records commit
-together in PostgreSQL, and every replica reads the shared revision. All replicas need
-the same mounted source contents and asset store; read-only production deployments show
-the inventory and the operator path.
-
-Update source files by checking and redeploying them, never by deleting them through a
-local Lolly Remove action. [Design-system administration](design-system-administration.md)
-covers restart behaviour, missing-source recovery, reference impact and reversible
-rollback.
-
-<!--i:eti-monitor-->
-## Connecting apps to this instance
-
-A Lolly app arrives as a neutral download (the store app, a desktop build or the public
-web app), and everything about your organisation reaches it once the person points it at
-this instance. The steps a person follows are in
-[Use Lolly at your organisation](/info/start/organisation.html); this section covers the
-administrator's side. Three routes, easiest first:
-
-1. **A signed `.lolly` instance pack.** Importing it sets the app's instance address once
-   the signature checks out, and installs your brand as well. The pack is cut by the
-   open-source repository's `build-instance-pack.ts`, with this deployment as its instance
-   address, then hosted here: `lw instance pack <file.lolly>` (owner) or the Connect card
-   in the console's Fleet view.
-   - The instance serves it at `/connect/pack.lolly` (public on an `open` instance,
-     members only otherwise) and advertises it in the manifest's `connect.packUrl`.
-   - Upload refuses any pack whose instance address is not this deployment, so nobody can
-     quietly host a pack that enrols devices somewhere else.
-   - An app built with a pinned key refuses an unsigned or wrongly signed pack.
-   - A deployment can also keep the pack in its own mount and host it from startup
-     (`instance.connectPack`). The same inspection applies, and an owner's upload wins.
-2. **The first-run instance sheet** in the desktop and mobile apps: the person types this
-   instance's address, and the app checks `GET /api/v1/instance` and
-   `GET /api/auth/config`.
-3. **Change** on the **Lolly instance** card in **Settings**, in an app already running.
-
-In a desktop or mobile app, the person signs in through the system browser and approves
-the code shown, then returns to Lolly, which loads the workspace's brand, their projects
-and shared sessions. A browser opens the workspace at its own address, so its sign-in
-cookie also works for the private catalog and the collaboration sockets.
-
-- **Desktop and mobile apps need no CORS from this server.** They send instance traffic
-  through their own HTTP client, so an instance on another address works straight away.
-  The open-source web app refuses to switch instance in a browser, so browser users get the
-  web app at `/` and the API from the same address, and no CORS opening is needed or offered.
-- **Live sessions in the apps use a ticket.** The apps ask for
-  `POST /api/v1/collab/sessions/:id/socket-ticket`. Each ticket lasts 30 seconds, works
-  for one room and can be used once. The ticket request and the WebSocket upgrade must
-  reach the same Lolly Work process, which the single collaboration owner guarantees.
-- **`X-Lolly-Client` is the only signal a connected app sends**: the app kind and version,
-  the engine version and the platform, on requests the person's own use already makes.
-  There is no heartbeat and no reporting home, and a device that stops using the
-  instance stops appearing. While its person is signed in, and only then, the app
-  adds an `install/<id>` token, so the install appears by name in the Fleet view. Rename
-  and forget there only change the row; the device is never touched.
-
-### Enrolment, and leaving
-
-People enrol from their app; the instance never reaches out to a device. While signed
-in, your policy applies, and work saved here (projects, sessions, submissions and audit)
-is stored on the server. Either side can end it alone:
-
-- The person leaves from the app: **Leave** on the **Lolly instance** card in **Settings**
-  removes the organisation's brand, tools, cached catalog and install ID. Personal work
-  is untouched, and a device that enrols again appears as a new install.
-- The organisation disables the account, and every live session ends on its next
-  request.
-
-Afterwards there is no remote wipe, no export block and no exit fee, and a departed
-device keeps no organisation catalog. Exports made while enrolled keep their Content
-Credentials.
-
-<a id="the-engine-pin-for-work-maintainers"></a>
-::: details The engine pin, for Lolly Work maintainers
-The open-source engine is bundled, pinned and unmodified. `engine-pin.json` records the
-pin, and `pnpm run verify:engine-pin`, which runs before `pnpm test`, fails if the bundled
-tree and the pin disagree. Re-pinning is a planned step: bump the pin, run the tests, check
-the bridge-contract version label and commit. Letting the pin fall far behind is a known
-maintenance risk; see [status](status.md).
-
-`pnpm run repin-engine` reports drift against the open-source checkout beside Lolly Work
-(`LOLLY_OSS_DIR`, or `../lolly`): commits behind its HEAD, and the pinned against current
-engine and core versions. It only reads, and it is cheap, so run it in CI or before a
-release.
-
-`pnpm run repin-engine --apply` re-pins. It backs up `vendor/` and the pin to a temporary
-folder, runs the open-source repository's `scripts/pack-engine.ts`, unpacks the fresh
-tarballs into `vendor/`, adopts the new manifest as `engine-pin.json` and syncs the
-lockfile, then proves it all fits with `pnpm run verify:engine-pin` and `pnpm test`. Any
-failure restores the previous bundled tree and pin, so the working copy is never left
-half-updated. After a successful run, review the diff, including the bridge-contract
-version label, and commit.
+The audit log has each result under `catalog.submit`, with `scan` set to `clean`, `unavailable` (let in during an outage) or `absent` (no scanner set). Only operators can see this [setting](configuration.md#submit).
 :::
 
-Tests, type checks and the SBOM are contributor tasks, covered in the Lolly Work repository's
-[contributing guide](https://github.com/lolly-tools/lolly-work/blob/main/CONTRIBUTING.md).
-The PostgreSQL store tests run only when `LW_TEST_DATABASE_URL` is set, so a pipeline that
-never sets it leaves that driver untested.
+<!--i:eti-upload-->
+## OpenTelemetry export
+
+Send traces, metrics and logs to your own collector. Nothing is sent until you set an endpoint. Use the collector's HTTP port, usually 4318.
+
+```yaml
+otel:                  # Helm values
+  enabled: true
+  endpoint: http://otel-collector.observability.svc:4318
+  headersSecret: { name: otlp-auth, key: headers }   # only if the backend needs an API key
+```
+
+Without Helm, set `OTEL_EXPORTER_OTLP_ENDPOINT` in the server's environment.
+
+<a id="variables-work-reads"></a>
+
+::: details Variables Lolly Work reads
+Variables marked with a star can also be set for one signal, for example `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT`.
+
+| Variable | Default | What |
+|---|---|---|
+| `OTEL_EXPORTER_OTLP_ENDPOINT` * | none | base URL. `/v1/traces`, `/v1/metrics` and `/v1/logs` are added. A URL for one signal is used as given |
+| `OTEL_EXPORTER_OTLP_PROTOCOL` * | `http/protobuf` | or `http/json`. `grpc` is refused |
+| `OTEL_EXPORTER_OTLP_HEADERS` * | none | `key=value` pairs, never printed |
+| `OTEL_EXPORTER_OTLP_COMPRESSION` * | `none` | or `gzip` |
+| `OTEL_EXPORTER_OTLP_TIMEOUT` * | `10000` | milliseconds for each export |
+| `OTEL_EXPORTER_OTLP_CERTIFICATE`, `_CLIENT_CERTIFICATE`, `_CLIENT_KEY` * | none | files for your own CA and for mutual TLS |
+| `OTEL_SERVICE_NAME` | `lolly-work` | `service.name` |
+| `OTEL_RESOURCE_ATTRIBUTES` | none | more `key=value` attributes |
+| `OTEL_TRACES_EXPORTER`, `OTEL_METRICS_EXPORTER`, `OTEL_LOGS_EXPORTER` | `otlp` | `none` turns one signal off |
+| `OTEL_SDK_DISABLED` | `false` | `true` turns everything off |
+| `OTEL_TRACES_SAMPLER`, `OTEL_TRACES_SAMPLER_ARG` | `parentbased_always_on` | `always_on`, `always_off`, `traceidratio` and their `parentbased_` forms |
+| `OTEL_PROPAGATORS` | `tracecontext` | `none` ignores an incoming `traceparent` |
+| `OTEL_BSP_*`, `OTEL_BLRP_*` | 2048 queued, batches of 512 | span batches every 5 s, log batches every 1 s |
+| `OTEL_METRIC_EXPORT_INTERVAL`, `OTEL_METRIC_EXPORT_TIMEOUT` | `60000`, `30000` | how often metrics are sent |
+| `OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE` | `cumulative` | or `delta` |
+
+A setting that cannot be used prints one warning at startup. The migrate Job and the render worker export nothing.
+:::
+
+::: details What is sent
+- **Traces:** one span for each request, with its method and route pattern, such as `GET /api/v1/users/:id`. Database statements and renders have their own spans.
+- **Metrics:** the same series as `GET /metrics`, with the same names.
+- **Logs:** message, level, method, route, status, duration and error type. `LW_LOG_HTTP` turns the line for each request on or off.
+
+No host name is added. Set `host.name` yourself if you want one.
+:::
+
+::: details What is never sent
+Never sent: URL paths, query strings, headers, cookies, tokens, client addresses, user agents, request or response bodies, database statement text, error messages, `tracestate`, user ids, email addresses or display names. The [telemetry](telemetry.md) rules apply here too, and the test suite checks every export for these values.
+:::
+
+::: details Delivery and back-pressure
+Export never delays a request. A full queue drops new records. Answers of 429, 502, 503 and 504 are tried again, and any other refusal drops the batch. `lw_otlp_exported_total{signal}` and `lw_otlp_dropped_total{signal,reason}` count both. On shutdown, the last records are sent within five seconds.
+
+- Metrics are read from the database at each interval, so a database that scales to zero stays awake.
+- An incoming `traceparent` is followed. Remove the header at your ingress if outside callers should not decide what is sampled.
+- Health checks make spans too. Drop them in the collector if you do not want them.
+:::
+
+<!--i:eti-info-->
+## More for maintainers
+
+::: details Changing the deployment design system
+Use the console or `lw brand` to preview a change first. All replicas need the same mounted files and the same asset store. Change source files by redeploying them. On a read-only deployment, the console shows the list and the steps for the operator. [Design system administration](design-system-administration.md) covers rollback and missing files.
+:::
+
+<a id="the-engine-pin-for-work-maintainers"></a>
+
+::: details The engine pin, for Lolly Work maintainers
+Lolly Work uses the open-source engine unmodified, at the version in `engine-pin.json`.
+
+```bash
+pnpm run verify:engine-pin       # runs before pnpm test
+pnpm run repin-engine            # report how far behind the pin is; changes nothing
+pnpm run repin-engine --apply    # update vendor/ and the pin, then test
+```
+
+The report compares the pin with the checkout at `LOLLY_OSS_DIR`, or `../lolly`. If `--apply` fails, the earlier engine and pin are put back. After it succeeds, review the diff, including the bridge-contract version label, and commit. [Status](status.md) covers the risk of an old pin.
+
+The PostgreSQL tests run only with `LW_TEST_DATABASE_URL` set. The [contributing guide](https://github.com/lolly-tools/lolly-work/blob/main/CONTRIBUTING.md) covers the other checks.
+:::
 
 <!--i:eti-link-->
 ## Related
 
-- How the parts fit: [deployment](deployment.md)
-- Every key and variable: [configuration](configuration.md)
-- Anchoring the audit chain: [audit](audit.md)
-- Known gaps: [status](status.md)
+- [Deployment](deployment.md)
+- [Configuration](configuration.md)
+- [Audit](audit.md)
+- [Status](status.md)

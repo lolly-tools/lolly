@@ -60,7 +60,7 @@ Lolly umieszcza w narzędziu reguły marki do wielokrotnego użycia: kolory, czc
 
 Jednorazowe sprawdzenie narzędzia ułatwia powtarzalną produkcję, ponieważ każdy wynik dziedziczy jego reguły układu. Teksty, przesłane obrazy i prawa do użycia nadal mogą wymagać sprawdzenia, a Lolly Work zapewnia do tego wspólne katalogi i etapy zatwierdzania. Dla zespołu kreatywnego narzędzie jest barierą ochronną: nadal dostarczasz dane, tekst i obraz, a narzędzie utrzymuje każdy wynik w zgodzie z marką.
 
-![Cała praca twórcy: wpisać słowa. Typografię, kolor i odstępy ustalono podczas tworzenia narzędzia](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DHello&width=1440&height=900&dpi=192&waitMs=2000&walker=1&format=svg&filename=aud-rules-in-the-tool)
+![Narzędzie Wordmark ze słowem Form w polu tekstowym i gotowy różowy napis obok sterowania](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DForm%26weight%3D700%26size%3D320%26tracking%3D-10%26style%3Daccent-dot%26color%3D%257Bcolor.semantic.primary%257D%26accent%3D%257Bcolor.semantic.secondary%257D%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522spring%2522%257D&width=1240&height=640&dpi=192&waitMs=2000&walker=1&format=svg&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=aud-rules-in-the-tool)
 
 Jeszcze trzy różnice:
 
@@ -75,7 +75,9 @@ Odważne projekty mieszczą się w granicach reguł. Ta mapa miasta o jakości p
 <!--i:eti-stamp-->
 ## Wprowadzaj innowacje probabilistycznie, skaluj deterministycznie
 
-Większość ofert „kreatywności z AI” umieszcza model po złej stronie starej granicy. Skrybowie i iluminatorzy ustalili, gdzie ona przebiega. Nad szkicem pracujesz swobodnie, możesz wypróbować wszystko i nic nie jest ostateczne. Potem przechodzisz do prasy drukarskiej, która utrwala efekt. Sztuka powstawała w szkicach, a prasa pozwalała jej docierać dalej. Wydrukowanej pracy można było ufać, ponieważ prasa dotrzymywała obietnicy przy każdym odbiciu.
+**Lolly oszczędza czas, uwagę i tokeny.** Przy pierwszym pliku może pomóc model, a resztę narzędzie robi bez niego.
+
+Większość ofert „kreatywnego AI” stawia model po złej stronie starej granicy. Ustalili ją skrybowie i iluminatorzy. Nad szkicem pracuje się swobodnie: można spróbować wszystkiego i nic nie jest ostateczne. Potem idzie się do prasy drukarskiej, a ona utrwala. W szkicach była sztuka, a prasa ją rozpowszechniała, i drukowi można było ufać, bo każda odbitka była taka sama.
 
 Lolly jest prasą. Do tworzenia pomysłów wykorzystaj, co chcesz: model, projektanta lub wstępny rysunek. Ale gdy pomysł ma stać się wieloma plikami, przechodzi przez coś, co za każdym razem renderuje tak samo, z danych wejściowych, które każdy może odczytać. Powyższe porównanie dotyczy właśnie tego, kto zapewnia powtarzalność tego etapu utrwalania.
 
@@ -84,12 +86,12 @@ Lolly jest prasą. Do tworzenia pomysłów wykorzystaj, co chcesz: model, projek
 <!--i:eti-tag-->
 ## Bezpłatne na zawsze
 
-**Jeśli renderuje się na Twoim urządzeniu, jest bezpłatne na zawsze.** Silnik, powłoki, narzędzia i formaty mają otwarty kod źródłowy, a wydanej wersji nie można odebrać. Lolly Work też ma otwarty kod źródłowy. Organizacja płaci za wybraną infrastrukturę i obsługę, bez opłaty licencyjnej za stanowisko lub render przy samodzielnym hostingu. [Pytania i odpowiedzi](/info/faq.html) przedstawiają historię tej obietnicy.
+**Jeśli coś renderuje się na Twoim urządzeniu, jest za darmo na zawsze.** Silnik, powłoki, narzędzia i formaty są open source, a wydanej wersji nie da się odebrać. Lolly Work też jest open source. Organizacja płaci za wybraną infrastrukturę i jej obsługę, a przy własnym hostingu nie ma opłat licencyjnych za stanowisko ani za render. Tło tej decyzji opisują [Pytania i odpowiedzi](/info/faq.html).
 
 <!--i:eti-map-pin-->
 ## Gdzie są Twoje treści
 
-Praca twórcza w Lolly może odbywać się na Twoim sprzęcie, a tokeny projektowe, czcionki, logotypy i narzędzia są plikami, które możesz zachować. W Lolly Work wspólne projekty, zasoby, polityki i zapisy audytu znajdują się w pamięci masowej skonfigurowanej przez Twoją organizację. [Zaufanie](/info/trust.html) wyjaśnia, dlaczego to ma znaczenie, a [Polityka prywatności](/info/privacy.html) i [Sprawdź samodzielnie](/info/verify-yourself.html) pozwalają zweryfikować to twierdzenie zamiast wierzyć nam na słowo.
+Praca twórcza w Lolly może działać na Twoim sprzęcie, a tokeny projektowe, czcionki, logotypy i narzędzia to pliki, które możesz zachować. W Lolly Work wspólne projekty, zasoby, zasady i zapisy audytu są w pamięci skonfigurowanej przez Twoją organizację. Dlaczego to ważne, wyjaśnia [Zaufanie](/info/trust.html), a [Polityka prywatności](/info/privacy.html) i [Sprawdź samodzielnie](/info/verify-yourself.html) pozwalają to zweryfikować.
 
 <!--i:eti-grid-->
 ## Narzędzie po narzędziu

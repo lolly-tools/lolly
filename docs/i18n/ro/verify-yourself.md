@@ -7,22 +7,22 @@ Aceste verificări acoperă Lolly de sine stătător. Dacă organizația ta rule
 <!--i:eti-clock-->
 ## Vezi cum funcționează, în zece secunde
 
-Deschide [`/verify`](/#/verify) și trage un fișier pe pagină. Nu există încărcare pe server, cont sau așteptare după un server. Aici verifică [furtuna generată din Queensland](/info/ai-stance.html) din Poziția noastră față de AI: o imagine generată de Gemini, pe care Lolly a deschis-o, a marcat-o și a convertit-o. Fiecare insignă a fost determinată pe dispozitiv, din octeții fișierului.
+Deschide [`/verify`](/#/verify) și trage un fișier pe pagină. Nu există încărcare pe server, cont sau așteptare după un server. Aici verifică [furtuna generată din Queensland](/info/ai-stance.html) din Poziția noastră față de AI: o imagine generată de Gemini, pe care Lolly a deschis-o, a marcat-o și a convertit-o. Tot ce apare în rezultat a fost stabilit pe dispozitiv, din octeții fișierului.
 
-![Lolly Verify pe un ecran de lățimea unui telefon - imaginea furtunii, un verdict verde Made with Lolly și insignele pentru atestare intactă și octeți neschimbați, așezate una sub alta dedesubt](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=440&height=1500&dpi=192&waitMs=6000&waitSelector=.valid-steps&walker=1&format=svg&rasterDpi=96&cropSelector=.valid-top&dark=1&filename=cc-verify-mobile)
+![Lolly Verify pe un telefon. Imaginea furtunii este creată cu Lolly, semnată și neschimbată, și declarată ca fiind făcută cu AI](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=440&height=1500&dpi=192&waitMs=6000&waitSelector=.valid-steps&walker=1&format=svg&rasterDpi=96&css=.vf-body%7Bdisplay%3Anone%21important%7D&cropSelector=.valid-result&dark=1&filename=cc-verify-mobile)
 
-Verdictul este un mic grup de insigne, fiecare reprezentând un fapt independent:
+Mai întâi apar șase răspunsuri, fiecare verificat separat:
 
-- <!--i:lock--> **Made with Lolly**: atestarea este intactă *și* înregistrează un export Lolly.
-- <!--i:seal--> **The credential is intact**: manifestul C2PA semnat poate fi parsat și semnătura propriei declarații este validă.
-- <!--i:hash--> **The bytes have not changed**: hashul fișierului corespunde în continuare cu ceea ce a fost semnat. Schimbă un pixel și această insignă se schimbă.
-- <!--i:sparkle--> **GEN AI**: o mașină a creat acești pixeli, iar fișierul spune asta. Lolly citește acea declarație din fișier în loc să ascundă faptul.
+- <!--i:seal--> **Atestare**: semnătura este validă, iar octeții nu s-au schimbat de când a fost semnat fișierul. Modifică un singur pixel și acest răspuns se schimbă.
+- <!--i:sliders--> **Creat cu**: programele consemnate în fișier. Aici, generatorul Google și Lolly.
+- <!--i:sparkle--> **AI**: fișierul declară că imaginea a fost făcută de o mașină.
+- <!--i:document--> **Licență**, **Date personale** și **Conținut ascuns**: în acest fișier nu s-a găsit nimic.
 
-Întregul istoric se transferă cu fișierul. Nouă pași se păstrează aici: cinci înregistrați de Google când a generat imaginea și i-a adăugat filigranul, apoi patru înregistrați de Lolly când a deschis, a marcat și a convertit copia de pe această pagină. Lolly Verify îi citește direct din octeți și îi desenează ca o cronologie.
+Tot istoricul este în fișier. Aici sunt nouă pași: cinci înregistrați de Google când a generat imaginea și i-a pus filigranul, apoi patru înregistrați de Lolly când a deschis, a marcat și a convertit copia de pe această pagină. Deschide **Credential journey** ca să îi vezi ca o cronologie.
 
-![Istoricul modificărilor pe care Lolly Verify îl citește din imaginea furtunii - cinci pași înregistrați de Google, apoi patru de Lolly, încheindu-se cu fișierul WebP de pe această pagină](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=1440&height=1400&dpi=192&waitMs=6000&walker=1&format=svg&cropSelector=.valid-steps&dark=1&filename=ai-stance-change-history)
+![Istoricul modificărilor pe care Lolly Verify îl citește din imaginea furtunii - cinci pași înregistrați de Google, apoi patru de Lolly, încheindu-se cu fișierul WebP de pe această pagină](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=1440&height=1400&dpi=192&waitMs=6000&walker=1&format=svg&waitSelector=.valid-steps&drive=click%3A.valid-steps%20%3E%20summary%3Bwait%3A600&css=.valid-steps-list%7Bmax-height%3Anone%21important%7D.valid-steps%7Bpadding%3A16px%7D&cropSelector=.valid-steps&dark=1&filename=ai-stance-change-history)
 
-Verificările de mai jos sunt garanțiile din spatele acelei demonstrații și fiecare poate fi reprodusă. [Content Credentials](/info/content-credentials-identity.html) explică fiecare verdict.
+Verificările de mai jos sunt garanțiile din spatele acelei demonstrații și fiecare poate fi reprodusă. [Content Credentials](/info/content-credentials-identity.html) explică fiecare rezultat.
 
 <!--i:eti-globe-->
 ## În browserul tău, fără alte instrumente
@@ -38,11 +38,12 @@ Verificările de mai jos sunt garanțiile din spatele acelei demonstrații și f
 ::: details Ce mai poți vedea în fila Network
 Unele funcții accesează rețeaua doar când le folosești și fiecare este vizibilă în aceeași filă:
 
-- adăugarea unui **Google Font** în Lolly Design System Setup preia acea singură familie de la Google, după un dialog de consimțământ care spune acest lucru, o singură dată, înainte de prima preluare;
-- un clic pe o **presetare de profil ICC pentru tipar** preia acel profil din registrul public ICC de la color.org;
-- redarea **radioului** opțional încorporat transmite fluxul postului;
-- introducerea unei locații în **Meeting Planner** caută acel loc prin serviciul de geocodificare open-meteo pentru a-i afla coordonatele și fusul orar, o dată pentru fiecare oraș (răspunsurile sunt salvate pe dispozitivul tău), iar câmpul spune asta acolo unde scrii;
-- **Lolly URL Screenshot** încarcă adresa pe care ai scris-o și poți urmări cum o face.
+- când adaugi un **font Google** în Lolly Design System Setup, se descarcă doar acea familie de la Google, după un dialog de acord arătat o singură dată, înainte de prima descărcare;
+- când dai clic pe o **presetare de profil de tipar ICC**, se descarcă acel profil din registrul public al ICC, de la color.org;
+- când asculți **radioul** opțional din aplicație, sunetul vine direct de la post;
+- când introduci o localitate în **Meeting Planner**, serviciul de geocodare open-meteo îi caută coordonatele și fusul orar, o dată pentru fiecare oraș (răspunsurile se salvează pe dispozitivul tău), cu o notă lângă câmpul în care scrii;
+- când te uiți în **Lolly Street Map** la un loc care nu este unul dintre cele douăsprezece centre de oraș incluse, acea parte a hărții se descarcă de la openfreemap.org, o dată pentru fiecare zonă (se salvează pe dispozitivul tău), cu o notă la câmpul City;
+- **Lolly URL Screenshot** încarcă adresa pe care ai scris-o, iar tu vezi cum se întâmplă.
 
 Un instrument care declară o capabilitate de rețea poate prelua date doar de la gazdele permise explicit de manifestul său, iar dacă verificarea eșuează, accesul este blocat. Niciun instrument distribuit în prezent nu declară una, deci Content-Security-Policy impusă de browser limitează lista de mai sus la gazdele sale. [Politica de confidențialitate](/info/privacy.html) conține tabelul canonic al tuturor acestora, inclusiv traficul instanțelor administrate, precum actualizările politicilor și raportarea activată.
 :::
@@ -50,7 +51,7 @@ Un instrument care declară o capabilitate de rețea poate prelua date doar de l
 <!--i:eti-code-->
 ## Dintr-un terminal
 
-**6. Punctul final de randare răspunde doar cu date publice.** Singura funcție a serverului care pune intrările tastate într-un URL, randarea prin link direct, este activă aici. [Politica de confidențialitate](/info/privacy.html) spune ce înseamnă asta pentru intrările pe care le pui într-un link.
+**6. Punctul de randare răspunde doar cu date publice.** Singura funcție de pe server care pune într-un URL ce ai scris, adică URL-urile de randare pentru linkuri directe, este activă aici. [Politica de confidențialitate](/info/privacy.html) explică ce înseamnă asta pentru datele pe care le pui într-un link.
 
 ```bash
 curl -s -o /dev/null -w '%{http_code}\n' 'https://lolly.tools/tool/qr-code.svg?url=test'
@@ -111,14 +112,14 @@ CA păstrează totuși o stare de lucru de scurtă durată: compartimentele pent
 <!--i:eti-flask-->
 ## Impuse prin teste
 
-Verificările sursei de mai sus nu sunt un audit unic: sunt fixate în suita de teste, deci nu se pot degrada pe ascuns. [`tests/no-trackers.test.ts`](https://github.com/lolly-tools/lolly/blob/main/tests/no-trackers.test.ts) verifică o listă de nume de trackere mai lungă decât scanarea de mai sus și face compilarea să eșueze dacă:
+Verificările sursei de mai sus sunt și în suita de teste. [`tests/no-trackers.test.ts`](https://github.com/lolly-tools/lolly/blob/main/tests/no-trackers.test.ts) verifică o listă de nume de trackere mai lungă decât scanarea de mai sus și oprește compilarea dacă:
 
 - orice SDK de analiză sau urmărire apare oriunde în sursa distribuită pe care o scanează, în codul aplicației, motorului, serverului, extensiei și pachetelor de instrumente;
 - orice resolver DNS-over-HTTPS terț apare în acea sursă;
 - jurnalul de emitere al CA reapare, în sursă **sau** în pachetul generat pentru server;
 - politica de confidențialitate pierde declarațiile cerute de lege (operatorul numit, temeiul juridic, dreptul de a depune o plângere).
 
-Rulează-le singur în clona depozitului (Node 22.18 sau mai recent; acest fișier nu necesită `pnpm install`):
+Rulează-le chiar tu în clonă (Node 22, 24 sau 26; acest fișier nu are nevoie de `pnpm install`):
 
 ```bash
 node --test tests/no-trackers.test.ts

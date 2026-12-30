@@ -1,8 +1,8 @@
 # Lolly en merkportalen
 
-_Positionering bijgewerkt: 31 oktober 2026. Voorbeeld van leveranciersmogelijkheden gecontroleerd: 28 september 2026._
+Je kunt Lolly gebruiken naast het merkportaal dat je organisatie al heeft, zoals Bynder, Frontify, Marq of Brandfolder. Het portaal bewaart de goedgekeurde assets, en nieuwe bestanden maak je in Lolly. Lolly Work voegt aanmelden, beoordeling en regels toe op je eigen server.
 
-Als je organisatie haar goedgekeurde assets bewaart in Bynder, Frontify, Marq of Brandfolder, vergelijkt deze pagina dat portaal met Lolly plus Lolly Work. Ze behandelt hoe mensen merkassets vinden en hoe ze er nieuwe bestanden mee maken.
+_Positionering bijgewerkt: 31 oktober 2026. Voorbeeld van leveranciersmogelijkheden gecontroleerd: 28 september 2026._
 
 <!--i:eti-folder-shared-->
 ## Je bestaande portaal behouden

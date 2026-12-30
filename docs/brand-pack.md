@@ -1,6 +1,6 @@
 # Build a brand pack
 
-This page is for a developer or an agent with a source checkout of Lolly. A brand pack is a folder that holds an organisation's design system and files for every tool, the CLI, the MCP server and a Lolly Work instance. To set up a design system in the app instead, see [From brand guidelines to a design system](/info/onboard-a-brand.html). [Configuration](/info/configuration.html#brand-packs) covers how packs and profiles fit together.
+A brand pack is a folder with an organisation's design system and files, for every tool, the CLI, the MCP server and a Lolly Work instance. You need a source checkout of Lolly to build one. To set up a design system in the app instead, see [From brand guidelines to a design system](/info/onboard-a-brand.html). [Configuration](/info/configuration.html#brand-packs) covers how packs and profiles fit together.
 
 Run the commands from the root of a checkout ([Clone and set up](/info/contributing-setup.html#clone-and-set-up)). In a checkout, `lolly` is `pnpm run cli`. The examples build `harbour`, a pack for Harbour Shire Water, an invented water utility.
 
@@ -19,7 +19,7 @@ Run the commands from the root of a checkout ([Clone and set up](/info/contribut
 <!--i:eti-code-->
 ## Write the token document
 
-Three sets and two themes: `base` holds the named values, and `light` and `dark` point the seven colour roles at them. This document uses Lolly Demo's values, trimmed:
+Three sets and two themes: `base` has the named values, and `light` and `dark` point the seven colour roles at them. This document uses Lolly Demo's values, trimmed:
 
 ```json
 {
@@ -190,7 +190,7 @@ pnpm run validate:catalog
 <!--i:eti-search-->
 ## Check from a terminal
 
-1. **Read the brief.** `lolly system context --json` lists the colours by name, the type roles, the logo for each ground and the house rules. Its `origin` says which design system answered. Check each count against what you wrote.
+1. **Read the brief.** `lolly system context --json` lists the colours by name, the type roles, the logo for each ground and the house rules. Its `origin` shows which design system answered. Check each count against what you wrote.
 2. **Read a tool's inputs.** `lolly describe quote-card` lists each input, its type and its default.
 3. **Render one piece in three shapes.**
 

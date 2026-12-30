@@ -1,8 +1,8 @@
 # Lolly und Rendering-APIs
 
-_Zuletzt geprüft: 5. November 2026._
+Lolly erstellt Bilder aus Vorlagen auf Ihrem eigenen Computer, in CI oder auf einem Server, den Sie kontrollieren. Sie können es anstelle einer gehosteten API wie Bannerbear oder Placid verwenden. [Von einer gehosteten Render-API umziehen](/info/work-move-from-render-api.html) nennt die Schritte.
 
-Wenn Sie über eine API Bilder aus Vorlagen erzeugen, zeigt diese Seite, was sich ändert, wenn Sie diese Produktion auf Ihrem eigenen Gerät, in CI oder auf einem von Ihnen kontrollierten Server betreiben. [Von einer gehosteten Rendering-API umsteigen](/info/work-move-from-render-api.html) beschreibt die Schritte.
+_Zuletzt geprüft: 5. November 2026._
 
 <!--i:eti-award-->
 ## Was gehostete Rendering-APIs besser machen
@@ -19,11 +19,11 @@ Wenn Sie so arbeiten möchten, sind diese Dienste eine gute Wahl.
 <!--i:eti-home-->
 ## Was Ihnen der eigene Betrieb bietet
 
-- **Ihre Inhalte bleiben auf Ihren Systemen.** Eingaben, Assets und Ausgaben liegen auf einer Infrastruktur, die Sie gewählt haben. Rendering auf einem Gerät oder in CI braucht keinen Dienst.
-- **Die Regeln liegen im Tool.** Farben, Schriften, Logos und gesperrte Eingaben kommen aus Ihrem [Designsystem](/info/brand-studio.html). So kann ein Aufrufer nur ändern, was Sie erlauben. [Lolly Work](/info/compare.html#what-runs-where) wendet die Sichtbarkeit von Tools und Eingaberichtlinien auf jede Anfrage an.
-- **Überall dasselbe Tool.** Ein Tool rendert aus denselben Eingaben auf einem Laptop, in einem CI-Auftrag oder auf einem Server. Menschen können dasselbe Tool in der App bearbeiten.
-- **Aufzeichnungen in Ihrer Hand.** [Rendering-Belege](/info/work-renders.html#evidence-and-identity), ein Audit-Protokoll und Content Credentials, wo Sie eine Signieridentität konfigurieren.
-- **Open Source und keine Nutzungsgebühr.** Sie betreiben den Code und bezahlen nur Ihre eigene Infrastruktur.
+- **Ihre Inhalte bleiben auf Ihren Systemen.** Eingaben, Assets und Ausgaben liegen auf einer Infrastruktur, die Sie gewählt haben. Rendern auf einem Gerät oder in CI braucht keinen Dienst.
+- **Die Regeln stecken im Tool.** Farben, Schrift, Logos und gesperrte Eingaben kommen aus Ihrem [Designsystem](/info/brand-studio.html). Ein Aufrufer kann daher nur ändern, was Sie erlauben. [Lolly Work](/info/compare.html#what-runs-where) wendet die Sichtbarkeit von Tools und die Richtlinien für Eingaben auf jede Anfrage an.
+- **Überall dasselbe Tool.** Ein Tool rendert aus denselben Eingaben auf einem Laptop, in einem CI-Job oder auf einem Server. Menschen können dasselbe Tool in der App bearbeiten.
+- **Belege, die Sie behalten.** [Render-Belege](/info/work-renders.html#evidence-and-identity), ein Prüfprotokoll und Content Credentials, wenn Sie eine Signieridentität konfigurieren.
+- **Open Source und ohne Zähler.** Sie betreiben den Code und bezahlen nur Ihre eigene Infrastruktur.
 
 Sie übernehmen die Arbeit, die diese Dienste für Sie erledigen. Ein dauerhaft betriebener Server braucht eine persistente Datenbank und Speicher für Ausgaben. Tools, die einen Browser brauchen, benötigen den Chromium-Worker. [Lolly Work installieren](/info/work-install.html) beschreibt beides.
 

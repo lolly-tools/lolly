@@ -28,6 +28,8 @@ export interface SearchHit {
   title: string;
   /** One-line context (category, folder path, section name) - plain text. */
   subtitle?: string;
+  /** True for a documentation page that has no translation in the reader's language. */
+  english?: true;
   /** Navigation target: an in-app hash href, or a path for docs pages. */
   href: string;
   /** lib/search scoreHaystack value - orders rows within the group. */

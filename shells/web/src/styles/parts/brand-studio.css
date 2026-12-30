@@ -2738,7 +2738,6 @@ button.be-pal-name {
   .be-pal-group-head::after { position: absolute; inset-inline-end: 0; top: var(--sp-3); }
 }
 
-@layer views {
 /* Changes that didn't finish saving (lib/brand-editor/journal.ts). The studio's card
    for a choice: a full tint and a hairline all round, never an edge rail, and no
    accent outline at rest, like the name ask beside it. Neither button is the default,
@@ -2753,7 +2752,6 @@ button.be-pal-name {
 .be-journal-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .be-journal-actions .be-btn { min-height: 44px; }
 .be-journal-hint { margin: 0; font-size: var(--fs-xs); color: hsl(var(--muted-foreground)); }
-}
 
 /* ── The palette as folders and files ─────────────────────────────────────────
    Groups sit in one wrapping row. An open group takes the full width; a folded

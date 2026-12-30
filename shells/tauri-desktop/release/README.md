@@ -16,7 +16,7 @@ These commands run from the repository root. Publication is a separate step afte
 
 ```bash
 pnpm install
-export LOLLY_PROFILE=lolly-start            # public brand - never ship `suse`
+export LOLLY_PROFILE=lolly-demo             # public brand - never ship `suse`
 export LOLLY_EMBED_CATALOG=profile
 # Supply LOLLY_CATALOG_SIGNING_KEY and VITE_CATALOG_PUBLIC_KEY_JWK privately.
 pnpm -C shells/tauri-desktop install

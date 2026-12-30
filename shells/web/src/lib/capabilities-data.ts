@@ -146,7 +146,7 @@ export const CAPABILITY_SECTIONS: CapSection[] = [
         { name: 'Zoom & pan', desc: 'Cmd/Ctrl-scroll or pinch to zoom; <code>Space</code>-drag or middle-drag to pan; <code>0</code> fit, <code>1</code> = 100%.' },
         { name: 'System dark mode', desc: 'Tools that support it adapt their canvas to your device’s light/dark preference.' },
       ] },
-      { icon: ICONS.canvas, title: 'Free-canvas layout', shot: 'pen-editor-rail', keywords: 'layout studio drag resize rotate snap guides text box shapes design', features: [
+      { icon: ICONS.canvas, title: 'Free-canvas layout', shot: 'auth-editor-rail', keywords: 'layout studio drag resize rotate snap guides text box shapes design', features: [
         { name: 'Direct manipulation', desc: 'Some tools open as a chromeless free canvas (<strong>Design</strong>): drag, resize and rotate boxes of text, shapes and images, with smart guides that snap to edges and centres.' },
         { name: 'Edit in place', desc: 'Double-click a text box to type; pick fills and images from the same shared controls - then export through the exact same render path as every other tool, so the canvas <em>is</em> the file.' },
       ] },
@@ -168,11 +168,11 @@ export const CAPABILITY_SECTIONS: CapSection[] = [
         { name: 'Stills and loops', desc: 'Export a still or a loop - turntable, hover, pulse, wobble, pop and more - and place a saved scene in a Design document like any other picture.' },
       ] },
       { icon: ICONS.camera, title: 'Live camera', keywords: 'webcam video motion filter halftone duotone posterize snapshot photo', features: [
-        { name: 'Motion-reactive filters', desc: 'Hit “Go live” on a photo filter - halftone, scanline, posterize, duotone or pixel-stretch - and it tracks your webcam in real time, so the effect responds to movement.' },
+        { name: 'Motion-reactive filters', desc: 'Press “Use camera” on a photo filter - halftone, scanline, posterize, duotone or pixel-stretch - and it tracks your webcam in real time, so the effect responds to movement.' },
         { name: 'Stays on your device', desc: 'Frames are read and processed locally and never leave the device; the camera is released the moment you stop or leave the tool.' },
         { name: 'Or just a snapshot', desc: '“Take a photo” in any image picker grabs a single frame as an on-device image - no upload, no camera roll.' },
       ] },
-      { icon: ICONS.mobile, title: 'On a phone', shot: 'vt-phone-palette', keywords: 'mobile touch sheet gestures pinch tablet ipad android', features: [
+      { icon: ICONS.mobile, title: 'On a phone', shot: 'vt-phone-quote', keywords: 'mobile touch sheet gestures pinch tablet ipad android', features: [
         { name: 'Controls sheet', desc: 'The inputs become a sheet with a drag grip that snaps to peek / half / full; the preview stays visible while you edit.' },
         { name: 'Render sheet', desc: 'A floating Render button opens every format, size, copy, save and share control - sized for touch.' },
         { name: 'Touch canvas', desc: 'Pinch to zoom, drag to pan, double-tap to fit.' },
@@ -211,7 +211,7 @@ export const CAPABILITY_SECTIONS: CapSection[] = [
         { name: 'A course from your project', desc: 'Arrange lessons from your saved designs, slides, video and audio, add practice quizzes that give feedback and can be retried, preview it as a learner would, and download a versioned zip. No Lolly account is needed to build one.' },
         { name: 'Any LMS, or your own website', desc: 'Packages for SCORM 1.2 and SCORM 2004 (4th edition), experimental Tin Can and cmi5, or a static website where progress stays in the learner’s browser.' },
       ] },
-      { icon: ICONS.save, title: 'Save, organise & share', shot: 'projects', keywords: 'save named session continue folders organise nest drag rename projects', features: [
+      { icon: ICONS.save, title: 'Save, organise & share', shot: 'misc-projects-sort', keywords: 'save named session continue folders organise nest drag rename projects', features: [
         { name: 'Named sessions', desc: 'Keep multiple saved sessions per tool, all device-local; Continue resumes your most recent.' },
         { name: 'Projects & folders', desc: 'Organise saved work in the <strong>Projects</strong> view - group sessions into folders that nest as deep as you like, drag to move, rename, and file new sessions straight into a folder.' },
         { name: 'Share a saved session', desc: 'Right-click any saved session for a link that reopens it with the exact same inputs - the full Share dialog, from Projects.' },
@@ -308,14 +308,14 @@ export const CAPABILITY_SECTIONS: CapSection[] = [
     flag: 'formats', id: 'cap-formats', title: 'Export formats', icon: ICONS.image,
     desc: '65 formats across vector, raster, layered, print, motion, audio, documents, data, design tokens and bundles. A tool offers only the formats its author declared, and the picker hides any your browser can’t produce.',
     cards: [
-      { icon: ICONS.vector, title: 'Vector', shot: 'vt-wordmark-vector', keywords: 'svg svgz eps emf wmf dxf illustrator postscript outlines paths cut file laser cnc plotter penpot boards indesign idml', features: [
+      { icon: ICONS.vector, title: 'Vector', shot: 'um-text-wordmark', keywords: 'svg svgz eps emf wmf dxf illustrator postscript outlines paths cut file laser cnc plotter penpot boards indesign idml', features: [
         { name: 'SVG · SVGZ', desc: 'Infinitely scalable and self-contained - text is outlined to paths (HarfBuzz-shaped) so it renders identically without the font installed. SVGZ is the same file gzip-compressed, 60 to 70% smaller.' },
         { name: 'EMF · WMF · EPS · EPS (CMYK)', desc: 'EMF pastes as editable vector into PowerPoint and Word, and WMF does the same for older Office builds; EPS is PostScript vector for Illustrator and press workflows, with a DeviceCMYK variant. Text is outlined to paths in all of them.' },
         { name: 'DXF (cut file)', desc: 'AutoCAD R12 interchange for laser cutters, vinyl plotters and CNC/CAD - outline paths in millimetres, colour as the nearest AutoCAD Color Index. Line-art only.' },
         { name: 'Penpot (.penpot)', desc: 'A Design’s frames become Penpot boards with editable shapes and text, and the brand’s colours, typographies and design tokens travel inside the file.' },
         { name: 'InDesign (.idml)', desc: 'A Design document goes to InDesign as an <code>.idml</code>: each artboard becomes a page, with live text frames, rectangles, ovals and PNG or JPEG images in the package’s Links folder. Gradients, effects and transparency are refused rather than flattened, so use PDF for those.' },
       ] },
-      { icon: ICONS.image, title: 'Raster', shot: 'exp-format-picker', keywords: 'png jpg jpeg webp avif jxl jpeg xl bmp ico bitmap dpi icc srgb transparent alpha hdr', features: [
+      { icon: ICONS.image, title: 'Raster', shot: 'export-panel', keywords: 'png jpg jpeg webp avif jxl jpeg xl bmp ico bitmap dpi icc srgb transparent alpha hdr', features: [
         { name: 'PNG · JPG · WebP · AVIF · TIFF · ICO', desc: 'Lossless or compact, alpha where supported, with the real DPI and an embedded sRGB ICC profile so colour reproduces faithfully.' },
         { name: 'JPEG XL · BMP', desc: 'JPEG XL for compact modern stills (it does not carry a signed Content Credential); BMP, 24-bit or 32-bit with transparency, for legacy Windows and embedded software that cannot read PNG.' },
         { name: 'EXR · Radiance HDR (floating-point)', desc: 'High-dynamic-range masters written from a tool’s own high-precision float pixels - OpenEXR for film/VFX grading, Radiance <code>.hdr</code> for lighting and 360° environment maps - keeping the unbounded linear light intact rather than clipping to 0–255.' },
@@ -447,7 +447,7 @@ export const CAPABILITY_SECTIONS: CapSection[] = [
       { icon: ICONS.stamp, title: 'Provenance stamps', keywords: 'timestamp made with credit annotation proof margin trimmed', features: [
         { name: 'Proof-margin credits', desc: 'Optional timestamp, “Made with…”, and tool/author credit in the margin - a proof annotation, trimmed at the final cut.' },
       ] },
-      { icon: ICONS.lock, title: 'Lockable output', shot: 'exp-pdf-password', keywords: 'password protect pdf encrypt aes open password', features: [
+      { icon: ICONS.lock, title: 'Lockable output', shot: 'cc-export-protection', keywords: 'password protect pdf encrypt aes open password', features: [
         { name: 'Password-protect the press file', desc: 'Any PDF - including Print and CMYK PDFs - can carry a <strong>Weak</strong> (40-bit, link-embeddable) or <strong>Strong</strong> (AES-256) open-password. Full PDF, zip and share-link encryption lives under <strong>Security &amp; access control</strong> below.' },
       ] },
     ],
@@ -531,7 +531,7 @@ export const CAPABILITY_SECTIONS: CapSection[] = [
         { name: 'In the brand’s colours', desc: 'Keep each emoji’s own colours, or bring them toward the brand: influence, snap, mono or duotone. Skin tones and flags keep their own colours.' },
         { name: 'Credited in the file', desc: 'Each export records the emoji artwork it drew in its Content Credential, one entry per distinct emoji, and the set control shows each set’s licence beside the choice.' },
       ] },
-      { icon: ICONS.user, title: 'Personalisation', shot: 'pd-use-my-details', keywords: 'profile name email headshot prefill bind opt in signature', features: [
+      { icon: ICONS.user, title: 'Personalisation', shot: 'profile-details', keywords: 'profile name email headshot prefill bind opt in signature', features: [
         { name: 'Bind to your profile', desc: 'Any input can pre-fill from your saved name, contact details or headshot (opt-in); override per session.' },
       ] },
       { icon: ICONS.tag, title: 'Maturity tags', shot: 'fq-experimental-badge', keywords: 'official community experimental watermark status review approved', features: [
@@ -550,10 +550,10 @@ export const CAPABILITY_SECTIONS: CapSection[] = [
         { name: 'Your browser’s database', desc: 'Profile, saved sessions, uploaded images and the cached brand assets live in IndexedDB; Storage tools show usage and can clear that data.' },
         { name: 'Sync only where you say', desc: 'Turn on sync and a copy goes to the one storage you nominate, and nowhere else.' },
       ] },
-      { icon: ICONS.image, title: 'Image hygiene', shot: 'aud-strip-data', keywords: 'exif gps metadata strip downscale my images library location', features: [
+      { icon: ICONS.image, title: 'Image hygiene', shot: 'auth-file-input', keywords: 'exif gps metadata strip downscale my images library location', features: [
         { name: 'Stripped & local', desc: 'Images you add are downscaled and stripped of EXIF/GPS, then kept in a local My images library - never uploaded.' },
       ] },
-      { icon: ICONS.credential, title: 'Content Credentials', shot: 'exp-c2pa-card', keywords: 'c2pa cai provenance sign manifest tamper evident authorship', features: [
+      { icon: ICONS.credential, title: 'Content Credentials', shot: 'cc-c2pa-lifetime', keywords: 'c2pa cai provenance sign manifest tamper evident authorship', features: [
         { name: 'Signed, tamper-evident provenance', desc: 'Exports can carry a signed <a href="https://c2pa.org" target="_blank" rel="noopener">C2PA</a> manifest - the <a href="https://contentauthenticity.org" target="_blank" rel="noopener">Content Authenticity Initiative</a> standard for tamper-evident provenance. Signing happens on your device; optional identity enrollment uses the configured certificate service. PDF, PNG, JPG, GIF, SVG, TIFF, WebP, MP4 and WebM can record the tool, input fingerprints and an author (profile opt-in); <a href="#/verify">Verify</a> checks any file on-device.' },
       ] },
       { icon: ICONS.imprint, title: 'The Lolly Imprint', keywords: 'invisible watermark imprint pixel durable recognise recompression trustmark', features: [

@@ -747,6 +747,10 @@ const RAW_HTML_ALLOWED: Record<string, number> = {
   // panel the reader window also mounts (2026-12-05).
   'views/ask.ts': 1,
   'components/ask-panel.ts': 3,
+  // One sink: the section is parsed to split it into an answer. The markup is what
+  // lib/ask/doc-section.ts sanitised with DOMPurify or render-md.ts escaped, it goes into
+  // a document of its own that loads nothing, and only its own nodes come out.
+  'lib/ask/answer-card.ts': 1,
 
   // The #/convert view's innerHTML writes interpolate only t() strings, escape()d
   // file names (utils.ts escape), and static in-code format labels/ids - no user

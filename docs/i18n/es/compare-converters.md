@@ -1,8 +1,8 @@
 # Lolly y los conversores de archivos en línea
 
-_Última comprobación: 28 de septiembre de 2026._
+Lolly convierte imágenes, PDF, fuentes y vídeo en tu navegador, así que el archivo se queda en tu dispositivo. Es gratis y no necesita una cuenta. [Elige una conversión](/info/convert/) para empezar.
 
-Si sueles buscar "HEIC a JPG" o "comprimir PDF" y subir el archivo al sitio que aparezca, Lolly hace la misma conversión en tu navegador, en tu propio dispositivo.
+_Última comprobación: 28 de septiembre de 2026._
 
 <!--i:eti-award-->
 ## Lo que un sitio de conversión puede hacer mejor
@@ -14,7 +14,7 @@ Algunos sitios de conversión admiten formatos que Lolly no admite y no necesita
 
 Un conversor basado en el navegador puede subir un archivo para procesarlo o convertirlo localmente. Las utilidades de conversión de Lolly procesan el archivo localmente, sin cuenta, anuncios ni rastreadores. No añaden marca de agua de Lolly ni Content Credentials. Las utilidades funcionan sin conexión una vez guardados los recursos que necesita una conversión. El tamaño del archivo está limitado por la memoria del dispositivo y el lector del formato.
 
-![La vista Utilities: Lolly Strip Hidden Data, Compress PDF, Convert Image y las demás tareas en el dispositivo en un solo lugar](/t/url-shot?url=%2F%23%2Fu&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%2C.brand-tips%7Bdisplay%3Anone!important%7D&tolerance=0.03&waitSelector=.utilities-view%5Bdata-shots-settled%5D&format=svg&walker=1&dark=1&filename=aud-utilities)
+![La pestaña Utilidades, con tarjetas de Lolly Compare, Lolly Convert, Preparar para compartir y Lolly Verify](/t/url-shot?url=%2F%23%2Fu&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%2C.brand-tips%7Bdisplay%3Anone!important%7D&tolerance=0.03&waitSelector=.utilities-view%5Bdata-shots-settled%5D&format=svg&walker=1&dark=1&filename=aud-utilities)
 
 [Todos los formatos que Lolly puede abrir y crear](/info/formats.html) enumera las conversiones compatibles y sus límites, incluidas HEIC a JPG, PNG a SVG y PDF a imágenes.
 

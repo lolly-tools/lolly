@@ -7,22 +7,22 @@ Dessa kontroller gäller Lolly på egen hand. Om din organisation kör Lolly Wor
 <!--i:eti-clock-->
 ## Se det fungera, på tio sekunder
 
-Öppna [`/verify`](/#/verify) och släpp en fil på sidan. Ingen uppladdning, inget konto och ingen väntan på en server. Här kontrolleras den [genererade stormen i Queensland](/info/ai-stance.html) från Vår syn på AI: en bild som Gemini genererade och som Lolly öppnade, märkte och konverterade. Varje märke beräknades på enheten, utifrån filens egna byte.
+Öppna [`/verify`](/#/verify) och släpp en fil på sidan. Ingen uppladdning, inget konto och ingen väntan på en server. Här kontrolleras den [genererade stormen i Queensland](/info/ai-stance.html) från Vår syn på AI: en bild som Gemini genererade och som Lolly öppnade, märkte och konverterade. Allt i resultatet beräknades på enheten, utifrån filens egna byte.
 
-![Lolly Verify på en skärm med telefonbredd - stormbilden, ett grönt omdöme Made with Lolly och märkena för intakt intyg och oförändrade byte staplade under det](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=440&height=1500&dpi=192&waitMs=6000&waitSelector=.valid-steps&walker=1&format=svg&rasterDpi=96&cropSelector=.valid-top&dark=1&filename=cc-verify-mobile)
+![Lolly Verify på en telefon. Stormbilden är skapad med Lolly, signerad och oförändrad och deklarerad som skapad av AI](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=440&height=1500&dpi=192&waitMs=6000&waitSelector=.valid-steps&walker=1&format=svg&rasterDpi=96&css=.vf-body%7Bdisplay%3Anone%21important%7D&cropSelector=.valid-result&dark=1&filename=cc-verify-mobile)
 
-Omdömet är en liten samling märken, vart och ett ett oberoende faktum:
+Först kommer sex svar, och vart och ett kontrolleras för sig:
 
-- <!--i:lock--> **Made with Lolly**: intyget är intakt *och* registrerar en Lolly-export.
-- <!--i:seal--> **The credential is intact**: det signerade C2PA-manifestet kan parsas och dess egen påståendesignatur kan verifieras.
-- <!--i:hash--> **The bytes have not changed**: filens hashvärde matchar fortfarande det som signerades. Ändra en pixel så ändras det här märket.
-- <!--i:sparkle--> **GEN AI**: en maskin skapade dessa pixlar, och filen säger det. Lolly läser ut den deklarationen i stället för att dölja faktumet.
+- <!--i:seal--> **Credential**: signaturen är giltig och byten har inte ändrats sedan filen signerades. Ändra en enda pixel så ändras det här svaret.
+- <!--i:sliders--> **Made with**: programvaran som finns registrerad i filen. Här Googles generator och Lolly.
+- <!--i:sparkle--> **AI**: filen deklarerar att en maskin har skapat bilden.
+- <!--i:document--> **Licence**, **Personal data** och **Hidden content**: ingenting hittades i den här filen.
 
-Hela historiken följer med filen. Nio steg finns kvar här: fem som Google registrerade när det genererade och vattenmärkte bilden, sedan fyra som Lolly registrerade när det öppnade, märkte och konverterade kopian på den här sidan. Lolly Verify läser dem direkt ur byten och ritar dem som en tidslinje.
+Hela historiken finns i filen. Här är det nio steg: fem som Google registrerade när bilden genererades och vattenstämplades, sedan fyra som Lolly registrerade när kopian på den här sidan öppnades, märktes och konverterades. Öppna **Credential journey** för att se dem som en tidslinje.
 
-![Ändringshistoriken som Lolly Verify läser ut ur stormbilden - fem steg registrerade av Google, sedan fyra av Lolly, med WebP-filen på den här sidan som sista steg](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=1440&height=1400&dpi=192&waitMs=6000&walker=1&format=svg&cropSelector=.valid-steps&dark=1&filename=ai-stance-change-history)
+![Ändringshistoriken som Lolly Verify läser ut ur stormbilden - fem steg registrerade av Google, sedan fyra av Lolly, med WebP-filen på den här sidan som sista steg](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=1440&height=1400&dpi=192&waitMs=6000&walker=1&format=svg&waitSelector=.valid-steps&drive=click%3A.valid-steps%20%3E%20summary%3Bwait%3A600&css=.valid-steps-list%7Bmax-height%3Anone%21important%7D.valid-steps%7Bpadding%3A16px%7D&cropSelector=.valid-steps&dark=1&filename=ai-stance-change-history)
 
-Kontrollerna nedan är garantierna bakom den demonstrationen, och var och en går att upprepa. [Content Credentials](/info/content-credentials-identity.html) förklarar varje omdöme.
+Kontrollerna nedan är garantierna bakom den demonstrationen, och var och en går att upprepa. [Content Credentials](/info/content-credentials-identity.html) förklarar varje resultat.
 
 <!--i:eti-globe-->
 ## I din webbläsare, utan verktyg
@@ -38,11 +38,12 @@ Kontrollerna nedan är garantierna bakom den demonstrationen, och var och en gå
 ::: details Vad du mer kan se på fliken Network
 Vissa funktioner använder nätverket bara när du använder dem, och var och en syns på samma flik:
 
-- att lägga till ett **Google Font** i Lolly Design System Setup hämtar den enda familjen från Google, efter en samtyckesdialog som säger det, en gång, före den första hämtningen;
-- att klicka på en **förinställning för ICC-tryckprofil** hämtar den profilen från ICC:s offentliga register på color.org;
-- att spela den valfria inbyggda **radion** strömmar från stationen;
-- att ange en plats i **Meeting Planner** slår upp platsen hos open-meteos geokodningstjänst för dess koordinater och tidszon, en gång per stad (svaren sparas på din enhet), och fältet upplyser om det där du skriver;
-- **Lolly URL Screenshot** laddar adressen du skrev, och du ser det hända.
+- när du lägger till ett **Google Font** i Lolly Design System Setup hämtas den typsnittsfamiljen från Google, efter en samtyckesdialog som visas en gång, före den första hämtningen;
+- när du klickar på en **förinställning för ICC-tryckprofil** hämtas den profilen från ICC:s offentliga register på color.org;
+- när du spelar den valfria inbyggda **radion** strömmas ljudet från stationen;
+- när du anger en plats i **Meeting Planner** slås platsens koordinater och tidszon upp i open-meteos geokodningstjänst, en gång per stad (svaren sparas på din enhet), med en rad vid fältet där du skriver;
+- när du visar en plats i **Lolly Street Map** som inte är en av de tolv medföljande stadskärnorna laddas den delen av kartan ner från openfreemap.org, en gång per område (den sparas på din enhet), med en rad vid fältet för staden;
+- **Lolly URL Screenshot** läser in adressen du skrev, och du ser det hända.
 
 Ett verktyg som deklarerar en nätverkskapabilitet får bara hämta från de värdar som dess manifest uttryckligen tillåter, och vid fel nekar kontrollen åtkomst. Inget verktyg som levereras i dag deklarerar en sådan, så webbläsarens Content-Security-Policy begränsar listan ovan till dess värdar. [Integritetspolicyn](/info/privacy.html) har den kanoniska tabellen över alla dessa, inklusive trafik för hanterade instanser som policyuppdateringar och aktiverad rapportering.
 :::
@@ -50,7 +51,7 @@ Ett verktyg som deklarerar en nätverkskapabilitet får bara hämta från de vä
 <!--i:eti-code-->
 ## Från en terminal
 
-**6. Renderingsändpunkten svarar bara med offentliga data.** Den enda serverfunktion som lägger inskrivna indata i en URL, direktlänkade renderingar, är aktiv här. [Integritetspolicyn](/info/privacy.html) säger vad det betyder för de indata du lägger i en länk.
+**6. Renderingsändpunkten svarar bara med offentliga data.** Den enda serverfunktion som lägger inskrivna uppgifter i en URL, direktlänkade renderingar, är aktiv här. [Integritetspolicyn](/info/privacy.html) förklarar vad det betyder för uppgifterna du lägger i en länk.
 
 ```bash
 curl -s -o /dev/null -w '%{http_code}\n' 'https://lolly.tools/tool/qr-code.svg?url=test'
@@ -111,14 +112,14 @@ CA:n behåller dock kortlivat arbetstillstånd: behållare för anropsbegränsni
 <!--i:eti-flask-->
 ## Upprätthålls av tester
 
-Källkodskontrollerna ovan är ingen engångsgranskning: de är fastlagda i testsviten, så de kan inte förfalla obemärkt. [`tests/no-trackers.test.ts`](https://github.com/lolly-tools/lolly/blob/main/tests/no-trackers.test.ts) kontrollerar en längre lista med spårarnamn än sökningen ovan och underkänner bygget om:
+Källkodskontrollerna ovan finns också i testsviten. [`tests/no-trackers.test.ts`](https://github.com/lolly-tools/lolly/blob/main/tests/no-trackers.test.ts) kontrollerar en längre lista med spårarnamn än sökningen ovan och stoppar bygget om:
 
 - något analys- eller spårnings-SDK förekommer någonstans i den levererade källkod som genomsöks, i app-, motor-, server-, tilläggs- och verktygspaketskod;
 - någon DNS-over-HTTPS-resolver från tredje part förekommer i den källkoden;
 - CA:ns utfärdandelogg återkommer, i källkoden **eller** det genererade serverpaketet;
 - integritetspolicyn förlorar sina lagstadgade uppgifter (namngiven personuppgiftsansvarig, rättslig grund, rätt att klaga).
 
-Kör dem själv i den klonade kopian (Node 22.18 eller senare; den här filen kräver ingen `pnpm install`):
+Kör dem själv i den klonade kopian (Node 22, 24 eller 26; den här filen kräver ingen `pnpm install`):
 
 ```bash
 node --test tests/no-trackers.test.ts

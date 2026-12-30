@@ -1,8 +1,8 @@
 # Lolly e Figma
 
-_Ultima verifica: 28 settembre 2026._
+Lolly crea i file ripetuti che seguono un design, come lo stesso post, badge o slide con un testo nuovo. Figma è più adatto per progettare e prototipare un'applicazione.
 
-Se i tuoi designer lavorano in Figma, questa pagina spiega cosa fa Figma che Lolly non fa e dove Lolly subentra nel lavoro ripetitivo.
+_Ultima verifica: 28 settembre 2026._
 
 <!--i:eti-award-->
 ## Cosa fa meglio Figma
@@ -19,7 +19,7 @@ Entrambi permettono di disporre testo, forme e immagini su una tela e lavorare c
 
 Lolly trasforma un design in uno [strumento riutilizzabile con regole](/info/create-a-tool.html). Lo strumento funziona nel browser o nella CLI. Riceve input da un link, uno script o una griglia batch. Un solo template serve sia a una persona che modifica un file sia a un team che ne crea molti.
 
-![La tela libera di Lolly Design, con Import a design nel menu Lolly della barra degli strumenti](/info/shots/design.svg)
+![Un poster di festival aperto in Lolly Design](/info/shots/design.svg)
 
 Una [collaborazione privata](/info/collaborate.html) collega direttamente due dispositivi, senza account e senza bisogno di internet su una rete condivisa. Lolly in uso autonomo renderizza offline. Content Credentials sono attive per impostazione predefinita per le esportazioni supportate e puoi disattivarle.
 

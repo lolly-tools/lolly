@@ -42,7 +42,7 @@
   "Export a still or a loop - turntable, hover, pulse, wobble, pop and more - and place a saved scene in a Design document like any other picture.": "静止画やループ - ターンテーブル、ホバー、パルス、ウォブル、ポップなど - を書き出し、保存したシーンを他の画像と同じようにDesignドキュメントに配置できます。",
   "Live camera": "ライブカメラ",
   "Motion-reactive filters": "動きに反応するフィルター",
-  "Hit “Go live” on a photo filter - halftone, scanline, posterize, duotone or pixel-stretch - and it tracks your webcam in real time, so the effect responds to movement.": "写真フィルター--ハーフトーン、スキャンライン、ポスタライズ、デュオトーン、ピクセルストレッチ--で「ライブ開始」を押すと、Webカメラをリアルタイムで追従し、効果が動きに反応します。",
+  "Press “Use camera” on a photo filter - halftone, scanline, posterize, duotone or pixel-stretch - and it tracks your webcam in real time, so the effect responds to movement.": "写真フィルター--ハーフトーン、スキャンライン、ポスタライズ、デュオトーン、ピクセルストレッチ--で「カメラを使用」を押すと、Webカメラをリアルタイムで追従し、効果が動きに反応します。",
   "Stays on your device": "デバイス内にとどまる",
   "Frames are read and processed locally and never leave the device; the camera is released the moment you stop or leave the tool.": "フレームはローカルで読み込み・処理され、デバイスから出ることはありません。停止するかツールを離れた瞬間にカメラは解放されます。",
   "Or just a snapshot": "または単なるスナップショット",

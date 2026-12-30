@@ -60,7 +60,7 @@ Lolly vkládá opakovaně použitelná pravidla značky do nástroje: barvy, pí
 
 Jednorázová kontrola nástroje usnadňuje opakovanou produkci, protože každý výstup přebírá jeho pravidla rozvržení. Texty, nahrané obrázky a práva k použití mohou stále potřebovat kontrolu a Lolly Work k tomu poskytuje sdílené katalogy a schvalovací kroky. Pro kreativní tým je nástroj mantinelem: dál dodáváš data, text a obrázek a nástroj udržuje každý výsledek v souladu se značkou.
 
-![Celá práce tvůrce: napsat slova. Písmo, barva a rozestupy byly určené při vytvoření nástroje](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DHello&width=1440&height=900&dpi=192&waitMs=2000&walker=1&format=svg&filename=aud-rules-in-the-tool)
+![Nástroj Wordmark se slovem Form v textovém poli a hotový růžový nápis vedle ovládání](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DForm%26weight%3D700%26size%3D320%26tracking%3D-10%26style%3Daccent-dot%26color%3D%257Bcolor.semantic.primary%257D%26accent%3D%257Bcolor.semantic.secondary%257D%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522spring%2522%257D&width=1240&height=640&dpi=192&waitMs=2000&walker=1&format=svg&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=aud-rules-in-the-tool)
 
 Další tři rozdíly:
 
@@ -75,7 +75,9 @@ Odvážný design se vejde do mantinelů. Tuto mapu města v kvalitě pro plaká
 <!--i:eti-stamp-->
 ## Inovuj pravděpodobnostně, škáluj deterministicky
 
-Většina nabídek „kreativní AI“ staví model na špatnou stranu dávné hranice. Písaři a iluminátoři určili, kudy vede. Na skice pracuješ volně, můžeš zkusit cokoli a nic není závazné. Pak přejdeš k tiskařskému lisu, který dává výsledku konečnou podobu. Ve skicách vznikalo umění, lis ho šířil a vytištěnému dílu se dalo důvěřovat, protože lis při každém tahu dodržel svůj slib.
+**Lolly šetří čas, pozornost a tokeny.** S prvním souborem může pomoct model, zbytek vytvoří nástroj bez něj.
+
+Většina nabídek „kreativní AI“ staví model na špatnou stranu dávné hranice. Kudy vede, určili už písaři a iluminátoři. Na skice pracuješ volně, zkusit můžeš cokoli a nic není závazné. Pak jdeš k tiskařskému lisu a ten závazný je. Umění vznikalo ve skicách, lis ho šířil a tištěnému dílu se dalo věřit, protože každý otisk byl stejný.
 
 Lolly je ten lis. K nápadům si přizvi cokoli, model, designéra nebo hrubou kresbu, ale ve chvíli, kdy se má z nápadu stát mnoho souborů, projde něčím, co pokaždé vykresluje stejně, ze vstupů, které si kdokoli může zpětně přečíst. Výše uvedené srovnání je ve skutečnosti o tom, kdo dokáže tento krok ke konečné podobě udělat opakovatelným.
 
@@ -84,12 +86,12 @@ Lolly je ten lis. K nápadům si přizvi cokoli, model, designéra nebo hrubou k
 <!--i:eti-tag-->
 ## Navždy zdarma
 
-**Pokud se to vykresluje na tvém zařízení, je to navždy zdarma.** Engine, prostředí aplikace, nástroje i formáty jsou open source a vydanou verzi nelze vzít zpět. Lolly Work je také open source. Organizace platí za infrastrukturu a provoz, které si zvolí, bez softwarových licenčních poplatků za uživatele nebo vykreslení při vlastním hostingu. [Otázky a odpovědi](/info/faq.html) vyprávějí příběh za tímto slibem.
+**Co se vykresluje na tvém zařízení, je navždy zdarma.** Engine, shelly, nástroje i formáty jsou open source a vydanou verzi nejde vzít zpět. Open source je i Lolly Work. Organizace platí za infrastrukturu a provoz, které si zvolí, a při vlastním hostingu neplatí žádný licenční poplatek za uživatele ani za vykreslení. Souvislosti vysvětlují [Otázky a odpovědi](/info/faq.html).
 
 <!--i:eti-map-pin-->
 ## Kde je uložený tvůj obsah
 
-Tvůrčí práce v Lolly může běžet na hardwaru, který vlastníš, a její designové tokeny, písma, loga a nástroje jsou soubory, které si můžeš ponechat. S Lolly Work jsou sdílené projekty, assety, politiky a auditní záznamy v úložišti, které konfiguruje tvá organizace. [Důvěra](/info/trust.html) vysvětluje, proč na tom záleží, a [Zásady ochrany soukromí](/info/privacy.html) a [Ověř si to sám](/info/verify-yourself.html) ti umožní tvrzení ověřit místo toho, abys nám věřil na slovo.
+Tvůrčí práce v Lolly může běžet na hardwaru, který vlastníš, a designové tokeny, písma, loga a nástroje jsou soubory, které si můžeš nechat. S Lolly Work jsou sdílené projekty, assety, pravidla a auditní záznamy v úložišti, které nastaví tvoje organizace. Proč na tom záleží, vysvětluje [Důvěra](/info/trust.html), a ověřit si to můžeš v [Zásadách ochrany soukromí](/info/privacy.html) a na stránce [Ověř si to sám](/info/verify-yourself.html).
 
 <!--i:eti-grid-->
 ## Nástroj po nástroji

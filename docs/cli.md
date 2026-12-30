@@ -45,17 +45,19 @@ Every flag is a URL parameter: `--url=https://example.com` is `?url=https://exam
 <!--i:eti-download-->
 ## Install
 
-There are two routes to the same program.
+There are three routes to the same program.
 
-**The desktop app.** Lolly for macOS, Windows and Linux carries its own tools, catalog and this CLI. On macOS the command is the app's executable, `Lolly.app/Contents/MacOS/lolly-desktop`, with the same arguments. `run` uses the app's native off-screen WebView. The other verbs go to the bundled Node package.
+**The desktop app.** Lolly for macOS, Windows and Linux includes its own tools, catalog and this CLI. On macOS the command is the app's executable, `Lolly.app/Contents/MacOS/lolly-desktop`, with the same arguments. `run` uses the app's native off-screen WebView. The other verbs go to the bundled Node package.
 
 **A checkout.** In a clone of the Lolly source ([github.com/lolly-tools/lolly](https://github.com/lolly-tools/lolly)) the CLI is a package script.
 
 Follow [Clone and set up](/info/contributing-setup.html#clone-and-set-up) to install the supported Node and pnpm versions. From the repository root, replace `lolly` in these examples with `pnpm run cli`. Pass arguments directly after the tool id.
 
+**npm.** `npm i -g @lolly-tools/cli` installs `lolly` and `lolly-tui` without any tools, so point them at a content root as the next section shows.
+
 ### A standalone CLI carries no tools and no catalog
 
-Tools and brand assets are content, not code, and the public set alone is hundreds of megabytes. A standalone `lolly` (the packaged CLI, see [Build the CLI and TUI](/info/build-terminal.html#standalone-binary)) carries none of this content. Point the CLI at a root:
+Tools and brand assets are content, not code, and the public set alone is hundreds of megabytes. A standalone `lolly`, from npm or [your own build](/info/build-terminal.html#standalone-binary), has none of this content. Point the CLI at a root:
 
 ```bash
 LOLLY_ROOT=/path/to/lolly lolly list
@@ -63,10 +65,10 @@ LOLLY_ROOT=/path/to/lolly lolly list
 
 Two kinds of directory work:
 
-- a **checkout** of this repository, which holds `profiles.json` and the packs under `community/` and `brands/`;
-- a **materialized** root: a `tools/` directory of tool folders and a built `catalog/` with its generated index, which is what a `dist/` build, an RPM payload or a container image carries.
+- a **checkout** of this repository, which has `profiles.json` and the packs under `community/` and `brands/`;
+- a **materialized** root: a `tools/` directory of tool folders and a built `catalog/` with its generated index, which is what a `dist/` build, an RPM payload or a container image contains.
 
-The CLI ignores a `LOLLY_ROOT` that holds neither. The CLI then looks upward from itself, then in the working directory. Build any pack's `tools/` and `catalog/` this way, and every command (render, batch, smoke, assets) runs against that pack with no code change. The desktop app brings its own root.
+The CLI ignores a `LOLLY_ROOT` with neither. The CLI then looks upward from itself, then in the working directory. Build any pack's `tools/` and `catalog/` this way, and every command (render, batch, smoke, assets) runs against that pack with no code change. The desktop app brings its own root.
 
 `lolly system import <pack.lolly>` imports **your design system** and adds no tools, so it needs a root as well. A command that needs content and finds none lists these routes and exits `3`. The CLI never downloads anything on its own.
 
@@ -78,7 +80,7 @@ lolly qr-code --url=https://example.com --output=qr.svg
 ```
 
 ::: check The CLI reports the file it wrote
-It says which design system it recorded in the file, then ends with a line that starts `✓ Wrote`:
+It prints which design system it recorded in the file, then a last line that starts `✓ Wrote`:
 
 ```text
 Recorded the design system: Lolly Starter. Pass --no-madewith to leave the record out.
@@ -100,7 +102,7 @@ pnpm --silent run cli qr-code --url=https://example.com --export=png > qr.png
 Use `pnpm --silent run cli` whenever you redirect or pipe. pnpm can print a warning or a run banner on stdout before the CLI starts, and that line would end up inside your PNG. An installed `lolly` binary never prints them.
 :::
 
-The `--output` extension asks for a format. A tool that cannot write that format stops instead of writing other bytes under your file name. [Render with the CLI](/info/cli-rendering.html#the-output-extension-is-a-format-request) covers that check, sizes, print options and video.
+The `--output` extension sets the format. A tool that cannot write that format stops instead of writing other bytes under your file name. [Render with the CLI](/info/cli-rendering.html#the-output-extension-is-a-format-request) covers that check, sizes, print options and video.
 
 <!--i:eti-search-->
 ## Find tools, inputs and assets
@@ -167,7 +169,7 @@ Piped into another program, the same bare `lolly` lists the tools instead.
 
 A terminal design system sets the colours, type and logos of every render, including Lolly Design renders and browser-tier renders for any other tool ([What the CLI can render](/info/cli-rendering.html#what-the-cli-can-render)). Pass `--theme=<name>` on any run to choose a theme from the active design system, and `--draft-mark=off` to omit the DRAFT stamp on experimental tools. Build a system from a single colour with `system init`, or bring one in with `system import`: a `.lolly` pack, a tokens file, a Penpot file, a token zip, a `.gpl` or `.ase` palette from another app, or an SVG. `system add` keeps fonts, logos and other source material with the system. `system status` shows the active system, its colour roles in its own words and what Lolly reads each role as. `system use <id>` switches systems. `system export` writes the active system as a portable `.lolly` pack. `system palette` prints the colours as a GIMP palette, and `--output` picks the kind by its ending: `.gpl` for GIMP, Inkscape, Krita, LibreOffice and Scribus, `.ase` for Adobe apps and Affinity, `.zip` for Blender.
 
-The CLI and the TUI share one store, so a system set up in one is active in the other. [Where saved sessions live](/info/cli-reference.html#where-saved-sessions-live) says which directory holds the store. [Token workflows](/info/token-workflows.html) covers `system inspect`, `diff`, `generate` and `sync`.
+The CLI and the TUI share one store, so a system set up in one is active in the other. [Where saved sessions live](/info/cli-reference.html#where-saved-sessions-live) shows which directory the store is in. [Token workflows](/info/token-workflows.html) covers `system inspect`, `diff`, `generate` and `sync`.
 
 <!--i:eti-map-pin-->
 ## Where to go next
@@ -197,7 +199,7 @@ The first argument is either a **verb** or a **tool id**, and verbs win. `lolly 
 | --- | --- |
 | Make files | `run`, `batch`, `smoke`, `preflight`, `intent`, `install-browser` ([Start from what the piece has to do](/info/cli-reference.html#start-from-what-the-piece-has-to-do)) |
 | Find things | `list`, `describe`, `assets`, `start`, `help`, `version`, `completion`, `tui` |
-| Design systems | `system` (`init`, `import`, `add`, `use`, `list`, `status`, `export`, `context`, `check`, `inspect`, `diff`, `generate`, `sync`) |
+| Design systems | `system` (`init`, `import`, `add`, `use`, `list`, `status`, `export`, `palette`, `publish`, `link`, `update`, `unlink`, `context`, `check`, `inspect`, `diff`, `generate`, `sync`, `skills`, `skill`, `voice`) |
 | Decks | `rebrand`, `read`, `check`, `compose`, `measure`, `package` ([Rebuild a deck from the terminal](/info/cli-decks.html)) |
 | Documents and pictures | `schema`, `compile`, `validate`, `inspect`, `diff`, `optimize`, `look`, `sample`, `trace` ([CLI reference](/info/cli-reference.html#document-verbs)) |
 | Your own files | `prepare`, `files`, `unpack`, `adobe`, `affinity`, `dxf`, `import` ([CLI file and media utilities](/info/cli-files.html), [Import a design](/info/design-import.html)) |

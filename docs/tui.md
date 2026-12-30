@@ -15,7 +15,7 @@ With a standalone `lolly` binary, `lolly tui` and `lolly-tui` both start the TUI
 The TUI takes over the whole screen, like `vim` or `htop`, and restores your terminal when you quit.
 
 ::: note Needs an interactive terminal
-The TUI needs an interactive terminal (a TTY). With its output piped, the TUI says so and stops.
+The TUI needs an interactive terminal (a TTY). With its output piped, the TUI stops with a message.
 :::
 
 ::: figure tui-start
@@ -42,11 +42,11 @@ Every view moves with `hjkl` or the arrow keys, opens with `Enter` and goes back
 
 Switch views with the number keys: **1** Tools, **2** Projects, **3** Profile, **4** Assets and **5** System. The layout follows the web app's. A narrow terminal stacks the two-pane tool view into one column, as the web app does on a phone.
 
-**Tools** (`1`) is a card grid of every tool, with search, favourites, sorting and category filters. You can also open a pasted `lolly.tools` link already configured. A link says what to draw, never which files to read: a link whose inputs point at a file on this computer is refused and nothing opens. You can also import a PDF or `.ai` file from disk and review its page and fidelity warnings before saving. Saved `.lolly` and exported project JSON files open here too; documents carrying media or fonts need the web or desktop import. The TUI hides only the tools that need a live device the headless browser cannot open, such as microphone and camera recording.
+**Tools** (`1`) is a card grid of every tool, with search, favourites, sorting and category filters. You can also open a pasted `lolly.tools` link already configured. A link whose inputs point at a file on this computer is refused and nothing opens. You can also import a PDF or `.ai` file from disk and review its page and fidelity warnings before saving. Saved `.lolly` and exported project JSON files open here too; documents with media or fonts need the web or desktop import. The TUI hides only the tools that need a live device the headless browser cannot open, such as microphone and camera recording.
 
-**Projects** (`2`) holds your saved sessions in nested folders. Create folders, move sessions into them, open or delete sessions and [batch](#batch) them into one `.zip`.
+**Projects** (`2`) has your saved sessions in nested folders. Create folders, move sessions into them, open or delete sessions and [batch](#batch) them into one `.zip`.
 
-**Profile** (`3`) edits the details tools fill in for you (`bindToProfile`): name, email, phone and company. It also holds **Embed my details in exports**, the opt-in that puts your name and contact details into an export's provenance, and **Trust anchors**, the PEM certificate files the Content Credentials report trusts. Its two actions back up and render everything, and check a file's Content Credentials on the device.
+**Profile** (`3`) edits the details tools fill in for you (`bindToProfile`): name, email, phone and company. It also has **Embed my details in exports**, the opt-in that puts your name and contact details into an export's provenance, and **Trust anchors**, the PEM certificate files the Content Credentials report trusts. Its two actions back up and render everything, and check a file's Content Credentials on the device.
 
 **Assets** (`4`) browses every asset. Favourite or hide one, or export it to any format through the `asset-export` tool. Press `o` to open a folder on this computer in the same list: photos show their size and date taken, 3D files their millimetres and fonts their typeface. Lolly reads the folder where it is and changes nothing.
 
@@ -109,15 +109,11 @@ The tool view has an **Inputs** panel, an **Export** panel and a preview. Every 
 
 ### Saving, sharing and actions
 
-::: note Needs Lolly 1.2.0
-These actions arrived in Lolly 1.2.0. A packaged TUI from an earlier release does not have them.
-:::
-
 **Saving.** In an opened project, `s` updates its saved slot and `S` makes a copy. Leaving with changed
 inputs or export settings asks you to save or discard. If another app changed the record,
 reopen that record or use Save as. Export passwords stay out of saved and share queries.
 A password-locked `pdf` or `zip` is read back before it is written. A password on any other
-format, or on a `pdf` with bleed or print marks, writes no file, and the status line says why.
+format, or on a `pdf` with bleed or print marks, writes no file, and the status line gives the reason.
 Loaded binary file inputs cannot be saved as JSON projects here. Use the original
 file path with the CLI, or export the transformed result. This avoids expanding bytes
 into broken JSON.
@@ -150,8 +146,8 @@ From Tools, `p` opens **Prepare for sharing**. It inspects files for hidden data
 
 The Export panel has **Format · Width · Height · Unit · DPI · Filename · Folder · Design system · C2PA · Imprint · Durable · Password · Bleed · Print marks · Press profile · Spot inks**, and works out the output path. Exports go to `~/Desktop` by default; you can change the folder per export.
 
-- **Design system** shows the exact words the export will record about its [design system and colourway](/info/exporting.html#the-design-system-record) in the chosen format, or says when the format carries no metadata. Cycle it to `off` to leave the record out.
-- **C2PA** adds a [Content Credential](/info/exporting.html) and sets its certificate lifetime. At `off` the file holds none, on every format, and an SVG that inlines credentialed artwork loses that artwork's credential too.
+- **Design system** shows the exact words the export will record about its [design system and colourway](/info/exporting.html#the-design-system-record) in the chosen format, or a note when the format has no metadata. Cycle it to `off` to leave the record out.
+- **C2PA** adds a [Content Credential](/info/exporting.html) and sets its certificate lifetime. At `off` the file has none, on every format, and an SVG that inlines credentialed artwork loses that artwork's credential too.
 - **Imprint** adds the pixel watermark; it reads `no pixels to mark` on a vector or data format.
 - **Durable** adds the opt-in neural credential on the raster formats.
 - **Password** locks a rendered PDF or zip.
@@ -181,7 +177,7 @@ Without Chromium or the built shell, those formats fail with a one-line message 
 ::: details Lolly URL Screenshot (`url-shot`) in the terminal
 `url-shot` captures a live web page on the browser tier, pointing Chromium at the URL:
 
-- **Formats:** **PNG / JPG** (a screenshot), **PDF** (a vector print with selectable text, crisp at any zoom) and **SVG** (the high-DPI shot in a scalable container).
+- **Formats:** **PNG / JPG** (a screenshot), **PDF** (a vector print with selectable text) and **SVG** (the high-DPI shot in a scalable container).
 - **Crop:** trim in from each edge (top, right, bottom, left) as a 0–0.9 fraction.
 - **Recolour:** recolour the page before capture: invert, grayscale, sepia, a hue shift or a **tint** in a colour you choose.
 - The scroll-depth, settle-delay and custom-CSS controls.
@@ -201,7 +197,7 @@ The Projects export menu also makes one zip on your Desktop, optionally password
 - a **CSV or TSV file** (`c`), in the same row format the CLI's `batch` subcommand reads: a `toolId` column, optional per-row `format`, `width`, `height`, `unit` and `dpi`, plus a column per input.
 
 ::: note Batch files carry no design-system record
-A batch shows no **Design system** row, so its files carry no [design-system record](/info/exporting.html#the-design-system-record). Neither does the Profile view's render-everything zip. To record the design system, export one file from the tool view.
+A batch shows no **Design system** row, so its files have no [design-system record](/info/exporting.html#the-design-system-record). Neither does the Profile view's render-everything zip. To record the design system, export one file from the tool view.
 :::
 
 The Profile view's **back up and render everything** (`b`) writes two zips, with a live progress panel: a portable data backup and every saved project rendered. Both go to your Desktop, or to your home directory if there is no Desktop folder.
@@ -219,7 +215,7 @@ A CLI render saves no session. The TUI keeps saved sessions, project folders and
 3. The desktop app's own data directory, when the app is installed: `~/Library/Application Support/tools.lolly.Desktop` on macOS, `$XDG_DATA_HOME/tools.lolly.Desktop` (or `~/.local/share/...`) on Linux and `%APPDATA%\tools.lolly.Desktop` on Windows.
 4. `~/.lolly`.
 
-Saved projects live in `saved-state/<slot>.json`, in the record the desktop app writes. A project saved in the app appears in the terminal's Projects list, and a project saved here opens in the app. Each record keeps two parts of its state: the tool's serialised URL state, which reopens through the parser the web app and the CLI use, and the resolved input values, which a session saved in the app carries.
+Saved projects are in `saved-state/<slot>.json`, in the record the desktop app writes. A project saved in the app appears in the terminal's Projects list, and a project saved here opens in the app. Each record keeps two parts of its state: the tool's serialised URL state, which reopens through the parser the web app and the CLI use, and the resolved input values, which a session saved in the app has.
 
 Projects the TUI saved before this layout sat in `sessions/<slot>.json`. The first time you open Projects, they are copied into the shared layout with their names and dates. The old files stay where they were, and a marker next to the new files stops the copy running twice.
 
@@ -228,7 +224,7 @@ Project folders and your profile stay in terminal-only files in the same directo
 <!--i:eti-help-->
 ## TUI or CLI?
 
-The TUI is the CLI's host under an interactive transport. It reuses the CLI's headless DOM (jsdom), filesystem asset access and export path unchanged. The one difference: the TUI owns the screen, so log output goes to an in-app buffer instead of stdout.
+The TUI is the CLI's host under an interactive transport. It reuses the CLI's headless DOM (jsdom), filesystem asset access and export path unchanged. The one difference: the TUI uses the whole screen, so log output goes to an in-app buffer instead of stdout.
 
 |  | [CLI](/info/cli.html) | TUI |
 |---|---|---|

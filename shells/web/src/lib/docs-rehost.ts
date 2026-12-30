@@ -76,6 +76,24 @@ export function findDocFragment(doc: Document, selector: string = DOC_FRAGMENT_S
   return doc.querySelector(selector);
 }
 
+/** The language and direction a page's article is written in. An untranslated guide inside
+ *  another language's site carries its own on the article; otherwise the page's hold. */
+export function docLanguage(doc: Document): { lang: string; dir: 'ltr' | 'rtl' } {
+  const article = findDocFragment(doc);
+  const root = doc.documentElement;
+  return {
+    lang: article?.getAttribute('lang') || root.getAttribute('lang') || 'en',
+    dir: (article?.getAttribute('dir') || root.getAttribute('dir')) === 'rtl' ? 'rtl' : 'ltr',
+  };
+}
+
+/** The page's own title, for a tab or a window bar. The heading comes first, because the
+ *  <title> can be a longer line written for search results, followed by the site's name. */
+export function docPageTitle(doc: Document): string {
+  const heading = doc.querySelector('h1')?.textContent?.replace(/\s+/g, ' ').trim();
+  return heading || (doc.querySelector('title')?.textContent ?? '').replace(/\s*[-\u2013\u2014]\s*Lolly(?: Tools)?\s*$/, '').trim();
+}
+
 export interface RehostOpts {
   /** A selector whose matches are removed before the rehost. The reader passes
    *  `script, .docs-edition-bar, .listen-bar`: a fetched page's scripts must never run. */
@@ -88,8 +106,9 @@ export interface RehostOpts {
 }
 
 /**
- * Move a parsed page's fragment into this document. The fragment's own class
- * list rides across, so the same stylesheet rules apply to the rehosted copy.
+ * Move a parsed page's fragment into this document. The rehosted copy keeps the
+ * fragment's class list, so the same stylesheet rules apply, and its lang and dir, so
+ * an English article inside a page in another language is still marked as English.
  */
 export function rehostFragment(fragment: Element, opts: RehostOpts = {}): HTMLElement {
   if (opts.strip) for (const el of [...fragment.querySelectorAll(opts.strip)]) el.remove();
@@ -97,6 +116,11 @@ export function rehostFragment(fragment: Element, opts: RehostOpts = {}): HTMLEl
   const imported = document.importNode(fragment, true) as HTMLElement;
   const node = document.createElement(opts.tag ?? 'article');
   node.className = imported.className;
+  // An article with no translation is marked as English on the built page's <main>.
+  for (const name of ['lang', 'dir']) {
+    const value = imported.getAttribute(name);
+    if (value) node.setAttribute(name, value);
+  }
   node.replaceChildren(...Array.from(imported.childNodes));
   return node;
 }

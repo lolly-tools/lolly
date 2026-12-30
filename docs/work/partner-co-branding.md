@@ -1,10 +1,9 @@
 # Co-branding and partner kits
 
 ::: intro eti-building
-Each partner company in a programme has a page of its own: its details, its logos for light and
-dark surfaces and, when the company has rules of its own for its logo, a partner kit. The brand
-team sets the company up once, and its details and logos then go on every piece its people and
-agents make from a template that takes them. Each file records the company it was made for.
+Set up a partner company once, and its logo and details go on every file its people and agents make from
+a template that takes them. Each company has one page for its details, its logos for light and dark
+backgrounds and an optional partner kit.
 :::
 
 ![Northwind IT's page in the console: its details at revision 4, its logos for light and dark surfaces and its mark, each previewed on both surfaces, and Contacts who may edit, off](shots/partner-company.svg)
@@ -28,7 +27,7 @@ minimum size, keep them on the company page's **Partner kit** card.
   on the dark preview. A replaced logo becomes the next version of the same asset, and only that
   company's people and agent tokens receive its logos.
 - **Checks on every logo.** An SVG with active content, such as a script, or with a reference to
-  another file is refused rather than quietly cleaned. Four things are flagged and never refused:
+  another file is refused and never cleaned. Four things are flagged and never refused:
   no transparent background, an SVG that only wraps a picture, parts that cleaning removed and
   ink below a 3:1 contrast on the surface the logo is for.
 

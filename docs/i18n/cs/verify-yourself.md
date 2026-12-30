@@ -7,22 +7,22 @@ Tyto kontroly se týkají samotné Lolly. Pokud tvá organizace provozuje Lolly 
 <!--i:eti-clock-->
 ## Podívej se, jak to funguje, za deset sekund
 
-Otevři [`/verify`](/#/verify) a přetáhni na stránku soubor. Nic se nenahrává, nepotřebuješ účet a nečekáš na server. Tady ověřuje [vygenerovanou bouři v Queenslandu](/info/ai-stance.html) z Našeho postoje k AI: obrázek, který vygeneroval Gemini a který Lolly otevřela, označila a převedla. Každý odznak byl určen na zařízení z bajtů samotného souboru.
+Otevři [`/verify`](/#/verify) a přetáhni na stránku soubor. Nic se nenahrává, nepotřebuješ účet a nečekáš na server. Tady ověřuje [vygenerovanou bouři v Queenslandu](/info/ai-stance.html) z Našeho postoje k AI: obrázek, který vygeneroval Gemini a který Lolly otevřela, označila a převedla. Všechno ve výsledku se určilo na zařízení z bajtů samotného souboru.
 
-![Lolly Verify na obrazovce o šířce telefonu - obrázek bouře, zelený verdikt Made with Lolly a pod ním odznaky neporušených údajů o původu a nezměněných bajtů](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=440&height=1500&dpi=192&waitMs=6000&waitSelector=.valid-steps&walker=1&format=svg&rasterDpi=96&cropSelector=.valid-top&dark=1&filename=cc-verify-mobile)
+![Lolly Verify na telefonu. Obrázek bouře je vytvořený v Lolly, podepsaný a nezměněný a deklarovaný jako dílo AI](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=440&height=1500&dpi=192&waitMs=6000&waitSelector=.valid-steps&walker=1&format=svg&rasterDpi=96&css=.vf-body%7Bdisplay%3Anone%21important%7D&cropSelector=.valid-result&dark=1&filename=cc-verify-mobile)
 
-Verdikt tvoří několik odznaků, každý představuje nezávislý fakt:
+Nejdřív přijde šest odpovědí a každá se ověřuje zvlášť:
 
-- <!--i:lock--> **Made with Lolly**: údaje o původu jsou neporušené *a* zaznamenávají export z Lolly.
-- <!--i:seal--> **The credential is intact**: podepsaný manifest C2PA lze parsovat a podpis jeho vlastního tvrzení se úspěšně ověří.
-- <!--i:hash--> **The bytes have not changed**: hash souboru stále odpovídá tomu, co bylo podepsáno. Změň jediný pixel a tento odznak se změní.
-- <!--i:sparkle--> **GEN AI**: tyto pixely vytvořil stroj a soubor to uvádí. Lolly tuto deklaraci ze souboru přečte, místo aby tuto skutečnost skrývala.
+- <!--i:seal--> **Credential**: podpis je platný a bajty se od podepsání souboru nezměnily. Změň jediný pixel a tato odpověď bude jiná.
+- <!--i:sliders--> **Made with**: software zaznamenaný v souboru. Tady generátor od Googlu a Lolly.
+- <!--i:sparkle--> **AI**: soubor deklaruje, že obrázek vytvořil stroj.
+- <!--i:document--> **Licence**, **Personal data** a **Hidden content**: v tomto souboru se nic nenašlo.
 
-Celá historie se přenáší se souborem. Tady se zachovalo devět kroků: pět zaznamenal Google při generování obrázku a přidávání vodoznaku, pak čtyři zaznamenala Lolly při otevření, označení a převodu kopie na této stránce. Lolly Verify je čte přímo z bajtů a vykreslí je jako časovou osu.
+Celá historie je v souboru. Tady má devět kroků: pět zaznamenal Google, když obrázek generoval a přidával vodoznak, a čtyři zaznamenala Lolly, když otevřela, označila a převedla kopii na této stránce. Otevři **Credential journey** a uvidíš je na časové ose.
 
-![Historie změn, kterou Lolly Verify čte z obrázku bouře - pět kroků zaznamenaných Google, pak čtyři od Lolly, končící souborem WebP na této stránce](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=1440&height=1400&dpi=192&waitMs=6000&walker=1&format=svg&cropSelector=.valid-steps&dark=1&filename=ai-stance-change-history)
+![Historie změn, kterou Lolly Verify čte z obrázku bouře - pět kroků zaznamenaných Google, pak čtyři od Lolly, končící souborem WebP na této stránce](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=1440&height=1400&dpi=192&waitMs=6000&walker=1&format=svg&waitSelector=.valid-steps&drive=click%3A.valid-steps%20%3E%20summary%3Bwait%3A600&css=.valid-steps-list%7Bmax-height%3Anone%21important%7D.valid-steps%7Bpadding%3A16px%7D&cropSelector=.valid-steps&dark=1&filename=ai-stance-change-history)
 
-Níže uvedené kontroly jsou zárukami, na kterých tato ukázka stojí, a každou lze zopakovat. [Content Credentials](/info/content-credentials-identity.html) vysvětluje každý verdikt.
+Níže uvedené kontroly jsou zárukami, na kterých tato ukázka stojí, a každou lze zopakovat. [Content Credentials](/info/content-credentials-identity.html) vysvětluje každý výsledek.
 
 <!--i:eti-globe-->
 ## V prohlížeči, bez dalších nástrojů
@@ -38,11 +38,12 @@ Níže uvedené kontroly jsou zárukami, na kterých tato ukázka stojí, a kaž
 ::: details Co dalšího můžeš vidět na kartě Network
 Některé funkce přistupují k síti jen při použití a každá je vidět na stejné kartě:
 
-- přidání **Google Font** v Lolly Design System Setup načte právě tuto rodinu písem z Google po dialogu souhlasu, který tě na to upozorní jednou, před prvním načtením;
-- kliknutí na **předvolbu tiskového profilu ICC** načte tento profil z veřejného registru ICC na color.org;
-- přehrávání volitelného vestavěného **rádia** streamuje ze stanice;
-- zadání místa v **Meeting Planner** vyhledá jeho souřadnice a časové pásmo v geokódovací službě open-meteo, jednou pro každé město (odpovědi se ukládají na tvém zařízení), a pole to uvádí přímo tam, kde píšeš;
-- **Lolly URL Screenshot** načte adresu, kterou jsi zadal, a můžeš to sledovat.
+- přidání **písma z Google Fonts** v Lolly Design System Setup stáhne od Googlu jen tuto jednu rodinu, po dialogu se souhlasem, který se zobrazí jednou, před prvním stažením;
+- kliknutí na **předvolbu tiskového profilu ICC** stáhne tento profil z veřejného registru ICC na color.org;
+- volitelné vestavěné **rádio** při přehrávání streamuje ze stanice;
+- zadání místa v **Meeting Planner** vyhledá jeho souřadnice a časové pásmo v geokódovací službě open-meteo, jednou pro každé město (odpovědi se ukládají na tvém zařízení), s poznámkou u pole, do kterého píšeš;
+- zobrazení místa v **Lolly Street Map**, které není jedním z dvanácti přibalených center měst, stáhne tuto část mapy z openfreemap.org, jednou pro každou oblast (ukládá se na tvém zařízení), s poznámkou u pole Město;
+- **Lolly URL Screenshot** načte adresu, kterou napíšeš, a ty se na to díváš.
 
 Nástroj, který deklaruje síťovou schopnost, smí načítat jen z hostitelů povolených v jeho manifestu a při selhání této kontroly se přístup zamítne. Žádný dnes dodávaný nástroj takovou schopnost nedeklaruje, takže Content-Security-Policy vynucovaná prohlížečem omezuje výše uvedený seznam na své hostitele. [Zásady ochrany soukromí](/info/privacy.html) obsahují závaznou tabulku všech těchto přenosů, včetně provozu spravovaných instancí, jako jsou aktualizace politik a zapnuté odesílání hlášení.
 :::
@@ -50,7 +51,7 @@ Nástroj, který deklaruje síťovou schopnost, smí načítat jen z hostitelů 
 <!--i:eti-code-->
 ## Z terminálu
 
-**6. Koncový bod vykreslování vrací jen veřejná data.** Jediná serverová funkce, která vkládá zadané vstupy do URL, vykreslování přes přímé odkazy, je zde aktivní. [Zásady ochrany soukromí](/info/privacy.html) uvádějí, co to znamená pro vstupy, které vložíš do odkazu.
+**6. Adresa pro vykreslování vrací jen veřejná data.** Jediná serverová funkce, která vkládá zadané vstupy do URL, tedy vykreslování přes přímé odkazy, je tu v provozu. Co to znamená pro vstupy, které dáš do odkazu, vysvětlují [zásady ochrany soukromí](/info/privacy.html).
 
 ```bash
 curl -s -o /dev/null -w '%{http_code}\n' 'https://lolly.tools/tool/qr-code.svg?url=test'
@@ -111,14 +112,14 @@ CA ale uchovává krátkodobý pracovní stav: skupiny pro omezení četnosti po
 <!--i:eti-flask-->
 ## Vynucováno testy
 
-Výše uvedené kontroly zdrojového kódu nejsou jednorázový audit: jsou pevně zakotvené v sadě testů, takže nemohou bez povšimnutí zastarat. [`tests/no-trackers.test.ts`](https://github.com/lolly-tools/lolly/blob/main/tests/no-trackers.test.ts) kontroluje delší seznam názvů sledovacích nástrojů než výše uvedené prohledání a způsobí selhání sestavení, pokud:
+Výše uvedené kontroly zdrojového kódu jsou i v sadě testů. [`tests/no-trackers.test.ts`](https://github.com/lolly-tools/lolly/blob/main/tests/no-trackers.test.ts) hledá delší seznam názvů sledovacích nástrojů než výše uvedené prohledání a sestavení zastaví, pokud:
 
 - se jakékoli analytické nebo sledovací SDK objeví kdekoli v prohledávaném dodávaném zdrojovém kódu, napříč aplikací, enginem, serverem, rozšířením a balíčky nástrojů;
 - se v tomto zdrojovém kódu objeví jakýkoli DNS-over-HTTPS resolver třetí strany;
 - se vrátí protokol vydávání CA, ve zdrojovém kódu **nebo** ve vygenerovaném serverovém balíčku;
 - zásady ochrany soukromí přijdou o zákonem požadovaná prohlášení (uvedený správce, právní základ, právo podat stížnost).
 
-Spusť je sám v naklonovaném repozitáři (Node 22.18 nebo novější; tento soubor nepotřebuje `pnpm install`):
+Spusť je u sebe v naklonovaném repozitáři (Node 22, 24 nebo 26; tento soubor nepotřebuje `pnpm install`):
 
 ```bash
 node --test tests/no-trackers.test.ts

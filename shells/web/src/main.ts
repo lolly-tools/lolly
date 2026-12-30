@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import { protectTeamReturn } from './lib/team-return.ts';
 import { deepLinkToHash } from './lib/deep-link.ts';
+import { isDocsFolder } from './lib/docs-paths.ts';
 import { arrivalIntent, ceremonyParams, prepareArrival } from './lib/arrival-intent.ts';
 import { cancelUrlFileOpening, consumeUrlFileOpening, fetchUrlFileOpening, stageUrlFileOpening } from './lib/open-file-url.ts';
 import type { RegisterFontsHost } from './lib/register-user-fonts.ts';
@@ -2568,16 +2569,16 @@ function parseRoute(): Route {
     if (parts[0] === 'ask') return { name: 'ask', params: query || '' }; // Ask Lolly - in-app help (?q=<question>)
     // In-app docs reader. #/docs/<slug> renders in the app's current locale; the explicit
     // #/docs/<lang>/<slug> form pins a language. Since plans/177 a page slug may carry its
-    // door directory (#/docs/create/using ↔ /info/create/using.html); door names and locale
-    // codes never collide, so the first segment after 'docs' classifies the form.
+    // folder (#/docs/create/using ↔ /info/create/using.html, #/docs/formats/svg ↔
+    // /info/formats/svg/); folder names and locale codes never collide, so the first
+    // segment after 'docs' classifies the form (lib/docs-paths.ts).
     // #/info is the site's own name for the same pages, with or without a slug.
     if (parts[0] === 'info') parts.splice(0, parts[1] ? 1 : 2, 'docs', ...(parts[1] ? [] : ['index']));
     if (parts[0] === 'docs' && parts[1]) {
-      const DOORS = new Set(['start', 'create', 'build', 'manage', 'operate', 'trust']);
-      if (DOORS.has(parts[1]) && parts[2]) {
+      if (isDocsFolder(parts[1]) && parts[2]) {
         return { name: 'docs', lang: null, slug: `${parts[1]}/${parts[2]}`, params: query || '' };
       }
-      if (parts[2] && DOORS.has(parts[2]) && parts[3]) {
+      if (parts[2] && isDocsFolder(parts[2]) && parts[3]) {
         return { name: 'docs', lang: parts[1], slug: `${parts[2]}/${parts[3]}`, params: query || '' };
       }
       return parts[2]

@@ -60,7 +60,7 @@ Lolly legt herbruikbare huisstijlregels vast in de tool: kleuren, lettertypen, a
 
 Een tool één keer controleren maakt herhaalbare productie makkelijker, omdat elke uitvoer de lay-outregels ervan erft. Tekst, geüpload beeldmateriaal en gebruiksrechten kunnen nog steeds controle nodig hebben, en Lolly Work biedt daarvoor gedeelde catalogi en goedkeuringsstappen. Voor het creatieve team is de tool een vangrail: je levert nog steeds de data, de tekst en de afbeelding, en de tool houdt elk resultaat binnen de huisstijl.
 
-![De hele taak van de maker: de woorden typen. Typografie, kleur en tussenruimte zijn vastgelegd toen de tool werd gemaakt](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DHello&width=1440&height=900&dpi=192&waitMs=2000&walker=1&format=svg&filename=aud-rules-in-the-tool)
+![De tool Wordmark met Form getypt in het tekstvak en het voltooide roze woordmerk naast de bediening](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DForm%26weight%3D700%26size%3D320%26tracking%3D-10%26style%3Daccent-dot%26color%3D%257Bcolor.semantic.primary%257D%26accent%3D%257Bcolor.semantic.secondary%257D%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522spring%2522%257D&width=1240&height=640&dpi=192&waitMs=2000&walker=1&format=svg&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=aud-rules-in-the-tool)
 
 Nog drie verschillen:
 
@@ -75,7 +75,9 @@ Avontuurlijk ontwerp blijft mogelijk binnen de vangrails. Deze stadskaart op pos
 <!--i:eti-stamp-->
 ## Innoveer probabilistisch, schaal deterministisch
 
-De meeste verkooppraatjes over "AI-creativiteit" plaatsen het model aan de verkeerde kant van een oude grens. Kopiisten en verluchters bepaalden waar die ligt. Je werkt vrij aan de schets, waar je alles kunt proberen en niets vaststaat. Daarna ga je naar de drukpers, die het vastlegt. In de schetsen zat de kunst, en de pers zorgde voor de verspreiding, en het gedrukte werk was te vertrouwen omdat de pers bij elke afdruk haar belofte hield.
+**Lolly bespaart tijd, aandacht en tokens.** Een model kan helpen bij het eerste bestand, en een tool maakt de rest zonder model.
+
+De meeste verkooppraatjes over ‘AI-creativiteit’ zetten het model aan de verkeerde kant van een oude grens. Kopiisten en boekverluchters hebben al bepaald waar die loopt. In de schets werk je vrij: je kunt alles proberen en niets ligt vast. Daarna ga je naar de drukpers, en die legt vast. In de schetsen zat de kunst en de pers verspreidde haar. Drukwerk was te vertrouwen, omdat elke afdruk hetzelfde was.
 
 Lolly is de pers. Gebruik voor de ideeën wat je wilt, een model, een ontwerper of een ruwe tekening, maar zodra een idee veel bestanden moet worden, gaat het door iets dat elke keer op dezelfde manier rendert, vanuit invoer die iedereen kan teruglezen. De vergelijking hierboven gaat eigenlijk over wie die definitieve stap herhaalbaar maakt.
 
@@ -84,12 +86,12 @@ Lolly is de pers. Gebruik voor de ideeën wat je wilt, een model, een ontwerper 
 <!--i:eti-tag-->
 ## Voor altijd gratis
 
-**Als het op je apparaat rendert, is het voor altijd gratis.** De engine, de shells, de tools en de formaten zijn open source, en een uitgebrachte versie kan niet worden teruggenomen. Lolly Work is ook open source. Een organisatie betaalt voor de infrastructuur en het beheer die ze kiest, zonder softwarelicentiekosten per gebruiker of per render bij zelfhosting. [Vragen & antwoorden](/info/faq.html) vertelt het verhaal achter de belofte.
+**Wat op je apparaat rendert, is voor altijd gratis.** De engine, de shells, de tools en de formaten zijn open source, en een uitgebrachte versie kan niet worden teruggenomen. Ook Lolly Work is open source. Een organisatie betaalt voor de infrastructuur en het beheer die ze zelf kiest. Host je zelf, dan betaal je geen softwarelicentie per gebruiker of per render. In [Vragen & antwoorden](/info/faq.html) staat de achtergrond.
 
 <!--i:eti-map-pin-->
 ## Waar je inhoud staat
 
-Het creatieve werk van Lolly kan draaien op hardware die je bezit, en de designtokens, lettertypen, logo's en tools zijn bestanden die je kunt bewaren. Met Lolly Work staan gedeelde projecten, assets, beleid en auditrecords in opslag die je organisatie configureert. [Vertrouwen](/info/trust.html) legt uit waarom dat ertoe doet, en het [Privacybeleid](/info/privacy.html) en [Controleer het zelf](/info/verify-yourself.html) laten je de claim controleren in plaats van ons op ons woord te geloven.
+Het creatieve werk van Lolly kan draaien op hardware van jezelf, en de design tokens, lettertypen, logo's en tools zijn bestanden die je kunt houden. Met Lolly Work staan gedeelde projecten, assets, beleid en auditrecords in opslag die je organisatie instelt. [Vertrouwen](/info/trust.html) legt uit waarom dat telt, en met het [Privacybeleid](/info/privacy.html) en [Controleer het zelf](/info/verify-yourself.html) kun je de belofte nagaan.
 
 <!--i:eti-grid-->
 ## Tool voor tool

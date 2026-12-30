@@ -68,7 +68,7 @@
   font-size: clamp(42px, 4.8vw, 78px);
 }
 .form-page p {
-  font-size: clamp(18px, 1.53vw, 25px);
+  font-size: calc(clamp(18px, 1.53vw, 25px) * var(--a11y-fs, 1));
   line-height: 1.44;
   font-weight: 370;
 }
@@ -115,7 +115,7 @@
   padding: 0 23px;
   border-radius: var(--radius-pill, 100px);
   font-weight: 620;
-  font-size: 17px;
+  font-size: calc(17px * var(--a11y-fs, 1));
   box-shadow: var(--ui-elevation-control, 0 1px 0 #fff4 inset,
     0 4px 8px #0031260d);
   transition:
@@ -170,7 +170,7 @@
 }
 .form-page header nav {
   gap: 36px;
-  font-size: 16px;
+  font-size: calc(16px * var(--a11y-fs, 1));
   font-weight: 520;
 }
 .form-page summary {
@@ -193,7 +193,7 @@
   padding: 10px;
   background: #fff;
   color: #092825;
-  font-size: 16px;
+  font-size: calc(16px * var(--a11y-fs, 1));
   border-radius: var(--radius-lg, 18px);
   box-shadow: var(--ui-elevation-floating, 0 8px 40px #00191829);
   z-index: 10;
@@ -481,7 +481,7 @@
 }
 .form-page .segments button {
   padding: 0 16px;
-  font-size: 14px;
+  font-size: calc(14px * var(--a11y-fs, 1));
   font-weight: 550;
   min-height: 36px;
   border-radius: var(--radius-pill, 40px);
@@ -658,7 +658,7 @@
   min-width: 153px;
   gap: 8px;
   font-weight: 550;
-  font-size: 18px;
+  font-size: calc(18px * var(--a11y-fs, 1));
 }
 .form-page .fan-nav button {
   width: 45px;
@@ -769,10 +769,10 @@
 }
 .form-page .team p {
   color: #e3f5f3;
-  font-size: clamp(17px, 1.38vw, 24px);
+  font-size: calc(clamp(17px, 1.38vw, 24px) * var(--a11y-fs, 1));
 }
 .form-page .links {
-  font-size: 17px;
+  font-size: calc(17px * var(--a11y-fs, 1));
   gap: 24px;
   color: #b4f8c9;
   font-weight: 530;
@@ -801,7 +801,7 @@
 .form-page .form-footer > div {
   gap: 25px;
   font-weight: 450;
-  font-size: 15px;
+  font-size: calc(15px * var(--a11y-fs, 1));
 }
 .form-page .form-footer a {
   display: flex;
@@ -829,11 +829,11 @@
     font-size: 4.9vw;
   }
   .form-page p {
-    font-size: 17px;
+    font-size: calc(17px * var(--a11y-fs, 1));
   }
   .form-page .primary {
     padding: 0 19px;
-    font-size: 16px;
+    font-size: calc(16px * var(--a11y-fs, 1));
     height: 46px;
     gap: 8px !important;
   }
@@ -844,7 +844,7 @@
     gap: 16px;
   }
   .form-page .links {
-    font-size: 15px;
+    font-size: calc(15px * var(--a11y-fs, 1));
     gap: 14px;
   }
   .form-page .segments button {
@@ -865,7 +865,7 @@
     height: 76px;
   }
   .form-page header nav {
-    font-size: 15px;
+    font-size: calc(15px * var(--a11y-fs, 1));
     gap: 21px;
   }
   .form-page .brand {
@@ -920,7 +920,7 @@
   }
   .form-page .primary {
     height: 45px;
-    font-size: 16px;
+    font-size: calc(16px * var(--a11y-fs, 1));
     padding: 0 18px;
   }
   .form-page .actions img {
@@ -928,7 +928,7 @@
   }
   .form-page .form-hero .saves,
   .form-page .copy p {
-    font-size: clamp(16px, 4.25vw, 19px);
+    font-size: calc(clamp(16px, 4.25vw, 19px) * var(--a11y-fs, 1));
     line-height: 1.4;
     margin-top: 17px;
   }
@@ -945,7 +945,7 @@
     margin-top: 17px;
   }
   .form-page .segments button {
-    font-size: 14px;
+    font-size: calc(14px * var(--a11y-fs, 1));
     padding: 0 15px;
     min-height: 36px;
   }
@@ -961,7 +961,7 @@
     gap: 12px;
   }
   .form-page .fan-nav a {
-    font-size: 17px;
+    font-size: calc(17px * var(--a11y-fs, 1));
     min-width: 145px;
   }
   .form-page .studio .pair {
@@ -1002,12 +1002,12 @@
     font-size: 42px;
   }
   .form-page .team p {
-    font-size: 16px;
+    font-size: calc(16px * var(--a11y-fs, 1));
     margin: 16px auto;
   }
   .form-page .team .links {
     margin-top: 24px;
-    font-size: 15px;
+    font-size: calc(15px * var(--a11y-fs, 1));
     gap: 19px;
   }
   .form-page .approvals {
@@ -1031,7 +1031,7 @@
     flex-wrap: wrap;
     justify-content: center;
     gap: 14px 21px;
-    font-size: 14px;
+    font-size: calc(14px * var(--a11y-fs, 1));
   }
   .form-page .form-footer .logotype {
     width: 54px;
@@ -1043,13 +1043,13 @@
   }
   .form-page .primary {
     padding-inline: 12px;
-    font-size: 15px;
+    font-size: calc(15px * var(--a11y-fs, 1));
   }
   .form-page .actions .primary svg {
     width: 16px;
   }
   .form-page .form-hero .saves {
-    font-size: 15px;
+    font-size: calc(15px * var(--a11y-fs, 1));
   }
   .form-page .segments button {
     padding-inline: 11px;
@@ -1059,7 +1059,7 @@
   }
   .form-page header nav {
     gap: 12px;
-    font-size: 14px;
+    font-size: calc(14px * var(--a11y-fs, 1));
   }
   .form-page .team .links {
     flex-wrap: wrap;
@@ -1145,7 +1145,7 @@
     margin-bottom: -12px;
   }
   .form-page .cities button {
-    font-size: 14px;
+    font-size: calc(14px * var(--a11y-fs, 1));
     padding-inline: 12px;
     min-height: 40px;
   }
@@ -1153,13 +1153,13 @@
 @media (max-width: 385px) {
   .form-page .cities button {
     padding-inline: 9px;
-    font-size: 13px;
+    font-size: calc(13px * var(--a11y-fs, 1));
   }
 }
 @media (max-width: 352px) {
   .form-page .cities button {
     padding-inline: 6px;
-    font-size: 12.5px;
+    font-size: calc(12.5px * var(--a11y-fs, 1));
   }
 }
 @media (max-width: 800px) and (max-height: 760px) {
@@ -1324,7 +1324,7 @@
   font-size: clamp(48px, 5.86vw, 106px);
 }
 .form-page .split.form-hero .saves {
-  font-size: clamp(16px, 1.4vw, 23px);
+  font-size: calc(clamp(16px, 1.4vw, 23px) * var(--a11y-fs, 1));
   line-height: 1.44;
 }
 .form-page .postertop .form-name {
@@ -1481,7 +1481,7 @@
 }
 .form-page .filters button {
   color: #566862;
-  font-size: clamp(15px, 1.18vw, 21px);
+  font-size: calc(clamp(15px, 1.18vw, 21px) * var(--a11y-fs, 1));
   min-height: 44px;
   padding: 0 5px;
   position: relative;
@@ -1536,7 +1536,7 @@
   pointer-events: none;
   top: calc(100% - 1px);
   white-space: nowrap;
-  font-size: 14px;
+  font-size: calc(14px * var(--a11y-fs, 1));
   font-weight: 550;
   opacity: 0;
   transition: opacity var(--dur-1);
@@ -1620,7 +1620,7 @@
   align-items: center;
   justify-content: flex-end;
   gap: 9px;
-  font-size: 15px;
+  font-size: calc(15px * var(--a11y-fs, 1));
   color: #54645f;
 }
 .form-page .contact a {
@@ -1639,10 +1639,10 @@
     --columns: 10;
   }
   .form-page .team p {
-    font-size: 16px;
+    font-size: calc(16px * var(--a11y-fs, 1));
   }
   .form-page .links {
-    font-size: 14px;
+    font-size: calc(14px * var(--a11y-fs, 1));
     gap: 14px;
   }
   .form-page .links a {
@@ -1667,7 +1667,7 @@
     padding: 0 3px;
   }
   .form-page .constellation .caption {
-    font-size: 12px;
+    font-size: calc(12px * var(--a11y-fs, 1));
   }
 }
 @media (max-width: 800px) {
@@ -1675,7 +1675,7 @@
     font-size: clamp(31px, 10.55vw, 69px);
   }
   .form-page .split.form-hero .saves {
-    font-size: clamp(13.3px, 3.94vw, 19px);
+    font-size: calc(clamp(13.3px, 3.94vw, 19px) * var(--a11y-fs, 1));
   }
   .form-page .studio .wrap {
     padding-block: 70px 44px;
@@ -1718,13 +1718,13 @@
     gap: 0 16px;
   }
   .form-page .filters button {
-    font-size: 15px;
+    font-size: calc(15px * var(--a11y-fs, 1));
   }
   .form-page .constellation a {
     min-height: 44px;
   }
   .form-page .constellation .caption {
-    font-size: 12px;
+    font-size: calc(12px * var(--a11y-fs, 1));
     top: 100%;
   }
   .form-page .connections h2,
@@ -1763,7 +1763,7 @@
     flex-direction: column;
     gap: 4px;
     text-align: center;
-    font-size: 14px;
+    font-size: calc(14px * var(--a11y-fs, 1));
   }
 }
 @media (max-width: 610px) {
@@ -1777,7 +1777,7 @@
     max-width: 410px;
   }
   .form-page .filters button {
-    font-size: 14px;
+    font-size: calc(14px * var(--a11y-fs, 1));
     min-height: 41px;
     padding: 0;
   }
@@ -1786,7 +1786,7 @@
     height: 26px;
   }
   .form-page .constellation .caption {
-    font-size: 11.5px;
+    font-size: calc(11.5px * var(--a11y-fs, 1));
     top: calc(100% - 2px);
   }
   .form-page .constellation li:nth-child(6n + 1) .caption {
@@ -1811,20 +1811,20 @@
     padding-inline: 6px;
   }
   .form-page .filters button {
-    font-size: 13px;
+    font-size: calc(13px * var(--a11y-fs, 1));
   }
   .form-page .workbody .links {
-    font-size: 14px;
+    font-size: calc(14px * var(--a11y-fs, 1));
   }
   .form-page .workbody p {
-    font-size: 15px;
+    font-size: calc(15px * var(--a11y-fs, 1));
   }
   .form-page .constellation svg {
     width: 24px;
     height: 24px;
   }
   .form-page .constellation .caption {
-    font-size: 11px;
+    font-size: calc(11px * var(--a11y-fs, 1));
   }
 }
 .form-page .lens.console-only .big-screen,
@@ -1851,7 +1851,7 @@
     max-width: none;
   }
   .form-page .contact {
-    font-size: 15px;
+    font-size: calc(15px * var(--a11y-fs, 1));
   }
 }
 .form-page .postertop[dir='rtl'] .form-name {
@@ -1874,7 +1874,7 @@
 .form-page {
   overflow: clip;
   line-height: 1.35;
-  font-size: 16px;
+  font-size: calc(16px * var(--a11y-fs, 1));
   font-weight: 400;
   text-transform: none;
   letter-spacing: normal;
@@ -2132,7 +2132,7 @@ body.page-index:has(.form-page) .form-tools .site-fab {
 }
 @media (max-width: 640px) {
   .form-page header .brand { flex: none; }
-  .form-page header nav { gap: 12px; font-size: 14px; }
+  .form-page header nav { gap: 12px; font-size: calc(14px * var(--a11y-fs, 1)); }
 }
 @media (max-width: 389px) {
   .form-page header .logotype { display: none; }
@@ -2195,16 +2195,19 @@ html[data-a11y-motion="reduce"] .form-page .constellation svg {
   transition: none;
 }
 /* Production estimate. Keep the typeset result legible beside an open editor. */
-.form-page .ed-jump {display:inline-flex;align-items:center;gap:.5em;margin-top:24px;color:var(--green);font-size:18px;font-weight:570;border-bottom:1px solid currentColor;padding-bottom:3px}
+.form-page .ed-jump {display:inline-flex;align-items:center;gap:.5em;margin-top:24px;color:var(--green);font-size:calc(18px * var(--a11y-fs, 1));font-weight:570;border-bottom:1px solid currentColor;padding-bottom:3px}
 .form-page .ed-jump svg {transform:rotate(90deg)}
+.form-page .lead .ed-jump {color:inherit}
+.form-page .lead .ed-jump svg {transform:none}
+.form-page[dir='rtl'] .lead .ed-jump svg {transform:scaleX(-1)}
 .form-page .edition {--forest:#043932;--ink:#083d35;--lime:#c0fa83;--line:#ffffff3b;background:var(--forest);color:#f9f7ef;color-scheme:dark}
 .form-page .edition [hidden] {display:none!important}
 .form-page .edition :is(input,button,select,summary):focus-visible,.form-page .edition label:has(input:is([type=checkbox],[type=radio]):focus-visible) {outline:3px solid #ffb292; outline-offset:4px}
 .form-page .edition input:invalid {outline:2px solid #ffad9b}
 .form-page .ed-calculator {padding:clamp(14px,2vw,36px) 0 clamp(28px,3vw,50px);display:grid;grid-template-columns:44% 49%;column-gap:7%;align-items:center}
 .form-page .ed-form {display:contents}
-.form-page .ed-kicker {font:650 13px SUSE,sans-serif;letter-spacing:.135em;text-transform:uppercase;display:block}
-.form-page .ed-controls {grid-column:1;align-self:start;min-width:0;font-size:clamp(16px,1.32vw,22px)}
+.form-page .ed-kicker {font:650 calc(13px * var(--a11y-fs, 1)) SUSE,sans-serif;letter-spacing:.135em;text-transform:uppercase;display:block}
+.form-page .ed-controls {grid-column:1;align-self:start;min-width:0;font-size:calc(clamp(16px,1.32vw,22px) * var(--a11y-fs, 1))}
 .form-page :is(.ed-switch,.ed-formats) label {position:relative;cursor:pointer;touch-action:manipulation}
 .form-page :is(.ed-switch,.ed-formats) input {position:absolute;opacity:0;width:1px;height:1px}
 .form-page .ed-switch {display:grid;grid-template-columns:1fr 1fr 1.4fr;border-radius:var(--radius-pill,50px);background:#002921;padding:5px;gap:4px;margin-bottom:1.4em}
@@ -2251,7 +2254,7 @@ html[data-a11y-motion="reduce"] .form-page .constellation svg {
 .form-page .ed-options button {display:flex;align-items:center;gap:8px;font-size:.95em;min-height:40px}
 .form-page .ed-options button:first-child {color:var(--lime)}
 .form-page .ed-options button:hover,.form-page .ed-notes a {text-decoration:underline;text-underline-offset:4px}
-.form-page .ed-sheet {grid-column:2;grid-row:1;background:linear-gradient(135deg,#d7ff91,#a7f48a 92%);color:#063a30;border-radius:calc(var(--radius) * 1.5);position:relative;min-width:0;--pad:clamp(22px,3vw,50px);font-variant-numeric:tabular-nums;font-size:clamp(15px,1.25vw,21px);box-shadow:var(--ui-elevation-panel,0 16px 36px #0126223b)}
+.form-page .ed-sheet {grid-column:2;grid-row:1;background:linear-gradient(135deg,#d7ff91,#a7f48a 92%);color:#063a30;border-radius:calc(var(--radius) * 1.5);position:relative;min-width:0;--pad:clamp(22px,3vw,50px);font-variant-numeric:tabular-nums;font-size:calc(clamp(15px,1.25vw,21px) * var(--a11y-fs, 1));box-shadow:var(--ui-elevation-panel,0 16px 36px #0126223b)}
 .form-page .ed-print {padding:calc(var(--pad) * .72) var(--pad) calc(var(--pad) * .66)}
 .form-page .ed-sheet [data-report] {width:42px;height:42px;display:grid;place-content:center;border:1px solid #06433180;border-radius:var(--radius-round)}
 .form-page .ed-sheet [data-report]:hover {color:var(--lime);background:var(--ink)}
@@ -2266,7 +2269,7 @@ html[data-a11y-motion="reduce"] .form-page .constellation svg {
 .form-page .ed-big[data-length=long] {font-size:clamp(28px,4.15vw,70px)}
 .form-page .ed-big[data-length=huge] {font-size:clamp(23px,2.3vw,46px)}
 .form-page .ed-big + span {display:block;margin-top:7px;font-size:1.2em;font-weight:590}
-.form-page .ed-dial {position:relative;display:grid;place-items:center;aspect-ratio:1;width:100%;font:560 clamp(15px,1.75vw,32px) Outfit,sans-serif;letter-spacing:-.03em}
+.form-page .ed-dial {position:relative;display:grid;place-items:center;aspect-ratio:1;width:100%;font:560 calc(clamp(15px,1.75vw,32px) * var(--a11y-fs, 1)) Outfit,sans-serif;letter-spacing:-.03em}
 .form-page .ed-dial svg {width:100%;height:100%;position:absolute;inset:0;mask-image:conic-gradient(#000 var(--share),#0002 var(--share))}
 .form-page .ed-sheet[data-extra] :is(.ed-dial,.ed-big) {color:#922e16}
 .form-page .ed-bars .ed-line {gap:4px;font-weight:495}
@@ -2289,7 +2292,7 @@ html[data-a11y-motion="reduce"] .form-page .constellation svg {
 .form-page .ed-tweak h3 {font:560 1.5em Outfit,sans-serif;margin:0 0 1em}
 .form-page .ed-tweak p {font-size:1em;text-wrap:pretty;margin:12px 0 20px;color:#d1e9de}
 .form-page .ed-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:18px}
-.form-page .ed-tweak :is(select,input) {display:block;width:100%;min-width:0;padding:9px 6px;margin-top:6px;color:#fff;font:500 16px SUSE,sans-serif;background:#124b43;border:1px solid #6f9990;border-radius:var(--radius-sm,6px)}
+.form-page .ed-tweak :is(select,input) {display:block;width:100%;min-width:0;padding:9px 6px;margin-top:6px;color:#fff;font:500 calc(16px * var(--a11y-fs, 1)) SUSE,sans-serif;background:#124b43;border:1px solid #6f9990;border-radius:var(--radius-sm,6px)}
 .form-page .ed-tweak table {width:100%;border-collapse:collapse;table-layout:fixed;background:transparent;color:inherit;font:inherit}
 .form-page .ed-tweak :is(td,th) {text-align:right;font-weight:470;padding:6px 0 6px 6px;border:0;border-bottom:1px solid #ffffff3b;overflow-wrap:anywhere;background:none;color:inherit}
 .form-page .ed-tweak th:first-child {width:42%;text-align:left;padding-left:0}
@@ -2302,21 +2305,21 @@ html[data-a11y-motion="reduce"] .form-page .constellation svg {
 }
 @media(max-width:850px){
   .form-page .ed-calculator {grid-template-columns:minmax(0,1fr);max-width:600px;margin-inline:auto}
-  .form-page .ed-sheet {grid-column:1;grid-row:auto;margin-top:18px;--pad:clamp(18px,5vw,32px);font-size:clamp(14px,3.5vw,17px)}
+  .form-page .ed-sheet {grid-column:1;grid-row:auto;margin-top:18px;--pad:clamp(18px,5vw,32px);font-size:calc(clamp(14px,3.5vw,17px) * var(--a11y-fs, 1))}
   .form-page .ed-big {font-size:clamp(52px,12vw,80px)}
   .form-page .ed-big[data-length=medium] {font-size:clamp(39px,11.4vw,77px)}
   .form-page .ed-big[data-length=long] {font-size:clamp(28px,7.5vw,54px)}
   .form-page .ed-big[data-length=huge] {font-size:clamp(20px,5.5vw,30px)}
-  .form-page .ed-dial {font-size:clamp(13px,4vw,25px)}
+  .form-page .ed-dial {font-size:calc(clamp(13px,4vw,25px) * var(--a11y-fs, 1))}
   .form-page #ed-settings {grid-template-columns:minmax(0,1fr)}
-  .form-page .ed-jump {margin-top:16px;font-size:16px}
+  .form-page .ed-jump {margin-top:16px;font-size:calc(16px * var(--a11y-fs, 1))}
 }
 @media(max-width:500px){
   .form-page .ed-switch {padding:4px;margin-bottom:14px}
-  .form-page .ed-switch span {gap:5px;font-size:14px}
+  .form-page .ed-switch span {gap:5px;font-size:calc(14px * var(--a11y-fs, 1))}
   .form-page .ed-switch svg {width:16px;height:16px}
   .form-page .ed-art {height:2.9em}
-  .form-page .ed-formats label {padding:12px 0 7px;font-size:13px;gap:5px}
+  .form-page .ed-formats label {padding:12px 0 7px;font-size:calc(13px * var(--a11y-fs, 1));gap:5px}
   .form-page .ed-formats label:has(:checked)::after {top:6px;right:6px;width:6px;height:3px}
   .form-page .ed-scrub {margin-bottom:.15em}
   .form-page .ed-mix {margin-top:.35em}
@@ -2324,16 +2327,16 @@ html[data-a11y-motion="reduce"] .form-page .constellation svg {
   .form-page .ed-numeral {margin:.4em 0 .9em}
   .form-page .ed-sheet [data-report] {width:34px;height:34px}
   .form-page .ed-stub b {font-size:1.2em}
-  .form-page .ed-kicker {font-size:11px}
+  .form-page .ed-kicker {font-size:calc(11px * var(--a11y-fs, 1))}
   .form-page .ed-sheet {margin-top:10px;border-radius:var(--radius-lg,15px)}
   .form-page .ed-steps input {width:2.6em}
-  .form-page .ed-scrub label {font-size:15px}
+  .form-page .ed-scrub label {font-size:calc(15px * var(--a11y-fs, 1))}
 }
 @media(max-width:375px){
   .form-page .ed-switch svg {display:none}
-  .form-page .ed-scrub label {font-size:13.5px}
-  .form-page .ed-options {font-size:14px}
-  .form-page .ed-formats label {font-size:12px}
+  .form-page .ed-scrub label {font-size:calc(13.5px * var(--a11y-fs, 1))}
+  .form-page .ed-options {font-size:calc(14px * var(--a11y-fs, 1))}
+  .form-page .ed-formats label {font-size:calc(12px * var(--a11y-fs, 1))}
   .form-page .ed-stub b {font-size:1.08em}
 }
 @media(prefers-reduced-motion:no-preference){
@@ -2355,7 +2358,7 @@ html[data-a11y-motion="reduce"] .form-page .ed-formats label:hover .ed-art {tran
 .form-page .ed-fold :is(h2,span,b,label,button,h3) {overflow-wrap:anywhere}
 .form-page .ed-tweak :is(td,th):first-child {text-align:start}
 .form-page .ed-tweak [colspan] {width:auto}
-.form-page .ed-stub b {font-size:clamp(16px,1.55vw,28px)}
+.form-page .ed-stub b {font-size:calc(clamp(16px,1.55vw,28px) * var(--a11y-fs, 1))}
 .form-page .ed-steps,.form-page .ed-scrub input[type=range] {direction:ltr}
 .form-page .ed-steps input {min-width:0}
 .form-page .ed-invalid .ed-numeral {min-height:9em}
@@ -2436,7 +2439,7 @@ html[data-a11y-motion="reduce"] .form-page .ed-formats label:hover .ed-art {tran
 .form-page .ed-list a + a {border-inline-start: 1px solid var(--ed-rule)}
 .form-page .ed-list a > svg {color: var(--ed-accent); width: 30px; height: 30px; margin-bottom: 10px}
 .form-page .ed-list strong svg {display: inline-block; width: .8em; height: .8em}
-.form-page .ed-list strong {overflow-wrap: anywhere; font: 530 clamp(18px,1.55vw,28px)/1.1 Outfit,sans-serif}
+.form-page .ed-list strong {overflow-wrap: anywhere; font: 530 calc(clamp(18px,1.55vw,28px) * var(--a11y-fs, 1))/1.1 Outfit,sans-serif}
 .form-page .ed-list b {color: var(--ed-accent); font-weight: 570}
 .form-page .ed-list span {color: #d1e9de}
 .form-page .ed-list a:hover {text-decoration: none}
@@ -2451,7 +2454,7 @@ html[data-a11y-motion="reduce"] .form-page .ed-formats label:hover .ed-art {tran
   gap: 7%;
   align-items: start;
   padding: clamp(12px, 2vw, 34px) 0 clamp(34px, 5vw, 82px);
-  font-size: clamp(16px,1.25vw,21px);
+  font-size: calc(clamp(16px,1.25vw,21px) * var(--a11y-fs, 1));
   font-variant-numeric: tabular-nums;
 }
 .form-page .ed-grid {
@@ -2522,7 +2525,7 @@ html[data-a11y-motion="reduce"] .form-page .ed-formats label:hover .ed-art {tran
   .form-page .ed-list a + a {border-inline-start: none; border-block-start: 1px solid var(--ed-rule)}
   .form-page .ed-list a > svg {grid-row: span 2; align-self: center; margin: 0}
   .form-page .ed-list span {grid-column: 2/-1}
-  .form-page .ed-list b {font-size: 14px}
+  .form-page .ed-list b {font-size: calc(14px * var(--a11y-fs, 1))}
 }
 
 }
@@ -2544,6 +2547,8 @@ html[data-a11y-motion="reduce"] .form-page .ed-formats label:hover .ed-art {tran
   hyphens: auto;
   overflow-wrap: anywhere;
 }
+/* Outfit lacks most of the Vietnamese letters, so one heading would mix two faces. */
+.form-page:lang(vi) :is(h1, h2, h3, .ed-kicker, .ed-list strong):not([lang]) { font-family: SUSE, sans-serif; }
 .form-page:is(:lang(ar), :lang(ur), :lang(hi), :lang(bn)) :is(.split.form-hero .copy h1, h2) {
   line-height: 1.32;
 }
@@ -2579,5 +2584,14 @@ html[data-a11y-motion="reduce"] .form-page .ed-formats label:hover .ed-art {tran
   .form-page:not(:lang(en)) .filters button {
     min-height: 44px;
   }
+}
+
+/* In forced colours a button's ground goes, so its edge marks where to press. */
+@media (forced-colors: active) {
+  .form-page :is(.primary, .segments, .filters, .cities) :is(button, a),
+  .form-page a.primary,
+  .form-page button { border: 1px solid ButtonText; }
+  .form-page button[aria-pressed="true"],
+  .form-page button[aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -4px; }
 }
 }

@@ -1,8 +1,8 @@
 # Lolly dan API render
 
-_Terakhir diperiksa: 5 November 2026._
+Lolly membuat gambar dari templat di komputer Anda sendiri, di CI atau di server yang Anda kendalikan. Anda bisa memakainya sebagai pengganti API yang dihosting seperti Bannerbear atau Placid. [Pindah dari API render yang dihosting](/info/work-move-from-render-api.html) berisi langkah-langkahnya.
 
-Jika Anda membuat gambar dari templat melalui API, halaman ini menjelaskan apa yang berubah saat Anda menjalankan produksi itu di perangkat sendiri, di CI atau di server yang Anda kendalikan. [Beralih dari API render yang dihosting](/info/work-move-from-render-api.html) memberikan langkah-langkahnya.
+_Terakhir diperiksa: 5 November 2026._
 
 <!--i:eti-award-->
 ## Yang lebih baik dilakukan API render yang dihosting
@@ -19,11 +19,11 @@ Jika pengaturan seperti itu yang Anda inginkan, layanan-layanan tersebut adalah 
 <!--i:eti-home-->
 ## Yang Anda dapatkan dengan hosting sendiri
 
-- **Konten Anda tetap di sistem Anda.** Input, aset dan keluaran berada di infrastruktur yang Anda pilih. Render di perangkat atau di CI tidak memerlukan layanan.
-- **Aturan berada di dalam alat.** Warna, tipografi, logo dan input terkunci berasal dari [design system](/info/brand-studio.html) Anda, sehingga pemanggil hanya dapat mengubah apa yang Anda izinkan. [Lolly Work](/info/compare.html#what-runs-where) menerapkan visibilitas alat dan kebijakan input pada setiap permintaan.
-- **Alat yang sama di mana pun.** Alat merender dari input yang sama di laptop, dalam tugas CI atau di server. Orang dapat menyunting alat yang sama di aplikasi.
-- **Catatan yang Anda pegang.** [Tanda terima render](/info/work-renders.html#evidence-and-identity), jejak audit dan Content Credentials jika Anda mengonfigurasi identitas penandatanganan.
-- **Open source dan tanpa biaya pemakaian.** Anda menjalankan kode dan hanya membayar infrastruktur Anda sendiri.
+- **Konten Anda tetap di sistem Anda.** Input, aset dan hasil disimpan di infrastruktur yang Anda pilih. Merender di perangkat atau di CI tidak memerlukan layanan apa pun.
+- **Aturannya ada di dalam alat.** Warna, huruf, logo dan input terkunci berasal dari [sistem desain](/info/brand-studio.html) Anda, jadi pemanggil hanya dapat mengubah apa yang Anda izinkan. [Lolly Work](/info/compare.html#what-runs-where) menerapkan visibilitas alat dan kebijakan input pada setiap permintaan.
+- **Alat yang sama di mana pun.** Sebuah alat merender dari input yang sama di laptop, dalam tugas CI atau di server. Orang dapat menyunting alat yang sama di aplikasi.
+- **Catatan yang Anda simpan.** [Tanda terima render](/info/work-renders.html#evidence-and-identity), jejak audit dan Content Credentials jika Anda mengatur identitas penandatanganan.
+- **Sumber terbuka dan tanpa meteran.** Anda menjalankan kodenya dan hanya membayar infrastruktur Anda sendiri.
 
 Anda mengambil alih pekerjaan yang dilakukan layanan-layanan itu untuk Anda. Server yang berkelanjutan memerlukan basis data persisten dan penyimpanan keluaran. Alat yang memerlukan browser membutuhkan worker Chromium. [Instal Lolly Work](/info/work-install.html) menjelaskan keduanya.
 

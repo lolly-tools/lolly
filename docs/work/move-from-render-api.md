@@ -1,9 +1,9 @@
 # Move from a hosted render API
 
-This page is for the developer or admin who renders images through Bannerbear or Placid and wants to run that production on a server of their own. A hosted service can stay in place while you test the move, you can move one template at a time, and leaving stays open in both directions.
+Move image rendering from Bannerbear or Placid to your own server, one template at a time. The hosted service can stay in place while you test.
 
 ::: note Built from public documentation, never run against a live account
-Every adapter on this page comes from each vendor's public documentation and from fixtures built from those docs. None has been run against a real Bannerbear or Placid account. If you hold an account, the [check list](#check-it-on-your-own-account) takes under an hour, and it is the check that counts for your move.
+Every adapter on this page comes from each vendor's public documentation and from fixtures built from those docs. None has been run against a real Bannerbear or Placid account. If you have an account, the [check list](#check-it-on-your-own-account) takes under an hour, and it is the check that counts for your move.
 :::
 
 [Lolly and rendering APIs](/info/compare-render-apis.html) compares the services.
@@ -20,7 +20,7 @@ Every adapter on this page comes from each vendor's public documentation and fro
 <!--i:eti-table-->
 ## What each source allows
 
-The move follows the same stages as [leaving a DAM](offboarding.md). How much carries across depends on what the vendor's API returns.
+The move follows the same stages as [leaving a DAM](offboarding.md). How much you can move depends on what the vendor's API returns.
 
 | | Bannerbear V5 | Bannerbear V2 | Placid |
 |---|---|---|---|
@@ -56,7 +56,7 @@ lw render-api inventory --from bannerbear-v5 --token-env BANNERBEAR_KEY --out ./
 Keep what you would miss after the account ends. The inventory folder is the start. To keep a real render as a reference, use `sample`, which asks the vendor to render.
 
 ::: warning `sample` spends credits on your account
-Each sample is a real render. It refuses to run without `--spend-credits`.
+Each sample is a real render. The command needs `--spend-credits`.
 :::
 
 ```bash
@@ -84,7 +84,7 @@ Tools are the part worth taking time over. A rebuilt tool can use your design sy
 <!--i:eti-layers-->
 ## Map the template
 
-A mapping says which tool serves a vendor template, and which input each vendor property fills. Review it like a delivery destination, because it decides what callers can change.
+A mapping sets which tool serves a vendor template, and which input each vendor property fills. Review it like a delivery destination, because it controls what callers can change.
 
 ```json
 {
@@ -108,9 +108,9 @@ A mapping says which tool serves a vendor template, and which input each vendor 
 
 - **`layers`** gives each layer and property, then the input. Request-level fields use the pseudo layers `$request`, `$template` and `$modifications`, for example `"$modifications": { "width": "width" }`.
 - **`ignore`** lists properties you have decided to drop, as `layer.property`.
-- **`fixed`** has inputs this template always sends, whatever the request says.
+- **`fixed`** has inputs this template always sends, whatever is in the request.
 
-**A property the mapping does not name is refused by name**, with `422 PROPERTY_NOT_MAPPED` and the list. Nothing a client sends is dropped silently, so a surprise shows up as an error during testing rather than as a wrong image later.
+**A property missing from the mapping is refused**, with `422 PROPERTY_NOT_MAPPED` and the list. Nothing a client sends is dropped silently, so a mistake shows up as an error during testing.
 
 Before you rely on a mapping, check it against this instance:
 
@@ -151,7 +151,7 @@ The migration API is off by default, and every `/compat/` route then answers `40
 }
 ```
 
-Set `LW_RENDER_API_URL_SECRET` as well, for result URLs. Then change the base URL and the token in your client. The request and response shapes stay the same.
+Set `LW_RENDER_API_URL_SECRET` as well, for result URLs. Then change the base URL and the token in your client. The request and response formats stay the same.
 
 | Your client calls | Change the base to |
 |---|---|
@@ -196,11 +196,11 @@ Formats depend on the deployment: JPG and PDF need the [render worker](configura
 Clients built for hosted APIs store and embed a result URL, so `image_url` and `files` are signed URLs that need no token. This is a tradeoff, and the opposite of what [job result tokens](automation-api.md#callbacks) do, which moved out of URLs because a URL ends up in logs.
 
 ::: warning Treat a result URL as a secret
-**The URL is the credential.** Anyone holding it can fetch the file until it expires. **Revoking a token does not revoke its URLs.** Delete the records as well.
+**The URL is the credential.** Anyone who has it can fetch the file until it expires. **Revoking a token does not revoke its URLs.** Delete the records as well.
 :::
 
 - **It expires.** It works for `resultUrls.signedDays` after the render finished, 30 by default. Polling the record later gives a fresh URL.
-- **Deleting the record revokes the URL.** Use `DELETE /compat/requests/:id` with the token that made the record, or as an admin, and Placid's `DELETE /images/{id}` too. A shared cache may hold a file for up to five minutes after that.
+- **Deleting the record revokes the URL.** Use `DELETE /compat/requests/:id` with the token that made the record, or as an admin, and Placid's `DELETE /images/{id}` too. A shared cache may keep a file for up to five minutes after that.
 - **`signedDays: 0` turns this off.** Result URLs then need the same bearer token, which suits server-to-server clients.
 
 Output [retention](configuration.md#policy), when configured, also ends a URL: the file then answers `410`.
@@ -233,7 +233,7 @@ Bannerbear's signed base URLs and Instant URLs are not supported, because their 
 
 Nothing here is one-way.
 
-- **The tools are files.** A manifest, a template and optional hooks in a folder you hold, under the licence you chose for them.
+- **The tools are files.** A manifest, a template and optional hooks in your own folder, under the licence you chose for them.
 - **The CLI renders them with no server.** `lolly <tool> --heading=Hello --export=png` runs the same engine.
 - **The outputs are plain.** PNG, SVG, JPG and PDF, with a JSON [manifest](renders.md#batches-with-durable-rows) for a batch.
 - **The mappings and inventories are JSON.** They show what you moved and how it maps, and they read just as well in the other direction.
@@ -243,12 +243,12 @@ Your vendor account also stays yours for as long as you keep the account open. M
 <!--i:eti-flask-->
 ## Check it on your own account
 
-If you hold an account, this confirms the adapter for your templates. Use a template you can spare, and note that steps 2 and 4 spend credits.
+If you have an account, this confirms the adapter for your templates. Use a template you can spare, and note that steps 2 and 4 spend credits.
 
 1. Run `inventory`. Read `coverage.md`: does every layer you use appear, with the type you expect?
 2. Run `sample` on one template, then send the same body to `/compat/`. Do the responses have the same fields?
 3. For Bannerbear V5, run `lolly import` and open the result. Do positions and sizes match the preview? The docs give no units or paint order, so these are the first things to check.
-4. Send a request with a webhook to a receiver you control. Is the body the same shape as the vendor's?
+4. Send a request with a webhook to a receiver you control. Does the body have the same fields as the vendor's?
 5. For Placid, sign a URL the way your code does, and request it from `/compat/placid/u/`. Does it verify?
 
 Tell us what you find with [an issue](https://github.com/lolly-tools/lolly-work/issues). Please leave out your key, and any customer data in the requests.

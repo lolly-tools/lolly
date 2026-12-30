@@ -21,8 +21,8 @@
    docs.css. */
 
 /* ── Round top-row button ───────────────────────────────────────────────────
-   Language, Theme, GitHub, Search and Menu on /info. A glass circle on the canvas
-   with one hairline, the glyph on the type multiplier. */
+   Language, Theme, GitHub, Search and Menu on /info. A circle on the raised surface,
+   the glyph on the type multiplier. The clear border is what forced colours paint. */
 @layer views {
 .site-fab {
   display: inline-flex;
@@ -33,20 +33,17 @@
   width: var(--chrome-h);
   height: var(--chrome-h);
   padding: 0;
-  border: 1px solid var(--ui-color-border-default);
+  border: 1px solid transparent;
   border-radius: var(--radius-pill);
-  background: color-mix(in oklab, var(--ui-color-surface-canvas) 85%, transparent);
+  background: var(--ui-color-surface-raised);
   color: var(--ui-color-text-default);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
   font: inherit;
   text-decoration: none;
   cursor: pointer;
-  transition: background var(--ui-motion-feedback), border-color var(--ui-motion-feedback), transform var(--ui-motion-feedback);
+  transition: background var(--ui-motion-feedback), transform var(--ui-motion-feedback);
 }
 .site-fab:hover {
   background: var(--ui-color-surface-muted);
-  border-color: color-mix(in oklab, var(--ui-color-text-default) 25%, transparent);
   text-decoration: none;
 }
 .site-fab:active { transform: scale(0.94); }
@@ -122,10 +119,8 @@ html[data-a11y-motion="reduce"] .site-fab:active { transform: none; }
 .docs-compact-list :is(ul, ol) { list-style: none; margin: 0; padding: 0; }
 .docs-compact-list :is(.docs-sidebar-group, h2, h3, .sidebar-head, .sidebar-label) {
   margin: 0.9rem 0 0.3rem;
-  font-size: calc(0.72rem * var(--a11y-fs, 1));
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-size: calc(0.82rem * var(--a11y-fs, 1));
+  font-weight: 600;
   color: var(--ui-color-text-muted);
 }
 .docs-compact-list a {
@@ -163,33 +158,43 @@ html[data-a11y-motion="reduce"] .site-fab:active { transform: none; }
    on both surfaces; below that the page bar holds the same list in its sheet. */
 .docs-toc-head {
   margin: 0 0 0.65rem;
-  font: 700 calc(0.68rem * var(--a11y-fs, 1)) / 1 var(--font-mono, ui-monospace, monospace);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: calc(0.82rem * var(--a11y-fs, 1));
+  font-weight: 600;
+  line-height: 1.3;
   color: var(--ui-color-text-muted);
 }
-.docs-toc-list { list-style: none; margin: 0; padding: 0; border-inline-start: 1px solid var(--ui-color-border-default); }
+.docs-toc-list { list-style: none; margin: 0; padding: 0; }
 .docs-toc-link {
   display: block;
-  margin-inline-start: -1px;
-  padding: 0.28rem 0.85rem;
-  border-inline-start: 2px solid transparent;
+  position: relative;
+  padding-block: 0.3rem;
   color: var(--ui-color-text-muted);
   font-size: calc(0.85rem * var(--a11y-fs, 1));
   line-height: 1.35;
   text-decoration: none;
 }
-.docs-toc-link.is-h3 { padding-inline-start: 1.7rem; font-size: calc(0.82rem * var(--a11y-fs, 1)); }
-.docs-toc-link:hover { color: var(--ui-color-text-default); border-inline-start-color: var(--ui-color-border-default); text-decoration: none; }
+.docs-toc-link.is-h3 { padding-inline-start: 0.9rem; font-size: calc(0.82rem * var(--a11y-fs, 1)); }
+.docs-toc-link:hover { color: var(--ui-color-text-default); text-decoration: none; }
 .docs-toc-link:focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: -2px; }
-/* The section being read: full-strength text and weight, the primary as the marker
-   (a non-text mark, which needs 3:1, not the 4.5:1 small primary text would). */
+/* The section being read: full-strength text and weight, and a dot in the primary as
+   the marker (a non-text mark, which needs 3:1). */
 .docs-toc-link.active,
 .docs-toc-link[aria-current] {
   color: var(--ui-color-text-default);
   font-weight: 600;
-  border-inline-start-color: var(--ui-color-action-primary);
 }
+.docs-toc-link.active::before,
+.docs-toc-link[aria-current]::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: -0.9rem;
+  inset-block-start: calc(0.3rem + 0.675em - 3px);
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-round, 50%);
+  background: var(--ui-color-action-primary);
+}
+.doc-contents-panel .docs-toc-link::before { content: none; }
 
 /* The page bar: one line under the top row ("Create v Export a file") opening one
    sheet with the sections, this page's headings and this section's pages. Sticky,
@@ -255,8 +260,9 @@ html[data-a11y-motion="reduce"] .site-fab:active { transform: none; }
   border-radius: var(--ui-radius-card);
   background: var(--ui-color-surface-raised);
   color: var(--ui-color-text-default);
-  /* The floating level of surfaces.css: the faint ring and the floating drop. */
-  box-shadow: var(--ui-edge-faint), var(--ui-elevation-floating);
+  /* The floating level of surfaces.css. The clear border is what forced colours paint. */
+  border: 1px solid transparent;
+  box-shadow: var(--ui-elevation-floating);
   text-align: start;
 }
 .doc-contents-panel[hidden] { display: none; }
@@ -264,15 +270,13 @@ html[data-a11y-motion="reduce"] .site-fab:active { transform: none; }
 .doc-sheet-sections { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-7); padding: var(--sp-3) var(--sp-5) var(--sp-5); }
 .doc-sheet-sections .docs-pathway { min-height: 32px; display: inline-flex; align-items: center; }
 @media (pointer: coarse) { .doc-sheet-sections .docs-pathway { min-height: var(--ui-size-target); } }
-.doc-sheet-group { margin-top: var(--sp-2); padding-top: var(--sp-2); border-top: 1px solid var(--ui-color-border-default); }
+.doc-sheet-group { margin-top: var(--sp-5); }
 .doc-contents-title,
 .doc-contents-panel .sidebar-label,
 .doc-contents-panel .sidebar-pathway {
   margin: var(--sp-4) var(--sp-5) var(--sp-3);
-  font-size: var(--fs-2xs);
-  font-weight: 700;
-  letter-spacing: var(--ui-type-tracking-label);
-  text-transform: uppercase;
+  font-size: var(--fs-md);
+  font-weight: 600;
   color: var(--ui-color-text-muted);
 }
 .doc-contents-panel .docs-toc-list { border: 0; }
@@ -305,15 +309,8 @@ html[data-a11y-motion="reduce"] .site-fab:active { transform: none; }
 html[data-a11y-motion="reduce"] .doc-contents-panel:not([hidden]) { animation: none; }
 html[data-a11y-motion="reduce"] .doc-pagebar-chev { transition: none; }
 @keyframes doc-contents-in { from { opacity: 0; transform: translateY(-4px); } }
-/* Tracking pulls a joined script apart (Arabic, Urdu) and breaks conjuncts (Hindi,
-   Bengali), so the small headings set their letters at the font's own spacing
-   there, in the body face rather than the monospace. */
-:is([dir="rtl"], :lang(hi), :lang(bn)) :is(.docs-toc-head, .doc-contents-title, .doc-contents-panel .sidebar-label) {
-  letter-spacing: normal;
-  font-family: inherit;
-}
 @media (forced-colors: active) {
-  .docs-toc-link[aria-current] { border-inline-start-color: Highlight; }
+  .docs-toc-link[aria-current]::before { background: Highlight; forced-color-adjust: none; }
   .doc-contents-panel .docs-toc-link[aria-current] { outline: 2px solid Highlight; outline-offset: -2px; }
 }
 
@@ -365,9 +362,9 @@ html[data-a11y-motion="reduce"] .doc-pagebar-chev { transition: none; }
 .footer-sitemap .sitemap-ic { flex: none; width: 1.4em; height: 1.4em; color: var(--ui-color-text-accent); opacity: 0.65; }
 .footer-sitemap .sitemap-ic svg { display: block; width: 100%; height: 100%; }
 .footer-sitemap a:hover .sitemap-ic { opacity: 1; }
-.footer-sitemap a.sitemap-title { align-items: center; min-height: 44px; box-sizing: border-box; margin-bottom: 0.35rem; border-bottom: 1px solid var(--ui-color-border-default); color: var(--ui-color-text-default); font-weight: 700; }
+.footer-sitemap a.sitemap-title { align-items: center; min-height: 44px; box-sizing: border-box; margin-bottom: 0.1rem; color: var(--ui-color-text-default); font-weight: 600; }
 .footer-sitemap .sitemap-title .sitemap-ic { opacity: 1; }
-.footer-sitemap .sitemap-links { margin: 0.25rem 0.5rem 0.75rem; padding-inline-start: 0.5rem; border-inline-start: 1px solid var(--ui-color-border-default); }
+.footer-sitemap .sitemap-links { margin: 0.25rem 0.5rem 0.75rem; padding-inline-start: 0.5rem; }
 @media (prefers-reduced-motion: reduce) {
   .footer-sitemap .sitemap-chevron { transition: none; }
 }

@@ -1,8 +1,8 @@
 # Lolly i konwertery plików online
 
-_Ostatnio sprawdzono: 28 września 2026._
+Lolly konwertuje obrazy, pliki PDF, czcionki i wideo w Twojej przeglądarce, więc plik zostaje na Twoim urządzeniu. Jest bezpłatna i nie wymaga konta. Aby zacząć, [wybierz konwersję](/info/convert/).
 
-Jeśli zwykle szukasz „HEIC do JPG” lub „kompresuj PDF” i przesyłasz plik na stronę, która akurat się pojawi, Lolly wykonuje tę samą konwersję w Twojej przeglądarce, na Twoim urządzeniu.
+_Ostatnio sprawdzono: 28 września 2026._
 
 <!--i:eti-award-->
 ## Co witryna z konwerterem może robić lepiej
@@ -14,7 +14,7 @@ Niektóre witryny z konwerterami obsługują formaty niedostępne w Lolly i nie 
 
 Konwerter przeglądarkowy może przesyłać plik do przetworzenia lub konwertować go lokalnie. Narzędzia pomocnicze Lolly do konwersji przetwarzają plik lokalnie, bez konta, reklam i modułów śledzących. Nie dodają znaku wodnego Lolly ani Content Credentials. Narzędzia pomocnicze działają offline po zapisaniu zasobów potrzebnych do konwersji. Rozmiar pliku ograniczają pamięć urządzenia i czytnik formatu.
 
-![Widok Utilities: Lolly Strip Hidden Data, Compress PDF, Convert Image i inne zadania wykonywane na urządzeniu w jednym miejscu](/t/url-shot?url=%2F%23%2Fu&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%2C.brand-tips%7Bdisplay%3Anone!important%7D&tolerance=0.03&waitSelector=.utilities-view%5Bdata-shots-settled%5D&format=svg&walker=1&dark=1&filename=aud-utilities)
+![Karta Narzędzia pomocnicze z kartami Lolly Compare, Lolly Convert, Prepare for sharing i Lolly Verify](/t/url-shot?url=%2F%23%2Fu&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%2C.brand-tips%7Bdisplay%3Anone!important%7D&tolerance=0.03&waitSelector=.utilities-view%5Bdata-shots-settled%5D&format=svg&walker=1&dark=1&filename=aud-utilities)
 
 [Wszystkie formaty, które Lolly może otwierać i tworzyć](/info/formats.html) wymieniają obsługiwane konwersje i ich ograniczenia, w tym HEIC do JPG, PNG do SVG i PDF do obrazów.
 

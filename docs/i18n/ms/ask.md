@@ -1,77 +1,79 @@
-# Tanya Lolly
+# Ask Lolly
 
-Ask Lolly menjawab soalan dengan bahagian panduan ini yang sepadan, dipetik kata demi kata, dengan rujukan halaman dan pautan **Open in docs** ke bahagian itu. Tiada apa yang dijana: jawapan ditemui dan dipetik pada peranti anda.
+Taip soalan untuk mendapat jawapan ringkas, gambar dan butang yang membuka alat itu.
 
-Di bawah bahagian yang dipetik terdapat tempat dalam apl yang sepadan dengan soalan: alat, utiliti, projek tersimpan, aset katalog, tetapan atau halaman apl. Setiap baris hanya menavigasi. Tiada apa dalam jawapan mengubah tetapan, membuka fail atau bertindak bagi pihak anda, peraturan yang sama seperti [Lolly Search](/info/search.html).
+- <!--g:phone--> ![Tanya Lolly pada telefon: satu ayat dan poster festival](/t/url-shot?url=%2F%23%2Fask%3Fq%3DWhat%2520is%2520Lolly%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-what-is-lolly) [Apakah Lolly?](/#/ask?q=What%20is%20Lolly%3F)
+- <!--g:phone--> ![Tanya Lolly pada telefon: siaran media sosial yang siap dan butang yang membuka Lolly Design](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520make%2520a%2520social%2520post%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-social-post) [Bagaimana saya membuat siaran media sosial?](/#/ask?q=How%20do%20I%20make%20a%20social%20post%3F)
+- <!--g:phone--> ![Tanya Lolly pada telefon: gambar rajah tiga cara bekerja bersama](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520work%2520with%2520my%2520team%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-team) [Bagaimana saya bekerja dengan pasukan saya?](/#/ask?q=How%20do%20I%20work%20with%20my%20team%3F)
 
 <!--i:eti-chat-->
 ## Bertanya soalan
 
-Taip dalam medan soalan di bahagian bawah paparan dan tekan Enter. Apa-apa yang lebih pendek daripada dua aksara diabaikan. Jawapan disusun di atas medan, yang terbaharu di penghujung.
+Buka **Cari** dan pilih **Tanya Lolly**. Tekan **Enter** untuk bertanya.
 
-![Ask Lolly, terbuka dan kosong: medan soalan di bahagian bawah paparan, dengan nota bahawa jawapan datang daripada dokumentasi](/t/url-shot?url=%2F%23%2Fask&width=1200&height=820&waitMs=2200&format=svg&walker=1&filename=ask-view)
-
-::: note Setiap soalan berdiri sendiri
-Soalan terdahulu tidak membawa konteks ke hadapan, jadi "bagaimana pula dengan PDF?" selepas soalan tentang eksport dibaca sebagai soalan tentang PDF sahaja. Tanya soalan penuh setiap kali.
-:::
-
-Perkataan pertama soalan anda menentukan apa yang mendahului jawapan:
-
-| Anda bermula dengan | Apa yang mendahului |
+| Untuk melakukan ini | Taip |
 |---|---|
-| *where*, *find*, *open*, *show*, *go to*, *goto*, *take*, *jump*, *navigate*, *switch* | tempat dalam apl yang sepadan |
-| *make*, *create*, *generate*, *build*, *design*, *convert*, *resize*, *compress*, *remove*, *strip*, *export*, *render*, *add* | alat yang sepadan |
-| apa-apa yang lain - termasuk *how do I* dan *what is* | bahagian dokumentasi, yang merupakan lalai |
+| Belajar caranya | `how do I export a PNG?` |
+| Mencari aset | `show me the logo` |
+| Membuka alat | `make a certificate` |
 
-Kedua-dua bahagian sentiasa diambil, jadi soalan yang tersalah tafsir hanya menyusun semula jawapan.
+Untuk soalan susulan, taip beberapa perkataan sahaja, seperti `what about PDF?`. **Ask fresh** menjawab perkataan itu tanpa soalan yang terdahulu.
 
-Pemadanan menggugurkan perkataan soalan lazim (*how*, *do*, *I*, *the*, *my*). Ia menyusun kedudukan bahagian mengikut berapa banyak perkataan anda yang lain diliputinya, kemudian mengikut tempat perkataan itu sepadan: tajuk diberi lebih berat berbanding teks isi. Pemadanan menggunakan subrentetan, mengabaikan huruf besar atau kecil dan aksen, jadi kesilapan taip tidak dibetulkan. Apabila tiada padanan, Ask menyatakannya dan mengarahkan anda ke indeks dokumentasi.
-
-**Better matching** ialah pilihan. Selepas jawapan pertama anda, Ask boleh menawarkan model pemadanan kecil, dengan saiz muat turunnya. Model itu memadankan soalan dengan panduan yang menggunakan perkataan berbeza untuk perkara yang sama. Ia dimuat turun hanya apabila anda bersetuju, berjalan pada peranti ini dan hanya mengubah bahagian yang menduduki tempat teratas. Jawapan masih menggunakan perkataan dokumentasi itu sendiri. Anda juga boleh memuat turunnya sebagai **Ask matching model** di bawah **Settings → Preferences → Available offline** ([Tersedia luar talian](/info/dashboard.html#available-offline)).
+Pada telefon, Tanya Lolly memenuhi skrin. Pada komputer atau iPad, Tanya Lolly dibuka di atas kerja anda dan tetingkapnya boleh dilabuhkan di sisi. Memuat semula halaman mengosongkan perbualan.
 
 <!--i:eti-clipboard-->
 ## Apa yang dikembalikan
 
-Kad jawapan mempunyai susunan tetap:
+- **Butang utama** membuka alat atau tempatnya dalam aplikasi.
+- **Baca panduan** membuka halaman penuh.
+- **Tunjukkan lagi** membuka selebihnya daripada bahagian itu.
+- **Lebih lanjut dalam dokumentasi** menyenaraikan hingga tiga bahagian lain.
 
-1. **Bahagian itu sendiri**, dirender daripada sumber dokumentasi: perenggan, senarai, jadual, kod dan petikan, dengan pautan dalam apl dan `/info` aktif. Bahagian yang panjang berakhir dengan **Show more**, yang membuka selebihnya di tempat yang sama. Imej digugurkan, dan pautan ke tapak lain ditunjukkan sebagai teks biasa.
-2. **Rujukan** - *Halaman › Tajuk* - dan pautan **Open in docs** ke bahagian tepat itu.
-3. **More in the docs** - sehingga empat bahagian lain yang sepadan, sebagai pautan.
-4. **Baris dalam apl**, di bawah tajuk kumpulan yang sama yang digunakan Search.
+Setiap perkataan dalam jawapan disalin daripada panduan.
 
-**Buka dalam docs** · Buka sumber jawapan dan semak panduan di panel sisi atau tetingkap.
+::: details Cara Tanya Lolly memilih jawapan
+Soalan lazim, seperti *how do I add my logo?*, membuka bahagian yang dipilih untuk soalan itu. Soalan ini adalah dalam bahasa Inggeris.
 
-**Pada halaman ini** · **Halaman** · **Kembali** · **Tutup dokumentasi**
+Untuk soalan lain, Tanya Lolly membandingkan perkataan anda dengan panduan. Perkataan dalam tajuk diberi lebih pemberat. Jika tiada yang sepadan, semak ejaan anda.
+
+Mulakan dengan *find*, *show* atau *open* untuk melihat aset dan tempat dalam aplikasi dahulu. Mulakan dengan *make* atau *create* untuk melihat alat dahulu.
+
+**Better matching** mencari panduan yang menggunakan perkataan berbeza daripada perkataan anda. Tanya Lolly menawarkan muat turunnya sekali, dan anda juga boleh mendapatkan **Model padanan untuk Tanya Lolly** di bawah [Tetapan → Pilihan → Tersedia luar talian](/info/dashboard.html#available-offline). Model itu berjalan pada peranti ini.
+:::
 
 <!--i:eti-pen-->
-## Ubah dokumen yang dibuka
+## Mengubah karya yang terbuka
 
-Cuba arahan bahasa Inggeris dalam alat atau Design. Anda boleh membatalkan perubahan.
+Dengan alat atau Lolly Design yang sedang terbuka, taip perubahan itu dalam Ask atau dalam [Carian Lolly](/info/search.html).
 
-`make the heading blue` → **Buat asal**
+| Untuk melakukan ini | Taip |
+|---|---|
+| Menukar warna | `make the heading blue` |
+| Menukar warna yang sama sekali lagi | `darker` |
+| Menukar dua perkara | `bigger title and hide the photo` |
+| Mengisi medan | `set the name to Ada Lovelace` |
+| Membatalkan perubahan terakhir daripada Tanya Lolly | `undo that` |
+| Membatalkan apa-apa perubahan terakhir | `undo` |
 
-<!--i:eti-map-pin-->
-## Tempatnya
+Taip perubahan dalam bahasa Inggeris. Dalam Lolly Design, anda boleh memilih lapisan dahulu dan menaip `make it blue`. Dalam Cari, anda melihat perubahan sebelum anda menekan **Enter**.
 
-Laluannya ialah `#/ask`. Ia tiada tab dan tiada jubin dalam grid Utilities. Anda mencapai paparan itu daripada bar carian atau melalui alamatnya.
+Warna diambil daripada sistem reka bentuk anda dahulu. Taip nilai hex untuk warna yang tepat. Jika perkataan anda sesuai dengan dua perkara, Lolly bertanya yang mana satu anda maksudkan. Kawalan yang dikunci tidak berubah.
 
-- <!--i:search--> **Cari → Ask Lolly** · `#/ask`
-- <!--i:link--> **Daripada pautan.** `#/ask?q=how%20do%20I%20export%20a%20transparent%20png` membuka paparan dengan soalan itu sudah ditanya. Fragmen hash hanya menetapkan soalan pertama. Soalan yang anda taip selepas itu dijawab di tempat yang sama dan tidak pernah mengubah alamat.
-
-Jawapan kekal untuk sesi ini: ia masih ada jika anda keluar dan kembali, dan muat semula mengosongkannya. Tiada apa ditulis ke storan, jadi tiada sejarah untuk diurus.
-
-<!--i:eti-download-->
-## Luar talian
-
-Jawapan diambil daripada halaman yang diterbitkan dalam bahasa yang tersedia. Untuk bacaan luar talian, indeks carian, halaman dan media mesti ada dalam cache.
-
-Tanpa fail ini, bahagian dokumentasi jawapan tidak muncul, dan tiada ralat ditunjukkan. Baris dalam apl masih muncul, kerana ia dipadankan dengan data yang sudah ada pada peranti.
+::: details Apabila model mencadangkan perubahan
+Jika Tanya Lolly tidak dapat membaca arahan dan peranti anda mempunyai model AI yang dibenarkan oleh tetapan anda, anda mungkin melihat **AI suggestion**. Tiada apa-apa berubah sehingga anda menekan **Guna pakai**. Jika karya berubah semasa anda menunggu, tanya sekali lagi.
+:::
 
 <!--i:eti-lock-->
-## Privasi
+## Apa yang kekal pada peranti anda
 
-Soalan anda tidak pernah meninggalkan peranti. Pemadanan berjalan secara setempat terhadap fail yang diambil mengikut nama, jadi apa yang anda taip bukan sebahagian daripada sebarang permintaan. Tiada pelayan melihat soalan anda, tiada akaun memilikinya dan tiada rekod kekal selepas anda memuat semula. [Dasar Privasi](/info/privacy.html) menyenaraikan semua yang diambil atau dihantar oleh apl.
+Soalan anda kekal pada peranti anda. Tanya Lolly memuat turun halaman panduan dan tidak pernah menghantar soalan anda. Lihat [Dasar Privasi](/info/privacy.html).
+
+Untuk membaca panduan tanpa sambungan, muat turun **Panduan & dokumentasi** di bawah [Tersedia luar talian](/info/dashboard.html#available-offline).
+
+::: details Buka Tanya Lolly dengan pautan
+Tambah soalan anda pada alamat: `#/ask?q=how%20do%20I%20export%20a%20transparent%20png`. Tanya Lolly menjawab soalan itu apabila pautan dibuka. Soalan seterusnya tidak ditambah pada alamat.
+:::
 
 ---
 
-**Berkaitan:** [Lolly Search](/info/search.html) untuk bar yang menyerahkan soalan. [Menggunakan Lolly](/info/using.html) untuk bahagian apl yang lain. [Tetapan Lolly](/info/dashboard.html#available-offline) untuk memuat turun dokumentasi bagi kegunaan luar talian terlebih dahulu.
+**Berkaitan:** [Lolly Search](/info/search.html), [Bekerjasama dengan ejen](/info/collaborating-with-agents.html) dan [Menggunakan Lolly](/info/using.html).

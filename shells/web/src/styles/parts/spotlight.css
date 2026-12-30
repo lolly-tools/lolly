@@ -185,6 +185,13 @@ html:is([data-a11y-motion="reduce"], [data-perf-ui]) .spotlight-anim { animation
   color: hsl(var(--primary-text));
   font-weight: 650;
 }
+/* A documentation page that is still in English (docs-language.css has the same mark). */
+.spotlight-opt-lang {
+  flex: none;
+  margin-inline-start: auto;
+  color: var(--ui-color-text-muted);
+  font-size: var(--fs-xs);
+}
 .spotlight-opt-badge {
   flex: 0 1 auto;
   max-width: 48%;

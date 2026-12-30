@@ -73,7 +73,7 @@ A brand page is one published folder that works as a press kit and an agent kit.
 
 **To publish:** a person can use **Publish a brand page** in Design System Setup. In a
 terminal, `lolly system publish --out=<dir> [--origin=<url>]
-[--usage-file=<file>] [--include=<id,id>] [--no-examples] [--no-made-with-link]`.
+[--usage-file=<file>] [--include=<id,id>] [--no-made-with-link]`.
 The command only writes a folder, so nothing goes public until someone hosts the
 folder, on any static host or with `lw brand-pages publish <dir>` on a Lolly Work
 instance that has brand pages turned on. Report what it held back with each reason. A logo whose rights record says

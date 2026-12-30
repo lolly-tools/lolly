@@ -1,51 +1,97 @@
 # ビルダー向け Lolly
 
-技術ドキュメントです。ツールを作成する人、Lolly をパイプラインに統合する人、自前でホスティングする人、プラットフォームを拡張する人のためのものです。
+リンク、スクリプト、コマンドライン、AIエージェントからLollyのファイルを作れます。
 
-**あなたにとって何が得られるか。** ツールを一度作れば、その依頼が二度と自分のところに戻ってこなくなります。午後の時間を食いつぶす「ちょっとこれ作ってくれない?」という繰り返しの依頼は、他の人が自分自身で正しく入力できるテンプレートになり、あなたが介在する必要はなくなります。あなたの作業成果は素の HTML/CSS/JS であり、バージョン管理されていて、差分が見えて、レビューでき、ベンダーロックインのないオープンなエンジン上で動くため、それはずっとあなたのものであり続けます。生産作業を自動化すれば、あなたの時間は一万件目の書き出し作業ではなく、面白い問題に向けられるようになります。
+::: try attendance-bars
+:::
 
-Lolly はプラットフォームに依存しない**エンジン**であり、複数の**シェル**(web PWA、Tauri デスクトップ/モバイル、CLI、TUI)にわたって同じレンダリングパスを実行します。ツールは**データであり、同梱されたコードではありません**――マニフェストとテンプレート、そして任意のフックで構成されているため、新しいツールはアプリの更新なしに配信できます。まずはアーキテクチャについて [Overview](/info/overview.html) から始め、その後は自分が作ろうとしているものに合ったトラックに進んでください。
+このリンクを開くと、自分の数値を入れたチャートが表示されます。
 
-このプラットフォームは初めてですか? **[Quickstart](/info/quickstart.html)** で、深く踏み込む前にブランドと最初のレンダリングを用意できます。
+```
+https://lolly.tools/t/chart?chartType=bar&data=City,Day,Night%0ABrisbane,4200,6100%0ADubai,3900,6800
+```
 
-## アーキテクチャを理解する
+<!--i:eti-train-->
+## 始め方は4つ
 
+::: cards
+- <!--i:eti-link--> **[リンク](/info/url-mode.html)** ツールのすべての項目をアドレスに入れられます。インストールもアカウントも不要です。
+- <!--i:eti-keyboard--> **[コマンドライン](/info/cli.html)** スクリプトやビルドで、1つのファイルやフォルダ単位のファイルをレンダリングします。
+- <!--i:eti-chat--> **[AIエージェント](/info/mcp.html)** アシスタントを接続し、チャート、バッジ、デッキを頼みます。
+- <!--i:eti-building--> **[組織のサーバー](/info/work-automation-api.html)** Lolly Work APIにジョブを送り、できたファイルを受け取ります。
+:::
 
+どの方法でも同じツールを使うので、スクリプトでも人でも同じファイルになります。
 
-- **[Overview](/info/overview.html)** - Lolly が存在する理由、エンジン/シェル/ツールの分離、ケイパビリティブリッジ、そして確定したアーキテクチャ上の方針について。
-- **[Design Tokens](/info/design-tokens.html)** - ブランドが表現される DTCG トークンモデルと、ツールがそれをどのように利用するかについて。
+<!--i:eti-hammer-->
+## 自分のツールを作る
 
-## ツールを作成する
+ツールは、入力の一覧、テンプレート、CSSが入ったフォルダです。入力フォーム、プレビュー、書き出しメニューはLollyが表示します。
 
-以下のコントロールはすべて、`tool.json` で宣言された入力から生成されたものです。マニフェストに1行書けば、ホストがウィジェットを描画し、同じモデルが CLI と URL も動かします。
+::: steps
+- <!--i:eti-pen-tool--> **[ツールを作る](/info/authoring-tools.html)** 動作する例を使ったガイドに沿って進めます。
+- <!--i:eti-chat--> **[エージェントに頼む](/info/agents-make-tools.html)** エージェントがツールを書き、ファイルを確認し、開ける形にまとめます。
+- <!--i:eti-file-plus--> **[テンプレートを加える](/info/tool-starters.html)** 使う人が出発点にできる完成例を用意します。
+:::
 
-![One declared input, one generated control: a url, a colour, a select, a number, a boolean](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code&width=1440&height=900&dpi=192&waitMs=2000&cropSelector=.tool-inputs&walker=1&format=svg&dark=1&filename=aud-manifest-controls)
+<!--i:eti-search-->
+## すべてのガイド
 
-**[Lolly Chart](/info/chart.html)** · [`section`](/info/tool-inputs.html)
+::: cols
+## リンクとエージェント
 
-- **[Authoring Tools](/info/authoring-tools.html)** - マニフェスト、テンプレート、スタイル、フック、コンポジション、公開までを網羅した完全ガイド。
-- **[Authoring Assets](/info/authoring-assets.html)** - カタログアセット、ティア、ロケール、パレット、テーマ対応アイコン、フォントについて。
-- **[Host API](/info/host-api.html)** - すべてのツールが実装対象とする `HostV1` ケイパビリティブリッジ(ツールから見える唯一の API)について。
-- **[URL Mode](/info/url-mode.html)** - あらゆる入力を URL パラメータとして表現する方法。予約パラメータ、コンパクトエンコーディング、パックドリンクについて。
+- [Webアドレスから画像を描く](/info/render-from-url.html)
+- [開くと動作するリンク](/info/url-export.html)
+- [アプリ内の場所へのリンク](/info/url-app-links.html)
+- [AIエージェント](/info/ai-agents.html)
+- [開いているドキュメントをエージェントと編集する](/info/open-document-agents.html)
+- [共有ドキュメントにエージェントを招待する](/info/work-document-agents.html)
+- [作品の目的から始める](/info/visual-intent.html)
+- [ブランドスキル](/info/brand-skills.html)
 
-## 実行と統合
+## コマンドライン
 
-- **[CLI](/info/cli.html)** - ヘッドレスレンダリング。GUI と同じレンダリングパスを、`--foo=bar` という argv で駆動します。
-- **[TUI](/info/tui.html)** - 対話型のターミナルシェル。
-- **[MCP Server](/info/mcp.html)** - AI エージェントがツールを発見し実行できるようにするネイティブエンドポイント。
-- **[AI Agents](/info/ai-agents.html)** - モデルから Lolly を操作する方法:URL がそのまま API になります。
-- **[Chrome Extension](/info/extension.html)** - ライブ URL を再利用可能なアセットとしてキャプチャします。
+- [CLIでレンダリングする](/info/cli-rendering.html)
+- [ファイル](/info/cli-files.html)
+- [デッキ](/info/cli-decks.html)
+- [バッチとジョブ](/info/cli-automation.html)
+- [公開前の確認](/info/production-checks.html)
+- [ターミナルから署名する](/info/cli-signing.html)
+- [ターミナルアプリ](/info/tui.html)
 
-## 出荷と運用
+## デザインシステムのファイル
 
-- **[Build Guide](/info/build-guide.html)** - CLI、TUI、デスクトップ、モバイルなど、あらゆるターゲットのビルド方法。
-- **[Deployment](/info/deployment.html)** - web アプリ、各アプリ、バックエンドサービスについて。それぞれがどこで動作するか。
-- **[Configuration](/info/configuration.html)** - プロファイル、ブランドパック、ケイパビリティゲーティング、フィーチャーフラグ、カタログ検証について。
+- [デザイントークン](/info/design-tokens.html)
+- [トークンのワークフロー](/info/token-workflows.html)
+- [ブランドパック](/info/brand-pack.html)
+- [アセット](/info/authoring-assets.html)
+- [デザインをインポート](/info/design-import.html)
+- [デザインシステムを設定する](/info/brand-studio.html)
 
-## 信頼とデータ
+## Lolly Work
 
-**[Content Credentials](/info/creative-rights.html)** · [Lolly Verify](/#/verify)
+- [API](/info/work-api.html)
+- [lwコマンドライン](/info/work-cli.html)
+- [学習管理システム](/info/learning-integration.html)
+- [再開可能なアップロード](/info/work-resumable-uploads.html)
 
-- **[Content Credentials Identity](/info/content-credentials-identity.html)** - オンデバイスの C2PA 向けに CA が発行する署名について。エンジンの契約とオペレーター向けランブック。
-- **[Data Transfer](/info/data-transfer.html)** - `lolly-backup` バンドルについて:エンベロープ、整合性、シェル間での保証。
-- **[About](/info/about.html)** - プロジェクト、そのライセンス境界、リポジトリについて。
+## Lollyの構造
+
+- [アーキテクチャ](/info/overview.html)
+- [制約](/info/constraints.html)
+- [決定性](/info/determinism.html)
+- [再現性](/info/reproducibility.html)
+- [ソースを入手](/info/contributing-setup.html)
+- [ビルドガイド](/info/build-guide.html)
+- [プロファイルと設定](/info/configuration.html)
+- [脅威モデル](/info/threat-model.html)
+
+## リファレンス
+
+- [ホストAPI](/info/host-api.html)
+- [ツールマニフェスト](/info/tool-manifest.html)
+- [予約済みのURLパラメーター](/info/url-parameters.html)
+- [CLIリファレンス](/info/cli-reference.html)
+- [データ転送](/info/data-transfer.html)
+- [用語集](/info/glossary.html)
+:::

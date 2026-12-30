@@ -1,8 +1,8 @@
 # Lolly dan Canva
 
-_Terakhir diperiksa: 28 September 2026._
+Lolly adalah alternatif sumber terbuka untuk Canva: membuat postingan media sosial, slide, selebaran dan file lain yang mengikuti merek. Lolly gratis, tidak memerlukan akun dan berjalan di perangkat Anda sendiri. Canva lebih cocok jika Anda menginginkan pustaka besar berisi templat siap pakai dan gambar stok.
 
-Jika tim Anda membuat postingan media sosial, slide dan selebaran di Canva, halaman ini menjelaskan tugas mana yang sama-sama dilakukan Lolly dan kapan Canva lebih sesuai.
+_Terakhir diperiksa: 28 September 2026._
 
 <!--i:eti-award-->
 ## Yang lebih baik dilakukan Canva

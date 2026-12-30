@@ -16,19 +16,12 @@ Put the tools you use most at the top of the gallery. Star a tool or utility to 
 
 Until your first star, the strip shows a starter set: up to six featured tools on the Tools gallery, and Lolly Verify, Jump, Lolly Sandbox and Unpack on Utilities. Nothing is written to your profile for that set. Your first star replaces the starter set with your own list. If you later unstar everything, the strip goes away and the starter set does not come back.
 
-![The Tools gallery with two favourited tools drifting past in the strip above the grid](/t/url-shot?url=%2F%23%2F&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone!important%7D&drive=click%3A%5Bdata-tool-id%3D%22qr-code%22%5D%7Cright%3Bclick%3A.folder-menu%20%5Bdata-act%3D%22fav%22%5D%3Bclick%3A%5Bdata-tool-id%3D%22battlecards%22%5D%7Cright%3Bclick%3A.folder-menu%20%5Bdata-act%3D%22fav%22%5D%3Bpress%3AHome%7Con%3Dbody%3Bwait%3A800&waitSelector=.gallery-view%5Bdata-shots-settled%5D&walker=1&format=svg&dark=1&cropSelector=.featured&filename=fav-strip-gallery)
+![The strip above the Tools gallery with two favourites, Design and Chart](/t/url-shot?url=%2F%23%2F&width=1240&height=800&dpi=192&waitMs=6000&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone%21important%7D&drive=click%3A.gtile%5Bdata-tool-id%3D%22design%22%5D%7Cright%3Bclick%3A.folder-menu%20%5Bdata-act%3D%22fav%22%5D%3Bwait%3A600%3Bclick%3A.gtile%5Bdata-tool-id%3D%22chart%22%5D%7Cright%3Bclick%3A.folder-menu%20%5Bdata-act%3D%22fav%22%5D%3Bwait%3A600%3Bpress%3AHome%7Con%3Dbody%3Bhover%3A.featured%7Cat%3D0.97%2C0.9%3Bwait%3A12000&walker=1&format=svg&dark=1&cropSelector=.featured&rasterDpi=144&filename=fav-strip-gallery)
 <!--
-SHOT NOTE (fav-strip-gallery): the two drive clicks star `qr-code` and
-`battlecards`, and the pairing is not arbitrary - BOTH MUST BE IN THE FIRST
-GRID ROW. Playwright scrolls each click target into view, so the last click
-sets the final scroll position, and the walker anchors a body walk to the
-visible band. The recipe originally starred `qr-code` and `chart`; `chart` is in row
-three, so the frame came out anchored 562px down and the strip this shot is
-ABOUT was off the top of the frame. Measured row 1 at 1440px: audiogram, battlecards,
-gradient, qr-code.
-`captureNeutralPinned()` (lib/capture-neutral.ts) already forces the strip into
-Gallery/filmstrip mode for any automated capture and freezes the cross-fade, so
-no extra flag is needed to avoid Cover Flow here.
+SHOT NOTE (fav-strip-gallery): the drive stars `design` and `chart` from their
+gallery cards (`.gtile`, because the strip has tiles with the same tool ids),
+scrolls back to the top and moves the pointer off the tiles. The wait at the end
+gives the strip time to draw both previews.
 -->
 
 <!--i:eti-pin-->
@@ -99,11 +92,11 @@ either. Same documented blocker as the gallery's own Cover Flow shots
 <!--i:eti-home-->
 ## Your favourites stay on your device
 
-Your starred tools are saved on your [profile](/info/profile.html), the on-device record that holds your name, headshot and other preferences.
+Your starred tools are saved on your [profile](/info/profile.html), the on-device record of your name, headshot and other preferences.
 
 - They are kept in this browser's storage, with no account and nothing uploaded.
 - They are separate from the **design system**: starring a tool is a shortcut for you and changes nothing on anyone else's install.
-- They travel only where your whole profile does: with [Sync](/info/sync.html) through the storage you chose, or in a backup you export and import yourself. They never go to a Lolly server.
+- They go only where your whole profile goes: with [Sync](/info/sync.html) through the storage you chose, or in a backup you export and import yourself. They never go to a Lolly server.
 
 The choice between **Gallery** and **Cover Flow** is kept in this browser only and is not part of a profile export, so a new device starts on Cover Flow.
 

@@ -11,7 +11,7 @@ Zatwierdzasz każde żądanie, a aplikacja komputerowa wykonuje te same zadania 
 <!--i:eti-checklist-->
 ## Przed instalacją
 
-Bez rozszerzenia **Lolly URL Screenshot** nadal się otwiera i możesz przygotować zrzut. Informacja nad kontrolkami narzędzia mówi, czego brakuje.
+Bez rozszerzenia **Lolly URL Screenshot** nadal się otwiera i możesz ułożyć zrzut. Informacja nad kontrolkami narzędzia wyjaśnia, czego brakuje.
 
 ![Informacja w narzędziu URL Screenshot proponująca rozszerzenie, wyświetlana, gdy nie ma hosta, który mógłby wykonać zrzut do pliku](/t/url-shot?url=%2F%23%2Ftool%2Furl-shot&width=1440&height=900&dpi=192&waitMs=2400&walker=1&format=svg&cropSelector=%23capture-hint-notice&dark=1&filename=exp-url-shot-notice)
 
@@ -22,7 +22,7 @@ Każda kontrolka działa bez rozszerzenia: docelowy URL, głębokość przewijan
 <!--i:eti-download-->
 ## Instalacja
 
-**Wczytaj samodzielnie (dla programistów).** Kod źródłowy rozszerzenia jest w repozytorium w `shells/chrome-extension/`. Etap pakowania buduje pakiet produkcyjny z tego folderu. Ten pakiet działa tylko z Lolly pod adresem `https://lolly.tools`.
+**Wczytaj je samodzielnie (dla programistów).** Kod źródłowy rozszerzenia jest w repozytorium w `shells/chrome-extension/`. Krok pakowania buduje z tego folderu pakiet produkcyjny. Ten pakiet działa z Lolly na `https://lolly.tools` i z każdym [dodanym adresem przestrzeni roboczej](#use-the-extension-with-your-own-lolly).
 
 1. Uruchom `pnpm run pack:chrome-extension`. Pakiet zostanie zbudowany w `dist/chrome-extension/`.
 2. Otwórz `chrome://extensions`.
@@ -33,21 +33,35 @@ Każda kontrolka działa bez rozszerzenia: docelowy URL, głębokość przewijan
 ::: details Dla lokalnego serwera programistycznego lub folderu źródłowego
 Dla lokalnego serwera programistycznego uruchom `pnpm run pack:chrome-extension:dev` i zamiast tego wczytaj `dist/chrome-extension-dev`. Ten pakiet akceptuje też `http://localhost:5173` i ma **Development** w nazwie.
 
-Wczytanie samego folderu `shells/chrome-extension/` również działa dla zrzutów PNG. Ten folder nie ma mechanizmu przechodzenia po stronie, który jest dołączany podczas pakowania. SVG z tego folderu zawiera zrzut ekranu, a nie kształty.
+Wczytanie samego folderu `shells/chrome-extension/` też wystarczy do zrzutów PNG. Nie ma w nim mechanizmu przechodzenia po stronie, który dodaje dopiero pakowanie. SVG z tego folderu zawiera zrzut ekranu, a nie kształty.
 :::
+
+<!--i:eti-link-->
+## Używaj rozszerzenia z własną Lolly
+
+Jeśli Twoja organizacja prowadzi własną Lolly, na przykład `https://brand.example.com`, dodaj ten adres raz. Potrzebujesz rozszerzenia w wersji 0.6.0 lub nowszej.
+
+1. Otwórz Lolly swojej organizacji w karcie przeglądarki.
+2. Kliknij przycisk **Lolly URL Screenshot** na pasku narzędzi przeglądarki. Otworzy się strona **Lolly workspaces** z wpisanym adresem.
+3. Naciśnij **Add workspace**. Chrome zapyta, czy rozszerzenie może uzyskać dostęp do tej witryny. Wybierz **Allow**.
+4. Odśwież kartę z Lolly.
+
+Adres jest dokładny: `https://brand.example.com` nie obejmuje subdomeny ani innego portu. Użyj adresu `https://`. Zwykły `http://` działa tylko dla serwera na Twoim własnym komputerze, na przykład `http://localhost:8787`.
+
+Dodanie adresu pozwala tej witrynie prosić. Każde żądanie nadal otwiera okno zatwierdzania i nadal wymaga osobnego **Approve once**. Naciśnij **Usuń** na tej samej stronie, aby adres nie mógł już prosić. Rozszerzenie traci wtedy też dostęp do tej witryny.
 
 <!--i:eti-user-check-->
 ## Co się dzieje, gdy Lolly wysyła żądanie
 
 ![Karta Lolly prosi o jedną stronę, a Ty naciskasz Approve once w oknie zatwierdzania rozszerzenia. Karta w tle otwiera się, odczytuje stronę i zamyka. Następnie karta Lolly otrzymuje wynik.](/info/diagrams/concepts/extension-request.svg)
 
-1. **Lolly wysyła żądanie.** Mały skrypt informuje Lolly, że rozszerzenie jest obecne, więc wykonanie zrzutu lub odczyt strony może się rozpocząć bez dalszej konfiguracji.
-2. **Zatwierdzasz.** Rozszerzenie otwiera własne okno **Approve page request**. Pokazuje witrynę wysyłającą żądanie, czy chce zrzutu ekranu, czy treści strony oraz adres strony. Nic nie jest odczytywane, dopóki nie naciśniesz **Approve once**. **Cancel** lub zamknięcie okna kończy żądanie.
-3. **Chrome pyta raz na witrynę.** Gdy po raz pierwszy zatwierdzasz żądanie dla witryny, Chrome dodatkowo pyta, czy rozszerzenie może uzyskać do niej dostęp. Chrome zachowuje ten dostęp po Twojej zgodzie, ale każde kolejne żądanie nadal wymaga osobnego **Approve once**.
-4. **Strona jest odczytywana w karcie w tle.** Rozszerzenie otwiera stronę docelową w karcie w tle, wykonuje zrzut przez DevTools Protocol (to samo `Page.captureScreenshot`, którego używa aplikacja komputerowa), zamyka kartę i przekazuje wynik do karty Lolly, która o niego poprosiła.
+1. **Lolly prosi.** Mały skrypt pozwala Lolly wykryć rozszerzenie, więc zrzut lub odczyt strony może się zacząć bez dalszej konfiguracji.
+2. **Ty zatwierdzasz.** Rozszerzenie otwiera własne okno **Approve page request**. Widać w nim witrynę, która prosi, czy chodzi o zrzut ekranu, czy o treść strony, oraz adres strony. Nic nie jest odczytywane, dopóki nie naciśniesz **Approve once**. **Anuluj** lub zamknięcie okna kończy prośbę.
+3. **Chrome pyta raz na witrynę.** Gdy pierwszy raz zatwierdzasz prośbę dotyczącą danej witryny, Chrome pyta też, czy rozszerzenie może mieć do niej dostęp. Po Twojej zgodzie Chrome zachowuje ten dostęp, ale każda kolejna prośba nadal wymaga osobnego **Approve once**.
+4. **Strona jest odczytywana w karcie w tle.** Rozszerzenie otwiera stronę docelową w karcie w tle, robi zrzut przez DevTools Protocol (to samo `Page.captureScreenshot`, którego używa aplikacja na komputer), zamyka kartę i przekazuje wynik karcie Lolly, która o niego prosiła.
 
 ::: details Jak działa zrzut SVG
-Dla **SVG** rozszerzenie przechodzi po stronie zamiast robić zdjęcie ekranu. Skrypt dołączony do rozszerzenia odczytuje układ strony w karcie w tle i zamienia stronę na kształty oraz tekst zamieniony na krzywe. Plik pozostaje ostry w każdym rozmiarze, a każda część pozostaje edytowalna. Obrazy na stronie pozostają obrazami. Wszystko, co strona rysuje na kanwie, wideo lub efekt, którego SVG nie potrafi wyrazić, jest kopiowane ze zrzutu ekranu z tej samej chwili. Lolly porównuje wynik z tym zrzutem. Gdy różnią się zbyt mocno, SVG zawiera zamiast tego zrzut ekranu.
+Przy **SVG** rozszerzenie przechodzi po stronie, zamiast fotografować ekran. Skrypt spakowany z rozszerzeniem odczytuje układ strony w karcie w tle i zamienia stronę w kształty oraz tekst w konturach. Plik jest ostry w każdym rozmiarze, a każdą jego część można edytować. Obrazy na stronie zostają obrazami. To, co strona rysuje przez canvas, wideo lub efekt, którego SVG nie wyrazi, jest kopiowane ze zrzutu ekranu z tej samej chwili. Lolly porównuje wynik z tym zrzutem. Gdy różnica jest zbyt duża, SVG zawiera sam zrzut.
 
 Aby zamienić tekst na krzywe w kroju pisma używanym na stronie, rozszerzenie przekazuje Lolly pliki czcionek wczytane przez stronę. Chrome nie przechowuje bajtów czcionki w miejscu dostępnym dla rozszerzenia, więc rozszerzenie ponownie prosi stronę o każdą czcionkę. Przeglądarka zwykle odpowiada ze swojej pamięci podręcznej, a własna polityka bezpieczeństwa strony nadal obowiązuje dla tego żądania.
 :::
@@ -78,21 +92,21 @@ Wklejenie adresu tylko wypełnia pole. Nic nie jest odczytywane, dopóki nie roz
 <!--i:eti-lock-->
 ## Uprawnienia
 
-Plik `manifest.json` rozszerzenia deklaruje cztery uprawnienia oraz dostęp do witryn, o który prosi osobno dla każdej witryny. Ustawia `minimum_chrome_version: 111`, a bieżąca wersja to 0.5.0.
+Plik `manifest.json` rozszerzenia wymienia cztery uprawnienia oraz dostęp do witryn, o który prosi osobno dla każdej witryny. Ustawia `minimum_chrome_version: 111`, a bieżąca wersja to 0.6.0.
 
 | Uprawnienie | Do czego służy | Kiedy jest przyznawane |
 |---|---|---|
-| `debugger` | Steruje kartą w tle przez DevTools Protocol, który wykonuje zrzut ekranu, a dla SVG uruchamia przechodzenie po stronie. | Przy instalacji |
-| `tabs` | Otwiera tymczasową kartę w tle i zamyka ją po zakończeniu oraz sprawdza, czy od zatwierdzenia ani strona Lolly, ani strona docelowa nie zmieniły adresu. | Przy instalacji |
-| `scripting` | Uruchamia czytnik pojedynczej strony w podanej witrynie dla źródła Website. | Przy instalacji |
-| `storage` | Zapisuje identyfikator otwartej karty wyłącznie w pamięci sesji, aby karta została zamknięta nawet wtedy, gdy przeglądarka zawiesi rozszerzenie podczas odczytu. Dane są czyszczone przy następnym uruchomieniu; nic o Tobie nie jest przechowywane. | Przy instalacji |
-| `optional_host_permissions: ["http://*/*", "https://*/*"]` | Dostęp do witryny, nieprzyznawany przy instalacji. Gdy naciśniesz **Approve once**, rozszerzenie prosi Chrome o dostęp do jednej witryny wskazanej w żądaniu. | Przy pierwszym zatwierdzeniu żądania dla tej witryny, po pytaniu Chrome |
+| `debugger` | Steruje kartą w tle przez DevTools Protocol, który robi zrzut ekranu, a dla SVG przechodzi przez stronę. | Podczas instalacji |
+| `tabs` | Otwiera tymczasową kartę w tle i potem ją zamyka oraz sprawdza, czy od Twojego zatwierdzenia nie zmieniła się ani strona Lolly, ani strona docelowa. | Podczas instalacji |
+| `scripting` | Uruchamia czytnik jednej strony w witrynie podanej jako źródło Website i pozwala rozszerzeniu odpowiadać Lolly pod dodanymi adresami przestrzeni roboczych. | Podczas instalacji |
+| `storage` | Zapisuje identyfikator otwartej karty, tylko w pamięci sesji, aby karta zamknęła się także wtedy, gdy przeglądarka wstrzyma rozszerzenie w trakcie odczytu. Czyszczone przy następnym uruchomieniu. Przechowuje też dodane adresy przestrzeni roboczych, tylko na tym urządzeniu. | Podczas instalacji |
+| `optional_host_permissions: ["http://*/*", "https://*/*"]` | Dostęp do witryn, nieprzyznawany podczas instalacji. Gdy naciśniesz **Approve once**, rozszerzenie prosi Chrome o dostęp do jednej witryny z tego żądania. Dodanie przestrzeni roboczej prosi o dostęp do jej adresu. | Przy pierwszym zatwierdzeniu żądania dla danej witryny lub dodaniu przestrzeni roboczej, po pytaniu Chrome |
 
 Rozszerzenie odczytuje tylko zatwierdzoną przez Ciebie stronę. Nie odczytuje ani nie wysyła Twoich danych przeglądania.
 
 <!--i:eti-help-->
 ## Rozwiązywanie problemów
 
-- **Nadal widzisz „Get the extension”?** Przeładuj kartę Lolly.
-- **Nic się nie dzieje w tej witrynie?** Rozszerzenie działa tylko pod `https://lolly.tools` oraz `http://localhost:5173` w pakiecie programistycznym. Inne źródło, takie jak samodzielnie hostowana kopia Lolly, wymaga własnej kompilacji rozszerzenia z tym źródłem wymienionym zarówno w `manifest.json`, jak i `policy.js`. Sama edycja manifestu nie wystarczy.
-- **Zrzut się nie udaje?** Sprawdź, czy URL jest dostępny i zaczyna się od `http://` lub `https://`. Niektóre strony blokują automatyczne zrzuty. Jeśli naciśnięto **Cancel**, zamknięto okno zatwierdzania lub upłynęło więcej niż 30 sekund, rozpocznij zrzut ponownie.
+- **Nadal widzisz „Pobierz rozszerzenie”?** Odśwież kartę z Lolly.
+- **Na tej stronie nic się nie dzieje?** Rozszerzenie działa na `https://lolly.tools` i pod dodanymi adresami przestrzeni roboczych. Dla Lolly na własnym serwerze [dodaj jej adres](#use-the-extension-with-your-own-lolly), a potem odśwież kartę. Pakiet deweloperski przyjmuje też `http://localhost:5173`.
+- **Przechwytywanie się nie udaje?** Sprawdź, czy adres URL jest dostępny i zaczyna się od `http://` lub `https://`. Niektóre strony blokują automatyczne przechwytywanie. Po naciśnięciu **Anuluj**, zamknięciu okna zatwierdzania lub oczekiwaniu dłuższym niż 30 sekund zacznij przechwytywanie od nowa.
