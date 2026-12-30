@@ -9,7 +9,8 @@ import { createServer } from 'node:http';
 import { once } from 'node:events';
 import { generateModelManifest, materializeModels } from './gen-models-manifest.ts';
 import { publishModels, verifyPublicModel, type ModelInventoryObservation } from './publish-models.ts';
-import { modelCorsFailures, modelCorsOrigins, PUBLIC_MODEL_CORS_ORIGINS } from './lib/model-cors.ts';
+import { modelCorsFailures, modelCorsOrigins, modelPreflightFailures, PUBLIC_MODEL_CORS_ORIGINS } from './lib/model-cors.ts';
+const preflightOk = () => new Response(null, { status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, HEAD, OPTIONS', 'access-control-allow-headers': 'Range, If-Range, If-None-Match' } });
 async function fixture() {
   const root = await mkdtemp(join(tmpdir(), 'lolly-model-publish-test-'));
   await mkdir(join(root, 'source/example/onnx'), { recursive: true });
@@ -53,6 +54,7 @@ test('publication uses create-only PUTs, verifies public full bytes, and retains
         assert.equal((init.headers as Record<string, string>)['if-none-match'], '*'); assert.equal(objects.has(key), false);
         objects.set(key, new Uint8Array(init.body as Buffer)); return new Response('', { status: 200 });
       }
+      if (init?.method === 'OPTIONS') return preflightOk();
       if (url.host === 'objects.test') inventoryReads++;
       const held = objects.get(key); if (!held) return new Response('', { status: 404 });
       if (url.host === 'models.test') verified.push(key);
@@ -131,20 +133,30 @@ test('public CORS distinguishes anonymous reflection from the constant cache bou
 });
 
 test('small public files are hashed anonymously from every required origin and without Origin', async () => {
-  const body = '{}', sha256 = createHash('sha256').update(body).digest('hex'), origins: Array<string | null> = [];
+  const body = '{}', sha256 = createHash('sha256').update(body).digest('hex'), origins: Array<string | null> = [], preflightOrigins: Array<string | null> = [];
   await verifyPublicModel({ size: body.length, sha256 }, '/models/example/config.json', { publicBase: 'https://models.test', fetcher: async (_input, init) => {
-    const headers = new Headers(init?.headers); origins.push(headers.get('origin'));
-    assert.equal(init?.method, 'GET'); assert.equal(init?.credentials, 'omit'); assert.equal(init?.redirect, 'manual');
-    assert.equal(headers.has('authorization'), false); assert.equal(headers.has('cookie'), false); assert.equal(headers.get('accept-encoding'), 'identity');
+    const headers = new Headers(init?.headers);
+    assert.equal(init?.credentials, 'omit'); assert.equal(init?.redirect, 'manual');
+    assert.equal(headers.has('authorization'), false); assert.equal(headers.has('cookie'), false);
+    if (init?.method === 'OPTIONS') {
+      preflightOrigins.push(headers.get('origin'));
+      assert.equal(headers.get('access-control-request-method'), 'GET');
+      assert.equal(headers.get('access-control-request-headers'), 'range, if-range, if-none-match');
+      return preflightOk();
+    }
+    origins.push(headers.get('origin'));
+    assert.equal(init?.method, 'GET'); assert.equal(headers.get('accept-encoding'), 'identity');
     return new Response(body, { headers: { 'access-control-allow-origin': '*', 'access-control-expose-headers': 'ETag, Content-Range, Accept-Ranges' } });
   } });
   assert.deepEqual(origins, [...PUBLIC_MODEL_CORS_ORIGINS, null]);
+  assert.deepEqual(preflightOrigins, [...PUBLIC_MODEL_CORS_ORIGINS]);
 });
 
 test('origin-specific denials, bytes and missing no-Origin wildcard prevent publication qualification', async () => {
   const body = '{}', file = { size: 2, sha256: createHash('sha256').update(body).digest('hex') };
   for (const fault of ['denied-origin', 'changed-bytes', 'no-origin-header', 'redirect', 'partial'] as const) {
     await assert.rejects(verifyPublicModel(file, '/models/example/config.json', { publicBase: 'https://models.test', fetcher: async (_input, init) => {
+      if (init?.method === 'OPTIONS') return preflightOk();
       const origin = new Headers(init?.headers).get('origin');
       const target = origin === 'https://lolly.ing';
       return new Response(target && fault === 'changed-bytes' ? '[]' : body, { status: target && fault === 'redirect' ? 302 : target && fault === 'partial' ? 206 : 200, headers: target && fault === 'denied-origin' || !origin && fault === 'no-origin-header' ? {} : { 'access-control-allow-origin': '*', 'access-control-expose-headers': 'ETag, Content-Range, Accept-Ranges' } });
@@ -156,6 +168,7 @@ test('large weights hash one full body and separately verify strong metadata acr
   const body = Buffer.alloc(1024 * 1024 + 1, 7), file = { size: body.length, sha256: createHash('sha256').update(body).digest('hex') };
   let reads = 0, heads = 0;
   const fetcher: typeof fetch = async (_input, init) => {
+    if (init?.method === 'OPTIONS') return preflightOk();
     const head = init?.method === 'HEAD'; if (head) heads++; else reads++;
     return new Response(head ? null : body, { headers: { 'access-control-allow-origin': '*', 'access-control-expose-headers': '*', 'content-length': String(body.length), etag: '"full-model"' } });
   };
@@ -173,6 +186,7 @@ test('large weights hash one full body and separately verify strong metadata acr
 test('reflected CORS remains unqualified with or without Vary and credential opt-in never passes', async () => {
   const file = { size: 2, sha256: createHash('sha256').update('{}').digest('hex') };
   for (const kind of ['reflection', 'vary-reflection', 'credentials', 'set-cookie']) await assert.rejects(verifyPublicModel(file, '/models/example/config.json', { publicBase: 'https://models.test', fetcher: async (_input, init) => {
+    if (init?.method === 'OPTIONS') return preflightOk();
     const origin = new Headers(init?.headers).get('origin')!;
     return new Response('{}', { headers: { 'access-control-allow-origin': kind.endsWith('reflection') ? origin : '*', ...(kind === 'vary-reflection' ? { vary: 'Origin' } : {}), ...(kind === 'credentials' ? { 'access-control-allow-credentials': 'true' } : {}), ...(kind === 'set-cookie' ? { 'set-cookie': 'session=private' } : {}) } });
   } }), /cors-nonconstant-origin|cors-credentials|cors-set-cookie/);
@@ -181,6 +195,12 @@ test('reflected CORS remains unqualified with or without Vary and credential opt
 test('the actual HTTP verifier keeps every origin anonymous and rejects reflected wire headers', async () => {
   const body = '{}', file = { size: 2, sha256: createHash('sha256').update(body).digest('hex') }, seen: Array<string | null> = [];
   const server = createServer((request, response) => {
+    if (request.method === 'OPTIONS') {
+      assert.equal(request.headers.authorization, undefined); assert.equal(request.headers.cookie, undefined);
+      if (request.url === '/no-preflight.json') { response.writeHead(405); response.end(); return; }
+      response.writeHead(204, { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS', 'Access-Control-Allow-Headers': 'Range, If-Range, If-None-Match' });
+      response.end(); return;
+    }
     seen.push(request.headers.origin ?? null);
     assert.equal(request.headers.authorization, undefined); assert.equal(request.headers.cookie, undefined);
     const reflected = request.url === '/reflected.json';
@@ -194,7 +214,33 @@ test('the actual HTTP verifier keeps every origin anonymous and rejects reflecte
     await verifyPublicModel(file, '/constant.json', { publicBase });
     assert.deepEqual(seen, [...PUBLIC_MODEL_CORS_ORIGINS, null]);
     await assert.rejects(verifyPublicModel(file, '/reflected.json', { publicBase }), /cors-reflection-missing-vary/);
+    await assert.rejects(verifyPublicModel(file, '/no-preflight.json', { publicBase }), /CORS preflight failed.*preflight-status/);
   } finally { server.closeAllConnections(); await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve())); }
+});
+
+test('OPTIONS preflight verification requires constant CORS, GET/HEAD/OPTIONS and resume headers', () => {
+  assert.deepEqual(modelPreflightFailures(204, new Headers({
+    'access-control-allow-origin': '*',
+    'access-control-allow-methods': 'GET, HEAD, OPTIONS',
+    'access-control-allow-headers': 'Range, If-Range, If-None-Match',
+  }), 'https://lolly.tools'), []);
+  assert.deepEqual(modelPreflightFailures(200, new Headers({
+    'access-control-allow-origin': '*',
+    'access-control-allow-methods': '*',
+    'access-control-allow-headers': '*',
+  }), 'null'), []);
+  assert.deepEqual(modelPreflightFailures(405, new Headers({
+    'access-control-allow-origin': 'https://lolly.tools',
+    'access-control-allow-methods': 'GET, HEAD',
+  }), 'https://lolly.tools'), [
+    'preflight-status',
+    'cors-reflection-missing-vary',
+    'cors-nonconstant-origin',
+    'preflight-method-options',
+    'preflight-header-range',
+    'preflight-header-if-range',
+    'preflight-header-if-none-match',
+  ]);
 });
 
 test('model CORS exposes resume validators to anonymous browsers, not only Node probes', () => {

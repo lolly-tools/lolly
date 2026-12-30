@@ -7,7 +7,7 @@ import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { fileSha256, type ModelManifestEntry } from './gen-models-manifest.ts';
-import { modelCorsFailures, modelCorsOrigins } from './lib/model-cors.ts';
+import { MODEL_PREFLIGHT_HEADERS, modelCorsFailures, modelCorsOrigins, modelPreflightFailures } from './lib/model-cors.ts';
 
 export interface ModelInventoryObservation {
   /** Configured public origin for later public qualification. */
@@ -59,7 +59,7 @@ function publicModelUrl(publicBase: string, path: string): URL {
  * followed by HEAD checks against the same strong validator and declared size. */
 export async function verifyPublicModel(file: Pick<ModelManifestEntry, 'size' | 'sha256'>, path: string, opts: Pick<ModelPublisherOptions, 'publicBase' | 'fetcher' | 'corsOrigins'>): Promise<void> {
   const url = publicModelUrl(opts.publicBase, path);
-  const fetcher = opts.fetcher ?? fetch, origins: Array<string | null> = [...modelCorsOrigins(opts.corsOrigins), null];
+  const fetcher = opts.fetcher ?? fetch, configuredOrigins = modelCorsOrigins(opts.corsOrigins), origins: Array<string | null> = [...configuredOrigins, null];
   let etag: string | null = null;
   for (const [index, origin] of origins.entries()) {
     const head = index > 0 && file.size > 1024 * 1024;
@@ -76,6 +76,23 @@ export async function verifyPublicModel(file: Pick<ModelManifestEntry, 'size' | 
     const actual = await responseDigest(probe);
     if (actual.sha256 !== file.sha256 || actual.size !== file.size) throw new Error(`Public model digest mismatch: ${path} (${origin ?? 'no Origin'})`);
     etag ??= probe.headers.get('etag');
+  }
+  for (const origin of configuredOrigins) {
+    const preflight = await fetcher(url.href, {
+      method: 'OPTIONS',
+      headers: {
+        origin,
+        'access-control-request-method': 'GET',
+        'access-control-request-headers': MODEL_PREFLIGHT_HEADERS.join(', '),
+      },
+      credentials: 'omit',
+      redirect: 'manual',
+      cache: 'no-cache',
+      signal: AbortSignal.timeout(30_000),
+    });
+    const failures = modelPreflightFailures(preflight.status, preflight.headers, origin);
+    await preflight.body?.cancel();
+    if (failures.length) throw new Error(`Public model CORS preflight failed: ${path} (${origin}: ${failures.join(', ')})`);
   }
 }
 /** GET hashes existing objects. If-None-Match:* also prevents races with another
