@@ -146,3 +146,64 @@ test('3D orbit wraps across 180, clamps elevation, cleans readout, and supports 
     w.close();
   }
 });
+
+test('a rig marked live follows the pointer through its own redraws, as one gesture', async () => {
+  const dom = new JSDOM('<main></main>', { pretendToBeVisual: true });
+  const w = dom.window;
+  const canvas = w.document.querySelector('main')!;
+  Object.assign(canvas, { setPointerCapture() {}, hasPointerCapture: () => false });
+  const state: Record<string, number> = { orbit: 43, elevation: 6 };
+  const log: string[] = [];
+  // Every write replaces the whole drawing, as a tool that redraws itself does.
+  const paint = () => {
+    canvas.innerHTML = `<svg data-pose-rig data-pose-live data-pose-orbit="orbit elevation -1 0.5"><image data-at="${state.orbit}"/></svg>`;
+  };
+  paint();
+  const dispose = wirePose(canvas, {
+    control: (id) => (id in state ? { value: state[id]!, min: id === 'orbit' ? -180 : -35, max: id === 'orbit' ? 180 : 55, step: 1 } : null),
+    commit: () => log.push('commit'),
+    live: {
+      begin: () => log.push('begin'),
+      write: (patch) => {
+        Object.assign(state, patch);
+        log.push(`write ${state.orbit} ${state.elevation}`);
+        w.setTimeout(paint, 5);
+      },
+      end: () => log.push('end'),
+    },
+  });
+  const send = (type: string, x: number, y: number) => {
+    const ev = new w.MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y });
+    Object.assign(ev, { pointerId: 3, isPrimary: true, pointerType: 'mouse' });
+    (type === 'pointerdown' ? canvas.querySelector('svg')! : canvas).dispatchEvent(ev);
+  };
+  const frames = (ms: number) => new Promise((done) => w.setTimeout(done, ms));
+  try {
+    send('pointerdown', 100, 100);
+    send('pointermove', 101, 100);
+    assert.equal(log.length, 0, 'a click is not a drag');
+    // Three quick moves: the first is written, the other two wait for the picture and only the newest is.
+    send('pointermove', 110, 100);
+    send('pointermove', 120, 100);
+    send('pointermove', 130, 120);
+    assert.deepEqual(log, ['begin', 'write 33 6'], 'a mirrored rig turns against the pointer');
+    assert.equal(canvas.querySelector<SVGImageElement>('image')!.style.transform, '', 'no stand-in preview');
+    await frames(80);
+    assert.deepEqual(log.slice(2), ['write 13 16']);
+    // The drawing under the pointer has been replaced twice; letting go still writes the last value.
+    send('pointermove', 140, 120);
+    send('pointerup', 145, 120);
+    assert.deepEqual(log.slice(-2), ['write -2 16', 'end']);
+    assert.ok(!log.includes('commit'));
+
+    await frames(20);
+    log.length = 0;
+    send('pointerdown', 100, 100);
+    send('pointermove', 130, 100);
+    w.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape' }));
+    assert.deepEqual(log, ['begin', 'write -32 16', 'write -2 16', 'end'], 'Escape goes back to where the drag began');
+  } finally {
+    dispose();
+    w.close();
+  }
+});

@@ -32,6 +32,8 @@ interface Host {
   control(id: string): Slider | null;
   vectorControl?(id: string): VectorControl | null;
   commit(patch: Record<string, InputValue>): void;
+  /** For a rig marked `data-pose-live`: write values while the pointer is down, as one undo step. */
+  live?: { begin(): void; write(patch: Record<string, InputValue>): void; end(): void };
 }
 function limit(start: Slider, delta: number) {
   const { value, min, max, step } = start;
@@ -68,6 +70,57 @@ function moveReadout(el: HTMLElement, clientX: number, clientY: number, text: st
   el.textContent = text;
   el.style.left = `${Math.round(clientX + 14)}px`;
   el.style.top = `${Math.round(clientY - 30)}px`;
+}
+
+/** How long a drag waits for a picture before it writes the next value anyway. */
+const LIVE_WAIT = 240;
+
+/**
+ * Feed a drag to a rig that redraws itself: one value at a time, the next one when the
+ * canvas has painted the last, so a slow picture never builds up a queue behind the hand.
+ */
+function liveWriter(canvas: HTMLElement, live: NonNullable<Host['live']>, start: Record<string, InputValue>) {
+  const view = canvas.ownerDocument.defaultView!;
+  const same = (a: Record<string, InputValue>, b: Record<string, InputValue>) => JSON.stringify(a) === JSON.stringify(b);
+  let sent = start;
+  let want = start;
+  let waiting = false;
+  let done = false;
+  const write = () => {
+    sent = want;
+    live.write(sent);
+  };
+  const pump = () => {
+    if (waiting || done || same(want, sent)) return;
+    const rig = canvas.querySelector('svg[data-pose-rig]');
+    const from = view.performance.now();
+    waiting = true;
+    write();
+    const look = () => {
+      if (canvas.querySelector('svg[data-pose-rig]') === rig && view.performance.now() - from < LIVE_WAIT) {
+        view.requestAnimationFrame(look);
+        return;
+      }
+      waiting = false;
+      pump();
+    };
+    view.requestAnimationFrame(look);
+  };
+  live.begin();
+  return {
+    move(patch: Record<string, InputValue>) {
+      want = patch;
+      pump();
+    },
+    /** Finish on the last value, or on the first one when the drag was given up. */
+    end(keep: boolean) {
+      if (done) return;
+      done = true;
+      want = keep ? want : start;
+      if (!same(want, sent)) write();
+      live.end();
+    },
+  };
 }
 
 /** Nearby eye wins over the much larger head. Distances are in screen pixels. */
@@ -217,7 +270,7 @@ export function wirePose(canvas: HTMLElement, host: Host) {
     canvas.addEventListener('pointermove', move, opts);
     canvas.addEventListener('pointercancel', stop, opts);
     canvas.addEventListener('lostpointercapture', stop, opts);
-    view.addEventListener('blur', end, opts);
+    view.addEventListener('blur', () => end(), opts);
     view.addEventListener(
       'keydown',
       (ev) => {
@@ -250,10 +303,13 @@ export function wirePose(canvas: HTMLElement, host: Host) {
     const elevId = parts[1];
     const sx = Number(parts[2] ?? 0.45);
     const sy = Number(parts[3] ?? 0.35);
-    if (!orbitId || !elevId || !(sx > 0) || !(sy > 0)) return false;
+    // A mirrored rig turns the other way under the same hand, so a rate may be negative.
+    if (!orbitId || !elevId || !Number.isFinite(sx) || !sx || !Number.isFinite(sy) || !sy) return false;
     const first = host.control(orbitId);
     const second = host.control(elevId);
     if (!first || !second || !(first.step > 0) || !(second.step > 0)) return false;
+    const live = rig.hasAttribute('data-pose-live') && host.live ? host.live : null;
+    let writer: ReturnType<typeof liveWriter> | null = null;
     const imgEl = styleTarget(rig.querySelector('image'), rig);
     const origTransform = imgEl.style.transform;
     const origOrigin = imgEl.style.transformOrigin;
@@ -271,22 +327,28 @@ export function wirePose(canvas: HTMLElement, host: Host) {
         dragged = true;
         setCursor('grabbing');
         readout = showReadout(canvas, '');
+        if (live) writer = liveWriter(canvas, live, { [orbitId]: first.value, [elevId]: second.value });
       }
       const dx = ev.clientX - e.clientX;
       const dy = ev.clientY - e.clientY;
       nextOrbit = wrapOrbit(first.value + dx * sx, first.step);
       nextElev = limit(second, dy * sy);
-      const previewYaw = Math.max(-45, Math.min(45, (dx * sx) * 0.6));
-      const previewPitch = Math.max(-25, Math.min(25, ((nextElev - second.value)) * 0.6));
-      imgEl.style.transformOrigin = '50% 50%';
-      imgEl.style.transform = `perspective(900px) rotateY(${previewYaw.toFixed(1)}deg) rotateX(${(-previewPitch).toFixed(1)}deg)`;
+      if (writer) {
+        writer.move({ [orbitId]: nextOrbit, [elevId]: nextElev });
+      } else {
+        const previewYaw = Math.max(-45, Math.min(45, (dx * sx) * 0.6));
+        const previewPitch = Math.max(-25, Math.min(25, ((nextElev - second.value)) * 0.6));
+        imgEl.style.transformOrigin = '50% 50%';
+        imgEl.style.transform = `perspective(900px) rotateY(${previewYaw.toFixed(1)}deg) rotateX(${(-previewPitch).toFixed(1)}deg)`;
+      }
       if (readout) {
         moveReadout(readout, ev.clientX, ev.clientY, `Turn ${nextOrbit}\u00b0  Height ${nextElev}\u00b0`);
       }
     };
-    const end = () => {
+    const end = (keep = false) => {
       events.abort();
       cancel = undefined;
+      writer?.end(keep);
       if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
       imgEl.style.transform = origTransform;
       imgEl.style.transformOrigin = origOrigin;
@@ -303,7 +365,7 @@ export function wirePose(canvas: HTMLElement, host: Host) {
     canvas.addEventListener('pointermove', move, opts);
     canvas.addEventListener('pointercancel', stop, opts);
     canvas.addEventListener('lostpointercapture', stop, opts);
-    view.addEventListener('blur', end, opts);
+    view.addEventListener('blur', () => end(), opts);
     view.addEventListener(
       'keydown',
       (ev) => {
@@ -316,8 +378,8 @@ export function wirePose(canvas: HTMLElement, host: Host) {
       (ev) => {
         if (ev.pointerId !== e.pointerId) return;
         move(ev);
-        end();
-        if (!moved || !canvas.contains(rig)) return;
+        end(true);
+        if (writer || !moved || !canvas.contains(rig)) return;
         const liveO = host.control(orbitId);
         const liveE = host.control(elevId);
         if (!liveO || !liveE || liveO.value !== first.value || liveE.value !== second.value) return;
@@ -379,6 +441,8 @@ export function wirePose(canvas: HTMLElement, host: Host) {
     const handles = gaze ? [...rig.querySelectorAll<SVGGElement>('g[data-pose-pupil]')] : [target];
     if (!handles.length) return;
     const originals = handles.map((el) => el.getAttribute('transform'));
+    const live = rig.hasAttribute('data-pose-live') && host.live ? host.live : null;
+    let writer: ReturnType<typeof liveWriter> | null = null;
     let moved = false;
     let patch: Record<string, number> = {};
     const move = (ev: PointerEvent) => {
@@ -388,6 +452,7 @@ export function wirePose(canvas: HTMLElement, host: Host) {
         moved = true;
         dragged = true;
         setCursor('grabbing');
+        if (live) writer = liveWriter(canvas, live, { [ids[0]!]: first.value, ...(second ? { [ids[1]!]: second.value } : {}) });
       }
       const p = point(ev);
       let preview: string;
@@ -402,15 +467,20 @@ export function wirePose(canvas: HTMLElement, host: Host) {
         patch = { [ids[0]!]: value };
         preview = 'rotate(' + (value - first.value) + ' ' + a + ' ' + b + ')';
       }
+      if (writer) {
+        writer.move(patch);
+        return;
+      }
       handles.forEach((el, i) => {
         el.setAttribute('transform', (originals[i] ?? '') + ' ' + preview);
       });
     };
     const view = canvas.ownerDocument.defaultView!;
     const events = new view.AbortController();
-    const end = () => {
+    const end = (keep = false) => {
       events.abort();
       cancel = undefined;
+      writer?.end(keep);
       if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
       handles.forEach((el, i) => {
         const t = originals[i];
@@ -428,7 +498,7 @@ export function wirePose(canvas: HTMLElement, host: Host) {
     canvas.addEventListener('pointermove', move, opts);
     canvas.addEventListener('pointercancel', stop, opts);
     canvas.addEventListener('lostpointercapture', stop, opts);
-    view.addEventListener('blur', end, opts);
+    view.addEventListener('blur', () => end(), opts);
     view.addEventListener(
       'keydown',
       (ev) => {
@@ -441,8 +511,8 @@ export function wirePose(canvas: HTMLElement, host: Host) {
       (ev) => {
         if (ev.pointerId !== e.pointerId) return;
         move(ev);
-        end();
-        if (!moved || !canvas.contains(target)) return;
+        end(true);
+        if (writer || !moved || !canvas.contains(target)) return;
         const changed: Record<string, number> = {};
         for (const [id, value] of Object.entries(patch)) {
           const live = host.control(id);
