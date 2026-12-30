@@ -51,4 +51,4 @@ Pada iPhone Duo, kawalan berada di satu separuh dan kerja anda di separuh yang l
 
 ## Jemput seluruh pasukan
 
-Satu pautan jemputan membawa seluruh pasukan ke Lolly Work. Pautan itu hadir dalam keluaran selepas %work{version}. [Jemput orang](/info/work-invitations.html)
+Satu pautan jemputan membawa seluruh pasukan ke Lolly Work. Pautan itu hadir dalam keluaran selepas 1.3.1. [Jemput orang](/info/work-invitations.html)

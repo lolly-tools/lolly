@@ -133,7 +133,7 @@ The `enforce` part of a policy has the rules for a tool's files:
 | `escalation` | the [approval chain](approvals.md#review-an-exported-file) for the tool's exports |
 | `approvalCovers` | `file`, or `template-variants` to approve [every variant of a template](partner-approvals.md#one-approval-for-a-template-s-variants) at once |
 | `defaults` | starting values for groups |
-| `c2pa` | `org-identity` or `off`, from the release after %work{version} |
+| `c2pa` | `org-identity` or `off`, from Lolly Work 2.0 |
 
 ::: details Notes on escalation, defaults and c2pa
 - **`escalation`.** The chain must exist, or the save answers `400 CHAIN_NOT_BOUND`. Deny a group

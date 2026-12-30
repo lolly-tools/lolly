@@ -51,4 +51,4 @@ Su iPhone Duo i controlli sono su una metà e il tuo lavoro sull'altra. La versi
 
 ## Invita un intero team
 
-Un solo link di invito porta tutto il team in Lolly Work. La funzione arriva con la versione successiva alla %work{version}. [Invita persone](/info/work-invitations.html)
+Un solo link di invito porta tutto il team in Lolly Work. La funzione arriva con la versione successiva alla 1.3.1. [Invita persone](/info/work-invitations.html)

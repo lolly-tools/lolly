@@ -51,4 +51,4 @@ Op de iPhone Duo staat de bediening op de ene helft en je werk op de andere. Ver
 
 ## Nodig een heel team uit
 
-Met één uitnodigingslink haal je een team naar Lolly Work. De link komt met de release na %work{version}. [Mensen uitnodigen](/info/work-invitations.html)
+Met één uitnodigingslink haal je een team naar Lolly Work. De link komt met de release na 1.3.1. [Mensen uitnodigen](/info/work-invitations.html)

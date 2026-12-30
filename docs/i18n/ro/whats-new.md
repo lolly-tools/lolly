@@ -51,4 +51,4 @@ Pe iPhone Duo, controalele sunt pe o jumătate, iar munca ta pe cealaltă. Versi
 
 ## Invită o echipă întreagă
 
-Un singur link de invitație aduce o echipă în Lolly Work. Linkul vine cu versiunea de după %work{version}. [Invită persoane](/info/work-invitations.html)
+Un singur link de invitație aduce o echipă în Lolly Work. Linkul vine cu versiunea de după 1.3.1. [Invită persoane](/info/work-invitations.html)

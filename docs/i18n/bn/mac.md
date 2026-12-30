@@ -3,7 +3,7 @@
 অ্যাপটি অফলাইনে চলে আর Finder থেকে ফাইল খোলে।
 
 ::: cards
-- <!--i:download--> **[Mac-এর জন্য ডাউনলোড করুন](https://github.com/lolly-tools/lolly/releases/download/v1.3.1/Lolly_1.3.1_aarch64.dmg)** সংস্করণ 1.3.1, Apple silicon এবং macOS 13.5 বা তার পরের জন্য।
+- <!--i:download--> **[Mac-এর জন্য ডাউনলোড করুন](https://github.com/lolly-tools/lolly/releases/download/v2.0.0/Lolly_2.0.0_aarch64.dmg)** সংস্করণ 2.0.0, Apple silicon এবং macOS 13.5 বা তার পরের জন্য।
 - <!--i:globe--> **[lolly.tools খুলুন](/)** সবচেয়ে নতুন সংস্করণ, Chrome, Edge, Firefox বা Safari-তে।
 :::
 
@@ -44,7 +44,7 @@
 
 - Intel Mac-এ [সংস্করণ %download{macos-intel}](https://lolli.li/Lolly_1.1.0_x64.dmg) ব্যবহার করা যায়, যা Intel-এর শেষ বিল্ড। এর আর কোনো আপডেট আসে না।
 - স্ক্রিন ক্যাপচার lolly.tools-এ চলে, অ্যাপে নয়।
-- ফাইলের চেকসাম তার [রিলিজ পেজে](https://github.com/lolly-tools/lolly/releases/tag/v1.3.1) আছে।
+- ফাইলের চেকসাম তার [রিলিজ পেজে](https://github.com/lolly-tools/lolly/releases/tag/v2.0.0) আছে।
 - [Apple silicon-এর জন্য সংস্করণ %download{macos}](https://lolli.li/lolly-latest.dmg) lolli.li-তেও আছে।
 
 তথ্যগুলো 30 ডিসেম্বর 2026-এ যাচাই করা হয়েছে।

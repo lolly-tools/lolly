@@ -51,4 +51,4 @@ No iPhone Duo, os controles ficam em uma metade e o seu trabalho na outra. A ver
 
 ## Convide uma equipe inteira
 
-Um único link de convite traz uma equipe para o Lolly Work. O link chega na versão seguinte à %work{version}. [Convide pessoas](/info/work-invitations.html)
+Um único link de convite traz uma equipe para o Lolly Work. O link chega na versão seguinte à 1.3.1. [Convide pessoas](/info/work-invitations.html)

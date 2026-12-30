@@ -3,7 +3,7 @@
 Gumagana offline ang app at nagbubukas ng mga file mula sa Finder.
 
 ::: cards
-- <!--i:download--> **[I-download para sa Mac](https://github.com/lolly-tools/lolly/releases/download/v1.3.1/Lolly_1.3.1_aarch64.dmg)** Bersyon 1.3.1, para sa Apple silicon at macOS 13.5 o mas bago.
+- <!--i:download--> **[I-download para sa Mac](https://github.com/lolly-tools/lolly/releases/download/v2.0.0/Lolly_2.0.0_aarch64.dmg)** Bersyon 2.0.0, para sa Apple silicon at macOS 13.5 o mas bago.
 - <!--i:globe--> **[Buksan ang lolly.tools](/)** Ang pinakabagong bersyon, sa Chrome, Edge, Firefox o Safari.
 :::
 
@@ -44,7 +44,7 @@ Gumagana offline ang app at nagbubukas ng mga file mula sa Finder.
 
 - Magagamit ng mga Intel Mac ang [bersyon %download{macos-intel}](https://lolli.li/Lolly_1.1.0_x64.dmg), ang huling Intel build. Wala na itong mga update.
 - Gumagana ang Screen Capture sa lolly.tools at hindi sa app.
-- Nasa [release page](https://github.com/lolly-tools/lolly/releases/tag/v1.3.1) ang checksum ng file.
+- Nasa [release page](https://github.com/lolly-tools/lolly/releases/tag/v2.0.0) ang checksum ng file.
 - Nasa lolli.li rin ang [bersyon %download{macos}, para sa Apple silicon](https://lolli.li/lolly-latest.dmg).
 
 Na-check ang mga detalye noong 30 Disyembre 2026.

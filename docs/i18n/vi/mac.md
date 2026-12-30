@@ -3,7 +3,7 @@
 Ứng dụng hoạt động ngoại tuyến và mở tệp từ Finder.
 
 ::: cards
-- <!--i:download--> **[Tải cho Mac](https://github.com/lolly-tools/lolly/releases/download/v1.3.1/Lolly_1.3.1_aarch64.dmg)** Phiên bản 1.3.1, cho Apple silicon và macOS 13.5 trở lên.
+- <!--i:download--> **[Tải cho Mac](https://github.com/lolly-tools/lolly/releases/download/v2.0.0/Lolly_2.0.0_aarch64.dmg)** Phiên bản 2.0.0, cho Apple silicon và macOS 13.5 trở lên.
 - <!--i:globe--> **[Mở lolly.tools](/)** Phiên bản mới nhất, trong Chrome, Edge, Firefox hoặc Safari.
 :::
 
@@ -44,7 +44,7 @@
 
 - Máy Mac dùng Intel có thể dùng [phiên bản %download{macos-intel}](https://lolli.li/Lolly_1.1.0_x64.dmg), bản dựng Intel cuối cùng. Bản này không còn được cập nhật.
 - Chụp màn hình chạy tại lolly.tools, không chạy trong ứng dụng.
-- Mã kiểm tra của tệp nằm trên [trang phát hành](https://github.com/lolly-tools/lolly/releases/tag/v1.3.1).
+- Mã kiểm tra của tệp nằm trên [trang phát hành](https://github.com/lolly-tools/lolly/releases/tag/v2.0.0).
 - [Phiên bản %download{macos}, cho Apple silicon](https://lolli.li/lolly-latest.dmg) cũng có trên lolli.li.
 
 Thông tin được kiểm tra ngày 30 tháng 12 năm 2026.

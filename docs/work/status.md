@@ -71,7 +71,7 @@ What Lolly Work %work{version} does, what to check on your own systems before yo
   [Edit this instance from the studio](design-system-administration.md#edit-this-instance-from-the-studio).
 - **Records.** Content Credentials signing, a hash-chained audit log, SIEM forwarding and
   telemetry with dashboards: the web, desktop and mobile apps send usage counts while a member is
-  signed in, unless the policy is `off`. This needs a Lolly release after 1.3.1. See [Audit log](audit.md) and [Telemetry and dashboards](telemetry.md).
+  signed in, unless the policy is `off`. This needs Lolly 2.0. See [Audit log](audit.md) and [Telemetry and dashboards](telemetry.md).
 - **Agents.** Invite an MCP agent to one document, one project or your whole account
   (`/api/v1/me/agents`), under your own identity and current permissions. See
   [Invite an agent](document-agents.md). A service token, narrowed to scopes
@@ -131,9 +131,9 @@ The console's **Monitoring → Connected apps** page lists the Lolly versions th
 clients to a release.
 
 <!--i:eti-calendar-->
-## In the next release
+## New in 2.0
 
-These are finished and come with the release after %work{version}:
+Lolly Work 2.0 adds:
 
 - **Event subscriptions.** Send a receiver what happens to deliveries, renders, approvals, the
   library, brand edits, campaigns, projects and templates, in order and signed, and send any part
@@ -151,7 +151,7 @@ These are finished and come with the release after %work{version}:
 - **More of the console.** Starting values for a tool, and limits on a staff token.
 - **A rule for Content Credentials on one tool.** See [the enforce block](governance.md#the-enforce-block).
 
-Releases 1.2.1 through %work{version} added whole-account agent invitations, first-use experience
+Releases 1.2.1 through 1.3.1 added whole-account agent invitations, first-use experience
 policy, multi-edition campaigns with slice approvals and `.ics` social calendars, HMAC inbound
 webhook triggers, workspace social threads and direct messages, live `google-sheets` and
 `airtable` data sources, Optimizely CMP, Git pull-request and social delivery adapters with
@@ -177,7 +177,8 @@ scheduled Release Packets, and server MP4 and WebM rendering with video Content 
 ## Release history
 
 ::: timeline
-- <!--i:sparkle--> **1.3.1, 23 December 2026.** The current release: publish approved work to social networks, one public address that follows the newest approved version, a shorter admin console and a fix for CVE-2026-133245 in the HTML parser. Four database migrations. [Release notes](https://github.com/lolly-tools/lolly-work/releases/tag/v1.3.1).
+- <!--i:sparkle--> **2.0.0, 31 December 2026.** The current release: one invite link for a whole team, event subscriptions, renders locked to an earlier one, copying a project between instances and signing out one device. Four database migrations. [Release notes](https://github.com/lolly-tools/lolly-work/releases/tag/v2.0.0).
+- <!--i:box--> **1.3.1, 23 December 2026.** Publish approved work to social networks, one public address that follows the newest approved version, a shorter admin console and a fix for CVE-2026-133245 in the HTML parser. Four database migrations. [Release notes](https://github.com/lolly-tools/lolly-work/releases/tag/v1.3.1).
 - <!--i:box--> **1.3.0, 18 December 2026.** Security release: Node.js 26.15.1 in every image, and checks on deeply nested JSON before it is read. [Release notes](https://github.com/lolly-tools/lolly-work/releases/tag/v1.3.0).
 - <!--i:box--> **1.2.8, 17 December 2026.** Safer catalog delivery order on PostgreSQL and full-size shader renders.
 - <!--i:box--> **1.2.7, 16 December 2026.** Design requests to partners limited to the fields you pick.

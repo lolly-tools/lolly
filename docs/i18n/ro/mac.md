@@ -3,7 +3,7 @@
 Aplicația merge offline și deschide fișiere din Finder.
 
 ::: cards
-- <!--i:download--> **[Descarcă pentru Mac](https://github.com/lolly-tools/lolly/releases/download/v1.3.1/Lolly_1.3.1_aarch64.dmg)** Versiunea 1.3.1, pentru cipuri Apple și macOS 13.5 sau mai nou.
+- <!--i:download--> **[Descarcă pentru Mac](https://github.com/lolly-tools/lolly/releases/download/v2.0.0/Lolly_2.0.0_aarch64.dmg)** Versiunea 2.0.0, pentru cipuri Apple și macOS 13.5 sau mai nou.
 - <!--i:globe--> **[Deschide lolly.tools](/)** Cea mai nouă versiune, în Chrome, Edge, Firefox sau Safari.
 :::
 
@@ -44,7 +44,7 @@ Aplicația merge offline și deschide fișiere din Finder.
 
 - Mac-urile cu Intel pot folosi [versiunea %download{macos-intel}](https://lolli.li/Lolly_1.1.0_x64.dmg), ultima pentru Intel. Nu primește actualizări.
 - Screen Capture merge la lolly.tools, dar nu în aplicație.
-- Suma de control a fișierului este pe [pagina versiunii](https://github.com/lolly-tools/lolly/releases/tag/v1.3.1).
+- Suma de control a fișierului este pe [pagina versiunii](https://github.com/lolly-tools/lolly/releases/tag/v2.0.0).
 - [Versiunea %download{macos}, pentru cipuri Apple](https://lolli.li/lolly-latest.dmg) este și pe lolli.li.
 
 Detalii verificate pe 30 decembrie 2026.

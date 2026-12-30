@@ -51,4 +51,4 @@ iPhone Duo'da denetimler bir yarıda, işin diğer yarıda durur. 2.0 sürümü 
 
 ## Bütün ekibi davet et
 
-Tek bir davet bağlantısı bütün ekibi Lolly Work'e getirir. Bağlantı, %work{version} sonrasındaki sürümle geliyor. [Kişileri davet et](/info/work-invitations.html)
+Tek bir davet bağlantısı bütün ekibi Lolly Work'e getirir. Bağlantı, 1.3.1 sonrasındaki sürümle geliyor. [Kişileri davet et](/info/work-invitations.html)

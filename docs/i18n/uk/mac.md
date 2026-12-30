@@ -3,7 +3,7 @@
 Застосунок працює офлайн і відкриває файли з Finder.
 
 ::: cards
-- <!--i:download--> **[Завантажити для Mac](https://github.com/lolly-tools/lolly/releases/download/v1.3.1/Lolly_1.3.1_aarch64.dmg)** Версія 1.3.1, для Apple silicon і macOS 13.5 або новішої.
+- <!--i:download--> **[Завантажити для Mac](https://github.com/lolly-tools/lolly/releases/download/v2.0.0/Lolly_2.0.0_aarch64.dmg)** Версія 2.0.0, для Apple silicon і macOS 13.5 або новішої.
 - <!--i:globe--> **[Відкрити lolly.tools](/)** Найновіша версія, у Chrome, Edge, Firefox або Safari.
 :::
 
@@ -44,7 +44,7 @@
 
 - На комп'ютерах Mac з Intel працює [версія %download{macos-intel}](https://lolli.li/Lolly_1.1.0_x64.dmg), остання для Intel. Вона не отримує оновлень.
 - Screen Capture працює на lolly.tools, а не в застосунку.
-- Контрольна сума файлу є на [сторінці випуску](https://github.com/lolly-tools/lolly/releases/tag/v1.3.1).
+- Контрольна сума файлу є на [сторінці випуску](https://github.com/lolly-tools/lolly/releases/tag/v2.0.0).
 - [Версія %download{macos} для Apple silicon](https://lolli.li/lolly-latest.dmg) є також на lolli.li.
 
 Відомості перевірено 30 грудня 2026 року.

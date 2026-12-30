@@ -263,7 +263,7 @@ If the record does not match when you download the evidence, the answer is `409 
 :::
 
 ::: details Lock a render to an earlier one
-From the release after %work{version}, add `lockTo` with the id of one of your finished renders of the same tool:
+From Lolly Work 2.0, add `lockTo` with the id of one of your finished renders of the same tool:
 
 ```json
 { "toolId": "certificate", "format": "pdf", "inputs": { "firstname": "Ana" }, "lockTo": "rnd_example" }

@@ -215,8 +215,8 @@ A delivery waits for approval when its destination has a chain, then is queued, 
 
 ::: details Retries, history and expiry
 - A retry sends the same copy. If the destination's settings have changed, the answer is `409 DESTINATION_CHANGED` and you start a new delivery. A new password does not count as a change.
-- From the release after %work{version}, a delivery whose server stopped while sending becomes `unresolved` after ten minutes, and the sender is told. Check the destination, because the file may have arrived.
-- From the same release, [`policy.retention.deliveryFileDays`](configuration.md#telemetry-activity-and-retention) deletes the copy after that many days. A retry then answers `410 DELIVERY_FILE_REMOVED`. The record stays.
+- From Lolly Work 2.0, a delivery whose server stopped while sending becomes `unresolved` after ten minutes, and the sender is told. Check the destination, because the file may have arrived.
+- From the same version, [`policy.retention.deliveryFileDays`](configuration.md#telemetry-activity-and-retention) deletes the copy after that many days. A retry then answers `410 DELIVERY_FILE_REMOVED`. The record stays.
 - Each person sees their own deliveries. The audit log records `delivery.created`, `delivery.delivered` and `delivery.failed`, and never a credential.
 - Creating and retrying count against the automation rate limit.
 - If you remove a destination, new sends and retries stop. Files already sent stay where they are.

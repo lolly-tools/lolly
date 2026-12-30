@@ -51,4 +51,4 @@ En el iPhone Duo, los controles están en una mitad y tu trabajo en la otra. La 
 
 ## Invita a todo un equipo
 
-Un solo enlace de invitación lleva a todo un equipo a Lolly Work. Esta función llega con la versión posterior a la %work{version}. [Invitar a personas](/info/work-invitations.html)
+Un solo enlace de invitación lleva a todo un equipo a Lolly Work. Esta función llega con la versión posterior a la 1.3.1. [Invitar a personas](/info/work-invitations.html)

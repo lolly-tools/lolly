@@ -3,7 +3,7 @@
 应用可离线使用，也能从访达打开文件。
 
 ::: cards
-- <!--i:download--> **[下载 Mac 版](https://github.com/lolly-tools/lolly/releases/download/v1.3.1/Lolly_1.3.1_aarch64.dmg)** 1.3.1 版，适用于 Apple 芯片和 macOS 13.5 或更高版本。
+- <!--i:download--> **[下载 Mac 版](https://github.com/lolly-tools/lolly/releases/download/v2.0.0/Lolly_2.0.0_aarch64.dmg)** 2.0.0 版，适用于 Apple 芯片和 macOS 13.5 或更高版本。
 - <!--i:globe--> **[打开 lolly.tools](/)** 最新版本，可在 Chrome、Edge、Firefox 或 Safari 中使用。
 :::
 
@@ -44,7 +44,7 @@
 
 - Intel Mac 可以使用[版本 %download{macos-intel}](https://lolli.li/Lolly_1.1.0_x64.dmg)，这是最后一个 Intel 版本，不再更新。
 - 屏幕捕捉可在 lolly.tools 使用，在应用中不可用。
-- 文件的校验和在它的[发布页面](https://github.com/lolly-tools/lolly/releases/tag/v1.3.1)上。
+- 文件的校验和在它的[发布页面](https://github.com/lolly-tools/lolly/releases/tag/v2.0.0)上。
 - [适用于 Apple 芯片的版本 %download{macos}](https://lolli.li/lolly-latest.dmg) 也可以在 lolli.li 下载。
 
 以上信息核实于 2026 年 12 月 30 日。

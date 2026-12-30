@@ -266,7 +266,7 @@ To revoke a person's links and tokens for good, use the offboarding step in [Acc
 | **Disable access**, or SCIM `active=false` | every session of the person | administrator or your provider |
 | **Sign out everywhere** on a person in the console | every session of the person, who may sign in again | administrator with `grant.edit` |
 | **Sign out everywhere** in Lolly, under **Settings → Workspace** | every session of your own | the person |
-| **Signed in on**, in the console, or `lw users end-session` | one browser or app, from the release after %work{version} | the person, or an administrator |
+| **Signed in on**, in the console, or `lw users end-session` | one browser or app, from Lolly Work 2.0 | the person, or an administrator |
 | **Sign out** | this browser's session | the person |
 | Provider back-channel logout | the sessions from one provider sign-in | your provider ([setup](enterprise-identity.md#2-register-the-client)) |
 | Expiry | the session | automatic |

@@ -13,7 +13,7 @@ A preview cannot restore a project or grant access on another instance. To move 
 <!--i:eti-copy-->
 ## Copy a project to another instance
 
-This comes with the release after %work{version}. You need to see the project on the first
+This needs Lolly Work 2.0. You need to see the project on the first
 instance and be allowed to create projects on the second.
 
 ```sh
