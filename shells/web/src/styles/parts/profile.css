@@ -1225,4 +1225,30 @@ html[data-a11y-motion="reduce"] .profile-view .profile-theme:hover { transform: 
 .org-settings-status.is-error {
   color: hsl(var(--destructive-text));
 }
+
+.profile-app-icons:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  border: 0;
+  min-inline-size: 0;
+  margin: var(--sp-5) 0;
+  padding: 0;
+}
+.profile-app-icons legend { padding: 0; margin-bottom: var(--sp-3); font-weight: 600; }
+.profile-app-icons button {
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-2);
+  background: transparent;
+  color: inherit;
+  padding: var(--sp-2);
+  border: 0;
+  font: inherit;
+  font-size: .875rem;
+  cursor: pointer;
+}
+.profile-app-icons img { border-radius: 22%; }
+.profile-app-icons [aria-pressed="true"] img { outline: 2px solid currentColor; outline-offset: 3px; }
+.profile-app-icons [role="status"]:not(:empty) { flex-basis: 100%; }
 }

@@ -28,7 +28,7 @@
 .lolly-spin__label:empty { display: none; }
 .lolly-spin__mark .lolly-mark__spin-1,
 .lolly-spin__mark .lolly-mark__spin-2,
-.lolly-spin__mark .lolly-mark__spin-3 { transform-origin: 50% 50%; transform-box: fill-box; }
+.lolly-spin__mark .lolly-mark__spin-3 { transform-origin: 50% 50%; transform-box: view-box; }
 .lolly-spin__mark .lolly-mark__spin-1 { animation: lolly-spin-turn 3s linear infinite; }
 .lolly-spin__mark .lolly-mark__spin-2 { animation: lolly-spin-turn 6s linear infinite; }
 .lolly-spin__mark .lolly-mark__spin-3 { animation: lolly-spin-turn 9s linear infinite; }

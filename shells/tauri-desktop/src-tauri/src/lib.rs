@@ -15,6 +15,7 @@ mod desktop_integration;
 mod embedded_assets;
 mod lan_listener;
 mod live_server;
+mod app_icon;
 mod menu;
 mod hid_gamepad;
 mod native_frame;
@@ -147,6 +148,7 @@ fn run_gui(mut context: tauri::Context, search_provider: bool) {
         .menu(|handle| menu::build_menu(handle, &menu::MenuData::default()))
         .on_menu_event(|app, event| menu::handle_event(app, &event))
         .invoke_handler(presentation_windows::main_commands(tauri::generate_handler![
+            app_icon::app_icon,
             // Crash-safe saves for documents and slots (state-fs.ts writes through it).
             atomic_write::write_document_atomic,
             desktop_integration::desktop_poll_events,
@@ -265,6 +267,7 @@ fn run_gui(mut context: tauri::Context, search_provider: bool) {
             #[cfg(feature = "webgpu-probe")]
             webgpu_qualification::setup(app)?;
             presentation_windows::build(app, &windows)?;
+            app_icon::restore(app.handle());
             let handle = app.handle().clone();
             // The Dock icon's menu (plans/321 M1). Its rows arrive with the
             // frontend's first set_menu_data push.

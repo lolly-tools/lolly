@@ -3,7 +3,7 @@
 import { importVectorPaint, vectorContourNodes } from '../../../../engine/src/vector-paint-import.ts';
 import { CSS_DPI, parseDimension, toInches } from '../../../../engine/src/units.ts';
 import { splitVectorPaint } from '../../../../engine/src/vector-paint-parts.ts';
-import { multiplyVectorMatrix, transformVectorPaintPaths, type VectorPaintV1 } from '../../../../engine/src/vector-paint.ts';
+import { multiplyVectorMatrix, transformVectorPaintPaths, type VectorPaintV1, type VectorPaintNode } from '../../../../engine/src/vector-paint.ts';
 import { decodeAuthoredPathsResult, encodeAuthoredPaths } from '../../../../engine/src/geom/authored-url.ts';
 import { pathBounds, pathFromSubPaths } from '../../../../engine/src/geom/path.ts';
 import { parseSvgPath } from '../../../../engine/src/svg-path.ts';
@@ -41,8 +41,17 @@ function clipPart(part: {path: string; paint: VectorPaintV1}, d: string): void {
     {tag:'g',attributes:{'clip-path':`url(#${id})`},children:[part.paint.root]},
   ]} };
 }
+// Match by the admitted source ID, never by DOM position. Definitions,
+// re-used shapes and composited groups need not map one-to-one to rows.
+function pathLabel(node: VectorPaintNode, labels: Map<string,string>): string {
+  if (node.tag === 'defs') return '';
+  if (node.tag === 'path') return labels.get(node.attributes.id ?? '') ?? '';
+  const visible = node.children?.filter(child => child.tag !== 'defs');
+  return visible?.length === 1 ? pathLabel(visible[0]!, labels) : '';
+}
+
 /** Every output contains editable paths; unsupported artwork throws before any write. */
-export function svgImagePaths(markup: string, source: Box, cfg: SvgImageFields): Box[] {
+export function svgImagePaths(markup: string, source: Box, cfg: SvgImageFields, names?: string[]): Box[] {
   if (markup.length > 1_000_000) throw new Error('This SVG is too large to unpack into editable paths.');
   if (truth(source.locked)) throw new Error('Unlock this image before unpacking its layers.');
   if (source.linkOf || source[cfg.clipField ?? 'clip']) throw new Error('Remove this image’s media link or clipping reference before unpacking it.');
@@ -53,6 +62,13 @@ export function svgImagePaths(markup: string, source: Box, cfg: SvgImageFields):
   if (bg && !['none','transparent'].includes(bg)) throw new Error('Remove the image’s background fill before unpacking its layers.');
   const doc = parser(markup), root = doc.documentElement;
   if (root.localName !== 'svg' || doc.querySelector('parsererror')) throw new Error('This image is not a readable SVG.');
+  const labels = new Map<string,string>();
+  if (names) {
+    for (const el of root.querySelectorAll('[id]')) {
+      const label = (el.getAttribute('data-name') || el.getAttribute('inkscape:label') || '').trim();
+      if (label && label.length <= 96 && !/[<>\p{Cc}\p{Cf}]/u.test(label)) labels.set('vector-' + el.id, label);
+    }
+  }
   for (const element of root.querySelectorAll('metadata,title,desc')) element.remove();
   for (const element of [root, ...root.querySelectorAll('*')]) for (const attribute of [...element.attributes]) {
     if (attribute.name.startsWith('data-') || attribute.name.startsWith('aria-') || ['role','focusable'].includes(attribute.name)
@@ -102,6 +118,7 @@ export function svgImagePaths(markup: string, source: Box, cfg: SvgImageFields):
   const shape = String(source[cfg.shapeField ?? 'shape'] ?? 'rect');
   const radius = shape === 'pill' ? Math.min(w,h)/2 : shape === 'rounded' ? Math.min(Math.min(w,h)/2, Math.max(0, Number(source[cfg.radiusField ?? 'radius']) || 0)) : 0;
   return parts.map(part => {
+    names?.push(pathLabel(part.paint.root, labels));
     const decoded = decodeAuthoredPathsResult(part.path);
     if (!Array.isArray(decoded)) throw new Error('The SVG has invalid editable geometry.');
     const visible = transformVectorPaintPaths(decoded, part.paint);

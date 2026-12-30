@@ -5,6 +5,7 @@ mod atomic_write;
 mod embedded_assets;
 mod page_scroll;
 mod photos;
+mod app_icon;
 mod icloud;
 mod native_view_tabs;
 #[cfg(target_os = "ios")]
@@ -282,6 +283,7 @@ pub fn run() {
     }
     tauri::Builder::default()
         .plugin(tauri_plugin_fs::init())
+        .plugin(app_icon::init())
         .plugin(tauri_plugin_lolly_auth::init())
         .plugin(tauri_plugin_lolly_fold::init())
         .plugin(native_view_tabs::init())
@@ -292,6 +294,7 @@ pub fn run() {
         // queue is the second. Remote HTTP is a bounded command rather than a
         // webview-visible plugin; everything else is fs or the shared bridge.
         .invoke_handler(mobile_commands(tauri::generate_handler![
+            app_icon::app_icon,
             atomic_write::write_document_atomic,
             site_fetch::site_fetch,
             remote_fetch::remote_fetch,

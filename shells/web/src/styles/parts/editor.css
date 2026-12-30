@@ -348,7 +348,7 @@ html:has(.tool-view.is-chrome-hidden) .edge-dock-drop { display: none !important
    Andy's "minus animation unless hover". */
 .fc-btn-lolly svg .lolly-mark__spin-1,
 .fc-btn-lolly svg .lolly-mark__spin-2,
-.fc-btn-lolly svg .lolly-mark__spin-3 { transform-origin: 50% 50%; transform-box: fill-box; }
+.fc-btn-lolly svg .lolly-mark__spin-3 { transform-origin: 50% 50%; transform-box: view-box; }
 .fc-btn-lolly:hover svg .lolly-mark__spin-1,
 .fc-btn-lolly:focus-visible svg .lolly-mark__spin-1 { animation: fc-lolly-spin 2.4s linear infinite; }
 .fc-btn-lolly:hover svg .lolly-mark__spin-2,

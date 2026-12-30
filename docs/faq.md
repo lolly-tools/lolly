@@ -144,6 +144,8 @@ They are in a private repository, because they contain SUSE's trademarks. A publ
 
 Lime, mint or apple, depending on who you ask.
 
+[The Lolly mark](/info/lolly-demo.html#the-mark) · Hand crafted by Andy Fitzsimon, permutations built with AI.
+
 ## What does Lolly mean by content sovereignty?
 
 You control how your content is made, stored and moved, and which systems it goes through. [Content sovereignty](/info/content-sovereignty.html) explains each control and its limits.

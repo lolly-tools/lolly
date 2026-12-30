@@ -12,7 +12,9 @@ test('both authored logo variants survive HTML insertion with gradients and spin
   assert.equal(ids.size, doc.querySelectorAll('[id]').length, 'variant IDs cannot collide');
   for (const name of ['primary', 'reverse']) {
     const variant = doc.querySelector(`.lolly-mark__${name}`)!;
-    assert.ok(variant.querySelectorAll('path').length > 10, 'artwork must not be swallowed by a style element');
+    assert.equal(variant.querySelectorAll('path').length, 9, 'three spirals and six stationary reflections');
+    assert.equal(variant.querySelectorAll('circle').length, 12, 'base, cast shadow, rim and key light per ring');
+    assert.equal(variant.querySelectorAll('g[style="mix-blend-mode:screen"] > path').length, 6);
     assert.equal(variant.querySelectorAll('[class^="lolly-mark__spin-"]').length, 3);
     assert.ok(variant.querySelectorAll('radialGradient, linearGradient').length > 10);
     for (const el of variant.querySelectorAll('*')) {

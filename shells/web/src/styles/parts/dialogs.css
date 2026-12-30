@@ -75,7 +75,7 @@
 .view-loading-status { margin: 0; font-size: var(--fs-md); line-height: 1.5; color: var(--ui-color-text-muted); }
 .view-loading-mark .lolly-mark__spin-1,
 .view-loading-mark .lolly-mark__spin-2,
-.view-loading-mark .lolly-mark__spin-3 { transform-origin: 50% 50%; transform-box: fill-box; }
+.view-loading-mark .lolly-mark__spin-3 { transform-origin: 50% 50%; transform-box: view-box; }
 .view-loading-mark .lolly-mark__spin-1 { animation: view-loading-spin 2.4s linear infinite; }
 .view-loading-mark .lolly-mark__spin-2 { animation: view-loading-spin 4.6s linear infinite reverse; }
 .view-loading-mark .lolly-mark__spin-3 { animation: view-loading-spin 7s linear infinite; }

@@ -67,7 +67,7 @@
       "name": "Lolly Mark - Primary",
       "description": "The Lolly swirl mark, full colour, for light backgrounds. The blank starter's default logo (square, so it serves both the horizontal and vertical slots). Replace it with your own in the #/start Brand studio.",
       "type": "vector",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "tier": "core",
       "tags": [
         "logo",
@@ -80,8 +80,8 @@
         {
           "format": "svg",
           "url": "/catalog/assets/lolly/logo/primary.svg",
-          "checksum": "sha256-nzoCn5xty8mlLv3OGfW3IxDsH/sAeSjQeCmxP68r4o0=",
-          "size": 19263
+          "checksum": "sha256-va/pyXwvBArV3erTNKsNbhLEu2DND6f+zWwu6298Iv4=",
+          "size": 19532
         }
       ],
       "added": "2026-08-23",
@@ -121,7 +121,7 @@
       "name": "Lolly Mark - Reverse",
       "description": "The Lolly swirl mark, full colour, for dark backgrounds. The starter's default reverse logo, and the dark-mode variant of the app icon.",
       "type": "vector",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "tier": "core",
       "tags": [
         "logo",
@@ -134,8 +134,8 @@
         {
           "format": "svg",
           "url": "/catalog/assets/lolly/logo/reverse.svg",
-          "checksum": "sha256-EcV12TmKIWchQaXcBxvwnKmNu/G9QhhxINc7qHlsSTE=",
-          "size": 20085
+          "checksum": "sha256-yvqFLH2G9rCdkXDMOcA/4wZ6WPJz1MSNUwh5TbB19Bo=",
+          "size": 19532
         }
       ],
       "added": "2026-08-23",
@@ -175,7 +175,7 @@
       "name": "Lolly Mark - Mono",
       "description": "The Lolly swirl mark, one colour, for light backgrounds. The starter's default mono logo.",
       "type": "vector",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "tier": "core",
       "tags": [
         "logo",
@@ -188,8 +188,8 @@
         {
           "format": "svg",
           "url": "/catalog/assets/lolly/logo/mono.svg",
-          "checksum": "sha256-QldS2GJMWVYrRMjczL4dT/9cnpAE22L5imCyiIrMYWU=",
-          "size": 17491
+          "checksum": "sha256-7O+CmfC/Hv7s45JZTOrDL+ocvQgHeR13q4OxE/Bd+uI=",
+          "size": 8388
         }
       ],
       "added": "2026-08-23",
@@ -229,7 +229,7 @@
       "name": "Lolly Mark - Mono reverse",
       "description": "The Lolly swirl mark, one colour, for dark backgrounds. The starter's default mono reverse logo.",
       "type": "vector",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "tier": "core",
       "tags": [
         "logo",
@@ -242,8 +242,8 @@
         {
           "format": "svg",
           "url": "/catalog/assets/lolly/logo/mono-reverse.svg",
-          "checksum": "sha256-N5RHuEXHDVEibQGnZH89MvG3ge+HlfLuocE2Z+7UAfg=",
-          "size": 15240
+          "checksum": "sha256-5P6GyQMHOasDoDADCuWzbWjseJ+ZFfSXBiCs2C8d/rY=",
+          "size": 8428
         }
       ],
       "added": "2026-08-23",
@@ -418,7 +418,7 @@
       "name": "Lolly Spin (animated)",
       "description": "The Lolly swirl as a self-contained animated SVG - three nested spirals rotating at a calm 9/18/27s cadence (the mark's own motion, slowed for comfort) with a slow hue drift on a brand-tinted gradient, calmed under prefers-reduced-motion. The swirl and the background inherit the active brand's colours when placed live, and it makes a handy default subject for testing filters, grading and animation. A removable example - delete it any time.",
       "type": "vector",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "tier": "core",
       "tags": [
         "animation",
@@ -434,10 +434,10 @@
         {
           "format": "svg",
           "url": "/catalog/assets/lolly/demo/lolly-spin.svg",
-          "checksum": "sha256-8n81vq90bBgKRikvEP2SAuRWGlEal2AOeczJ/bfqkcM=",
+          "checksum": "sha256-UPH7AFVU0Vp/XySSz1kCGh03Oi88FSVIC5CC4G42vmk=",
           "width": 542,
           "height": 542,
-          "size": 13386
+          "size": 17882
         }
       ],
       "added": "2026-08-10"
