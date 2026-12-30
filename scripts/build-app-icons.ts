@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: MPL-2.0
 /**
- * App icons use the shared vector candy. Signed web SVGs, document bindings
- * and the documentation hero keep their authored source and provenance.
+ * App icons use the shared vector candy. The signed SVG editions
+ * are maintained by scripts/gen-candy-assets.ts.
  * Run pnpm run icons to regenerate.
  *
  * The source is a vector, so we first rasterise it to a transparent master through our OWN
@@ -37,7 +37,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp, { type Color } from 'sharp';
-import { candyMark, dark, iconStyles, radii, ribbons } from './lib/candy-mark.ts';
+import { candyMark, centre, dark, iconStyles, radii, ribbons, type CandyLook } from './lib/candy-mark.ts';
 import { createSvgRasterizer, type SvgRasterizer } from './lib/rasterize-svg-browser.ts';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -73,22 +73,51 @@ const MASTER = 1024;
 const PINE = { r: 12, g: 50, b: 44, alpha: 1 };        // #0c322c
 const TRANSPARENT = { r: 0, g: 0, b: 0, alpha: 0 };
 
-/** iOS home-screen icon: opaque field, the mark OVERSIZED past the canvas (`bleed` > 1,
- *  owner call 2026-08-22: the swirl reads stronger filling the squircle edge to edge),
- *  cropped back to the square, alpha stripped (iOS icons allow none). */
-async function iosIconPng(master: Buffer, size: number, bleed: number, background: Color): Promise<Buffer> {
-  const inner = Math.round(size * bleed);
-  const mark = await sharp(master)
-    .resize(inner, inner, { fit: 'contain', background: TRANSPARENT })
-    .png()
-    .toBuffer();
-  const off = Math.floor((inner - size) / 2);
-  const cropped = await sharp(mark).extract({ left: off, top: off, width: size, height: size }).png().toBuffer();
-  return sharp({ create: { width: size, height: size, channels: 4, background } })
-    .composite([{ input: cropped, gravity: 'center' }])
-    .removeAlpha()
-    .png()
-    .toBuffer();
+/** Inscribe the whole square in the outer ring. Leave a pixel of bleed for
+ * antialiasing even at the four extreme corners. Rasterise at the final size
+ * so the centre curl stays crisp. Never hide an uncovered pixel with a fill. */
+async function iosIconPng(renderer: SvgRasterizer, look: CandyLook): Promise<Buffer> {
+  const side = Math.SQRT2 * radii[0] * (1 - 2 / MASTER);
+  const origin = centre - side / 2;
+  const svg = candyMark(look).replace('viewBox="0 0 285.75 285.75"',
+    `viewBox="${origin} ${origin} ${side} ${side}"`);
+  const png = await renderer.rasterize(svg, { width: MASTER, height: MASTER, background: 'transparent' });
+  if (!(await sharp(png).stats()).isOpaque) throw new Error('iOS candy does not cover the canvas');
+  return sharp(png).removeAlpha().png().toBuffer();
+}
+
+async function replacePngSizes(dir: string, master: Buffer, match: RegExp) {
+  for (const name of readdirSync(dir).filter(name => match.test(name))) {
+    const file = join(dir, name);
+    const { width, height } = await sharp(file).metadata();
+    if (!width || !height) throw new Error('Missing icon size: ' + file);
+    writeFileSync(file, await sharp(master).resize(width, height, { fit: 'cover' }).png().toBuffer());
+  }
+}
+
+async function appleCopies(master: Buffer, appSet: string) {
+  const mobile = resolve(ROOT,'shells/tauri-mobile');
+  for(const dir of [appSet, join(mobile,'src-tauri/icons/ios'), resolve(ROOT,'shells/tauri-desktop/src-tauri/icons/ios')])
+    await replacePngSizes(dir, master, /^AppIcon-.*x.*@.*\.png$/);
+  await replacePngSizes(join(mobile,'ios-extensions/LollyMessages/Assets.xcassets/iMessage App Icon.stickersiconset'),master,/^icon-.*\.png$/);
+  await sharp(master).resize(180).toFile(resolve(ROOT,'shells/web/public/icons/apple-touch-icon.png'));
+}
+
+async function androidCopies(android: string, master: Buffer) {
+  const tile = '<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="285.75" android:viewportHeight="285.75">\n' +
+    ribbons.map(d => '  <path android:fillColor="#FFFFFFFF" android:pathData="'+d+'"/>').join('\n') +
+    '\n</vector>\n';
+  writeFileSync(join(android,'drawable/ic_qs_lolly.xml'),tile);
+  for (const base of [android, ...['desktop','mobile'].map(shell=>resolve(ROOT,'shells/tauri-'+shell+'/src-tauri/icons/android'))]) {
+    for(const dir of readdirSync(base).filter(name=>/^mipmap-[a-z]+dpi$/.test(name))) {
+      const path = join(base,dir);
+      await replacePngSizes(path,master,/^ic_launcher(_round)?\.png$/);
+      const foreground = join(path,'ic_launcher_foreground.png');
+      const { width } = await sharp(foreground).metadata();
+      if (!width) throw new Error('Missing launcher size: '+foreground);
+      writeFileSync(foreground,await iconPng(master,width,TRANSPARENT,0.18));
+    }
+  }
 }
 
 /** Square PNG buffer of the master at `size`, `contain`-fit on `bg`, inset by `pad` (0..0.5). */
@@ -192,19 +221,24 @@ async function buildChoices(renderer: SvgRasterizer) {
   const colors=[];
   for (const [id,look] of Object.entries(iconStyles)) {
     const light=await render(candyMark(look.light));
-    const dark=await render(candyMark(look.dark));
+    const lightIcon = await iosIconPng(renderer, look.light);
+    const darkIcon = await iosIconPng(renderer, look.dark);
     const field=id==='spearmint'?'#033633':look.light.base;
     const setDir=join(apple,look.name+'.appiconset');
     const images=[];
     for(const variant of ['light','dark','tinted']){
       const filename=variant==='light'?'AppIcon-512@2x.png':'AppIcon-1024-'+variant+'.png';
-      const pixels=await iosIconPng(variant==='light'?light:dark,1024,1.16,variant==='light'?field:look.dark.base);
+      const pixels=variant==='light'?lightIcon:darkIcon;
       put(join(setDir,filename),variant==='tinted'?await sharp(pixels).greyscale().png().toBuffer():pixels);
       images.push({...(variant==='light'?{}:{appearances:[{appearance:'luminosity',value:variant}]}),filename,idiom:'universal',platform:'ios',size:'1024x1024'});
     }
     put(join(setDir,'Contents.json'),JSON.stringify({images,info:{author:'xcode',version:1}},null,2));
     put(resolve(ROOT,'shells/tauri-desktop/src-tauri/icons/'+id+'.png'),await iconPng(light,512,TRANSPARENT));
-    put(resolve(ROOT,'shells/web/public/icons/'+id+'.png'),await iosIconPng(light,128,1.16,field));
+    put(resolve(ROOT,'shells/web/public/icons/'+id+'.png'),await sharp(lightIcon).resize(128).png().toBuffer());
+    if(id==='spearmint') {
+      await appleCopies(lightIcon,setDir);
+      await androidCopies(android,light);
+    }
     const launcher='candy_'+id;
     colors.push('  <color name="'+launcher+'_field">'+field+'</color>');
     put(join(android,'mipmap-xxxhdpi/'+launcher+'.png'),await iconPng(light,192,TRANSPARENT));
@@ -239,7 +273,7 @@ async function main(): Promise<void> {
     return;
   }
   let master: Buffer;
-  // Leave the signed docs hero and document bindings on their authored mark.
+  // Use the editable signed primary for the hero and document bindings.
   const PRIMARY = resolve(ROOT, 'icon-primary.svg');
   let primaryMaster: Buffer | null = null;
   let reverseMaster: Buffer;
@@ -260,17 +294,19 @@ async function main(): Promise<void> {
   copyFileSync(SOURCE, resolve(ROOT, 'shells/web/public/icon.svg'));
   console.log('✓ shells/web/public/icon.svg (signed source, verbatim copy)');
   // The component library uses the primary mark as its profile-independent artwork.
-  if (existsSync(PRIMARY)) copyFileSync(PRIMARY, resolve(ROOT, 'shells/web/public/icon-primary.svg'));
+  for(const file of ['icon-primary.svg','icon-reverse.svg']) copyFileSync(resolve(ROOT,file),resolve(ROOT,'shells/web/public',file));
 
   // ── Web PWA icons + apple-touch. ──
   const webIcons = resolve(ROOT, 'shells/web/public/icons');
   mkdirSync(webIcons, { recursive: true });
   // "any"-purpose icons keep the round mark transparent (the launcher frames it);
-  // maskable + apple-touch are opaque pine with the mark inset into the safe zone.
+  // The maskable PWA icon keeps the safe zone. Apple touch uses the iOS crop.
   writeFileSync(join(webIcons, 'icon-192.png'), await iconPng(master, 192, TRANSPARENT));
   writeFileSync(join(webIcons, 'icon-512.png'), await iconPng(master, 512, TRANSPARENT));
   writeFileSync(join(webIcons, 'icon-512-maskable.png'), await iconPng(master, 512, PINE, 0.14));
-  writeFileSync(join(webIcons, 'apple-touch-icon.png'), await iconPng(master, 180, PINE, 0.06));
+  await replacePngSizes(resolve(ROOT,'shells/chrome-extension/icons'),master,/^icon-\d+\.png$/);
+  await replacePngSizes(resolve(ROOT,'shells/tauri-desktop/flatpak'),master,/^icon-\d+\.png$/);
+  await sharp(master).resize(512).toFile(resolve(ROOT,'integrations/claude/lolly/.claude-plugin/icon.png'));
   console.log('✓ web icons (192, 512, 512-maskable, apple-touch)');
 
   // ── Docs hero still - a static frame of the 3-D primary mark. ──

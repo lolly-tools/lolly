@@ -107,3 +107,56 @@ test('Design edition ungroups into three editable rings without blend modes or t
     }
   }
 });
+
+test('every signed edition credits the hand craft and discloses the AI permutations', async () => {
+  const { verifyC2pa } = await import('../engine/src/c2pa-verify.ts');
+  const { pemToDer } = await import('../engine/src/x509.ts');
+  const { CA_ROOT_PEM } = await import('../shells/web/src/ca-root.ts');
+  const credit = 'Hand crafted by Andy Fitzsimon, permutations built with AI';
+  for (const file of [
+    'icon.svg',
+    'icon-primary.svg',
+    'icon-reverse.svg',
+    'icon-mono-primary.svg',
+    'icon-mono-reverse.svg',
+    'brands/lolly-demo/catalog/assets/lolly/demo/lolly-spin.svg',
+  ]) {
+    const data = readFileSync(new URL('../' + file, import.meta.url));
+    assert.ok(xml(data.toString()).querySelector('metadata')?.textContent?.includes(credit), file);
+    const info = await verifyC2pa(new Uint8Array(data), { trustAnchors: [pemToDer(CA_ROOT_PEM)] });
+    assert.equal(info.state, 'valid', file);
+    assert.ok(info.trusted && info.delivered, file);
+    assert.equal(info.author?.name, 'Andy Fitzsimon');
+    assert.equal(info.licence?.credit, credit);
+    assert.equal(info.aiDisclosure?.modelName, 'OpenAI Codex');
+  }
+});
+
+test('all nine iOS icons have shaded candy at each corner and no alpha channel', async () => {
+  const { default: sharp } = await import('sharp');
+  for (const look of Object.values(iconStyles)) {
+    const dir = new URL(
+      '../shells/tauri-mobile/src-tauri/gen/apple/Assets.xcassets/' + look.name + '.appiconset/',
+      import.meta.url
+    );
+    for (const { filename } of JSON.parse(readFileSync(new URL('Contents.json', dir), 'utf8'))
+      .images) {
+      const icon = sharp(readFileSync(new URL(filename, dir)));
+      const { width, height, hasAlpha } = await icon.metadata();
+      assert.deepEqual([width, height, hasAlpha], [1024, 1024, false]);
+      for (const left of [0, 1000])
+        for (const top of [0, 1000]) {
+          const pixels = await icon
+            .clone()
+            .extract({ left, top, width: 24, height: 24 })
+            .greyscale()
+            .raw()
+            .toBuffer();
+          assert.ok(
+            new Set(pixels).size > 2,
+            look.name + '/' + filename + ' has a flat corner at ' + left + ',' + top
+          );
+        }
+    }
+  }
+});

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
-// Production geometry derived from Andy's signed icon-primary.svg. Keep the
-// signed originals intact: these derived paths have their own provenance.
+// Hand crafted by Andy Fitzsimon, permutations built with AI.
+// The signed SVGs, app icons, UI and shutter all use this geometry.
 export const centre = 142.875;
 export const radii = [134.875, 80.325, 39.525] as const;
 const round = (n: number) => Number(n.toFixed(5));
