@@ -38,6 +38,11 @@ function limit(start: Slider, delta: number) {
   const rounded = min + Math.round((value + delta - min) / step) * step;
   return Math.max(min, Math.min(max, Number(rounded.toFixed(8))));
 }
+function styleTarget(el: Element | null | undefined, fallback: SVGSVGElement): SVGElement | HTMLElement {
+  const win = fallback.ownerDocument.defaultView;
+  if (el && win && (el instanceof win.SVGElement || el instanceof win.HTMLElement)) return el;
+  return fallback;
+}
 function wrapOrbit(value: number, step: number): number {
   const wrapped = ((((value + 180) % 360) + 360) % 360) - 180;
   const snapped = Math.round(wrapped / step) * step;
@@ -159,7 +164,7 @@ export function wirePose(canvas: HTMLElement, host: Host) {
     const startVal = { ...vec.value };
     const startX = Number(startVal.x ?? 0);
     const startY = Number(startVal.y ?? 0);
-    const previewEl = (rig.querySelector('image')?.parentElement as unknown as HTMLElement | null) ?? rig;
+    const previewEl = styleTarget(rig.querySelector('image')?.parentElement, rig);
     const origStyle = previewEl.style.transform;
     const view = canvas.ownerDocument.defaultView!;
     const events = new view.AbortController();
@@ -249,7 +254,7 @@ export function wirePose(canvas: HTMLElement, host: Host) {
     const first = host.control(orbitId);
     const second = host.control(elevId);
     if (!first || !second || !(first.step > 0) || !(second.step > 0)) return false;
-    const imgEl = (rig.querySelector('image') as unknown as HTMLElement | null) ?? rig;
+    const imgEl = styleTarget(rig.querySelector('image'), rig);
     const origTransform = imgEl.style.transform;
     const origOrigin = imgEl.style.transformOrigin;
     const view = canvas.ownerDocument.defaultView!;
