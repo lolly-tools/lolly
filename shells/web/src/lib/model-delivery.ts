@@ -39,9 +39,22 @@ export async function downloadVerifiedModel(file: ModelFileIdentity, fetchUrl: s
   for (let attempt = 0; attempt < 2; attempt++) {
     signal?.throwIfAborted();
     const headers: Record<string, string> = {};
-    if (prefix.length && tag) { headers.range = `bytes=${prefix.length}-`; headers['if-range'] = tag; }
-    const response = await fetcher(fetchUrl, { headers, signal, cache: 'no-cache' });
-    if (response.status === 416 && prefix.length) { prefix = new Uint8Array(0); tag = undefined; await partialCache?.delete(partialKey).catch(() => {}); continue; }
+    const resuming = prefix.length > 0 && !!tag;
+    if (resuming) { headers.range = `bytes=${prefix.length}-`; headers['if-range'] = tag!; }
+    let response: Response;
+    try {
+      response = await fetcher(fetchUrl, { headers, signal, cache: 'no-cache' });
+    } catch (error) {
+      // Cross-origin hosts that reject OPTIONS preflight for If-Range/Range (e.g. HTTP 405)
+      // fail the resumed fetch outright; fall back once to a simple GET from byte 0.
+      // Keep the saved partial until the fallback responds so a genuine offline failure
+      // does not discard resumable bytes.
+      if (resuming && attempt === 0 && !signal?.aborted) { prefix = new Uint8Array(0); tag = undefined; continue; }
+      throw error;
+    }
+    if (resuming && attempt === 0 && (response.status === 416 || response.status === 400 || response.status === 405 || response.status === 501)) {
+      prefix = new Uint8Array(0); tag = undefined; await partialCache?.delete(partialKey).catch(() => {}); continue;
+    }
     if (!response.ok || (response.headers.get('content-type') ?? '').includes('text/html')) {
       // `missing`: the server answered and does not have the file (404, 410, or
       // its app page in place of the file), as opposed to a failure on the way.
