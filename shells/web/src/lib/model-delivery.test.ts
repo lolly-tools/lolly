@@ -85,3 +85,53 @@ test('a truncated stream cannot pass verification even when the missing tail is 
   const identity = { ...file, size: 4, sha256: createHash('sha256').update(padded).digest('hex') };
   await assert.rejects(downloadVerifiedModel(identity, file.url, { fetcher: async () => new Response(padded.slice(0, 2)) }), /integrity/);
 });
+
+test('a CORS or HTTP refusal on a resumed fetch falls back cleanly to a full byte-0 download', async () => {
+  const url = 'https://models.test/model';
+  for (const refuse of [
+    async () => { throw new TypeError('Failed to fetch'); },
+    async () => new Response('method not allowed', { status: 405 }),
+    async () => new Response('range not satisfiable', { status: 416 }),
+  ]) {
+    const cache = new MemoryCache();
+    await cache.put(url, new Response(bytes.slice(0, 5), { headers: { etag: '"same-entity"', 'x-lolly-model-sha256': file.sha256 } }));
+    let calls = 0;
+    const result = await downloadVerifiedModel(file, url, {
+      partialCache: cacheAsApi(cache),
+      fetcher: async (_input, init) => {
+        if (++calls === 1) {
+          assert.deepEqual(init?.headers, { range: 'bytes=5-', 'if-range': '"same-entity"' });
+          return refuse();
+        }
+        assert.deepEqual(init?.headers, {});
+        return new Response(bytes, { headers: { etag: '"same-entity"' } });
+      },
+    });
+    assert.equal(calls, 2);
+    assert.deepEqual(new Uint8Array(result.bytes), bytes);
+    assert.equal(cache.entries.size, 0);
+  }
+});
+
+test('an aborted resume does not retry, and an offline fallback preserves the cached partial', async () => {
+  const url = 'https://models.test/model';
+  const cache = new MemoryCache();
+  await cache.put(url, new Response(bytes.slice(0, 5), { headers: { etag: '"same-entity"', 'x-lolly-model-sha256': file.sha256 } }));
+  const controller = new AbortController();
+  let calls = 0;
+  await assert.rejects(downloadVerifiedModel(file, url, {
+    partialCache: cacheAsApi(cache),
+    signal: controller.signal,
+    fetcher: async () => { calls++; controller.abort(new DOMException('aborted', 'AbortError')); throw new TypeError('aborted'); },
+  }), /aborted/);
+  assert.equal(calls, 1);
+  assert.equal(cache.entries.size, 1);
+
+  calls = 0;
+  await assert.rejects(downloadVerifiedModel(file, url, {
+    partialCache: cacheAsApi(cache),
+    fetcher: async () => { calls++; throw new TypeError('offline'); },
+  }), /offline/);
+  assert.equal(calls, 2);
+  assert.equal(cache.entries.size, 1);
+});
