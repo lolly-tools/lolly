@@ -2,7 +2,7 @@
   "id": "event-kit",
   "name": "Event kit",
   "category": "Events",
-  "description": "A poster, square post and story for a jazz season.",
+  "description": "A poster, square post and story for a jazz season. In Batch, Event kit links the details and adds a QR code.",
   "values": {
     "boxes": [
       {
