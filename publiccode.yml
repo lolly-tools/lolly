@@ -3,8 +3,8 @@ publiccodeYmlVersion: "0"
 name: Lolly
 url: "https://github.com/lolly-tools/lolly"
 landingURL: "https://lolly.tools"
-softwareVersion: "1.2.2"
-releaseDate: "2026-11-23"
+softwareVersion: "2.0.0"
+releaseDate: "2026-12-30"
 logo: icon.svg
 
 platforms:
