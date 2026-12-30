@@ -294,7 +294,7 @@
 .ask-send-mark svg { display: block; width: 100%; height: 100%; }
 .ask-send-mark .lolly-mark__spin-1,
 .ask-send-mark .lolly-mark__spin-2,
-.ask-send-mark .lolly-mark__spin-3 { transform-origin: 50% 50%; transform-box: fill-box; }
+.ask-send-mark .lolly-mark__spin-3 { transform-origin: 50% 50%; transform-box: view-box; }
 .ask-send:hover .ask-send-mark .lolly-mark__spin-1,
 .ask-send:focus-visible .ask-send-mark .lolly-mark__spin-1 { animation: ask-mark-spin 2.4s linear infinite; }
 .ask-send:hover .ask-send-mark .lolly-mark__spin-2,

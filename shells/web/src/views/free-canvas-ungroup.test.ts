@@ -386,3 +386,18 @@ test('a failed second SVG cannot partially replace the first image in a multi-se
   try{await requestPaths(f);assert.equal(f.writes(),0);assert.deepEqual(f.boxes(),[first,second]);assert.ok(!f.stageEl.querySelector('[data-confirm-yes]'));assert.match(f.stageEl.textContent||'',/could not be unpacked/);}
   finally{readSvg=async()=>new Response(String((globalThis as Record<string,unknown>).__ungroupSvg));f.destroy();}
 });
+
+test('unpack preserves explicit vector layer labels by id and ignores control characters', async () => {
+  (globalThis as Record<string, unknown>).__ungroupSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+    <g id="ring" data-name="Ring"><path id="first" data-name="Outer ring stripe 1" d="M10 10H20V20Z"/>
+    <path id="second" data-name="Bad&#10;label" d="M30 30H60V60Z"/></g></svg>`;
+  const f = mount([box({image:svgRef(),name:'Logo'})],pathCfg());
+  try {
+    await requestPaths(f);
+    click(f.stageEl.querySelector('[data-confirm-yes]')!);
+    await settle();
+    assert.equal(f.writes(),1);
+    assert.equal(f.boxes()[0]?.name,'Outer ring stripe 1');
+    assert.equal(f.boxes()[1]?.name,'Logo: path 2');
+  } finally { f.destroy(); }
+});

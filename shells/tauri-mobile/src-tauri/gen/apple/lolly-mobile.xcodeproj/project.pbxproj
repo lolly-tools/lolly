@@ -14,6 +14,7 @@
 		1DF662B9C1973B90AB94E015 /* LiquidGlassTabs.swift in Sources */ = {isa = PBXBuildFile; fileRef = 467668E52924C2EB821D0A3E /* LiquidGlassTabs.swift */; };
 		20A1B2C3D4E5F60718293A4B /* OsAiBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21A1B2C3D4E5F60718293A4B /* OsAiBridge.swift */; };
 		20A1B2C3D4E5F60718293A4C /* ICloudBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21A1B2C3D4E5F60718293A4C /* ICloudBridge.swift */; };
+		20A1B2C3D4E5F60718293A8F /* AppIcon.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21A1B2C3D4E5F60718293A8F /* AppIcon.swift */; };
 		30A1B2C3D4E5F60718293A4B /* OutputSceneBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31A1B2C3D4E5F60718293A4B /* OutputSceneBridge.swift */; };
 		22A1B2C3D4E5F60718293A4B /* AppShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23A1B2C3D4E5F60718293A4B /* AppShortcuts.swift */; };
 		24A1B2C3D4E5F60718293A4B /* CoreImage.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 25A1B2C3D4E5F60718293A4B /* CoreImage.framework */; };
@@ -106,6 +107,7 @@
 		467668E52924C2EB821D0A3E /* LiquidGlassTabs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiquidGlassTabs.swift; sourceTree = "<group>"; };
 		21A1B2C3D4E5F60718293A4B /* OsAiBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OsAiBridge.swift; sourceTree = "<group>"; };
 		21A1B2C3D4E5F60718293A4C /* ICloudBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ICloudBridge.swift; sourceTree = "<group>"; };
+		21A1B2C3D4E5F60718293A8F /* AppIcon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppIcon.swift; sourceTree = "<group>"; };
 		31A1B2C3D4E5F60718293A4B /* OutputSceneBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OutputSceneBridge.swift; sourceTree = "<group>"; };
 		23A1B2C3D4E5F60718293A4B /* AppShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppShortcuts.swift; sourceTree = "<group>"; };
 		25A1B2C3D4E5F60718293A4B /* CoreImage.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreImage.framework; path = System/Library/Frameworks/CoreImage.framework; sourceTree = SDKROOT; };
@@ -228,6 +230,7 @@
 				F3B3A01B45D57B2DC95A6D66 /* MenuBar.mm */,
 				21A1B2C3D4E5F60718293A4B /* OsAiBridge.swift */,
 				21A1B2C3D4E5F60718293A4C /* ICloudBridge.swift */,
+				21A1B2C3D4E5F60718293A8F /* AppIcon.swift */,
 				31A1B2C3D4E5F60718293A4B /* OutputSceneBridge.swift */,
 				E0CEE223FA3FD7AF53E04750 /* SceneLinks.mm */,
 				89F5947544B3946EDDC3AFFC /* SurfacesBridge.swift */,
@@ -563,6 +566,7 @@
 				55612FABC8B96C89F27FE3B0 /* MenuBar.mm in Sources */,
 				20A1B2C3D4E5F60718293A4B /* OsAiBridge.swift in Sources */,
 				20A1B2C3D4E5F60718293A4C /* ICloudBridge.swift in Sources */,
+				20A1B2C3D4E5F60718293A8F /* AppIcon.swift in Sources */,
 				30A1B2C3D4E5F60718293A4B /* OutputSceneBridge.swift in Sources */,
 				2E55F6E210D9AAA68576F8F8 /* SceneLinks.mm in Sources */,
 				3463B0409157C240CC3592A4 /* SurfacesBridge.swift in Sources */,
@@ -751,6 +755,7 @@
 					arm64,
 				);
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIconSpring AppIconBeach";
 				CODE_SIGN_ENTITLEMENTS = "lolly-mobile_iOS/lolly-mobile_iOS.entitlements";
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
@@ -785,6 +790,7 @@
 					arm64,
 				);
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIconSpring AppIconBeach";
 				CODE_SIGN_ENTITLEMENTS = "lolly-mobile_iOS/lolly-mobile_iOS.entitlements";
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;

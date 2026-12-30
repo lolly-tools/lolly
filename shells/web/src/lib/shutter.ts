@@ -24,13 +24,9 @@
 
    THE MARK. At ~70% of the close the Lolly mark pops out on top of the swirl,
    sized to 28% of the stage's smaller dimension. It is STACKED LAYER DIVS
-   (lib/shutter-mark.ts, GENERATED from the repo-root icon.svg by
-   scripts/gen-shutter-mark.ts) whose three spinning slices turn with a slow hue
-   drift (animation in styles/parts/tool.css, on the DIVS so the spin composites
-   off-thread and survives the export's main-thread stall); its coloured spiral is painted the SAME brand tone the iris
-   stripe uses (--exsh-swirl ← tone.green), so mark and iris agree. Small + brief + over
-   the seal, so the spin/hue costs nothing measurable even mid-export - unlike a filter on
-   the full-screen iris, which is why THAT stays a shader with no CSS filter.
+   (lib/shutter-mark.ts, generated from the shared vector candy). Only pigment
+   turns. The rim follows the iris as the shutter closes, then the three
+   layers can spin on the compositor while the main thread renders the export.
 
    PERFORMANCE. This runs during export on phones. The shader is one full-screen
    triangle pair per frame; DPR is capped (1.5 phone / 2 desktop). No CSS filter
@@ -123,14 +119,17 @@ uniform vec3 u_ambHi;
 uniform float u_exposure;
 const float PI = 3.14159265359;
 const float NUM_STRIPES = 8.0;
-const float TWIST = -6.0;
+const float TWIST = 6.0;
+// At the seal rim, the outer stripe centre is 82 degrees up from +x.
+// WebGL's y axis points up and SVG's points down.
+const float SEAL_R = ${(MARK_FRAC * 134.875 / 285.75).toFixed(7)};
 const float TIP_ROUNDNESS = 13.0;
 void main() {
   vec2 uv = (gl_FragCoord.xy - 0.5 * u_resolution.xy) / min(u_resolution.x, u_resolution.y);
   float r = max(length(uv), 0.0001);
   float theta = atan(uv.y, uv.x);
-  float global_rot = u_progress * PI * 1.2;
-  float phi = theta + r * TWIST + global_rot;
+  float global_rot = (u_progress - 1.0) * radians(216.0);
+  float phi = theta + (r - SEAL_R) * TWIST + global_rot + PI / 8.0 - radians(82.0);
   float val = phi * NUM_STRIPES / (2.0 * PI);
   float segment = fract(val);
   float stripe_id = floor(mod(val, NUM_STRIPES));
@@ -313,12 +312,12 @@ export function createShutter(stage: HTMLElement | null): Shutter {
   mark.className = 'export-shutter__mark';
   mark.setAttribute('aria-hidden', 'true');
   // Inline Lolly swirl, one stacked <div> per generated layer (shutter-mark.ts,
-  // derived from the repo-root icon.svg). The DIVS carry the spin: an HTML
+  // derived from the shared candy geometry). The DIVS carry the spin: an HTML
   // transform composites off the main thread, so the mark keeps turning while
   // the export render blocks it - SVG-child transforms (the old single-SVG
   // mark) froze the instant the export started.
   mark.innerHTML = SHUTTER_MARK_LAYERS.map((l) =>
-    `<div class="export-shutter__layer${l.spin ? ` export-shutter__layer--spin${l.spin}` : ''}${l.blend === 'multiply' ? ' export-shutter__layer--multiply' : ''}">${l.svg}</div>`).join('');
+    `<div class="export-shutter__layer${l.spin ? ` export-shutter__layer--spin${l.spin}` : ''}${l.blend === 'normal' ? '' : ' export-shutter__layer--' + l.blend}">${l.svg}</div>`).join('');
   const flash = document.createElement('div');
   flash.className = 'export-shutter__flash';
   flash.setAttribute('aria-hidden', 'true');
@@ -443,6 +442,10 @@ export function createShutter(stage: HTMLElement | null): Shutter {
     const minSide = Math.min(r.width, r.height);
     mark.style.width = (minSide * MARK_FRAC).toFixed(1) + 'px';
     const pop = smoothstep(POP_LO, POP_HI, p);
+    mark.style.setProperty('--exsh-phase', ((Math.pow(p, GAMMA) - 1) * 216) + 'deg');
+    if (p === 0) mark.classList.remove('is-seated');
+    mark.classList.toggle('is-spinning', p === 1 && !reduced());
+    if (p === 1) mark.classList.add('is-seated');
     mark.style.opacity = pop.toFixed(3);
     mark.style.transform = `translate(-50%, -50%) scale(${(0.5 + 0.5 * easeOutBack(pop)).toFixed(3)})`;
   }
@@ -578,7 +581,16 @@ export function createShutter(stage: HTMLElement | null): Shutter {
     if (next) statusTimer = setTimeout(showStatus, STATUS_DELAY.ms);
     tone = toneForTheme();
     // Paint the swirl mark the same brand tone the iris stripe uses (host-profile accent
-    // mixed into Lolly green) - the layers' spin + hue drift ride on top of it (tool.css).
+    // mixed into Lolly green).
+    const low = Math.min(...tone.green), high = Math.max(...tone.green);
+    const mid = (high + low) / 2;
+    const span = high - low;
+    const saturation = span ? Math.min(1, 1.55 * span / (2 * Math.min(mid, 1 - mid))) : 0;
+    const shade = (v: number) => mid * 0.47 * (1 + saturation * 2 * (v - mid) / (span || 1));
+    const brighten = (v: number) => span ? (120 + 135 * (v - low) / span) / 255 : 0.93;
+    const [r, g, b] = tone.green;
+    mark.style.setProperty('--exsh-spark', rgbToCss([brighten(r), brighten(g), brighten(b)]));
+    mark.style.setProperty('--exsh-shadow', rgbToCss([shade(r), shade(g), shade(b)]));
     mark.style.setProperty('--exsh-swirl', rgbToCss(tone.green));
     /* Mobile: lift the shutter out of the stage so it covers the WHOLE screen - 
        over the sidebar sheet and export controls - while the system download or

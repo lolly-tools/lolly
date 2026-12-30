@@ -1,14 +1,9 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: MPL-2.0
 /**
- * App-icon pipeline - ONE source of truth: `icon.svg` at the repo root.
- *
- * The Lolly mark lives in exactly one place: `icon.svg` (a hand-drawn, C2PA- + RDF-signed
- * vector, viewBox 541.87², transparent - the green + white glossy swirl). Every other icon
- * in the repo is DERIVED from it by this script, so they can never drift. Re-run whenever
- * icon.svg changes:
- *
- *   pnpm run icons
+ * App icons use the shared vector candy. Signed web SVGs, document bindings
+ * and the documentation hero keep their authored source and provenance.
+ * Run pnpm run icons to regenerate.
  *
  * The source is a vector, so we first rasterise it to a transparent master through our OWN
  * render path (Playwright/Chromium - the SAME engine the OG cards, previews and exports use),
@@ -37,12 +32,13 @@
  */
 
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, writeFileSync, rmSync, readFileSync, copyFileSync } from 'node:fs';
+import { existsSync, readdirSync, mkdirSync, mkdtempSync, writeFileSync, rmSync, readFileSync, copyFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp, { type Color } from 'sharp';
-import { createSvgRasterizer } from './lib/rasterize-svg-browser.ts';
+import { candyMark, dark, iconStyles, radii, ribbons } from './lib/candy-mark.ts';
+import { createSvgRasterizer, type SvgRasterizer } from './lib/rasterize-svg-browser.ts';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SOURCE = resolve(ROOT, 'icon.svg');
@@ -77,10 +73,10 @@ const MASTER = 1024;
 const PINE = { r: 12, g: 50, b: 44, alpha: 1 };        // #0c322c
 const TRANSPARENT = { r: 0, g: 0, b: 0, alpha: 0 };
 
-/** iOS home-screen icon: pine field, the mark OVERSIZED past the canvas (`bleed` > 1,
+/** iOS home-screen icon: opaque field, the mark OVERSIZED past the canvas (`bleed` > 1,
  *  owner call 2026-08-22: the swirl reads stronger filling the squircle edge to edge),
  *  cropped back to the square, alpha stripped (iOS icons allow none). */
-async function iosIconPng(master: Buffer, size: number, bleed: number): Promise<Buffer> {
+async function iosIconPng(master: Buffer, size: number, bleed: number, background: Color): Promise<Buffer> {
   const inner = Math.round(size * bleed);
   const mark = await sharp(master)
     .resize(inner, inner, { fit: 'contain', background: TRANSPARENT })
@@ -88,7 +84,7 @@ async function iosIconPng(master: Buffer, size: number, bleed: number): Promise<
     .toBuffer();
   const off = Math.floor((inner - size) / 2);
   const cropped = await sharp(mark).extract({ left: off, top: off, width: size, height: size }).png().toBuffer();
-  return sharp({ create: { width: size, height: size, channels: 4, background: PINE } })
+  return sharp({ create: { width: size, height: size, channels: 4, background } })
     .composite([{ input: cropped, gravity: 'center' }])
     .removeAlpha()
     .png()
@@ -169,7 +165,7 @@ async function buildMacAppIconCatalog(light: Buffer, dark: Buffer, iconsDir: str
     execFileSync('xcrun', ['actool', join(work, 'AppIcon.xcassets'), '--compile', out, '--app-icon', 'AppIcon',
       '--platform', 'macosx', '--minimum-deployment-target', '11.0', '--output-partial-info-plist', join(work, 'partial.plist')], { stdio: 'pipe' });
     copyFileSync(join(out, 'Assets.car'), join(iconsDir, 'Assets.car'));
-    console.log('✓ macOS AppIcon Assets.car (light icon-primary + dark icon-reverse, all paths + gradients)');
+    console.log('✓ macOS AppIcon Assets.car (light + dark candy, all paths + gradients)');
   } catch (e) {
     console.log(`⚠ macOS AppIcon catalog failed (${(e as Error).message.split('\n')[0]})`);
   } finally {
@@ -177,13 +173,63 @@ async function buildMacAppIconCatalog(light: Buffer, dark: Buffer, iconsDir: str
   }
 }
 
+// iOS chooses a luminosity variant. Android launchers choose their own mask.
+// Both receive the same silhouettes and only the bundled names are selectable.
+async function buildChoices(renderer: SvgRasterizer) {
+  const gen=resolve(ROOT,'shells/tauri-mobile/src-tauri/gen');
+  const android=join(gen,'android/app/src/main/res');
+  const apple=join(gen,'apple/Assets.xcassets');
+  const put=(path:string,data:Buffer|string)=>{
+    mkdirSync(dirname(path),{recursive:true});
+    writeFileSync(path,data);
+  };
+  const render=(svg:string)=>renderer.rasterize(svg,{width:1280,height:1280,background:'transparent'});
+  const mask=await render('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 285.75 285.75">'+
+    ribbons.map((d,i)=>'<circle cx="142.875" cy="142.875" r="'+radii[i]+'" fill="black"/><path d="'+d+'" fill="white"/>').join('')+'</svg>');
+  // Android reads the alpha of the monochrome layer. Luminance is the cut-out.
+  const alpha=await sharp(await iconPng(mask,432,TRANSPARENT,0.18)).removeAlpha().greyscale().raw().toBuffer();
+  put(join(android,'drawable-xxxhdpi/candy_mask.png'),await sharp({create:{width:432,height:432,channels:3,background:'white'}}).joinChannel(alpha,{raw:{width:432,height:432,channels:1}}).png().toBuffer());
+  const colors=[];
+  for (const [id,look] of Object.entries(iconStyles)) {
+    const light=await render(candyMark(look.light));
+    const dark=await render(candyMark(look.dark));
+    const field=id==='spearmint'?'#033633':look.light.base;
+    const setDir=join(apple,look.name+'.appiconset');
+    const images=[];
+    for(const variant of ['light','dark','tinted']){
+      const filename=variant==='light'?'AppIcon-512@2x.png':'AppIcon-1024-'+variant+'.png';
+      const pixels=await iosIconPng(variant==='light'?light:dark,1024,1.16,variant==='light'?field:look.dark.base);
+      put(join(setDir,filename),variant==='tinted'?await sharp(pixels).greyscale().png().toBuffer():pixels);
+      images.push({...(variant==='light'?{}:{appearances:[{appearance:'luminosity',value:variant}]}),filename,idiom:'universal',platform:'ios',size:'1024x1024'});
+    }
+    put(join(setDir,'Contents.json'),JSON.stringify({images,info:{author:'xcode',version:1}},null,2));
+    put(resolve(ROOT,'shells/tauri-desktop/src-tauri/icons/'+id+'.png'),await iconPng(light,512,TRANSPARENT));
+    put(resolve(ROOT,'shells/web/public/icons/'+id+'.png'),await iosIconPng(light,128,1.16,field));
+    const launcher='candy_'+id;
+    colors.push('  <color name="'+launcher+'_field">'+field+'</color>');
+    put(join(android,'mipmap-xxxhdpi/'+launcher+'.png'),await iconPng(light,192,TRANSPARENT));
+    put(join(android,'drawable-xxxhdpi/'+launcher+'_front.png'),await iconPng(light,432,TRANSPARENT,0.18));
+    for(const v of [26,33]){
+      put(join(android,'mipmap-anydpi-v'+v,launcher+'.xml'),[
+        '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">',
+        '  <background android:drawable="@color/'+launcher+'_field"/>',
+        '  <foreground android:drawable="@drawable/'+launcher+'_front"/>',
+        ...(v===33?['  <monochrome android:drawable="@drawable/candy_mask"/>']:[]),
+        '</adaptive-icon>','',
+      ].join('\n'));
+    }
+  }
+  put(join(android,'values/candy_fields.xml'),['<resources>',...colors,'</resources>',''].join('\n'));
+}
+
+
 async function main(): Promise<void> {
   if (!existsSync(SOURCE)) {
     console.error(`✗ ${SOURCE} not found - the icon pipeline needs icon.svg at the repo root.`);
     process.exit(1);
   }
 
-  // Rasterise the signed source to a transparent master through our own Chromium path.
+  // Rasterise through Chromium to preserve the reflections.
   // A missing browser degrades to the committed icons (a plain clone isn't punished).
   let rasterizer: Awaited<ReturnType<typeof createSvgRasterizer>>;
   try {
@@ -193,28 +239,22 @@ async function main(): Promise<void> {
     return;
   }
   let master: Buffer;
-  // The docs hero's still cover derives from the RICH 3-D mark (icon-primary.svg),
-  // not the flat mark the PWA rasters use - see the hero-still block below.
+  // Leave the signed docs hero and document bindings on their authored mark.
   const PRIMARY = resolve(ROOT, 'icon-primary.svg');
-  const REVERSE = resolve(ROOT, 'icon-reverse.svg');
   let primaryMaster: Buffer | null = null;
-  // The dark-appearance master for the macOS app icon. Rasterised the SAME way as the
-  // others - through Chromium, so every path and gradient of icon-reverse.svg survives
-  // (resvg/librsvg drop the blends, which is exactly the "flat shape" we must not ship).
-  let reverseMaster: Buffer | null = null;
+  let reverseMaster: Buffer;
   try {
-    master = await rasterizer.rasterize(staticIconSvg(readFileSync(SOURCE, 'utf8')), { width: MASTER, height: MASTER, background: 'transparent' });
+    await buildChoices(rasterizer);
+    master = await rasterizer.rasterize(candyMark(), { width: MASTER, height: MASTER, background: 'transparent' });
     if (existsSync(PRIMARY)) {
       primaryMaster = await rasterizer.rasterize(staticIconSvg(readFileSync(PRIMARY, 'utf8')), { width: MASTER, height: MASTER, background: 'transparent' });
     }
-    if (existsSync(REVERSE)) {
-      reverseMaster = await rasterizer.rasterize(staticIconSvg(readFileSync(REVERSE, 'utf8')), { width: MASTER, height: MASTER, background: 'transparent' });
-    }
+    reverseMaster = await rasterizer.rasterize(candyMark(dark), { width: MASTER, height: MASTER, background: 'transparent' });
   } finally {
     await rasterizer.close();
   }
   const meta = await sharp(master).metadata();
-  console.log(`source: icon.svg → ${meta.width}×${meta.height} transparent master (alpha=${meta.hasAlpha})`);
+  console.log(`source: candy-mark.ts → ${meta.width}×${meta.height} transparent master (alpha=${meta.hasAlpha})`);
 
   // ── Serve the signed SVG itself - a byte copy, so its C2PA + RDF provenance travels. ──
   copyFileSync(SOURCE, resolve(ROOT, 'shells/web/public/icon.svg'));
@@ -262,11 +302,21 @@ async function main(): Promise<void> {
       console.log(`ℹ ${shell}: tauri CLI not installed - skipped (run \`pnpm -C ${shell} install --frozen-lockfile\` to include it)`);
       continue;
     }
+    // Tauri would also overwrite the universal iOS and adaptive Android sets.
+    // Stage its output away from gen/ and copy just the desktop bundle formats.
+    const generated = mkdtempSync(join(tmpdir(), 'lolly-bundle-'));
     try {
-      execFileSync(bin, ['icon', masterFile], { cwd: dir, stdio: 'pipe' });
+      execFileSync(bin, ['icon', masterFile, '--output', generated], { cwd: dir, stdio: 'pipe' });
+      for(const file of readdirSync(generated)){
+        if(!/\.(png|icns|ico)$/.test(file)) continue;
+        const target=join(dir,'src-tauri/icons',file);
+        if (existsSync(target)) copyFileSync(join(generated,file),target);
+      }
       console.log(`✓ ${shell} icons (via tauri icon)`);
     } catch (e) {
       console.log(`⚠ ${shell}: tauri icon failed (${(e as Error).message.split('\n')[0]})`);
+    } finally {
+      rmSync(generated,{recursive:true,force:true});
     }
   }
 
@@ -280,7 +330,7 @@ async function main(): Promise<void> {
     const desktopIcons = resolve(desktopDir, 'src-tauri/icons');
     // The Dock/Finder app icon: light icon-primary, dark icon-reverse, theme-aware via
     // a compiled asset catalog Tauri bundles (see tauri.conf.json resources + Info.plist).
-    if (reverseMaster) await buildMacAppIconCatalog(primaryMaster, reverseMaster, desktopIcons);
+    await buildMacAppIconCatalog(master, reverseMaster, desktopIcons);
     const documentPng = join(desktopIcons, 'lolly-document.png');
     writeFileSync(documentPng, await iconPng(primaryMaster, MASTER, TRANSPARENT));
 
@@ -313,28 +363,8 @@ async function main(): Promise<void> {
   }
   rmSync(masterFile, { force: true });
 
-  // ── iOS appiconset - what the Xcode build actually ships (gen/apple/Assets.xcassets,
-  // not icons/ios). Pine-backed, no alpha, and the swirl bleeds past the canvas. ──
-  const IOS_BLEED = 1.16;
-  const setDir = resolve(ROOT, 'shells/tauri-mobile/src-tauri/gen/apple/Assets.xcassets/AppIcon.appiconset');
-  if (existsSync(join(setDir, 'Contents.json'))) {
-    const contents = JSON.parse(readFileSync(join(setDir, 'Contents.json'), 'utf8')) as {
-      images: Array<{ filename?: string; size?: string; scale?: string }>;
-    };
-    const done = new Set<string>();
-    for (const im of contents.images) {
-      if (!im.filename || !im.size || done.has(im.filename)) continue;
-      const pts = Number(im.size.split('x')[0]);
-      const scale = Number((im.scale ?? '1x').replace('x', ''));
-      if (!Number.isFinite(pts) || !Number.isFinite(scale)) continue;
-      const px = Math.round(pts * scale);
-      writeFileSync(join(setDir, im.filename), await iosIconPng(master, px, IOS_BLEED));
-      done.add(im.filename);
-    }
-    console.log(`✓ iOS appiconset (${done.size} icons, pine, swirl +${Math.round((IOS_BLEED - 1) * 100)}% bleed)`);
-  }
+  console.log('✓ app icons regenerated from the shared candy geometry');
 
-  console.log('\n✓ app icons regenerated from icon.svg');
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });

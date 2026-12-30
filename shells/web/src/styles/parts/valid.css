@@ -1698,7 +1698,7 @@ mark.valid-hl--t5 { background: hsl(0 82% 55% / 0.48); }
 .valid-loading-mark svg { width: 100%; height: 100%; display: block; }
 .valid-loading-mark .lolly-mark__spin-1,
 .valid-loading-mark .lolly-mark__spin-2,
-.valid-loading-mark .lolly-mark__spin-3 { transform-origin: 50% 50%; transform-box: fill-box; }
+.valid-loading-mark .lolly-mark__spin-3 { transform-origin: 50% 50%; transform-box: view-box; }
 .valid-loading-mark .lolly-mark__spin-1 { animation: valid-mark-spin 2.4s linear infinite; }
 .valid-loading-mark .lolly-mark__spin-2 { animation: valid-mark-spin 4.6s linear infinite reverse; }
 .valid-loading-mark .lolly-mark__spin-3 { animation: valid-mark-spin 7s linear infinite; }
