@@ -305,12 +305,6 @@ A stored credential is encrypted with `LW_CREDENTIAL_SECRET` (AES-256-GCM). Nobo
 A source set in `instance.json` reads its secret from the environment variable in `credentialRef`. It is read-only in the console (`409 CONFIG_MANAGED`), which suits GitOps and air-gapped installs.
 :::
 
-::: details Rotate a provider credential
-Run `lw providers credential <id>` as an owner and enter the new key. Check `lw providers health <id>` before you retire the old key. For a source set in `instance.json`, change the secret and redeploy.
-
-Add `--expires 2026-12-01` to get a warning before the vendor's date. The key that encrypts stored credentials has [its own rotation steps](operations.md#secret-rotation).
-:::
-
 ::: details Sync and resilience
 A source refreshes when someone reads the catalog and its last sync is older than `sync.ttlSeconds` (300 by default). If the library is down, people see the last good listing, marked as stale.
 
@@ -334,6 +328,12 @@ Set `options.publish: true` on the source and grant `catalog.provider.publish`. 
 ::: details Third-party terms
 You bring your own API tokens and OAuth apps. Lolly Work includes an integration for each named service and is not affiliated with any of them.
 :::
+
+### Rotate a provider credential
+
+Run `lw providers credential <id>` as an owner and enter the new key. Check `lw providers health <id>` before you retire the old key. For a source set in `instance.json`, change the secret that `credentialRef` names and redeploy.
+
+Add `--expires 2026-12-01` to get a warning before the vendor's date. The key that encrypts stored credentials has [its own rotation steps](operations.md#secret-rotation).
 
 <!--i:eti-package-->
 ## The pack

@@ -33,11 +33,15 @@ export function renderDocSection(html: string, rec: Pick<DocsRecord, 'p' | 'a'>)
   // an id belong to their figure, rather than starting another answer.
   const headings = [...content.querySelectorAll('h2[id], h3[id], h4[id]')];
   const index = rec.a ? headings.findIndex((h) => h.id === rec.a) : -1;
-  if (rec.a && index < 0) return null;
+  // A question on the FAQ page is a fold with its own id, and its answer is what it holds.
+  const fold = rec.a && index < 0 ? [...content.querySelectorAll('details.faq-item')].find((el) => el.id === rec.a) : undefined;
+  if (rec.a && index < 0 && !fold) return null;
   const range = doc.createRange();
-  range.selectNodeContents(content);
-  if (index >= 0) range.setStartAfter(headings[index]!);
-  const next = headings[index + 1];
+  range.selectNodeContents(fold ?? content);
+  const summary = fold?.querySelector(':scope > summary');
+  if (summary) range.setStartAfter(summary);
+  else if (index >= 0) range.setStartAfter(headings[index]!);
+  const next = fold ? undefined : headings[index + 1];
   if (next) range.setEndBefore(next);
   const fragment = range.cloneContents();
   // An introductory guide moves its opening paragraph above the article.

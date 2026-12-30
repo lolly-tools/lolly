@@ -16,7 +16,7 @@
  * than a raw-HTML sink, so the module adds nothing to the primitive-guards R10 ledger.
  */
 import { t } from '../i18n.ts';
-import { DOCS_GENERATED_FOLDERS, isDocsFolder } from './docs-paths.ts';
+import { isDocsFolder, isGeneratedFolder } from './docs-paths.ts';
 
 /**
  * Rewrite an in-fragment `/info/<lang>/<slug>.html` link (± `#anchor`, ± `?query`) to
@@ -53,7 +53,7 @@ export function toReaderHref(href: string): string | null {
  *  /info/de/formats/svg/ open #/docs/formats/svg, and /info/formats/ opens its index. */
 function generatedReaderHref(href: string): string | null {
   const m = /^\/info\/(?:[a-z]{2}(?:-[a-z]+)?\/)?([a-z]+)\/(?:([a-z0-9-]+)\/)?(?:#(.*))?$/.exec(href);
-  if (!m || !DOCS_GENERATED_FOLDERS.has(m[1]!)) return null;
+  if (!m || !isGeneratedFolder(m[1]!)) return null;
   const page = `#/docs/${m[1]}/${m[2] ?? 'index'}`;
   return m[3] ? `${page}?h=${encodeURIComponent(m[3])}` : page;
 }

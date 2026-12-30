@@ -148,3 +148,11 @@ test('a quoted figure keeps its imprint controls and signed file links', () => {
   assert.equal(content.querySelector('a[download]')?.getAttribute('href'), '/info/shots/art.svg');
   assert.equal(content.querySelector('a')?.getAttribute('href'), '#/verify?src=%2Finfo%2Fshots%2Fart.svg');
 });
+
+test('a question on the FAQ page answers with what its fold holds', () => {
+  const faq = page('<details class="doc-details faq-item" id="faq-a"><summary>First?</summary><p>One answer.</p></details><details class="doc-details faq-item" id="faq-b"><summary>Second?</summary><p>Other.</p></details>');
+  const out = renderDocSection(faq, { p: 'start/faq', a: 'faq-a' })!;
+  assert.match(out, /One answer\./);
+  assert.doesNotMatch(out, /First\?|Other/);
+  assert.equal(renderDocSection(faq, { p: 'start/faq', a: 'faq-missing' }), null);
+});

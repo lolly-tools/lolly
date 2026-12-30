@@ -78,7 +78,7 @@ const french: Example[] = [
     question: 'Comment récupérer quelque chose que j’ai supprimé ?',
     page: 'create/find-your-work',
     anchor: 'r-cup-rer-quelque-chose-que-tu-as-supprim',
-    facts: ['Trash', 'Restore'],
+    facts: ['Corbeille', 'Restaurer'],
   },
 ];
 
