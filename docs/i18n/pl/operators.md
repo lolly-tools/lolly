@@ -1,31 +1,69 @@
 # Zarządzanie
 
-Lolly działa na urządzeniu każdej osoby. Te strony są dla osób prowadzących **Lolly Work**, organizacyjny serwer projektu o otwartym kodzie źródłowym do logowania, współdzielonych projektów, nadzorowanych zasobów, przeglądów i zadań serwerowych.
+Prowadź zespół na **Lolly Work**, serwerze open source, który dodaje do Lolly logowanie, wspólne projekty, bibliotekę marki i zatwierdzanie.
 
-Zacznij od [Używanie Lolly w organizacji](/info/organisation.html), aby zobaczyć, co otrzymują członkowie, lub od [Architektura Lolly Work](/info/work-overview.html), aby poznać działanie serwera.
+![Cennik z logo partnera, otwarty w Lolly](/info/shots/work/partner-template-tool.svg)
 
-<!--i:eti-lock-->
-## Ustaw dostęp i zasady
+Ten partner wpisał cenę. Lolly Work uzupełniło jego logo i kontakt, a reszta arkusza jest zablokowana.
 
-- [Wdrożenie & nadzór](/info/adoption-governance.html) opisuje wdrażanie i rolę zasad marki.
-- [Tożsamość i sesje](/info/work-identity.html) opisuje logowanie i mapowanie grup. [Role i uprawnienia](/info/work-permissions.html) wyjaśnia role, nadane uprawnienia i zabezpieczenie właściciela.
-- [Zasady i nadzór](/info/work-governance.html) opisuje nakładki narzędzi, zablokowane dane wejściowe i zasady. [Zarządzanie zasadami AI w organizacji](/info/work-ai-policy.html) opisuje zatwierdzenia i limity wykonania.
-- [Kontrola danych konta](/info/work-account-lifecycle.html) oraz [Przechowywanie i cykl życia danych w Lolly Work](/info/work-data-lifecycle.html) opisują eksporty, odłączanie użytkowników, retencję i ich ograniczenia.
-- [Profile, marki i konfiguracja narzędzi](/info/configuration.html) opisuje, jakie narzędzia i systemy projektowe zawiera dany build Lolly.
+## Co robi administrator
 
-<!--i:eti-link-->
-## Połącz zasoby i przeglądaj prace
+- ![Strona People z przyciskiem Invite people](/info/shots/work/people-directory.svg) **[Zaproś osoby](/info/work-invitations.html)** Wyślij link i wybierz grupy danej osoby.
+- ![Strona Links z przyciskiem Revoke przy każdym linku](/info/shots/work/share-links.svg) **[Wyłącz udostępniony link](/info/work-sharing.html)** Cofnij dowolny link w przestrzeni roboczej.
+- ![Strona Tool policy z regułą dla każdego narzędzia](/info/shots/work/tool-policy.svg) **[Zablokuj narzędzie](/info/work-governance.html)** Ustal na stałe logo, kolor lub rozmiar.
+- ![Strona Templates programu partnerskiego](/info/shots/work/partner-programme-templates.svg) **[Opublikuj szablon](/info/work-partner-templates.html)** Wybierz, którzy partnerzy mogą z niego korzystać.
 
-- [Używanie Lolly z obecnym DAM](/info/use-with-dam.html) wyjaśnia nadrzędność źródeł i tworzenie z użyciem połączonych zasobów. [Relacja SUSE z użycia Brandfolder](/info/suse-brandfolder.html) opisuje jedno wdrożenie. [Planowanie przejścia z DAM](/info/dam-transition.html) opisuje opcjonalną późniejszą migrację.
+[Otwórz publiczne demo](/info/start/what-lolly-work-does-today.html#try-the-demo) i zaloguj się jako przykładowy marketer lub administrator. Co może każda rola, podają [Role i uprawnienia](/info/work-permissions.html). Aby prowadzić własny serwer, zacznij od strony [Wdrażanie](/info/operate.html).
 
-- [Administrowanie systemem projektowym](/info/work-design-system-administration.html) opisuje inwentaryzację źródeł, przeglądane zmiany i wycofywanie zmian.
-- [Katalog i treść](/info/work-catalog.html) opisuje współdzielone zasoby i zasady udostępniania. [Przewodniki dostawców](/info/work-provider-guides.html) podają wymagania konfiguracji i weryfikacji każdej platformy źródłowej.
-- [Zatwierdzenia](/info/work-approvals.html) opisuje łańcuchy przeglądu i rozdział obowiązków. [Renderowanie i udostępnianie](/info/work-sharing.html) opisuje linki i wyniki pracy serwera.
-- [Zapraszanie agenta do dokumentu](/info/work-document-agents.html) opisuje dostęp do dokumentu o określonym zakresie, jego wygasanie i cofanie. Zaproszenie nie przyznaje dostępu do wdrożenia ani infrastruktury.
+<!--i:eti-checklist-->
+## Na co dzień
+
+::: steps
+- <!--i:eti-users--> **[Zaproś osoby](/info/work-invitations.html)** Wyślij link i wybierz, co kto może robić.
+- <!--i:eti-images--> **[Podłącz bibliotekę](/info/work-provider-guides.html)** Korzystaj z plików w swoim DAM, na dysku lub w zasobniku.
+- <!--i:eti-badge-check--> **[Zatwierdzaj pracę](/info/work-approvals.html)** Ustal, kto zatwierdza i w jakiej kolejności.
+- <!--i:eti-building--> **[Dodaj partnerów](/info/work-run-a-partner-programme.html)** Daj każdej firmie swoje szablony z jej własnym logo.
+- <!--i:eti-refresh--> **[Aktualizuj](/info/work-operations.html)** Przeczytaj powiadomienie w konsoli, a potem przejdź na nową wersję.
+- <!--i:eti-history--> **[Twórz kopie zapasowe](/info/work-operations.html#backup-and-restore)** Każdą kopię przywróć raz, aby mieć pewność, że działa.
+:::
+
+## Pliki, które tworzy zespół
+
+::: try foyer-sign lineup-screen crew-certificate
+:::
 
 <!--i:eti-search-->
-## Znajdź kolejne zadanie
+## Wszystkie przewodniki
 
-- [Tworzenie](/info/creators.html) zawiera zadania twórcze i instrukcje pracy zespołowej.
-- [Wdrażanie](/info/operate.html) opisuje instalowanie i utrzymywanie Lolly oraz serwera Lolly Work. Konfiguracja instancji jest oddzielona od profilu treści użytkownika.
-- [Zaufanie](/info/trust.html) wyjaśnia przepływy danych, podpisy i granice bezpieczeństwa.
+::: cols
+## Ludzie i dostęp
+
+- [Logowanie i sesje](/info/work-identity.html)
+- [Role i uprawnienia](/info/work-permissions.html)
+- [Kontrola danych konta](/info/work-account-lifecycle.html)
+- [Zaproś agenta](/info/work-document-agents.html)
+
+## Rules
+
+- [Wdrożenie i zarządzanie](/info/adoption-governance.html)
+- [Polityki i zarządzanie](/info/work-governance.html)
+- [Polityka AI](/info/work-ai-policy.html)
+- [Co zawiera wersja](/info/configuration.html)
+- [Gdzie są przechowywane dane](/info/work-data-lifecycle.html)
+
+## Biblioteka marki
+
+- [Używaj swojego obecnego DAM](/info/use-with-dam.html)
+- [Katalog i treści](/info/work-catalog.html)
+- [Systemy projektowe](/info/work-design-system-administration.html)
+- [Zaplanuj przejście z DAM](/info/dam-transition.html)
+- [Jak SUSE korzysta z Brandfoldera](/info/suse-brandfolder.html)
+
+## Wyniki
+
+- [Udostępnianie renderów i linków](/info/work-sharing.html)
+- [Projekty zespołowe](/info/work-team-projects.html)
+- [Zadania renderowania i wsady](/info/work-renders.html)
+- [Miejsca docelowe dostarczania](/info/work-delivery.html)
+- [API do automatyzacji](/info/work-automation-api.html)
+:::

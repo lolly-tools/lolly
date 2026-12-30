@@ -1,8 +1,8 @@
 # Lolly ও অনলাইন ফাইল কনভার্টার
 
-_সর্বশেষ যাচাই: 28 সেপ্টেম্বর 2026।_
+Lolly আপনার ব্রাউজারেই ছবি, PDF, ফন্ট ও ভিডিও রূপান্তর করে, তাই ফাইল আপনার ডিভাইসেই থাকে। এটি বিনামূল্যের আর অ্যাকাউন্ট লাগে না। শুরু করতে [একটি রূপান্তর বেছে নিন](/info/convert/)।
 
-আপনি সাধারণত "HEIC থেকে JPG" বা "PDF কমপ্রেস করুন" খুঁজে যে সাইট আসে সেখানেই ফাইল আপলোড করলে, Lolly আপনার ব্রাউজারে, নিজের ডিভাইসেই একই রূপান্তর করে।
+_সর্বশেষ যাচাই: 28 সেপ্টেম্বর 2026।_
 
 <!--i:eti-award-->
 ## কনভার্টার সাইট যা ভালো করতে পারে
@@ -14,7 +14,7 @@ _সর্বশেষ যাচাই: 28 সেপ্টেম্বর 2026�
 
 ব্রাউজারভিত্তিক কনভার্টার প্রক্রিয়া করার জন্য ফাইল আপলোড করতে পারে, বা স্থানীয়ভাবে রূপান্তর করতে পারে। Lolly-র রূপান্তর ইউটিলিটি ফাইল স্থানীয়ভাবে প্রক্রিয়া করে, কোনো অ্যাকাউন্ট, বিজ্ঞাপন বা ট্র্যাকার ছাড়া। এগুলো কোনো Lolly ওয়াটারমার্ক বা Content Credentials যোগ করে না। রূপান্তরের জন্য প্রয়োজনীয় অ্যাসেট সংরক্ষিত হলে ইউটিলিটিগুলো অফলাইনে চলে। ফাইলের মাপ ডিভাইসের মেমরি ও ফরম্যাট রিডারের সীমার মধ্যে থাকে।
 
-![Utilities ভিউ: Lolly Strip Hidden Data, Compress PDF, Convert Image ও ডিভাইসে চলা অন্য কাজগুলো এক জায়গায়](/t/url-shot?url=%2F%23%2Fu&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%2C.brand-tips%7Bdisplay%3Anone!important%7D&tolerance=0.03&waitSelector=.utilities-view%5Bdata-shots-settled%5D&format=svg&walker=1&dark=1&filename=aud-utilities)
+![ইউটিলিটি ট্যাব, যেখানে Lolly Compare, Lolly Convert, শেয়ারের জন্য প্রস্তুত করুন ও Lolly Verify-এর কার্ড আছে](/t/url-shot?url=%2F%23%2Fu&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%2C.brand-tips%7Bdisplay%3Anone!important%7D&tolerance=0.03&waitSelector=.utilities-view%5Bdata-shots-settled%5D&format=svg&walker=1&dark=1&filename=aud-utilities)
 
 [Lolly খুলতে ও তৈরি করতে পারে এমন প্রতিটি ফরম্যাট](/info/formats.html)-এ সমর্থিত রূপান্তর ও তাদের সীমা তালিকাভুক্ত আছে, যার মধ্যে HEIC থেকে JPG, PNG থেকে SVG ও PDF থেকে ছবি আছে।
 

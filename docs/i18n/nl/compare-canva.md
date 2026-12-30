@@ -1,8 +1,8 @@
 # Lolly en Canva
 
-_Laatst gecontroleerd: 28 september 2026._
+Lolly is een opensourcealternatief voor Canva voor social posts, dia's, flyers en andere bestanden in je huisstijl. Het is gratis, vraagt geen account en draait op je eigen apparaat. Canva past beter als je een grote bibliotheek met kant-en-klare sjablonen en stockfoto's wilt.
 
-Als je team socialmediaberichten, dia's en flyers maakt in Canva, vertelt deze pagina waar Lolly hetzelfde werk doet en waar Canva beter past.
+_Laatst gecontroleerd: 28 september 2026._
 
 <!--i:eti-award-->
 ## Wat Canva beter doet

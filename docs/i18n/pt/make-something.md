@@ -1,60 +1,46 @@
 # Crie seu primeiro arquivo
 
-Baixe um código QR para um endereço da web e salve uma cópia que possa abrir e alterar depois. Você não precisa de conta nem de configurar nada antes.
+Altere um cartão de citação, baixe a imagem e guarde uma cópia que você pode editar. Dá para começar sem conta.
 
-::: note Antes de começar
-Tenha em mãos o endereço da web que o código deve abrir, começando com `https://`.
-:::
-
-::: steps
-- <!--i:eti-pen--> **[Crie o código](#make-the-code)** Coloque seu endereço no Lolly QR Code e defina as cores.
-- <!--i:eti-download--> **[Baixe o arquivo](#download-the-file)** Exporte um PNG para uma tela ou um SVG ou PDF para impressão.
-- <!--i:eti-folder-plus--> **[Guarde uma cópia editável](#keep-an-editable-copy)** Salve seu trabalho para poder alterar o código depois.
+::: try pull-quote
 :::
 
 <!--i:eti-pen-->
-## Crie o código
+## Troque as palavras
 
-1. Abra o [Lolly QR Code](/#/tool/qr-code?url=https%3A%2F%2Fexample.com). Os controles ficam ao lado da prévia ou acima dela no celular. A prévia mostra como será o arquivo.
-2. Em **URL**, substitua todo o endereço de exemplo pelo seu. A prévia muda enquanto você digita.
-3. Para usar suas próprias cores, ajuste **Module colour** e **Background**. Mantenha um contraste forte entre elas, ou os celulares terão dificuldade para ler o código.
-4. **Quiet zone**, em **Modules**, começa em 4. Mantenha em 4 ou mais. A câmera do celular procura essa margem sem conteúdo.
+1. Abra o cartão acima. Os controles ficam ao lado da imagem ou, no celular, acima dela.
+2. Substitua o texto em **Citação**. O cartão é redesenhado enquanto você digita.
+3. Em **Phrase to emphasise**, digite algumas palavras da sua citação.
+4. Abra **Atribuição** e troque o nome e a função.
+
+<!--i:eti-palette-->
+## Escolha as cores
+
+Abra **Look** e escolha um **Estilo** e um **Ground**. A seção **Sistema de design** tem seis variações de cor para experimentar. [Adicione sua própria marca](/info/quickstart.html#put-your-brand-in) para usar suas cores e fontes em todas as ferramentas.
 
 <!--i:eti-download-->
 ## Baixe o arquivo
 
-1. Pressione **Export** na pílula **Export | Save as**, no rodapé dos controles no computador ou flutuando na parte inferior da tela no celular.
-2. Abra o menu de formatos ao lado do nome do arquivo (ele começa em **SVG**) e escolha **PNG** para uma tela ou mensagem. Para impressão, veja a nota abaixo.
-3. Pressione **Download**. O arquivo vai para os downloads do navegador. Se não estiver lá, veja [Encontrar um arquivo que você baixou](/info/find-your-work.html#find-a-file-you-downloaded).
+1. Pressione **Exportar**.
+2. Escolha **PNG** para tela ou mensagem e **PDF** para impressão.
+3. Pressione **Baixar PNG**. O arquivo vai para a sua pasta de downloads.
 
-::: check Leia o código antes de compartilhar o arquivo
-Abra o arquivo baixado em uma tela e leia o código com a câmera de um celular. Se você o criou no celular, leia-o na tela de outro celular ou de um computador. O celular deve oferecer seu endereço da web.
-:::
-
-::: note Se o código for impresso ou manuseado
-Escolha **SVG** ou **PDF** para que o código fique nítido em qualquer tamanho. Teste uma impressão no tamanho em que será usado. Se o código puder sofrer desgaste ou molhar, defina **Error correction**, em **Modules**, como **High (30%)**, para que ainda possa ser lido mesmo danificado.
-:::
+Se o arquivo não estiver na pasta, veja [Encontre um arquivo que você baixou](/info/find-your-work.html#find-a-file-you-downloaded).
 
 <!--i:eti-folder-plus-->
 ## Guarde uma cópia editável
 
-Para alterar o código depois, salve também seu trabalho:
+Pressione **Salvar**, ao lado de **Exportar**. Seu cartão agora está em **Projetos**, na tela inicial. Abra o cartão quando quiser, troque as palavras e exporte de novo.
 
-1. Pressione **Save as** e depois **Save**. Com o painel Export aberto, **Save as** fica no painel. Com o painel fechado, use o visto ao lado de **Export**. O código vai para **My library**, e uma mensagem **Saved** oferece **Open Projects**.
-2. Na próxima vez, pressione **Home** e abra a visualização **Projects** (o ícone de pasta no celular). Seu código estará lá, com o nome **QR Code**. Abra-o, altere o que quiser e exporte de novo.
-
-O trabalho salvo fica neste dispositivo, no navegador ou app que você usou, a menos que ative o [Sync](/info/sync.html). [Encontrar e recuperar seu trabalho](/info/find-your-work.html) explica as pastas, as versões anteriores e como mover seu trabalho para outro dispositivo.
+O trabalho salvo fica neste dispositivo, a menos que você ative o [Sync](/info/sync.html). [Encontre e recupere seu trabalho](/info/find-your-work.html) cobre pastas e versões anteriores.
 
 <!--i:eti-sparkles-->
 ## Outros primeiros projetos
 
-- O [Lolly Audiogram](/#/tool/audiogram) transforma uma mensagem de voz em um vídeo com uma forma de onda em movimento, suas palavras na capa e suas cores. Solte a gravação em **Audio**, adicione um **Title** e exporte em **MP4**.
-- O [Lolly Filter](/#/tool/filter) trata uma foto para um pôster: pontos de meio-tom de impressão, duas cores chapadas ou alguns blocos de tom. Escolha a foto em **Image**, selecione um **Effect** e exporte em **PNG** ou em **SVG** em um efeito com o selo *vector*.
-- O [gerador de música](/#/music) compõe uma faixa a partir de um gênero e uma semente. Pressione o botão redondo de embaralhar até gostar do que toca, abra **Render** e baixe um arquivo M4A ou WAV. A música que você cria é de uso livre, inclusive comercial, com o crédito **Música feita com Lolly (https://lolly.tools), CC BY 4.0**. O [guia do gerador de música](/info/music-generator.html) mostra todos os controles, e [Música de fundo gratuita](/info/background-music.html) traz uma amostra de cada gênero.
+- <!--i:photos--> [Um QR Code com seu logotipo](/info/qr-codes.html).
+- <!--i:document--> [Um cartão de visita](/info/business-cards.html).
+- <!--i:pentool--> [Um audiograma](/#/tool/audiogram) a partir de uma mensagem de voz: um vídeo com uma forma de onda em movimento e um título.
+- <!--i:palette--> [Um filtro de foto](/#/tool/filter) para um pôster: pontos de meio-tom, duas cores chapadas ou blocos de tom.
+- <!--i:music--> [Uma música](/#/music) de qualquer gênero, livre para usar com o crédito **Music made with Lolly (https://lolly.tools), CC BY 4.0**. [Música de fundo gratuita](/info/background-music.html) tem uma amostra de cada gênero, e o [guia do gerador de música](/info/music-generator.html) explica os controles.
 
-<!--i:eti-map-pin-->
-## A seguir
-
-- **Envie um link em vez de um arquivo.** Cada controle que você alterou está no endereço da página. **Share**, no painel de exportação, fornece um link que reabre o mesmo design na tela de outra pessoa. Uma foto enviada do seu próprio dispositivo não acompanha o link. Veja [Compartilhar seu trabalho](/info/using.html#sharing-your-work).
-- **Adicione suas cores e fontes uma vez**, para que toda ferramenta comece com elas: o [Guia de início rápido](/info/quickstart.html).
-- [Usando o Lolly](/info/using.html) é o guia completo do app. [Lolly para criadores](/info/creators.html) mostra o que mais o Lolly cria.
+[Mais exemplos](/info/examples.html) · [Compartilhe seu trabalho como link](/info/using.html#sharing-your-work) · [Usando o Lolly](/info/using.html)

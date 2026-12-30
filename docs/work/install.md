@@ -2,12 +2,10 @@
 
 Run Lolly Work on one server with sign-in, PostgreSQL and persistent secrets. Start with the [local demo](#1-try-it-on-your-computer), or go straight to [Compose](#5-container-compose), [systemd](#6-bare-metal-systemd) or [YunoHost](#7-yunohost).
 
-For a ready-made package, appliance or Kubernetes installation, see [Run Lolly Work](self-host.md).
+For Kubernetes, a cloud account or a ready-made package, start at [Deploy](/info/operate.html).
 
 <!--i:eti-checklist-->
 ## Before you start
-
-Which tools you need depends on the path you pick:
 
 | Path | Needs | Check it with |
 |---|---|---|
@@ -16,23 +14,18 @@ Which tools you need depends on the path you pick:
 | Section 5 (Compose) | Docker with the **Compose v2** plugin | `docker compose version` prints a version |
 | Section 7 (YunoHost) | A YunoHost server; it supplies its own runtime | - |
 
-Lolly Work's server runs its TypeScript directly on Node, with no build step. Only a
-source install needs Node on the host: the container image brings its own, and the
-YunoHost package installs it for you.
+Only a source install needs Node on the host. The container image includes Node, and the
+YunoHost package installs Node for you.
 
 ::: warning The older docker-compose is not Compose v2
 Without the Compose v2 plugin, `docker compose up --build` fails with
 `unknown flag: --build`.
 :::
 
-Compose brings PostgreSQL 17. The optional
-[SUSE profile](../deploy/suse/README.md) pins Application Collection PostgreSQL
-18.6, with its own qualification and recovery requirements. Production Kubernetes
-and systemd installs need a database you manage. The Helm evaluation and the local
-demo keep everything in memory and reset on restart.
+Compose includes PostgreSQL 17. A systemd install needs a database you manage. The local
+demo keeps everything in memory and resets on restart.
 
-Each system's setup is below. On Windows, run the shell commands on this page inside
-WSL 2.
+On Windows, run the shell commands on this page inside WSL 2.
 
 ::: details Linux
 For Ubuntu or Debian, install Git, curl and certificate roots with
@@ -127,7 +120,7 @@ cd ../lolly && pnpm install && pnpm run build:web && cd -   # needs Node 22.23.4
 
 The public clone includes the community tools and the starter brand. Then run
 `pnpm run demo` again. It looks for `$LOLLY_OSS_DIR`, then `../lolly`, and the
-start-up banner says which of three states it found: no web app, an out-of-date
+start-up banner shows which of three states it found: no web app, an out-of-date
 one or a current one. The console and server rendering work in all three.
 
 ::: details For contributors changing dependencies
@@ -145,9 +138,7 @@ Lolly Work repository's [contributing guide](https://github.com/lolly-tools/loll
 <!--i:eti-sliders-->
 ## 2. Your first real instance
 
-This walk-through teaches the configuration that Kubernetes, Compose and systemd
-all read. A platform team can skip running it locally, but should prepare its
-production configuration the same way before [installing on Kubernetes](platform-deployment.md).
+Every installation reads the same `instance.json`. Write yours here, then use it with [Kubernetes](platform-deployment.md), Compose or systemd.
 
 ```bash
 pnpm install                              # once per checkout, before anything runs
@@ -179,7 +170,7 @@ curl -si 'http://localhost:8787/api/auth/dev?email=owner@example.test' | grep -i
 
 ### Check that it works
 
-Five checks, in order. Each one needs the one before it to pass.
+Do these five checks in order.
 
 ::: timeline
 - <!--i:check--> **The server answers.** `/healthz` returns your instance name and access mode.
@@ -226,7 +217,7 @@ what connecting a real DAM needs.
 | Kubernetes evaluation | `deploy/helm/values-eval.yaml` lists `owner@eval.example` in group `owner`. The section 2 addresses get `403` there |
 | Single sign-on | Create a group named exactly `owner` in your identity provider and add the person deploying. Make sure the group arrives in the claim named by `idp.groupsClaim` (default `groups`) |
 | Named OIDC bootstrap | Set `idp.bootstrapOwners` to the intended verified email and include it in admission; use an explicit owner role-group mapping |
-| Single sign-on where you cannot add that group | Any admin can create one: `POST /api/v1/groups {"name":"owner"}` then `PUT /api/v1/users/<id>/local-groups {"groups":["owner"]}`. Both need `grant.edit`, which admin holds, and both are audited |
+| Single sign-on where you cannot add that group | Any admin can create one: `POST /api/v1/groups {"name":"owner"}` then `PUT /api/v1/users/<id>/local-groups {"groups":["owner"]}`. Both need `grant.edit`, which admin has, and both are audited |
 | GitOps or air-gapped | A `LW_SEED_CONFIG` document is trusted, and may grant owner-only actions to a group before anyone signs in (section 8, [governance](governance.md)) |
 
 Role changes take effect on the next API request, not the next sign-in:
@@ -245,7 +236,7 @@ powers at once.
 Under any access mode except `open`, the server **refuses to start** if
 `shellDir` points at a missing web app, or one too old to apply policy, rather than
 serving an ungoverned one. In evaluation, `LW_ALLOW_STALE_SHELL=1` turns that into
-a loud warning; production validation still refuses. Every key is in
+a warning; production validation still refuses. Every key is in
 [configuration](configuration.md).
 
 ### Before exposing the server
@@ -298,8 +289,7 @@ inspection each time.
 <!--i:eti-layers-->
 ## 3. Persistence
 
-Without `DATABASE_URL` the in-memory store runs and everything resets on restart.
-That is right for evaluation and never for a real install.
+Without `DATABASE_URL`, everything is in memory and resets on restart. Use PostgreSQL for a real install.
 
 On Linux, PostgreSQL runs as an operating-system user named `postgres`, the only
 database superuser. Homebrew on macOS creates no such user and makes **your own
@@ -340,13 +330,13 @@ With `DATABASE_URL` but no `LW_SESSION_SECRET`, data survives a restart and ever
 session still ends. Set both secrets in section 4.
 :::
 
-On Kubernetes, the chart's migration Job owns the schema
+On Kubernetes, the chart's migration Job applies migrations
 instead; see [operations](operations.md#who-applies-migrations).
 
 <!--i:eti-lock-->
 ## 4. Secrets
 
-Secrets never live in the configuration file. Production needs two stable random
+Never put secrets in the configuration file. Production needs two stable random
 signing secrets of at least 32 bytes. Set `deployment.mode: "production"`
 explicitly; an existing configuration using `auto` takes it from `NODE_ENV`.
 Evaluation allows a random key per process, so every restart signs everyone out and
@@ -453,24 +443,23 @@ repository.
 Changing the driver later does not copy blobs already in PostgreSQL.
 :::
 
-The image sets `NODE_ENV=production`, so a missing secret stops it rather than
-falling back quietly. The pack and an optional built web app are mounted
+The image sets `NODE_ENV=production`, so the server does not start when a secret is
+missing. The pack and an optional built web app are mounted
 read-only, and migrations apply at startup. Nothing in this stack terminates TLS:
 put nginx or Caddy in front, or end TLS at your load balancer and forward to
 `:8787`, then work through [before exposing the server](#before-exposing-the-server).
-More on how the Compose shape fits together is in
-[deployment](deployment.md#single-server-with-compose).
+[How a deployment fits together](deployment.md#single-server-with-compose) has more about Compose.
 
 <!--i:eti-cpu-->
 ## 6. Bare metal (systemd)
 
-The same code with less orchestration, when you would rather not run containers.
-Install PostgreSQL and create the role and database first (section 3): the service
+Run the server on the host's own Node, without containers.
+Install PostgreSQL and create the role and database first (section 3), because the service
 restarts in a loop without them.
 
 ```bash
 sudo useradd --system --home /opt/lolly-work --shell /usr/sbin/nologin lolly
-sudo git clone https://github.com/lolly-tools/lolly-work.git /opt/lolly-work
+sudo git clone --branch v%work{version} https://github.com/lolly-tools/lolly-work.git /opt/lolly-work
 sudo chown -R lolly:lolly /opt/lolly-work
 cd /opt/lolly-work && sudo -u lolly -H pnpm install --prod
 sudo -u lolly cp instance.example.json instance.json    # then edit it (section 2)
@@ -515,7 +504,7 @@ ReadWritePaths=/opt/lolly-work
 WantedBy=multi-user.target
 ```
 
-Production mode makes a missing secret fatal, and `PrivateTmp=yes` is what gives the
+Production mode makes a missing secret fatal, and `PrivateTmp=yes` gives the
 service a writable `/tmp` under `ProtectSystem=strict`.
 
 ```bash
@@ -533,55 +522,34 @@ load balancer, and work through [before exposing the server](#before-exposing-th
 
 ## 7. YunoHost
 
-[YunoHost](https://yunohost.org) packages the systemd shape for you. The Lolly Work
-app installs the service, its PostgreSQL database and the Lolly web app on a domain
-of its own, and signs members in with the host's accounts. From 1.2.0 it is the only
-Lolly package for YunoHost. The static `lolly_ynh` package is discontinued, and
-[Run Lolly Work](self-host.md#yunohost-choose-lolly-work) says what that means for a
-static install.
+Install Lolly Work on [YunoHost](https://yunohost.org) with one command. The package includes the server, PostgreSQL and the Lolly web app, and people sign in with their YunoHost accounts.
 
-The package is the `deploy/yunohost/` folder of the Lolly Work repository, mirrored to
-[`lolly-tools/lolly-work_ynh`](https://github.com/lolly-tools/lolly-work_ynh) at each
-release. For a fresh install, use an exact tagged revision of `lolly-work_ynh`: the
-one [official installation routes](official-installations.md) lists for YunoHost,
-with what each revision has passed.
-
-In YunoHost's custom-app installer, paste the tagged `lolly-work_ynh` URL. The same
-from a terminal, with the tag in place of the placeholder:
+**You need** YunoHost 12.0.9 or later on amd64 or arm64, a whole domain, 2 GB of disk and 1 GB of memory.
 
 ```bash
-sudo yunohost app install https://github.com/lolly-tools/lolly-work_ynh/tree/<published-package-revision>
+sudo yunohost app install https://github.com/lolly-tools/lolly-work_ynh/tree/v%work{package}-ynh1
 ```
 
-The installer asks four questions: a whole domain, the **first owner** (an existing
-YunoHost user), who may open the app (all YunoHost users by default) and the
-instance name. It fetches the matching Lolly Work and web archives
-and checks both hashes. What you get is section 2's real instance with every setting
-already made:
+Or paste the same address into YunoHost's custom-app installer. Answer four questions: the domain, the **first owner** (an existing YunoHost user), who may open the app and the instance name. Then open the domain, sign in and go to `/admin`.
 
-- `instance.baseUrl` is the domain and `instance.shellDir` is the web app installed
-  beside the server. `instance.pack` starts as that web app's own tools and catalog
-  (the neutral starter brand), copied into the app's data folder so you can replace
-  it with your own pack.
-- Sign-in is the [reverse-proxy provider](identity-providers.md#reverse-proxy-sign-in): the
-  YunoHost portal authenticates, SSOwat attaches the identity headers, nginx adds
-  the shared secret and the server reads each member's groups and this app's role
-  permissions from the host's LDAP. Development sign-in is off.
-- Roles are the app's YunoHost permissions (`owner`, `admin`, `approver`, `author`),
-  managed in Users › Groups and permissions. The first owner has `owner` and
-  YunoHost admins start as admins. Every YunoHost group becomes a Lolly Work group, so
-  overlays and approval chains can target them straight away.
-- Secrets are generated at install and kept in the app's `.env`. `NODE_ENV` is
-  production and `rateLimit.trustedProxyHops` is 1.
+**Tested on** Debian 12 (amd64) on 18 December 2026 with 1.3.0: install, upgrade, backup, restore and a change of domain. It has not been tested on arm64.
+
+::: details What the package sets up
+- `instance.baseUrl` is the domain, and `instance.pack` starts as a copy of the web app's own tools and catalog. Replace that copy with your own pack.
+- Sign-in uses the [reverse-proxy provider](identity-providers.md#reverse-proxy-sign-in). The server reads each member's groups from the host's LDAP. Development sign-in is off.
+- Roles are the app's YunoHost permissions (`owner`, `admin`, `approver`, `author`), in Users › Groups and permissions. YunoHost admins start as admins, and every YunoHost group becomes a Lolly Work group.
+- Secrets are made at install and kept in the app's `.env`.
+- The installer downloads the server and web app archives and checks both hashes.
+:::
+
+If you run the old static `lolly_ynh` package, read [YunoHost: choose Lolly Work](self-host.md#yunohost-choose-lolly-work) first.
 
 ![Lolly Work for YunoHost: members sign in at the YunoHost portal, where SSOwat attaches the identity headers, and nginx adds the shared secret before a request reaches the Lolly Work server, which also serves the web app at /. Apps and agents such as lw, MCP and SCIM reach nginx without the portal, because the server authenticates them itself. The server reads groups and roles from the host's LDAP, keeps its records in PostgreSQL and can connect an optional Nextcloud over WebDAV.](/info/diagrams/work-deployment/yunohost-package.svg)
 
 The app's configuration panel changes the access mode, guest links, telemetry level
-and whether hooks run in the in-process renderer; the console at `/admin` does the
-rest. The package keeps the API, share links, render links and the instance card
-reachable for apps that are not browsers (the `lw` command line, MCP, SCIM and a
-Lolly app connecting to this instance), because the server authenticates those
-itself.
+and whether hooks run in the in-process renderer. Everything else is in the console at
+`/admin`. The API, share links and render links are open to apps that are not browsers,
+such as the `lw` command line, MCP and SCIM, and the server signs those in itself.
 
 ::: details Connect a Nextcloud on the same server
 If a Nextcloud app is installed on the same YunoHost, the package finds it
@@ -602,7 +570,7 @@ Nextcloud may also be on another server, because the panel accepts any HTTPS add
 Both entries read the app password from the service environment, and the server reaches
 the Nextcloud over its own address, which resolves to a private network address on a
 shared host, so the package lists that origin as an allowed private origin for providers.
-Lolly Work takes a whole domain, so a Nextcloud on the same server lives on another domain
+Lolly Work takes a whole domain, so a Nextcloud on the same server needs another domain
 or subdomain. The browser-side WebDAV connection in the Lolly app is a separate feature:
 it runs from the page, so it needs that Nextcloud's CORS rules and a matching entry in the
 page's content policy.
@@ -651,11 +619,7 @@ Sessions, `--base` and every command are in the [CLI reference](cli.md).
 <!--i:eti-link-->
 ## 9. Connect a source
 
-A new instance serves only what its pack ships. Connecting a catalog source, such as
-a DAM, a bucket or a Git repository, makes it *your* instance. Every kind follows the
-same six steps, and the whole sequence is **owner-only**
-(`catalog.provider.credential` and `catalog.provider.publish`), so set up
-[the first owner](#the-first-owner) before you start.
+Connect an asset library, a bucket or a Git repository, and its files appear in the catalog. Every kind follows the same six steps. Only an owner can do them, so set up [the first owner](#the-first-owner) before you start.
 
 **Rehearse once with no account anywhere.** The `mock` kind takes its assets straight
 from `--options`, so these commands run against a fresh instance with no network, no
@@ -701,9 +665,9 @@ Remove the rehearsal when you are done. Deleting an enabled source is refused
 lw providers disable rehearsal && lw providers rm rehearsal
 ```
 
-In the console, the same steps live under **This Deploy → Providers**.
+In the console, the same steps are under **Assets & tools → Asset sources**.
 
-![Federated catalog providers: external sources consumed read-only, credentials sealed](shots/catalog-providers.svg)
+![The Providers page, with each connected library](shots/catalog-providers.svg)
 
 ### Now the real one
 

@@ -1,6 +1,6 @@
 # Lolly vergeleken, tool voor tool
 
-Deze pagina's vertellen of Lolly een ander product vervangt, ernaast werkt of niet bij je werk past. Elke pagina begint met wat het andere product beter doet.
+Lolly maakt kant-en-klare bestanden in je huisstijl, op je eigen apparaat. Het kan sommige designapps vervangen en werkt naast andere. Elke pagina hieronder begint met wat het andere product beter doet.
 
 _Laatst gecontroleerd: 28 september 2026._
 
@@ -12,8 +12,9 @@ _Laatst gecontroleerd: 28 september 2026._
 - [Lolly en Figma](/info/compare-figma.html) - ontwerpen, live samenwerken en herbruikbare assetproductie.
 - [Lolly en Penpot](/info/compare-penpot.html) - opensource ontwerpen, gedeelde tokens en werk binnen organisaties.
 - [Lolly en merkportalen](/info/compare-brand-portals.html) - goedgekeurde bibliotheken, vergrendelde sjablonen, identiteit, beoordeling en rapportage.
-- [Lolly en render-API's](/info/compare-render-apis.html) - automatisch genereren op je apparaat, in CI of op je eigen server en [hoe je overstapt](/info/work-move-from-render-api.html) van Bannerbear of Placid.
+- [Lolly en render-API's](/info/compare-render-apis.html) - automatisch genereren op je apparaat, in CI of op je eigen server, en [hoe je overstapt](/info/work-move-from-render-api.html) van Bannerbear of Placid.
 - [Lolly en online bestandsconverters](/info/compare-converters.html) - formaten converteren op je eigen apparaat.
+- [AI-design-MCP's vergeleken](/info/create/compare-ai-design-mcps.html) - bestandsformaten, hosting, toegang voor agents en licenties bij Lolly Tools en IMG.LY CoDesign.
 
 [Hoe Lolly zich verhoudt tot andere producten](/info/positioning.html) geeft het overzicht per functie. Elke vergelijking is gedateerd. Een claim die niet meer overeenkomt met een van beide producten moet worden gecorrigeerd.
 
@@ -47,7 +48,7 @@ Bij zelfstandig gebruik blijven bestanden op het apparaat. Als je kiest voor ged
 
 Deze beperkingen gelden voor elke pagina in deze reeks:
 
-- **Lolly Work-samenwerkingen draaien op dit moment op één serverknooppunt.** Hun schaal en operationele geschiedenis verschillen van die van de al langer bestaande gehoste producten. [Status en roadmap van Lolly Work](/info/work-status.html) legt de huidige beperkingen vast.
-- **De site op [lolly.work](https://lolly.work) is een demosandbox.** Een blijvende installatie voor een organisatie heeft persistente opslag en een beheerder nodig. [Lolly Work installeren](/info/work-install.html) behandelt beide.
+- **Samenwerken in Lolly Work draait op dit moment op één serverknooppunt.** De schaal en operationele geschiedenis verschillen van die van de al langer bestaande gehoste producten. [Status en roadmap van Lolly Work](/info/work-status.html) legt de huidige beperkingen vast.
+- **De [openbare demo](/info/start/what-lolly-work-does-today.html#try-the-demo) is tijdelijk.** Een blijvende installatie voor een organisatie heeft persistente opslag en een beheerder nodig. [Lolly Work installeren](/info/work-install.html) behandelt beide.
 - **Er zijn geen softwarelicentiekosten per gebruiker** voor Lolly of een zelf gehoste Lolly Work. Hosting, opslag en beheer kosten nog steeds geld.
 - **Een handtekening betekent niet dat de ondertekenaar vertrouwd is.** Een verificatietool toont de ondertekenaar alleen als vertrouwd als de tool het certificaat vertrouwt waarmee het bestand is ondertekend. [Identiteit bij Content Credentials](/info/content-credentials-identity.html) legt uit hoe dat werkt.

@@ -7,7 +7,7 @@ This is the format specification for people who build shells, tools or scripts a
 ![The two buttons that move a whole install: Export my data writes one zip, Import data reads it back](/t/url-shot?url=%2F%23%2Fsettings%3Ffocus%3Dstorage-section&width=1440&height=1800&dpi=192&waitMs=2400&css=.store-move%3Ediv%3Anth-of-type%282%29%2C.store-move%3Ep%3Alast-of-type%7Bdisplay%3Anone%7D&waitSelector=%5Bdata-store-group%3Dmove%5D&drive=click%3A%5Bdata-store-group%3Dmove%5D%3Esummary&walker=1&format=svg&cropSelector=%5Bdata-store-group%3Dmove%5D&dark=1&filename=pd-transfer-controls)
 
 ::: note Scope
-A bundle carries *user data*, not catalog tools. Catalog tools and catalog assets sync separately and are assumed present on the target, at worst at a higher version. Tools a user made travel inside `profile.json`. Importing never installs or upgrades a catalog tool.
+A bundle contains *user data*, not catalog tools. Catalog tools and catalog assets sync separately and are assumed present on the target, at worst at a higher version. Tools a user made are in `profile.json`. Importing never installs or upgrades a catalog tool.
 :::
 
 <!--i:eti-badge-check-->
@@ -92,7 +92,7 @@ Two version numbers let the format grow without stranding older installs.
 
 - A reader imports a bundle when `manifest.minReader` is at most its own reader version. It refuses, with "needs a newer version of the app", only when the bundle demands a newer reader.
 - An **additive** change, such as a new optional part or a new optional manifest field, bumps `formatVersion` and leaves `minReader` alone. Older apps still import every part they recognise, and parts they do not recognise are reported as skipped, not dropped silently.
-- A **breaking** change, where a wrong import of a part corrupts data or an optional part becomes mandatory, raises `minReader`. Older apps then refuse cleanly instead of importing something they cannot handle. Older apps then refuse the bundle cleanly.
+- A **breaking** change, where a wrong import of a part corrupts data or an optional part becomes mandatory, raises `minReader`. Older apps then refuse the bundle instead of importing something they cannot handle.
 - If a future bundle sets `formatVersion` but leaves out `minReader`, readers fall back to gating on `formatVersion` and treat the change as breaking.
 
 ::: note Rule of thumb for authors
@@ -114,7 +114,7 @@ The manifest lists neither itself nor the regenerated `lolly.txt`.
 An import runs in one of two modes.
 
 - **Merge** is what **Import data…** and sync's first join, **Bring it to this device**, do. Data on the target stays, and nothing outside the bundle is touched.
-- **Replace** is what device sync uses to keep devices in step. It takes the synced copy's profile record, preferences, sessions, images and choice of active design system. It removes only items another device deleted since the last sync. Restoring an earlier copy first saves the device, then makes the device match that copy and removes everything the copy does not hold. [Sync your devices](/info/sync.html) covers what a person sees.
+- **Replace** is what device sync uses to keep devices in step. It takes the synced copy's profile record, preferences, sessions, images and choice of active design system. It removes only items another device deleted since the last sync. Restoring an earlier copy first saves the device, then makes the device match that copy and removes everything that is not in the copy. [Sync your devices](/info/sync.html) covers what a person sees.
 
 A merge treats each kind of data like this:
 
@@ -132,16 +132,16 @@ A merge treats each kind of data like this:
 
 **Saved sessions re-link to their images automatically.** Asset references are kept by id. The bridge re-resolves them after the images are restored, because `blob:` URLs do not survive a reload.
 
-**History records never change after they are written.** A repeat import of asset versions and operation IDs adds nothing, and an ID that already names different bytes or history is refused, not overwritten. Re-importing an identical current asset keeps its version, and a changed current asset must carry a different version.
+**History records never change after they are written.** A repeat import of asset versions and operation IDs adds nothing, and an ID already used for different bytes or history is refused, not overwritten. Re-importing an identical current asset keeps its version, and a changed current asset must have a different version.
 
-**Creation history has a few more rules.** A creation whose slot the target uses for a different creation is added as a separate creation, and a creation in the target's Trash stays there. A checkpoint id that names different content on the target keeps the target's. An archive that fails its own checks stops the import before any profile, session, asset or preference changes, and an identical repeat import adds no storage.
+**Creation history has a few more rules.** A creation whose slot the target uses for a different creation is added as a separate creation, and a creation in the target's Trash stays there. A checkpoint id used for different content on the target keeps the target's. An archive that fails its own checks stops the import before any profile, session, asset or preference changes, and an identical repeat import adds no storage.
 
 **The summary reports what happened.** Every import returns `profile`, `sessions`, `userAssets`, `prefs`, `skipped` and `failedAssets`.
 
 - `failedAssets` counts uploaded assets that could not be restored, for example because device storage is full.
 - `skipped` counts parts from a newer writer that this build did not recognise. The app shows the count ("… · N newer items skipped").
-- With file history, the summary adds `assetVersions`, `fileOperations`, `fileBatches` and `failedHistory`. Storage exhaustion or an immutable-ID conflict can cause a partial restore, and the app then tells the person to keep the source backup.
-- With creation history, it adds `revisions` and `recoveryDrafts`, counting only what this import added, and `added`, `kept`, `replaced`, `copies` and `hidden` for how each creation was merged. `skippedCheckpoints` counts checkpoints whose id names different content on the target, and `historyLeftOut` counts older checkpoints and drafts that did not fit the device's history space.
+- With file history, the summary adds `assetVersions`, `fileOperations`, `fileBatches` and `failedHistory`. Storage exhaustion or an immutable-ID conflict can cause a partial restore, and the app then asks the person to keep the source backup.
+- With creation history, it adds `revisions` and `recoveryDrafts`, counting only what this import added, and `added`, `kept`, `replaced`, `copies` and `hidden` for how each creation was merged. `skippedCheckpoints` counts checkpoints whose id is used for different content on the target, and `historyLeftOut` counts older checkpoints and drafts that did not fit the device's history space.
 - A replace import adds `removed` and `failedRemovals`.
 
 Restore is not one transaction across the profile, session, asset and history stores. Cloud sync does **not** advance its applied revision after a partial or unsupported restore, so the copy stays available to retry.
@@ -150,10 +150,10 @@ Restore is not one transaction across the profile, session, asset and history st
 ## What does not travel
 
 - **Catalog caches** (downloaded asset metadata and blobs, the tool index), which the target re-syncs.
-- **Catalog tools and catalog assets**, assumed present on the target. Brand tokens, fonts and logos the user added are user assets and do travel.
+- **Catalog tools and catalog assets**, assumed present on the target. Brand tokens, fonts and logos the user added are user assets and are included.
 - **`blob:` and object URLs**, which the bridge regenerates on load.
 - **Conversion originals, live execution leases and machine-local access or signing secrets.** These are not portable history. A saved result is a copy. It does not mean the original source was backed up.
-- **The export sequence counter**, the per-day download-naming counter in `localStorage` (`lolly-export-seq`). It is kept out of `PREF_KEYS`, so it never travels in a bundle.
+- **The export sequence counter**, the per-day download-naming counter in `localStorage` (`lolly-export-seq`). It is kept out of `PREF_KEYS`, so it is never in a bundle.
 
 The storage meter shows the same split. Saved sessions, My images and File results & versions go into a bundle. The asset cache, tool previews and offline pins can be rebuilt and stay behind.
 
@@ -162,7 +162,7 @@ The storage meter shows the same split. Saved sessions, My images and File resul
 <!--i:eti-building-->
 ## Organisation data with Lolly Work
 
-This bundle backs up the device's personal library. A bundle is not a backup of a **Lolly Work** instance. Organisation accounts, access policies, shared projects, catalog versions, approvals, render jobs and audit records are held by that service. Reconnect and sign in to regain access to shared work. Importing a personal bundle does not grant that access.
+This bundle backs up the device's personal library. A bundle is not a backup of a **Lolly Work** instance. Organisation accounts, access policies, shared projects, catalog versions, approvals, render jobs and audit records are stored by that service. Reconnect and sign in to regain access to shared work. Importing a personal bundle does not grant that access.
 
 Operators back up, retain and erase server data with Lolly Work's own guides: [Backup and restore](/info/work-operations.html#backup-and-restore) and [Lolly Work storage and data lifecycle](/info/work-data-lifecycle.html). Clearing or exporting a device does none of those server operations.
 
@@ -173,17 +173,17 @@ Operators back up, retain and erase server data with Lolly Work's own guides: [B
 
 Two shells sit outside that guarantee:
 
-- The **one-shot CLI** has nothing to carry: its state is in memory and lasts one invocation.
+- The **one-shot CLI** has nothing to export: its state is in memory and lasts one invocation.
 - The **TUI** keeps state in `~/.lolly` (sessions, folders, profile). Its Profile view writes a simpler backup archive of its own: `saved-state/<slot>.json` per session plus `profile.json` and `folders.json`, with no manifest, no `formatVersion` or `minReader` and no integrity map. A reader of this format rejects that archive as "not a Lolly backup", although the names are similar (`lolly-backup-<stamp>.zip`). Unifying the two is a known gap.
 
 <!--i:eti-clock-->
 ## Not yet portable
 
-New kinds of portable data can join later as additive parts (a new `formatVersion`, the same `minReader`). Design systems already travel this way, as `design-systems.json` plus their user assets.
+New kinds of portable data can join later as additive parts (a new `formatVersion`, the same `minReader`). Design systems are already included this way, as `design-systems.json` plus their user assets.
 
-Two names are reserved for data that does not travel yet:
+Two names are reserved for data that is not in a bundle yet:
 
-- **`tokens.json`** would carry a [W3C DTCG](https://tr.designtokens.org/format/) design-tokens document with its groups, sets and themes, the format [Penpot imports and exports](https://help.penpot.app/user-guide/design-systems/design-tokens/). A user's own brand tokens already travel as the `user/tokens/brand` asset in `assets.json`, and a design system's tokens travel with its record.
+- **`tokens.json`** would contain a [W3C DTCG](https://tr.designtokens.org/format/) design-tokens document with its groups, sets and themes, the format [Penpot imports and exports](https://help.penpot.app/user-guide/design-systems/design-tokens/). A user's own brand tokens are already in `assets.json` as the `user/tokens/brand` asset, and a design system's tokens are in its record.
 - **`penpot/`** is reserved for an ingested Penpot file, or its Lolly-relevant subset, surfaced as a tool.
 
 <!--i:eti-history-->
@@ -192,23 +192,23 @@ Two names are reserved for data that does not travel yet:
 The two history parts are optional and have their own versions.
 
 ::: details Creation history (v3)
-Manual backups from a web install with creation history include `revision-history.json`, with its own `{ version: 1, documents, revisions, recoveries }` schema. It carries the kept IDs, canonical input snapshots, version stamps, raster previews and separate writer drafts. History also keeps SVG previews on the device; those stay out of the archive, so every reader of the format accepts the file. When the archive does not carry a session's current picture, the picture travels beside the session in its `sessions.json` row, as the data URL in `thumb`, and a restore gives the picture back to that session's state. Builds before 1.2.2 skip that row, as they skip every row the archive carries, and restore the session without the picture. The history adapter captures current sessions and their heads in one read transaction, and `sessions.json` uses the same current snapshots for older readers.
+Manual backups from a web install with creation history include `revision-history.json`, with its own `{ version: 1, documents, revisions, recoveries }` schema. It has the kept IDs, canonical input snapshots, version stamps, raster previews and separate writer drafts. History also keeps SVG previews on the device; those stay out of the archive, so every reader of the format accepts the file. When the archive does not include a session's current picture, the picture goes in the session's `sessions.json` row, as the data URL in `thumb`, and a restore gives the picture back to that session's state. Builds before 1.2.2 skip that row, as they skip every row the archive includes, and restore the session without the picture. The history adapter captures current sessions and their heads in one read transaction, and `sessions.json` uses the same current snapshots for older readers.
 
 Restore checks payload SHA-256 and byte counts, unique identities, document and head relationships, ancestry, timestamps, preview types and limits before committing the archive in one transaction. Compacted parent references may be missing. Existing current work is never replaced silently: when a creation is on both sides, the side not kept current becomes a protected draft.
 
-The archive has a 384 MiB transfer limit. Storage limits are enforced without truncating kept checkpoints. Export writes `revision-history.json` and `sessions.json` in chunks, with the same bytes a single `JSON.stringify` gives, so the file text is never held whole. A history file that would pass the limit is dropped the moment it does and only counted from there. The archive is then made again without its oldest automatic checkpoints, and the export summary counts those as `checkpointsLeftOut`, or the archive is refused.
+The archive has a 384 MiB transfer limit. Storage limits are enforced without truncating kept checkpoints. Export writes `revision-history.json` and `sessions.json` in chunks, with the same bytes a single `JSON.stringify` gives, so the whole file text is never in memory. A history file that would pass the limit is dropped the moment it does and only counted from there. The archive is then made again without its oldest automatic checkpoints, and the export summary counts those as `checkpointsLeftOut`, or the archive is refused.
 
 A shell without this capability restores ordinary sessions and reports the history part as skipped. Native filesystem history stays unsupported until its adapter supplies durable history transactions. Guests in a private collab have no durable history or recovery archive.
 
 Personal snapshot sync leaves creation history out. Applying a snapshot to a local document with history keeps its previous working state as a separate recovery draft and invalidates any open editor's write token. Its immutable checkpoints stay on the device. This protects local history during a snapshot replacement. It does not merge concurrent device histories.
 
-Historical asset references are kept, while rendering still resolves assets through the destination's existing library. This archive does not yet guarantee exact old asset bytes or old tool renders. Asset-version and file-result bytes travel in their own backup part.
+Historical asset references are kept, while rendering still resolves assets through the destination's existing library. This archive does not yet guarantee exact old asset bytes or old tool renders. Asset-version and file-result bytes are in their own backup part.
 :::
 
 ::: details Saved versions and file results (v2)
-The optional history part holds `{ version: 2, assetVersions: [...], operations: [...], batches: [...] }`, and readers also accept the earlier history-v1 shape without batches. Each snapshot gives the stable asset ID and exact version, its save time, byte length and hex SHA-256, plus an asset record whose `_file` and optional `_credentialFile` point to binary parts. Operations carry the original file facts, request, report, timestamps and optional result `_file`. Storage backend names, OPFS handles and execution leases do not travel. Readers that know only history v1 refuse the new history version before importing, so batch membership is never silently dropped.
+The optional history part contains `{ version: 2, assetVersions: [...], operations: [...], batches: [...] }`, and readers also accept the earlier history-v1 shape without batches. Each snapshot gives the stable asset ID and exact version, its save time, byte length and hex SHA-256, plus an asset record whose `_file` and optional `_credentialFile` point to binary parts. Operations include the original file facts, request, report, timestamps and optional result `_file`. Storage backend names, OPFS handles and execution leases are not included. Readers that support only history v1 refuse the new history version before importing, so batch membership is never silently dropped.
 
-Batch manifests record every selected source before processing, including files never read, cancelled members, failures to reserve result space and interrupted work. Each member has a stable operation ID, source reference and facts, requested output name and final report. An unread source has declared facts, not an invented digest. Import validates member identity and consistency with any carried operation report. Lolly Batch reports stay available when individual results have been removed, but a receipt does not mean its output bytes are still stored.
+Batch manifests record every selected source before processing, including files never read, cancelled members, failures to reserve result space and interrupted work. Each member has a stable operation ID, source reference and facts, requested output name and final report. An unread source has declared facts, not an invented digest. Import validates member identity and consistency with any included operation report. Lolly Batch reports stay available when individual results have been removed, but a receipt does not mean its output bytes are still stored.
 
 - **Validation first.** Every known history record, report and referenced file is validated before any profile or asset import writes. Missing bytes and mismatched SHA-256 fail even when the envelope has no integrity map. Extracted credentials stay byte arrays, including imports from older writers that serialised them as numeric-key objects.
 - **Running work.** Running operations become interrupted records in the backup, with a failure report and no result. Restoring never restarts background work or imports an active lease. Retrying means selecting the original file again, checked against its recorded SHA-256 when available.
@@ -220,7 +220,7 @@ Batch manifests record every selected source before processing, including files 
 - **Where people see this.** **Convert → Recent file operations** shows history usage, reports, downloads and the version manager, which also finds earlier versions of deleted library assets. Restoring a snapshot creates a new current version and keeps the selected snapshot. **Settings → Preferences → Storage** counts results and versions separately from disposable caches.
 - **Cleanup.** Explicit temporary-file cleanup removes only operation-owned, unreferenced bytes. Current records protect their files, and recent OPFS files have a one-hour grace period. Saved results and asset snapshots are not cleared automatically.
 
-Older readers still accept the v2 envelope (`minReader: 1`) and restore the parts they know, counting unsupported history parts as skipped. Full history recovery needs a shell with the `fileHistory` adapter, a seam inside the shell, not a tool-facing `HostV1` capability. Real two-device restore is covered by the local Chromium gate. Recovery on installed desktop, iOS and Android apps is still to be accepted separately.
+Older readers still accept the v2 envelope (`minReader: 1`) and restore the parts they recognise, counting unsupported history parts as skipped. Full history recovery needs a shell with the `fileHistory` adapter, which is internal to the shell, not a tool-facing `HostV1` capability. Real two-device restore is covered by the local Chromium gate. Recovery on installed desktop, iOS and Android apps is still to be accepted separately.
 :::
 
 <!--i:eti-code-->

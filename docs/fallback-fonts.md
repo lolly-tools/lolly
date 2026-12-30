@@ -27,7 +27,7 @@ Fifteen fonts, all from Google Fonts at a pinned commit. Each file is shown with
 Each font keeps every weight on its weight axis, so a bold Chinese, Japanese or Korean heading is bold. The Noto Sans fonts have their width axis fixed at normal, which halves each file. The Chinese, Japanese and Korean fonts have no width axis. Noto Sans is split by script, so a Cyrillic word downloads only the Cyrillic letters. The outlines are unchanged from upstream.
 
 ::: details Where the fonts live and how they are built
-The fonts live in one shared folder, `community/fallback-fonts`, served to every design system from `/catalog/packs/fallback-fonts/`, like the emoji sets. `scripts/import-fallback-fonts.ts` builds the files from the upstream fonts pinned in `scripts/data/fallback-fonts.json`, checks every upstream file against its recorded SHA-256 and writes the licence texts beside the fonts.
+The fonts are in one shared folder, `community/fallback-fonts`, served to every design system from `/catalog/packs/fallback-fonts/`, like the emoji sets. `scripts/import-fallback-fonts.ts` builds the files from the upstream fonts pinned in `scripts/data/fallback-fonts.json`, checks every upstream file against its recorded SHA-256 and writes the licence texts beside the fonts.
 :::
 
 <!--i:eti-globe-->
@@ -46,17 +46,17 @@ Chinese, Japanese and Korean share most of their characters but draw many of the
 
 1. The run's language, from the `lang` of its element or the nearest one around it in the document. A tool's language setting, such as the certificate's Language, sets that. The language of Lolly's own interface and the design system's language do not count, so a document exports the same for everyone.
 2. The run's script: kana means Japanese and Hangul means Korean. When the run has neither, Lolly reads the document, so a kanji-only heading in a Japanese document is drawn in Japanese. A document with both kana and Hangul settles nothing at this step.
-3. A character that only Traditional Chinese uses, such as 體 or 說, in the run or else in the document, means Traditional Chinese, unless the same text also holds one that only Simplified Chinese uses.
+3. A character that only Traditional Chinese uses, such as 體 or 說, in the run or else in the document, means Traditional Chinese, unless the same text also has one that only Simplified Chinese uses.
 4. Otherwise, Simplified Chinese.
 
 A character the chosen font lacks is never taken from one of the other three. It stays a picture. Kana or Hangul that the chosen font lacks, such as Korean words in a line marked as Japanese, can still come from the Japanese or Korean font, but only when that font would draw no shared character of the line.
 
-On the page, a canvas holding two of these languages lists both fonts, and the browser draws the shared characters with the first. The export draws each run with its own.
+On the page, a canvas with two of these languages lists both fonts, and the browser draws the shared characters with the first. The export draws each run with its own.
 
 <!--i:eti-download-->
 ## When a font downloads
 
-Nothing downloads until a document holds a character that no font of its design system can draw. A symbol in an English line, such as ★ or ※, never downloads a Chinese, Japanese or Korean font.
+Nothing downloads until a document has a character that no font of its design system can draw. A symbol in an English line, such as ★ or ※, never downloads a Chinese, Japanese or Korean font.
 
 The first time a document needs a fallback font, Lolly downloads that one font and keeps it on your device. A Japanese document downloads only the Japanese font, 2.2 MB, and a Traditional Chinese one the 3.8 MB Traditional font. From then on the script draws offline, and the font stays when the catalog is tidied up. The font is kept with the catalog's files, never among your uploaded fonts, and does not appear in your brand's font list.
 
@@ -65,11 +65,11 @@ The command line, the terminal app and the MCP server read the same files from d
 <!--i:eti-eye-->
 ## On the page and in the export
 
-The page uses the same fallback font as the export, so a line that holds such letters has the same width in both. On that canvas only, Lolly adds the fallback font after the design system's own fonts and before any system font. A tool that sets its own font list, in its styles or on its elements, gets the fallback font in the same place. A canvas the design system covers keeps its font list unchanged.
+The page uses the same fallback font as the export, so a line with such letters has the same width in both. On that canvas only, Lolly adds the fallback font after the design system's own fonts and before any system font. A tool that sets its own font list, in its styles or on its elements, gets the fallback font in the same place. A canvas the design system covers keeps its font list unchanged.
 
 The page leaves a font list alone when it starts with a system font, such as `system-ui` or Helvetica, because the export draws that text with the design system's fonts and the page does not.
 
-In a PDF the words become outlines in the fallback font with any text setting, because live PDF text cannot carry a script the embedded font lacks. In SVG, EMF, EPS, DXF and WMF they become outlines whenever text is converted to outlines. With text kept live, the reader's own fonts draw them. When a fallback font drew part of an export, the export panel shows a note such as:
+In a PDF the words become outlines in the fallback font with any text setting, because live PDF text cannot show a script the embedded font lacks. In SVG, EMF, EPS, DXF and WMF they become outlines whenever text is converted to outlines. With text kept live, the reader's own fonts draw them. When a fallback font drew part of an export, the export panel shows a note such as:
 
 > Japanese text is drawn with Noto Sans JP, because this design system's fonts do not have those letters.
 
@@ -78,12 +78,12 @@ The command line prints the same sentence as a note.
 <!--i:eti-image-->
 ## What stays a picture
 
-A character outside the four national sets, such as 𠮷 or a Hong Kong supplementary character, has no fallback font. Rare characters such as 𠮷, the characters added for Hong Kong by its supplementary set, and scripts without a fallback font, such as Tamil, Ethiopic or Syriac, are all treated the same way. Nor does a script such as Tamil, Ethiopic or Syriac. In a PDF the line that holds such text goes in as a 300 dpi picture, and the export panel lists the scripts. In an SVG the run stays live text, which the reader's own fonts draw.
+A character outside the four national sets, such as 𠮷 or a Hong Kong supplementary character, has no fallback font. In a PDF the line with such text goes in as a 300 dpi picture, and the export panel lists the scripts. In an SVG the run stays live text, which the reader's own fonts draw.
 
 ::: details In EPS, WMF and EMF exports
 An EPS, a WMF or an EMF with **Outline fonts** on has no live text to fall back on, so the run goes in as a 300 dpi picture too. The picture paints the text's colour only where the letters are, so the background shows through. The export panel lists the scripts. A picture is drawn upright only, so a turned or slanted run stops the export with a message that quotes the run. In a WMF or EMF the picture is a pair of bitmap operations, a mask and a paint. Microsoft Office and LibreOffice draw them as intended. An app that ignores them, such as Inkscape, shows the words on a white box.
 
-An EMF with **Outline fonts** off keeps such a run as live text, which the reader's own fonts draw. The exception is a run that live EMF text cannot carry, such as text with letter spacing. Lolly outlines that run, so a run no font can draw goes in as a picture there as well.
+An EMF with **Outline fonts** off keeps such a run as live text, which the reader's own fonts draw. The exception is a run that live EMF text cannot reproduce, such as text with letter spacing. Lolly outlines that run, so a run no font can draw goes in as a picture there as well.
 :::
 
 ::: warning A DXF export stops at text no font can draw
@@ -98,6 +98,6 @@ Lolly Design's **Before you export** card and the `render` checks of `lolly chec
 <!--i:eti-stamp-->
 ## Licences and credits
 
-Every fallback font is under the SIL Open Font License 1.1. Each catalog entry records that licence with a hash of the licence text, so the rights rules in [Creative rights and credits](/info/creative-rights.html) read the licence like any other font's. The licence texts sit beside the fonts. The Noto Sans files declare no Reserved Font Name. The Chinese, Japanese and Korean fonts are Adobe's and reserve the name Source. The cut files keep their Noto names, which do not use that name.
+Every fallback font is under the SIL Open Font License 1.1. Each catalog entry records that licence with a hash of the licence text, so the rights rules in [Creative rights and credits](/info/creative-rights.html) read the licence like any other font's. The licence texts sit beside the fonts. The Noto Sans files have no Reserved Font Name. The Chinese, Japanese and Korean fonts are Adobe's and reserve the name Source. The cut files keep their Noto names, which do not use that name.
 
-The licence says its terms do not apply to documents made with the fonts. An export holds only the outlines of the letters it uses, as with the design system's own fonts. Lolly adds no font program, no credit line and no new content credential entry for a fallback font.
+The licence's terms do not apply to documents made with the fonts. An export contains only the outlines of the letters it uses, as with the design system's own fonts. Lolly adds no font program, no credit line and no new content credential entry for a fallback font.

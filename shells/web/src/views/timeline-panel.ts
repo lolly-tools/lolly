@@ -421,6 +421,7 @@ export function initTimelinePanel(opts: TimelinePanelOpts): TimelinePanel {
   tp.thumbAbort = null;
   tp.cancelIdle = null;
   tp.syncScheduled = false;
+  tp.syncedUnpainted = false;
   tp.syncMissed = false; // a model change arrived mid-gesture; replay it on release
   tp.moveScheduled = false;
 
@@ -1761,6 +1762,7 @@ export function initTimelinePanel(opts: TimelinePanelOpts): TimelinePanel {
     } catch {
       /* the clock is gone; the panel is going with it */
     }
+    if (tp.syncedUnpainted) tp.syncing.scheduleSync();
   };
   canvasEl.addEventListener('lolly-canvas-painted', onCanvasPainted);
   // The design system's motion tokens ride the same teardown (plans/329).

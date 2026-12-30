@@ -244,7 +244,7 @@
     font-weight: 650;
     color: var(--ui-color-text-default);
   }
-  .docs-win-toc details { border-top: 1px solid var(--ui-color-border-default); }
+  .docs-win-toc details { margin-block-start: var(--sp-2); }
   .docs-win-toc :focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: -2px; }
 
   .docs-win-toc {
@@ -255,7 +255,6 @@
     overscroll-behavior: contain;
     padding: var(--sp-2);
     background: var(--ui-color-surface-raised);
-    border-bottom: 1px solid var(--ui-color-border-default);
   }
 
   .docs-win-toc[hidden] {

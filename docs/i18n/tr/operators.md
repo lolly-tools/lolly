@@ -1,31 +1,69 @@
 # Yönet
 
-Lolly her kişinin cihazında çalışır. Bu sayfalar, projenin oturum açma, paylaşılan projeler, yönetilen varlıklar, incelemeler ve sunucu işleri için açık kaynaklı kuruluş sunucusu olan **Lolly Work**'ü işletenler içindir.
+Bir ekibi **Lolly Work** ile yönet. Bu açık kaynaklı sunucu Lolly'ye oturum açma, paylaşılan projeler, marka kitaplığı ve onaylar ekler.
 
-Üyelerin neler elde ettiğini görmek için [Lolly'yi kuruluşunda kullan](/info/organisation.html) ile, sunucunun ne yaptığını öğrenmek için [Lolly Work mimarisi](/info/work-overview.html) ile başla.
+![Bir iş ortağının kendi logosunu taşıyan fiyat listesi, Lolly'de açık](/info/shots/work/partner-template-tool.svg)
 
-<!--i:eti-lock-->
-## Erişimi ve politikayı ayarla
+Bu iş ortağı bir fiyat yazdı. Logosunu ve iletişim bilgisini Lolly Work doldurdu, sayfanın geri kalanı kilitli.
 
-- [Benimseme & yönetişim](/info/adoption-governance.html), kullanıma geçişi ve marka kurallarının rolünü ele alır.
-- [Kimlik ve oturumlar](/info/work-identity.html), oturum açmayı ve grup eşlemeyi ele alır. [Roller ve yetkiler](/info/work-permissions.html), rolleri, yetkileri ve sahip korumasını açıklar.
-- [Politika ve yönetişim](/info/work-governance.html), araç katmanlarını, kilitli girdileri ve politikayı ele alır. [Kuruluşun yapay zekâ politikasını yönet](/info/work-ai-policy.html), onayları ve yürütme sınırlarını ele alır.
-- [Hesap verisi denetimleri](/info/work-account-lifecycle.html) ve [Lolly Work depolama ve veri yaşam döngüsü](/info/work-data-lifecycle.html), dışa aktarmaları, ayrılma süreçlerini, saklamayı ve bunların sınırlarını ele alır.
-- [Profiller, markalar ve araç yapılandırması](/info/configuration.html), bir Lolly derlemesinin hangi araçları ve tasarım sistemlerini içerdiğini ele alır.
+## Yönetici ne yapar
 
-<!--i:eti-link-->
-## Varlıkları bağla ve işleri incele
+- ![Kişi davet etme düğmesiyle Kişiler sayfası](/info/shots/work/people-directory.svg) **[Kişileri davet et](/info/work-invitations.html)** Bir bağlantı gönder ve kişinin gruplarını seç.
+- ![Her bağlantının yanında İptal et düğmesi olan Bağlantılar sayfası](/info/shots/work/share-links.svg) **[Paylaşılan bir bağlantıyı durdur](/info/work-sharing.html)** Çalışma alanındaki herhangi bir bağlantıyı iptal et.
+- ![Her araç için bir kural içeren Araç politikası sayfası](/info/shots/work/tool-policy.svg) **[Bir aracı kilitle](/info/work-governance.html)** Logoyu, bir rengi veya boyutu sabitle.
+- ![Bir iş ortağı programının Şablonlar sayfası](/info/shots/work/partner-programme-templates.svg) **[Şablon yayımla](/info/work-partner-templates.html)** Şablonu hangi iş ortaklarının kullanabileceğini seç.
 
-- [Lolly'yi mevcut DAM sisteminle kullan](/info/use-with-dam.html), kaynak yetkisini ve bağlı üretimi açıklar. [SUSE Brandfolder deneyimi](/info/suse-brandfolder.html), bir benimseme sürecini kaydeder. [DAM geçişi planla](/info/dam-transition.html), daha sonra yapılabilecek isteğe bağlı bir geçişi ele alır.
+[Herkese açık demoyu aç](/info/start/what-lolly-work-does-today.html#try-the-demo) ve örnek bir pazarlamacı veya yönetici olarak oturum aç. Her rolün neler yapabildiği [Roller ve yetkiler](/info/work-permissions.html) sayfasında. Kendi sunucunu çalıştırmak için [Dağıtım](/info/operate.html) sayfasından başla.
 
-- [Tasarım sistemi yönetimi](/info/work-design-system-administration.html), kaynak envanterini, incelenmiş değişiklikleri ve geri almayı ele alır.
-- [Katalog ve içerik](/info/work-catalog.html), paylaşılan varlıkları ve erişime açma kurallarını ele alır. [Sağlayıcı kılavuzları](/info/work-provider-guides.html), her kaynak platformun kurulum ve doğrulama gereksinimlerini verir.
-- [Onaylar](/info/work-approvals.html), inceleme zincirlerini ve görevler ayrılığını ele alır. [Render ve paylaşım](/info/work-sharing.html), bağlantıları ve sunucu çıktısını ele alır.
-- [Bir belgeye ajan davet et](/info/work-document-agents.html), kapsamı sınırlı belge erişimini, sürenin dolmasını ve iptali ele alır. Davet, dağıtım veya altyapı erişimi sağlamaz.
+<!--i:eti-checklist-->
+## Günlük işler
+
+::: steps
+- <!--i:eti-users--> **[Kişileri davet et](/info/work-invitations.html)** Bir bağlantı gönder ve herkesin ne yapabileceğini seç.
+- <!--i:eti-images--> **[Bir kitaplık bağla](/info/work-provider-guides.html)** DAM'indeki, sürücündeki veya bucket'ındaki dosyaları kullan.
+- <!--i:eti-badge-check--> **[İşleri onayla](/info/work-approvals.html)** Kimin, hangi sırayla onay vereceğini belirle.
+- <!--i:eti-building--> **[İş ortaklarını ekle](/info/work-run-a-partner-programme.html)** Her şirkete şablonlarını kendi logosuyla ver.
+- <!--i:eti-refresh--> **[Güncelle](/info/work-operations.html)** Konsoldaki duyuruyu oku, sonra yükselt.
+- <!--i:eti-history--> **[Yedekle](/info/work-operations.html#backup-and-restore)** Kopyanın çalıştığını görmek için her yedeği bir kez geri yükle.
+:::
+
+## Bir ekibin hazırladığı dosyalar
+
+::: try foyer-sign lineup-screen crew-certificate
+:::
 
 <!--i:eti-search-->
-## Sonraki görevi bul
+## Bütün kılavuzlar
 
-- [Oluştur](/info/creators.html), yaratıcı görevleri ve ekip uygulama rehberlerini içerir.
-- [Dağıt](/info/operate.html), Lolly'nin ve Lolly Work sunucusunun kurulumu ile bakımını ele alır. Bir örneğin yapılandırması, kişinin içerik profilinden ayrıdır.
-- [Güven](/info/trust.html), veri akışlarını, imzaları ve güvenlik sınırlarını açıklar.
+::: cols
+## Kişiler ve erişim
+
+- [Oturum açma ve oturumlar](/info/work-identity.html)
+- [Roller ve yetkiler](/info/work-permissions.html)
+- [Hesap verisi denetimleri](/info/work-account-lifecycle.html)
+- [Bir ajan davet et](/info/work-document-agents.html)
+
+## Rules
+
+- [Benimseme ve yönetişim](/info/adoption-governance.html)
+- [İlke ve yönetişim](/info/work-governance.html)
+- [Yapay zekâ ilkesi](/info/work-ai-policy.html)
+- [Bir derleme neler içerir](/info/configuration.html)
+- [Veriler nerede saklanır](/info/work-data-lifecycle.html)
+
+## Marka kitaplığı
+
+- [Mevcut DAM'ini kullan](/info/use-with-dam.html)
+- [Katalog ve içerik](/info/work-catalog.html)
+- [Tasarım sistemleri](/info/work-design-system-administration.html)
+- [DAM geçişini planla](/info/dam-transition.html)
+- [SUSE Brandfolder'ı nasıl kullanıyor](/info/suse-brandfolder.html)
+
+## Çıktı
+
+- [Çıktıları ve bağlantıları paylaş](/info/work-sharing.html)
+- [Ekip projeleri](/info/work-team-projects.html)
+- [Render işleri ve toplu işler](/info/work-renders.html)
+- [Teslim hedefleri](/info/work-delivery.html)
+- [Otomasyon API'si](/info/work-automation-api.html)
+:::

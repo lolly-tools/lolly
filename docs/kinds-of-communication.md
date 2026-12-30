@@ -1,6 +1,6 @@
 # One brand, several kinds of communication
 
-This page is for a brand manager with one master brand that speaks in several ways: a community campaign one week, an offer the next, a formal notice after that. Each kind keeps some things fixed and leaves others open. The page shows what Lolly holds for each kind today, and what it does not do yet.
+You can give each kind of communication its own colours, lockup and rules in Lolly while the master brand stays the same. Each section below has the steps for one kind, and what Lolly does not do yet.
 
 The examples use Harbour Shire Water, an invented water utility. Your own kinds may differ: start from the job in front of you.
 
@@ -22,7 +22,7 @@ The examples use Harbour Shire Water, an invented water utility. Your own kinds 
 
 Every kind below is made from the same few blocks.
 
-| Block | What it holds | Where |
+| Block | What it is | Where |
 | --- | --- | --- |
 | **Colourway** | A lead colour, chosen for each piece | [Colourways](/info/colourways.html) |
 | **Campaign group** | A theme group of kind `campaign`, with dates on each option, chosen in each tool | [What a theme group means](/info/design-tokens.html#what-a-theme-group-means) |
@@ -38,16 +38,16 @@ On a Lolly Work instance there are more. The input rules, approvals and watermar
 | **Approvals** | An ordered chain of steps, each approved by the groups you choose | [Approvals](/info/manage/approvals.html) |
 | **A watermark until approval** | A PREVIEW mark on server renders until a matching export is approved | [A watermark that follows approval](/info/manage/governance.html#a-watermark-that-follows-approval) |
 | **The audit log** | An append-only record of approvals, policy changes and other governed actions | [Audit log](/info/operate/audit.html) |
-| **Groups from your sign-in** | The groups your sign-in provider already holds, used in input rules and approval steps | [Enterprise identity](/info/operate/enterprise-identity.html) |
+| **Groups from your sign-in** | The groups your sign-in provider already has, used in input rules and approval steps | [Enterprise identity](/info/operate/enterprise-identity.html) |
 
 <!--i:eti-sparkles-->
 ## Brand and family campaigns
 
-A campaign that speaks to the community, such as a conservation message or a sponsorship. The master brand leads, and the campaign may have a lockup or a look of its own.
+A campaign for the community, such as a conservation message or a sponsorship. The master brand leads, and the campaign may have a lockup or a look of its own.
 
 **What to do today:**
 
-1. When only the lead colour changes, give the campaign a colourway. When more changes, declare a campaign group with dates in the token file ([Seasons and campaigns](/info/brand-architectures.html#seasons-and-campaigns)), or declare each programme as a `members` entry so one template serves every programme with `$member`, `?member=auto` and `{member.line}` instead of keeping a separate template per programme.
+1. When only the lead colour changes, give the campaign a colourway. When more changes, add a campaign group with dates to the token file ([Seasons and campaigns](/info/brand-architectures.html#seasons-and-campaigns)), or add each programme as a `members` entry so one template serves every programme with `$member`, `?member=auto` and `{member.line}` instead of keeping a separate template per programme.
 2. Add the campaign lockup as a custom mark, or as a logo identity of its own.
 3. Make each piece the campaign needs in Lolly Design with the lockup placed, and share the piece with rules. Leave the headline and the picture open.
 
@@ -65,7 +65,7 @@ An offer with a price, dates and a legal line, in several sizes or many versions
 3. Draw an artboard for each size and choose **Add layout choice**, so people pick a size and keep their content ([Make themes and layouts](/info/create-a-tool.html#make-themes-and-layouts)).
 4. For many offers at once, fill one row per offer in Batch and render them together ([Make many versions of one design](/info/batch.html#make-many-versions-of-one-design)).
 
-A design system's `companion` rule can require companion fields or lines whenever a trigger field is filled (such as dates whenever a price is present), and `lolly check` reports every missing field or line on documents that declare named fields.
+A design system's `companion` rule can require companion fields or lines whenever a trigger field is filled (such as dates whenever a price is present), and `lolly check` reports every missing field or line on documents that have named fields.
 
 <!--i:eti-stamp-->
 ## Policy and regulatory notices
@@ -101,7 +101,7 @@ A partner's or a co-funder's mark beside yours, and an acknowledgement line.
 **What to do today:**
 
 1. Place the partner's mark as a picture, or add a local folder of marks with a compact `kit.json` via `lolly kit add <folder>` and bind one collaboration template by id (`$relation` or `--relation=<id>`). [Working with partners](/info/partners.html) has the steps, and Lolly Logo Wall sets several partners' marks in tiers or builds a family strip directly with `--logos-from=members`.
-2. Keep the acknowledgement line as fixed artwork in the template, or declare a `relations` record with a `required-line` rule (`markRequired: true`) so `lolly check` verifies both the words and the partner's mark on an allowed ground.
+2. Keep the acknowledgement line as fixed artwork in the template, or add a `relations` record with a `required-line` rule (`markRequired: true`) so `lolly check` verifies both the words and the partner's mark on an allowed ground.
 3. On Lolly Work, a [partner programme](/info/manage/run-a-partner-programme.html) lets partners make pieces from your templates, with their own logo and details filled in.
 
 Outside a Lolly Work partner programme, partner kits can be added with `lolly kit add` or loaded as local `partner-kit` assets so `lolly check` and the app measure each partner mark against the partner's stated rules and clear space.
@@ -113,7 +113,7 @@ A cause the organisation stands for, with its own name, lockup or look beside th
 
 **What to do today:**
 
-1. Choose the smallest block that holds the cause: a colourway and a logo identity, or a design system of its own when the cause has its own files, rules and written standards ([A colourway, a logo identity, or a design system of its own](/info/brand-architectures.html#a-colourway-a-logo-identity-or-a-design-system-of-its-own)).
+1. Choose the smallest block that covers the cause: a colourway and a logo identity, or a design system of its own when the cause has its own files, rules and written standards ([A colourway, a logo identity, or a design system of its own](/info/brand-architectures.html#a-colourway-a-logo-identity-or-a-design-system-of-its-own)).
 2. Make the cause's own templates, with its lockup placed as fixed artwork.
 
 A design system's rules can keep a mark to some kinds of communication. When a piece states its kind, the app's asset picker dims and refuses marks restricted to other kinds, and `lolly check` reports any disallowed mark.
@@ -126,9 +126,9 @@ A form that another body publishes under its own name and layout, which you fill
 **What to do today:**
 
 1. Drop the form's PDF into Lolly Design and choose **Share with rules**, or rebuild the form in Lolly Design ([Bring the design](/info/create-a-tool.html#bring-the-design)).
-2. Open only the form's own fields. The shared file carries the form's colours, fonts and images, so your design system does not restyle the fixed artwork.
+2. Open only the form's own fields. The shared file has the form's colours, fonts and images, so your design system does not restyle the fixed artwork.
 
-A design system can record such a form as a kind with `issuer` in its token file, and a rules tool carrying `issuer` locks its theme and colourway, scales in proportion only and refuses another orientation while leaving the form's fields open.
+A design system can record such a form as a kind with `issuer` in its token file, and a rules tool with `issuer` locks its theme and colourway, scales in proportion only and refuses another orientation while leaving the form's fields open.
 
 <!--i:eti-table-->
 ## What is fixed and what varies
@@ -155,7 +155,7 @@ Some pieces must use words that someone else set or approved, such as a health a
 Lolly works beside the systems your organisation already has.
 
 - **Assets.** A digital asset management system can stay the source of record, with Lolly Work connecting part of the library to Lolly tools ([Use Lolly with your existing DAM](/info/manage/use-with-dam.html)).
-- **Groups.** Lolly Work reads the groups your sign-in provider already holds ([Enterprise identity](/info/operate/enterprise-identity.html)).
+- **Groups.** Lolly Work reads the groups your sign-in provider already has ([Enterprise identity](/info/operate/enterprise-identity.html)).
 - **Approvals.** How you review work, and who does it, stays yours. A Lolly Work approval chain is there when you want one.
 - **Finished files.** Lolly Work can send a finished export to storage your organisation owns ([Organisation delivery](/info/manage/organisation-delivery.html)).
 
@@ -163,4 +163,4 @@ Lolly works beside the systems your organisation already has.
 ## From standards to checked rules
 
 - Write candidate rules in JSON. Run `lolly system rules draft rules.json --source=standards.pdf --dry-run` to check the rules and their quoted sources before adding them to the token file. Keep other guidance in a brand skill. See [What the tokens can say](/info/brand-pack.html#what-the-tokens-can-say).
-- To choose a piece's kind in the app, open the tool's **Design system** section and pick a declared kind from **Kind**; the choice travels with saved sessions and links (`_comm`, [URL parameters](/info/url-parameters.html)).
+- To choose a piece's kind in the app, open the tool's **Design system** section and pick a declared kind from **Kind**; the choice is kept in saved sessions and links (`_comm`, [URL parameters](/info/url-parameters.html)).

@@ -1,3 +1,3 @@
-# Lolly - 到達頁面文案
+# Lolly Tools | 設計與製作
 
-用你自己的色彩與字體製作完成的圖像、文件、影片與印刷品。保有隱私、開放原始碼，不需要帳號。
+Lolly 是開源的設計與渲染應用程式。同一個版面可以重複用於圖像、簡報、印刷品與影片。[製作成本計算機](/info/#savings)以每個合格檔案為單位，比較 AI 詞元、工作量與成本。進行[培訓影片在地化](/info/create/collaborating-with-agents.html#how-much-does-it-cost-to-localise-a-training-video)時，即使版面與背景音樂固定不變，也要為翻譯、旁白與審核編列預算。[十張卡片的範例](/info/create/collaborating-with-agents.html#how-many-tokens-can-you-save)只計算範例輸出的文字。你可以[比較範例標記與工具輸入](/info/create/compare-ai-design-mcps.html#how-many-tokens-does-a-design-take)，並[查看實際測得的文字數量](/info/mcp-tokens.json)。對於持續變化的行銷活動，可以[用 Lolly Work 規劃不同版本，並依需求請求素材](/info/#on-demand)。你還可以[連接代理](/info/build/mcp.html)、[發布品牌頁面](/info/create/brand-page.html)，或[評估 Lolly Work](/info/start/what-lolly-work-does-today.html) 的受管理存取與核准功能。

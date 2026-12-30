@@ -1,63 +1,55 @@
 # Hitta och återställ ditt arbete
 
-Hitta en design du aldrig sparade, en fil du laddade ner, förra veckans version eller ditt arbete efter att webbläsaren rensats. Börja med tabellen.
-
-Personligt arbete stannar i webbläsaren eller appen där du skapade det, på den enheten, om du inte slår på [Sync](/info/sync.html). En organisation som använder det valfria Lolly Work har också **Team projects** på sin server.
+Lolly behåller ditt arbete i webbläsaren eller appen du använde. Hitta ditt fall i tabellen:
 
 | Vad du gjorde | Var du ska leta |
 |---|---|
-| Tryckte på **Save as** eller **Save** | **Projects** |
-| Tryckte på **Download** | Webbläsarens nedladdningar och en kopia i **Assets** |
-| Ingetdera, i ett [verktyg som sparar medan du arbetar](#which-tools-save-as-you-work) | **Projects** och **History** |
-| Ingetdera, i ett verktyg som inte gör det | Bara fliken du arbetade i, tills du stänger den |
-| Raderade det i appen | **Trash**, i **Projects**, **Assets** eller **Settings → Storage**, i 30 dagar |
+| Tryckte på **Spara som** eller **Spara** | [**Projekt**](#find-something-you-saved) |
+| Tryckte på **Ladda ner** | Din [nedladdningsmapp](#find-a-file-you-downloaded) och **Tillgångar** |
+| Sparade inte, i ett [verktyg som sparar medan du arbetar](#which-tools-save-as-you-work) | **Projekt** och [**Historik**](#go-back-to-an-earlier-version) |
+| Sparade inte, i ett annat verktyg | Fliken du arbetade i, tills du stänger den |
+| Raderade det i appen | [**Papperskorg**](#get-back-something-you-deleted), i 30 dagar |
 
 ::: figure find-your-work-places
-Här finns ditt arbete: webbläsarens egen lagring innehåller Projects, History och Trash; nedladdningar hamnar i enhetens mappar; Sync och en säkerhetskopieringsfil är kopiorna utanför webbläsaren.
+Var Lolly sparar ditt arbete
 :::
 
-::: details Hitta delat arbete i Lolly Work (valfritt)
-Öppna organisationens Lolly, logga in och titta i **Projects → Team projects**. Den instansen har delade sessioner och visar dem du har åtkomst till. Att logga in på en annan enhet kan återställa åtkomsten till de sessionerna. Inloggning återställer inte ditt personliga bibliotek eller enhetens säkerhetskopia.
+När [Sync](/info/sync.html) är på har dina andra enheter också ditt arbete.
 
-I en [arbetscollab](/info/collaborate.html#collabs-through-lolly-work-optional) ska du vänta på **Saved to work** innan du lämnar. Om ett delat projekt saknas, kontrollera att du är ansluten till rätt instans och fråga dess operatör om åtkomst eller lagringstid. Att rensa webbläsardata tar bort lokala kopior, inte organisationens serverkopia. Se [Använd Lolly i din organisation](/info/organisation.html).
+::: details Hitta delat arbete i Lolly Work (valfritt)
+Logga in på din organisations Lolly och titta i **Projekt → Teamprojekt**. Du ser sessionerna du har åtkomst till, på vilken enhet som helst. Ditt personliga arbete kommer inte tillbaka när du loggar in.
+
+I ett [samarbete i Lolly Work](/info/collaborate.html#collabs-through-lolly-work-optional) väntar du på **Saved to work** innan du lämnar. Om ett delat projekt saknas kontrollerar du att du är i rätt arbetsyta och frågar sedan dess operatör om åtkomst. Kopian på organisationens server finns kvar även om du rensar webbläsardata.
 :::
 
 <!--i:eti-search-->
 ## Hitta något du sparat
 
-1. Tryck på **Home** längst upp till vänster i verktyget.
-2. Öppna fliken **Projects** högst upp på startskärmen (mappikonen på en telefon).
-3. Allt du sparat i **My library** finns på den första skärmen. Varje projekt är en mapp. För att söka i alla mappar skriver du i **Search all projects…** längst ner på skärmen.
+1. Tryck på **Hem** uppe till vänster i verktyget.
+2. Öppna fliken **Projekt**, en mappikon på en telefon.
+3. Öppna projektets mapp eller skriv i sökfältet längst ner på skärmen.
 
-Ett objekt får det filnamn du skrev i exportpanelen. Utan filnamn får det verktygets namn, till exempel **QR Code**. När du öppnar objektet återställs alla inställningar. För att spara nytt arbete, se [Spara & fortsätta](/info/using.html#saving-continuing).
+Ett objekt har filnamnet du skrev, eller verktygets namn om du inte skrev något. När du öppnar ett objekt får du tillbaka alla inställningar.
 
-::: note Finns det inte i Projects?
-- Det kan finnas i **Trash**: se [Få tillbaka något du raderat](#get-back-something-you-deleted).
-- En annan webbläsare, ett privat fönster eller en annan enhet börjar tom, om du inte använder [Sync](/info/sync.html) eller [flyttar ditt arbete](#move-your-work-to-another-device).
-- Om du bara tryckte på **Download**, se [Hitta en fil du laddade ner](#find-a-file-you-downloaded).
-:::
+Om du inte hittar ett objekt:
 
-::: details Arbeta med Projects
-Du kan också öppna vyn **Projects** från **Settings → Storage → Saved sessions → Organise in Projects**. Den fungerar som en filhanterare:
+- Titta i [papperskorgen](#get-back-something-you-deleted).
+- Sökning i en mapp omfattar den mappen och dess undermappar. Välj **Sök i alla projekt** för att leta i resten.
+- En annan webbläsare, ett privat fönster eller en annan enhet börjar tom. Använd [Sync](/info/sync.html) eller [flytta ditt arbete](#move-your-work-to-another-device).
+- Kontrollera vilket konto och vilken arbetsyta du har öppna.
 
-![Projects innan något har sparats: rutorna New folder, New asset och Templates, History-klockan längst upp till höger och fältet Search all projects längst ner](/t/url-shot?url=%2F%23%2Fp&width=1440&height=900&dpi=192&waitMs=1200&walker=1&format=svg&localize=1&dark=1&filename=projects)
-<!--
-SHOT NOTE (projects): build-docs-shots.ts gives every shot a fresh browser
-context with no storage seeding, so this frame is always the empty Projects
-root. The alt says so. Revisit (and re-caption) if the pipeline gains a
-storage-seeding hook.
--->
+::: details Arbeta med Projekt
 
-- <!--i:folder--> **Mappar i mappar.** Lägg sparade sessioner i mappar och mappar i andra mappar, på hur många nivåer som helst. Skapa eller byt namn på en mapp, eller dra en ruta till en mapp för att flytta den. En länkstig tar dig tillbaka uppåt. Sessioner som sparats utan mapp finns i roten av **Projects**.
-- <!--i:clock--> **Sortera på ditt sätt.** **View options**, knappen med reglage längst upp till höger, erbjuder **Grid** eller **List** och sortering efter **Name**, **Date added**, **Last modified** (standard), **Size** och, inne i en mapp, **By tool**. Mappar kommer alltid först. Sessioner och mappar sorteras inom sina respektive grupper.
-- <!--i:document--> **Lägg in nytt arbete direkt.** **New asset** öppnar den gemensamma väljaren. Välj **Templates** för att börja från en sparad mall. Öppna mallen för att redigera, eller tryck på **+ Add** för att spara en ny skapelse direkt.
-- <!--i:checklist--> **Markera flera (dator).** Markera en rutas kryssruta, dra en markeringsruta över en tom yta eller **Shift/Cmd-klicka**. För en rutas snabbmeny, **högerklicka** på rutan. Markeringsfältet erbjuder **Render selection**, **Move to…**, **New folder** och **Delete** (till Trash). Dess **Edit together** öppnar två till åtta sessioner med ett verktyg vardera sida vid sida med ett gemensamt sidofält. **Edit as sheet** öppnar en markering av valfri storlek eller blandning som rader i batchrutnätet.
-- <!--i:download--> **Rendera en hel mapp eller markering.** **Render folder** exporterar alla sparade sessioner i en mapp och dess undermappar som en enda `.zip` med mappstrukturen bevarad. **Render selection** gör samma sak för en markering med flera objekt. En enskild session renderas till en egen fil.
-- <!--i:link--> **Gå direkt till ett verktygs sparade arbete.** Markera ett eller flera verktyg i galleriet Tools och välj **View sessions** i markeringsfältet. Projects visar då bara sessioner som skapats med de verktygen. **Clear** återställer hela vyn.
-- <!--i:link--> **Dela en sparad session.** Högerklicka på en session (på en telefon trycker du på **•••** på dess ruta) och välj **Share link**. Länken öppnar sessionen igen med samma inställningar. Bilder från din enhet följer inte med en länk. För hela Share-dialogen, se [Dela ditt arbete](/info/using.html#sharing-your-work).
-- <!--i:pentool--> **Byt namn eller kopiera.** Samma meny har **Rename**, **Duplicate** (en kopia i samma mapp) och **Move to…**.
+- **Mappar.** Lägg sessioner i mappar och mappar i mappar. Dra en ruta till en mapp eller välj **Flytta till…**. Ett meddelande erbjuder sedan **Ångra**.
+- **Visningsalternativ**, knappen med skjutreglage uppe till höger, har **Rutnät**, **Kort** och **Lista**. Sortera efter namn, datum då det lades till, senast ändrad, storlek eller, i en mapp, verktyg.
+- **Ny resurs** öppnar väljaren. Välj **Mallar** för att börja med en sparad mall.
+- **Markera flera** på en dator: kryssa för rutor, dra en ram runt dem eller Skift-klicka. Välj sedan **Rendera markering**, **Flytta till…**, **Ny mapp** eller **Radera**.
+- **Redigera tillsammans** öppnar två till åtta sessioner sida vid sida. **Redigera som kalkylblad** öppnar valfri markering som rader i Batch-rutnätet.
+- **Rendera mapp** exporterar alla sessioner i en mapp och dess undermappar som en enda `.zip`.
+- **Menyn på en ruta** har **Dela länk**, **Byt namn**, **Duplicera** och **Flytta till…**. Högerklicka på rutan, eller tryck på **•••** på en telefon. En länk innehåller inte bilder från din enhet. Se [Dela ditt arbete](/info/using.html#sharing-your-work).
+- **Visa sessioner** visar bara arbetet som är gjort med vissa verktyg. Kryssa för verktygen i galleriet först.
 
-![Popover-rutan View options i Projects: Layout med Grid och List samt Sort by inställt på Last modified, bredvid en knapp som vänder ordningen](/t/url-shot?url=%2F%23%2Fp&width=900&height=700&dpi=192&waitMs=1400&drive=click%3A.projects-viewopts&cropSelector=.projects-viewmenu&walker=1&format=svg&dark=1&filename=misc-projects-sort)
+![Visningsalternativ i Projekt](/t/url-shot?url=%2F%23%2Fp&width=900&height=700&dpi=192&waitMs=1400&drive=click%3A.projects-viewopts&cropSelector=.projects-viewmenu&walker=1&format=svg&dark=1&filename=misc-projects-sort)
 <!--
 SHOT NOTE (misc-projects-sort): trigger button confirmed as
 `.filter-fab.projects-viewopts` in views/projects.ts (openViewOpts() is bound
@@ -83,63 +75,61 @@ not visible in the closed menu, so the alt does not list them.
 <!--i:eti-refresh-->
 ## Om du stängde fliken eller lämnade verktyget
 
-Vad som kommer tillbaka beror på hur du lämnade och vilket verktyg du använde:
+- **Du stängde fliken.** Arbete som inte sparats är borta, utom i [verktyg som sparar medan du arbetar](#which-tools-save-as-you-work). Öppna det arbetet från **Projekt**.
+- **Du laddade om sidan.** Inställningarna kommer tillbaka. I ett verktyg som inte sparar medan du arbetar försvinner bilder och filer från din enhet, och även enradig text över 150 tecken.
+- **Du tryckte på Hem eller bakåtknappen i appen.** Lolly frågar om ändringar som inte har sparats. **Save & leave** sparar dem och **Lämna ändå** kastar dem.
 
-- **Du stängde fliken eller kom tillbaka vid ett annat tillfälle.** Osparat arbete är borta, utom i de [verktyg som sparar medan du arbetar](#which-tools-save-as-you-work). Öppna det arbetet från **Projects**.
-- **Du laddade om sidan i samma flik.** Dina inställningar återställs från sidans adress. I verktyg som inte sparar medan du arbetar innehåller adressen inte bilder och filer från din enhet eller enradig text som är längre än 150 tecken, så dessa kommer inte tillbaka.
-- **Du tryckte på Home eller bakåtknappen längst upp till vänster.** Om du ändrat något sedan du senast sparade, laddade ner eller kopierade frågar dialogen **Unsaved edits** om du vill spara först. **Save & leave** sparar arbetet och tar dig till **Projects**, eller tillbaka till projektmappen du öppnade arbetet från. **Leave anyway** kastar dina ändringar. Ett sparat objekt återgår till senast sparade version, och en skapelse du aldrig sparat tas bort från **Projects**. **Cancel** håller dig kvar i verktyget.
-
-::: warning Att stänga fliken ger ingen fråga först
-Att stänga fliken, ladda om eller använda webbläsarens egen bakåtknapp ger aldrig någon fråga. För att vara säker, tryck på **Save as** eller **Save** i exportpanelen innan du lämnar ett verktyg.
+::: warning Du får ingen fråga när du stänger fliken
+Du får aldrig någon fråga när du stänger fliken, laddar om sidan eller använder webbläsarens egen bakåtknapp. Tryck på **Spara som**, eller **Spara** i exportpanelen, innan du lämnar ett verktyg.
 :::
 
-När automatisk återställning inte är tillgänglig anger en anteckning bredvid redigeringskontrollerna vad du ska behålla:
+**Om du valde Lämna ändå av misstag** öppnar du sidan **Historik**, letar upp redigeringarna under **Ändringar** och trycker på **Öppna som en kopia**. Historik behåller kastade ändringar i 30 dagar, bara i verktyg som sparar medan du arbetar.
 
-- I ett verktyg som arbetar med en fil du tar med ska du spara inställningarna och även behålla originalfilerna.
-- I ett inspelningsverktyg eller ett hjälpverktyg utan Save-åtgärd ska du spara eller ladda ner resultatet innan du lämnar.
-- Skrivbords- och mobilapparna talar om när du behöver spara manuellt.
-- I ett privat samarbete behåller den som bjöd in dokumentet och dess historik, även den andra personens ändringar. Den som anslöt arbetar med en tillfällig kopia och bör spara en separat kopia innan sessionen avslutas.
+::: details Vilka verktyg som sparar medan du arbetar
+I webbappen sparar alla verktyg som gör dokument medan du arbetar, till exempel Lolly Design, Lolly Chart, Text och QR Code. Din första ändring lägger till arbetet i **Projekt**.
 
-::: note Lämnade du utan att spara av misstag?
-I verktyg som sparar medan du arbetar behåller History en kopia av de kastade ändringarna i 30 dagar. Öppna sidan **History**, hitta dem under **Changes** och tryck på **Open as a copy**. I andra verktyg är ändringarna borta.
+De här sparar inte medan du arbetar:
+
+- verktyg som arbetar med en fil du har med dig, som Redact eller Sign. Lolly behåller aldrig en kopia av den filen.
+- verktyg som spelar in, som Record och Lolly Screen Capture
+- ett verktyg där det inte finns något att ändra, som Countdown
+- dator- och mobilapparna
+- alla verktyg medan du arbetar tillsammans med någon annan i realtid
+
+När du öppnar verktyget igen från startskärmen börjar du på något nytt. Öppna det tidigare arbetet från **Projekt**.
+
+**3D och Lolly Darkroom** behåller inte en fil som du läser in i dem, till exempel en 3D-modell eller en LUT. Spara originalet, eftersom verktyget frågar efter filen igen.
+
+**När Sync är på** skickas arbetet till dina andra enheter. Tidigare versioner stannar på enheten där de gjordes.
+
+**I två flikar** behålls det som sparades senast. Det andra arbetet finns under **Skyddade utkast** i Historik, med **Öppna utkast som en kopia**.
 :::
 
-::: details Vilka verktyg sparar medan du arbetar
-I webbappen sparar alla verktyg som skapar dokument medan du arbetar, till exempel Lolly Design, Lolly Chart, QR Code, Text och Lolly Sandbox. De här verktygen gör det inte:
+::: details När du behöver spara själv
+En rad bredvid redigeringsreglagen visar vad du bör spara.
 
-- verktyg som arbetar med en fil du tar med, till exempel Redact, Sign eller Convert Image, eftersom Lolly aldrig behåller en kopia av den filen;
-- verktyg som spelar in från din kamera, mikrofon eller skärm, till exempel Record, Lolly Screen Capture och Lolly Voice Recorder;
-- verktyg som inte har något att ändra, till exempel Countdown.
-
-I de andra verktygen läggs arbetet i **Projects** vid din första ändring, som om du hade sparat. Senare ändringar sparas när verktyget har ritat klart. En osparad skapelse finns kvar i Projects efter att du stängt fliken och öppnas igen med ändringarna markerade som osparade.
-
-**Leave anyway** kastar fortfarande de ändringarna. Att öppna verktyget igen från startskärmen startar en ny skapelse; öppna den tidigare från Projects.
-
-3D och Lolly Darkroom sparar medan du arbetar, men behåller inte en fil du läser in i dem, till exempel en 3D-modell eller en LUT. History och **Save** behåller filens namn, typ och storlek, inte själva filen. När du öppnar arbetet igen anger en anteckning vilken fil det var, och verktyget arbetar utan filen tills du läser in den igen. Behåll dina originalfiler.
-
-Med [Sync](/info/sync.html) på skickas en skapelse som lagts in så här till dina andra enheter. Dess versioner stannar på enheten där de skapades.
-
-Om en skapelse är öppen i två flikar och du sparar i båda behålls den senaste sparningen. Det ersatta arbetet finns under **Protected drafts** i skapelsens History, med **Open draft as a copy**.
-
-Det här fungerar bara i webbappen, inte i skrivbords- eller mobilapparna och inte medan du arbetar live med någon annan.
+- **Ett verktyg som arbetar med din fil:** spara inställningarna och behåll originalfilen.
+- **Ett inspelningsverktyg, eller ett hjälpverktyg utan Spara:** spara eller ladda ner resultatet innan du lämnar.
+- **Ett privat samarbete som du har gått med i:** du har en tillfällig kopia. Spara din egen innan sessionen är slut. Personen som bjöd in dig behåller dokumentet och dess historik.
 :::
 
 <!--i:eti-download-->
 ## Hitta en fil du laddade ner
 
-I en webbläsare lämnar **Download** filen till webbläsaren. Webbläsaren sparar filen i sin nedladdningsmapp (vanligtvis **Downloads**) eller frågar dig var. Lolly får inte veta var filen hamnade, så titta i webbläsarens lista över nedladdningar.
+Titta i webbläsarens lista över nedladdningar. Lolly får inte veta var webbläsaren lade filen.
 
-Om ingen fil dök upp, titta i exportpanelen medan du fortfarande är i verktyget. Under **Download** visar en rad filnamnet och tiden, med **Retry download**. I Chrome, Edge och andra Chromium-webbläsare erbjuder raden också **Save file…** för att välja en mapp. Raden och dess fil finns kvar tills du lämnar verktyget, laddar om eller exporterar igen.
+Om ingen fil dök upp trycker du på **Försök ladda ner igen**, under **Ladda ner**, innan du lämnar verktyget. I Chrome, Edge och andra Chromium-webbläsare låter **Spara fil…** dig välja en mapp.
 
-Lolly behåller också två saker efter varje nedladdning:
+Lolly sparar också:
 
-- **En kopia av filen**, i **Assets** under **Your uploads**, medan **Save my renders to my library** är på under **Settings → Your renders** (**Settings** finns längst ner på startskärmen). Inställningen är på från början. En video eller en fil över 50 MB ger en fråga först, och en zip kopieras inte.
-- **Inställningarna du använde**, för dina senaste 24 nedladdningar. **Recent exports**, under ditt sparade arbete i **Projects**, öppnar verktyget igen med de inställningarna. Bilder och filer du lade till från din enhet ingår inte. Samma lista finns under **Settings → Activity & stats → Latest exports** och på fliken **Changes** i **History**.
+- **En kopia av filen**, i **Tillgångar** under **Dina uppladdningar**. För en video eller en fil över 50 MB får du en fråga först, och en zip kopieras inte. Slå av **Spara mina renderingar i mitt bibliotek** i **Inställningar → Preferenser → Dina renderingar** om du inte vill ha kopiorna.
+- **Inställningarna för dina senaste 24 nedladdningar**, under **Senaste exporter** i **Projekt**. Bilder och filer från din enhet ingår inte.
 
-::: details I skrivbords- och mobilapparna
-- **Skrivbordsappen:** **Download** sparar i en **Lolly**-mapp inuti mappen **Downloads**, utan dialog. Raden under **Download** anger var filen hamnade, till exempel "Saved to Downloads/Lolly", med **Show in folder**. **Open Exports Folder**, i menyn **Window** eller **Exports**, öppnar mappen när som helst. En fil med samma namn som en tidigare sparas som "name (1)".
-- **iPhone och iPad:** filen sparas i appen **Files**, under **Lolly**, och delningspanelen öppnas. Raden under **Download** visar "Saved to Files → Lolly".
-- **Android:** delningsmenyn öppnas. Välj var filen ska hamna.
+::: details I dator- och mobilapparna
+
+- **Dator:** filer hamnar i en **Lolly**-mapp i mappen **Hämtade filer**. Tryck på **Visa i mapp** under **Ladda ner**, eller välj **Open Exports Folder** i menyn **Window** eller **Exports**. En andra fil med samma namn sparas som ”namn (1)”.
+- **iPhone och iPad:** bilder och videor hamnar i **Bilder**. Varje fil finns också i appen **Filer**, under **Lolly**. Lolly kan lägga till i Bilder men inte läsa ditt bibliotek. För andra filer, eller utan behörighet, öppnas delningsmenyn. Du ändrar behörigheten i **Inställningar → Appar → Lolly → Bilder** på enheten.
+- **Android:** delningsmenyn öppnas. Välj vart filen ska.
 
 På iPhone, iPad och Android ersätter en ny fil en tidigare fil med samma namn.
 :::
@@ -147,32 +137,35 @@ På iPhone, iPad och Android ersätter en ny fil en tidigare fil med samma namn.
 <!--i:eti-history-->
 ## Gå tillbaka till en tidigare version
 
-- **Under det här besöket:** **Undo** går bakåt genom dina senaste 100 ändringar, tills du lämnar verktyget eller laddar om. Se [Ångra och gör om](/info/using.html#undo-and-redo).
-- **I [verktyg som sparar medan du arbetar](#which-tools-save-as-you-work):** tidigare versioner av varje skapelse behålls.
-- **Allt på enheten:** med [Sync](/info/sync.html) på återställer **Restore an earlier copy**, under **Settings → Connected services**, en av de senaste sju dagliga kopiorna eller kopian från innan du senast tillämpade en kopia. Allt på den här enheten stämmer då överens med den kopian.
+I [verktyg som sparar medan du arbetar](#which-tools-save-as-you-work):
 
-Så öppnar du en tidigare version:
+1. Tryck på **Historik**, klockknappen bredvid **Ångra** och **Gör om**. På en telefon trycker du på **•••** först.
+2. Hitta versionen via datum och tid.
+3. Tryck på **Öppna som en kopia**. Kopian finns i **Projekt**, och arbetet du hade öppet är oförändrat.
 
-1. Tryck på **History**, klockknappen bredvid **Undo** och **Redo**. I Lolly Design finns **History** i översta listen. På en telefon trycker du på **•••** och sedan **History**. I verktyg utan **Undo**, till exempel Text och Lolly Sandbox, finns **History** bredvid **Home** längst upp till vänster.
-2. Hitta versionen med hjälp av datum och tid. Raderna **Automatic checkpoint** tas medan du arbetar; raderna **Saved version** är de tillfällen då du sparade.
-3. Tryck på **Open as a copy**. Versionen öppnas som en ny skapelse, och den du hade öppen förblir som den var. Kopian finns i **Projects**, med "(copy)" efter namnet.
+För att behålla en version trycker du på **Name version**, skriver ett namn och trycker på **Keep milestone**.
 
-För att behålla en version med ett namn trycker du på **Name version**, skriver ett namn och trycker på **Keep milestone**. Namngivna versioner listas på sidan **History**, under **Milestones**.
+I alla verktyg går **Ångra** tillbaka genom dina senaste 100 ändringar tills du lämnar verktyget eller laddar om. När Sync är på återställer [**Återställ en tidigare kopia**](/info/sync.html#how-sync-keeps-your-work-safe) allt på enheten till en tidigare dag.
 
-::: details Panelen History och sidan History
-Panelen **History** listar också rader med **Recovered work**, och **Protected drafts** innehåller dina senaste ändringar mellan kontrollpunkterna, med **Open draft as a copy**. **Lolly Compare** och **Check assets** hjälper dig att välja innan du öppnar en kopia. Byt från **This creation** till **All history on this device** för att se alla skapelser.
+::: details Historikpanelen och historiksidan
+**Panelen.** I Lolly Design finns **Historik** i den översta raden. I verktyg utan **Ångra** finns den bredvid **Hem**.
 
-Automatiska kontrollpunkter glesas ut med tiden: en per minut under den senaste timmen, en per timme under det senaste dygnet, en per dag i 30 dagar och sedan en per vecka. Alla sparade och namngivna versioner behålls. När du raderar en skapelse flyttas även dess versioner till **Trash**, och **Delete forever** tar bort dem.
+- Rader med **Automatisk kontrollpunkt** tas medan du arbetar. Rader med **Sparad version** är gångerna du sparade.
+- **Skyddade utkast** har dina senaste ändringar mellan kontrollpunkterna.
+- **Lolly Compare** och **Kontrollera tillgångar** hjälper dig att välja en version.
+- **All historik på den här enheten** visar allt du har skapat.
 
-När lagringsutrymmet för History blir fullt tas de äldsta automatiska kontrollpunkterna för skapelser som du inte öppnat på 30 dagar bort först. Även då behålls alltid en sparning. Den skrivs som det aktuella arbetet, och History anger att sparningen inte behålls som en version. **Settings → Storage** visar hur mycket utrymme History använder.
+**Sidan.** I webbappen trycker du på klockknappen uppe till höger på startskärmen eller öppnar `#/history`.
 
-Sidan **History** (`#/history`) omfattar alla skapelser i den här webbläsaren. För att öppna sidan trycker du på klockknappen längst upp till höger på startskärmen eller i **Projects**, väljer **Saved sessions** i profilmenyn (på en telefon, den runda logotypknappen längst upp till höger) eller trycker på **Open app history** i ett verktygs History-panel. Skrivbords- och mobilapparna har ingen History-sida. Där öppnar startskärmens klockknapp och **Saved sessions** i stället **Your recent work**: dina senast sparade sessioner och exporter, med en länk till Projects.
+- **Senaste** har det du har skapat, med **Återuppta**.
+- **Ändringar** har kontrollpunkter, nedladdningar och resultat från Convert. En nedladdning har **Reopen settings**.
+- **Milestones** har namngivna versioner.
 
-- **Recent** listar dina skapelser, nyast först, med **Resume**.
-- **Changes** samlar kontrollpunkter, nedladdningar och Convert-resultat på en tidslinje. En nedladdning har **Reopen settings**.
-- **Milestones** listar namngivna versioner.
+I dator- och mobilapparna öppnar klockknappen **Ditt senaste arbete**, med dina senast sparade sessioner och exporter.
 
-Varje skapelse är en ruta med sin bild. **Grid** eller **List** byter layout. Filtrera efter projekt, verktyg och datum (bakom **Filters** på en telefon). En rutas meny (högerklicka eller tryck länge) erbjuder **Resume**, **Versions**, **Show in Projects** och **Move to Trash**. För att ta bort flera markerar du dem och väljer **Move to Trash**, som erbjuder Undo.
+**Hur länge versioner behålls.** Lolly behåller en automatisk kontrollpunkt per minut för den senaste timmen, en per timme för det senaste dygnet, en per dag i 30 dagar och sedan en per vecka. Alla sparade och namngivna versioner finns kvar. När du raderar något du har skapat flyttas dess versioner till **Papperskorg**.
+
+När Historik är full tar Lolly först bort de äldsta automatiska kontrollpunkterna för sådant du inte har öppnat på 30 dagar. Det du sparar behålls ändå som det aktuella arbetet, och Historik visar en anteckning om det inte gick att behålla som en version.
 :::
 
 <!--i:eti-folder-move-->
@@ -180,74 +173,68 @@ Varje skapelse är en ruta med sin bild. **Grid** eller **List** byter layout. F
 
 | För att | Använd |
 |---|---|
-| Hålla dina enheter synkroniserade | **Sync across devices**, under **Settings → Connected services**: se [Synkronisera dina enheter](/info/sync.html) |
-| Flytta allt en gång | **Export my data** och **Import data…**, nedan |
-| Lämna över en design eller ett projekt | En `.lolly`-fil: **Export**, sedan **Share**, sedan **Download .lolly**; för ett helt projekt, **Download project (.lolly)** i mappens meny. Tryck på **Open** på den andra enheten. Se [.lolly-filen](/info/using.html#the-lolly-file) |
+| Hålla dina enheter likadana | [Sync](/info/sync.html) |
+| Flytta allt en gång | **Exportera mina data**, nedan |
+| Skicka en design eller ett projekt | [En .lolly-fil](/info/using.html#the-lolly-file) |
 
-En delningslänk innehåller dina inställningar, men inte bilder eller filer du lade till från din enhet.
+1. Öppna **Inställningar → Preferenser → Lagring** på den gamla enheten och tryck på **Exportera mina data** under **Flytta till en annan enhet**. Du får en enda `.zip`-fil.
+2. Kopiera filen till den nya enheten.
+3. Tryck på **Importera data…** på samma ställe på den nya enheten, välj filen och tryck på **Importera**.
 
-::: note Import lägger till utan att radera något
-Mappar, favoriter och mallar i filen läggs till dem som redan finns på den andra enheten. När ett sparat objekt finns på båda behålls den senast sparade kopian. Dina uppgifter och inställningar på den enheten förblir som de är. Tomma värden fylls i från filen. **Bring it to this device** i Sync fungerar på samma sätt.
-:::
+Importen raderar ingenting. När båda enheterna har samma objekt behålls det som sparades senast. Dina uppgifter på den nya enheten finns kvar, och tomma fält fylls i.
 
-Så flyttar du allt en gång:
+::: details Vad säkerhetskopian innehåller
 
-1. På den gamla enheten öppnar du **Settings → Storage** och trycker på **Export my data** under **Move to another device**. Lolly laddar ner en `.zip`-fil vars namn börjar med `LollyTools-`.
-2. För över filen via USB, mejl till dig själv, AirDrop eller en delad mapp.
-3. På den nya enheten öppnar du **Settings → Storage**, trycker på **Import data…**, väljer filen och trycker på **Import**.
+- **I filen:** din profil, mappar, papperskorgen, mallar och favoriter; sparade sessioner; uppladdade bilder, typsnitt och logotyper; kopior av dina nedladdningar; designsystem; inställningar; resultat från Convert; och versionshistorik från webbappen.
+- **Inte i filen:** inloggningar, nycklar, Sync-lösenfrasen, listan över senaste nedladdningar, offlinenedladdningar och AI-modeller.
+- **Versionshistoriken** finns bara i den här filen, inte i Sync eller en `.lolly`-fil. Om historiken är för stor utelämnas de äldsta automatiska kontrollpunkterna, och exporten visar hur många.
+- **En Sync-kopia** går också att öppna med **Importera data…**. En krypterad kopia kräver din lösenfras.
+- **Export my data & render everything** lägger till en andra zip, med varje sparad session som en färdig fil.
+- **Terminalappen** har ett eget format för säkerhetskopior, som de andra apparna inte kan läsa.
 
-::: note Det här stannar kvar
-Inloggningar, nycklar och lösenfrasen för synkronisering stannar på varje enhet. Listan över senaste nedladdningar, offlinenedladdningar och AI-modeller följer inte med via någon metod. Versionshistoriken följer bara med i en **Export my data**-fil, inte via Sync eller en `.lolly`. När historiken är för stor för en fil utelämnas de äldsta automatiska kontrollpunkterna, och exportraden anger hur många. Du kan ladda ner och öppna en kopia som Sync håller i din lagring, eller välja kopian i **Import data…**, som en säkerhetskopieringsfil. En krypterad kopia ber om din lösenfras.
-:::
-
-::: details Vad säkerhetskopieringsfilen innehåller
-Filen heter `LollyTools-<First>-<Last>-<YYYY-MM-DD>-<n>.zip`. Namndelarna kommer från din profil och utelämnas om de inte är angivna. `<n>` räknar exporterna som gjorts samma dag. Den innehåller din profil med dina mappar, Trash, mallar och favoriter; varje sparad session med sin miniatyrbild; dina uppladdade bilder, typsnitt, logotyper och kopiorna av dina nedladdningar; dina designsystem; dina inställningar (tema, sidofältsbredd, lokal aktivitetsstatistik); sparade versioner och resultat från Convert; och, från webbappen, versionshistoriken för dina skapelser.
-
-Katalogcachen ingår inte. Den nya enheten laddar ner cachen igen. Varje del har en kontrollsumma, så importen upptäcker en fil som skadats under överföringen. Sparade sessioner länkas om till dina importerade bilder. Webb-, skrivbords- och mobilapparna läser samma fil. Terminalappen skriver en egen enklare säkerhetskopia som det här formatet inte läser. **Export my data & render everything** skapar samma fil plus en andra zip med varje sparad session renderad till sin utdata. Det fullständiga formatet finns i [Dataöverföring](/info/data-transfer.html).
+[Dataöverföring](/info/data-transfer.html) beskriver hela formatet.
 :::
 
 <!--i:eti-globe-->
 ## Om du rensar webbläsarens data
 
-I webbappen håller Lolly allt i webbläsarens lagring för den här webbplatsen: sparat arbete, bilder, typsnitt, designsystem, versionshistorik och offlinenedladdningar. Att rensa webbplatsens data i webbläsaren tar bort allt detta, och Lolly kan inte återställa något av det. Det som finns kvar är det som redan lämnat webbläsaren: filer du laddat ner, en **Export my data**-fil, en [Sync](/info/sync.html)-kopia och länkar du delat.
-
-::: warning Innan du rensar webbläsarens data
-Tryck på **Export my data** under **Settings → Storage** och förvara filen någon annanstans.
+::: warning Om du rensar webbplatsens data försvinner ditt arbete
+Lolly kan inte få tillbaka det. Tryck först på **Exportera mina data** i **Inställningar → Preferenser → Lagring** och spara filen någon annanstans.
 :::
 
-När appen startar ber Lolly webbläsaren att inte rensa dess lagring när enheten får ont om utrymme, och webbläsaren bestämmer. Under **Settings → Available offline** betyder en rad som börjar med **Protected** att webbläsaren gick med på det. "The browser may clear downloads if the device runs low on space" betyder att den inte gjorde det, och **Protect downloads** frågar igen.
+Du förlorar sparat arbete, bilder, typsnitt, designsystem, versionshistorik och offlinenedladdningar. Du har fortfarande kvar filer du har laddat ner, en fil från **Exportera mina data**, en [Sync](/info/sync.html)-kopia och länkar du har delat.
 
-Om webbläsaren inte gick med på det kan den rensa både sparat arbete och nedladdningar när utrymmet blir knappt, så behåll en aktuell **Export my data**-fil.
+![Lagring i Inställningar, på en telefon](/t/url-shot?url=%2F%23%2Fprofile%3Ffocus%3Dstorage-section&width=430&height=1600&dpi=192&waitMs=2400&css=.welcome-dialog%2C.personalize-nudge%2C.store-selbar%2C.profile-row-value%2C.profile-group-value%2C%23store-hero-num%2C%23store-headroom%7Bdisplay%3Anone%7D&format=svg&waitSelector=%5Bdata-store-group%3Dmove%5D&drive=click%3A%5Bdata-store-group%3Dwork%5D%3Esummary%3Bclick%3A%5Bdata-store-group%3Dcaches%5D%3Esummary&walker=1&cropSelector=%23storage-section&dark=1&filename=pv-storage-clear)
 
-**Settings → Storage** visar hur mycket utrymme varje typ av data använder. Raden **History** räknar automatiska kontrollpunkter, deras förhandsvisningar och återställningsutkast. **Remove automatic checkpoints older than 30 days** frigör det utrymmet och behåller sparade och namngivna versioner. **Clear cache** tar bort nedladdade katalogfiler, som laddas ner igen när de behövs. **Clear all my data** ber dig skriva ett ord, stänger av Sync och tar sedan bort allt Lolly håller i den här webbläsaren: din profil och dina inställningar, sparade sessioner med deras historik och Trash, uppladdningar, typsnitt och designsystem, nedladdningsloggen, Convert-resultat, nedladdade AI-modeller och offlinekopior. Filer du laddat ner finns kvar där du sparade dem. Appen startar sedan som vid ett första besök.
+**Rensa all min data**, längst ner i Lagring, ber dig skriva ett ord och stänger av Sync. Sedan tas samma saker bort från webbläsaren, tillsammans med din profil, dina inställningar, papperskorgen, resultat från Convert och AI-modeller.
 
-![Lagringskortet på en skärm med telefonbredd: varje kategori av data på enheten namngiven, med knappen Clear all my data längst ner](/t/url-shot?url=%2F%23%2Fprofile%3Ffocus%3Dstorage-section&width=430&height=1600&dpi=192&waitMs=2400&css=.welcome-dialog%2C.personalize-nudge%2C.store-selbar%2C.profile-row-value%2C.profile-group-value%2C%23store-hero-num%2C%23store-headroom%7Bdisplay%3Anone%7D&format=svg&waitSelector=%5Bdata-store-group%3Dmove%5D&drive=click%3A%5Bdata-store-group%3Dwork%5D%3Esummary%3Bclick%3A%5Bdata-store-group%3Dcaches%5D%3Esummary&walker=1&cropSelector=%23storage-section&dark=1&filename=pv-storage-clear)
+**När utrymmet är litet** kan webbläsaren rensa Lollys lagring på egen hand. För att be webbläsaren behålla ditt arbete öppnar du **Inställningar → Preferenser → Tillgänglig offline** och trycker på **Skydda nedladdningar**. Om du ser **Protected** där har webbläsaren godkänt det. Annars bör du ha en färsk export.
 
-I skrivbords- och mobilapparna är sparade sessioner filer i appens egen datamapp, och allt annat finns i appens egen lagring. Att rensa en webbläsare påverkar inte dessa.
+Dator- och mobilapparna påverkas inte när du rensar en webbläsare. [Inställningar](/info/dashboard.html#storage) har knapparna som frigör utrymme.
 
-::: details Var skrivbords- och mobilapparna håller sparade sessioner
-En fil per sparad session, i en `saved-state`-mapp:
+::: details Var dator- och mobilapparna lagrar sparade sessioner
+Det finns en fil för varje sparad session, i en `saved-state`-mapp:
 
 - macOS: `~/Library/Application Support/tools.lolly.Desktop/saved-state/`
 - Windows: `%APPDATA%\tools.lolly.Desktop\saved-state\`
 - Linux: `~/.local/share/tools.lolly.Desktop/saved-state/`, eller samma sökväg under `$XDG_DATA_HOME`
-- iPhone, iPad och Android: i appens egen lagring, som appen Files inte visar
+- iPhone, iPad och Android: appens egen lagring, som appen Filer inte visar
 
-Bilder, designsystem och listan över senaste nedladdningar finns i appens interna lagring, inte i de här mapparna. Terminalappen och kommandoraden läser samma `saved-state`-mapp: se [Var sparade sessioner finns](/info/cli-reference.html#where-saved-sessions-live).
+Bilder av sessionerna finns i `saved-state/previews/`. Uppladdade bilder och designsystem finns i appens interna lagring. Terminalappen och kommandoraden [läser samma mapp](/info/cli-reference.html#where-saved-sessions-live).
 :::
 
 <!--i:eti-trash-->
 ## Få tillbaka något du raderat
 
-När du raderar en sparad session, en mapp, en av dina uppladdningar eller ett av dina typsnitt i appen flyttas det till **Trash** i 30 dagar, oavsett var du raderar det: **Projects**, **Assets**, **Settings → Storage** eller ett verktygs lista över sparade sessioner. En mapp och allt i den hamnar i Trash som en enda post. En session behåller sin versionshistorik i Trash. Direkt efter att du raderat erbjuder ett meddelande **Undo**. Senare:
+Tryck på **Ångra** i meddelandet som visas när du har raderat något. Senare, inom 30 dagar:
 
-1. Öppna **Trash**: rutan **Trash** i **Projects**, knappen **Trash** i **Assets → Your uploads** eller raden **Trash** i **Settings → Storage**. Alla tre öppnar samma lista.
-2. Tryck på **Restore** bredvid objektet. Det återgår till sin mapp, och ett typsnitt får tillbaka de roller det hade i sitt designsystem.
+1. Öppna **Papperskorg** i **Projekt**, i **Tillgångar → Dina uppladdningar** eller i **Inställningar → Preferenser → Lagring**.
+2. Tryck på **Återställ** bredvid objektet. Det hamnar i sin mapp igen.
 
-**Delete forever** tar bort ett objekt för gott. **Empty Trash** frågar först och tar sedan bort alla objekt i Trash. Objekt som är äldre än 30 dagar tas bort för gott.
+Sparade sessioner, mappar, uppladdningar och typsnitt hamnar i papperskorgen, och en session behåller sin versionshistorik där. **Ta bort permanent** och **Töm papperskorgen** tar bort objekt för gott.
 
 ::: warning Vissa raderingar sker direkt
-Ett designsystem, en logotyp eller din profilbild hamnar inte i Trash när du raderar dem. Kommandoraden och terminalappen raderar också direkt.
+Ett designsystem, en logotyp eller din profilbild hamnar inte i papperskorgen. Kommandoraden och terminalappen raderar också direkt.
 :::
 
-Med [Sync](/info/sync.html) på kan **Restore an earlier copy** återställa hela enhetens tillstånd från en tidigare dag, och en **Export my data**-fil återställer det som filen innehåller.
+En fil från **Exportera mina data**, eller **Återställ en tidigare kopia** i Sync, kan ta tillbaka det som inte finns i papperskorgen.

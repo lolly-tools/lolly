@@ -1,8 +1,8 @@
 # Lolly 與品牌入口網站
 
-_定位更新：2026 年 10 月 31 日。供應商功能範例查核：2026 年 9 月 28 日。_
+你可以將 Lolly 與組織現有的品牌入口網站搭配使用，例如 Bynder、Frontify、Marq 或 Brandfolder。入口網站保存已核准的素材，大家則在 Lolly 中製作新檔案。Lolly Work 會在你自己的伺服器上加入登入、審核與規則。
 
-如果你的組織將已核准素材存放在 Bynder、Frontify、Marq 或 Brandfolder，本頁會將該入口網站與 Lolly 加上 Lolly Work 比較。內容涵蓋人們如何尋找品牌素材，以及如何用這些素材製作新檔案。
+_定位更新：2026 年 10 月 31 日。供應商功能範例查核：2026 年 9 月 28 日。_
 
 <!--i:eti-folder-shared-->
 ## 保留現有入口網站

@@ -124,6 +124,25 @@ test('titles and subtitles render as plain text (escaped at the sink)', async ()
   clearSearchBar();
 });
 
+test('a documentation page that is still in English has a mark with a spoken name', async () => {
+  resetProviders();
+  registerProvider({
+    id: 'docs',
+    search: async () => [
+      { icon: '', title: 'Contrast', subtitle: 'Couleurs', english: true, href: '#/docs/a', score: 2 },
+      { icon: '', title: 'Contraste', href: '#/docs/b', score: 1 },
+    ],
+  });
+  type('contr');
+  await settle();
+  const marks = [...panel()!.querySelectorAll('.spotlight-opt-lang')];
+  assert.equal(marks.length, 1);
+  assert.equal(marks[0]!.querySelector('[aria-hidden="true"]')!.textContent, 'EN');
+  assert.equal(marks[0]!.querySelector('.visually-hidden')!.textContent, 'English');
+  assert.deepEqual([...panel()!.querySelectorAll('.spotlight-opt-title')].slice(0, 2).map((el) => el.getAttribute('lang')), ['en', null]);
+  clearSearchBar();
+});
+
 test('a hit with a script-bearing href is dropped, not painted - escaping is not scheme validation', async () => {
   resetProviders();
   navigations.length = 0;

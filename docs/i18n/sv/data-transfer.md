@@ -7,7 +7,7 @@ Det här är formatspecifikationen för personer som bygger skal, verktyg eller 
 ![De två knapparna som flyttar en hel installation: Export my data skriver en zip-fil, Import data läser in den igen](/t/url-shot?url=%2F%23%2Fsettings%3Ffocus%3Dstorage-section&width=1440&height=1800&dpi=192&waitMs=2400&css=.store-move%3Ediv%3Anth-of-type%282%29%2C.store-move%3Ep%3Alast-of-type%7Bdisplay%3Anone%7D&waitSelector=%5Bdata-store-group%3Dmove%5D&drive=click%3A%5Bdata-store-group%3Dmove%5D%3Esummary&walker=1&format=svg&cropSelector=%5Bdata-store-group%3Dmove%5D&dark=1&filename=pd-transfer-controls)
 
 ::: note Omfattning
-Ett paket innehåller *användardata*, inte katalogverktyg. Katalogverktyg och katalogtillgångar synkas separat och förutsätts finnas på målet, i värsta fall i en högre version. Verktyg som en användare har skapat följer med i `profile.json`. Import installerar eller uppgraderar aldrig ett katalogverktyg.
+Ett paket innehåller *användardata*, inte katalogverktyg. Katalogverktyg och katalogtillgångar synkroniseras separat och förutsätts finnas på målet, i värsta fall i en högre version. Verktyg som en användare har gjort finns i `profile.json`. En import installerar eller uppgraderar aldrig ett katalogverktyg.
 :::
 
 <!--i:eti-badge-check-->
@@ -28,8 +28,8 @@ Nedladdningen namnges efter sin ägare: `LollyTools-<First>-<Last>-<YYYY-MM-DD>-
 | Sökväg | Krävs | Innehåll |
 |---|---|---|
 | `manifest.json` | ja | Format-id, versioner, antal och integritet per del. En läsare läser den här filen först. |
-| `profile.json` | när angiven | Användarens `me`-post: namn, kontakt, referens till porträttbild och flaggor, plus mappar, Trash, projektplaner, användarmallar och användarskapade verktyg, favoriter, dolda verktyg, språk och emojival. Läses via `host.profile`. |
-| `sessions.json` | ja | Varje sparad session: plats, verktygs-id och version, etikett, miniatyrbild (data-URL) och fullständiga indata. Läses via `host.state`. |
+| `profile.json` | när angiven | Användarens `me`-post: namn, kontakt, referens till porträttbild och flaggor, plus mappar, papperskorg, projektplaner, användarmallar och användarskapade verktyg, favoriter, dolda verktyg, språk och emojival. Läses via `host.profile`. |
+| `sessions.json` | ja | Varje sparad session: plats, verktygs-id och version, etikett, miniatyrbild (data-URL) och fullständiga indata. Läses via `host.state`. På enheten lagras varje bild en gång, efter hashen av dess byte, och säkerhetskopian skriver samma data-URL som en äldre version skrev, så en äldre version återställer den oförändrad. |
 | `assets.json` | ja | Metadata för varje uppladdad tillgång (bilder, typsnitt, varumärkestokens, logotyper, sparade kopior av nedladdningar), var och en med en pekare till sina byte under `assets/blobs/`. |
 | `assets/blobs/<n>.<ext>` | per tillgång | Tillgångens råa byte, lagrade okomprimerade eftersom de flesta redan är i komprimerade format. Filändelsen är kosmetisk; MIME-typen i `assets.json` är avgörande. |
 | `assets/blobs/<n>.c2pa` | när den finns | Extraherade Content Credentials som exakta binära byte, refererade av `_credentialFile` i tillgångsposten. Det här är inte enhetens signeringsnycklar. |
@@ -90,10 +90,10 @@ Två versionsnummer låter formatet växa utan att lämna äldre installationer 
 
 ![En ändring av paketformatet är antingen additiv, vilket gamla läsare kan ignorera, eller inkompatibel, där en felaktig import skadar data. En additiv ändring höjer formatVersion och behåller minReader; en inkompatibel höjer formatVersion och minReader. En läsare importerar när minReader är högst dess egen version.](/info/diagrams/concepts/backup-version-gate.svg)
 
-- En läsare importerar ett paket när `manifest.minReader` är högst dess egen läsarversion. Den avvisar det med ”kräver en nyare version av appen” bara när paketet kräver en nyare läsare.
-- En **additiv** ändring, till exempel en ny valfri del eller ett nytt valfritt manifestfält, höjer `formatVersion` och lämnar `minReader` oförändrat. Äldre appar importerar fortfarande varje del de känner igen, och delar de inte känner igen rapporteras som överhoppade i stället för att utelämnas utan besked.
-- En **inkompatibel** ändring, där en felaktig import av en del skadar data eller en valfri del blir obligatorisk, höjer `minReader`. Äldre appar avvisar då korrekt i stället för att importera något de inte kan hantera. Äldre appar avvisar då paketet korrekt.
-- Om ett framtida paket anger `formatVersion` men utelämnar `minReader` faller läsare tillbaka på att avgöra kompatibiliteten med `formatVersion` och behandlar ändringen som inkompatibel.
+- En läsare importerar ett paket när `manifest.minReader` är högst dess egen läsarversion. Den nekar, med ”needs a newer version of the app”, bara när paketet kräver en nyare läsare.
+- En **additiv** ändring, till exempel en ny valfri del eller ett nytt valfritt fält i manifestet, höjer `formatVersion` och lämnar `minReader` oförändrat. Äldre appar importerar fortfarande varje del de känner igen, och delar de inte känner igen rapporteras som överhoppade i stället för att försvinna i det tysta.
+- En **inkompatibel** ändring, där en felaktig import av en del skadar data eller en valfri del blir obligatorisk, höjer `minReader`. Äldre appar nekar då paketet i stället för att importera något de inte kan hantera.
+- Om ett framtida paket anger `formatVersion` men utelämnar `minReader` går läsarna efter `formatVersion` och behandlar ändringen som inkompatibel.
 
 ::: note Tumregel för upphovspersoner
 Om varje befintlig läsare fortfarande skulle göra rätt genom att ignorera ditt tillägg är ändringen additiv: höj `formatVersion` och lämna `minReader`. Höj annars `minReader`.
@@ -113,8 +113,8 @@ Manifestet listar varken sig självt eller den omgenererade `lolly.txt`.
 
 En import körs i ett av två lägen.
 
-- **Merge** är det som **Import data…** och synkningens första anslutning, **Bring it to this device**, gör. Data på målet finns kvar, och inget utanför paketet rörs.
-- **Replace** är det som enhetssynkning använder för att hålla enheter synkade. Den tar den synkade kopians profilpost, inställningar, sessioner, bilder och val av aktivt designsystem. Den tar bara bort objekt som en annan enhet har raderat sedan senaste synkningen. Återställning av en tidigare kopia sparar först enheten, får sedan enheten att stämma med den kopian och tar bort allt som kopian inte innehåller. [Synka dina enheter](/info/sync.html) beskriver vad en person ser.
+- **Sammanslagning** är vad **Importera data…** och den första anslutningen i Sync, **Hämta hit till den här enheten**, gör. Data på målet finns kvar, och inget utanför paketet rörs.
+- **Ersättning** är vad Sync använder för att hålla enheter likadana. Den tar den synkroniserade kopians profilpost, inställningar, sessioner, bilder och val av aktivt designsystem. Den tar bara bort objekt som en annan enhet har raderat sedan den senaste synkroniseringen. När du återställer en tidigare kopia sparas enheten först. Sedan görs den lik kopian, och allt som inte finns i kopian tas bort. [Synkronisera dina enheter](/info/sync.html) beskriver vad användaren ser.
 
 En sammanslagning behandlar varje sorts data så här:
 
@@ -132,28 +132,28 @@ En sammanslagning behandlar varje sorts data så här:
 
 **Sparade sessioner länkas automatiskt till sina bilder igen.** Tillgångsreferenser behålls efter id. Bryggan slår upp dem igen när bilderna har återställts, eftersom `blob:`-URL:er inte överlever en omladdning.
 
-**Historikposter ändras aldrig efter att de har skrivits.** En upprepad import av tillgångsversioner och operations-id:n lägger inte till något, och ett id som redan anger andra byte eller annan historik avvisas i stället för att skrivas över. En ny import av en identisk aktuell tillgång behåller dess version, och en ändrad aktuell tillgång måste ha en annan version.
+**Historikposter ändras aldrig efter att de har skrivits.** En upprepad import av tillgångsversioner och åtgärds-id:n lägger inte till något, och ett id som redan används för andra byte eller annan historik nekas och skrivs inte över. En ny import av en identisk aktuell tillgång behåller dess version, och en ändrad aktuell tillgång måste ha en annan version.
 
-**Arbetshistoriken har några fler regler.** Ett arbete vars plats målet använder för ett annat arbete läggs till som ett separat arbete, och ett arbete i målets Trash stannar där. Ett kontrollpunkts-id som anger annat innehåll på målet behåller målets innehåll. Ett arkiv som inte klarar sina egna kontroller stoppar importen innan någon profil, session, tillgång eller inställning ändras, och en identisk upprepad import tar inget ytterligare lagringsutrymme.
+**Skapandehistoriken har några fler regler.** Ett arbete vars plats målet använder för ett annat arbete läggs till som ett separat arbete, och ett arbete i målets papperskorg stannar där. Ett kontrollpunkts-id som används för annat innehåll på målet behåller målets innehåll. Ett arkiv som inte klarar sina egna kontroller stoppar importen innan någon profil, session, tillgång eller inställning ändras, och en identisk upprepad import tar inget mer lagringsutrymme.
 
 **Sammanfattningen rapporterar vad som hände.** Varje import returnerar `profile`, `sessions`, `userAssets`, `prefs`, `skipped` och `failedAssets`.
 
-- `failedAssets` räknar uppladdade tillgångar som inte kunde återställas, till exempel för att enhetens lagringsutrymme är fullt.
-- `skipped` räknar delar från en nyare skrivare som den här versionen inte kände igen. Appen visar antalet (”… · N nyare objekt hoppades över”).
-- Med filhistorik lägger sammanfattningen till `assetVersions`, `fileOperations`, `fileBatches` och `failedHistory`. Slut på lagringsutrymme eller en konflikt med ett oföränderligt id kan orsaka en partiell återställning, och appen säger då åt personen att behålla den ursprungliga säkerhetskopian.
-- Med arbetshistorik lägger den till `revisions` och `recoveryDrafts`, som bara räknar det som den här importen lade till, och `added`, `kept`, `replaced`, `copies` och `hidden` för hur varje arbete slogs samman. `skippedCheckpoints` räknar kontrollpunkter vars id anger annat innehåll på målet, och `historyLeftOut` räknar äldre kontrollpunkter och utkast som inte fick plats i enhetens historikutrymme.
-- En ersättningsimport lägger till `removed` och `failedRemovals`.
+- `failedAssets` räknar uppladdade tillgångar som inte gick att återställa, till exempel för att enhetens lagring är full.
+- `skipped` räknar delar från en nyare skrivare som den här versionen inte kände igen. Appen visar antalet (”… · N newer items skipped”).
+- Med filhistorik lägger sammanfattningen till `assetVersions`, `fileOperations`, `fileBatches` och `failedHistory`. Slut på lagringsutrymme eller en konflikt med ett oföränderligt id kan ge en partiell återställning, och appen ber då användaren att behålla den ursprungliga säkerhetskopian.
+- Med skapandehistorik lägger den till `revisions` och `recoveryDrafts`, som bara räknar det som den här importen lade till, och `added`, `kept`, `replaced`, `copies` och `hidden` för hur varje arbete slogs ihop. `skippedCheckpoints` räknar kontrollpunkter vars id används för annat innehåll på målet, och `historyLeftOut` räknar äldre kontrollpunkter och utkast som inte fick plats i enhetens historikutrymme.
+- En import som ersätter lägger till `removed` och `failedRemovals`.
 
 Återställningen är inte en enda transaktion över lagren för profil, sessioner, tillgångar och historik. Molnsynkroniseringen uppdaterar **inte** sin tillämpade revision efter en partiell återställning eller en återställning som inte stöds, så kopian finns kvar för ett nytt försök.
 
 <!--i:eti-unlink-->
 ## Det här följer inte med
 
-- **Katalogcachar** (nedladdade metadata och blobbar för tillgångar, verktygsindexet), som målenheten synkroniserar på nytt.
-- **Katalogverktyg och katalogtillgångar**, som antas finnas på målenheten. Varumärkestokens, typsnitt och logotyper som användaren har lagt till är användartillgångar och följer med.
+- **Katalogcachar** (nedladdade metadata och blobbar för tillgångar, verktygsindexet), som målet synkroniserar på nytt.
+- **Katalogverktyg och katalogtillgångar**, som förutsätts finnas på målet. Varumärkestokens, typsnitt och logotyper som användaren har lagt till är användartillgångar och ingår.
 - **`blob:`- och objekt-URL:er**, som bryggan återskapar vid inläsning.
-- **Konverteringsoriginal, aktiva körningsreservationer och maskinlokala åtkomst- eller signeringshemligheter.** Dessa är inte portabel historik. Ett sparat resultat är en kopia. Det betyder inte att originalkällan har säkerhetskopierats.
-- **Exportsekvensräknaren**, den dagliga räknaren för nedladdningsnamn i `localStorage` (`lolly-export-seq`). Den hålls utanför `PREF_KEYS`, så den följer aldrig med i ett paket.
+- **Konverteringsoriginal, aktiva körningsreservationer och hemligheter för åtkomst eller signering på den egna datorn.** Det är inte historik som går att flytta. Ett sparat resultat är en kopia. Det betyder inte att originalkällan har säkerhetskopierats.
+- **Exportens sekvensräknare**, den dagliga räknaren för nedladdningsnamn i `localStorage` (`lolly-export-seq`). Den hålls utanför `PREF_KEYS`, så den finns aldrig i ett paket.
 
 Lagringsmätaren visar samma uppdelning. Saved sessions, My images och File results & versions ingår i ett paket. Tillgångscachen, verktygsförhandsvisningar och det som fästs för offlinebruk kan återskapas och lämnas kvar.
 
@@ -162,7 +162,7 @@ Lagringsmätaren visar samma uppdelning. Saved sessions, My images och File resu
 <!--i:eti-building-->
 ## Organisationsdata med Lolly Work
 
-Det här paketet säkerhetskopierar enhetens personliga bibliotek. Ett paket är inte en säkerhetskopia av en **Lolly Work**-instans. Organisationskonton, åtkomstpolicyer, delade projekt, katalogversioner, godkännanden, renderingsjobb och granskningsposter lagras av den tjänsten. Anslut igen och logga in för att återfå åtkomst till delat arbete. Att importera ett personligt paket ger inte den åtkomsten.
+Det här paketet säkerhetskopierar enhetens personliga bibliotek. Ett paket är inte en säkerhetskopia av en **Lolly Work**-instans. Organisationskonton, åtkomstpolicyer, delade projekt, katalogversioner, godkännanden, renderingsjobb och granskningsposter lagras av den tjänsten. Anslut igen och logga in för att få tillbaka åtkomsten till delat arbete. En import av ett personligt paket ger inte den åtkomsten.
 
 Operatörer säkerhetskopierar, behåller och raderar serverdata med hjälp av Lolly Works egna guider: [Säkerhetskopiering och återställning](/info/work-operations.html#backup-and-restore) och [Lagring och datalivscykel i Lolly Work](/info/work-data-lifecycle.html). Att rensa eller exportera en enhet utför ingen av dessa serveråtgärder.
 
@@ -173,18 +173,18 @@ Operatörer säkerhetskopierar, behåller och raderar serverdata med hjälp av L
 
 Två skal faller utanför den garantin:
 
-- **CLI för engångskörningar** har inget att ta med: dess tillstånd finns i minnet och varar en körning.
-- **TUI** lagrar tillstånd i `~/.lolly` (sessioner, mappar, profil). Dess Profile-vy skriver ett eget, enklare säkerhetskopieringsarkiv: `saved-state/<slot>.json` per session samt `profile.json` och `folders.json`, utan manifest, utan `formatVersion` eller `minReader` och utan integritetskarta. En läsare av det här formatet avvisar det arkivet som "inte en Lolly-säkerhetskopia", även om namnen liknar varandra (`lolly-backup-<stamp>.zip`). Att förena de två är en känd lucka.
+- **CLI för enstaka kommandon** har inget att exportera: dess tillstånd finns i minnet och varar en körning.
+- **TUI** sparar tillstånd i `~/.lolly` (sessioner, mappar, profil). Dess Profile-vy skriver ett eget, enklare arkiv som säkerhetskopia: `saved-state/<slot>.json` per session samt `profile.json` och `folders.json`, utan manifest, utan `formatVersion` eller `minReader` och utan integritetskarta. En läsare av det här formatet nekar det arkivet som ”not a Lolly backup”, även om namnen liknar varandra (`lolly-backup-<stamp>.zip`). Att förena de två är en känd lucka.
 
 <!--i:eti-clock-->
 ## Ännu inte portabelt
 
-Nya typer av portabla data kan tillkomma senare som ytterligare delar (en ny `formatVersion`, samma `minReader`). Designsystem följer redan med på det här sättet, som `design-systems.json` plus sina användartillgångar.
+Nya sorters data kan läggas till senare som additiva delar (en ny `formatVersion`, samma `minReader`). Designsystem ingår redan på det sättet, som `design-systems.json` plus deras användartillgångar.
 
-Två namn är reserverade för data som ännu inte följer med:
+Två namn är reserverade för data som ännu inte finns i ett paket:
 
-- **`tokens.json`** skulle innehålla ett [W3C DTCG](https://tr.designtokens.org/format/)-dokument med designtokens och dess grupper, uppsättningar och teman, det format som [Penpot importerar och exporterar](https://help.penpot.app/user-guide/design-systems/design-tokens/). En användares egna varumärkestokens följer redan med som tillgången `user/tokens/brand` i `assets.json`, och ett designsystems tokens följer med dess post.
-- **`penpot/`** är reserverat för en inläst Penpot-fil, eller den del som är relevant för Lolly, som visas som ett verktyg.
+- **`tokens.json`** skulle innehålla ett [W3C DTCG](https://tr.designtokens.org/format/)-dokument med designtokens och dess grupper, uppsättningar och teman, formatet som [Penpot importerar och exporterar](https://help.penpot.app/user-guide/design-systems/design-tokens/). En användares egna varumärkestokens finns redan i `assets.json` som tillgången `user/tokens/brand`, och ett designsystems tokens finns i dess post.
+- **`penpot/`** är reserverat för en inläst Penpot-fil, eller den del av den som är relevant för Lolly, som visas som ett verktyg.
 
 <!--i:eti-history-->
 ## Historikdelar
@@ -192,23 +192,23 @@ Två namn är reserverade för data som ännu inte följer med:
 De två historikdelarna är valfria och har egna versioner.
 
 ::: details Skapandehistorik (v3)
-Manuella säkerhetskopior från en webbinstallation med skapandehistorik innehåller `revision-history.json`, med ett eget schema `{ version: 1, documents, revisions, recoveries }`. Det innehåller sparade ID:n, kanoniska ögonblicksbilder av indata, versionsstämplar, rasterförhandsvisningar och separata skrivarutkast. Historikadaptern hämtar aktuella sessioner och deras senaste revisioner i en enda lästransaktion, och `sessions.json` använder samma aktuella ögonblicksbilder för äldre läsare.
+Manuella säkerhetskopior från en webbinstallation med skapandehistorik innehåller `revision-history.json`, med ett eget schema `{ version: 1, documents, revisions, recoveries }`. Filen har behållna id:n, kanoniska ögonblicksbilder av indata, versionsstämplar, förhandsvisningar i raster och separata skrivarutkast. Historiken har också SVG-förhandsvisningar på enheten; de tas inte med i arkivet, så varje läsare av formatet godtar filen. När arkivet inte innehåller en sessions aktuella bild ligger bilden på sessionens rad i `sessions.json`, som data-URL i `thumb`, och vid en återställning får sessionens tillstånd tillbaka bilden. Versioner före 1.2.2 hoppar över den raden, precis som de hoppar över varje rad som arkivet innehåller, och återställer sessionen utan bilden. Historikadaptern hämtar aktuella sessioner och deras senaste revisioner i en enda lästransaktion, och `sessions.json` använder samma aktuella ögonblicksbilder för äldre läsare.
 
 Återställningen kontrollerar nyttolastens SHA-256 och byteantal, unika identiteter, relationer mellan dokument och senaste revisioner, härkomst, tidsstämplar, förhandsvisningstyper och gränser innan arkivet skrivs i en enda transaktion. Referenser till komprimerade föräldrarevisioner kan saknas. Befintligt aktuellt arbete ersätts aldrig utan besked: när ett arbete finns på båda sidor blir den sida som inte behålls som aktuell ett skyddat utkast.
 
-Arkivet har en överföringsgräns på 384 MiB. Lagringsgränser tillämpas utan att sparade kontrollpunkter trunkeras. Exporten skriver `revision-history.json` och `sessions.json` i delar, med samma byte som en enda `JSON.stringify` ger, så hela filtexten hålls aldrig i minnet. En historikfil som skulle överskrida gränsen tas bort i det ögonblick den gör det, och därefter räknas bara dess storlek. Arkivet skapas sedan på nytt utan sina äldsta automatiska kontrollpunkter, och exportsammanfattningen räknar dem som `checkpointsLeftOut`, eller så avvisas arkivet.
+Arkivet har en överföringsgräns på 384 MiB. Lagringsgränserna tillämpas utan att behållna kontrollpunkter kortas av. Exporten skriver `revision-history.json` och `sessions.json` i delar, med samma byte som en enda `JSON.stringify` ger, så hela filens text finns aldrig i minnet. En historikfil som skulle passera gränsen släpps i samma stund som den gör det, och därefter räknas bara storleken. Arkivet görs sedan om utan sina äldsta automatiska kontrollpunkter, och exportsammanfattningen räknar dem som `checkpointsLeftOut`, eller så nekas arkivet.
 
 Ett skal utan den här kapabiliteten återställer vanliga sessioner och rapporterar historikdelen som överhoppad. Historik i det inbyggda filsystemet förblir utan stöd tills dess adapter tillhandahåller beständiga historiktransaktioner. Gäster i en privat collab har ingen beständig historik eller något återställningsarkiv.
 
 Personlig synkronisering av ögonblicksbilder utelämnar skapandehistoriken. När en ögonblicksbild tillämpas på ett lokalt dokument med historik behålls dess föregående arbetstillstånd som ett separat återställningsutkast, och skrivtoken för alla öppna redigerare ogiltigförklaras. Dess oföränderliga kontrollpunkter stannar på enheten. Detta skyddar lokal historik när en ögonblicksbild ersätts. Det slår inte ihop samtidiga enhetshistoriker.
 
-Historiska tillgångsreferenser behålls, medan renderingen fortfarande slår upp tillgångar genom destinationens befintliga bibliotek. Det här arkivet garanterar ännu inte exakt samma gamla tillgångsbyte eller gamla verktygsrenderingar. Byte för tillgångsversioner och filresultat följer med i en egen del av säkerhetskopian.
+Historiska tillgångsreferenser behålls, medan renderingen fortfarande slår upp tillgångar i målets befintliga bibliotek. Arkivet garanterar ännu inte exakt samma gamla tillgångsbyte eller gamla verktygsrenderingar. Byte för tillgångsversioner och filresultat finns i en egen del av säkerhetskopian.
 :::
 
 ::: details Sparade versioner och filresultat (v2)
-Den valfria historikdelen innehåller `{ version: 2, assetVersions: [...], operations: [...], batches: [...] }`, och läsare accepterar också det tidigare history-v1-formatet utan batchar. Varje ögonblicksbild anger tillgångens stabila ID och exakta version, spartid, bytelängd och SHA-256 i hexformat, plus en tillgångspost vars `_file` och valfria `_credentialFile` pekar på binära delar. Operationer innehåller originalfilens uppgifter, begäran, rapport, tidsstämplar och en valfri `_file` för resultatet. Namn på lagringsbackend, OPFS-handtag och körningsreservationer följer inte med. Läsare som bara känner till historik v1 avvisar den nya historikversionen före import, så batchtillhörighet tappas aldrig bort utan besked.
+Den valfria historikdelen innehåller `{ version: 2, assetVersions: [...], operations: [...], batches: [...] }`, och läsare godtar också den tidigare history-v1-formen utan batcher. Varje ögonblicksbild anger tillgångens stabila id och exakta version, dess spartid, bytelängd och SHA-256 i hexformat, plus en tillgångspost vars `_file` och valfria `_credentialFile` pekar på binära delar. Åtgärder innehåller originalfilens uppgifter, begäran, rapporten, tidsstämplar och en valfri `_file` för resultatet. Namn på lagringsbackend, OPFS-handtag och körningsreservationer ingår inte. Läsare som bara stöder historik v1 nekar den nya historikversionen före importen, så batchtillhörighet försvinner aldrig i det tysta.
 
-Batchmanifest registrerar varje vald källa före bearbetning, inklusive filer som aldrig lästes, avbrutna medlemmar, misslyckade reservationer av resultatutrymme och avbrutet arbete. Varje medlem har ett stabilt operations-ID, källreferens och källuppgifter, begärt utdatanamn och slutrapport. En oläst källa har deklarerade uppgifter, inte en påhittad kontrollsumma. Importen validerar medlemsidentitet och samstämmighet med varje medföljande operationsrapport. Rapporter från Lolly Batch finns kvar när enskilda resultat har tagits bort, men ett kvitto betyder inte att dess utdatabyte fortfarande är lagrade.
+Batchmanifest registrerar varje vald källa före bearbetningen, även filer som aldrig lästes, avbrutna medlemmar, misslyckade reservationer av resultatutrymme och avbrutet arbete. Varje medlem har ett stabilt åtgärds-id, källreferens och källuppgifter, begärt utdatanamn och slutrapport. En oläst källa har uppgivna fakta, inte en påhittad kontrollsumma. Importen kontrollerar medlemmarnas identitet och att de stämmer med varje medföljande åtgärdsrapport. Rapporter från Lolly Batch finns kvar när enskilda resultat har tagits bort, men ett kvitto betyder inte att dess utdata fortfarande är lagrade.
 
 - **Validering först.** Varje känd historikpost, rapport och refererad fil valideras innan någon profil- eller tillgångsimport skriver data. Saknade byte och avvikande SHA-256 leder till fel även när omslaget saknar integritetskarta. Extraherade intyg förblir bytearrayer, även vid import från äldre skrivare som serialiserade dem som objekt med numeriska nycklar.
 - **Pågående arbete.** Pågående operationer blir avbrutna poster i säkerhetskopian, med en felrapport och utan resultat. Återställning startar aldrig om bakgrundsarbete och importerar aldrig en aktiv reservation. Ett nytt försök innebär att välja originalfilen igen, kontrollerad mot dess registrerade SHA-256 när det finns.
@@ -220,7 +220,7 @@ Batchmanifest registrerar varje vald källa före bearbetning, inklusive filer s
 - **Var det här visas.** **Convert → Recent file operations** visar historikens användning, rapporter, nedladdningar och versionshanteraren, som också hittar tidigare versioner av borttagna bibliotekstillgångar. Att återställa en ögonblicksbild skapar en ny aktuell version och behåller den valda ögonblicksbilden. **Settings → Preferences → Storage** räknar resultat och versioner separat från tillfälliga cachar.
 - **Rensning.** Uttrycklig rensning av tillfälliga filer tar bara bort byte som ägs av operationer och saknar referenser. Aktuella poster skyddar sina filer, och nya OPFS-filer har en frist på en timme. Sparade resultat och ögonblicksbilder av tillgångar rensas inte automatiskt.
 
-Äldre läsare accepterar fortfarande v2-omslaget (`minReader: 1`) och återställer de delar de känner till, medan historikdelar som inte stöds räknas som överhoppade. Fullständig historikåterställning kräver ett skal med adaptern `fileHistory`, en anslutningspunkt inne i skalet, inte en `HostV1`-kapabilitet för verktyg. Verklig återställning mellan två enheter täcks av den lokala Chromium-kontrollen. Återställning i installerade dator-, iOS- och Android-appar behöver fortfarande acceptanstestas separat.
+Äldre läsare godtar fortfarande v2-omslaget (`minReader: 1`) och återställer de delar de känner igen, medan historikdelar som inte stöds räknas som överhoppade. En fullständig historikåterställning kräver ett skal med adaptern `fileHistory`, som är intern i skalet och inte en `HostV1`-funktion för verktyg. Verklig återställning mellan två enheter täcks av den lokala Chromium-kontrollen. Återställning i installerade dator-, iOS- och Android-appar är ännu inte godkänd för sig.
 :::
 
 <!--i:eti-code-->

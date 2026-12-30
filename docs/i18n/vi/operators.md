@@ -1,31 +1,69 @@
 # Quản lý
 
-Lolly chạy trên thiết bị của từng người. Các trang này dành cho người vận hành **Lolly Work**, máy chủ tổ chức mã nguồn mở của dự án dành cho đăng nhập, dự án dùng chung, tài nguyên được quản trị, đánh giá và tác vụ máy chủ.
+Vận hành cả nhóm trên **Lolly Work**, máy chủ nguồn mở bổ sung đăng nhập, dự án dùng chung, thư viện thương hiệu và phê duyệt cho Lolly.
 
-Bắt đầu với [Dùng Lolly tại tổ chức của bạn](/info/organisation.html) để xem thành viên có được gì hoặc [Kiến trúc Lolly Work](/info/work-overview.html) để biết máy chủ làm gì.
+![Bảng giá có logo riêng của đối tác, đang mở trong Lolly](/info/shots/work/partner-template-tool.svg)
 
-<!--i:eti-lock-->
-## Thiết lập quyền truy cập và chính sách
+Đối tác này chỉ gõ một mức giá. Lolly Work đã điền logo và thông tin liên hệ của họ, còn phần còn lại của bảng giá bị khóa.
 
-- [Triển khai & quản trị](/info/adoption-governance.html) trình bày việc triển khai và vai trò của quy tắc thương hiệu.
-- [Danh tính và phiên](/info/work-identity.html) trình bày việc đăng nhập và ánh xạ nhóm. [Vai trò và quyền được cấp](/info/work-permissions.html) giải thích vai trò, quyền được cấp và cơ chế bảo vệ chủ sở hữu.
-- [Chính sách và quản trị](/info/work-governance.html) trình bày lớp phủ công cụ, đầu vào bị khóa và chính sách. [Quản lý chính sách AI của tổ chức](/info/work-ai-policy.html) trình bày việc phê duyệt và giới hạn thực thi.
-- [Kiểm soát dữ liệu tài khoản](/info/work-account-lifecycle.html) và [Lưu trữ và vòng đời dữ liệu Lolly Work](/info/work-data-lifecycle.html) trình bày việc xuất dữ liệu, chấm dứt quyền truy cập, lưu giữ và các giới hạn của chúng.
-- [Hồ sơ, thương hiệu và cấu hình công cụ](/info/configuration.html) trình bày những công cụ và hệ thống thiết kế có trong một bản dựng Lolly.
+## Quản trị viên làm gì
 
-<!--i:eti-link-->
-## Kết nối tài nguyên và đánh giá công việc
+- ![Trang People, có nút Invite people](/info/shots/work/people-directory.svg) **[Mời người dùng](/info/work-invitations.html)** Gửi liên kết và chọn nhóm cho người đó.
+- ![Trang Links, có nút Revoke cho từng liên kết](/info/shots/work/share-links.svg) **[Ngừng một liên kết đã chia sẻ](/info/work-sharing.html)** Thu hồi bất kỳ liên kết nào trong không gian làm việc.
+- ![Trang Tool policy, có quy tắc cho từng công cụ](/info/shots/work/tool-policy.svg) **[Khóa một công cụ](/info/work-governance.html)** Cố định logo, một màu hoặc một kích thước.
+- ![Trang Templates của một chương trình đối tác](/info/shots/work/partner-programme-templates.svg) **[Xuất bản mẫu](/info/work-partner-templates.html)** Chọn những đối tác được dùng mẫu.
 
-- [Dùng Lolly với DAM hiện có](/info/use-with-dam.html) giải thích quyền quyết định của nguồn và việc tạo nội dung có kết nối. [Câu chuyện SUSE Brandfolder](/info/suse-brandfolder.html) ghi lại một lần triển khai. [Lập kế hoạch chuyển đổi DAM](/info/dam-transition.html) trình bày việc chuyển đổi tùy chọn sau này.
+[Mở bản demo công khai](/info/start/what-lolly-work-does-today.html#try-the-demo) và đăng nhập với vai nhân viên marketing hoặc quản trị viên mẫu. [Vai trò và quyền cấp](/info/work-permissions.html) liệt kê những gì mỗi vai trò làm được. Để vận hành máy chủ riêng, hãy bắt đầu ở [Triển khai](/info/operate.html).
 
-- [Quản trị hệ thống thiết kế](/info/work-design-system-administration.html) trình bày việc kiểm kê nguồn, các thay đổi đã được đánh giá và khôi phục phiên bản trước.
-- [Danh mục và nội dung](/info/work-catalog.html) trình bày tài nguyên dùng chung và quy tắc hiển thị. [Hướng dẫn cho nhà cung cấp](/info/work-provider-guides.html) nêu các yêu cầu thiết lập và xác minh của từng nền tảng nguồn.
-- [Phê duyệt](/info/work-approvals.html) trình bày các chuỗi đánh giá và phân tách nhiệm vụ. [Kết xuất và chia sẻ](/info/work-sharing.html) trình bày liên kết và đầu ra máy chủ.
-- [Mời tác tử vào tài liệu](/info/work-document-agents.html) trình bày quyền truy cập tài liệu có giới hạn phạm vi, thời hạn và việc thu hồi. Lời mời không cấp quyền truy cập triển khai hay hạ tầng.
+<!--i:eti-checklist-->
+## Hằng ngày
+
+::: steps
+- <!--i:eti-users--> **[Mời người dùng](/info/work-invitations.html)** Gửi liên kết và chọn mỗi người được làm gì.
+- <!--i:eti-images--> **[Kết nối thư viện](/info/work-provider-guides.html)** Dùng tệp trong DAM, ổ đĩa hoặc bucket của bạn.
+- <!--i:eti-badge-check--> **[Phê duyệt công việc](/info/work-approvals.html)** Đặt ai duyệt và theo thứ tự nào.
+- <!--i:eti-building--> **[Thiết lập đối tác](/info/work-run-a-partner-programme.html)** Trao cho mỗi công ty mẫu của bạn kèm logo của họ.
+- <!--i:eti-refresh--> **[Cập nhật](/info/work-operations.html)** Đọc thông báo trong bảng điều khiển, rồi nâng cấp.
+- <!--i:eti-history--> **[Sao lưu](/info/work-operations.html#backup-and-restore)** Khôi phục thử mỗi bản sao lưu một lần để chắc chắn bản đó dùng được.
+:::
+
+## Tệp nhóm bạn tạo ra
+
+::: try foyer-sign lineup-screen crew-certificate
+:::
 
 <!--i:eti-search-->
-## Tìm việc tiếp theo
+## Mọi hướng dẫn
 
-- [Tạo](/info/creators.html) có các công việc sáng tạo và hướng dẫn làm việc cho nhóm.
-- [Triển khai](/info/operate.html) trình bày việc cài đặt và bảo trì Lolly cùng máy chủ Lolly Work. Cấu hình của một phiên bản tách biệt với hồ sơ nội dung của một người.
-- [Tin cậy](/info/trust.html) giải thích luồng dữ liệu, chữ ký và ranh giới bảo mật.
+::: cols
+## Người dùng và quyền truy cập
+
+- [Đăng nhập và phiên](/info/work-identity.html)
+- [Vai trò và quyền cấp](/info/work-permissions.html)
+- [Kiểm soát dữ liệu tài khoản](/info/work-account-lifecycle.html)
+- [Mời một agent](/info/work-document-agents.html)
+
+## Rules
+
+- [Áp dụng và quản trị](/info/adoption-governance.html)
+- [Chính sách và quản trị](/info/work-governance.html)
+- [Chính sách AI](/info/work-ai-policy.html)
+- [Bản dựng gồm những gì](/info/configuration.html)
+- [Nơi lưu trữ dữ liệu](/info/work-data-lifecycle.html)
+
+## Thư viện thương hiệu
+
+- [Dùng DAM sẵn có của bạn](/info/use-with-dam.html)
+- [Danh mục và nội dung](/info/work-catalog.html)
+- [Hệ thống thiết kế](/info/work-design-system-administration.html)
+- [Lên kế hoạch chuyển đổi DAM](/info/dam-transition.html)
+- [SUSE dùng Brandfolder thế nào](/info/suse-brandfolder.html)
+
+## Đầu ra
+
+- [Chia sẻ bản kết xuất và liên kết](/info/work-sharing.html)
+- [Dự án nhóm](/info/work-team-projects.html)
+- [Tác vụ kết xuất và hàng loạt](/info/work-renders.html)
+- [Điểm đến phân phối](/info/work-delivery.html)
+- [API tự động hóa](/info/work-automation-api.html)
+:::

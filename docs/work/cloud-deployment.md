@@ -1,43 +1,51 @@
 # Run Lolly Work on UpCloud or Evroc
 
-UpCloud and Evroc are the two European clouds the Lolly Work repository has infrastructure
-modules for. The modules in `deploy/upcloud/` and `deploy/evroc/` create the virtual
-machine, disk, address and firewall with OpenTofu or Terraform, so a new host is
-repeatable. They create no database and do not move an existing deployment.
+Create a server for Lolly Work on UpCloud or Evroc with OpenTofu or Terraform, then install Lolly Work on the new machine. For Kubernetes on either cloud, use the [Helm chart](platform-deployment.md).
 
-Once the machine exists, Lolly Work runs on it the same way it runs anywhere: a Node server,
-PostgreSQL and a reverse proxy, with the render worker as a separate container that has
-its own resources and render credential. Pick the install path at
-[Run Lolly Work](self-host.md); the [ready-made package](ready-made-package.md) has an
-UpCloud reference qualification.
+::: steps
+- <!--i:eti-clipboard--> **[Check the plan](#check-the-plan)** Validate the module on your computer. No cloud account is needed.
+- <!--i:eti-monitor--> **Create the server** Follow the [UpCloud](../deploy/upcloud/README.md) or [Evroc](../deploy/evroc/README.md) runbook.
+- <!--i:eti-package--> **[Install Lolly Work](ready-made-package.md)** The ready-made package needs Docker and a domain.
+- <!--i:eti-badge-check--> **[Check before production](production-readiness.md)** Sign-in, a reboot, capacity and a restore.
+:::
+
+**Tested on** UpCloud with Ubuntu 24.04 (amd64) and Lolly Work 1.1.1, on 16 October 2026. That machine was made through UpCloud's API, so the infrastructure module has not created a tested server yet. **Evroc:** the module passes its configuration tests and has not created a machine yet.
+
+<!--i:eti-clipboard-->
+## Check the plan
+
+From a checkout of the [Lolly Work repository](https://github.com/lolly-tools/lolly-work):
+
+```sh
+tofu -chdir=deploy/upcloud init -backend=false -input=false -lockfile=readonly
+tofu -chdir=deploy/upcloud validate
+tofu -chdir=deploy/upcloud test
+```
+
+For Evroc, use `deploy/evroc`. `terraform` works in place of `tofu`. These commands check the configuration only, so a passing test does not prove that an image, a region or a quota is available.
 
 <!--i:eti-package-->
 ## What the modules give you
 
-| Part | Supported today | Still to qualify before a new deployment |
+The modules create a virtual machine, a disk, a public address and a firewall. They do not create a database or move an existing instance.
+
+::: details What each part still needs from you
+| Part | Included | You supply and test |
 |---|---|---|
-| UpCloud VM and firewall | A module pinned to the provider version; mocked plans under both tools | A qualified image, zone and plan availability, boot and capacity |
-| Evroc VM, disk, public address and security group | The official provider, pinned; mocked plans under both tools | A qualified image and SSH user, project, region and profile availability, boot and capacity |
-| Private Lolly Work | Compose, openSUSE provisioning, a signed web app mount, WebSockets | Instance configuration, owner sign-in, source access and shared editing |
-| PostgreSQL | An outside connection by default; an opt-in Compose database | A restore rehearsal, a maintenance cutover and independent backups |
-| Render worker | An image built in the repository, with its own secret and resources | A real document render through the chosen web app address |
+| UpCloud machine and firewall | A module pinned to the provider version | An image, a zone and a plan, then a boot |
+| Evroc machine, disk, address and security group | The official provider, pinned | An image and SSH user, a project and a region, then a boot |
+| Lolly Work | Compose files, openSUSE setup and a signed web app mount | Instance settings, owner sign-in and shared editing |
+| PostgreSQL | A connection to a database you run, or an optional Compose database | A restore and independent backups |
+| Render worker | An image built in the repository | A document render through your web address |
+:::
 
-Use the [UpCloud runbook](../deploy/upcloud/README.md) or
-[Evroc runbook](../deploy/evroc/README.md) to validate without credentials and create
-the VM, then the [VM runbook](../deploy/vm/README.md) for the application release.
-YunoHost's package status is in [official installation routes](official-installations.md).
-
-Kubernetes works on either cloud too: [Install on Kubernetes](platform-deployment.md)
-covers K3s and RKE2, and the
-[SUSE deployment runbook](../deploy/suse/README.md) covers a small K3s profile, RKE2 for
-larger needs, provider storage and Longhorn for qualified multi-node storage. A cluster
-still uses the underlying VM or bare-metal capacity: sharing services on it reduces
-separate guest and service overhead, but not the cloud's compute charges.
+On Kubernetes, [Lolly Work on Kubernetes](platform-deployment.md) covers K3s and RKE2, and the
+[SUSE deployment runbook](../deploy/suse/README.md) covers provider storage and Longhorn.
 
 <!--i:eti-table-->
 ## How the two providers differ
 
-| Contract | UpCloud | Evroc |
+| | UpCloud | Evroc |
 |---|---|---|
 | Authentication | Provider environment, such as `UPCLOUD_TOKEN` | Existing SDK login configuration or a service-account environment |
 | Operating-system image | An explicit template UUID; the existing bootstrap kit is UpCloud-specific | An explicit disk image; the project inventory and cloud-init must be qualified |
@@ -46,22 +54,12 @@ separate guest and service overhead, but not the cloud's compute charges.
 | SSH | Key-only image account and administrator address ranges | Complete non-root, key-only user data and administrator address ranges; no broad default SSH group |
 | Root disk | 80 GB by default, encrypted storage flag, protected VM | 80 GB by default, protected disk, VM and address; no encryption field in the provider schema |
 | Database | Managed PostgreSQL is available; a local database is opt-in | A reviewed outside PostgreSQL or the opt-in local database; no managed product assumed |
-| Object storage | Qualify bucket access, recovery and endpoint behaviour | Qualify the documented S3 feature compatibility, bucket access and recovery |
-| Application release | Signed web app, configured Lolly Work, worker and relay, database migrations, smoke checks | The same files, configuration, migration and acceptance contracts |
+| Object storage | Test bucket access and recovery | Test bucket access and recovery against Evroc's S3 feature list |
+| Lolly Work release | The [VM runbook](../deploy/vm/README.md) | The same runbook |
 
-::: note A mocked plan proves the configuration only
-A provider mock checks configuration against the schema; it cannot prove an image is
-available, or quota, compliance or performance.
-:::
+The openSUSE `provision.sh` does not support Ubuntu, so read the runbook before you choose an image.
 
-Both targets need real boot, SSH and
-reboot, host security, capacity and recovery checks before production. The openSUSE
-`provision.sh` does not support Ubuntu, so read the target runbook before choosing an
-image.
-
-Keep public and private apart on either provider. Public APIs must not publish private
-packs, uploaded assets or member cookies, and the public CA, MCP and Penpot containers
-receive no private Lolly Work secrets.
+Keep public and private services apart. The public CA, MCP and Penpot containers need no Lolly Work secrets, and public addresses must not serve private packs or uploads.
 
 <!--i:eti-url-->
 ## Custom instance domain
@@ -83,11 +81,8 @@ acceptance gates.
 <!--i:eti-folder-move-->
 ## Move a PostgreSQL database
 
-Choose managed PostgreSQL when its operations, availability and recovery policy fit.
 [UpCloud's managed database service](https://upcloud.com/global/products/managed-databases/)
-offers PostgreSQL with backup options; price the actual database, storage and backups
-before you create one. On Evroc, use a reviewed outside service or the local option;
-no managed PostgreSQL product is assumed.
+offers PostgreSQL with backups. On Evroc, use an outside service or the local option.
 
 **The local option** is `deploy/vm/postgres.compose.yml`. It keeps PostgreSQL inside the
 Compose network in a named volume, publishes no port and waits for readiness before
@@ -184,12 +179,7 @@ and its versions separately. See [backup and restore](operations.md#backup-and-r
 <!--i:eti-info-->
 ## What your instance serves at /info
 
-A Lolly Work instance that serves a signed web app also serves that web app's public
-documentation, ahead of the app itself, on either provider. Lolly Work answers `/info/`,
-literal `/info/` articles, `/docs` aliases, `/robots.txt` and the sitemap, and also
-offers article addresses without the `.html` extension. It serves only files inside the
-signed release, unchanged, and a missing article returns 404 rather than an app page
-with a success status.
+A Lolly Work instance that serves the web app also serves this documentation at `/info/`, with no sign-in. The pages keep their `https://lolly.tools` canonical addresses, so search engines do not list your copy as a second site.
 
 ::: details What to check before accepting a release
 HEAD returns the same public headers and file size as GET, without the body. The root
@@ -212,17 +202,9 @@ and catalog routes. The server's own HTTP tests exercise these boundaries.
 <!--i:eti-gauge-->
 ## Capacity and recovery
 
-Leave room for the current signed web app, rollback copies, container layers, database
-growth and temporary files. Reuse identical immutable files when you deploy, and remove
-only generated releases that are neither active nor needed for rollback. Keep model files
-and backups off the root disk where you can. Measure memory while the render worker and
-live editing run before you add a local database or a public gateway to a small VM.
+Leave disk space for the current web app, the previous release, database growth and temporary files. Measure memory with the render worker and live editing running before you add a local database to a small machine.
 
-Use TCP liveness for frequent checks and signed-in HTTP readiness for meaningful
-service checks, and keep container logs bounded. Collect `/metrics` with its token, along with
-database and disk pressure, render queue failures, source sync health and agent
-activity, without recording access tokens or document bodies. A deploy counts as
-successful only after a restore and rollback rehearsal, not healthy processes alone.
+Monitor `/healthz` often, and collect [`/metrics`](metrics.md) with its token.
 
 Before moving asset bytes to object storage, compare the provider's feature list with
 the asset driver and your backup needs. Evroc documents its

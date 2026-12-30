@@ -1,51 +1,97 @@
 # Lolly للبنائين
 
-الوثائق التقنية - لكل من يؤلف الأدوات، أو يدمج Lolly في خط إنتاج آلي، أو يستضيفه ذاتيا، أو يوسع المنصة.
+اصنع ملفات Lolly من رابط أو نص برمجي أو سطر الأوامر أو وكيل ذكاء اصطناعي.
 
-**ما الذي ستجنيه أنت.** ابن أداة مرة واحدة فيتوقف الطلب عن العودة إليك. عبارة «هلا صنعت لي...» المتكررة التي تلتهم فترات ما بعد الظهيرة لديك تصبح قالبا يملؤه الآخرون بأنفسهم - بشكل صحيح، ومن دونك في الحلقة. عملك HTML/CSS/JS عادي: مدار بالإصدارات، وقابل للمقارنة والمراجعة، ويعمل على محرك مفتوح بلا احتكار مورد، فيبقى ملكك. أتمت جولة الإنتاج فيذهب وقتك إلى المشكلة المثيرة، لا إلى التصدير رقم عشرة آلاف.
+::: try attendance-bars
+:::
 
-Lolly **محرك** محايد تجاه المنصات يشغل مسار التصيير نفسه عبر عدة **أغلفة** (ويب PWA، وTauri لسطح المكتب/الهاتف، وCLI، وTUI). والأدوات **بيانات، لا كود مضمن** - بيان تعريف مع قالب مع خطافات اختيارية - فتشحن الأدوات الجديدة من دون تحديث للتطبيق. ابدأ بـ[نظرة عامة](/info/overview.html) للبنية، ثم اتبع المسار الذي يناسب ما تبنيه.
+يفتح هذا الرابط الرسم البياني بأرقامك:
 
-جديد على المنصة؟ **[البدء السريع](/info/quickstart.html)** يجهز علامة تجارية وأول تصيير لك قبل أن تتعمق.
+```
+https://lolly.tools/t/chart?chartType=bar&data=City,Day,Night%0ABrisbane,4200,6100%0ADubai,3900,6800
+```
 
-## افهم البنية
+<!--i:eti-train-->
+## أربع طرق للبدء
 
+::: cards
+- <!--i:eti-link--> **[رابط](/info/url-mode.html)** يمكن وضع كل حقل في الأداة داخل العنوان. لا تثبيت ولا حساب.
+- <!--i:eti-keyboard--> **[سطر الأوامر](/info/cli.html)** اصنع ملفا واحدا أو مجلدا من الملفات في نص برمجي أو عملية بناء.
+- <!--i:eti-chat--> **[وكيل ذكاء اصطناعي](/info/mcp.html)** اربط مساعدا واطلب رسما بيانيا أو شارة أو عرضا تقديميا.
+- <!--i:eti-building--> **[خادم مؤسستك](/info/work-automation-api.html)** أرسل المهام إلى Lolly Work API واستلم الملفات.
+:::
 
+تستخدم كل طريقة الأدوات نفسها، فيحصل النص البرمجي والشخص على الملف نفسه.
 
-- **[نظرة عامة](/info/overview.html)** - لماذا وجد Lolly، وفصل المحرك/الأغلفة/الأدوات، وجسر القدرات، والالتزامات المعمارية المستقرة.
-- **[رموز التصميم](/info/design-tokens.html)** - نموذج رموز DTCG الذي تعبر به العلامات التجارية، وكيف تستهلكه الأدوات.
+<!--i:eti-hammer-->
+## اصنع أداتك
 
-## ألف الأدوات
+الأداة مجلد فيه قائمة مدخلات وقالب وبعض CSS. يرسم Lolly النموذج والمعاينة وقائمة التصدير.
 
-كل عنصر تحكم أدناه أنشئ من مدخل معلن في `tool.json`. أنت تكتب سطر بيان التعريف، والمضيف يرسم عنصر الواجهة، والنموذج نفسه يقود CLI والرابط.
+::: steps
+- <!--i:eti-pen-tool--> **[ابنِ أداة](/info/authoring-tools.html)** اتبع الدليل مع مثال يعمل.
+- <!--i:eti-chat--> **[أو اطلب من وكيل](/info/agents-make-tools.html)** يكتب الوكيل الأداة ويفحص الملفات ويحزمها لتفتحها.
+- <!--i:eti-file-plus--> **[أضف قوالب](/info/tool-starters.html)** امنح الآخرين أمثلة جاهزة يبدؤون منها.
+:::
 
-![One declared input, one generated control: a url, a colour, a select, a number, a boolean](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code&width=1440&height=900&dpi=192&waitMs=2000&cropSelector=.tool-inputs&walker=1&format=svg&dark=1&filename=aud-manifest-controls)
+<!--i:eti-search-->
+## كل الأدلة
 
-**[Lolly Chart](/info/chart.html)** · [`section`](/info/tool-inputs.html)
+::: cols
+## الروابط والوكلاء
 
-- **[تأليف الأدوات](/info/authoring-tools.html)** - الدليل الكامل: بيان التعريف، والقالب، والأنماط، والخطافات، والتركيب، والنشر.
-- **[تأليف الأصول](/info/authoring-assets.html)** - أصول الكتالوج، والمستويات، واللغات المحلية، ولوحات الألوان، والأيقونات المتوافقة مع السمات، والخطوط.
-- **[واجهة المضيف](/info/host-api.html)** - جسر القدرات `HostV1` الذي تكتب كل أداة استنادا إليه (الواجهة الوحيدة التي تراها الأدوات).
-- **[وضع URL](/info/url-mode.html)** - كل مدخل كمعامل URL؛ المعاملات المحجوزة، والترميز المضغوط، والروابط المحزومة.
+- [ارسم صورة من عنوان ويب](/info/render-from-url.html)
+- [روابط تنفذ شيئا عند الفتح](/info/url-export.html)
+- [روابط إلى مواضع في التطبيق](/info/url-app-links.html)
+- [وكلاء الذكاء الاصطناعي](/info/ai-agents.html)
+- [حرر مستندا مفتوحا مع وكيل](/info/open-document-agents.html)
+- [ادع وكيلا إلى مستند مشترك](/info/work-document-agents.html)
+- [ابدأ مما يجب أن يفعله العمل](/info/visual-intent.html)
+- [مهارات العلامة](/info/brand-skills.html)
 
-## شغل وكامل
+## سطر الأوامر
 
-- **[CLI](/info/cli.html)** - تصيير من دون واجهة؛ مسار التصيير نفسه كالواجهة الرسومية، تقوده معاملات `--foo=bar` في argv.
-- **[TUI](/info/tui.html)** - غلاف الطرفية التفاعلي.
-- **[خادم MCP](/info/mcp.html)** - نقطة النهاية الأصلية التي تتيح لوكيل ذكاء اصطناعي اكتشاف الأدوات وتشغيلها.
-- **[وكلاء الذكاء الاصطناعي](/info/ai-agents.html)** - قيادة Lolly من نموذج: الرابط هو الواجهة البرمجية.
-- **[امتداد Chrome](/info/extension.html)** - التقط عنوان URL حيا كأصل قابل لإعادة الاستخدام.
+- [التصيير باستخدام CLI](/info/cli-rendering.html)
+- [الملفات](/info/cli-files.html)
+- [العروض التقديمية](/info/cli-decks.html)
+- [الدفعات والمهام](/info/cli-automation.html)
+- [افحص قبل النشر](/info/production-checks.html)
+- [التوقيع من الطرفية](/info/cli-signing.html)
+- [تطبيق الطرفية](/info/tui.html)
 
-## اشحنه وشغله
+## ملفات نظام التصميم
 
-- **[دليل البناء](/info/build-guide.html)** - ابن كل الأهداف: CLI وTUI وسطح المكتب والهاتف.
-- **[النشر](/info/deployment.html)** - تطبيق الويب، والتطبيقات، وخدمات الواجهة الخلفية؛ وأين يعمل كل جزء.
-- **[الإعداد](/info/configuration.html)** - ملفات التعريف، وحزم العلامات التجارية، وبوابات القدرات، وأعلام الميزات، والتحقق من الكتالوج.
+- [رموز التصميم](/info/design-tokens.html)
+- [سير عمل الرموز](/info/token-workflows.html)
+- [حزم العلامات التجارية](/info/brand-pack.html)
+- [الأصول](/info/authoring-assets.html)
+- [استيراد تصميم](/info/design-import.html)
+- [إعداد نظام تصميم](/info/brand-studio.html)
 
-## الثقة والبيانات
+## Lolly Work
 
-**[Content Credentials](/info/creative-rights.html)** · [Lolly Verify](/#/verify)
+- [واجهة API](/info/work-api.html)
+- [سطر أوامر lw](/info/work-cli.html)
+- [أنظمة التعلم](/info/learning-integration.html)
+- [عمليات رفع قابلة للاستئناف](/info/work-resumable-uploads.html)
 
-- **[هوية Content Credentials](/info/content-credentials-identity.html)** - توقيع صادر عن مرجع إصدار (CA) لاعتمادات C2PA على الجهاز؛ عقود المحرك ودليل التشغيل للمشغلين.
-- **[نقل البيانات](/info/data-transfer.html)** - حزمة `lolly-backup`: الغلاف، والسلامة، والضمانات عبر الأغلفة.
-- **[حول المشروع](/info/about.html)** - المشروع، وحدود ترخيصه، والمستودع.
+## كيف بني Lolly
+
+- [البنية](/info/overview.html)
+- [القيود](/info/constraints.html)
+- [الحتمية](/info/determinism.html)
+- [قابلية إعادة الإنتاج](/info/reproducibility.html)
+- [احصل على الشيفرة المصدرية](/info/contributing-setup.html)
+- [دليل البناء](/info/build-guide.html)
+- [ملفات المحتوى والتكوين](/info/configuration.html)
+- [نموذج التهديد](/info/threat-model.html)
+
+## مرجع
+
+- [Host API](/info/host-api.html)
+- [بيان الأداة](/info/tool-manifest.html)
+- [معاملات URL المحجوزة](/info/url-parameters.html)
+- [مرجع CLI](/info/cli-reference.html)
+- [نقل البيانات](/info/data-transfer.html)
+- [مسرد المصطلحات](/info/glossary.html)
+:::

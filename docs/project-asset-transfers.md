@@ -24,7 +24,7 @@ These steps work when you are signed in to your organisation's Lolly, with share
 
 **Add to project** adds references to a project folder on your device and copies no files.
 
-The result lists each copy that succeeded and each that failed. **Cancel remaining copies** stops further work. Closing the dialog also cancels the rest. If cancelling or lost access stops a copy before it is placed in its folder, the upload may remain at the project root, and the result says so.
+The result lists each copy that succeeded and each that failed. **Cancel remaining copies** stops further work. Closing the dialog also cancels the rest. If cancelling or lost access stops a copy before it is placed in its folder, the upload may remain at the project root, and the result notes this.
 
 ::: cols
 ## Travels with a copy
@@ -56,7 +56,7 @@ Open a shared file and choose **Submit to the catalog** (or your workspace's nam
 
 - Choose the audience: everyone in the workspace, or one of your groups. Library access is separate from project membership.
 - Lolly Work reads and checks the stored original on the server and applies its usual scan, quota and review policy. The project file stays unchanged.
-- The result says whether the file is live or waiting for review. Trying again returns your existing pending submission and makes no second one.
+- The result shows whether the file is live or waiting for review. Trying again returns your existing pending submission and makes no second one.
 
 <!--i:eti-external-link-->
 ## Send to a connected service

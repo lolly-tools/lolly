@@ -1,8 +1,8 @@
 # Lolly und Penpot
 
-_Zuletzt geprüft: 28. September 2026._
+Mit Penpot gestalten Sie Oberflächen und Prototypen, mit Lolly erstellen Sie aus einem Design fertige Dateien. Beide sind Open Source und lesen dieselben Design-Tokens, sodass ein Team sie zusammen nutzen kann.
 
-Wenn Ihr Team in Penpot gestaltet, arbeitet Lolly an der Seite von Penpot. Beide sind Open Source und lesen dieselben Design-Tokens. Diese Seite sagt, für welche Aufgabe welches Produkt gedacht ist.
+_Zuletzt geprüft: 28. September 2026._
 
 <!--i:eti-award-->
 ## Was Penpot besser macht

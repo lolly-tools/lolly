@@ -1,8 +1,8 @@
 # Lollyとオンラインのファイル変換サービス
 
-_最終確認日: 2026年9月28日。_
+Lollyは、画像、PDF、フォント、動画をブラウザの中で変換するので、ファイルはデバイスから出ません。無料で、アカウントは不要です。まず[変換の種類を選んで](/info/convert/)ください。
 
-普段「HEICをJPGに変換」や「PDFを圧縮」で検索し、表示されたサイトにファイルをアップロードしているなら、Lollyは同じ変換を、お使いのデバイス上のブラウザ内で行います。
+_最終確認日: 2026年9月28日。_
 
 <!--i:eti-award-->
 ## 変換サイトが優れている点
@@ -14,7 +14,7 @@ _最終確認日: 2026年9月28日。_
 
 ブラウザで使う変換サービスには、処理のためにファイルをアップロードするものと、ローカルで変換するものがあります。Lollyの変換ユーティリティは、アカウント、広告、トラッカーなしで、ファイルをローカルで処理します。Lollyの透かしもContent Credentialsも追加しません。変換に必要なアセットを保存すれば、ユーティリティはオフラインでも動作します。扱えるファイルサイズは、デバイスのメモリと形式の読み取り処理によって制限されます。
 
-![Utilitiesビュー: Lolly Strip Hidden Data、Compress PDF、Convert Image、その他のデバイス上の作業が1か所にまとまっています](/t/url-shot?url=%2F%23%2Fu&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%2C.brand-tips%7Bdisplay%3Anone!important%7D&tolerance=0.03&waitSelector=.utilities-view%5Bdata-shots-settled%5D&format=svg&walker=1&dark=1&filename=aud-utilities)
+![ユーティリティタブ。Lolly Compare、Lolly Convert、Prepare for sharing、Lolly Verifyのカードが並んでいる](/t/url-shot?url=%2F%23%2Fu&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%2C.brand-tips%7Bdisplay%3Anone!important%7D&tolerance=0.03&waitSelector=.utilities-view%5Bdata-shots-settled%5D&format=svg&walker=1&dark=1&filename=aud-utilities)
 
 [Lollyが開ける形式と作れる形式の一覧](/info/formats.html)には、HEICからJPG、PNGからSVG、PDFから画像への変換など、対応する変換とその制限が記載されています。
 

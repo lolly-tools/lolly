@@ -11,7 +11,7 @@ Você aprova cada solicitação, e o app para desktop faz os mesmos trabalhos se
 <!--i:eti-checklist-->
 ## Antes de instalar
 
-Sem a extensão, o **Lolly URL Screenshot** ainda abre e você pode compor uma captura. Uma nota no topo dos controles da ferramenta diz o que falta.
+Sem a extensão, o **Lolly URL Screenshot** ainda abre e você pode compor uma captura. Uma nota no topo dos controles da ferramenta explica o que falta.
 
 ![A nota da ferramenta URL Screenshot oferecendo a extensão, exibida quando a captura para arquivo não tem um host onde executar](/t/url-shot?url=%2F%23%2Ftool%2Furl-shot&width=1440&height=900&dpi=192&waitMs=2400&walker=1&format=svg&cropSelector=%23capture-hint-notice&dark=1&filename=exp-url-shot-notice)
 
@@ -22,7 +22,7 @@ Todos os controles funcionam sem a extensão: a URL de destino, a profundidade d
 <!--i:eti-download-->
 ## Instalar
 
-**Carregue você mesmo (desenvolvedores).** O código-fonte da extensão está no repositório em `shells/chrome-extension/`. A etapa de empacotamento gera o pacote de produção a partir dessa pasta. Esse pacote funciona apenas com o Lolly em `https://lolly.tools`.
+**Carregue você mesmo (desenvolvedores).** O código-fonte da extensão está no repositório, em `shells/chrome-extension/`. A etapa de empacotamento monta o pacote de produção a partir dessa pasta. Esse pacote funciona com o Lolly em `https://lolly.tools` e em qualquer [endereço de espaço de trabalho que você adicionar](#use-the-extension-with-your-own-lolly).
 
 1. Execute `pnpm run pack:chrome-extension`. Isso gera o pacote em `dist/chrome-extension/`.
 2. Abra `chrome://extensions`.
@@ -33,21 +33,35 @@ Todos os controles funcionam sem a extensão: a URL de destino, a profundidade d
 ::: details Para um servidor local de desenvolvimento ou a pasta de código-fonte
 Para um servidor local de desenvolvimento, execute `pnpm run pack:chrome-extension:dev` e carregue `dist/chrome-extension-dev` no lugar. Esse pacote também aceita `http://localhost:5173` e tem **Development** no nome.
 
-Carregar a própria pasta `shells/chrome-extension/` também funciona para capturas PNG. Essa pasta não tem o mecanismo que percorre a página, incluído na etapa de empacotamento. Um SVG dessa pasta contém uma captura de tela, não formas.
+Carregar a própria pasta `shells/chrome-extension/` também funciona para capturas em PNG. Essa pasta não tem a leitura da página, que é incluída na etapa de empacotamento. Um SVG feito a partir dessa pasta contém uma captura de tela, não formas.
 :::
+
+<!--i:eti-link-->
+## Use a extensão com o seu próprio Lolly
+
+Se sua organização opera o próprio Lolly, como `https://brand.example.com`, adicione esse endereço uma única vez. Você precisa da versão 0.6.0 ou posterior da extensão.
+
+1. Abra o Lolly da sua organização em uma aba.
+2. Clique no botão **Lolly URL Screenshot** na barra de ferramentas do navegador. A página **Lolly workspaces** abre com o endereço preenchido.
+3. Pressione **Add workspace**. O Chrome pergunta se a extensão pode acessar esse site. Escolha **Permitir**.
+4. Recarregue a aba do Lolly.
+
+O endereço é exato: `https://brand.example.com` não cobre um subdomínio nem outra porta. Use um endereço `https://`. O `http://` simples só funciona para um servidor no seu próprio computador, como `http://localhost:8787`.
+
+Adicionar um endereço permite que esse site faça pedidos. Cada solicitação ainda abre a janela de aprovação e ainda precisa do próprio **Approve once**. Pressione **Remover** na mesma página para que um endereço não possa mais pedir. O acesso do Chrome a esse site é devolvido ao mesmo tempo.
 
 <!--i:eti-user-check-->
 ## O que acontece quando o Lolly solicita
 
 ![A aba do Lolly solicita uma página e você pressiona Approve once na janela de aprovação da extensão. Uma aba em segundo plano abre, lê a página e fecha. Então a aba do Lolly recebe o resultado.](/info/diagrams/concepts/extension-request.svg)
 
-1. **O Lolly solicita.** Um pequeno script informa ao Lolly que a extensão está presente, então uma captura ou leitura de página pode começar sem configuração adicional.
-2. **Você aprova.** A extensão abre sua própria janela **Approve page request**. Ela mostra o site solicitante, se ele quer uma captura de tela ou o conteúdo da página e o endereço da página. Nada é lido até você pressionar **Approve once**. **Cancel**, ou fechar a janela, encerra a solicitação.
-3. **O Chrome pergunta uma vez por site.** Na primeira vez que você aprova uma solicitação para um site, o Chrome também pergunta se a extensão pode acessar esse site. O Chrome mantém esse acesso depois que você o permite, mas cada solicitação posterior ainda precisa de sua própria aprovação com **Approve once**.
-4. **A página é lida em uma aba em segundo plano.** A extensão abre a página de destino em uma aba em segundo plano, captura pelo DevTools Protocol (o mesmo `Page.captureScreenshot` que o app para desktop usa), fecha a aba e devolve o resultado à aba do Lolly que o solicitou.
+1. **O Lolly pede.** Um pequeno script permite que o Lolly detecte a extensão, então uma captura ou uma leitura de página pode começar sem mais configuração.
+2. **Você aprova.** A extensão abre a sua própria janela **Approve page request**. Ela mostra o site que fez o pedido, se ele quer uma captura de tela ou o conteúdo da página e o endereço da página. Nada é lido até você pressionar **Approve once**. **Cancelar** ou fechar a janela encerra o pedido.
+3. **O Chrome pergunta uma vez por site.** Na primeira vez que você aprova um pedido para um site, o Chrome também pergunta se a extensão pode acessar esse site. O Chrome mantém o acesso depois que você permite, mas cada novo pedido ainda precisa do seu próprio **Approve once**.
+4. **A página é lida em uma aba em segundo plano.** A extensão abre a página de destino em uma aba em segundo plano, captura-a pelo DevTools Protocol (o mesmo `Page.captureScreenshot` que o app para computador usa), fecha a aba e devolve o resultado à aba do Lolly que fez o pedido.
 
-::: details Como funciona uma captura SVG
-Para um **SVG**, a extensão percorre a página em vez de tirar uma foto da tela. Um script incluído na extensão lê o layout da página na aba em segundo plano e transforma a página em formas e texto convertido em contornos. O arquivo continua nítido em qualquer tamanho e cada parte continua editável. As imagens na página continuam como imagens. Tudo o que a página desenha com um canvas, um vídeo ou um efeito que o SVG não consegue representar é copiado de uma captura de tela do mesmo instante. O Lolly compara o resultado com essa captura. Quando os dois diferem demais, o SVG contém a captura de tela no lugar.
+::: details Como funciona uma captura em SVG
+Para um **SVG**, a extensão percorre a página em vez de fotografar a tela. Um script incluído na extensão lê o layout da página na aba em segundo plano e transforma a página em formas e texto em contornos. O arquivo fica nítido em qualquer tamanho, e cada parte continua editável. As imagens da página continuam sendo imagens. Tudo o que a página desenha com um canvas, um vídeo ou um efeito que o SVG não consegue expressar é copiado de uma captura de tela do mesmo momento. O Lolly compara o resultado com essa captura. Quando os dois diferem demais, o SVG contém a captura de tela no lugar.
 
 Para converter o texto em contornos na própria fonte da página, a extensão entrega ao Lolly os arquivos de fonte que a página carregou. O Chrome não mantém os bytes de uma fonte onde uma extensão possa lê-los, então a extensão solicita cada fonte à página de novo. Seu navegador costuma responder a partir do cache, e a política de segurança da própria página continua se aplicando a essa solicitação.
 :::
@@ -78,21 +92,21 @@ Colar um endereço apenas preenche o campo. Nada é lido até você iniciar a le
 <!--i:eti-lock-->
 ## Permissões
 
-O `manifest.json` da extensão declara quatro permissões, além do acesso a sites que ela solicita um site por vez. Ele define `minimum_chrome_version: 111`, e a versão atual é 0.5.0.
+O `manifest.json` da extensão lista quatro permissões, além do acesso a sites, que ela pede um site por vez. Ele define `minimum_chrome_version: 111`, e a versão atual é a 0.6.0.
 
 | Permissão | Para que serve | Quando é concedida |
 |---|---|---|
-| `debugger` | Controla a aba em segundo plano pelo DevTools Protocol, que faz a captura de tela e, para um SVG, percorre a página. | Na instalação |
-| `tabs` | Abre a aba temporária em segundo plano e a fecha depois, e verifica se nem a página do Lolly nem a página de destino mudaram de endereço desde sua aprovação. | Na instalação |
-| `scripting` | Executa o leitor de uma página dentro do site que você indicou, para a fonte Website. | Na instalação |
-| `storage` | Registra o id de uma aba que abriu, apenas no armazenamento de sessão, para que a aba ainda seja fechada se o navegador suspender a extensão durante a leitura. Limpo na próxima inicialização; nada sobre você é armazenado. | Na instalação |
-| `optional_host_permissions: ["http://*/*", "https://*/*"]` | Acesso a sites, não concedido na instalação. Quando você pressiona **Approve once**, a extensão solicita ao Chrome acesso ao único site dessa solicitação. | Na primeira vez que você aprova uma solicitação para esse site, depois que o Chrome pergunta a você |
+| `debugger` | Controla a aba em segundo plano pelo DevTools Protocol, que faz a captura e, no caso de um SVG, percorre a página. | Na instalação |
+| `tabs` | Abre a aba temporária em segundo plano e a fecha depois, e verifica que nem a página do Lolly nem a página de destino mudaram desde a sua aprovação. | Na instalação |
+| `scripting` | Roda o leitor de uma página dentro do site que você indicou, para a fonte Website, e permite que a extensão responda ao Lolly nos endereços de espaço de trabalho que você adicionar. | Na instalação |
+| `storage` | Anota o id de uma aba que abriu, só no armazenamento da sessão, para que a aba seja fechada mesmo se o navegador suspender a extensão no meio da leitura. É apagado na próxima inicialização. Também guarda os endereços de espaço de trabalho que você adiciona, só neste dispositivo. | Na instalação |
+| `optional_host_permissions: ["http://*/*", "https://*/*"]` | Acesso a sites, não concedido na instalação. Quando você pressiona **Approve once**, a extensão pede ao Chrome acesso ao único site daquela solicitação. Adicionar um espaço de trabalho pede acesso a esse endereço. | Na primeira vez que você aprova uma solicitação para esse site ou adiciona esse espaço de trabalho, depois que o Chrome pergunta |
 
 A extensão lê apenas a página que você aprova. Ela não lê nem envia seus dados de navegação.
 
 <!--i:eti-help-->
 ## Solução de problemas
 
-- **Ainda vê "Get the extension"?** Recarregue a aba do Lolly.
-- **Nada acontece neste site?** A extensão funciona apenas em `https://lolly.tools`, mais `http://localhost:5173` no pacote de desenvolvimento. Outra origem, como uma cópia auto-hospedada do Lolly, precisa de sua própria compilação da extensão que liste essa origem tanto em `manifest.json` quanto em `policy.js`. Editar só o manifesto não funciona.
-- **Uma captura falha?** Verifique se a URL está acessível e começa com `http://` ou `https://`. Algumas páginas bloqueiam a captura automatizada. Se você pressionou **Cancel**, fechou a janela de aprovação ou esperou mais de 30 segundos, inicie a captura de novo.
+- **Ainda aparece “Obter a extensão”?** Recarregue a aba do Lolly.
+- **Nada acontece neste site?** A extensão funciona em `https://lolly.tools` e nos endereços de espaço de trabalho que você adicionou. Para um Lolly com hospedagem própria, [adicione o endereço dele](#use-the-extension-with-your-own-lolly) e recarregue a aba. O pacote de desenvolvimento também aceita `http://localhost:5173`.
+- **Uma captura falha?** Confira se a URL está acessível e começa com `http://` ou `https://`. Algumas páginas bloqueiam a captura automatizada. Se você pressionou **Cancelar**, fechou a janela de aprovação ou esperou mais de 30 segundos, inicie a captura de novo.

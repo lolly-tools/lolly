@@ -98,7 +98,7 @@ The same bridge also registers `UISceneAccessory.externalNonInteractive` (iOS
 `UISceneAccessory.cameraCapture` registration (iOS 27.1+) enabled only while
 camera presentation mode is active. Apple leaves final placement of scene
 accessories to the system, so outer-screen placement on iPhone Duo requires
-on-device verification on `FITZYDUO`.
+on-device verification on a physical device.
 
 ## Needs a real device
 

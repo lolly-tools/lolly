@@ -47,7 +47,7 @@ Most formats come straight from the engine. The rest need a paint tier: a Lolly 
 - `url-shot` captures of a live web page
 :::
 
-[CLI rendering](/info/cli-rendering.html) holds the current list per tier. ZIP is the one format the lean CLI leaves out, so a batch writes a folder instead.
+[CLI rendering](/info/cli-rendering.html) has the current list per tier. ZIP is the one format the lean CLI leaves out, so a batch writes a folder instead.
 
 To turn the browser tier on from a checkout, install Chromium once and build the web app the browser drives:
 
@@ -76,7 +76,7 @@ node scripts/build-cli-sidecar.ts --install   # put those resources into the des
 **The native build** is written to `dist/cli-sidecar/bin/` and `dist/cli-sidecar/cli-lib/`. Keep both directories together. It uses Node's single executable application support for a small launcher. The CLI and TUI stay as ESM resources beside the launcher, so a single CommonJS bundle cannot replace that layout. It includes the matching resvg library. Build it on the target platform, or supply a matching Node runtime and native binding with the options in `scripts/build-cli-sidecar.ts`. The desktop release build runs the installer step.
 
 ::: note Both forms need content
-Set `LOLLY_ROOT` to a Lolly checkout or a materialised public content bundle. The package carries no brand pack or tool catalog. A packaged desktop app extracts its embedded content for its CLI.
+Set `LOLLY_ROOT` to a Lolly checkout or a materialised public content bundle. The package includes no brand pack or tool catalog. A packaged desktop app extracts its embedded content for its CLI.
 :::
 
 The package's version is independent of the desktop app's version.

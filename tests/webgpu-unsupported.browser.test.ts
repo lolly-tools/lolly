@@ -27,7 +27,9 @@ async function openShell(browser: Browser, breakApi: (dismissed: string[]) => vo
 async function expectCard(page: Page, code: string): Promise<void> {
   const card = page.locator(`#view [data-webgpu-unsupported="${code}"]`);
   await card.waitFor({ timeout: 60_000 });
-  assert.equal(await card.getByRole('button', { name: 'Reload', exact: true }).isVisible(), true);
+  // A view that finishes mounting late makes the shell draw the card again, so wait for
+  // the button instead of reading it once between the two cards.
+  await card.getByRole('button', { name: 'Reload', exact: true }).waitFor({ timeout: 60_000 });
   assert.equal(await page.evaluate(() => document.documentElement.dataset.webgpu), 'unsupported');
 }
 

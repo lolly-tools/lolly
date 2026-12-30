@@ -27,7 +27,7 @@ Lima belas font, semuanya dari Google Fonts pada commit yang ditetapkan. Setiap 
 Setiap font mempertahankan semua ketebalan pada sumbu ketebalannya, sehingga judul Tionghoa, Jepang atau Korea yang tebal tetap tebal. Sumbu lebar font Noto Sans ditetapkan pada normal, sehingga ukuran setiap file menjadi separuhnya. Font Tionghoa, Jepang dan Korea tidak memiliki sumbu lebar. Noto Sans dibagi menurut aksara, sehingga kata Kiril hanya mengunduh huruf Kiril. Path kontur tidak berubah dari sumber upstream.
 
 ::: details Tempat font disimpan dan cara pembuatannya
-Font disimpan dalam satu folder bersama, `community/fallback-fonts`, disajikan ke setiap design system dari `/catalog/packs/fallback-fonts/`, seperti set emoji. `scripts/import-fallback-fonts.ts` membuat file dari font upstream yang ditetapkan di `scripts/data/fallback-fonts.json`, memeriksa setiap file upstream terhadap SHA-256 yang dicatat dan menulis teks lisensi di samping font.
+Font disimpan dalam satu folder bersama, `community/fallback-fonts`, dan disajikan ke setiap sistem desain dari `/catalog/packs/fallback-fonts/`, seperti set emoji. `scripts/import-fallback-fonts.ts` membuat filenya dari font upstream yang ditetapkan di `scripts/data/fallback-fonts.json`, memeriksa setiap file upstream terhadap SHA-256 yang tercatat dan menulis teks lisensi di samping fontnya.
 :::
 
 <!--i:eti-globe-->
@@ -44,19 +44,19 @@ Keempat font ini tidak menyertakan huruf Latin, Yunani dan Kiril, yang digambar 
 
 Tionghoa, Jepang dan Korea memiliki sebagian besar karakter yang sama tetapi menggambar banyak di antaranya secara berbeda. 直, misalnya, ditulis dengan satu cara dalam bahasa Tionghoa dan cara lain dalam bahasa Jepang. Satu rangkaian teks mengambil semua karakter bersama dari salah satu font ini, tidak pernah dua. Lolly memilih font itu dalam urutan berikut:
 
-1. Bahasa rangkaian teks, dari `lang` elemennya atau elemen terdekat yang mengelilinginya dalam dokumen. Pengaturan bahasa alat, seperti Language pada sertifikat, menetapkannya. Bahasa antarmuka Lolly sendiri dan bahasa design system tidak diperhitungkan, sehingga dokumen diekspor dengan hasil yang sama untuk semua orang.
-2. Aksara rangkaian teks: kana berarti Jepang dan Hangul berarti Korea. Jika rangkaian tidak memiliki keduanya, Lolly membaca dokumen, sehingga judul yang hanya berisi kanji dalam dokumen Jepang digambar dengan bentuk Jepang. Dokumen dengan kana sekaligus Hangul tidak menentukan pilihan pada langkah ini.
-3. Karakter yang hanya digunakan Tionghoa Tradisional, seperti 體 atau 說, dalam rangkaian teks atau jika tidak ada di sana, dalam dokumen, berarti Tionghoa Tradisional, kecuali teks yang sama juga memuat karakter yang hanya digunakan Tionghoa Sederhana.
-4. Jika tidak, Tionghoa Sederhana.
+1. Bahasa rangkaian teks, dari `lang` pada elemennya atau elemen terdekat yang mengelilinginya di dokumen. Pengaturan bahasa sebuah alat, seperti Language pada sertifikat, menetapkannya. Bahasa antarmuka Lolly sendiri dan bahasa sistem desain tidak dihitung, sehingga hasil ekspor dokumen sama untuk semua orang.
+2. Aksara rangkaian teks: kana berarti Jepang dan Hangul berarti Korea. Jika rangkaian itu tidak memiliki keduanya, Lolly membaca dokumennya, sehingga judul yang hanya berisi kanji dalam dokumen Jepang digambar dengan bentuk Jepang. Dokumen dengan kana sekaligus Hangul tidak menentukan apa pun di langkah ini.
+3. Karakter yang hanya dipakai dalam Tionghoa Tradisional, seperti 體 atau 說, di rangkaian teks atau di dokumen, berarti Tionghoa Tradisional, kecuali teks yang sama juga memuat karakter yang hanya dipakai dalam Tionghoa Sederhana.
+4. Selain itu, Tionghoa Sederhana.
 
 Karakter yang tidak dimiliki font terpilih tidak pernah diambil dari salah satu dari tiga font lainnya. Karakter itu tetap berupa gambar. Kana atau Hangul yang tidak dimiliki font terpilih, seperti kata Korea dalam baris yang ditandai sebagai bahasa Jepang, masih dapat berasal dari font Jepang atau Korea, tetapi hanya jika font itu tidak akan menggambar karakter bersama apa pun pada baris tersebut.
 
-Pada halaman, kanvas yang memuat dua bahasa ini mencantumkan kedua font, dan browser menggambar karakter bersama dengan font pertama. Ekspor menggambar setiap rangkaian teks dengan font masing-masing.
+Di halaman, kanvas dengan dua bahasa ini mencantumkan kedua fontnya, dan browser menggambar karakter yang sama-sama dimiliki dengan font pertama. Ekspor menggambar setiap rangkaian teks dengan fontnya sendiri.
 
 <!--i:eti-download-->
 ## Kapan font diunduh
 
-Tidak ada yang diunduh sampai dokumen memuat karakter yang tidak dapat digambar oleh satu pun font design system-nya. Simbol dalam baris berbahasa Inggris, seperti ★ atau ※, tidak pernah memicu unduhan font Tionghoa, Jepang atau Korea.
+Tidak ada yang diunduh sampai dokumen memuat karakter yang tidak dapat digambar oleh satu pun font di sistem desainnya. Simbol dalam baris berbahasa Inggris, seperti ★ atau ※, tidak pernah mengunduh font Tionghoa, Jepang atau Korea.
 
 Saat dokumen pertama kali memerlukan font cadangan, Lolly mengunduh satu font itu dan menyimpannya di perangkat Anda. Dokumen Jepang hanya mengunduh font Jepang, 2,2 MB, dan dokumen Tionghoa Tradisional mengunduh font Tradisional 3,8 MB. Sejak itu aksara digambar secara offline, dan font tetap tersimpan saat katalog dirapikan. Font disimpan bersama file katalog, tidak pernah di antara font yang Anda unggah, dan tidak muncul dalam daftar font merek Anda.
 
@@ -65,11 +65,11 @@ Baris perintah, aplikasi terminal dan server MCP membaca file yang sama dari dis
 <!--i:eti-eye-->
 ## Pada halaman dan dalam ekspor
 
-Halaman menggunakan font cadangan yang sama dengan ekspor, sehingga baris yang memuat huruf tersebut memiliki lebar yang sama pada keduanya. Hanya pada kanvas itu, Lolly menambahkan font cadangan setelah font design system sendiri dan sebelum font sistem mana pun. Alat yang menetapkan daftar font sendiri, dalam gaya atau pada elemennya, mendapat font cadangan di posisi yang sama. Kanvas yang dicakup design system mempertahankan daftar fontnya tanpa perubahan.
+Halaman memakai font cadangan yang sama dengan ekspor, sehingga baris dengan huruf seperti itu memiliki lebar yang sama di keduanya. Hanya di kanvas itu, Lolly menambahkan font cadangan setelah font milik sistem desain dan sebelum font sistem mana pun. Alat yang menetapkan daftar fontnya sendiri, di gaya atau elemennya, mendapat font cadangan di posisi yang sama. Kanvas yang sudah dicakup sistem desain mempertahankan daftar fontnya tanpa perubahan.
 
 Halaman tidak mengubah daftar font yang diawali font sistem, seperti `system-ui` atau Helvetica, karena ekspor menggambar teks itu dengan font design system sedangkan halaman tidak.
 
-Dalam PDF, kata-kata menjadi path kontur dalam font cadangan pada pengaturan teks apa pun, karena teks live PDF tidak dapat memuat aksara yang tidak dimiliki font tersemat. Dalam SVG, EMF, EPS, DXF dan WMF, kata-kata menjadi path kontur setiap kali teks dikonversi menjadi path kontur. Bila teks dipertahankan sebagai teks live, font milik pembaca yang menggambarnya. Bila font cadangan menggambar sebagian ekspor, panel ekspor menampilkan catatan seperti:
+Di PDF, kata-katanya menjadi outline dalam font cadangan pada pengaturan teks apa pun, karena teks langsung di PDF tidak dapat menampilkan aksara yang tidak dimiliki font tersemat. Di SVG, EMF, EPS, DXF dan WMF, kata-katanya menjadi outline setiap kali teks dikonversi menjadi outline. Jika teks dipertahankan sebagai teks langsung, font milik pembaca yang menggambarnya. Jika font cadangan menggambar sebagian ekspor, panel ekspor menampilkan catatan seperti:
 
 > Teks Jepang digambar dengan Noto Sans JP, karena font design system ini tidak memiliki huruf tersebut.
 
@@ -78,12 +78,12 @@ Baris perintah mencetak kalimat yang sama sebagai catatan.
 <!--i:eti-image-->
 ## Yang tetap berupa gambar
 
-Karakter di luar empat set nasional, seperti 𠮷 atau karakter tambahan Hong Kong, tidak memiliki font cadangan. Karakter langka seperti 𠮷, karakter yang ditambahkan untuk Hong Kong melalui set tambahannya dan aksara tanpa font cadangan, seperti Tamil, Etiopia atau Suryani, semuanya diperlakukan dengan cara yang sama. Aksara seperti Tamil, Etiopia atau Suryani juga tidak memilikinya. Dalam PDF, baris yang memuat teks tersebut dimasukkan sebagai gambar 300 dpi, dan panel ekspor mencantumkan aksaranya. Dalam SVG, rangkaian tetap berupa teks live, yang digambar oleh font milik pembaca.
+Karakter di luar keempat set nasional, seperti 𠮷 atau karakter tambahan Hong Kong, tidak memiliki font cadangan. Di PDF, baris dengan teks seperti itu dimasukkan sebagai gambar 300 dpi, dan panel ekspor mencantumkan aksaranya. Di SVG, rangkaian itu tetap berupa teks langsung, yang digambar oleh font milik pembaca.
 
 ::: details Dalam ekspor EPS, WMF dan EMF
 EPS, WMF atau EMF dengan **Outline fonts** aktif tidak memiliki teks live sebagai cadangan, sehingga rangkaian teks juga dimasukkan sebagai gambar 300 dpi. Gambar hanya menerapkan warna teks di tempat huruf berada, sehingga latar belakang tetap terlihat. Panel ekspor mencantumkan aksaranya. Gambar hanya digambar tegak, sehingga rangkaian teks yang diputar atau dimiringkan menghentikan ekspor dengan pesan yang mengutip rangkaian itu. Dalam WMF atau EMF, gambar berupa sepasang operasi bitmap, mask dan pewarnaan. Microsoft Office dan LibreOffice menggambarnya sebagaimana dimaksud. Aplikasi yang mengabaikannya, seperti Inkscape, menampilkan kata-kata di atas kotak putih.
 
-EMF dengan **Outline fonts** mati mempertahankan rangkaian tersebut sebagai teks live, yang digambar oleh font milik pembaca. Pengecualiannya adalah rangkaian yang tidak dapat dimuat teks live EMF, seperti teks dengan jarak huruf. Lolly mengubah rangkaian itu menjadi path kontur, sehingga rangkaian yang tidak dapat digambar oleh font mana pun juga dimasukkan sebagai gambar di sana.
+EMF dengan **Font outline** nonaktif mempertahankan rangkaian seperti itu sebagai teks langsung, yang digambar oleh font milik pembaca. Pengecualiannya adalah rangkaian yang tidak dapat ditiru teks langsung EMF, seperti teks dengan jarak antarhuruf. Lolly mengubah rangkaian itu menjadi outline, sehingga rangkaian yang tidak dapat digambar font mana pun juga dimasukkan sebagai gambar di sana.
 :::
 
 ::: warning Ekspor DXF berhenti pada teks yang tidak dapat digambar font mana pun
@@ -98,6 +98,6 @@ Kartu **Before you export** di Lolly Design dan pemeriksaan `render` dari `lolly
 <!--i:eti-stamp-->
 ## Lisensi dan kredit
 
-Setiap font cadangan menggunakan SIL Open Font License 1.1. Setiap entri katalog mencatat lisensi itu dengan hash teks lisensi, sehingga aturan hak dalam [Hak kreatif dan kredit](/info/creative-rights.html) membaca lisensi seperti lisensi font lainnya. Teks lisensi berada di samping font. File Noto Sans tidak menyatakan Reserved Font Name. Font Tionghoa, Jepang dan Korea milik Adobe dan mencadangkan nama Source. File yang dipangkas mempertahankan nama Noto, yang tidak menggunakan nama itu.
+Setiap font cadangan memakai SIL Open Font License 1.1. Setiap entri katalog mencatat lisensi itu dengan hash teks lisensinya, sehingga aturan hak di [Hak dan kredit karya](/info/creative-rights.html) membaca lisensinya seperti lisensi font lain. Teks lisensinya ada di samping font. File Noto Sans tidak memiliki Reserved Font Name. Font Tionghoa, Jepang dan Korea adalah milik Adobe dan mencadangkan nama Source. File hasil pemotongan mempertahankan nama Noto, yang tidak memakai nama itu.
 
-Lisensi menyatakan ketentuannya tidak berlaku untuk dokumen yang dibuat dengan font tersebut. Ekspor hanya memuat path kontur huruf yang digunakannya, seperti halnya font design system sendiri. Lolly tidak menambahkan program font, baris kredit atau entri kredensial konten baru untuk font cadangan.
+Ketentuan lisensinya tidak berlaku untuk dokumen yang dibuat dengan font tersebut. Ekspor hanya memuat outline huruf yang dipakainya, sama seperti font milik sistem desain. Lolly tidak menambahkan program font, baris kredit atau entri content credential baru untuk font cadangan.

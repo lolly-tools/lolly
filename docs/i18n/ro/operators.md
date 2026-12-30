@@ -1,31 +1,69 @@
 # Administrează
 
-Lolly rulează pe dispozitivul fiecărei persoane. Aceste pagini sunt pentru cei care operează **Lolly Work**, serverul open source al proiectului pentru organizații, destinat autentificării, proiectelor partajate, resurselor guvernate, revizuirilor și sarcinilor pe server.
+Condu o echipă cu **Lolly Work**, serverul open source care adaugă la Lolly autentificare, proiecte partajate, o bibliotecă de brand și aprobări.
 
-Începe cu [Folosește Lolly în organizația ta](/info/organisation.html) ca să vezi ce primesc membrii sau cu [Arhitectura Lolly Work](/info/work-overview.html) pentru a afla ce face serverul.
+![O fișă de prețuri cu logoul unui partener, deschisă în Lolly](/info/shots/work/partner-template-tool.svg)
 
-<!--i:eti-lock-->
-## Configurează accesul și politica
+Partenerul acesta a scris un preț. Lolly Work i-a completat logoul și datele de contact, iar restul fișei este blocat.
 
-- [Adoptare & guvernanță](/info/adoption-governance.html) descrie introducerea în organizație și rolul regulilor de brand.
-- [Identitate și sesiuni](/info/work-identity.html) descrie autentificarea și maparea grupurilor. [Roluri și permisiuni acordate](/info/work-permissions.html) explică rolurile, permisiunile acordate și protecția proprietarului.
-- [Politică și guvernanță](/info/work-governance.html) descrie suprapunerile pentru instrumente, intrările blocate și politica. [Gestionează politica AI a organizației](/info/work-ai-policy.html) descrie aprobările și limitele de execuție.
-- [Controale pentru datele contului](/info/work-account-lifecycle.html) și [Stocarea și ciclul de viață al datelor în Lolly Work](/info/work-data-lifecycle.html) descriu exporturile, încheierea accesului la plecare, păstrarea datelor și limitele acestora.
-- [Profiluri, branduri și configurarea instrumentelor](/info/configuration.html) descrie ce instrumente și sisteme de design conține o compilare Lolly.
+## Ce face un administrator
 
-<!--i:eti-link-->
-## Conectează resurse și revizuiește munca
+- ![Pagina People, cu un buton Invite people](/info/shots/work/people-directory.svg) **[Invită persoane](/info/work-invitations.html)** Trimiți un link și alegi grupurile persoanei.
+- ![Pagina Links, cu un buton Revoke la fiecare link](/info/shots/work/share-links.svg) **[Oprește un link partajat](/info/work-sharing.html)** Revoci orice link din spațiul de lucru.
+- ![Pagina Tool policy, cu câte o regulă pentru fiecare instrument](/info/shots/work/tool-policy.svg) **[Blochează părți dintr-un instrument](/info/work-governance.html)** Fixezi logoul, o culoare sau o dimensiune.
+- ![Pagina Templates a unui program pentru parteneri](/info/shots/work/partner-programme-templates.svg) **[Publică un șablon](/info/work-partner-templates.html)** Alegi ce parteneri pot folosi șablonul.
 
-- [Folosește Lolly cu DAM-ul existent](/info/use-with-dam.html) explică autoritatea sursei și producția conectată. [Relatarea SUSE despre Brandfolder](/info/suse-brandfolder.html) consemnează un caz de adoptare. [Planifică o tranziție DAM](/info/dam-transition.html) descrie o mutare ulterioară opțională.
+[Deschide demonstrația publică](/info/start/what-lolly-work-does-today.html#try-the-demo) și autentifică-te cu un profil demonstrativ, de marketing sau de administrator. [Roluri și drepturi](/info/work-permissions.html) listează ce poate face fiecare rol. Ca să rulezi propriul server, începe la [Implementare](/info/operate.html).
 
-- [Administrarea sistemului de design](/info/work-design-system-administration.html) descrie inventarul surselor, modificările revizuite și revenirea la o versiune anterioară.
-- [Catalog și conținut](/info/work-catalog.html) descrie resursele partajate și regulile de expunere. [Ghidurile furnizorilor](/info/work-provider-guides.html) prezintă cerințele de configurare și verificare pentru fiecare platformă sursă.
-- [Aprobări](/info/work-approvals.html) descrie lanțurile de revizuire și separarea responsabilităților. [Randare și partajare](/info/work-sharing.html) descrie linkurile și rezultatele generate pe server.
-- [Invită un agent într-un document](/info/work-document-agents.html) descrie accesul limitat la document, expirarea și revocarea. O invitație nu acordă acces la implementare sau infrastructură.
+<!--i:eti-checklist-->
+## Zi de zi
+
+::: steps
+- <!--i:eti-users--> **[Invită persoane](/info/work-invitations.html)** Trimite un link și alege ce poate face fiecare.
+- <!--i:eti-images--> **[Conectează o bibliotecă](/info/work-provider-guides.html)** Folosește fișierele din DAM-ul, driveul sau bucketul tău.
+- <!--i:eti-badge-check--> **[Aprobă materiale](/info/work-approvals.html)** Stabilește cine aprobă și în ce ordine.
+- <!--i:eti-building--> **[Configurează parteneri](/info/work-run-a-partner-programme.html)** Dă-i fiecărei companii șabloanele tale, cu logoul ei.
+- <!--i:eti-refresh--> **[Actualizează](/info/work-operations.html)** Citește notificarea din consolă, apoi treci la noua versiune.
+- <!--i:eti-history--> **[Fă backup](/info/work-operations.html#backup-and-restore)** Restaurează o dată fiecare backup, ca să fii sigur că merge copia.
+:::
+
+## Fișiere făcute de o echipă
+
+::: try foyer-sign lineup-screen crew-certificate
+:::
 
 <!--i:eti-search-->
-## Găsește următoarea sarcină
+## Toate ghidurile
 
-- [Creează](/info/creators.html) conține sarcinile creative și ghidurile de lucru ale echipei.
-- [Implementează](/info/operate.html) descrie instalarea și întreținerea Lolly și a unui server Lolly Work. Configurația unei instanțe este separată de profilul de conținut al unei persoane.
-- [Încredere](/info/trust.html) explică fluxurile de date, semnăturile și limitele de securitate.
+::: cols
+## Persoane și acces
+
+- [Autentificare și sesiuni](/info/work-identity.html)
+- [Roluri și drepturi](/info/work-permissions.html)
+- [Controlul datelor contului](/info/work-account-lifecycle.html)
+- [Invită un agent](/info/work-document-agents.html)
+
+## Rules
+
+- [Adoptare și guvernanță](/info/adoption-governance.html)
+- [Politici și guvernanță](/info/work-governance.html)
+- [Politica AI](/info/work-ai-policy.html)
+- [Ce include o versiune](/info/configuration.html)
+- [Unde sunt stocate datele](/info/work-data-lifecycle.html)
+
+## Biblioteca de brand
+
+- [Folosește DAM-ul tău actual](/info/use-with-dam.html)
+- [Catalog și conținut](/info/work-catalog.html)
+- [Sisteme de design](/info/work-design-system-administration.html)
+- [Planifică trecerea de la un DAM](/info/dam-transition.html)
+- [Cum folosește SUSE Brandfolder](/info/suse-brandfolder.html)
+
+## Rezultate
+
+- [Partajează randări și linkuri](/info/work-sharing.html)
+- [Proiecte de echipă](/info/work-team-projects.html)
+- [Joburi și loturi de randare](/info/work-renders.html)
+- [Destinații de livrare](/info/work-delivery.html)
+- [API pentru automatizare](/info/work-automation-api.html)
+:::

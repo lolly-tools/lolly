@@ -47,7 +47,7 @@ A working tool needs two files. This one makes a social card with a heading and 
 }
 ```
 
-`isolate: true` is written from evidence, never by hand ([Tool hooks](/info/tool-hooks.html)). The evidence that the CLI, the terminal app and the MCP server may draw an `<svg>`-based tool's PNG with no browser lives beside the manifest in `browser-free.json`: `node scripts/tool-browser-free.ts --verify --write` writes it from cases measured against the browser, and only a record whose verdict is `resvg` and whose tool version and files still match admits the tool. Apps never read the file, so it costs no `engineVersion`.
+`isolate: true` is written from evidence, never by hand ([Tool hooks](/info/tool-hooks.html)). The evidence that the CLI, the terminal app and the MCP server may draw an `<svg>`-based tool's PNG with no browser is kept beside the manifest in `browser-free.json`: `node scripts/tool-browser-free.ts --verify --write` writes it from cases measured against the browser, and only a record whose verdict is `resvg` and whose tool version and files still match admits the tool. Apps never read the file, so it costs no `engineVersion`.
 
 ## template.html
 
@@ -112,7 +112,7 @@ Only `tool.json` and `template.html` are required. Add the others when the tool 
 
 A tool written for any design system takes its colours from seven CSS variables on the canvas, each with a fallback for a design system that leaves one out: `var(--brand-primary, #2a1a5e)` for the lead colour, then `--brand-on-primary`, `--brand-secondary`, `--brand-surface`, `--brand-text`, `--brand-muted` and `--brand-edge`. Lolly fills them from the design system the person has open, in the piece's look and colourway, in the web app, the desktop apps and the command line.
 
-Some design systems use their own words for their colours, such as a textile brand's Main, Accent, Supporting and Tertiary. These are [colour roles](/info/brand-studio.html#colour-roles-what-the-colours-are-called), and a tool needs no change for them. The design system says which role Lolly reads as each slot, so `--brand-primary` holds whichever role is read as the lead colour. A role that fills no slot is read by name only: no tool draws that role unless a person chooses it in a colour field. A pick stays linked to the role, and the template and hooks receive the role's colour for the piece's look and colourway, never the link.
+Some design systems use their own words for their colours, such as a textile brand's Main, Accent, Supporting and Tertiary. These are [colour roles](/info/brand-studio.html#colour-roles-what-the-colours-are-called), and a tool needs no change for them. The design system sets which role Lolly reads as each slot, so `--brand-primary` is whichever role is read as the lead colour. A role that fills no slot is read by name only: no tool draws that role unless a person chooses it in a colour field. A pick stays linked to the role, and the template and hooks receive the role's colour for the piece's look and colourway, never the link.
 
 [Templates and rendering](/info/tool-rendering.html#design-system-colours-in-templates-and-styles) lists every variable, including each role's own `--brand-<id>`, and which token paints each one.
 
@@ -123,7 +123,7 @@ A tool can cover a family of related jobs by declaring a `kind` select input fir
 
 Every tool with a `kind` select must declare `"followsCanvasSize": true` under `render` (which requires `"engineVersion": "^1.293.0"` or newer) so the hook lays out from `ctx.canvasSize` at 96 CSS pixels per inch.
 
-Rule tables live in three places:
+Rule tables are in three places:
 
 1. **Shared tables** in `community/_shared/rules/` (`reading-distance.json`, `sign-sizes.json`, `shape-classes.json`, `sign-classes.json`).
 2. **The tool's own table** in `community/<id>/rules.json`, compiled into a `// === lolly:rules ===` region inside `hooks.js` by `node scripts/compile-tool-rules.ts` and checked for drift by `validate:catalog`.

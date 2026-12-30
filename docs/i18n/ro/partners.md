@@ -1,152 +1,157 @@
 # Lucrul cu parteneri
 
-Multe piese poartă două branduri, precum logoul unui sponsor pe afișul unui eveniment, oferta unui revânzător sub numele producătorului, un anunț comun sau un studiu de caz scris împreună cu un furnizor. Această pagină este pentru ambele părți.
+Fă în Lolly un material cu două branduri, precum un afiș de eveniment cu logoul unui sponsor sau oferta unui revânzător. **Brandul principal** este cel al cărui sistem de design desenează materialul. **Partenerul** este celălalt brand, iar logoul lui intră ca grafică.
 
-Pe această pagină, **brandul principal** este brandul în al cărui sistem de design se creează o piesă, iar **partenerul** este celălalt brand de pe piesă. Oricare dintre părți poate crea piesa. [Arhitecturi de brand](/info/brand-architectures.html#co-branding) compară co-brandingul cu alte aranjamente de brand.
+![Un panou de sponsori pe trei niveluri pe verde închis, fiecare logo desenat în alb: doi parteneri Gold, trei parteneri Silver și cinci parteneri Community, fiecare nivel sub propriul titlu și fiecare nivel inferior cu o treaptă mai mic](/t/url-shot?url=%2F%23%2Ftool%2Flogo-wall%3Flogos%3D%255B%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fyour-logo.svg%2522%252C%2522tier%2522%253A%2522Gold%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Flogo-here.svg%2522%252C%2522tier%2522%253A%2522Gold%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fcompany.svg%2522%252C%2522tier%2522%253A%2522Silver%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fsponsor.svg%2522%252C%2522tier%2522%253A%2522Silver%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fbrand-name.svg%2522%252C%2522tier%2522%253A%2522Silver%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fsample-co.svg%2522%252C%2522tier%2522%253A%2522Community%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fexample.svg%2522%252C%2522tier%2522%253A%2522Community%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Florem-ipsum.svg%2522%252C%2522tier%2522%253A%2522Community%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fplaceholder.svg%2522%252C%2522tier%2522%253A%2522Community%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fpartner-name.svg%2522%252C%2522tier%2522%253A%2522Community%2520partners%2522%257D%255D%26columns%3D3%26gap%3D64%26padding%3D96%26background%3D033633%26headingColor%3Dffffff%26vectorizeAll%3Dtrue%26inkColor%3Dffffff%26transparentBg%3Dfalse&width=1440&height=900&dpi=192&waitMs=4000&cropSelector=%23tool-canvas&format=svg&walker=1&filename=partners-logo-wall&try=1)
 
-<!--i:eti-info-->
-## Cum gestionează Lolly două branduri în prezent
-
-- **Un singur sistem de design desenează fiecare piesă.** Se aplică culorile, tipografia și regulile proprii ale brandului principal. Marca partenerului intră ca grafică: o imagine din Assets sau o marcă personalizată păstrată într-un sistem de design.
-- **Un brand călătorește ca fișier.** Un fișier de sistem de design (`.lolly`) conține tokenuri, fonturi și logouri. Un instrument reutilizabil creat cu **Share with rules** conține un layout finalizat cu intrările pe care le permiți. Skill-urile de brand călătoresc ca fișiere proprii.
-- **Un brand poate avea și o adresă.** O [pagină de brand](/info/brand-page.html) publică logouri, culori, tipografie și reguli pe care să le citească un partener, cu tokenuri și skill-uri pentru instrumentele lui.
-- **Lolly verifică doar regulile brandului principal.** Lolly nu cunoaște regulile partenerului, precum spațiul liber sau dimensiunea minimă, așa că verifică-le față de ghidurile partenerului. Într-un program de parteneri Lolly Work, kitul de partener al unei companii conține regulile acesteia, iar Lolly Design verifică mărcile companiei față de kit.
-- **Un întreg program de parteneri rulează pe Lolly Work.** Când revânzători, distribuitori sau alți parteneri creează piese în brandul tău pe Lolly Work al tău, un program de parteneri îi oferă fiecărei companii partenere doar instrumentele, fișierele și șabloanele pe care le alegi. Programul păstrează logourile și detaliile companiei, le completează în șabloanele tale și înregistrează compania în fiecare fișier. [Administrează un program de parteneri](/info/manage/run-a-partner-programme.html) este ghidul pentru echipa care administrează unul.
-
-<!--i:eti-folder-shared-->
-## Partajează brandul tău cu un partener
-
-### Alege ce să trimiți
-
-| Trimite | Cum | Ce primește partenerul | Potrivit pentru |
-| --- | --- | --- | --- |
-| Un fișier de sistem de design | **Export** în bara de sus din [Lolly Design System Setup](/info/brand-studio.html#move-a-brand-between-devices) | Tokenurile, fonturile, logourile și preferința ta de temă, ca un sistem de design la care poate trece | Un partener care creează multe piese în brandul tău |
-| Un instrument reutilizabil | În Lolly Design, **Share with rules** ([Partajează un design cu reguli](/info/create-a-tool.html)) | Un layout finalizat cu intrările pe care le permiți, precum numele și logoul lui. Fișierul conține culorile rezolvate, fonturile și imaginile, astfel încât propriul lui sistem de design să nu poată schimba stilul graficii fixe | Un pliant, un ecuson sau un banner cu două branduri, pe care îl completează fiecare partener |
-| Skill-uri de brand | Secțiunea **Skills**: **Download skill (.zip)** sau **Copy as one file** | Standardele tale scrise, pentru oamenii și agenții lui | Oricare dintre cele de mai sus, când un agent face o parte din muncă |
-| O pagină de brand | **Publish a brand page** din Lolly Design System Setup sau `lolly system publish` scrie un dosar pe care îl găzduiești ([Pagini de brand](/info/brand-page.html)) | Logourile, culorile, tipografia și regulile tale curente la o singură adresă, cu tokenuri și skill-uri pentru instrumentele lui. Logourile și fișierele de font apar când drepturile lor permit, iar pagina listează ce a omis | Partajarea cu persoane cărora nu le trimiți fișiere |
-| Tokenuri | **Tokens (.json)** în meniul **More** al studioului | Documentul simplu de tokenuri de design, fără fonturi sau logouri | Instrumentele de design sau buildul propriu al unui partener |
-
-![Lolly Design System Setup pe Lolly Demo, deschis în secțiunea Skills: Export în bară, meniul More deschis la Tokens (.json), iar Download skill (.zip) și Copy as one file lângă skill-ul ales](/t/url-shot?url=%2F%23%2Fstart%3Farea%3Dskills&width=1200&height=900&dpi=192&waitMs=1800&waitSelector=.skills-reader-actions&drive=click%3A%5Bdata-ds-more%5D%3Bwait%3A500&format=svg&walker=1&dark=1&filename=partners-send)
-
-::: warning Fonturile tale sunt incluse în fișier
-Fonturile pe care le-ai adăugat sunt incluse în fișierul sistemului de design, așa că verifică dacă licențele lor îți permit să trimiți fișierele mai departe.
+::: cards
+- <!--i:eti-image--> **[Pune logoul unui partener](#place-a-partner-s-mark)** Pe afișul, diapozitivul sau fluturașul tău.
+- <!--i:eti-grid--> **[Fă un panou cu sponsori](#sponsor-and-event-logo-walls)** Câte un nivel pentru fiecare categorie de sponsori.
+- <!--i:eti-folder-shared--> **[Partajează-ți brandul](#share-your-brand-with-a-partner)** Un fișier, un șablon sau o pagină.
+- <!--i:eti-download--> **[Lucrează în brandul lor](#work-in-a-brand-you-were-given)** Deschide fișierul pe care ți l-au trimis.
 :::
-
-Un instrument reutilizabil îți cere confirmarea înainte să includă o imagine a cărei licență impune restricții ([Previzualizează și partajează](/info/create-a-tool.html#preview-and-share)).
-
-### Creează un șablon cu două branduri
-
-Un instrument reutilizabil păstrează piesele fiecărui partener în layoutul tău. Un partener schimbă doar ce îi permiți.
-
-1. În Lolly Design, creează piesa în sistemul tău de design. Desenează o casetă de imagine unde va sta logoul partenerului și lasă în jurul casetei spațiul cerut de layout.
-2. Alege **Share with rules** din File menu. Selectează caseta de imagine și alege **Make editable**. În **Rules**, permite încărcarea imaginilor de înlocuire, setează o dimensiune minimă în pixeli și formatele de încărcare pe care le accepți (SVG unde poți). Setează **Image fit** al casetei la **Contain (fit inside)** ca să păstrezi un logo lat sau înalt în interiorul casetei.
-3. Permite și editarea numelui sau ofertei partenerului, cu o limită de caractere.
-4. Apasă **Preview** și încearcă un logo foarte lat, unul foarte înalt și un nume lung.
-5. Alege **Share .lolly** și scrie instrucțiuni pentru partener: ce versiune a logoului să încarce, de exemplu logoul orizontal în culori pentru un fundal deschis.
-
-![Share with rules pe un card de eveniment cu două branduri: caseta logoului partenerului este selectată și editabilă, iar Rules permite încărcarea de imagini de cel puțin 480 pe 110 pixeli, în PNG sau SVG](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fboxes%3D%255B%257B%2522id%2522%253A%2522board%2522%252C%2522name%2522%253A%2522Build%2520day%2520card%2522%252C%2522kind%2522%253A%2522frame%2522%252C%2522x%2522%253A0%252C%2522y%2522%253A0%252C%2522w%2522%253A1600%252C%2522h%2522%253A900%252C%2522shape%2522%253A%2522rect%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.sugar%257D%2522%252C%2522clipChildren%2522%253Atrue%257D%252C%257B%2522id%2522%253A%2522dot-large%2522%252C%2522name%2522%253A%2522Large%2520circle%2522%252C%2522kind%2522%253A%2522box%2522%252C%2522x%2522%253A1040%252C%2522y%2522%253A70%252C%2522w%2522%253A480%252C%2522h%2522%253A480%252C%2522shape%2522%253A%2522circle%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.pandanus%257D%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522dot-small%2522%252C%2522name%2522%253A%2522Small%2520circle%2522%252C%2522kind%2522%253A%2522box%2522%252C%2522x%2522%253A1330%252C%2522y%2522%253A380%252C%2522w%2522%253A240%252C%2522h%2522%253A240%252C%2522shape%2522%253A%2522circle%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.green-apple%257D%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522band%2522%252C%2522name%2522%253A%2522Partner%2520band%2522%252C%2522kind%2522%253A%2522box%2522%252C%2522x%2522%253A0%252C%2522y%2522%253A680%252C%2522w%2522%253A1600%252C%2522h%2522%253A220%252C%2522shape%2522%253A%2522rect%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.avocado%257D%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522lolly%2522%252C%2522name%2522%253A%2522Lolly%2520logo%2522%252C%2522kind%2522%253A%2522image%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A96%252C%2522w%2522%253A260%252C%2522h%2522%253A90%252C%2522image%2522%253A%2522lolly%2Flogo%2Fhorizontal%2522%252C%2522fit%2522%253A%2522contain%2522%252C%2522imgpos%2522%253A%2522left%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522headline%2522%252C%2522name%2522%253A%2522Headline%2522%252C%2522kind%2522%253A%2522text%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A260%252C%2522w%2522%253A880%252C%2522h%2522%253A180%252C%2522text%2522%253A%2522Build%2520day%25202026%2522%252C%2522fg%2522%253A%2522%257Bcolor.brand.liquorice%257D%2522%252C%2522fontSize%2522%253A120%252C%2522weight%2522%253A%2522700%2522%252C%2522font%2522%253A%2522display%2522%252C%2522align%2522%253A%2522left%2522%252C%2522valign%2522%253A%2522middle%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522sub%2522%252C%2522name%2522%253A%2522Subtitle%2522%252C%2522kind%2522%253A%2522text%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A450%252C%2522w%2522%253A880%252C%2522h%2522%253A90%252C%2522text%2522%253A%2522Twelve%2520hours%2520of%2520making%252C%2520with%2520friends%2522%252C%2522fg%2522%253A%2522%257Bcolor.brand.basalt%257D%2522%252C%2522fontSize%2522%253A48%252C%2522align%2522%253A%2522left%2522%252C%2522valign%2522%253A%2522middle%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522with%2522%252C%2522name%2522%253A%2522In%2520partnership%2520with%2522%252C%2522kind%2522%253A%2522text%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A750%252C%2522w%2522%253A400%252C%2522h%2522%253A80%252C%2522text%2522%253A%2522In%2520partnership%2520with%2522%252C%2522fg%2522%253A%2522%257Bcolor.brand.basalt%257D%2522%252C%2522fontSize%2522%253A34%252C%2522align%2522%253A%2522left%2522%252C%2522valign%2522%253A%2522middle%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522partner%2522%252C%2522name%2522%253A%2522Partner%2520logo%2522%252C%2522kind%2522%253A%2522image%2522%252C%2522x%2522%253A500%252C%2522y%2522%253A735%252C%2522w%2522%253A480%252C%2522h%2522%253A110%252C%2522image%2522%253A%2522%2Ftools%2Flogo-wall%2Fassets%2Fpartner-name.svg%2522%252C%2522fit%2522%253A%2522contain%2522%252C%2522frame%2522%253A%2522board%2522%257D%255D%26w%3D1600%26h%3D900&width=1280&height=1000&dpi=192&waitMs=3000&drive=click%3Abutton%5Baria-label%3D%22File%20menu%22%5D%3Bwait%3A500%3Bclick%3Atext%3DShare%20with%20rules%3Bwait%3A2500%3Bclick%3A%23tool-canvas%20%5Bdata-box-id%3D%22partner%22%5D%3Bclick%3Abutton%3Ahas-text%28%22Make%20editable%22%29%3Bwait%3A1200%3Bclick%3A.dr-input%20.dr-advanced%20%3E%20summary%3Bpress%3AControlOrMeta%2BA%7Con%3D%5Bdata-rule%3D%22image%3AminWidth%22%5D%3Bpress%3A4%3Bpress%3A8%3Bpress%3A0%3Bpress%3AControlOrMeta%2BA%7Con%3D%5Bdata-rule%3D%22image%3AminHeight%22%5D%3Bpress%3A1%3Bpress%3A1%3Bpress%3A0%3Bclick%3A%5Bdata-rule%3D%22image-format%3Ajpeg%22%5D%3Bclick%3A%5Bdata-rule%3D%22image-format%3Awebp%22%5D%3Bclick%3A%5Bdata-rule%3D%22image-format%3Aavif%22%5D&format=svg&walker=1&dark=1&filename=partners-template-rules)
-
-Partenerul trage fișierul în Lolly, verifică solicitarea de încredere, completează intrările și descarcă formatele pe care le-ai permis ([Folosește instrumentul terminat](/info/create-a-tool.html#use-the-finished-tool)). Lolly păstrează logoul în caseta pe care ai desenat-o. Lolly nu citește regula partenerului pentru spațiul de protecție, așa că logoul primește doar spațiul pe care îl lași în jurul casetei.
-
-### Dă unui agent skill-urile brandului tău
-
-Skill-urile îndrumă oamenii și agenții. Lolly verifică regulile organizației.
-
-- În Lolly Design System Setup, deschide secțiunea **Skills** (`#/start?area=skills`), alege un skill și apasă **Download skill (.zip)**. Linkurile de catalog din dosar trimit la instanța ta Lolly, iar `lolly.json` înregistrează de unde provine copia. **Copy as one file** pune același text în clipboard pentru o fereastră de chat.
-- Dintr-un terminal, `lolly system skill <name> --into=<dir>` scrie același dosar ([Într-un dosar pentru un instrument de agent local](/info/brand-skills.html#in-a-folder-for-a-local-agent-tool)).
-- Propriul tău calculator listează atât skill-urile marcate `internal`, cât și pe cele `public`, așa că alege pe care le trimiți ([Skill-uri publice și interne](/info/brand-skills.html#public-and-internal-skills)).
-- Pentru un sistem de design fără skill-uri proprii, Lolly scrie un set de bază din tokenurile și regulile organizației, iar secțiunea listează acel set.
-- O copie nu se actualizează singură. Când publici o nouă revizie a unui skill, trimite din nou dosarul.
-
-<!--i:eti-download-->
-## Lucrează cu un brand primit
-
-Pentru partenerul care primește un fișier al sistemului de design. Când brandul principal derulează un program pentru parteneri pe propria instanță Lolly Work, te conectezi acolo: ecranul principal se deschide cu cardul companiei tale și șabloanele publicate pentru tine ([Ce văd partenerii](/info/manage/run-a-partner-programme.html#what-partners-see)).
-
-1. **Deschide fișierul.** Trage fișierul în Lolly sau apasă **Open**; **Add from…** din Lolly Design System Setup acceptă și el fișierul. Previzualizarea listează conținutul fișierului înainte să fie scris ceva. Un fișier al sistemului de design adaugă un sistem de design separat sub numele brandului principal și îl activează. Sistemul tău de design rămâne pe dispozitiv. Un fișier care conectează în schimb aplicația la propria instanță Lolly a brandului principal listează mai întâi efectele asupra întregului dispozitiv; [Folosește Lolly în organizația ta](/info/organisation.html) acoperă acel tip de fișier.
-2. **Explorează brandul.** În Lolly Design System Setup, **Board** arată conținutul sistemului de design, **Logos** conține însemnele sale și **Rules** listează regulile organizației pe care le verifică Lolly. **Skills** arată setul de bază pe care Lolly îl scrie din tokenuri și reguli; skill-urile proprii ale brandului principal sosesc ca fișiere separate, dacă le trimite.
-3. **Comută între branduri.** **Settings → Preferences → Design systems** schimbă sistemul de design pentru întregul dispozitiv, iar **Settings → Design system** are o bandă de coperți din care poți comuta. Termină piesa unui brand înainte să comuți.
-4. **Plasează propriul însemn.** Încarcă logoul tău în **Assets**, unde este disponibil în orice sistem de design, sau adaugă-l ca **custom mark** în sistemul de design al brandului principal (secțiunea **Logos**, **Custom marks**), unde este inclus în fișierul acelui sistem de design. Un sistem de design care arată un lacăt permite doar citirea, așa că folosește Assets acolo. [Plasează însemnul unui partener](#place-a-partner-s-mark) conține verificările.
-5. **Verifică înainte să exporți.** În Lolly Design, cardul **Before you export** din panoul de export listează constatările față de regulile organizației brandului principal, strat cu strat ([Înainte să exporți](/info/design.html#before-you-export)). Cardul **Design system** arată sistemul de design înregistrat în fișier.
-6. **Trimite munca înapoi.** Trimite fișierul exportat sau designul editabil ca `.lolly` ([Partajarea muncii tale](/info/using.html#sharing-your-work)). Un design se deschide în sistemul de design activ, așa că brandul principal îl deschide pe al tău cu propriul sistem de design activ.
-
-::: note Un fișier al sistemului de design nu se actualizează
-Un fișier al sistemului de design este o copie a brandului din ziua exportului. Nimic nu actualizează copia.
-:::
-
-Când brandul principal trimite un fișier mai nou, deschide-l în același mod. Apoi verifică ce sistem de design este activ în **Settings → Preferences → Design systems** și elimină de acolo copia mai veche când nu mai ai nevoie de ea.
-
-![Sisteme de design în Settings: Lolly Demo este activ, Lolly Starter are un buton Use care comută întregul dispozitiv, iar Open or import a file acceptă un fișier al sistemului de design](/t/url-shot?url=%2F%23%2Fsettings%3Ffocus%3Ddesign-systems-section&width=1440&height=1200&dpi=192&waitMs=2400&cropSelector=%23design-systems-section&format=svg&walker=1&dark=1&filename=partners-design-systems)
 
 <!--i:eti-image-->
 ## Plasează însemnul unui partener
 
-| Metodă | Pași | Potrivită pentru |
-| --- | --- | --- |
-| O imagine în Assets | Trage fișierul în zona de încărcare din **Assets**, apoi alege-l în câmpul de imagine al unui instrument sau în Lolly Design cu **Image** din meniul de adăugare al barei | Piese unice. O încărcare aparține dispozitivului, deci este disponibilă indiferent de sistemul de design activ |
-| Un însemn personalizat | Secțiunea **Logos**, **Custom marks**: tastează un nume pentru însemn, apoi **Choose file…** | Un partener cu care lucrezi des. Însemnul aparține sistemului de design și este inclus în fișierul lui |
-| O compoziție de logouri finalizată | Creează compoziția din ambele însemne în instrumentul tău de desen, apoi adaug-o ca însemn personalizat | O compoziție „cu” sau „în parteneriat cu” folosită în mod repetat |
-
-::: check Înainte să exporți, verifică însemnul
-- **Fișierul potrivit.** Folosește fișierul furnizat de partener, un SVG dacă există. Un logo copiat de pe o pagină web sau un diapozitiv devine neclar la tipărire.
-- **Versiunea potrivită pentru fundal.** Folosește o versiune inversată sau într-o singură culoare pe un fundal închis sau încărcat, când ghidul partenerului oferă una.
-- **Proporții.** Setează **Image fit** al casetei de imagine la **Contain (fit inside)** și însemnul nu va fi niciodată deformat.
-- **Spațiul de protecție și dimensiunea.** Lasă în jurul însemnului spațiul cerut de ghidul partenerului și păstrează însemnul peste dimensiunea minimă cerută. Lolly nu măsoară niciuna dintre ele.
-- **Ce brand este principal.** Dimensionează cele două însemne conform ghidurilor ambelor branduri privind brandul principal.
-- **Drepturi.** Lolly arată licența înregistrată pentru o resursă din catalog. Un fișier pe care îl încarci tu nu are o licență înregistrată, iar detaliile lui arată *Licence not recorded*, așa că păstrează permisiunea partenerului de a-i folosi însemnul în propriile evidențe ([Drepturi creative și atribuiri](/info/creative-rights.html)).
+::: steps
+- <!--i:eti-upload--> **Adaugă logoul.** Trage fișierul primit de la partener peste **Resurse**. Cel mai bun este un SVG.
+- <!--i:eti-image--> **Pune logoul în material.** Alege-l într-un câmp de imagine al unui instrument sau cu **Imagine** în Lolly Design.
+- <!--i:eti-crop--> **Păstrează-i proporțiile.** Setează **Încadrarea imaginii** la **Conținut (încadrează în interior)**.
+- <!--i:eti-circle-check--> **Verifică materialul.** Deschide **Înainte să exporți** în panoul de export.
 :::
 
 ![Before you export pe un card cu două branduri: sistemul de design este Lolly Demo, logoul partenerului este semnalat ca imagine din afara resurselor sistemului de design, iar cele patru reguli ale organizației nu au nimic de semnalat](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fboxes%3D%255B%257B%2522id%2522%253A%2522board%2522%252C%2522name%2522%253A%2522Build%2520day%2520card%2522%252C%2522kind%2522%253A%2522frame%2522%252C%2522x%2522%253A0%252C%2522y%2522%253A0%252C%2522w%2522%253A1600%252C%2522h%2522%253A900%252C%2522shape%2522%253A%2522rect%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.sugar%257D%2522%252C%2522clipChildren%2522%253Atrue%257D%252C%257B%2522id%2522%253A%2522dot-large%2522%252C%2522name%2522%253A%2522Large%2520circle%2522%252C%2522kind%2522%253A%2522box%2522%252C%2522x%2522%253A1040%252C%2522y%2522%253A70%252C%2522w%2522%253A480%252C%2522h%2522%253A480%252C%2522shape%2522%253A%2522circle%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.pandanus%257D%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522dot-small%2522%252C%2522name%2522%253A%2522Small%2520circle%2522%252C%2522kind%2522%253A%2522box%2522%252C%2522x%2522%253A1330%252C%2522y%2522%253A380%252C%2522w%2522%253A240%252C%2522h%2522%253A240%252C%2522shape%2522%253A%2522circle%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.green-apple%257D%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522band%2522%252C%2522name%2522%253A%2522Partner%2520band%2522%252C%2522kind%2522%253A%2522box%2522%252C%2522x%2522%253A0%252C%2522y%2522%253A680%252C%2522w%2522%253A1600%252C%2522h%2522%253A220%252C%2522shape%2522%253A%2522rect%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.avocado%257D%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522lolly%2522%252C%2522name%2522%253A%2522Lolly%2520logo%2522%252C%2522kind%2522%253A%2522image%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A96%252C%2522w%2522%253A260%252C%2522h%2522%253A90%252C%2522image%2522%253A%2522lolly%2Flogo%2Fhorizontal%2522%252C%2522fit%2522%253A%2522contain%2522%252C%2522imgpos%2522%253A%2522left%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522headline%2522%252C%2522name%2522%253A%2522Headline%2522%252C%2522kind%2522%253A%2522text%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A260%252C%2522w%2522%253A880%252C%2522h%2522%253A180%252C%2522text%2522%253A%2522Build%2520day%25202026%2522%252C%2522fg%2522%253A%2522%257Bcolor.brand.liquorice%257D%2522%252C%2522fontSize%2522%253A120%252C%2522weight%2522%253A%2522700%2522%252C%2522font%2522%253A%2522display%2522%252C%2522align%2522%253A%2522left%2522%252C%2522valign%2522%253A%2522middle%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522sub%2522%252C%2522name%2522%253A%2522Subtitle%2522%252C%2522kind%2522%253A%2522text%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A450%252C%2522w%2522%253A880%252C%2522h%2522%253A90%252C%2522text%2522%253A%2522Twelve%2520hours%2520of%2520making%252C%2520with%2520friends%2522%252C%2522fg%2522%253A%2522%257Bcolor.brand.basalt%257D%2522%252C%2522fontSize%2522%253A48%252C%2522align%2522%253A%2522left%2522%252C%2522valign%2522%253A%2522middle%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522with%2522%252C%2522name%2522%253A%2522In%2520partnership%2520with%2522%252C%2522kind%2522%253A%2522text%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A750%252C%2522w%2522%253A400%252C%2522h%2522%253A80%252C%2522text%2522%253A%2522In%2520partnership%2520with%2522%252C%2522fg%2522%253A%2522%257Bcolor.brand.basalt%257D%2522%252C%2522fontSize%2522%253A34%252C%2522align%2522%253A%2522left%2522%252C%2522valign%2522%253A%2522middle%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522partner%2522%252C%2522name%2522%253A%2522Partner%2520logo%2522%252C%2522kind%2522%253A%2522image%2522%252C%2522x%2522%253A500%252C%2522y%2522%253A735%252C%2522w%2522%253A480%252C%2522h%2522%253A110%252C%2522image%2522%253A%2522%2Ftools%2Flogo-wall%2Fassets%2Fpartner-name.svg%2522%252C%2522fit%2522%253A%2522contain%2522%252C%2522frame%2522%253A%2522board%2522%257D%255D%26w%3D1600%26h%3D900&width=1440&height=1000&dpi=192&waitMs=3000&drive=click%3A.edge-dock-tab%3Ahas-text%28%22Export%22%29%3Bwait%3A2500%3Bclick%3A%5Bdata-action%3D%22preflight-open%22%5D%3Bwait%3A1200&cropSelector=.preflight-modal&format=svg&walker=1&dark=1&filename=partners-before-export)
 
-[Înregistrarea sistemului de design](/info/exporting.html#the-design-system-record) dintr-un export indică sistemul de design și colourway-ul brandului principal. Nu înregistrează brandul partenerului, cu excepția unui program pentru parteneri Lolly Work, unde indică și compania parteneră și programul pentru care a fost creată piesa.
+::: check Verifică acestea în manualul partenerului
+- Versiunea logoului pentru un fundal închis sau încărcat.
+- Spațiul liber din jurul logoului și dimensiunea lui minimă. Lolly nu măsoară niciuna dintre ele.
+- Care dintre cele două branduri este principal.
+- Permisiunea de a folosi logoul. Un fișier încărcat arată *Licence not recorded* ([Drepturi creative și credite](/info/creative-rights.html)).
+:::
 
-### Dă unui agent skill-urile fiecărui brand
+::: details Salvează un logo sau o combinație de logouri folosită des
+Pentru un partener cu care lucrezi des, deschide zona **Logo-uri** din [Lolly Design System Setup](/info/brand-studio.html). La **Semne personalizate**, scrie un nume și apasă **Alege fișierul…**. Un semn personalizat aparține acelui sistem de design și merge cu fișierul lui. Un fișier încărcat în **Resurse** aparține dispozitivului tău și este disponibil în fiecare sistem de design.
 
-Când un agent face munca, dă-i skill-urile ambelor branduri așa cum sunt și spune-i ce brand este principal. Skill-urile fiecărui brand își păstrează propriile nume și id-uri. Lolly nu combină skill-urile a două branduri și nu decide ce brand are prioritate.
+Pentru o combinație de tipul „împreună cu” sau „în parteneriat cu”, desenează ambele mărci împreună în programul tău de desen și adaugă rezultatul ca semn personalizat. Lolly nu face combinația în locul tău.
+:::
+
+::: details Ce înregistrează un fișier despre un partener
+[Înregistrarea sistemului de design](/info/exporting.html#the-design-system-record) dintr-un export conține sistemul de design și varianta de culoare ale brandului principal. Nu conține nimic despre partener, cu excepția unui program pentru parteneri Lolly Work, unde include și compania parteneră și programul.
+:::
 
 <!--i:eti-grid-->
 ## Panouri de logouri pentru sponsori și evenimente
 
-Instrumentul [Lolly Logo Wall](/#/tool/logo-wall) aranjează logourile într-o grilă uniformă pentru un panou de sponsori, un diapozitiv cu parteneri sau un fundal pentru presă. La un eveniment, gazda este de obicei brandul principal: panoul este creat în sistemul de design al gazdei, iar logoul fiecărui sponsor stă pe panou ca element grafic.
+[Lolly Logo Wall](/#/tool/logo-wall) așază logourile într-o grilă uniformă pentru un panou cu sponsori, un diapozitiv sau un fundal de presă.
 
-![Un panou de sponsori pe trei niveluri pe verde închis, fiecare logo desenat în alb: doi parteneri Gold, trei parteneri Silver și cinci parteneri Community, fiecare nivel sub propriul titlu și fiecare nivel inferior cu o treaptă mai mic](/t/url-shot?url=%2F%23%2Ftool%2Flogo-wall%3Flogos%3D%255B%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fyour-logo.svg%2522%252C%2522tier%2522%253A%2522Gold%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Flogo-here.svg%2522%252C%2522tier%2522%253A%2522Gold%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fcompany.svg%2522%252C%2522tier%2522%253A%2522Silver%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fsponsor.svg%2522%252C%2522tier%2522%253A%2522Silver%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fbrand-name.svg%2522%252C%2522tier%2522%253A%2522Silver%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fsample-co.svg%2522%252C%2522tier%2522%253A%2522Community%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fexample.svg%2522%252C%2522tier%2522%253A%2522Community%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Florem-ipsum.svg%2522%252C%2522tier%2522%253A%2522Community%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fplaceholder.svg%2522%252C%2522tier%2522%253A%2522Community%2520partners%2522%257D%252C%257B%2522logo%2522%253A%2522%252Ftools%252Flogo-wall%252Fassets%252Fpartner-name.svg%2522%252C%2522tier%2522%253A%2522Community%2520partners%2522%257D%255D%26columns%3D3%26gap%3D64%26padding%3D96%26background%3D033633%26headingColor%3Dffffff%26vectorizeAll%3Dtrue%26inkColor%3Dffffff%26transparentBg%3Dfalse&width=1440&height=900&dpi=192&waitMs=4000&cropSelector=%23tool-canvas&format=svg&walker=1&filename=partners-logo-wall&try=1)
+1. Trage logourile peste **Logo-uri**.
+2. Dă fiecărui logo un **Nivel**, precum „Parteneri de aur”. Fiecare nivel are propriul titlu și propriile rânduri, iar nivelurile de sus sunt mai mari.
+3. Alege un **Fundal** și setează **Coloane** și spațierea la **Aspect**.
+4. Exportă ca PNG, SVG, PDF sau PDF CMYK pentru tipar. La altă dimensiune, panoul se reașază ca să umple pagina.
 
-1. Deschide Lolly Logo Wall și trage logourile pe **Logos**. Fiecare logo primește propriul set de controale.
-2. Dă fiecărui logo un **Tier**, de exemplu „Parteneri Gold”. Fiecare nivel primește propriile rânduri, în ordinea în care nivelurile apar prima dată, sub propriul titlu; **Tier headings** dezactivează titlurile. Cu **Tier sizes** setat la **Step down**, pe fiecare nivel inferior încape un logo în plus pe rând, așa că nivelurile superioare apar mai mari. **Presence** și **Size %** ajustează un logo în cadrul nivelului său.
-3. Lasă **Balance sizes** activat. Lolly Logo Wall dimensionează fiecare logo după greutatea sa vizuală, așa că un logo masiv se micșorează și unul fin se mărește, iar fiecare nivel arată uniform.
-4. **Trim margins** decupează fiecare logo la marginile graficii sale. Dezactivează opțiunea când fișierul unui logo include deja spațiul de protecție cerut de proprietar.
-5. **Remove white backgrounds** elimină caseta albă în care sosește adesea un logo copiat de pe un diapozitiv.
-6. Setează **Columns**, spațierea și padding-ul în **Layout**. **Background** pornește de la culoarea de suprafață a sistemului tău de design.
-7. Pentru un panou într-o singură culoare, activează **Render all as vector** și alege **Ink colour** sau setează **Filter** al unui logo la **Greyscale**. Folosește o versiune într-o singură culoare doar unde ghidul fiecărui sponsor permite una.
-8. Pentru un fundal pentru presă, alege **Grid**, **Brick** sau **Checker** în **Step & repeat** și setează numărul de **Rows**.
+Lolly nu cunoaște regulile unui sponsor, deci verifică panoul terminat după manualul fiecărui sponsor.
 
-Exportă panoul ca PNG, SVG, PDF sau PDF CMYK pentru tipar. Setează altă dimensiune și formă în panoul de export, de exemplu un story vertical de 1080 x 1920 sau o pagină A4, iar canvasul rearanjează panoul ca să umple acea formă, cu mai puține sau mai multe logouri pe fiecare rând. Exportul corespunde canvasului. Ca să pui panoul pe un afiș, alege **Image** din meniul de adăugare al barei din Lolly Design, desenează un cadru și alege Lolly Logo Wall în fila **Tools** a selectorului ([Instrumente în interiorul unui design](/info/design.html#tools-inside-a-design)). Pentru legende între logouri, un **Dynamic layout** setat la **grid** în Lolly Design păstrează o casetă de imagine pentru fiecare logo ([Layout în Lolly Design](/info/design-layout.html#dynamic-layouts)).
+::: details Dimensiunile logourilor, panouri într-o singură culoare și fundaluri de presă
+- **Echilibrează dimensiunile** micșorează logourile grele și le mărește pe cele ușoare, ca fiecare nivel să arate uniform. **Prezență** și **Dimensiune %** ajustează câte un logo.
+- **Taie marginile** decupează fiecare logo la desenul lui. Dezactivează opțiunea când fișierul are deja spațiul liber cerut de proprietar.
+- **Elimină fundalurile albe** scoate caseta albă din jurul unui logo copiat dintr-un diapozitiv.
+- **Titluri de nivel** ascunde sau arată titlurile. **Dimensiuni pe niveluri** setat la **În trepte** face fiecare nivel de mai jos mai mic.
+- **Randează totul ca vector** cu o **Culoare cerneală** face un panou într-o singură culoare. **Filtru** la un logo poate fi **Tonuri de gri**. Folosește-le doar unde fiecare sponsor permite o versiune într-o singură culoare.
+- **Repetare** are **Grilă**, **Cărămidă** și **Șah** pentru un fundal de presă.
+:::
 
-Într-un terminal, `lolly run logo-wall logos/*.png --output=wall.svg` construiește panoul dintr-un dosar de imagini, iar un CSV cu coloanele `logo` și `tier` construiește un panou pe niveluri. SVG și PNG nu au nevoie de browser ([Un panou de sponsori pe niveluri](/info/cli-rendering.html#a-sponsor-wall-with-tiers)).
+::: details Două logouri unul lângă altul sau o bandă la baza paginii
+**Aranjament**, la **Aspect**, are încă două opțiuni.
 
-Când un sponsor publică o [pagină de brand](/info/brand-page.html), `lolly run logo-wall --logos-from=<address or folder>` preia logoul său curent pentru suprafață și afișează ce spune pagina despre utilizare. Repetă opțiunea pentru fiecare sponsor.
+- **Pair** așază două logouri unul lângă altul sau unul deasupra altuia pe o pânză pătrată sau înaltă. **Joiner** pune între ele o linie (**Rule**), o cruce (**Cross**) sau nimic (**None**). **Backing plate** pune o placă în spatele unui logo care nu are voie pe culoarea fundalului. **Legendă** adaugă un rând precum „În parteneriat”.
+- **Strip** așază toate logourile la aceeași înălțime, pe un rând, pentru baza unui afiș. O bandă lungă ocupă două sau mai multe rânduri, iar **Divider** arată sau ascunde liniile dintre logouri.
 
-Lolly Logo Wall nu cunoaște regulile niciunui sponsor. Tiers și Presence setează dimensiuni relative între ele, nu dimensiunea minimă a unui sponsor, iar nimic nu verifică spațiul de protecție dintre vecini. Verifică panoul terminat față de ghidul fiecărui sponsor la dimensiunea la care va fi tipărit sau afișat.
+Sub **Aranjament** apare o notificare când un logo ar fi prea mic ca să se citească. Un export din terminal se oprește atunci și spune înălțimea.
+:::
 
-<!--i:eti-hammer-->
-## Ce nu face încă Lolly
+::: details Panouri cu logouri într-un afiș, pe textile sau din terminal
+- **Într-un afiș.** Alege **Imagine** în Lolly Design, trage un cadru și alege Lolly Logo Wall din fila **Instrumente** ([Instrumente într-un design](/info/design.html#tools-inside-a-design)). Pentru legende între logouri, folosește un **Aspect dinamic** setat la **grid** ([Aranjarea în Lolly Design](/info/design-layout.html#dynamic-layouts)).
+- **Pe textile și obiecte.** Șabloanele Lolly Design **Garment placement sheet** și **Object placement sheet** arată zonele de imprimare în milimetri exacți, pe A4 și A3, cu locuri pentru mărcile partenerilor.
+- **Dintr-un terminal.** `lolly run logo-wall logos/*.png --output=wall.svg` face un panou dintr-un folder. Un CSV cu coloanele `logo` și `tier` face un panou pe niveluri ([Un panou cu sponsori pe niveluri](/info/cli-rendering.html#a-sponsor-wall-with-tiers)).
+- **Din paginile de brand ale sponsorilor.** `lolly run logo-wall --logos-from=<address or folder>` ia logoul curent dintr-o [pagină de brand](/info/brand-page.html) și afișează regulile de folosire de pe pagină. Repetă opțiunea pentru fiecare sponsor.
+:::
 
-- O piesă este desenată într-un singur sistem de design. Culorile, tipografia și regulile partenerului nu formează un sistem de design în interiorul piesei, iar însemnul partenerului este o imagine.
-- În afara unui program pentru parteneri Lolly Work, regulile partenerilor nu sunt păstrate sau verificate în aplicație: spațiul de protecție, dimensiunea minimă și tratamentele permise, precum o singură culoare sau o versiune inversată.
-- Un kit de partener, un pachet mic care conține logourile, culorile și regulile unui partener pentru utilizare în munca altui brand, ajunge în aplicație doar printr-un program pentru parteneri Lolly Work. În alte situații, verificarea kitului rulează dintr-un terminal: `lolly check --kit=<file>` măsoară însemnele partenerilor dintr-un document Lolly Design ([Verifică recrearea](/info/cli-decks.html#check-the-recreation)).
-- Lolly nu generează o compoziție din două însemne pentru o aranjare „cu”, „în parteneriat cu” sau „de”. Adaugă o compoziție finalizată ca însemn personalizat.
-- Un singur sistem de design este activ pentru întregul dispozitiv, așa că două branduri nu pot fi deschise unul lângă altul.
-- Un fișier al sistemului de design exportat din aplicație nu conține skill-urile brandului, așa că trimite-le în fișiere separate.
-- Un logo preluat de pe o pagină de brand este o imagine în rândul lui, iar rândul nu reține pagina. Nimic nu arată cine a publicat o pagină, așa că verifică singur adresa.
-- Aplicația web găzduită nu poate prelua pagina altui brand, pentru că politica sa Content Security Policy permite doar gazde specificate. Preia logoul într-un terminal sau salvează fișierul și adaugă-l în **Assets**.
+<a id="choose-what-to-send"></a>
+
+<!--i:eti-folder-shared-->
+## Partajează brandul tău cu un partener
+
+| Ca un partener să poată | Trimite | De unde |
+| --- | --- | --- |
+| Face multe materiale în brandul tău | Un fișier de sistem de design | **Exportă** în [Lolly Design System Setup](/info/brand-studio.html#move-a-brand-between-devices) |
+| Completa un fluturaș, un ecuson sau un banner cu două branduri | Un instrument reutilizabil | **Distribuie cu reguli** în Lolly Design |
+| Vedea logourile, culorile și regulile tale actuale la o singură adresă | O [pagină de brand](/info/brand-page.html) | **Publică o pagină de brand** în Lolly Design System Setup |
+| Urma normele tale scrise | Abilitățile tale de brand | **Download skill (.zip)** în zona **Skilluri** |
+| Folosi culorile tale în alte programe | Tokenurile tale | **Tokenuri (.json)** în meniul **Mai multe** |
+
+::: warning Fonturile tale sunt în fișier
+Un fișier de sistem de design conține fonturile pe care le-ai adăugat. Verifică dacă licențele lor îți permit să le dai mai departe.
+:::
+
+Când partenerii fac materiale pe propriul tău Lolly Work, un [program pentru parteneri](/info/manage/run-a-partner-programme.html) dă fiecărei companii doar instrumentele, fișierele și șabloanele alese de tine. [Portaluri pentru parteneri și tokenuri MCP pentru parteneri](/info/manage/partner-portals-mcp.html) este o comparație scurtă.
+
+### Creează un șablon cu două branduri
+
+![Share with rules pe un card de eveniment cu două branduri: caseta logoului partenerului este selectată și editabilă, iar Rules permite încărcarea de imagini de cel puțin 480 pe 110 pixeli, în PNG sau SVG](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fboxes%3D%255B%257B%2522id%2522%253A%2522board%2522%252C%2522name%2522%253A%2522Build%2520day%2520card%2522%252C%2522kind%2522%253A%2522frame%2522%252C%2522x%2522%253A0%252C%2522y%2522%253A0%252C%2522w%2522%253A1600%252C%2522h%2522%253A900%252C%2522shape%2522%253A%2522rect%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.sugar%257D%2522%252C%2522clipChildren%2522%253Atrue%257D%252C%257B%2522id%2522%253A%2522dot-large%2522%252C%2522name%2522%253A%2522Large%2520circle%2522%252C%2522kind%2522%253A%2522box%2522%252C%2522x%2522%253A1040%252C%2522y%2522%253A70%252C%2522w%2522%253A480%252C%2522h%2522%253A480%252C%2522shape%2522%253A%2522circle%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.pandanus%257D%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522dot-small%2522%252C%2522name%2522%253A%2522Small%2520circle%2522%252C%2522kind%2522%253A%2522box%2522%252C%2522x%2522%253A1330%252C%2522y%2522%253A380%252C%2522w%2522%253A240%252C%2522h%2522%253A240%252C%2522shape%2522%253A%2522circle%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.green-apple%257D%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522band%2522%252C%2522name%2522%253A%2522Partner%2520band%2522%252C%2522kind%2522%253A%2522box%2522%252C%2522x%2522%253A0%252C%2522y%2522%253A680%252C%2522w%2522%253A1600%252C%2522h%2522%253A220%252C%2522shape%2522%253A%2522rect%2522%252C%2522bg%2522%253A%2522%257Bcolor.brand.avocado%257D%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522lolly%2522%252C%2522name%2522%253A%2522Lolly%2520logo%2522%252C%2522kind%2522%253A%2522image%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A96%252C%2522w%2522%253A260%252C%2522h%2522%253A90%252C%2522image%2522%253A%2522lolly%2Flogo%2Fhorizontal%2522%252C%2522fit%2522%253A%2522contain%2522%252C%2522imgpos%2522%253A%2522left%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522headline%2522%252C%2522name%2522%253A%2522Headline%2522%252C%2522kind%2522%253A%2522text%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A260%252C%2522w%2522%253A880%252C%2522h%2522%253A180%252C%2522text%2522%253A%2522Build%2520day%25202026%2522%252C%2522fg%2522%253A%2522%257Bcolor.brand.liquorice%257D%2522%252C%2522fontSize%2522%253A120%252C%2522weight%2522%253A%2522700%2522%252C%2522font%2522%253A%2522display%2522%252C%2522align%2522%253A%2522left%2522%252C%2522valign%2522%253A%2522middle%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522sub%2522%252C%2522name%2522%253A%2522Subtitle%2522%252C%2522kind%2522%253A%2522text%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A450%252C%2522w%2522%253A880%252C%2522h%2522%253A90%252C%2522text%2522%253A%2522Twelve%2520hours%2520of%2520making%252C%2520with%2520friends%2522%252C%2522fg%2522%253A%2522%257Bcolor.brand.basalt%257D%2522%252C%2522fontSize%2522%253A48%252C%2522align%2522%253A%2522left%2522%252C%2522valign%2522%253A%2522middle%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522with%2522%252C%2522name%2522%253A%2522In%2520partnership%2520with%2522%252C%2522kind%2522%253A%2522text%2522%252C%2522x%2522%253A120%252C%2522y%2522%253A750%252C%2522w%2522%253A400%252C%2522h%2522%253A80%252C%2522text%2522%253A%2522In%2520partnership%2520with%2522%252C%2522fg%2522%253A%2522%257Bcolor.brand.basalt%257D%2522%252C%2522fontSize%2522%253A34%252C%2522align%2522%253A%2522left%2522%252C%2522valign%2522%253A%2522middle%2522%252C%2522frame%2522%253A%2522board%2522%257D%252C%257B%2522id%2522%253A%2522partner%2522%252C%2522name%2522%253A%2522Partner%2520logo%2522%252C%2522kind%2522%253A%2522image%2522%252C%2522x%2522%253A500%252C%2522y%2522%253A735%252C%2522w%2522%253A480%252C%2522h%2522%253A110%252C%2522image%2522%253A%2522%2Ftools%2Flogo-wall%2Fassets%2Fpartner-name.svg%2522%252C%2522fit%2522%253A%2522contain%2522%252C%2522frame%2522%253A%2522board%2522%257D%255D%26w%3D1600%26h%3D900&width=1280&height=1000&dpi=192&waitMs=3000&drive=click%3Abutton%5Baria-label%3D%22File%20menu%22%5D%3Bwait%3A500%3Bclick%3Atext%3DShare%20with%20rules%3Bwait%3A2500%3Bclick%3A%23tool-canvas%20%5Bdata-box-id%3D%22partner%22%5D%3Bclick%3Abutton%3Ahas-text%28%22Make%20editable%22%29%3Bwait%3A1200%3Bclick%3A.dr-input%20.dr-advanced%20%3E%20summary%3Bpress%3AControlOrMeta%2BA%7Con%3D%5Bdata-rule%3D%22image%3AminWidth%22%5D%3Bpress%3A4%3Bpress%3A8%3Bpress%3A0%3Bpress%3AControlOrMeta%2BA%7Con%3D%5Bdata-rule%3D%22image%3AminHeight%22%5D%3Bpress%3A1%3Bpress%3A1%3Bpress%3A0%3Bclick%3A%5Bdata-rule%3D%22image-format%3Ajpeg%22%5D%3Bclick%3A%5Bdata-rule%3D%22image-format%3Awebp%22%5D%3Bclick%3A%5Bdata-rule%3D%22image-format%3Aavif%22%5D&format=svg&walker=1&dark=1&filename=partners-template-rules)
+
+1. În Lolly Design, fă materialul și trage un chenar de imagine pentru logoul partenerului, cu spațiu liber în jurul lui.
+2. Alege **Distribuie cu reguli** din meniul Fișier. Selectează chenarul și apasă **Fă editabil**.
+3. În **Reguli**, permite încărcarea de imagini și setează o dimensiune minimă și formatele. Setează **Încadrarea imaginii** la **Conținut (încadrează în interior)**.
+4. Fă editabil numele sau oferta partenerului, cu o limită de caractere.
+5. Apasă **Previzualizare** și încearcă un logo lat, unul înalt și un nume lung. Apoi apasă **Partajează .lolly**.
+
+Partenerul deschide fișierul în Lolly, completează câmpurile și descarcă materialul. Sistemul lui de design nu îți schimbă macheta ([Partajează un design cu reguli](/info/create-a-tool.html)).
+
+::: details Dă unui agent abilitățile fiecărui brand
+Când materialul este făcut de un agent, dă-i abilitățile ambelor branduri și scrie care dintre ele este principal. Lolly nu combină abilitățile a două branduri și nu alege între ele.
+
+Ca să le trimiți pe ale tale, deschide zona **Skilluri** și apasă **Download skill (.zip)** pentru un folder sau **Copiază ca un singur fișier** pentru o fereastră de chat. Într-un terminal, `lolly system skill <name> --into=<dir>` scrie același folder ([Folosește o abilitate cu un agent local](/info/brand-skills.html#in-a-folder-for-a-local-agent-tool)).
+
+- Zona arată și abilitățile `internal`, nu doar pe cele `public`, deci alege ce trimiți ([Abilități publice și interne](/info/brand-skills.html#public-and-internal-skills)).
+- O copie nu se actualizează. Trimite din nou folderul după ce publici o schimbare.
+- Un fișier de sistem de design făcut din aplicație nu include abilitățile. Trimite-le ca fișiere separate.
+:::
+
+<!--i:eti-download-->
+## Lucrează cu un brand primit
+
+1. **Deschide fișierul.** Trage fișierul `.lolly` peste Lolly sau apasă **Deschide**. Brandul devine un sistem de design separat și este cel activ. Propriul tău sistem de design rămâne pe dispozitiv.
+2. **Uită-te la brand.** În [Lolly Design System Setup](/info/brand-studio.html), **Panou** arată tot sistemul de design, **Logo-uri** are mărcile, iar **Reguli** enumeră verificările.
+3. **Adaugă-ți logoul.** Încarcă-l în **Resurse**, apoi [pune-l în material](#place-a-partner-s-mark).
+4. **Verifică înainte să exporți.** **Înainte să exporți** arată ce încalcă regulile brandului principal ([Înainte să exporți](/info/design.html#before-you-export)).
+5. **Trimite fișierul înapoi** sau trimite designul editabil ca `.lolly` ([Partajează-ți munca](/info/using.html#sharing-your-work)).
+
+Ca să te întorci la brandul tău, folosește **Setări → Preferințe → Sisteme de design**.
+
+::: note Un fișier de sistem de design nu se actualizează
+Când brandul principal trimite un fișier mai nou, deschide-l în același fel. Apoi verifică ce sistem de design este activ și elimină copia veche.
+:::
+
+::: details Un program pentru parteneri, un fișier de conectare sau un sistem de design blocat
+- **Program pentru parteneri.** Te autentifici în Lolly Work al brandului principal. Prima pagină are cardul companiei tale și șabloanele pentru tine ([Ce văd partenerii](/info/manage/run-a-partner-programme.html#what-partners-see)).
+- **Fișier de conectare.** Unele fișiere conectează aplicația la Lolly al brandului principal. Lolly arată efectele asupra dispozitivului tău înainte să accepți ([Folosește Lolly în organizația ta](/info/organisation.html)).
+- **Sistem de design blocat.** Un lacăt înseamnă că îl poți doar citi. Ține-ți logoul în **Resurse**, pentru că nu poți adăuga un semn personalizat.
+- **Două branduri deodată.** Într-un browser, deschide a doua filă și bifează **Doar în această filă** în meniul sistemului de design.
+- **Designul pe care îl trimiți înapoi** se deschide în sistemul de design pe care brandul principal îl are activ.
+:::
+
+::: details Ce nu face Lolly încă
+- Un material folosește un singur sistem de design. Marca partenerului este o imagine, iar culorile, fonturile și regulile lui nu fac parte din material.
+- Lolly verifică doar regulile brandului principal. Un kit de partener cu regulile lui ajunge în aplicație printr-un program pentru parteneri Lolly Work. În rest, `lolly check --kit=<file>` face aceeași verificare într-un terminal ([Verifică recreația](/info/cli-decks.html#check-the-recreation)).
+- Un logo dintr-o pagină de brand este o imagine fără legătură cu pagina. Lolly nu arată cine a publicat o pagină, deci verifică singur adresa.
+- Aplicația web găzduită nu poate deschide pagina altui brand, pentru că politica ei de securitate permite doar anumite gazde. Ia logoul dintr-un terminal sau salvează fișierul și adaugă-l în **Resurse**.
+:::
 
 <!--i:eti-map-pin-->
 ## Unde mergi mai departe
 
-- **[Arhitecturi de brand](/info/brand-architectures.html)**: co-branding, white label și celelalte aranjamente, cu pașii de urmat în Lolly pentru fiecare.
-- **[Derulează un program pentru parteneri](/info/manage/run-a-partner-programme.html)**: ce primesc partenerii pe instanța ta Lolly Work și cum configurezi și derulezi un program.
-- **[Partajează un design cu reguli](/info/create-a-tool.html)**: instrumente reutilizabile cu un layout fix și intrările pe care le alegi.
-- **[Skill-uri de brand](/info/brand-skills.html)**: cum sunt scrise, citite și date unui agent skill-urile.
-- **[Lolly Design System Setup](/info/brand-studio.html)**: logouri, însemne personalizate și mutarea unui sistem de design între dispozitive.
-- **[Pagini de brand](/info/brand-page.html)**: publică-ți brandul la o adresă și preia logoul unui partener de la adresa lui.
-- **[Drepturi creative și atribuiri](/info/creative-rights.html)**: ce înregistrează Lolly despre lucrările pe care le desenează.
+- [Arhitecturi de brand](/info/brand-architectures.html)
+- [Condu un program pentru parteneri](/info/manage/run-a-partner-programme.html)
+- [Partajează un design cu reguli](/info/create-a-tool.html)
+- [Pagini de brand](/info/brand-page.html)

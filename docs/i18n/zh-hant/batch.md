@@ -2,105 +2,149 @@
 
 <a id="batch-and-multi-edit"></a>
 
-**Lolly Batch** 為同一份設計製作多個版本，例如十幾種語言的卡片，或橫幅的各種尺寸。**Lolly Multi-edit** 則對數份不同的已儲存設計套用同一項變更，例如新的日期或標題。
+**Lolly Batch** 為同一個設計製作多個版本，例如每個城市各一張海報。**Lolly Multi-edit** 則將同一項更改（例如新的日期）套用到多個已儲存的設計。
 
-兩者都在你的裝置上執行，並經由與工具相同的渲染路徑匯出。
-
-::: cols
-## Batch
-
-- 一個範本，多列資料。每列是一組輸入，產生一個檔案。
-- 以輸入、從試算表貼上或匯入 CSV 的方式填入資料列。
-- 列數不限；每頁顯示 50 列。
-- 從 Projects 標頭中的 **Lolly Batch** 開啟（`#/batch`）。
-
-<a id="multi-edit"></a>
-## Lolly Multi-edit
-
-- 兩到八份不同的已儲存設計，以即時卡片並排顯示。
-- 在同一個側邊欄編輯共用輸入，再編輯各張卡片自己的輸入。
-- 每份設計儲存回原本的位置。
-- 從 Projects 選取列中的 **Edit together** 開啟。
+::: try city-guangzhou city-dubai city-prague
 :::
+
+<a id="batch"></a>
 
 <!--i:eti-table-->
-<a id="make-many-versions-of-one-design"></a>
-
 ## 為同一份設計製作多個版本
 
-開啟 **Projects** 檢視，按下標頭中的 **Batch**。格線一開始只有一列。在該列選擇範本，再複製該列或從試算表貼上資料。從資料夾內開啟時，Batch 會讓你回到該資料夾。
-
-![Batch 的新格線：頂端列出檔名與資料列工具，第一列的範本清單已開啟，顯示可選擇的工具](/t/url-shot?url=%2F%23%2Fbatch&width=1440&height=900&dpi=192&waitMs=3500&walker=1&format=svg&dark=1&filename=use-batch-toolbar)
-
-**填入資料列。** 在儲存格中輸入，或從 Excel、Google Sheets 或其他試算表貼上區塊。**Import CSV** 可新增資料列或取代整個批次。貼入含有匯出設定的儲存格時，Lolly 會詢問貼上的各欄要填入哪個輸入。**Export CSV** 會將格線寫出。開啟格線下方的 **Columns** 可顯示更多輸入，或各列的寬度、高度、單位與 DPI。數字、文字或選項欄的 **Fill** 彈出視窗也有 **Design token** 區段，可將同一個 token 連結至該欄各列（[一次連結多份文件](/info/token-workflows.html#link-many-documents-at-once)）。
-
-**設定輸出。** 工具列可為所有資料列設定 zip 檔名、**Default format**、單位與 DPI。格式選單採用匯出面板的分組清單，列出目錄提供且瀏覽器支援的格式。已自行設定格式、尺寸或檔名的列會保留自己的設定。
-
-**渲染。** **Render all** 會將所有資料列匯出為一個 `.zip`。選取資料列後，**Render selected**、**Export selected CSV** 與 **Print selected rows** 只會處理那些列。清除選取範圍即可再次處理整個批次。**Print sheet** 會將資料列排列在可列印的版面上。**Batch activity** 會回報每次匯入與渲染，並可收合。
-
-**保存批次。** 無論選取哪些內容，**Sessions** 都會將格線中的所有資料列儲存為具名的批次工作階段。工作階段可從 Projects 重新開啟。同一選單中的 **Folders…** 會將 Projects 資料夾開啟為資料列，每個已儲存的工作階段一列；每個檔名都包含其資料夾路徑。
-
-::: details 選取資料列與儲存格
-使用核取方塊選取資料列，或按住 Shift 並點擊核取方塊以選取一段範圍。標頭的核取方塊會選取目前頁面，而 **Select all *N* rows** 也會選取其他頁面的資料列。切換頁面時會保留選取範圍。**Edit input**、**Duplicate** 與 **Remove** 作用於選取的資料列，**Undo remove** 則還原上次移除的列。儲存格取得焦點時，Shift+Space 會選取該列，Escape 則清除選取範圍。
-
-拖曳跨過儲存格、按住 Shift 並點擊儲存格，或使用 Shift+方向鍵可選取矩形範圍。**Copy cells** 或 Ctrl+C / Command+C 會複製供試算表使用的值。儲存格取得焦點時，Ctrl+A / Command+A 會選取所有頁面的所有可見欄；列核取方塊取得焦點時，相同快捷鍵則會選取所有列。選取儲存格不會取消已勾選的資料列。按兩下儲存格或按 Enter 可編輯其文字。從剪貼簿貼上矩形範圍，或貼上一個值以填滿所有選取的儲存格；空白儲存格與多行文字會保留其位置。
+::: steps
+- <!--i:eti-image--> **選擇設計。** 在工具的匯出面板中按下 **Make many versions**，或開啟 [Lolly Batch](/#/batch) 並選擇範本。
+- <!--i:eti-table--> **填入各列。** 直接輸入、貼上試算表的儲存格，或按下**匯入 CSV**。
+- <!--i:eti-eye--> **查看某一列。** 按下該列範本旁的眼睛圖示。
+- <!--i:eti-download--> **按下「渲染」。** 所有列會打包成一個 `.zip` 下載。
 :::
 
-### Start from a recording
+![Batch 表格中有四張證書，每列一個姓名](/t/url-shot?url=%2F%23%2Ftool%2Fcertificate%3FcertKind%3Dappreciation%26style%3Dmodern%26firstname%3DNadia%26lastname%3DOkafor%26awardtopic%3DStage%2520crew%252C%2520Form%2520Brisbane%26awarddate%3D2027-07-17%26presenter%3DMaya%2520Lindqvist%26presenterTitle%3DFestival%2520director%26company%3DForm%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522morning%2522%257D%26options&width=1240&height=480&dpi=192&waitMs=5000&walker=1&format=svg&dark=1&drive=click%3A.export-more-actions%20%3E%20summary%3Bclick%3A%5Bdata-action%3D%22open-in-batch%22%5D%3Bwait%3A4000%3Bclick%3A%5Bdata-select-row%3D%22r1%22%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-duplicate-rows%5D%3Bclick%3A%5Bdata-clear-selection%5D%3Bclick%3Atd%5Bdata-row%3D%22r2%22%5D%5Bdata-col%3D%22firstname%22%5D%3Bpress%3AS%3Bpress%3Aa%3Bpress%3Am%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r2%22%5D%5Bdata-col%3D%22lastname%22%5D%3Bpress%3AL%3Bpress%3Ae%3Bpress%3Ae%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r3%22%5D%5Bdata-col%3D%22firstname%22%5D%3Bpress%3AI%3Bpress%3An%3Bpress%3Ae%3Bpress%3As%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r3%22%5D%5Bdata-col%3D%22lastname%22%5D%3Bpress%3AC%3Bpress%3Ao%3Bpress%3As%3Bpress%3At%3Bpress%3Aa%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r4%22%5D%5Bdata-col%3D%22firstname%22%5D%3Bpress%3AT%3Bpress%3Aa%3Bpress%3Ar%3Bpress%3Ai%3Bpress%3Aq%3Bpress%3ATab%3Bclick%3Atd%5Bdata-row%3D%22r4%22%5D%5Bdata-col%3D%22lastname%22%5D%3Bpress%3AA%3Bpress%3Az%3Bpress%3Ai%3Bpress%3Az%3Bpress%3ATab%3Bclick%3A%5Bdata-pro-lens%3D%22sheet%22%5D%3Bclick%3A%23lolly-unsigned-catalog%20.close-btn&filename=use-batch-toolbar)
 
-從裝置上的錄音或影片中選取片段。
+若要製作涵蓋多個管道、尺寸與語言的行銷活動，請使用 [Content Matrix 與 Campaign Factory](/info/content-factory.html)。
 
-**More actions → Start from a recording**
+::: details 從 Excel、Google Sheets 或 Airtable 填入各列
+- **貼上**一整塊儲存格，或匯入 `.csv` 或 `.xlsx` 檔案。匯入時可以新增列，也可以取代整個批次。
+- **連接試算表：**從**更多動作**選擇 **Connect sheet**，可連接 Google Sheets、Airtable 或活頁簿。
+- 格線下方的**欄數**會顯示更多輸入項。每欄的 **Fill** 按鈕會填滿整欄，該處的**設計權杖**可將色彩或尺寸連結到權杖（[一次連結多份文件](/info/token-workflows.html#link-many-documents-at-once)）。
+- 如果貼到含有匯出設定的儲存格，Lolly 會詢問每一欄要填入哪個輸入項。
+:::
+
+::: details 設定檔名、格式與尺寸
+**渲染**旁的**匯出設定**包含 ZIP 檔名、預設格式、單位與 DPI。你也可以在那裡將各列匯出為 CSV，或傳送到列印拼版。
+
+開啟**欄數**可為每列設定各自的寬度、高度、單位與 DPI。有自己格式、尺寸或檔名的列不會使用預設值。
+:::
+
+::: details 選取列與儲存格
+- **列。** 勾選一列，或按住 Shift 再點擊另一個核取方塊來選取範圍。最上方的核取方塊會選取整頁，**Select all *N* rows** 會加入其他頁。接著使用 **Apply to selected**、**Edit input**、**重複**、**移除**、**Export selected CSV** 或 **Print selected rows**。**Undo remove** 會還原最後移除的列。
+- **儲存格。** 拖曳、按住 Shift 再點擊，或使用 Shift+方向鍵。**複製儲存格**（Ctrl+C 或 Command+C）會複製內容，供試算表使用。貼上單一數值會填滿所有選取的儲存格。
+- **按鍵。** Enter 會編輯儲存格。Shift+Space 會選取整列。Ctrl+A 或 Command+A 會選取每一頁的所有儲存格；從核取方塊按下時，則會選取所有列。Escape 會清除選取範圍。
+:::
+
+::: details 儲存批次，或將資料夾開啟為列
+**工作階段**會將格線中的所有列存成「專案」中的一個批次。同一選單中的 **Folders…** 會開啟「專案」中的資料夾，每件已儲存的作品各占一列。
+:::
+
+::: details 重複使用相同設定
+下載之後，匯出面板中的 **Make another** 提供兩種選擇。**Same settings with a different file** 會保留輸出設定。**A different use for this piece** 會在 Batch 中開啟設計，讓你更改尺寸或格式。
+
+若要在 Batch 中儲存設定組合，請選取列並開啟**更多動作** → **Saved setups**，或按 **Alt+Shift+R**。設定組合包含範本版本、格式、尺寸、單位、DPI 與你勾選的設定，不含內容。**Pin** 最多可保留十組，列在最近使用的十組旁邊。
+
+渲染之前，**Apply to selected** 會顯示檔名、尺寸與範例。如果某一列失敗，**重試**會再次渲染原本的內容。若要使用修正後的內容，請編輯該列，再選擇 **Review corrected row**。
+:::
+
+::: details 使用 Batch 或算圖資料夾
+若要不經格線直接重新渲染已儲存的作品，請在「專案」中選取作品並選擇**算繪選取範圍**，或選擇**算圖資料夾**（[尋找已儲存的內容](/info/find-your-work.html#find-something-you-saved)）。
+:::
+
+### 從錄音開始
+
+將演講或訪談變成引言卡與音訊圖。
+
+1. 選擇**更多動作**，再選擇 **Start from a recording**，然後挑選音訊或影片檔案。
+2. **播放**每個段落，勾選要保留的段落。
+3. 選擇 **Quotes**、**Audiograms** 或兩者，再按**新增**。每個段落會成為一列。
+
+請檢查姓名與數字，因為語音辨識可能會聽錯。
+
+::: details 檔案大小、語音模型與 Content Credentials
+Lolly 會在你的裝置上找出段落。第一次執行時會下載語音模型。檔案上限為 250 MB。段落上的箭頭可以逐字移動起點與終點。
+
+引言列會將講者姓名留空，由你填寫。音訊圖列帶有字幕，會渲染為 MP4，其中的聲音片段會存入你的素材。
+
+勾選 **Content Credentials** 時，每個片段與音訊圖都會[記錄來源錄音](/info/exporting.html#content-credentials-c2pa)。在終端機中，請使用 [`lolly moments`](/info/cli-files.html#find-the-moments-in-a-recording)。
+:::
 
 ### 各列的配色方案與主題
 
-每列都保留自己的主題選擇：淺色或深色，以及設計系統提供的配色方案。從 Projects、資料夾或已儲存批次開啟的資料列，會依其工作階段儲存時的選擇渲染與預覽。列印版面、複製的列與填入的列都會保留這些選擇。
+你可以在 CSV 的 `_themes` 欄為每列指定配色方案，或淺色與深色。例如 `{"":"dark","colourway":"beach"}`。格線目前還沒有對應的控制項。來自已儲存作品的列會保留該作品儲存時的選擇。
 
-CSV 會在尺寸欄之後的 `_themes` 欄攜帶這些選擇。該欄使用與 `_themes` 連結參數相同的 JSON，例如 `{"":"dark","colourway":"beach"}`。空白儲存格或 `{}` 代表設計系統的預設值。只有某列含有選擇時，才會寫出該欄。匯入時，主題選擇無效的儲存格會列為問題，該列則以預設值渲染。
+::: details 空白儲存格、錯誤與終端機
+空白儲存格或 `{}` 會使用設計系統的預設值。Lolly 無法讀取的儲存格會列為問題，該列則使用預設值。
 
-::: note 在 CSV 中設定資料列的選擇
-格線尚未提供變更資料列選擇的控制項，因此請在 CSV 或已儲存的工作階段中設定。
+在終端機中，`lolly batch rows.csv --document=card.json` 會讀取同一欄。
+
+- `theme` 欄填入一個名稱，例如 `beach` 或 `dark`。如果設計系統沒有這個名稱，批次會在寫出任何檔案之前停止。
+- `--theme=<name>` 或 `--_themes=<json>` 會套用到每一列，但以各列自己的儲存格為優先。
+- `--export=<format>` 或 `--format=<format>` 會設定每一列的格式，但以各列自己的 `format` 儲存格為優先。
+- `--themes` 會為每個主題各寫一個檔案，因此不能與批次一起使用。
 :::
 
 ### 為各列指定語言
 
-會印出內建文字的工具（例如 Certificate）可接受 `language` 欄，填入 `de`、`ja` 或 `ar` 等簡短語言代碼。之後每列會以該語言印出文字與日期。阿拉伯文與烏爾都文的列會由右至左排版。空白儲存格會遵循應用程式的語言。Lolly 尚未提供翻譯的語言會以英文印出，日期也一樣，因此證書絕不會只翻譯一半。
+內建文字的工具（例如證書）可以使用 `language` 欄，填入 `de`、`ja` 或 `ar` 等代碼。內建文字與日期就會使用該語言。阿拉伯文與烏爾都文會由右至左排列。空白儲存格會使用應用程式的語言；沒有翻譯的語言則以英文印出。
 
-### Translate
+### 翻譯各列
 
-勾選資料列並選擇語言。接受前逐一檢查副本。
+1. 勾選要翻譯的列，按下 **Translate**。
+2. 挑選語言。每一列會為每種語言各產生一份副本。
+3. 開啟 **Exceptions**。直接在表格中修正草稿，或按下 **Accept**。
 
-**Translate → Exceptions → Accept**
+電腦上的 Chrome 與 Edge 會在你的裝置上撰寫草稿，你的文字不會傳送到任何地方。在其他瀏覽器中，副本會保留原文，由人來翻譯。
 
-### Batch 或 Render folder
+::: details 會翻譯哪些內容，以及如何與譯者合作
+第一次使用某種語言時，瀏覽器會下載該語言。
 
-若要重新渲染已儲存的工作階段，請在 Projects 中選取它們並使用 **Render selection**，或使用 **Render folder** 處理整個資料夾。[尋找並復原你的作品](/info/find-your-work.html#find-something-you-saved)涵蓋兩者。
+連結、`{{placeholders}}`、列中姓名欄位的姓名，以及設計系統 **Writing** 頁面中的名稱都會保持原樣。列中的表格，以及沒有具名欄位的 Design 圖層，會保留原文。
+
+**Exceptions** 會列出尚無人接受的草稿、有變動的數字，以及被截斷或非常小的文字。它不會找出遮住其他內容的文字，因此也請查看預覽。
+
+若要交給譯者，請再次按下 **Translate** 並選擇**匯出**。譯者填寫 CSV 的翻譯欄後，用**匯入**就能將文字放回對應的列。
+:::
+
+<a id="multi-edit"></a>
+
+<a id="lolly-multi-edit"></a>
 
 <!--i:eti-layers-->
 ## 一起編輯數份已儲存的設計
 
-在 **Projects** 中勾選兩到八個已儲存的工作階段，並從選取列選擇 **Edit together**。它們會在 `#/multi?s=<slot>,<slot>…` 以即時卡片並排開啟。每張卡片都是其工作階段的實際渲染，顯示將匯出的內容。
+1. 在**專案**中選取二到八個已儲存的設計，選擇**一起編輯**。在 Batch 中，則選取列並選擇 **Edit side by side**。
+2. 更改**共用**下的輸入項。含有該輸入項的設計都會隨之更改。
+3. 點擊卡片可單獨更改那一個設計。
+4. 按下**全部儲存**，或按下**全部下載**取得一個 `.zip`。
 
-同一個側邊欄控制所有卡片：
+每張卡片會保留各自的配色方案，以及淺色或深色外觀。
 
-- <!--i:sliders--> **Shared** 排在最前面：包含兩個或更多工作階段以相同方式宣告的每個輸入（相同的 id、類型與限制，與批次格線各欄使用的規則一致）。變更共用控制項會套用到每個宣告該輸入的工作階段，在每張卡片即時顯示。同一工具的兩個工作階段共用所有輸入；不同工具的兩個工作階段只共用相同的輸入。Shared 卡片的 **Input actions** 選單可在每個宣告該輸入的工作階段中連結設計 token。
-- <!--i:document--> Shared 卡片下方，**每個工作階段各有一張收合卡片**，包含該工作階段自己的所有輸入，與工具本身的側邊欄相同，並附有精簡的匯出區塊：**Format**、**W** / **H**、**Unit**、**DPI** 與 **Download**。這裡的 Download 會先儲存工作階段，再以與工具匯出相同的檔名、格式與 Content Credentials 渲染檔案。
-- <!--i:search--> 頂端的 **Filter inputs…** 會同時篩選所有卡片的控制項。
+::: details 共用輸入項、個別設計與鍵盤操作
+- **共用**包含兩個以上的設計共有的輸入項。來自同一個工具的兩個設計會共用所有輸入項。
+- 每個設計都有自己的摺疊卡片，內含其他輸入項、格式、尺寸與**下載**。
+- 點擊設計上的文字、價格或標誌，即可前往對應的輸入項。**Alt+Click** 會前往**共用**下的同一個輸入項。
+- **Alt+ArrowUp** 與 **Alt+ArrowDown** 會移到上一個或下一個設計的相同欄位。
+- **篩選輸入項…**會同時縮小每張卡片的範圍。**共用**下的**輸入項動作**可在每個設計中連結設計權杖。
+- **頁面**可逐頁瀏覽多頁的設計。**Play / Pause** 與時間軸會同步播放所有影片。
+:::
 
-點擊任一卡片（或在卡片上按 Enter）即可開啟該工作階段的側邊欄卡片。**Save all** 會將每個工作階段寫回各自的儲存位置。**Download all** 會先儲存，再將整組渲染為一個 zip，與 Projects 中的 **Render selection** 相同，並提供選用的密碼鎖。
-
-每張卡片會依其工作階段的主題選擇繪製，包含放在設計內的工具。卡片周圍的應用程式保留自己的色彩。**Save all**、下載、**Batch grid** 與 **Send to Print Sheet** 都會保留各工作階段的選擇。
-
-### 限制
-
-- **最多八個。** 每張卡片都會載入自己的即時執行環境，八張卡片仍能保持流暢回應。連結要求超過此數量，或要求已不存在的工作階段時，會說明情況，不會只載入一部分。
-- **連結僅限本機。** 它指定你自己的儲存位置，並在這部裝置上重新開啟該組工作階段。它不是分享連結。
-- **數量更多時，** 請在同一個選取列中選擇 **Edit as sheet**。它會將選取項目開啟為批次格線中的資料列（`#/batch?s=…`），沒有數量限制，也不要求使用同一個工具。兩者都不包含資料夾：可透過 **Sessions → Folders…** 在格線中開啟資料夾，或在 Projects 中使用 **Render folder** 渲染資料夾。
-- **搜尋不涵蓋 Lolly Multi-edit。** 這是搜尋欄唯一未涵蓋的檢視。
+::: details 限制
+- Lolly Multi-edit 最多開啟八個設計。若有更多，請在「專案」中選擇**以試算表編輯**，在 Batch 中以列的形式開啟。
+- `#/multi` 連結只能在你自己的裝置上使用，不能分享。
+- Multi-edit 無法開啟資料夾，搜尋列的範圍也不包含 Multi-edit。
+:::
 
 <!--i:eti-map-pin-->
 ## 接下來看什麼
 
-- **[匯出檔案](/info/exporting.html)**：每列可使用的格式、尺寸與列印設定。
-- **[範本](/info/templates.html)**：適合作為第一列的起點。
-- **[尋找並復原你的作品](/info/find-your-work.html)**：Projects、資料夾與渲染已儲存的內容。
+- [匯出檔案](/info/exporting.html)
+- [範本](/info/templates.html)
+- [尋找與復原你的作品](/info/find-your-work.html)

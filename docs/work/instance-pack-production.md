@@ -1,11 +1,12 @@
 # Build a verified instance pack
 
-You need this page when your instance serves your own tools or design system and you
-are releasing a new version of them. Lolly Work mounts a plain folder of tools and catalogue
-data, the raw pack. It is not Lolly's distributable `.lolly` archive. Build it from the
-exact signed web app release whenever tools, asset addresses or generated renditions
-change, so the server serves the same bytes the web app verifies. Rebuilding it from the
-source resolver instead can produce different indexes and tool bytes.
+Build a new pack when you release a new version of your own tools or design system. The pack is a folder
+of tools and catalogue data that Lolly Work mounts, built from the exact signed web app release so that
+the server serves the bytes the web app verifies.
+
+This raw pack is different from a `.lolly` file. Build it again whenever tools, asset addresses or
+generated renditions change. A rebuild from the source resolver can produce different indexes and tool
+bytes.
 
 ::: timeline
 - <!--i:seal--> **Start from a signed release.** An extracted final web app release and its reviewed custody file.
@@ -18,7 +19,7 @@ source resolver instead can produce different indexes and tool bytes.
 An [edit from the studio](design-system-administration.md#edit-this-instance-from-the-studio) is not
 in the pack. The mounted files stay exactly as this page builds them. Lolly Work
 serves the edited tokens from its own storage at a new address, and the catalogue it signs gives those
-tokens' checksum. So the chain a web app checks still holds: signature, then asset index, then tokens
+tokens' checksum. So the chain a web app checks is still valid: signature, then asset index, then tokens
 file. The signature on an edit is this instance's, not the release's. The console shows when an instance
 is serving an edit, with the digest of each revision. Previews and social cards are part of the release,
 so they keep their old colours until the next image.
@@ -95,7 +96,7 @@ signed logical tool closure and immutable delivery inventory, and validates
 every gzip and Brotli sibling by streaming it to the exact identity size and
 SHA-256. Invalid, orphaned, nested or partially consumed compressed files fail.
 
-**What the raw pack holds.** The raw output copies exact identity files under `tools/` and `catalog/`, plus
+**What is in the raw pack.** The raw output copies exact identity files under `tools/` and `catalog/`, plus
 every path declared by `catalog/delivery-manifest.json`. This includes addressed
 documentation images under `info/shots/` when the inventory identifies them. Current
 and retained aliases, generated renditions and catalogue indexes remain byte

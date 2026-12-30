@@ -1,8 +1,8 @@
 # Lolly và Canva
 
-_Kiểm tra lần cuối: 28 tháng 9 năm 2026._
+Lolly là lựa chọn nguồn mở thay cho Canva khi làm bài đăng mạng xã hội, slide, tờ rơi và các tệp khác theo một thương hiệu. Lolly miễn phí, không cần tài khoản và chạy trên thiết bị của bạn. Canva hợp hơn khi bạn cần một thư viện lớn gồm mẫu có sẵn và ảnh stock.
 
-Nếu nhóm bạn tạo bài đăng mạng xã hội, trang chiếu và tờ rơi trong Canva, trang này cho biết Lolly làm cùng công việc ở đâu và Canva phù hợp hơn ở đâu.
+_Kiểm tra lần cuối: 28 tháng 9 năm 2026._
 
 <!--i:eti-award-->
 ## Canva làm tốt hơn ở điểm nào

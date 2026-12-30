@@ -1,8 +1,8 @@
 # Lolly và Adobe
 
-_Kiểm tra lần cuối: 28 tháng 9 năm 2026._
+Lolly có thể chuyển đổi, xuất và ký tệp, cũng như tạo đồ họa thương hiệu hằng ngày, không cần tài khoản Creative Cloud. Chỉnh sửa ảnh chi tiết và hình vẽ phức tạp vẫn là việc của Photoshop, Illustrator và InDesign.
 
-Nếu bạn dùng Photoshop, Illustrator hoặc InDesign cho các tệp hằng ngày, trang này cho biết Lolly có thể đảm nhận việc nào và việc nào vẫn cần Adobe.
+_Kiểm tra lần cuối: 28 tháng 9 năm 2026._
 
 <!--i:eti-award-->
 ## Adobe làm tốt hơn ở điểm nào

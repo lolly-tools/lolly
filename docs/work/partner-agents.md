@@ -1,10 +1,9 @@
 # Partners' agents
 
 ::: intro eti-sparkles
-A partner can work through an AI agent too. A token you issue for the agent sees what that
-company's people see: the same tools, files, templates, input rules, company details and licence
-gate. It reads your brand guidance and its company's details over your organisation's MCP endpoint,
-and the files it makes record the company and programme, never the agent.
+Give a partner's AI agent a token, and it gets the same tools, files, templates and rules as that
+company's people. It reads your brand guidance over your organisation's MCP endpoint. Its files have a
+record of the company and programme, without the agent's name.
 :::
 
 ![The Agent tokens card for Northwind IT: Rita's agent with its limits, where each figure comes from, today's use and the expiry, then the form that mints a token with a label, a lifetime, what it may do and its limits](shots/partner-agent-tokens.svg)
@@ -87,7 +86,7 @@ The same answers are at `GET /api/v1/context/*` for REST callers.
 <!--i:eti-file-plus-->
 ## Templates by purpose
 
-An agent can ask for a piece by what the piece is for, with `resolve_intent`, rather than by tool.
+An agent can ask for a piece by its purpose, with `resolve_intent`, instead of by tool.
 When the agent asks, your templates are offered where their purposes fit. Set a template's purposes
 with **Purposes** on the programme's **Templates** card, which then reads, for example, "This
 template is for: Promote · Banner, Social landscape". Inputs the company fills count as given, so an

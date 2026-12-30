@@ -1,280 +1,231 @@
 # Exportar un archivo
 
-Pulsa **Export**, la mitad izquierda de la píldora **Export | Save**, elige un formato junto al nombre del archivo y pulsa **Download**. El archivo se crea en tu dispositivo.
+Pulsa **Exportar**, elige un formato y pulsa **Descargar**. Lolly crea el archivo en tu dispositivo.
 
-El archivo contiene lo que ves en el lienzo. El menú de formatos enumera solo lo que esta herramienta puede crear en este navegador.
+![Un póster con el mapa de calles de Brisbane en la combinación Beach y, junto a él, el panel de exportación abierto: nombre del archivo, formato, tamaño y un registro de la combinación de color](/t/url-shot?url=%2F%23%2Ftool%2Fstreet-map%3Fcity%3DBrisbane%26view%3D0.35%252C292.5%252C292.5%252C900%252C900%26frame%3Dposter%26heading%3DBrisbane%26subheading%3DForm%252017.07.27%26background%3D%2523f2e1bf%26roadColor%3D%257Bcolor.semantic.secondary%257D%26waterColor%3D%257Bcolor.semantic.primary%257D%26majorRoadWeight%3D5%26minorRoadWeight%3D2%26waterWeight%3D14%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522beach%2522%257D%26filename%3Dform-poster%26options&width=1240&height=800&dpi=192&waitMs=3500&format=svg&walker=1&dark=1&css=%23tool-inputs%7Bdisplay%3Anone%21important%7D%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&drive=click%3A.export-protection%20.protection-head%3Bwait%3A400&filename=export-panel)
 
-La mayoría de los trabajos necesitan uno de tres formatos:
+<!--i:eti-checklist-->
+## Exportar en cuatro pasos
 
-| Para | Elige | Porque |
-|---|---|---|
-| Una pantalla, un mensaje o una diapositiva | **PNG** | Todas las aplicaciones lo abren, y conserva el fondo transparente cuando la herramienta lo ofrece |
-| Una página terminada o cualquier cosa impresa | **PDF** | Un tamaño de página real que se imprime tal como se ve; **Print PDF**, cuando una herramienta lo ofrece, es la versión CMYK para imprenta |
-| Obras que deben mantenerse nítidas a cualquier tamaño | **SVG** | Formas vectoriales |
-
-::: check Comprueba el archivo al tamaño en que se usará
-Antes de enviar el archivo, ábrelo en la pantalla para la que se creó o imprímelo a su tamaño real.
+::: steps
+- <!--i:eti-upload--> **Pulsa Exportar** Es la mitad izquierda del botón doble **Exportar | Guardar**. En un teléfono es el botón **Exportar**.
+- <!--i:eti-file--> **[Elige un formato](#pick-a-format)** El menú está junto al nombre del archivo.
+- <!--i:eti-crop--> **[Define el tamaño](#size-and-print-units)** Usa píxeles para una pantalla y milímetros para imprimir.
+- <!--i:eti-download--> **Pulsa Descargar** Después [busca el archivo](/info/find-your-work.html#find-a-file-you-downloaded) en tus descargas.
 :::
 
-::: details Aprobaciones y entrega con Lolly Work (opcional)
-Una [organización que opera Lolly Work](/info/organisation.html) puede elegir qué formatos y ajustes de exportación ven sus miembros. Cuando se exige aprobación, **Request approval** sustituye a **Download**. Sigue la política que muestre tu instancia.
+Abre uno de estos y exporta una copia.
 
-Lolly Work también puede entregar un archivo a destinos S3, WebDAV y HTTP configurados, con pasos de aprobación, comprobantes de entrega y un registro de auditoría. Esa entrega envía el archivo al servicio de la organización. Una descarga normal se queda en tu dispositivo. Los destinos personales de Send y la entrega de la organización se configuran por separado.
-
-Los operadores lo configuran con la [guía de entrega de la organización](/info/work-delivery.html). Para renderizados y lotes de servidor en cola, consulta [Lotes y automatización con la CLI](/info/cli-automation.html#organisation-jobs-with-lolly-work).
+::: try doors-post business-card build-week
 :::
-
-<!--i:eti-cpu-->
-## Cómo funciona la exportación
-
-Tres caminos producen un archivo. La mayoría de las herramientas **renderizan el lienzo**. Los formatos de texto y datos (HTML, Markdown, TXT, JSON, CSV, ICS, VCF) se **generan a partir del contenido de la herramienta**. Las utilidades de privacidad como *Lolly Strip Hidden Data* **transforman el archivo que elegiste** en tu dispositivo. El resultado no tiene lienzo, marca de agua ni metadatos añadidos.
-
-![Tres caminos de exportación convergen en un archivo terminado: renderizar el lienzo, generar texto o datos a partir del contenido o transformar un archivo elegido en el dispositivo.](/info/diagrams/concepts/three-export-paths.svg)
-
-El autor de una herramienta elige qué acciones ofrece el panel de exportación. El conjunto predeterminado es Copy, Download y Save.
-
-- <!--i:download--> **Download** guarda el archivo. Si luego no lo encuentras, consulta [Encontrar un archivo que descargaste](/info/find-your-work.html#find-a-file-you-downloaded).
-- <!--i:photos--> **Copy** pone la imagen en el portapapeles. Cuando un navegador no puede copiar imágenes, Copy descarga el archivo y te lo indica.
-- <!--i:folder--> **Save** conserva el diseño actual en Projects y nunca descarga un archivo. **Save as**, junto a **Download**, pregunta dónde (consulta [Guardar y continuar](/info/using.html#saving-continuing)).
-- <!--i:link--> **Share** abre el diálogo Share: un enlace que reproduce el diseño, los interruptores de visita (pantalla completa, panel de exportación, descargar o copiar al abrir) y un **Shortest link** opcional que empaqueta el estado en un token compacto (consulta [Modo URL](/info/url-mode.html)).
-
-**Send to**, una tarjeta del panel de exportación, envía el archivo a un servicio que hayas conectado. Tras enviarlo a Google Drive, Nextcloud, un bucket S3, Dropbox o OneDrive, **Create a share link** puede crear allí un enlace sin volver a subirlo. La sección **Share through your cloud** del diálogo Share envía un archivo `.lolly` y crea su enlace en un solo paso. El panel del enlace muestra quién puede abrirlo, dónde está el archivo y cuándo caduca el enlace. **Links you've shared**, en el diálogo Share, te permite dejar de compartirlo. Los enlaces de Nextcloud pueden tener una contraseña y una fecha de caducidad. Los enlaces de S3 duran de 1 a 7 días y no pueden cancelarse antes. Lolly no guarda ninguna copia del archivo ni ningún token de inicio de sesión en un servidor. [Privacidad](/info/privacy.html#every-network-request-the-app-can-make) enumera qué recibe cada servicio.
-
-![El panel de exportación: formato, tamaño y las acciones Copy / Download / Save / Share](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools%26options&width=1440&height=900&dpi=192&waitMs=2000&format=svg&walker=1&dark=1&filename=export-panel)
-
-Cuando un diseño incrusta el renderizado de otra herramienta, como un cuadro de imagen de Lolly Design que contiene un enlace de QR Code, la exportación del padre dibuja el renderizado anidado. Se mantiene vectorial en SVG y PDF y se rasteriza en PNG, JPG y WebP. El renderizado incrustado no recibe marca de agua ni procedencia propia; solo el archivo terminado. Las exportaciones HTML, Markdown y TXT no pueden contener un renderizado compuesto.
 
 <!--i:eti-file-->
 ## Elige un formato
 
-El nombre del archivo y el menú de formato están juntos como un único par `name.format`, debajo de **Download**.
-
-![El campo de nombre de archivo unido al selector de formato, de modo que la exportación se lee como un único par name.format](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools%26options&width=1440&height=900&dpi=192&waitMs=2000&format=svg&cropSelector=.filename-extension&walker=1&dark=1&filename=exp-format-picker)
-
-Empieza por el destino del archivo. Cada tarjeta enumera los formatos adecuados para ese destino.
+| Para | Elige |
+|---|---|
+| Una pantalla, un mensaje o una diapositiva | **PNG** |
+| Una página, o cualquier cosa que imprimas | **PDF** |
+| Un logotipo que debe verse nítido a cualquier tamaño | **SVG** |
 
 ::: figure exporting-format-chooser
-Seis destinos y los formatos adecuados para cada uno.
+Formatos para cada tipo de uso.
 :::
 
-Un logotipo tipográfico compuesto con la tipografía de tu design system se exporta como SVG con cada letra como trazado contorneado. El archivo se mantiene nítido a cualquier tamaño.
+::: details Todos los formatos y para qué sirven
+- **PNG**, **JPG**: una imagen para cualquier app. Los archivos JPG son más pequeños, y PNG no pierde calidad
+- **WebP**, **AVIF**: una imagen más ligera para un sitio web
+- **SVG**: un logotipo o un dibujo a cualquier tamaño. Un efecto que SVG no puede dibujar entra como imagen
+- **EMF**: un dibujo para PowerPoint, Word o Google Drawings, con texto que puedes editar
+- **EPS**, **EPS (CMYK)**: un dibujo para Illustrator o una imprenta
+- **DXF**: líneas de corte para una cortadora láser, un plóter de vinilo o una máquina CNC
+- **PDF**: una página que se imprime a su tamaño real
+- **Print PDF**, **Print TIFF**: archivos CMYK para una imprenta
+- **PowerPoint**, **Word**, **OpenDocument**: diapositivas y documentos que otras personas pueden editar
+- **Penpot**, **InDesign IDML (static subset)**: una composición para abrir en Penpot o InDesign
+- **MP4**, **WebM**: vídeo
+- **GIF**, **APNG**, **WebP animado**: una imagen en movimiento sin sonido
+- **SVG animado**: un dibujo en movimiento que se repite en bucle a cualquier tamaño (Lottie Ad)
+- **dotLottie**, **Premiere XML + media**: una línea de tiempo de Lolly Design para herramientas Lottie o Premiere
+- **MP3**, **WAV**, **M4A**, **Opus**: sonido sin imagen
+- **SRT**, **VTT**: subtítulos para un reproductor de vídeo
+- **TTML**, **SCC**: [subtítulos para televisión](#broadcast-captions)
+- **HTML**: un correo, una firma de correo, una página web o una animación que se reproduce en un navegador
+- **MD**, **TXT**: texto sin formato
+- **ICS**, **VCF**: un evento de calendario o una tarjeta de contacto
+- **CSV**, **JSON**: datos para volver a usarlos
+- **SCORM (LMS)**: [un curso de formación](#scorm-course-packages)
+- **ICO**: un favicon o un icono de aplicación en varios tamaños
+- **ZIP**: varios archivos juntos, como un [correo con sus imágenes](/info/create/email.html)
 
-El texto en otro idioma depende de las fuentes que tengas. Cuando una fuente de tu design system tiene las letras, SVG y PDF las dibujan como contornos, con su forma y en orden de lectura, incluidas las líneas de derecha a izquierda. Cuando ninguna las tiene, Lolly usa una [fuente de respaldo](/info/fallback-fonts.html), y la tarjeta de exportación muestra esa fuente. El texto que ninguna fuente de respaldo cubre se mantiene como texto vivo en un SVG, dibujado por las fuentes del propio visor. En un PDF, EPS o WMF, y en un EMF con **Outline fonts** activado, ese texto se convierte en imágenes. Esas palabras se ven como en la página, pero no se pueden seleccionar ni buscar. La tarjeta de exportación enumera esas escrituras. Añade una fuente con esas letras para conservarlas como texto vectorial.
+[Todos los formatos que Lolly puede abrir y crear](/info/formats.html) tiene una tarjeta para cada uno.
+:::
 
-![Un logotipo tipográfico de trazo finísimo y mucho espaciado que dice Aurora, el tipo de ilustración vectorial pura al que se refiere la fila SVG de la tabla](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DAurora%26weight%3D200%26tracking%3D16%26size%3D200%26full&width=1440&height=900&dpi=192&waitMs=2200&cropSelector=%23tool-canvas&walker=1&format=svg&filename=vt-wordmark-vector)
+::: details Texto en otro idioma
+Cuando una fuente de tu sistema de diseño tiene las letras, SVG y PDF las dibujan como contornos. Cuando ninguna las tiene, Lolly usa una [fuente de respaldo](/info/fallback-fonts.html), y el panel de exportación muestra cuál.
 
-::: details Todos los formatos y para qué sirve cada uno
-| Quieres | Usa | Por qué |
-|---|---|---|
-| Logotipos nítidos o ilustraciones que escalan | **SVG** | Vectorial: escalable, pequeño y editable; un efecto que la exportación vectorial no puede dibujar se incrusta como imagen |
-| Vector para Office y aplicaciones de Windows | **EMF** | Se pega como vector editable en PowerPoint y Word, con texto vivo; Google Drive lo abre en Google Drawings |
-| Vector para impresión y aplicaciones de diseño | **EPS**, o **EPS (CMYK)** | Vector PostScript para Illustrator y flujos de imprenta |
-| Vector para máquinas de corte | **DXF** | Cortadoras láser, plóteres de vinilo y CNC: trazados de contorno en milímetros |
-| Un deck de diapositivas editable | **PowerPoint** (PPTX) | Texto y formas nativos editables, con imágenes y vectores que se pueden extraer |
-| Un documento de texto editable | **Word** (DOCX) u **OpenDocument** (ODT) | Párrafos y encabezados que un procesador de texto puede seguir editando (Lolly Doc Studio) |
-| Una maqueta para InDesign | **InDesign IDML (static subset)** | Texto, rectángulos, óvalos e imágenes, un pliego por mesa de arte (Lolly Design) |
-| Un documento de Penpot editable | **Penpot** | Tableros, formas, texto y tokens enlazados |
-| Una foto o imagen de uso general | **PNG** (sin pérdida) o **JPG** (más pequeño) | Trama universal |
-| Imágenes modernas más pequeñas | **WebP** o **AVIF** | Mejor compresión, con transparencia |
-| Impresión | **PDF**, o **Print PDF** (CMYK) | Tamaño de página real; CMYK para imprenta |
-| Trama de impresión para imprenta | **Print TIFF** (CMYK) | Píxeles DeviceCMYK para un RIP |
-| Animación para la web | **GIF** | Se reproduce en todas partes; archivos más grandes |
-| Animación con color completo y transparencia real | **APNG** | PNG animado: sin límite de paleta |
-| Animación con el archivo más pequeño | **Animated WebP** | Color completo y transparencia, más pequeño que GIF o APNG |
-| Vector animado que escala | **Animated SVG** | Autónomo; se reproduce en bucle en un navegador o un `<img>`, a cualquier tamaño (Lottie Ad) |
-| Una animación que siga siendo editable | **dotLottie** | Formas, trazados y fotogramas clave de transformación externa de la línea de tiempo de Lolly Design |
-| Una entrega para Premiere | **Premiere XML + media** | Clips temporizados y medios originales para Premiere (Lolly Design) |
-| Vídeo para redes sociales y para compartir | **MP4** o **WebM** | La mejor calidad para el tamaño de archivo (consulta [Vídeo](#video)) |
-| Subtítulos | **SRT** o **VTT** | Texto temporizado para un reproductor de vídeo (Captions, Audiogram y Record) |
-| Subtítulos para emisión | **TTML** o **SCC** | Texto temporizado IMSC1.1 o subtítulos emergentes CEA-608 (Captions; consulta [Subtítulos para emisión](#broadcast-captions)) |
-| Un curso de formación | **SCORM (LMS)** | Un sitio web o paquete SCORM o xAPI con versiones (consulta [SCORM](#scorm-course-packages)) |
-| Texto enriquecido o una firma de correo | **HTML** | Se pega con formato en clientes de correo |
-| Una animación que se reproduce en un navegador | **HTML** | Un reproductor en un solo archivo, desde la línea de tiempo de Lolly Design o Snippet (consulta [Vídeo](#video)) |
-| Contenido sin formato | **MD** o **TXT** | Solo texto |
-| Un evento de calendario | **ICS** | Se importa en cualquier aplicación de calendario |
-| Una tarjeta de contacto | **VCF** | Se importa en libretas de direcciones |
-| Datos estructurados para volver a importar | **JSON** o **CSV** | Permite exportar y volver a importar el contenido de la herramienta |
-| Un favicon | **ICO** | Icono de sitio de varios tamaños; **ZIP** agrupa varios formatos |
+El texto que ninguna fuente cubre se convierte en una imagen en un PDF, EPS o WMF, y nadie puede seleccionar ni buscar esas palabras. En un SVG, las palabras siguen siendo texto vivo. El panel de exportación enumera las escrituras. Añade una fuente con esas letras para conservar las palabras como texto vectorial.
+:::
+
+::: details Una herramienta dentro de un diseño
+Un cuadro de imagen de Lolly Design puede mostrar otra herramienta, como un gráfico. El gráfico sigue siendo vectorial en SVG y PDF, y pasa a píxeles en PNG, JPG y WebP. Los archivos HTML, Markdown y TXT dejan fuera la herramienta incrustada.
 :::
 
 ### Transparencia
 
-Las herramientas que lo admiten ofrecen un interruptor de fondo transparente, como **No BG**. PNG, WebP, AVIF, SVG, APNG y Animated WebP conservan la transparencia, y GIF conserva un borde duro. JPG y PDF son siempre opacos. TIFF se acopla sobre blanco, o sobre negro en la ruta [HDR](#hdr-bright-colours).
+Marca **Fondo transparente** en el panel de exportación. PNG, WebP, AVIF, SVG, APNG y WebP animado conservan la transparencia, y GIF conserva un borde duro. JPG y PDF siempre tienen fondo.
 
 <!--i:eti-crop-->
 ## Tamaño y unidades de impresión
 
-Las exportaciones usan el tamaño nativo en píxeles de la herramienta, salvo que esta ofrezca **dimensiones**. En ese caso, fijas el ancho, el alto y una **unidad**:
-
-- **px** (la opción predeterminada) son píxeles exactos.
-- **mm, cm, in, pt** y **pc** son tamaños físicos. Con una unidad física también fijas los **DPI** (300 de forma predeterminada). Un **PDF** se convierte en una página real de ese tamaño. Una **imagen de trama** tiene el número de píxeles correspondiente a esos DPI y registra la resolución. Un **SVG** conserva la unidad física con un viewBox en píxeles.
-
-Para una imagen de trama de mayor resolución, introduce un ancho y un alto mayores, o elige una unidad física y aumenta los DPI (píxeles = tamaño × DPI). Un ancho de `210`, un alto de `297` y la unidad `mm` crean una página A4.
+Define la anchura, la altura y la unidad. En `mm`, `cm`, `in`, `pt` o `pc` también defines el **DPI**, que empieza en 300. Esto es una página A4:
 
 ![La fila de dimensiones configurada en 210 por 297 mm, con el campo DPI visible porque la unidad es física](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools%26w%3D210%26h%3D297%26unit%3Dmm%26format%3Dpdf%26options&width=1440&height=900&dpi=192&waitMs=2000&format=svg&cropSelector=.export-dims&walker=1&dark=1&filename=exp-export-dims)
 
-<!--i:eti-images-->
-## Imágenes fijas de una composición temporizada
+Para una imagen con más detalle, usa una anchura y una altura mayores o un DPI más alto.
 
-En una composición temporizada, como una línea de tiempo de [Sequence](/info/sequence-editor.html) en Lolly Design, una exportación de imagen fija toma **el fotograma en el cabezal de reproducción**. Coloca el cabezal de reproducción donde quieras la imagen y exporta.
+::: details Qué hace cada formato con un tamaño de impresión
+- **PDF:** una página exactamente de ese tamaño.
+- **PNG, JPG, WebP y TIFF:** los píxeles de ese tamaño al DPI que definas, con la resolución registrada en el archivo.
+- **SVG:** la unidad de impresión, con un viewBox en píxeles.
 
-Para más de un momento, usa el campo **Frames** junto al tamaño de salida. Solo aparece para una composición temporizada y un formato de imagen fija (PNG, JPG, WebP, SVG o PDF). `1` da el fotograma del cabezal de reproducción. Un número mayor da esa cantidad de imágenes fijas, distribuidas uniformemente por la secuencia:
-
-- PNG, JPG, WebP y SVG se entregan en un solo ZIP: `<name>-01.png`, `-02.png` y así sucesivamente.
-- PDF se entrega como un solo documento con esa cantidad de páginas.
-
-Cada imagen fija procede del centro de su segmento de la línea de tiempo, así que la primera nunca es una entrada a medio fundir y la última nunca es el momento vacío después de que terminen los clips.
-
-::: figure exporting-contact-sheet
-Frames: 4 divide la secuencia en cuatro segmentos iguales y toma el centro de cada uno.
-:::
-
-Usa Frames para un guion gráfico, una hoja de contactos de revisión o un carrusel para redes sociales extraído de un montaje de vídeo. El máximo es 64. Cualquier otro valor introducido en el campo se restablece a `1`. Cada fotograma es una imagen fija normal, así que las credenciales, el Imprint, las unidades físicas y los DPI se comportan como en una sola exportación. Un enlace de exportación, la CLI y MCP solicitan la misma hoja con `cuts=` (consulta [Hojas de contactos](/info/url-export.html#contact-sheets)).
-
-<!--i:eti-copy-->
-## Muchos archivos a la vez
-
-Lolly tiene tres formas de trabajar a gran escala:
-
-::: cols
-## Una tabla se convierte en un documento
-Una herramienta diseñada para paginar una tabla de entrada convierte cada fila en una página. Pega una tabla de tu hoja de cálculo para obtener un solo PDF. Para corregir filas, edita la hoja de cálculo y vuelve a pegarla. Battlecards es la herramienta de referencia. Está en la carpeta de código abierto `community` y no figura en lolly.tools.
-## Un CSV se convierte en un archivo por fila
-**Batch** (`#/batch`) toma un CSV y renderiza una exportación por cada fila, como acreditaciones o certificados, que se entregan en un ZIP. Consulta [Lolly Batch](/info/batch.html#make-many-versions-of-one-design).
-## Varios diseños reciben una edición
-**Lolly Multi-edit** abre varias sesiones guardadas una al lado de la otra para hacer el mismo cambio en cada una. Consulta [Lolly Multi-edit](/info/batch.html#edit-several-saved-designs-together).
-:::
-
-Una herramienta con varias páginas, como Booklet, Print Sheet, Lolly Doc Studio o Lolly Markdown Slides, exporta PNG, JPG, WebP, SVG y los demás formatos de una sola imagen como un archivo por página, en un ZIP cuando hay varias. Print Sheet conserva la hoja completa y las marcas de corte con los DPI elegidos.
-
-Desde **Projects**, **Render folder** exporta todas las sesiones guardadas de una carpeta y sus subcarpetas en un solo ZIP con esa estructura. **Render selection** hace lo mismo con una selección múltiple. Cada sesión guardada se renderiza en su propio archivo. Projects también puede volver a compartir una sesión guardada como enlace de herramienta que reabre la sesión con los mismos ajustes.
-
-<!--i:eti-pen-->
-## Archivos que siguen siendo editables en otras aplicaciones
-
-Algunos formatos entregan tu trabajo a otra aplicación como contenido editable en lugar de una imagen.
-
-### PowerPoint (PPTX)
-
-Lolly Design, Lolly Markdown Slides, Booklet, Lolly Doc Studio, Lolly Chart, Diagrams, Flow Chart y Agenda exportan un deck de PowerPoint, con una diapositiva por página. Cada página se divide en objetos nativos que un colega puede editar y extraer:
-
-- <!--i:font--> El **texto** se convierte en cuadros de texto editables de PowerPoint con el tamaño de fuente, color, peso, cursiva y alineación del diseño. Un deck de Lolly Design fija la tipografía de la marca en cada tramo de texto, incluso sin un patrón de diapositivas.
-- <!--i:pentool--> Los **vectores**, como logotipos e iconos, se incrustan como imágenes SVG, y PowerPoint puede aplicarles *Convert to Shape*.
-- <!--i:photos--> Las **imágenes** se transfieren como imágenes separadas a su resolución nativa. Una imagen principal recortada conserva la imagen completa detrás del recorte. Cualquier filtro o mezcla de una imagen queda integrado en ella.
-- <!--i:layers--> Los **fondos, bordes y líneas** se convierten en formas de rectángulo y línea. Los círculos, elipses y píldoras de Lolly Design se mantienen como formas nativas editables.
-
-![El panel de exportación con PowerPoint seleccionado: una diapositiva por página, con texto y formas que se mantienen editables](/t/url-shot?url=%2F%23%2Ftool%2Fdeck-studio%3Foptions&width=1440&height=900&dpi=192&waitMs=2500&drive=click%3A%5Bdata-fmt-trigger%5D%3Bwait%3A400%3Bclick%3A%5Bdata-fmt%3D%22pptx%22%5D%3Bwait%3A800&cropSelector=.export-popup&walker=1&format=svg&dark=1&filename=exp-pptx)
-
-La composición es aproximada. Todo lo que el walker no puede expresar de forma nativa, como una región compleja con filtros o máscaras, se incrusta como imagen. Un deck tiene un único tamaño de diapositiva, tomado de la primera página.
-
-PowerPoint también es una vía de entrada: [Adaptar un deck a tu marca](/info/rebrand.html) traslada un deck a tu design system, e [Importar un diseño](/info/design-import.html) abre uno en Lolly Design.
-
-### Penpot
-
-La mayoría de las herramientas que exportan SVG también exportan un **archivo de Penpot** (`.penpot`).
-
-| Lo que creaste | En Penpot |
-|---|---|
-| Texto | Objetos de texto editables |
-| Formas, trazados, degradados e imágenes | Formas vectoriales editables |
-| Un color o una fuente de un token del design system | Un enlace activo al token: edita el token y todas las formas que lo heredan reflejan el cambio |
-| El diseño completo | Un componente reutilizable en el panel Assets |
-| Una ilustración compleja o un lienzo en vivo | Una imagen incrustada; el contenido que la rodea sigue siendo editable |
-
-Desde Lolly Design, cada marco se convierte en un tablero de Penpot. Los colores y las tipografías del design system van al panel Assets y su conjunto completo de tokens, al panel Tokens. Penpot conserva su propia copia. Un token editado en Penpot vuelve mediante la importación en [Lolly Design System Setup](/info/brand-studio.html).
-
-![El panel de exportación con Penpot seleccionado: el archivo .penpot y Send to Penpot junto a la descarga](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools%26options&width=1440&height=900&dpi=192&waitMs=2000&drive=click%3A%5Bdata-fmt-trigger%5D%3Bwait%3A400%3Bclick%3A%5Bdata-fmt%3D%22penpot%22%5D%3Bwait%3A800&cropSelector=.export-popup&walker=1&format=svg&dark=1&filename=exp-penpot)
-
-Para abrir el archivo, inicia Penpot, selecciona un proyecto y elige **Import**. Si inicias sesión en Penpot desde el panel de exportación, **Send to Penpot** importa el archivo por ti.
-
-### Word, OpenDocument e InDesign
-
-**Lolly Doc Studio** exporta **Word** (DOCX) y **OpenDocument** (ODT) con párrafos y encabezados editables. El archivo de Word fija las fuentes y el color de texto de la marca mediante los estilos del documento, respeta el tamaño de página que elijas y añade un PNG junto a un logotipo SVG para las aplicaciones que no pueden dibujar SVG.
-
-**Lolly Design** exporta **InDesign IDML (static subset)**: texto, rectángulos, óvalos e imágenes PNG o JPEG, un pliego por mesa de arte. El formato en línea compatible sigue siendo editable, las imágenes viajan en `Links` y las coordenadas se convierten en puntos de InDesign. Puede ser necesario revisar los vínculos, la sustitución de fuentes y los cambios en los saltos de línea. Los efectos, la animación, los artículos compuestos y la geometría no compatible detienen la exportación con un informe que los enumera. IDML no conserva el documento original. Envía PDF para las obras terminadas.
-
-### Líneas de tiempo: dotLottie y Premiere
-
-Desde la línea de tiempo de Lolly Design, **dotLottie** escribe una animación que sigue siendo editable en las herramientas de Lottie; [Animaciones Lottie](/info/sequence-editor.html#lottie-animations) enumera lo que conserva. **Premiere XML + media** empaqueta clips temporizados y sus medios originales para Premiere; consulta [Intercambio XML de Premiere](/info/sequence-editor.html#premiere-xml-exchange).
-
-### SCORM (paquetes de cursos)
-
-La exportación de cursos está desactivada hasta que activas **Training and courses** en Settings → Preferences → Feature flags.
-
-Después elige **Export course** desde una herramienta compatible, una carpeta de proyecto o una selección. En Lolly Design, elegir **SCORM (LMS)** y **Download** abre el mismo flujo de cursos. Lolly guarda el trabajo, muestra el contenido y el orden del curso para revisarlos y luego abre el módulo y su diálogo de exportación.
-
-- <!--i:layers--> Elige una representación para cada fuente: páginas estáticas, movimiento como vídeo, audio o un recurso descargable. Añade el texto de las lecciones y alternativas de lectura en el módulo.
-- <!--i:clock--> Previsualiza el reproductor del alumno y revisa las descripciones y los subtítulos. El movimiento, incluida la animación sin sonido, se incluye como vídeo.
-- <!--i:document--> Elige Website, SCORM 1.2, SCORM 2004 4th Edition o un destino xAPI experimental. Comprueba el contenido y el tamaño del ZIP y luego guarda y descarga la versión comprobada.
-- <!--i:check--> Para completar el curso hay que confirmar cada lección obligatoria y elegir Finish.
-
-![El panel de exportación de un deck de Lolly Design con SCORM (LMS) seleccionado](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Ftemplate%3Dfeature-tour%26format%3Dscorm%26options&width=1440&height=900&dpi=192&waitMs=3500&css=.fc-insp%7Bdisplay%3Anone!important%7D.edge-dock-slot--fill%7Bflex%3A1%201%20auto!important%3Bheight%3Aauto!important%3Bmax-height%3Anone!important%3Boverflow%3Avisible!important%7D.export-popup.is-floating%7Bheight%3Aauto!important%7D.export-popup-body%7Bmax-height%3Anone!important%3Boverflow%3Avisible!important%7D&drive=click:.edge-dock-tab%3Ahas-text%28%22Export%22%29;wait:600&cropSelector=.export-popup&walker=1&format=svg&dark=1&filename=exp-scorm)
-
-El paquete contiene el contenido terminado y no necesita una cuenta de Lolly. Coloca un ZIP de Website en un host HTTP(S); importa un ZIP de LMS sin modificarlo. Prueba el destino antes de compartir el curso. Para un curso creado a partir de varias creaciones guardadas, consulta [Crear un curso de formación](/info/training-creators.html).
-
-### Subtítulos para emisión
-
-La herramienta Captions también puede exportar **TTML** y **SCC**. Ambos se escriben a partir de la misma lista de entradas que los archivos SRT y VTT, así que las palabras y los tiempos coinciden.
-
-- **TTML** es el IMSC1.1 Text Profile, con tiempos de reloj referidos al tiempo del medio y una región centrada en la parte inferior. No incluye color, fuente ni posición por subtítulo, porque los subtítulos de Lolly solo contienen un inicio, un final y texto.
-- **SCC** contiene subtítulos emergentes CEA-608 en el canal 1 a 29,97 fotogramas por segundo con código de tiempo drop-frame. Admite los caracteres norteamericanos básicos, además de los especiales y ampliados. Si un subtítulo contiene un carácter ajeno al conjunto, la exportación se detiene e indica qué carácter es. Cada subtítulo se ajusta a 32 columnas y un máximo de 15 filas. Un subtítulo que no puede cargarse antes de su hora de inicio se retrasa unos fotogramas.
-- No se escriben subtítulos roll-up ni paint-on.
-
-::: note SCC no se ha comprobado en una herramienta de emisión
-Tampoco se ha probado en un decodificador de hardware. Prueba un archivo en tu propio flujo de trabajo antes de la entrega.
-:::
-
-### DXF (archivos de corte)
-
-Lolly Asset Export, Diagrams, Growth, Lolly Logo Wall, QR Code, Street Map, Wayfinding y Wordmark exportan **DXF**, el formato de intercambio AutoCAD R12 que leen las cortadoras láser, los plóteres de vinilo y el software CNC. La geometría se escribe como trazados de contorno en milímetros y el texto se convierte en contornos. El color se asigna al índice más cercano de AutoCAD Color Index, que suele determinar la operación de la cortadora. DXF solo contiene dibujos de líneas: una región fotográfica o con filtros no tiene trazado de corte y se omite con una advertencia. Usa SVG o PDF para conservar el contenido de trama. El texto que ninguna fuente cubre, ni siquiera una [fuente de respaldo](/info/fallback-fonts.html), detiene la exportación con un mensaje que cita ese texto.
-
-Un diseño de Street Map se compone solo de trazos, así que cada carretera y canal se convierte en un trazado de corte.
-
-::: showcase
-![Un renderizado de París en Street Map con tinta sobre crema - solo líneas, así que cada trazo se conserva al pasar a una cortadora](/t/url-shot?url=%2F%23%2Ftool%2Fstreet-map%3Fcity%3Dparis%26roadColor%3D1a1a2e%26waterColor%3D93c5fd%26background%3Dfaf7f2%26full&width=1440&height=900&dpi=96&waitMs=3200&cropSelector=%23tool-canvas&walker=1&format=svg&dark=1&filename=vt-street-map-cut)
-
-Desplázate y la cámara se aleja a través de la geometría: siete trazados y ningún píxel. Una cortadora lee el mismo archivo.
+Una herramienta sin campos de tamaño exporta a su propio tamaño en píxeles.
 :::
 
 <!--i:eti-stamp-->
 ## Impresión
 
-**Print PDF** escribe CMYK según una condición de impresión con nombre, **Coated FOGRA39** de forma predeterminada. Las muestras de color de marca con valores de tinta medidos conservan esos valores. Los demás colores se convierten mediante un perfil de impresión: el perfil Coated FOGRA39 de Lolly de forma predeterminada, o tu propio perfil cuando eliges su fila **Embed**. Los grises y el negro se mantienen solo en la plancha negra, así que el texto pequeño no puede quedar fuera de registro. FOGRA51, SWOP y GRACoL usan una conversión de dispositivo estándar. El texto negro también sobreimprime el color que tiene debajo, de modo que una prensa ligeramente desalineada no deja un borde blanco alrededor de las letras. **Print TIFF** escribe píxeles DeviceCMYK para un RIP. El control Colour profile regula ambos ([Perfiles de color](#colour-profiles)). Print TIFF y **EPS (CMYK)** separan los colores mediante el mismo perfil de impresión que Print PDF.
+Una impresora de oficina necesita un **PDF**. Una imprenta necesita un **Print PDF**, que es CMYK. Marca **Marks & bleed** para añadir sangrado, marcas de corte y una barra de color, y define el sangrado en milímetros.
 
-**Print marks & bleed** tiene su propia tarjeta en los formatos de impresión: el sangrado en milímetros más Crop, Registration, Bleed, Colour bars y Stamp details. Stamp details imprime la fecha, la herramienta y tu nombre en el margen. Un nombre o nombre de herramienta con letras que la fuente del margen no tiene, como árabe, chino, cirílico o un emoji, se dibuja como imagen en el mismo gris. La tarjeta de exportación enumera esas escrituras.
+::: details Perfiles de imprenta, tinta negra y marcas
+**Perfil** define el estándar de imprenta. El valor por defecto es **Coated FOGRA39**, y FOGRA51, SWOP y GRACoL están en el mismo menú. Un color del sistema de diseño con sus propios valores de tinta los conserva. Los demás colores se convierten con el perfil FOGRA39 de Lolly, o con tu propio perfil cuando eliges su fila **Embed**. FOGRA51, SWOP y GRACoL usan una conversión estándar.
 
-Algunas herramientas, como *Booklet*, crean un **PDF de varias páginas**: una portada, contenido que fluye por tantas páginas como necesite y una contraportada. Cada página es una página PDF vertical real en A4, US Letter o A5. Puedes forzar cualquier bloque a una página nueva. Son documentos RGB sin marcas de corte ni de sangrado; esas marcas pertenecen al Print PDF de una sola página. Un PDF de Lolly Design también puede ser un **Notes handout**: una página vertical por cada diapositiva con sus notas del orador debajo.
+Los grises y el negro se imprimen solo en la plancha negra, así que la letra pequeña sale limpia. El texto negro se sobreimprime en el color de debajo, así que un pequeño desajuste en la máquina no deja ningún borde blanco.
 
-**Antes de exportar.** Una tarjeta **Before you export** al pie del panel muestra lo que verá una imprenta: formato, tamaño y sangrado, áreas de corte y sangrado, cobertura de tinta, número de planchas y de páginas, con un dictamen junto al encabezado. La tarjeta nunca bloquea una exportación. Lolly Design siempre muestra la tarjeta con sus propias comprobaciones, incluidas las reglas del design system capa por capa y la señal de escritura del texto del documento ([Antes de exportar](/info/design.html#before-you-export)). Lolly Design añade estas comprobaciones de impresión cuando **Print preflight** está activado. En otras herramientas, activa **Print preflight** en Settings → Preferences → Feature flags. Está desactivado de forma predeterminada, y un despliegue de Lolly Work puede activarlo para sus miembros.
+**Print TIFF** son píxeles CMYK para una imprenta que pide un TIFF. Print TIFF y **EPS (CMYK)** usan el mismo perfil de imprenta.
 
-**Después de exportar.** Lolly vuelve a leer el archivo terminado y lo compara con lo que elegiste: formato, tamaño en píxeles o de página, duración del clip, fondo transparente, color CMYK, HDR, Content Credentials y contraseña de PDF o ZIP. Cualquier diferencia se escribe en la tarjeta de exportación. Cada medida procede del archivo, nunca del ajuste. Una propiedad que el archivo no puede confirmar no se cuenta como coincidencia. La línea de comandos escribe la comparación completa con `--export-report` (consulta [Renderizar con la CLI](/info/cli-rendering.html)).
-
-::: details Comprobaciones de accesibilidad de PDF desde la línea de comandos
-**Comprobaciones de accesibilidad de PDF.** Para un PDF, la línea de comandos también enumera 32 comprobaciones de accesibilidad en el archivo `--export-report`, bajo `pdfAccessibility`. Cada comprobación tiene un identificador, una descripción sencilla, un resultado y el lugar del archivo donde encontró un problema:
-
-- **Passed**: la comprobación examinó algo y no encontró ningún problema.
-- **Failed**: la comprobación encontró un problema. Se enumeran sus números de página o etiquetas.
-- **Not applicable**: el archivo no contenía nada de ese tipo que examinar, como las comprobaciones de tablas en un archivo sin tablas. Esto no dice nada sobre el archivo.
-- **Needs a person**: un programa no puede evaluar seis comprobaciones (orden de lectura, contraste de color, destellos, scripts, límites de tiempo y enlaces repetidos).
-
-La lista no es un dictamen. No afirma que un PDF cumpla PDF/UA ni que las personas que usan tecnología de asistencia puedan utilizar el PDF. Sigue siendo necesario que una persona compruebe el archivo con un lector de pantalla. Los propios PDF de Lolly no superan actualmente las comprobaciones de etiquetado, porque los exportadores aún no escriben etiquetas. La comprobación lee el archivo en tu dispositivo y no cambia nada. Los archivos que necesitan contraseña figuran como no comprobados, no como aprobados. Para comprobar un PDF que te hayan enviado, suéltalo en [Lolly Strip Hidden Data](/info/utilities.html), que muestra la misma lista en **PDF accessibility checks**.
+**Detalles del sello** imprime la fecha, la herramienta y tu nombre en el margen. Un nombre en letras que la fuente del margen no tiene, como las árabes o las chinas, se dibuja como imagen.
 :::
 
-Las comprobaciones del Inspector de Lolly Design y la comparación de marca en Lolly Design System Setup examinan el diseño. Estas dos tarjetas examinan el archivo.
+::: details PDF de varias páginas y documentos de notas
+Booklet y otras herramientas parecidas crean un PDF con portada, las páginas que necesite el contenido y contraportada, en A4, US Letter o A5. Estos archivos son RGB y no llevan marcas de corte ni sangrado. En Lolly Design, marca **Documento de notas** para obtener una página vertical por cada diapositiva con sus notas del orador.
+:::
+
+::: details Tintas planas como proceso
+Un sistema de diseño puede dar a un color una tinta plana, como un color Pantone o HLC. El **Print PDF** imprime ese color en su propia plancha. En Lolly Demo, todos los colores tienen una tinta plana salvo Sugar, Daylight y Void.
+
+Para un archivo de cuatro colores, marca **Imprimir tintas planas como proceso** en la tarjeta **Perfil**. Cada tinta plana se imprime entonces con cian, magenta, amarillo y negro, con los valores CMYK del sistema de diseño. Un color sin valores CMYK se convierte con el perfil de imprenta. La casilla está desactivada por defecto. Solo aparece con **Print PDF**, y solo cuando el sistema de diseño tiene una tinta plana.
+
+Un acabado, como el estampado metálico, el relieve, el barniz selectivo o el troquel, conserva su propia plancha con la casilla marcada.
+
+**Print TIFF** y **EPS (CMYK)** no tienen planchas de tinta plana, así que todas las tintas se imprimen en proceso. En esos archivos, un acabado se imprime como una forma negra, y la tarjeta **Antes de exportar** señala un error.
+
+En un enlace, usa `_spots=process`. En la línea de comandos, usa `--spots=process`. [Más sobre _spots](/info/url-parameters.html#more-on-profile-and-spots)
+:::
+
+::: details Un acabado a partir del diseño
+La tarjeta **Acabado** añade al **Print PDF** una plancha para estampado metálico, UV selectivo, relieve, bajorrelieve o tacto suave. Elige el acabado y después todo el diseño, sus zonas claras, sus zonas oscuras o un color. **Umbral** define la luminosidad en la que empieza la plancha, de 0 (negro) a 100 (blanco). Con un color, un umbral más alto incluye más colores parecidos.
+
+El diseño se imprime sin cambios y la plancha se sobreimprime. Una imprenta que no pueda usar la plancha ve un negro sólido en su lugar. La plancha llega hasta el sangrado y deja fuera las partes transparentes del diseño. Cuando ninguna parte del diseño coincide, el archivo no tiene plancha de acabado.
+
+La tarjeta empieza en **Ninguno**. Un sistema de diseño también puede marcar un color como acabado, y un archivo puede tener las dos cosas. La herramienta Finish Preview muestra un acabado sobre una imagen antes de que encargues la impresión.
+
+En un enlace, usa `_finish=foil:dark:50`. [Salida lista para imprenta](/info/url-export.html#print-ready-output) tiene todas las opciones.
+:::
+
+::: details Comprobaciones antes y después de exportar
+**Antes de exportar** es una tarjeta al pie del panel. Muestra el tamaño y el sangrado, la cobertura de tinta, el número de planchas y el número de páginas. Nunca bloquea una exportación. Lolly Design siempre muestra la tarjeta, con [sus propias comprobaciones](/info/design.html#before-you-export). Para las comprobaciones de impresión, activa **Preflight de impresión** en **Ajustes → Opciones adicionales**. Está desactivado por defecto, y un despliegue de Lolly Work puede activarlo para sus miembros.
+
+**Después de exportar**, Lolly lee el archivo terminado y lo compara con lo que elegiste: formato, tamaño, duración, transparencia, CMYK, HDR, Content Credentials y contraseña. El panel enumera cada diferencia. La línea de comandos escribe la lista completa con [`--export-report`](/info/cli-rendering.html).
+
+`lolly preflight` [cuenta las planchas y comprueba un trabajo de impresión](/info/cli-automation.html#preflight-an-export-lolly-preflight) en un terminal.
+:::
+
+::: details Comprobaciones de accesibilidad de un PDF en la línea de comandos
+Con un PDF, `--export-report` también enumera 32 comprobaciones de accesibilidad. El resultado es superada, fallida, no aplicable o pendiente de una persona. Seis comprobaciones siempre necesitan a una persona: el orden de lectura, el contraste de color, los destellos, los scripts, los límites de tiempo y los enlaces repetidos.
+
+La lista no demuestra que un PDF cumpla PDF/UA ni que se pueda usar con tecnología de asistencia. Prueba el archivo con un lector de pantalla. Un archivo que necesita contraseña aparece como no comprobado. Para comprobar un PDF que has recibido, suelta el archivo en [Lolly Verify](/#/verify).
+:::
 
 ::: details Coste a partir de una lista de tarifas
-Debajo de la comprobación previa a la impresión, una tarjeta de costes convierte los mismos recuentos en dinero, incluso cuando la tarjeta de comprobación está desactivada. Necesita dos cosas: un trabajo que una lista de precios pueda valorar (planchas, hojas, área, páginas, filas de variantes o archivos de salida, por lo que un simple PNG de logotipo nunca muestra la tarjeta) y una **lista de tarifas**, una lista de precios en JSON de tu imprenta. Una compilación predeterminada no incluye ninguna lista de tarifas ni permite cargar una desde la aplicación. Una lista de tarifas llega como recurso del catálogo incluido en un despliegue, o mediante la extensión opcional de tarifas que activa quien aloja su propia instancia o un plano de control. Sin una lista de tarifas, no se muestra nada.
+Una tarjeta de costes puede calcular el precio de un trabajo de impresión a partir de una **lista de tarifas**, un archivo JSON con los precios de tu imprenta. La aplicación no tiene un botón para cargarla. Viene del catálogo de un despliegue, o de una extensión opcional que activa quien aloja su propia instancia. Sin lista de tarifas no se muestra ningún precio. En la línea de comandos, usa `--rate-card=<file.json>`.
 
-Cada cifra es una tarifa que proporcionaste multiplicada por una cantidad que contó Lolly, como `4 plate × €35.00`. El total muestra su fuente: el emisor de la lista y la fecha de sus tarifas. No hay moneda predeterminada ni precio de relleno. Lo que el archivo dice de sí mismo se presenta como una afirmación del archivo: *"El archivo dice: … Lolly no lo ha verificado."*
+Cada línea es la tarifa de tu imprenta multiplicada por una cantidad que cuenta Lolly, como `4 plate × €35.00`. El total muestra quién emitió las tarifas y su fecha.
 
-Cuando no se puede calcular una cifra, la tabla se retira en lugar de rellenarse:
+- Cuando una línea no tiene precio, **no hay total**.
+- Cuando una cantidad es un máximo, el subtotal indica **hasta**.
+- Cuando las tarifas caducan, solo ves las cantidades hasta que pulsas **Usar estas tarifas de todos modos**.
+- Cuando abres un **enlace**, los precios quedan ocultos hasta que los pides en ese dispositivo.
 
-- Las líneas que la lista no valora implican **ningún total**, solo un encabezado que indica cuántas no tienen precio.
-- Una cantidad que es un límite máximo lleva **"hasta"** en su subtotal.
-- Las tarifas cuya fecha de validez ha pasado muestran **solo recuentos** hasta que pulsas *Use these rates anyway*; la fecha de caducidad permanece entonces junto a la cifra.
-- Al abrirse mediante un **enlace**, los importes permanecen ocultos hasta que los solicitas en este dispositivo. La CLI acepta `--rate-card=<file.json>` como archivo local y nunca como parámetro de enlace.
+La tarjeta no forma parte del archivo, y solo tu imprenta puede darte un presupuesto.
+:::
 
-La lista se elimina de cada fase de exportación y nunca cambia el archivo. Es aritmética, no un presupuesto. Solo tu imprenta puede darte un presupuesto.
+<!--i:eti-pen-->
+## Archivos que siguen siendo editables en otras aplicaciones
+
+### PowerPoint (PPTX)
+
+Lolly Design, Lolly Chart, Lolly Doc Studio, Agenda y otras herramientas exportan a PowerPoint, con una diapositiva por página. Un compañero puede editar el texto y las formas y sacar las imágenes.
+
+![El panel de exportación con PowerPoint seleccionado: una diapositiva por página, con texto y formas que se mantienen editables](/t/url-shot?url=%2F%23%2Ftool%2Fdeck-studio%3Foptions&width=1440&height=900&dpi=192&waitMs=2500&drive=click%3A%5Bdata-fmt-trigger%5D%3Bwait%3A400%3Bclick%3A%5Bdata-fmt%3D%22pptx%22%5D%3Bwait%3A800&cropSelector=.export-popup&walker=1&format=svg&dark=1&filename=exp-pptx)
+
+::: details Qué sigue siendo editable en PowerPoint
+- **El texto** se convierte en cuadros de texto con la misma fuente, tamaño, color, peso y alineación.
+- **Los logotipos y los iconos** son imágenes SVG. En PowerPoint, elige **Convertir en forma** para editar uno.
+- **Las imágenes** van aparte, a resolución completa. Una imagen recortada conserva la parte oculta. Un filtro o una fusión pasa a formar parte de la imagen.
+- **Los fondos, los bordes y los filetes** se convierten en formas. Los círculos, las elipses y las píldoras de Lolly Design siguen siendo formas.
+
+La composición es aproximada. Un filtro o una máscara complejos se convierten en una imagen. Todas las diapositivas toman el tamaño de la primera página.
+
+Para traer una presentación a Lolly, consulta [Adaptar una presentación a tu marca](/info/rebrand.html) o [Importar un diseño](/info/design-import.html).
+:::
+
+::: details Penpot
+La mayoría de las herramientas que exportan SVG también exportan un archivo **Penpot** (`.penpot`). En Penpot, elige un proyecto y **Importar**. Si conectas Penpot con Lolly, **Enviar a Penpot** importa el archivo por ti.
+
+- El texto, las formas, los trazados, los degradados y las imágenes siguen siendo editables.
+- Un color o una fuente de tu sistema de diseño es un token vinculado. Cambia el token, y cambian todas las formas que lo usan.
+- El diseño entero es un componente en el panel de recursos.
+- Una ilustración compleja o un lienzo en directo se convierte en una imagen.
+
+Cada marco de Lolly Design se convierte en un tablero. También van los colores, las tipografías y los tokens del sistema de diseño. Para traer de vuelta un token que has cambiado, importa el archivo en [Lolly Design System Setup](/info/brand-studio.html).
+:::
+
+::: details Word, OpenDocument e InDesign
+**Lolly Doc Studio** exporta a **Word** (DOCX) y **OpenDocument** (ODT) con párrafos y títulos que puedes editar. El archivo de Word usa las fuentes y el color de texto del sistema de diseño, y el tamaño de página que elijas.
+
+**Lolly Design** exporta **InDesign IDML (static subset)**: texto, rectángulos, óvalos e imágenes PNG o JPEG, con un pliego por cada tablero. En InDesign, revisa los enlaces de las imágenes, las fuentes y los saltos de línea. Los efectos, la animación, los textos encadenados y las formas no compatibles detienen la exportación, y un informe los enumera. Para un arte final, envía un PDF.
+:::
+
+::: details Líneas de tiempo: dotLottie y Premiere
+A partir de una línea de tiempo de Lolly Design, **dotLottie** crea una animación que puedes editar en herramientas Lottie. [Animaciones Lottie](/info/sequence-editor.html#lottie-animations) enumera lo que conserva el archivo. **Premiere XML + media** empaqueta los clips y sus medios originales para Premiere. Consulta [Intercambio de XML de Premiere](/info/sequence-editor.html#premiere-xml-exchange).
+:::
+
+::: details SCORM (paquetes de cursos)
+Activa **Formación y cursos** en **Ajustes → Opciones adicionales**. Después elige **Exportar curso** en una herramienta, o en Proyectos para una carpeta o una selección. En Lolly Design, elige **SCORM (LMS)** y pulsa **Descargar**.
+
+1. Comprueba el contenido y el orden.
+2. Para cada origen, elige páginas fijas, vídeo, audio o una descarga, y añade el texto de las lecciones y las descripciones.
+3. Mira la vista previa del curso.
+4. Elige Website, SCORM 1.2, SCORM 2004 4th Edition o un destino xAPI experimental, y descarga el ZIP.
+
+Quien hace el curso debe confirmar cada lección obligatoria y elegir Finish. El paquete no necesita una cuenta de Lolly. Pon un ZIP de tipo Website en un alojamiento web, o importa un ZIP de LMS sin cambiarlo, y pruébalo allí antes de compartir el curso. [Crear un curso](/info/training-creators.html) tiene la guía completa.
+:::
+
+### DXF (archivos de corte)
+
+Las cortadoras láser, los plóteres de vinilo y las máquinas CNC leen DXF. Un diseño de Street Map son todo trazos, así que cada calle se convierte en un trazado de corte.
+
+::: showcase
+![Un renderizado de París en Street Map con tinta sobre crema - solo líneas, así que cada trazo se conserva al pasar a una cortadora](/t/url-shot?url=%2F%23%2Ftool%2Fstreet-map%3Fcity%3Dparis%26roadColor%3D1a1a2e%26waterColor%3D93c5fd%26background%3Dfaf7f2%26full&width=1440&height=900&dpi=96&waitMs=3200&cropSelector=%23tool-canvas&walker=1&format=svg&dark=1&filename=vt-street-map-cut)
+
+París en siete trazados de corte.
+:::
+
+::: details Qué deja fuera un archivo DXF
+Lolly Asset Export, Diagrams, Growth, Lolly Logo Wall, QR Code, Signage, Street Map y Wordmark exportan DXF en el formato AutoCAD R12, con contornos en milímetros. El texto se convierte en contornos. Cada color pasa al más parecido del índice de colores de AutoCAD, que muchas veces define la operación de la cortadora.
+
+Una foto o una zona con filtro no tienen trazado de corte, así que la exportación las deja fuera y te avisa. Usa SVG o PDF para conservar las imágenes. El texto que ninguna fuente cubre, ni siquiera una [fuente de respaldo](/info/fallback-fonts.html), detiene la exportación con un mensaje que cita el texto.
 :::
 
 <!--i:eti-film-->
@@ -282,209 +233,220 @@ La lista se elimina de cada fase de exportación y nunca cambia el archivo. Es a
 
 ### Vídeo
 
-Las herramientas animadas exportan **MP4** y **WebM**. Un enlace compartido `?format=` que solicita un contenedor que este navegador no puede crear recurre al otro, con el nombre de archivo correspondiente. **Start after** mantiene el lienzo quieto para que las animaciones y las fuentes se estabilicen antes de grabar. **Duration** fija la duración del clip terminado. **Motion blur** (Off, Draft quality, Standard o High, con un **Shutter angle**) desenfoca los movimientos rápidos y hace más lento el renderizado. Cuando el navegador lo admite, **Record live** graba la vista previa en pantalla en tiempo real mediante una pantalla compartida.
+Elige **MP4** o **WebM** y define la **Duración**. **Empezar después de** espera un momento antes de grabar, para que las fuentes y las animaciones se asienten.
 
 ![Los ajustes de tiempo de una exportación animada: Start after, Duration, Motion blur con su Shutter angle y Record live](/t/url-shot?url=%2F%23%2Ftool%2Flottie-digi-ad%3Fformat%3Dmp4%26options&width=1440&height=900&dpi=192&waitMs=2500&cropSelector=.video-params&walker=1&format=svg&dark=1&filename=exp-video-settings)
 
-**Quality** permite elegir Smaller file, Balanced o Best quality. **Advanced** abre **Codec**, **Frame rate**, **Rate mode** y **Hardware acceleration**. Cuando una herramienta tiene subtítulos, **Captions** permite elegir una **Embedded track** o un **Sidecar .vtt + .srt** junto al vídeo. Un enlace incluye la calidad, el códec, la frecuencia de fotogramas, la duración y el retraso de inicio como `vq`, `codec`, `fps`, `seconds` y `wait` ([Parámetros URL](/info/url-parameters.html)).
+Para una presentación, abre el menú Presentar en Lolly Design y elige **Exportar diapositivas como vídeo**.
 
-Las exportaciones de vídeo conservan su sonido. Una herramienta puede poner un **fondo musical** bajo el clip: un recurso de audio en bucle o recortado a la duración del clip, con fundidos, volumen y atenuación bajo el sonido del propio metraje. Las herramientas de grabación incorporan su audio en vivo al archivo.
+::: details Calidad, códecs, subtítulos y música
+- **Calidad** tiene Archivo más pequeño, Equilibrado y Mejor calidad. **Avanzado** tiene **Códec**, **Velocidad de fotogramas**, **Modo de tasa** y **Codificador**.
+- **Desenfoque de movimiento** (Desactivado, Calidad borrador, Estándar o Alto) difumina los movimientos rápidos y hace más lenta la exportación. **Ángulo de obturación** define cuánto.
+- **Grabar en directo** graba la vista previa de tu pantalla en tiempo real, si el navegador lo permite.
+- **Subtítulos** añade una **Pista incrustada**, o archivos **Independientes .vtt + .srt** junto al vídeo.
+- **Audio track** añade música que se repite o se detiene con el clip, con fundidos y un nivel. **Duck to** baja la música mientras el clip tiene sonido.
+- **Las diapositivas** duran cada una su propio tiempo, o la **Duración** cuando no lo tienen. La transición entre diapositivas se reproduce como un fundido.
 
-Un deck de Lolly Design que avanza por clics también puede exportarse como vídeo. **Export slides as video** en el menú Present abre la hoja de exportación en MP4. Cada diapositiva se reproduce durante su propio tiempo de permanencia, o durante la Duration de la hoja de exportación si no tiene uno. La transición del deck se reproduce entre diapositivas como un fundido. El documento no cambia.
+Cuando un navegador no puede crear MP4 o WebM, un enlace que pide uno te da el otro. Cuando una grabación larga pierde fotogramas o duración, el panel de exportación muestra el cambio. En un enlace, usa `vq`, `codec`, `fps`, `seconds` y `wait` ([Parámetros de URL](/info/url-parameters.html#motion-and-timed-documents)).
+:::
 
-**HTML** de un documento temporizado de Lolly Design, o de Snippet, es un reproductor en un solo archivo: controles de reproducción, desplazamiento y sonido sobre la animación, con sus fuentes compatibles, imágenes y sonido incrustados. El archivo se reproduce sin conexión. Una película de Lolly Design con escenas añade un menú de sus escenas. Una secuencia que contiene un clip de vídeo, Lottie o 3D aún no puede exportarse como HTML; exporta la secuencia como vídeo.
+::: details Una animación que se reproduce en un navegador
+**HTML**, desde un documento de Lolly Design con tiempos o desde Snippet, es un solo archivo con controles de reproducción, de posición y de sonido. Las fuentes, las imágenes y el sonido van dentro, y el archivo se reproduce sin conexión. Una película con escenas también tiene un menú. Una secuencia con un clip de vídeo, Lottie o 3D todavía no se puede exportar como HTML, así que exporta un vídeo.
+:::
+
+::: details Imágenes fijas de una composición con tiempos
+Una imagen fija de una línea de tiempo de [Sequence](/info/sequence-editor.html) es el fotograma del cabezal de reproducción. Mueve el cabezal al momento que quieres y exporta.
+
+Para obtener varias imágenes fijas, pon un número en **Fotogramas**, junto al tamaño, hasta 64. Lolly divide la secuencia en partes iguales y toma el centro de cada una.
+
+::: figure exporting-contact-sheet
+Cuatro fotogramas de una misma secuencia.
+:::
+
+PNG, JPG, WebP y SVG llegan en un ZIP: `<name>-01.png`, `-02.png` y así sucesivamente. PDF tiene una página por cada imagen fija. En un enlace, usa [`cuts=`](/info/url-export.html#contact-sheets).
+:::
+
+::: details Subtítulos para televisión
+Captions también exporta **TTML** y **SCC**, con las mismas palabras y los mismos tiempos que los archivos SRT y VTT.
+
+- **TTML** es el perfil de texto IMSC1.1 con una sola región abajo en el centro. No tiene color, fuente ni posición para cada subtítulo.
+- **SCC** tiene subtítulos CEA-608 pop-on en el canal 1, a 29,97 fotogramas por segundo con código de tiempo drop-frame. Cada subtítulo salta de línea a las 32 columnas y tiene 15 filas como máximo. Un carácter ajeno a los conjuntos CEA-608 detiene la exportación, y el mensaje muestra el carácter. Un subtítulo que no se puede cargar a tiempo empieza unos fotogramas tarde.
+
+Lolly no escribe subtítulos roll-up ni paint-on. SCC no se ha comprobado en una herramienta de emisión ni en un descodificador físico, así que prueba antes un archivo en tu propio sistema.
+:::
 
 ### Imágenes animadas
 
-**GIF** se reproduce en todas partes y sirve para chat y correo; ocupa más y tiene menos colores que el vídeo. **APNG** y **Animated WebP** conservan el color completo y la transparencia. **Lottie Ad** también exporta **Animated SVG**: fotogramas vectoriales con fotogramas clave CSS incrustados que escalan a cualquier tamaño y se reproducen en bucle en una pestaña del navegador o en un `<img>` sin códec. Su texto se convierte en contornos. Usa una frecuencia de fotogramas predeterminada menor porque cada fotograma pesa más que un mapa de bits. Todos estos formatos carecen de sonido.
+**GIF** se reproduce en todas partes y va bien para chats y correos, pero tiene pocos colores. **APNG** y **WebP animado** tienen todo el color y transparencia. Ninguno tiene sonido.
 
 ### Audio
 
-Algunas herramientas exportan solo sonido. **Lolly Voice Recorder** captura una toma de micrófono con un medidor de nivel en vivo y la guarda como **MP3**, **WAV**, **M4A (AAC)** u **Opus (WebM)**, codificada en tu dispositivo. `wav`, `mp3`, `m4a` y `opus` son identificadores de formato normales, así que una exportación de audio se puede compartir y controlar mediante scripts igual que un PNG.
+Lolly Audiogram graba tu voz, o toma un clip que añades, y guarda **MP3**, **WAV**, **M4A** u **Opus**. Recortar un WAV sin comprimir, con el volumen sin cambios y sin fundidos, conserva las muestras originales.
 
-El selector de recursos acepta muchos formatos de audio para un fondo musical, desde MP3 y FLAC hasta MIDI y módulos de tracker; [Formatos](/info/formats.html) los enumera.
+<!--i:eti-copy-->
+## Muchos archivos a la vez
+
+| Tienes | Usa |
+|---|---|
+| Una tabla con una fila por cada archivo | [Lolly Batch](/info/batch.html#make-many-versions-of-one-design) crea un ZIP con los archivos terminados |
+| Trabajo guardado en Proyectos | **Renderizar selección** o **Carpeta de renderizado** |
+| Un mismo cambio para varios diseños | [Lolly Multi-edit](/info/batch.html#edit-several-saved-designs-together) los abre uno junto a otro |
+
+::: details Herramientas con varias páginas
+Booklet, Print Sheet, Lolly Doc Studio y Lolly Markdown Slides exportan PNG, JPG, WebP y SVG como un archivo por página, en un ZIP. Print Sheet conserva el pliego completo y sus marcas de corte al DPI que definas. Battlecards, en la carpeta de código abierto `community`, convierte cada fila de una tabla en una página de un mismo PDF.
+:::
 
 <!--i:eti-palette-->
 ## Color y HDR
 
-Lolly lee todos los colores CSS modernos, calcula los colores de forma perceptual y escribe cada archivo en un espacio que un lector puede abrir: sRGB para pantallas, CMYK para impresión y Rec.2100 PQ para HDR ([El color en el motor](/info/colour-engine.html)). Un documento de Lolly Design configurado en **Wide colour / HDR** sigue sus propias reglas: consulta [Edición con gama de color amplia y HDR](/info/hdr-editing.html).
+Los archivos para pantalla usan sRGB y los de impresión usan CMYK. La tarjeta **HDR** hace más brillantes los colores de tu marca y el texto blanco en una pantalla HDR, y las zonas oscuras siguen oscuras. La tarjeta está desactivada por defecto.
 
-### Perfiles de color
+::: details HDR (colores brillantes)
+La tarjeta aparece con PNG, JPG, AVIF, TIFF, MP4 y WebM. Tiene cuatro controles deslizantes: **Blanco** (el punto más brillante, de 400 a 2000 nits), **Reach** (hasta qué tonos llega el brillo), **Dark lift** (`0` mantiene oscuros los tonos oscuros) y **Enfoque** (la riqueza del color).
 
-Las exportaciones se etiquetan con un perfil de color, para que las aplicaciones con gestión del color, como las de las imprentas, Photoshop y los navegadores, lean los colores tal como los viste. Las miniaturas y las vistas previas omiten la etiqueta para mantenerse pequeñas.
+El brillo se ve en Vista Previa, Vista rápida y Safari en dispositivos Apple, o en Chrome con un monitor HDR. En una pantalla SDR el archivo se ve normal.
 
-- **PNG y JPG** incluyen un perfil ICC **sRGB** incrustado, el espacio en el que se dibuja la vista previa. Los píxeles se etiquetan, no se vuelven a codificar.
-- **Print PDF (CMYK)** declara su condición de impresión en su *OutputIntent*, que indica a una imprenta cómo deben interpretarse sus tintas CMYK.
-- **Print TIFF (CMYK)** escribe píxeles DeviceCMYK sin etiquetar y registra la condición de impresión en sus metadatos TIFF. Un TIFF no puede incrustar un perfil de impresión, así que una fila **Embed** solo registra el nombre de ese perfil.
-- **TIFF (RGB)** es la versión sRGB sin comprimir para archivo o para editar y volver a importar. Ambos TIFF solo están disponibles en la aplicación de escritorio, porque los navegadores no pueden previsualizar un TIFF.
-- **SVG**, **EMF**, **EPS** y **DXF** son vectores sin perfil incrustado: los colores de SVG son sRGB, EMF y EPS usan RGB de dispositivo, **EPS (CMYK)** escribe DeviceCMYK y DXF usa AutoCAD Color Index. SVG, EPS y DXF convierten el texto en trazados de contorno. EMF mantiene el texto vivo y editable en Office y Google Slides y solo convierte en contornos los tramos que el formato no puede expresar. La opción **Outline fonts** del panel de exportación fuerza el uso de trazados en todas partes, como `_text=outline` en un enlace y `--text=outline` en la línea de comandos. SVG también reproduce las sombras de caja CSS, interiores y exteriores.
-
-::: details PDF/X-4 y tu propio perfil de impresión
-Lolly incluye un perfil CMYK, ajustado a los datos de caracterización FOGRA39 de Fogra y publicado bajo CC0, y convierte los colores mediante él para la condición de impresión predeterminada. El perfil no se incrusta porque es de la versión ICC 4.3 y PDF/X-4 acepta versiones hasta la 4.2. Por ello, una condición de impresión con nombre escribe el propósito de salida sin declarar conformidad con PDF/X-4.
-
-Carga tu propio perfil CMYK y elige su fila **Embed** en el control Colour profile. Se incrusta como *DestOutputProfile* del archivo, y el PDF declara conformidad con PDF/X-4 siempre que el resto del archivo lo permite. La condición de impresión que declara se lee de ese perfil: un nombre registrado cuando el perfil acredita uno, o `Custom` bajo el nombre del propio perfil.
-
-Tres cosas impiden la declaración de conformidad pero conservan el propósito de salida: las ilustraciones RGB que la pasada CMYK no pudo convertir, el texto de crédito `prov` en el margen de prueba (dibujado con una fuente estándar que no está incrustada) y una contraseña **Strong**, ya que PDF/X-4 prohíbe el cifrado. Todos los PDF también contienen metadatos PDF/X-4: cajas de página, XMP, un identificador de documento y un propósito de salida sRGB con su perfil.
+::: warning Muchas plataformas eliminan el HDR
+Una plataforma que guarda una copia nueva de lo que subes puede dejar la imagen oscura o deslavada. Usa HDR donde controles la pantalla o el sitio.
 :::
 
-### Tintas planas en cuatricromía
+En un enlace, usa `hdr=1`, o `hdr=1600-60-0-50` para Blanco, Reach, Dark lift y Enfoque. En la [línea de comandos](/info/cli.html), `--hdr=1` funciona con PNG y JPG. Para conservar los originales HDR mientras editas, consulta [Edición de color amplio y HDR](/info/hdr-editing.html). [Más sobre hdr](/info/url-parameters.html#more-on-hdr) enumera lo que contiene cada archivo.
+:::
 
-Un design system puede asignar a un color una tinta plana, como un color Pantone o HLC. El **Print PDF** imprime entonces ese color en una plancha propia. Lolly Demo asigna una tinta plana a cada color excepto a sus blancos, Sugar y Daylight, y a su negro, Void. Un Print PDF creado en Lolly Demo imprime la mayoría de los colores en planchas de tintas planas y el negro en la plancha negra.
+::: details Perfiles de color
+- **PNG y JPG:** sRGB, con un perfil incrustado.
+- **TIFF:** sRGB sin comprimir.
+- **Print PDF:** CMYK, con el estándar de imprenta en su intención de salida.
+- **Print TIFF:** píxeles CMYK, con el estándar de imprenta en los metadatos y sin perfil incrustado.
+- **SVG:** sRGB.
+- **EMF y EPS:** RGB del dispositivo. **EPS (CMYK)** es CMYK del dispositivo.
+- **DXF:** el índice de colores de AutoCAD.
 
-Para obtener un archivo solo en cuatricromía, marca **Print spot inks as process** en la tarjeta Profile del panel de exportación. Cada tinta plana se imprime entonces con cian, magenta, amarillo y negro, usando la composición CMYK que el design system asigna a ese color. Un color sin composición propia usa la conversión del perfil de imprenta, como cualquier otro color del diseño. El archivo tiene entonces solo las cuatro planchas de cuatricromía. La opción está desactivada de forma predeterminada. El panel muestra la casilla solo para **Print PDF** y solo cuando el design system asigna una tinta plana a algún color.
+Los dos formatos TIFF necesitan un ordenador, porque el navegador de un teléfono no puede mostrarlos.
 
-Un acabado no es una tinta. El estampado con foil, el relieve, el bajorrelieve, el barniz selectivo, el tacto suave, el troquelado, el hendido y la perforación conservan sus propias planchas con nombre cuando la casilla está marcada, porque imprimir un acabado en cuatricromía pondría su máscara negra en la página.
+SVG, EPS y DXF convierten el texto en contornos. EMF conserva un texto que Office y Google Slides pueden editar, salvo que marques **Fuentes de contorno**. En un PDF vectorial, el texto en contornos se puede seguir buscando y copiando. En un enlace, elige con [`_text`](/info/url-parameters.html#the-file). [El color en el motor](/info/colour-engine.html) explica cómo trabaja Lolly con el color.
+:::
 
-La tarjeta **Before you export** y `lolly preflight` cuentan las planchas que tendrá el archivo. Con la casilla marcada, cuentan las cuatro planchas de cuatricromía y las de acabados, e indican que las tintas planas se imprimen en cuatricromía y no añaden planchas. Con la casilla desmarcada, cuentan hasta una plancha por cada tinta plana que asigna el design system. Una tabla de tarifas calcula el precio a partir de esas cantidades, así que nunca cobra una plancha de tinta plana que el archivo no tendrá.
-
-El **Print TIFF** y el **EPS (CMYK)** no tienen planchas con nombre, así que imprimen todas las tintas en cuatricromía con la opción activada o sin ella. Para esos dos formatos, la tarjeta y `lolly preflight` cuentan las cuatro planchas de cuatricromía y ninguna plancha de tinta plana ni de acabado. Un acabado se incorpora a ellos como su máscara negra en la plancha negra, y la tarjeta lo indica como un error.
-
-Un enlace solicita el mismo archivo con `_spots=process`, la línea de comandos con `--spots=process`, el [servidor MCP](/info/mcp.html) con `spots: "process"` y la aplicación de terminal con su fila **Spot inks**. Nada sobre la opción se incorpora al archivo: solo cambian las tintas.
-
-### Acabados de impresión
-
-En **Print PDF**, elige **Finish** para crear una plancha de estampado o barniz selectivo. Aplícala a todo el diseño, a las zonas claras u oscuras o a un color. Ajusta la selección con **Threshold**.
-
-`_finish=foil:dark:50` · `--finish=foil:dark:50`
-
-### HDR (colores brillantes)
-
-La tarjeta **HDR** del panel de exportación aumenta el brillo de los diseños normales para pantallas HDR. Para conservar los originales HDR durante la edición, consulta [Edición con amplia gama de color y HDR](/info/hdr-editing.html).
-
-Una exportación normal es sRGB: un color de marca saturado tiene el mismo brillo que el blanco normal de la pantalla. Una pantalla HDR puede alcanzar más brillo. La tarjeta **HDR** intensifica los colores de tu marca y el texto blanco hacia el brillo máximo. Las zonas oscuras se mantienen oscuras.
-
-![La tarjeta HDR del panel de exportación, activada, con los controles White / Reach / Dark lift / Focus visibles debajo](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools%26format%3Dpng%26hdr%3D1%26options&width=1440&height=900&dpi=192&waitMs=2000&format=svg&cropSelector=.export-hdr&walker=1&dark=1&filename=exp-hdr-card)
-
-- **Formatos.** PNG, JPG, AVIF y TIFF. WebP es de 8 bits y no tiene una vía de decodificación HDR operativa, y los vectores y PDF no tienen modelo HDR.
-- **Desactivado de forma predeterminada**, porque cambia los píxeles. Marca la tarjeta o pasa `hdr=1` en un enlace para compartir.
-- **Los controles.** **White** (el límite de brillo máximo, de 400 a 2000 nits), **Reach** (hasta qué tonos se extiende el brillo), **Dark lift** (cuánto se aclaran los oscuros; `0` los mantiene oscuros) y **Focus** (cuánta riqueza de color conserva el aumento de brillo). Viajan como un solo valor: `hdr=1600-60-0-50` es White 1600, Reach 60, Dark lift 0 y Focus 50.
-- **Qué se escribe.** PNG recibe Rec.2100 PQ de 16 bits con un bloque `cICP`. JPG es un JPEG con mapa de ganancia ISO 21496-1: una imagen SDR normal con un mapa de ganancia añadido. AVIF recibe una caja `colr` reescrita. TIFF recibe píxeles PQ con un perfil ICC v4 generado que lleva una etiqueta `cicp`. TIFF se acopla sobre negro, porque el blanco es el código de 10.000 nits en PQ y pondría un halo alrededor de cada borde. El aumento sigue la luminosidad perceptual (OKLab) y conserva el tono, así que un verde de marca se vuelve más brillante, no verde menta.
-- **Dónde se ve el brillo.** En visores con gestión de color en una pantalla HDR: Preview, Quick Look y Safari en dispositivos Apple, o Chrome en un monitor HDR. Una pantalla SDR muestra una imagen normal.
-- **Desde el terminal.** `--hdr=1` con `--export=png` o `--export=jpg` escribe el mismo PNG y JPEG con mapa de ganancia en la [CLI](/info/cli.html) con los mismos codificadores del motor, sin navegador. Por ahora, AVIF y TIFF solo se exportan desde la web.
-
-::: warning Muchas plataformas eliminan la señal HDR
-Una plataforma que recodifica los archivos subidos puede dejar la imagen oscura o deslavada. Usa HDR donde controles el destino, como tu propio sitio, un videowall o un deck en una pantalla de alto brillo.
+::: details PDF/X-4 y tu propio perfil de imprenta
+Para un Print PDF que cumpla PDF/X-4, carga tu propio perfil CMYK y elige su fila **Embed** en la tarjeta **Perfil**. El perfil FOGRA39 que viene incluido convierte los colores pero no se incrusta, porque es una versión más reciente de la que acepta PDF/X-4. Una imagen RGB que no se haya podido convertir, **Detalles del sello** o una contraseña **Fuerte** también impiden declarar PDF/X-4. [Cuándo un Print PDF declara PDF/X-4](/info/url-export.html#when-a-print-pdf-claims-pdf-x-4) tiene los detalles.
 :::
 
 <!--i:eti-badge-check-->
-## Qué viaja con tu archivo
+## Qué se registra en el archivo
 
-Un archivo terminado puede tener varios registros. Algunos acompañan a los píxeles y desaparecen cuando el archivo se vuelve a guardar, se captura en pantalla o se eliminan sus metadatos. Dos marcas residen en los píxeles.
+Lolly añade registros de cómo se hizo el archivo. Abre **Declaraciones de contenido** en el panel de exportación para verlos y desmarca los que no quieras.
 
 ::: figure exporting-what-travels
-Dónde reside cada registro, si está activado de forma predeterminada y qué parámetro de enlace controla cada uno.
+Cada registro, su valor por defecto y su parámetro de enlace.
 :::
 
-El panel de exportación reúne **Licence**, **Source credits**, **Password**, **C2PA Credentials**, **Lolly Imprint** y **Durable credential** en un grupo **Content protection** que muestra solo las tarjetas que puede usar el formato elegido. El grupo se abre solo cuando un enlace o documento ya declara una licencia, o cuando una fuente necesita tu decisión. La tarjeta **Design system** permanece fuera del grupo, a la vista en cada exportación.
-
-![El grupo Content protection abierto en una exportación PNG, mostrando solo las tarjetas que le corresponden](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools%26format%3Dpng%26imprint%3D1%26options&width=1440&height=900&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=.export-protection&dark=1&filename=exp-content-protection)
-
-### Procedencia & marca de agua
-
-Cuando el formato tiene los campos, las exportaciones llevan **metadatos de procedencia**: el software, la fuente, el nombre de la herramienta y la línea de crédito de tu perfil, escritos en PNG iTXt, JPEG EXIF, la información de PDF, `<metadata>` de SVG o un comentario GIF. Solo registran la autoría. No se sube nada. Las herramientas **Experimental** también estampan una marca de agua visible. El anfitrión aplica la marca de agua, así que editar la herramienta no permite eliminarla.
-
-**Lolly Imprint** es una marca de agua invisible en los píxeles, **activada de forma predeterminada**. Sobrevive a la recompresión, así que una copia puede seguir reconociéndose como creada con Lolly. Es un indicio, no una garantía criptográfica, y no lleva datos personales. Se escribe en JPEG XL, PNG, JPG, WebP, AVIF, TIFF y BMP, y en las imágenes de trama que Lolly renderiza dentro de un PDF o PPTX, nunca en una imagen que hayas incrustado. Desmarca **Lolly Imprint** o pasa `imprint=0` para omitir el Imprint. Su supervivencia a la recodificación de AVIF aún no está calibrada. [Lolly Verify](/#/verify) detecta el Imprint en tu dispositivo; consulta [Lolly Imprint](/info/what-verify-checks.html#the-lolly-imprint).
-
-**Durable credential** escribe el id de Lolly en los píxeles mediante un modelo neuronal en el dispositivo, en el formato TrustMark, para que el vínculo «creado con Lolly» sobreviva a la eliminación de metadatos y a una recodificación, y pueda leerse con herramientas compatibles con TrustMark. Está **desactivada de forma predeterminada**, porque requiere una pasada neuronal por exportación y una descarga del modelo una sola vez. Abarca PNG, JPG, WebP, AVIF y TIFF. Márcala en el panel o pasa `durable=1`. Las aplicaciones de escritorio y móviles ocultan la tarjeta, porque sin conexión no tienen un origen del que obtener el modelo.
-
-**Licence.** Elige cómo pueden usar otros tu trabajo: *None (all rights reserved)* de forma predeterminada, CC0 1.0, Public Domain Mark 1.0 o una licencia Creative Commons 4.0 (BY, BY-SA, BY-NC, BY-NC-SA, BY-ND, BY-NC-ND). El nombre de la licencia y un enlace a su resumen se incorporan a los metadatos de licencia del archivo (EXIF, XMP y RIFF cuando el formato los tiene) y a su Content Credential. La opción se guarda con el documento y viaja en un enlace como `licence=`. Lolly escribe la licencia que elegiste. Lolly no comprueba ni hace cumplir las condiciones. Una herramienta con su propio campo de licencia, como Claim, conserva ese campo.
-
-### El registro del design system
-
-Una exportación registra el design system que creó el archivo: su nombre, la versión publicada a partir de la que se dibujó (cuando no es la versión de trabajo) y la [colourway](/info/colourways.html) con la que se dibujó. Cualquier otra opción de tema que declare un design system, como una densidad, se registra del mismo modo. Se omite la opción clara u oscura, porque la imagen ya muestra cuál se usó.
-
-**Ves el registro antes de que se escriba nada.** La tarjeta **Design system**, marcada de forma predeterminada, muestra las palabras exactas que llevará el archivo, como *Registra: Acme · Colourway: Beach*, y la descripción. El nombre de un design system es el que escribieron sus propietarios, y la tarjeta lo muestra tal como está escrito. Desmarca la tarjeta para omitir el registro en esa exportación. El panel de documento de Lolly Design enumera las mismas palabras bajo *Embedded in exports*.
-
-**La descripción indica la colourway junto a la herramienta.** Con la tarjeta marcada, *"Creado con https://lolly.tools : Chart"* pasa a ser *"Creado con https://lolly.tools : Chart (colourway Beach)"*. El nombre del design system permanece en el registro, no en la descripción. Una descripción sin nombre de herramienta, o una que la herramienta escribe a partir de sus propias entradas, no cambia. Una herramienta que ignora las colourways mediante `tokenAxes` no registra ninguna, y el crédito de la prueba PDF (la marca de impresión `prov`) sigue la misma regla.
-
-::: details Skills de marca, páginas de marca y empresas asociadas en el registro
-**Skills de marca que guiaron a un agente.** Cuando un agente creó la pieza e indicó las [skills de marca](/info/brand-skills.html) que leyó y siguió, el registro también enumera cada skill con su revisión, como *Guiado por: acme-brand 1.0*. Las palabras significan que la skill guio el trabajo. Lolly no comprueba la pieza frente a una skill. Solo la declaración del propio agente añade la lista. Actualmente es el argumento `brandSkills` de `lolly_render` del [servidor MCP](/info/mcp.html), así que una pieza creada en la aplicación o desde un enlace para compartir no lleva ninguna. La Content Credential contiene la lista como `brandSkills`, un único valor JSON con el id, el nombre, la revisión y el hash SHA-256 de cada skill. El paquete XMP y los metadatos SVG contienen el mismo valor como `lolly:BrandSkills`. Un PDF escrito a partir del registro recibe una palabra clave por skill. La descripción no cambia. El texto de una skill interna nunca se registra. Los mismos interruptores omiten la lista junto con el resto del registro: la tarjeta **Design system**, `_madewith=0`, `--no-madewith` y `madeWith: false`. Cuando el servidor MCP dibuja el archivo en un navegador (un PDF, un JPEG y los demás formatos que su vía sin navegador no puede escribir), los metadatos del propio archivo no contienen ninguna lista. En ese caso, solo una Content Credential puede contenerla. Pasa `c2pa` para conservar el registro. Sin una credencial, el renderizado advierte de que no se registraron las skills de marca.
-
-**La página de marca, cuando quien la publica lo activa.** Quien publica un design system puede optar por registrar la dirección de su [página de marca](/info/brand-page.html#lead-back-from-your-files) en las exportaciones. El ajuste es por design system y está desactivado de forma predeterminada. La tarjeta añade entonces la dirección a la misma línea, como *Registra: Acme · Colourway: Beach · Página de marca: https://acme.example/brand/acme/*. Desmarcar la tarjeta elimina la dirección junto con el resto. El registro contiene la dirección y nada más sobre la página. No cambia nada más en el archivo. Un design system sin dirección escribe el mismo archivo que antes.
-
-**La dirección no viaja con un paquete.** Un registro en un archivo firmado se interpreta como propio del firmante. Una dirección no debe activarse sola para alguien que no la eligió, y un paquete no debe poder dirigir los archivos de otras personas a una página que él elija. Un paquete `.lolly`, una copia o bifurcación de un design system, **Try these colours**, una copia de seguridad restaurada y un archivo de tokens facilitado para una sola ejecución llegan todos con el ajuste desactivado. Puedes activar el ajuste tú mismo, con una dirección que escribas. Un design system gestionado es la única excepción: conserva la dirección que su responsable estableció en los tokens de origen. [Dirigir a tu página desde tus archivos](/info/brand-page.html#lead-back-from-your-files) tiene los detalles.
-
-**La empresa asociada, en un programa de socios de Lolly Work.** Una pieza creada para una empresa asociada registra la empresa y su programa en la misma línea, como *Registra: Acme · Colourway: Beach · Socio: Northwind IT (Resellers, EMEA)*, con la revisión de los datos de la empresa en el archivo. El registro no contiene ninguna persona, datos de contacto, dirección ni moneda. Con el kit de socio de la empresa adjunto, la línea añade la revisión del kit, como *, revisión del kit 2*, y la credencial contiene el id y la revisión del kit, nunca sus colores ni sus reglas. Desmarcar la tarjeta elimina el socio junto con el resto del registro. Un PDF recibe la palabra clave *Socio: Northwind IT*, y [Lolly Verify](/info/what-verify-checks.html#partner) muestra el registro como **Partner** ([El registro del socio en los archivos](/info/manage/partner-programmes.html#the-partner-record-in-files)).
+::: details Elegir una licencia para tu trabajo
+**Licencia** empieza en *Ninguna (todos los derechos reservados)*. Puedes elegir CC0 1.0, la Public Domain Mark 1.0 o una licencia Creative Commons 4.0 (BY, BY-SA, BY-NC, BY-NC-SA, BY-ND o BY-NC-ND). El nombre de la licencia y un enlace a ella van en los metadatos del archivo y en su Content Credential. Lolly no comprueba las condiciones ni las hace cumplir. La elección se guarda con el documento. En un enlace, usa `licence=`. La herramienta Claim tiene su propio campo de licencia.
 :::
 
-**Volver a leer el registro.** [Lolly Verify](/#/verify) enumera el registro como **Design system** en los detalles de la credencial de un archivo y las skills de marca como **Guided by**. Una página de marca aparece por separado, como [el registro de una dirección por parte del firmante](/info/what-verify-checks.html#brand-page). *Recreate with these settings* vuelve a abrir la herramienta con la versión y la colourway registradas. El enlace se abre con el design system registrado cuando este dispositivo contiene uno con el mismo id y nombre; en caso contrario se abre con tu design system activo.
+::: details Procedencia y marca de agua
+**Metadatos.** Cuando el formato tiene esos campos, el archivo contiene el programa, el origen, el nombre de la herramienta y tu línea de crédito. No se sube nada.
 
-::: details Qué se escribe en cada lugar y qué ejecuciones omiten el registro
-| Dónde | Qué se escribe |
-|---|---|
-| Content Credential | `designSystem` (el id), `designSystemLabel`, `designVersion` y `themes` en la declaración `tools.lolly.export`, cada uno como valor de texto sin formato; `themes` es una lista JSON de las opciones. `brandPage` cuando quien publica lo activó |
-| PNG, JPEG, WebP y JXL | Los mismos valores como propiedades `lolly:` del paquete XMP del archivo, en el espacio de nombres `https://lolly.tools/ns/export/1.0/`. `lolly:BrandPage` cuando quien publica lo activó |
-| SVG | Las mismas propiedades `lolly:` dentro del bloque `<metadata>` |
-| PDF | Palabras clave como *Design system: Acme*, *Colourway: Beach* y, cuando quien publica lo activó, *Página de marca: https://acme.example/brand/acme/* |
-| Cada formato con un campo de descripción | La descripción, con la colourway junto a la herramienta |
+**Sello DRAFT.** Una herramienta experimental imprime un sello visible. Desmarca **Include DRAFT stamp** para dejarlo fuera.
 
-La tarjeta aparece solo cuando hay algo que registrar y el formato puede contener el registro. CSV, JSON, un archivo de calendario y otros formatos de texto o datos no contienen metadatos, y EPS, EMF, DXF y BMP no tienen ningún campo para el registro. HTML, Markdown y CSS contienen el registro solo en su Content Credential, así que para ellos la tarjeta no muestra ninguna línea de descripción y se oculta mientras **C2PA Credentials** está desactivado. Un campo que el design system no proporciona queda fuera del archivo.
+**Lolly Imprint.** Esta marca de agua invisible está activada por defecto en PNG, JPG, JPEG XL, WebP, AVIF, TIFF y BMP, y en las imágenes que Lolly dibuja en un archivo PDF o PowerPoint. Nunca se añade a una imagen tuya. Resiste la recompresión, así que [Lolly Verify](/#/verify) puede reconocer una copia. Es un indicio y no demuestra de dónde viene una imagen. No contiene datos personales. Desmarca **Lolly Imprint**, o usa `imprint=0`. No se ha medido si resiste en un AVIF recodificado. [Cómo funciona Imprint](/info/what-verify-checks.html#the-lolly-imprint)
 
-Un enlace para compartir desactiva el registro con `_madewith=0` ([Parámetros de URL](/info/url-parameters.html)). La línea de comandos acepta `--no-madewith`, `lolly_render` del [servidor MCP](/info/mcp.html) acepta `madeWith: false` y el panel de exportación de la aplicación de terminal tiene una fila **Design system**. La línea de comandos imprime en la salida de error estándar las palabras que lleva un archivo terminado, tanto para el renderizado de una herramienta como para cada archivo que `lolly run` exporta desde una sesión guardada de Lolly Design. Un renderizado MCP imprime las palabras junto al archivo. Ambos vuelven a leer las palabras del archivo. Un PNG que la línea de comandos dibuja sin navegador no lleva metadatos de archivo, así que su registro viaja solo en la credencial. Las utilidades en el dispositivo no añaden metadatos.
-
-Las ejecuciones sin tarjeta **Design system** omiten el registro: una ejecución de Lolly Batch, una carpeta exportada desde Projects y una exportación de una colección 3D, y en la aplicación de terminal un lote CSV, una exportación de una carpeta o selección de Projects y la vista que renderiza todo. Exporta un archivo desde la herramienta para registrar el design system.
+**Credencial duradera.** Esta segunda marca de agua usa el formato TrustMark, que otras herramientas pueden leer. Está desactivada por defecto, porque descarga un modelo una vez y hace más lenta cada exportación. Funciona con PNG, JPG, WebP, AVIF y TIFF en la aplicación web. En un enlace, usa `durable=1`.
 :::
 
-### Content Credentials (C2PA)
+::: details El registro del sistema de diseño
+El archivo registra el sistema de diseño, su versión publicada y la [combinación de color](/info/colourways.html), por ejemplo *Registra: Acme · Combinación de color: Beach*. La tarjeta **Sistema de diseño** de **Declaraciones de contenido** muestra las palabras exactas antes de exportar, y Lolly Design las enumera en *Incrustado en las exportaciones*. Desmarca la tarjeta para dejar fuera el registro. El nombre de un sistema de diseño puede ser el de un cliente, así que lee antes esas palabras.
 
-Las exportaciones pueden llevar **Content Credentials**: un manifiesto [C2PA](https://c2pa.org) firmado que registra qué creó el archivo, cuándo y dónde, vinculado a un hash de los bytes del archivo para que se pueda detectar cualquier edición posterior. Lolly escribe manifiestos estándar que cualquier lector C2PA puede inspeccionar.
+La descripción también tiene la combinación de color: *«Made with https://lolly.tools : Chart (Beach colourway)»*. La elección entre claro y oscuro no se registra.
 
-![La tarjeta C2PA Credentials, marcada, con la vigencia de la credencial junto a la casilla](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools%26format%3Dpng%26c2pa%3D30%26options&width=1440&height=900&dpi=192&waitMs=2000&format=svg&cropSelector=.export-c2pa%5Bdata-c2pa-only%5D&walker=1&dark=1&filename=exp-c2pa-card)
+[Lolly Verify](/#/verify) muestra el registro como **Sistema de diseño**. *Recrear con estos ajustes* vuelve a abrir la herramienta con la misma versión y la misma combinación de color. Si este dispositivo no tiene ese sistema de diseño, la herramienta se abre con el que tengas activo.
 
-- **Activado de forma predeterminada.** La tarjeta **C2PA Credentials** está marcada para casi todas las herramientas. Desmárcala para una exportación o pasa `c2pa=off` en un enlace. El archivo no tendrá entonces ninguna credencial, y un SVG que integre un diseño con credencial, como un logotipo del catálogo, también pierde la credencial de ese diseño. El Lolly Imprint y los demás metadatos del archivo se conservan. Una herramienta puede desactivarlo en su manifiesto.
-- **Formatos.** PDF (RGB y Print), PNG y APNG, JPG, GIF, SVG y SVGZ, TIFF (RGB y Print), WebP (estático y animado), AVIF, MP4, WebM, HTML, Markdown, CSS y los contenedores de audio MP3, WAV, M4A, OGG/Opus y FLAC. Un ZIP sella cada elemento compatible, que es como un Animated SVG recibe una credencial. MP4, AVIF y M4A usan la vinculación BMFF estándar y MP3 su correspondencia ID3v2, así que `c2patool` y otros lectores los verifican. WebM y OGG/Opus aún no tienen una correspondencia estándar, así que Lolly lleva el manifiesto como adjunto Matroska y como campo OpusTags, que comprueba el propio verificador de Lolly. Un SVGZ es un SVG comprimido. La especificación C2PA no define ninguna forma comprimida, así que la credencial se escribe en el SVG antes de comprimirlo. El verificador de Lolly lee el archivo tal como está; `c2patool` lee la misma credencial una vez descomprimido el archivo (`gunzip`). ICO, EPS, EMF, DXF, BMP, PPTX, los formatos de Office y los demás formatos de texto y datos no tienen contenedor C2PA.
-- **Qué registra.** La herramienta y la aplicación que crearon el archivo, la hora de firma y el entorno que exportó el archivo. Para una página de Lolly Design exportada como imagen, SVG o PDF, el renderizador que dibujó la página (`route` en la declaración `tools.lolly.export`: `gpu` para el renderizador de páginas por GPU, `operations` para las operaciones de dibujo escritas como vectores, `compatibility` para el propio renderizador del navegador) y la versión de ese renderizador (`renderer`: la receta GPU, `design-draw-v` y su versión, o `dom-to-image` y `dom-walker`). El [design system y la colourway](#the-design-system-record) mientras la tarjeta **Design system** esté marcada. Los ajustes activos: opciones de menú, números, interruptores y colores tal como están, y todo lo escrito (títulos, nombres, notas, enlaces y fechas) solo como huella, para que las palabras no estén en el archivo. Se omiten los campos vinculados al perfil, los controles inactivos, las versiones del navegador y los detalles del sistema operativo. Tu nombre y correo aparecen como autor solo cuando **Use my details to create** está activado en Settings → Preferences → Your details. Las fuentes que coloca una exportación viajan como ingredientes. Cada imagen de la página que lleva una Content Credential propia se registra como componente de la página, con esa credencial y cualquier tipo de fuente de IA que declare. Esto ocurre en PNG, JPEG, WebP, AVIF, TIFF, SVG o PDF, y en GIF, APNG, WebP animado, MP4 o WebM cuando la imagen se dibuja en al menos un fotograma del intervalo exportado. La única imagen que modifica una herramienta como Darkroom, Filter o Asset Export se registra en cambio como origen del archivo, abierta primero y seguida de lo que la herramienta hizo con ella. Otros ingredientes son [obras acreditadas](#source-credits) como emoji y [melodías guardadas](/info/generated-music.html#what-a-track-records) en una exportación de vídeo o audio. Cada melodía guardada incluye su nombre, la licencia cuando la melodía registra una, el SHA-256 de su receta, la versión del motor y su clasificación como contenido algorítmico. El creador de una melodía guardada (el nombre de perfil con el que se guardó) se añade solo mientras **Use my details to create** está activado, como tu propio nombre. Solo entonces el panel de exportación muestra al creador antes de exportar.
-- **Una aprobación, cuando se registró.** Un archivo aprobado mediante [Lolly Work](/info/work-approvals.html#review-an-exported-file) puede llevar un segundo registro firmado sobre esta credencial: el id de aprobación, la fecha de la decisión y el resumen criptográfico del archivo revisado. No contiene nombres, correos, grupos, comentarios ni nombres de cadenas. Está marcado de forma predeterminada en el diálogo de solicitud y puede desmarcarse para una solicitud o desactivarse para una instancia. Registra que un firmante declaró una decisión. No afirma que el trabajo cumpla ninguna norma.
-- **Qué se le pidió hacer, para un archivo creado a partir de una [intención](/info/visual-intent.html#what-goes-in-the-file).** El propósito, la superficie, la herramienta, el idioma, las versiones de las reglas y del vocabulario y el resumen criptográfico de la intención. La ocasión, el público, la región y el prompt son solo huellas, salvo que la persona o el agente que ejecuta ese renderizado pida registrar las palabras del prompt. Solo un renderizado que partió de una intención lleva este registro. La ejecución indica qué registró, y el registro puede omitirse.
-- **Qué ven los destinatarios.** Las herramientas C2PA, como las aplicaciones de Adobe, `c2patool` y contentcredentials.org/verify, leen el manifiesto y muestran la declaración. Lolly firma con una clave creada en tu dispositivo, no con un certificado de una lista de confianza, así que los visores indican una credencial *no verificada*. La estructura y la evidencia de manipulación son válidas, pero nadie avala al firmante. Para cambiarlo, registra una **identidad verificada** en Settings → Preferences → Content Credentials; consulta [Identidad de Content Credentials](/info/content-credentials-identity.html).
-- **Comprobar un archivo.** Suelta cualquier archivo en [Lolly Verify](/#/verify), o ejecuta `lolly validate <file>`, para obtener un informe en el dispositivo que empieza indicando si Lolly creó el archivo y si ha cambiado desde entonces. Lolly Verify también examina más allá de la credencial; consulta [Qué comprueba Lolly Verify](/info/what-verify-checks.html).
-- **Privacidad.** La clave de firma se crea para la exportación y nunca sale de tu dispositivo. La declaración contiene solo lo que ya llevan los metadatos de procedencia. Las utilidades de privacidad que transforman tus propios archivos no añaden ninguna credencial, y *Lolly Strip Hidden Data* elimina un manifiesto C2PA como cualquier otro metadato. El generador de música firma cada descarga WAV o M4A. La credencial registra que el generador de música de Lolly creó la pista y la licencia de la música, CC BY 4.0, con su crédito ([Qué registra una pista](/info/generated-music.html#what-a-track-records)).
-- **Interacciones.** Un PDF protegido con contraseña no puede llevar Content Credentials en ninguno de los dos niveles. La credencial se añade al final, sobre los bytes terminados, después de los DPI, EXIF, el perfil de color, los metadatos PDF/X y las marcas de impresión.
+Estas exportaciones dejan fuera el registro: Lolly Batch, una carpeta exportada desde Proyectos y una colección 3D, y en la aplicación de terminal un lote CSV, una exportación de Proyectos y la vista que lo renderiza todo. Exporta un archivo desde la herramienta para registrar el sistema de diseño.
 
-### Créditos de las fuentes
+En un enlace, usa `_madewith=0` para dejar fuera el registro. En la línea de comandos, usa `--no-madewith`. Con el servidor MCP, usa `madeWith: false`.
+:::
 
-Una exportación que coloca el trabajo de otra persona registra esa fuente en la credencial. El caso habitual es un emoji del conjunto de emoji elegido: la obra, su creador, la licencia, de dónde proceden los bytes exactos y qué cambió viajan con el archivo. El texto en una herramienta cuya plantilla es un SVG conserva los emoji del propio sistema, así que ahí no se acredita nada. Antes de descargar, la fila **Source credits** indica qué exigen las fuentes para la entrega. Tras la descarga, la fila vuelve a leer los bytes entregados antes de indicar que los créditos están en el archivo. Una licencia que te exige elegir, como la de un glifo CC BY-SA recoloreado que vas a compartir, recibe una tarjeta con las opciones. La descarga nunca se bloquea. [Derechos creativos y créditos](/info/creative-rights.html) contiene la redacción, las licencias revisadas y lo que sigue siendo tuyo.
+::: details Skills de marca, páginas de marca y empresas socias en el registro
+**Skills de marca.** Cuando un agente enumera los [skills de marca](/info/brand-skills.html) que ha seguido, el registro tiene cada uno con su revisión, por ejemplo *Guiado por: acme-brand 1.0*. Lolly no comprueba la pieza con un skill. La lista solo viene del argumento `brandSkills` del [servidor MCP](/info/mcp.html), así que una pieza hecha en la aplicación no tiene ninguna. El texto de un skill interno nunca se registra. Un PDF o JPEG del servidor MCP conserva la lista solo en su Content Credential, así que pasa `c2pa` para esos archivos.
+
+**Página de marca.** Quien publica un sistema de diseño puede añadir al registro la dirección de su [página de marca](/info/brand-page.html#lead-back-from-your-files). El ajuste está desactivado por defecto, y un sistema de diseño copiado o importado llega con él desactivado. Un sistema de diseño gestionado conserva la dirección que puso quien lo gestiona.
+
+**Empresa socia.** Una pieza de un programa de socios de Lolly Work registra la empresa, el programa y la revisión de los datos de la empresa, por ejemplo *Socio: Northwind IT (Resellers, EMEA)*, y la revisión de su kit para socios. No registra ninguna persona, datos de contacto, dirección ni moneda. Consulta [El registro del socio en los archivos](/info/manage/partner-programmes.html#the-partner-record-in-files).
+
+Desmarca la tarjeta **Sistema de diseño** para dejar todo esto fuera.
+:::
+
+::: details Dónde guarda cada formato el registro del sistema de diseño
+- **Content Credential:** `designSystem`, `designSystemLabel`, `designVersion`, `themes`, `brandSkills` y `brandPage` en la aserción `tools.lolly.export`.
+- **PNG, JPEG, WebP y JXL:** los mismos valores como propiedades `lolly:` en el paquete XMP, en el espacio de nombres `https://lolly.tools/ns/export/1.0/`.
+- **SVG:** las mismas propiedades `lolly:` en el bloque `<metadata>`.
+- **PDF:** palabras clave, como *Design system: Acme* y *Colourway: Beach*.
+
+HTML, Markdown y CSS guardan el registro solo en su Content Credential. CSV, JSON, los archivos de calendario, EPS, EMF, DXF y BMP no pueden guardar un registro, así que la tarjeta no aparece. Un PNG que la línea de comandos dibuja sin navegador guarda el registro solo en su Content Credential.
+:::
+
+::: details Content Credentials (C2PA)
+Una Content Credential es un registro [C2PA](https://c2pa.org) firmado de qué creó el archivo y cuándo. Un cambio posterior en el archivo se muestra como un registro roto. La tarjeta **C2PA** está marcada en casi todas las herramientas. Desmárcala, o usa `c2pa=off` en un enlace, para dejar fuera la credencial. Un SVG pierde entonces también la de cualquier imagen que contenga. Lolly firma en tu dispositivo, y la clave nunca sale de él.
+
+**Formatos.** PDF, PNG, APNG, JPG, GIF, SVG, SVGZ, TIFF, WebP, AVIF, MP4, WebM, HTML, Markdown, CSS, MP3, WAV, M4A, OGG, Opus y FLAC, y cada uno de ellos dentro de un ZIP. ICO, EPS, EMF, DXF, BMP, PowerPoint, los formatos de Office y los demás formatos de texto y de datos no pueden llevar ninguna. Solo Lolly Verify puede leer la credencial en archivos WebM, OGG y Opus. Los demás lectores necesitan que un SVGZ se descomprima antes.
+
+**Qué registra una credencial**
+
+- La herramienta, la aplicación y la hora, y qué renderizador dibujó una página de Lolly Design.
+- El [sistema de diseño y la combinación de color](#the-design-system-record).
+- Tus ajustes. Las opciones de menú, los números, los interruptores y los colores se registran tal como son. Los títulos, los nombres, las notas, los enlaces y las fechas que escribes se registran solo como huellas digitales, así que nadie puede leer las palabras en el archivo.
+- Tu nombre y tu correo como autor, solo si **Usar mis datos para crear** está activado en **Ajustes → Preferencias → Tus datos**.
+- Las imágenes de la página que tienen su propia credencial, y cualquier origen de IA registrado en ellas. En Darkroom, Filter y Lolly Asset Export, la imagen se registra como el original.
+- Las [obras con crédito](#source-credits), como los emoji, y los [temas guardados](/info/generated-music.html#what-a-track-records) en una exportación de vídeo o de audio. El autor de un tema solo se registra si **Usar mis datos para crear** está activado.
+- En un clip cortado de [una grabación](/info/batch.html#start-from-a-recording): el nombre del archivo y la huella digital de la grabación, y el inicio y el final del corte. Las palabras, los hablantes y la carpeta quedan fuera.
+- [Una aprobación](/info/work-approvals.html#review-an-exported-file) de Lolly Work, si se registró: su ID, la fecha y la huella digital del archivo revisado. No tiene nombres, correos ni comentarios.
+- En un archivo creado a partir de una [intención](/info/visual-intent.html#what-goes-in-the-file): la finalidad, la herramienta y el idioma. La petición es una huella digital, salvo que la persona o el agente que lanza el renderizado pida registrar las palabras.
+
+**Qué ven los demás.** Las apps de Adobe, `c2patool` y contentcredentials.org/verify pueden leer la credencial. Muestran a quien firma como *no verificado*, porque la clave se creó en tu dispositivo. Para firmar con una [identidad verificada](/info/content-credentials-identity.html), inscríbete en **Ajustes → Preferencias → Content Credentials**.
+
+Para comprobar un archivo, suéltalo en [Lolly Verify](/#/verify) o ejecuta `lolly validate <file>`. Un PDF con contraseña no puede llevar una credencial. Las utilidades que cambian un archivo tuyo no añaden ninguna.
+:::
+
+::: details Créditos de la fuente
+Cuando un diseño usa la obra de otra persona, como un conjunto de emoji, la credencial registra la obra, su autor, la licencia y lo que ha cambiado. La fila **Créditos de la fuente** de **Declaraciones de contenido** muestra lo que pide cada fuente antes de que descargues. Después de la descarga, Lolly lee el archivo para confirmar los créditos. Cuando una licencia te deja elegir, una tarjeta muestra las opciones. Lolly nunca bloquea la descarga. En una herramienta dibujada como un solo SVG, los emoji vienen de tu dispositivo y no llevan crédito. [Derechos creativos y créditos](/info/creative-rights.html) enumera las licencias.
+:::
 
 <!--i:eti-lock-->
 ## Protección con contraseña
 
-Lolly crea dos tipos de bloqueo, ambos en tu dispositivo. La tarjeta **Password** del panel de exportación configura los dos.
+Para un PDF o un ZIP, abre **Contraseña** en **Declaraciones de contenido** y escribe una contraseña. Para un archivo confidencial, elige **Strong: Encrypted AES-256**. **Weak: Simple Password** solo evita que alguien lo abra por casualidad.
 
-![La tarjeta Password desplegada en una exportación PDF, con el campo de contraseña y los dos niveles de bloqueo](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code%3Furl%3Dhttps%3A%2F%2Flolly.tools%26format%3Dpdf%26password%3Ddemo%26options&width=1440&height=900&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=.export-pdfpass&dark=1&filename=exp-pdf-password)
+::: details Qué protege cada bloqueo
+- **PDF débil:** RC4 de 40 bits, para un PDF RGB sin marcas de impresión ni sangrado. La contraseña debe ser ASCII sin más, y solo cuentan los 32 primeros caracteres.
+- **PDF fuerte:** AES-256 (PDF 2.0), para cualquier PDF, incluidos los Print PDF y los PDF de un ZIP de Batch. Un Print PDF conserva su CMYK, sus marcas y su intención de salida, pero no puede declarar PDF/X-4.
+- **ZIP:** una exportación ZIP, una carpeta de Proyectos o un lote. La contraseña bloquea todos los archivos de dentro, con ZipCrypto (débil) o AES-256 (fuerte). Un PDF que vaya dentro también se bloquea con AES-256.
 
-**Una contraseña de apertura de PDF** tiene dos niveles una vez que escribes una contraseña:
+Una contraseña vacía significa que no hay bloqueo. Lolly nunca escribe en un enlace una contraseña que has tecleado. Un enlace con `?password=` funciona una vez, y Lolly quita la contraseña de la dirección ([más sobre password](/info/url-parameters.html#more-on-password)).
 
-- **Weak**: RC4 de 40 bits, para `pdf` RGB sin marcas de impresión ni sangrado y contraseñas en ASCII simple. Una contraseña con otros caracteres pasa a Strong, porque los lectores no pueden abrir un archivo bloqueado así en este nivel. Solo cuentan los primeros 32 caracteres.
-- **Strong**: AES-256 (PDF 2.0). También se aplica a los Print PDF y a cada PDF dentro de un ZIP de lote. Un Print PDF bloqueado con Strong conserva su CMYK, sus marcas y su propósito de salida, pero elimina la declaración PDF/X-4.
-
-::: warning Weak disuade, pero no protege
-Usa **Strong** para un archivo confidencial.
+Para poner una contraseña a un enlace compartido, consulta [Compartir un enlace](/info/using.html#the-link).
 :::
 
-**Un ZIP bloqueado** cubre una exportación ZIP, una descarga de carpeta de Projects o un lote, con una contraseña en dos niveles: **Weak** (ZipCrypto, disuasorio) o **Strong** (AES-256). La contraseña protege cada elemento. Cualquier PDF dentro también se bloquea por separado con AES-256, así que sigue bloqueado después de descomprimir el ZIP. La solicitud aparece cuando empieza la descarga. Una contraseña en blanco significa que no hay bloqueo.
+<!--i:eti-link-->
+## Copiar, compartir o enviar
 
-**Una contraseña escrita queda fuera de los enlaces en ambos niveles.** Si un archivo llega a través de un enlace `?password=`, Lolly lee el valor y lo elimina de la dirección al instante. Un enlace que solicita un bloqueo que su archivo no puede contener no escribe ningún archivo e indica por qué (consulta [`password`](/info/url-parameters.html)).
+- <!--i:photos--> **Copiar** pone el archivo en el portapapeles. Si un navegador no puede copiar imágenes, Lolly descarga el archivo.
+- <!--i:folder--> **Keep editable** guarda el diseño en Proyectos, para que puedas cambiarlo más adelante.
+- <!--i:link--> **Compartir** crea [un enlace o un archivo .lolly](/info/using.html#sharing-your-work).
+- <!--i:upload--> **Enviar a** pone el archivo en un servicio que has conectado, como Google Drive.
+- <!--i:layers--> **More ways to save and reuse** tiene **Save to Projects folder…**, **Save output to Assets** y **Make many versions**.
 
-**Un enlace para compartir protegido con contraseña** pide al destinatario una contraseña antes de abrirse. El estado del enlace se cifra con AES-256 mediante una clave derivada de la contraseña (PBKDF2). Solo viaja el texto cifrado, y el descifrado ocurre en el navegador del destinatario. El servidor que sirve el enlace nunca ve la contraseña ni el diseño. Actívalo en el diálogo **Share**. Un enlace cifrado se abre solo en Lolly, nunca como imagen incrustada. Consulta [Modo URL](/info/url-mode.html).
+::: details Enlaces de Google Drive, Nextcloud, S3, Dropbox y OneDrive
+Después de enviar un archivo, **Crear un enlace para compartir** crea un enlace en ese servicio sin volver a subirlo. **Compartir a través de tu nube**, en el diálogo para compartir, envía un archivo `.lolly` y crea su enlace a la vez. El panel muestra quién puede abrir el enlace y cuándo caduca.
 
-<!--i:eti-monitor-->
-## En un teléfono
+Para dejar de compartir, abre **Enlaces que has compartido** en el diálogo para compartir. Un enlace de Nextcloud puede tener una contraseña y una fecha de caducidad. Un enlace de S3 dura de 1 a 7 días, y no puedes detenerlo antes. Lolly no guarda en ningún servidor una copia del archivo ni tu inicio de sesión. [Privacidad](/info/privacy.html#every-network-request-the-app-can-make) enumera lo que recibe cada servicio.
+:::
 
-Los controles de exportación están tras el botón flotante **Export**, que abre el panel **Export**: los mismos formatos, tamaño, copia, descarga y opciones para compartir, adaptados al uso táctil.
+::: details Aprobaciones y entrega con Lolly Work (opcional)
+Una [organización que usa Lolly Work](/info/organisation.html) puede elegir los formatos y los ajustes que ven sus miembros. Cuando un archivo necesita aprobación, **Solicitar aprobación** sustituye a **Descargar**.
 
-<!--i:eti-code-->
-## Ids de formato para enlaces y la CLI
+Lolly Work también puede entregar un archivo en destinos S3, WebDAV y HTTP, con pasos de aprobación, comprobantes y un registro de auditoría. Esa entrega envía el archivo al servicio de la organización. Una descarga normal se queda en tu dispositivo. Quienes gestionan una instancia pueden leer la [guía de entrega](/info/work-delivery.html) y [Batch y automatización de la CLI](/info/cli-automation.html#organisation-jobs-with-lolly-work).
+:::
 
-Estos son los valores del parámetro de URL `format=` y de la opción de CLI `--export=` (consulta [Parámetros de URL](/info/url-parameters.html) y [CLI](/info/cli.html)). El menú de una herramienta muestra solo los formatos que esa herramienta puede crear.
-
-| Tipo | Ids |
-|---|---|
-| Trama | `png` · `jpg`/`jpeg` · `webp` · `avif` · `jxl` · `jxl-lossless` · `tiff` (RGB TIFF) · `cmyk-tiff` (Print TIFF) · `bmp` · `ico` |
-| Vector | `svg` · `svgz` (SVG comprimido con gzip) · `emf` · `wmf` · `eps` · `eps-cmyk` (EPS CMYK) · `dxf` (archivo de corte) |
-| Página y documento | `pdf` · `pdf-cmyk` (Print PDF) · `pptx` (PowerPoint) · `docx` (Word) · `odt` (OpenDocument Text) · `idml` (InDesign) · `penpot` (archivo de diseño de Penpot) · `scorm` (paquete de curso, un ZIP) |
-| Movimiento | `gif` · `apng` (Animated PNG) · `webp-anim` (Animated WebP) · `svg-anim` (Animated SVG) · `webm` · `mp4` · `lottie` (dotLottie) · `premiere-xml` (Premiere XML + medios) |
-| Audio | `wav` · `mp3` · `m4a` · `aac` · `opus` · `ogg` · `flac` |
-| Texto y datos | `html` · `md` · `txt` · `json` · `csv` · `ics` · `vcf` · `srt` · `vtt` · `ttml` · `scc` · `css` · `scss` · `gpl` (paleta GIMP) |
-| Paquetes y archivos agrupados | `zip` · `rpm` y `tar.gz` (el renderizado sellado en un paquete Linux) |
-
-Algunos ids proceden del propio código de exportación de una herramienta: `ase` (Adobe Swatch Exchange, de Lolly Palette Lab) y `exr` y `hdr` (imágenes de trama de alto rango dinámico, de Lolly Darkroom). **Convert Font** escribe `ttf`, `otf` y `woff` a partir de un archivo de fuente que tú proporcionas, así que un enlace solo no da a la herramienta nada que renderizar.
+::: details Identificadores de formato para enlaces y la CLI
+En un enlace, usa `format=png`. En la [línea de comandos](/info/cli.html), usa `--export=png`. [Enlaces que hacen algo al abrirse](/info/url-export.html#every-format-value) enumera todos los valores. La línea de comandos también acepta `svgz`, `wmf`, `bmp`, `aac`, `ogg` y `flac`, y los formatos de paquete `rpm` y `tar.gz` ponen el archivo en un paquete de Linux.
+:::

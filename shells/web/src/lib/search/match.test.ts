@@ -8,7 +8,8 @@
  * fold is the single normalization (diacritics, combining marks, ß) and is
  * idempotent; scoreHaystack is AND-across-tokens (one missed token zeroes the
  * item), sums each token's best field weight, and doubles a word-boundary
- * prefix hit; CJK matches as a plain substring (no segmentation, deliberate).
+ * prefix hit; CJK matches as a plain substring. Splitting Japanese and Chinese into
+ * words has its own suite (words.test.ts).
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -76,7 +77,7 @@ test('scoreHaystack: per-token best field wins; score sums across tokens', () =>
   assert.equal(scoreHaystack(FIELDS, tokenize('compress device')), 8);
 });
 
-test('scoreHaystack: CJK substring matches without segmentation', () => {
+test('scoreHaystack: a CJK token matches as a plain substring', () => {
   assert.ok(scoreHaystack([{ text: '颜色工具', weight: 1 }], ['色工']) > 0);
 });
 

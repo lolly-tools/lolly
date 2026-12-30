@@ -1,8 +1,8 @@
 # Lolly și Figma
 
-_Ultima verificare: 28 septembrie 2026._
+Lolly face fișierele repetitive care urmează un design, cum ar fi aceeași postare, același ecuson sau același diapozitiv cu alt text. Figma se potrivește mai bine pentru proiectarea și prototiparea unei aplicații.
 
-Dacă designerii tăi lucrează în Figma, această pagină spune ce face Figma și nu face Lolly și unde preia Lolly munca repetitivă.
+_Ultima verificare: 28 septembrie 2026._
 
 <!--i:eti-award-->
 ## Ce face Figma mai bine
@@ -19,7 +19,7 @@ Ambele îți permit să aranjezi text, forme și imagini pe un canvas și să lu
 
 Lolly transformă un design într-un [instrument reutilizabil cu reguli](/info/create-a-tool.html). Instrumentul rulează în browser sau în CLI. Primește intrări dintr-un link, un script sau o grilă de lot. Un șablon servește atât unei persoane care editează un fișier, cât și unei echipe care creează multe.
 
-![Canvasul deschis al Lolly Design, cu Import a design în meniul Lolly din bara de unelte](/info/shots/design.svg)
+![Un afiș de festival deschis în Lolly Design](/info/shots/design.svg)
 
 O [colaborare privată](/info/collaborate.html) conectează direct două dispozitive, fără cont și fără să fie nevoie de internet într-o rețea comună. Lolly folosit independent randează offline. Content Credentials sunt activate implicit pentru exporturile acceptate și le poți dezactiva.
 

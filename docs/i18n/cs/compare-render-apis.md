@@ -1,8 +1,8 @@
 # Lolly a vykreslovací API
 
-_Poslední kontrola: 5. listopadu 2026._
+Lolly vytváří obrázky ze šablon na tvém vlastním počítači, v CI nebo na serveru, který máš pod kontrolou. Můžeš ji použít místo hostovaného API, jako je Bannerbear nebo Placid. Kroky popisuje [Přejdi z hostovaného renderovacího API](/info/work-move-from-render-api.html).
 
-Pokud generuješ obrázky ze šablon přes API, tato stránka říká, co se změní, když tuto tvorbu spustíš na vlastním zařízení, v CI nebo na serveru, který ovládáš. [Přechod z hostovaného vykreslovacího API](/info/work-move-from-render-api.html) uvádí postup.
+_Poslední kontrola: 5. listopadu 2026._
 
 <!--i:eti-award-->
 ## Co hostovaná vykreslovací API zvládají lépe
@@ -19,11 +19,11 @@ Pokud ti takové uspořádání vyhovuje, jsou tyto služby dobrou volbou.
 <!--i:eti-home-->
 ## Co ti dává vlastní hosting
 
-- **Tvůj obsah zůstává ve tvých systémech.** Vstupy, assety a výstupy jsou na infrastruktuře, kterou sis vybral. Vykreslování na zařízení nebo v CI nepotřebuje žádnou službu.
-- **Pravidla jsou v nástroji.** Barvy, písmo, loga a uzamčené vstupy pocházejí z tvého [designového systému](/info/brand-studio.html), takže volající může měnit jen to, co dovolíš. [Lolly Work](/info/compare.html#what-runs-where) uplatňuje viditelnost nástrojů a zásady vstupů na každý požadavek.
-- **Všude stejný nástroj.** Nástroj vykresluje ze stejných vstupů na notebooku, v úloze CI nebo na serveru. Lidé mohou stejný nástroj upravovat v aplikaci.
-- **Záznamy máš u sebe.** [Potvrzení o vykreslení](/info/work-renders.html#evidence-and-identity), auditní záznam a Content Credentials tam, kde nakonfiguruješ podpisovou identitu.
-- **Otevřený zdrojový kód bez účtování podle využití.** Provozuješ kód a platíš jen za svou infrastrukturu.
+- **Tvůj obsah zůstává ve tvých systémech.** Vstupy, assety a výstupy se ukládají na infrastruktuře, kterou si zvolíš. Vykreslování na zařízení nebo v CI žádnou službu nepotřebuje.
+- **Pravidla jsou v nástroji.** Barvy, písmo, loga a zamčené vstupy pocházejí z tvého [designového systému](/info/brand-studio.html), takže volající může změnit jen to, co dovolíš. [Lolly Work](/info/compare.html#what-runs-where) uplatňuje na každý požadavek viditelnost nástrojů a pravidla vstupů.
+- **Všude stejný nástroj.** Nástroj vykresluje ze stejných vstupů na notebooku, v úloze CI i na serveru. Lidé mohou stejný nástroj upravovat v aplikaci.
+- **Záznamy zůstávají u tebe.** [Potvrzení o vykreslení](/info/work-renders.html#evidence-and-identity), auditní záznamy a Content Credentials tam, kde nastavíš podpisovou identitu.
+- **Open source a bez počítadla.** Kód provozuješ ty a platíš jen za vlastní infrastrukturu.
 
 Přebíráš práci, kterou tyto služby dělají za tebe. Trvalý server potřebuje trvalou databázi a úložiště výstupů. Nástroje vyžadující prohlížeč potřebují pracovní proces Chromium. [Instalace Lolly Work](/info/work-install.html) popisuje obojí.
 

@@ -170,9 +170,11 @@ async function corpus(): Promise<Corpus[]> {
   ] });
   const dir = new URL('../community/design/templates/', import.meta.url);
   // Pull quote carries a portrait, which takes the browser route, so it is not in this corpus.
+  // Text that shrinks to fit takes the browser route too, so the starters are compared at their set sizes.
+  // A starter page that holds a picture is recorded as not admitted.
   for (const file of ['title.json', 'poster.json', 'slide-deck.json', 'social-profile-kit.json', 'meeting-background.json']) {
     const t = JSON.parse(await readFile(new URL(file, dir), 'utf8')) as { values: { boxes: Row[] } };
-    for (const f of designFrames(t.values)) list.push({ name: `template/${file.replace('.json', '')}#${f.id}`, frameId: f.id, rows: t.values.boxes, scales: [1] });
+    for (const f of designFrames(t.values)) list.push({ name: `template/${file.replace('.json', '')}#${f.id}`, frameId: f.id, rows: t.values.boxes.map(({ fitText: _fit, ...row }) => row as Row), scales: [1] });
   }
   return list;
 }
@@ -242,7 +244,7 @@ test('Design PNG: the GPU route against the browser renderer, with metadata and 
       const legacy = await exportIn(page, c.frameId, 'png', 'legacy', opts);
       const gpu = await exportIn(page, c.frameId, 'png', 'ops', opts);
       const chosen = routeOf(gpu.logs);
-      if (!/GPU page renderer/.test(chosen?.[1] ?? '')) {
+      if (!/drawn by the GPU page renderer/.test(chosen?.[1] ?? '')) {
         pages.push({ page: c.name, scale, admitted: false, reason: chosen?.[1] ?? 'no route line' });
         t.diagnostic(`${c.name} x${scale}: not admitted (${chosen?.[1]})`);
         continue;

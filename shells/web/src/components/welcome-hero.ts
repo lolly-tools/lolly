@@ -49,7 +49,7 @@ import { markWelcomeDismissed } from '../lib/welcome-gate.ts';
 import { overlayAbsorbsPopstate } from '../lib/overlay-back.ts';
 import type { OneColourHost, OneColourResult } from '../lib/design-system/one-colour.ts';
 import { previewSpecimenColour, welcomeSpecimenMarkup } from './welcome-specimen.ts';
-import { setPendingStarterColour } from '../lib/starter-poster-fixture.ts';
+import { setPendingStarterColour } from '../lib/starter-colour.ts';
 
 /** Who the greeting is for: a shipped design system to try, or a blank install to brand. */
 export type WelcomeAudience = 'demo' | 'blank';

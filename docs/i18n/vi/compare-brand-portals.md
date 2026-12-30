@@ -1,8 +1,8 @@
 # Lolly và các cổng thương hiệu
 
-_Định vị cập nhật: 31 tháng 10 năm 2026. Ví dụ về khả năng của nhà cung cấp được kiểm tra: 28 tháng 9 năm 2026._
+Bạn có thể dùng Lolly cùng cổng thương hiệu mà tổ chức đã có, như Bynder, Frontify, Marq hoặc Brandfolder. Cổng giữ các tài nguyên đã duyệt, còn mọi người tạo tệp mới trong Lolly. Lolly Work bổ sung đăng nhập, duyệt và quy tắc trên máy chủ của riêng bạn.
 
-Nếu tổ chức của bạn giữ tài nguyên đã phê duyệt trong Bynder, Frontify, Marq hoặc Brandfolder, trang này so sánh cổng đó với Lolly kết hợp Lolly Work. Trang đề cập cách mọi người tìm tài nguyên thương hiệu và cách họ tạo tệp mới từ chúng.
+_Định vị cập nhật: 31 tháng 10 năm 2026. Ví dụ về khả năng của nhà cung cấp được kiểm tra: 28 tháng 9 năm 2026._
 
 <!--i:eti-folder-shared-->
 ## Giữ cổng hiện có của bạn

@@ -7,22 +7,22 @@ Semakan ini meliputi Lolly sahaja. Jika organisasi anda menjalankan Lolly Work, 
 <!--i:eti-clock-->
 ## Lihat ia berfungsi, dalam sepuluh saat
 
-Buka [`/verify`](/#/verify) dan lepaskan fail pada halaman. Tiada muat naik, tiada akaun dan tiada penantian untuk pelayan. Di sini ia menyemak [ribut Queensland yang dijana](/info/ai-stance.html) daripada Pendirian AI Kami: imej yang dijana Gemini, yang dibuka, ditandakan dan ditukar oleh Lolly. Setiap lencana ditentukan pada peranti, daripada bait fail itu sendiri.
+Buka [`/verify`](/#/verify) dan lepaskan fail pada halaman. Tiada muat naik, tiada akaun dan tiada penantian untuk pelayan. Di sini ia menyemak [ribut Queensland yang dijana](/info/ai-stance.html) daripada Pendirian AI Kami: imej yang dijana Gemini, yang dibuka, ditandakan dan ditukar oleh Lolly. Segala yang terdapat dalam hasilnya ditentukan pada peranti, daripada bait fail itu sendiri.
 
-![Lolly Verify pada skrin selebar telefon - imej ribut, keputusan Made with Lolly berwarna hijau serta lencana bukti kelayakan utuh dan bait tidak berubah yang disusun di bawahnya](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=440&height=1500&dpi=192&waitMs=6000&waitSelector=.valid-steps&walker=1&format=svg&rasterDpi=96&cropSelector=.valid-top&dark=1&filename=cc-verify-mobile)
+![Lolly Verify pada telefon. Gambar ribut itu dibuat dengan Lolly, bertandatangan dan tidak berubah, serta diisytiharkan sebagai buatan AI](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=440&height=1500&dpi=192&waitMs=6000&waitSelector=.valid-steps&walker=1&format=svg&rasterDpi=96&css=.vf-body%7Bdisplay%3Anone%21important%7D&cropSelector=.valid-result&dark=1&filename=cc-verify-mobile)
 
-Keputusan terdiri daripada sekumpulan kecil lencana, setiap satu fakta yang bebas:
+Enam jawapan dipaparkan dahulu, dan setiap satu disemak secara berasingan:
 
-- <!--i:lock--> **Made with Lolly**: bukti kelayakan utuh *dan* merekodkan eksport Lolly.
-- <!--i:seal--> **The credential is intact**: manifes C2PA yang ditandatangani dapat dihuraikan dan tandatangan dakwaannya sendiri dapat disahkan.
-- <!--i:hash--> **The bytes have not changed**: cincangan fail masih sepadan dengan apa yang ditandatangani. Ubah satu piksel dan lencana ini berubah.
-- <!--i:sparkle--> **GEN AI**: mesin menghasilkan piksel ini, dan fail menyatakannya. Lolly membaca semula pengisytiharan itu dan bukannya menyembunyikan fakta tersebut.
+- <!--i:seal--> **Bukti kelayakan**: tandatangannya sah dan bait tidak berubah sejak fail ditandatangani. Ubah satu piksel dan jawapan ini berubah.
+- <!--i:sliders--> **Dibuat dengan**: perisian yang direkodkan dalam fail. Di sini, penjana Google dan Lolly.
+- <!--i:sparkle--> **AI**: fail mengisytiharkan bahawa mesin yang membuat gambar itu.
+- <!--i:document--> **Lesen**, **Data peribadi** dan **Kandungan tersembunyi**: tiada apa-apa ditemui dalam fail ini.
 
-Seluruh sejarah dibawa bersama fail. Sembilan langkah kekal di sini: lima yang direkodkan Google semasa menjana dan meletakkan tera air pada imej, kemudian empat yang direkodkan Lolly semasa membuka, menandakan dan menukar salinan pada halaman ini. Lolly Verify membacanya terus daripada bait dan melukisnya sebagai garis masa.
+Seluruh sejarahnya ada dalam fail. Terdapat sembilan langkah di sini: lima direkodkan oleh Google semasa menjana imej dan meletakkan tera air padanya, kemudian empat direkodkan oleh Lolly semasa membuka, menanda dan menukar format salinan di halaman ini. Buka **Credential journey** untuk melihatnya sebagai garis masa.
 
-![Sejarah perubahan yang dibaca semula oleh Lolly Verify daripada imej ribut - lima langkah direkodkan oleh Google, kemudian empat oleh Lolly, berakhir dengan WebP pada halaman ini](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=1440&height=1400&dpi=192&waitMs=6000&walker=1&format=svg&cropSelector=.valid-steps&dark=1&filename=ai-stance-change-history)
+![Sejarah perubahan yang dibaca semula oleh Lolly Verify daripada imej ribut - lima langkah direkodkan oleh Google, kemudian empat oleh Lolly, berakhir dengan WebP pada halaman ini](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=1440&height=1400&dpi=192&waitMs=6000&walker=1&format=svg&waitSelector=.valid-steps&drive=click%3A.valid-steps%20%3E%20summary%3Bwait%3A600&css=.valid-steps-list%7Bmax-height%3Anone%21important%7D.valid-steps%7Bpadding%3A16px%7D&cropSelector=.valid-steps&dark=1&filename=ai-stance-change-history)
 
-Semakan di bawah ialah jaminan di sebalik demo itu, dan setiap satu boleh dihasilkan semula. [Content Credentials](/info/content-credentials-identity.html) menerangkan setiap keputusan.
+Semakan di bawah ialah jaminan di sebalik demo itu, dan setiap satu boleh dihasilkan semula. [Content Credentials](/info/content-credentials-identity.html) menerangkan setiap hasil.
 
 <!--i:eti-globe-->
 ## Dalam pelayar anda, tiada alat diperlukan
@@ -38,10 +38,11 @@ Semakan di bawah ialah jaminan di sebalik demo itu, dan setiap satu boleh dihasi
 ::: details Apa lagi yang mungkin anda lihat dalam tab Network
 Sesetengah ciri hanya mengakses rangkaian apabila anda menggunakannya, dan setiap satu kelihatan dalam tab yang sama:
 
-- menambah **Google Font** dalam Lolly Design System Setup mengambil satu keluarga fon itu daripada Google, selepas dialog persetujuan yang menyatakannya, sekali, sebelum pengambilan pertama;
-- mengklik **pratetap profil mesin cetak ICC** mengambil profil itu daripada daftar awam ICC di color.org;
-- memainkan **radio** terbina dalam pilihan menstrim daripada stesen;
-- memasukkan lokasi dalam **Meeting Planner** mencari tempat itu di perkhidmatan geopengekodan open-meteo untuk koordinat dan zon waktunya, sekali bagi setiap bandar (jawapan disimpan pada peranti anda), dan medan menyatakannya di tempat anda menaip;
+- menambah **Google Font** dalam Lolly Design System Setup mengambil satu keluarga fon itu daripada Google, selepas dialog persetujuan, yang ditunjukkan sekali sahaja, sebelum pengambilan pertama;
+- mengklik **pratetap profil cetakan ICC** mengambil profil itu daripada daftar awam ICC di color.org;
+- memainkan **radio** terbina dalam yang bersifat pilihan menstrim daripada stesen;
+- memasukkan lokasi dalam **Meeting Planner** mencari tempat itu pada perkhidmatan geokod open-meteo untuk mendapat koordinat dan zon waktunya, sekali bagi setiap bandar (jawapan disimpan pada peranti anda), dengan nota pada medan tempat anda menaip;
+- melihat tempat dalam **Lolly Street Map** yang bukan salah satu daripada dua belas pusat bandar yang disertakan memuat turun bahagian peta itu daripada openfreemap.org, sekali bagi setiap kawasan (disimpan pada peranti anda), dengan nota pada medan Bandar;
 - **Lolly URL Screenshot** memuatkan alamat yang anda taip, dan anda melihatnya berlaku.
 
 Alat yang mengisytiharkan keupayaan rangkaian hanya boleh mengambil daripada hos yang dibenarkan dalam manifesnya, dan semakan itu menyekat akses apabila gagal. Tiada alat yang diedarkan hari ini mengisytiharkan keupayaan itu, jadi Content-Security-Policy yang dikuatkuasakan pelayar mengehadkan senarai di atas kepada hosnya. [Dasar privasi](/info/privacy.html) mempunyai jadual kanonik bagi semua ini, termasuk trafik instans terurus seperti penyegaran dasar dan pelaporan yang didayakan.
@@ -50,7 +51,7 @@ Alat yang mengisytiharkan keupayaan rangkaian hanya boleh mengambil daripada hos
 <!--i:eti-code-->
 ## Dari terminal
 
-**6. Titik akhir render menjawab dengan data awam sahaja.** Satu ciri pelayan yang meletakkan input yang ditaip ke dalam URL, render pautan terus, aktif di sini. [Dasar privasi](/info/privacy.html) menyatakan maknanya untuk input yang anda masukkan ke dalam pautan.
+**6. Titik akhir render menjawab dengan data awam sahaja.** Satu-satunya ciri pelayan yang meletakkan input yang ditaip ke dalam URL, iaitu render melalui pautan terus, aktif di sini. [Dasar privasi](/info/privacy.html) menerangkan maksudnya bagi input yang anda letakkan dalam pautan.
 
 ```bash
 curl -s -o /dev/null -w '%{http_code}\n' 'https://lolly.tools/tool/qr-code.svg?url=test'
@@ -111,14 +112,14 @@ CA memang menyimpan keadaan kerja jangka pendek: baldi had kadar menyimpan kunci
 <!--i:eti-flask-->
 ## Dikuatkuasakan oleh ujian
 
-Semakan sumber di atas bukan audit sekali sahaja: ia ditetapkan dalam suit ujian, jadi ia tidak boleh merosot secara senyap. [`tests/no-trackers.test.ts`](https://github.com/lolly-tools/lolly/blob/main/tests/no-trackers.test.ts) menyemak senarai nama penjejak yang lebih panjang daripada imbasan di atas dan menggagalkan binaan jika:
+Semakan sumber di atas juga ada dalam suit ujian. [`tests/no-trackers.test.ts`](https://github.com/lolly-tools/lolly/blob/main/tests/no-trackers.test.ts) menyemak senarai nama penjejak yang lebih panjang daripada imbasan di atas dan menggagalkan binaan jika:
 
 - sebarang SDK analitik atau penjejakan muncul di mana-mana dalam sumber yang diedarkan yang diimbasnya, merentas kod apl, enjin, pelayan, sambungan dan pek alat;
 - sebarang penyelesai DNS-over-HTTPS pihak ketiga muncul dalam sumber itu;
 - log pengeluaran CA muncul semula, dalam sumber **atau** berkas pelayan yang dijana;
 - dasar privasi kehilangan pernyataan yang diwajibkan undang-undang (pengawal yang dinamakan, asas undang-undang, hak untuk mengadu).
 
-Jalankannya sendiri dalam klon (Node 22.18 atau lebih baharu; fail ini tidak memerlukan `pnpm install`):
+Jalankan sendiri dalam klon (Node 22, 24 atau 26; fail ini tidak memerlukan `pnpm install`):
 
 ```bash
 node --test tests/no-trackers.test.ts

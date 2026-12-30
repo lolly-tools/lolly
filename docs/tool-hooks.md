@@ -38,7 +38,7 @@ Async results are time-boxed. Each budget below is how long the runtime waits fo
 ::: timeline
 - <!--i:star--> **The tool opens: `onInit`, 5 seconds.** Runs once and seeds computed values.
 - <!--i:sliders--> **Each edit: `onInput`, 2 seconds.** Runs after every input change, with the changed input's `id` and `value`.
-- <!--i:download--> **An export starts: `beforeExport`, 5 seconds.** Adjust the node or call host APIs before the file is drawn. Receives `{ node, format, opts, host }`. If your template's frame clock declares `stillPose`, an SVG, PDF or other still that reads the page poses the tool at `t` 0 and freezes its loop before this hook runs. A raster calls the clock after this hook ([the frame clock](/info/tool-rendering.html#canvas-tools-readiness-the-frame-clock-and-gpu-rendering)).
+- <!--i:download--> **An export starts: `beforeExport`, 5 seconds.** Adjust the node or call host APIs before the file is drawn. Receives `{ node, format, opts, host }`. If your template's frame clock sets `stillPose`, an SVG, PDF or other still that reads the page poses the tool at `t` 0 and freezes its loop before this hook runs. A raster calls the clock after this hook ([the frame clock](/info/tool-rendering.html#canvas-tools-readiness-the-frame-clock-and-gpu-rendering)).
 - <!--i:document--> **The tool makes the file itself: `exportStill` or `exportFile`, 10 seconds.** `exportStill` makes a raster still the 8-bit page render cannot make, such as a 16-bit or HDR PNG, OpenEXR or Radiance. It receives `opts` with depth, HDR, size and DPI and returns `{ bytes, mime }`, or `null` to let the normal path draw that format. `exportFile` is the transform path for on-device utilities ([Assets and file utilities](/info/tool-files.html#producing-output-the-exportfile-hook-privacy-on-device)).
 - <!--i:check--> **The export ends: `afterExport`, 5 seconds.** Runs after the file is made, for cleanup and chaining. Receives `{ node, format, blob, host }`.
 :::
@@ -56,14 +56,14 @@ When a hook overruns, the runtime applies nothing at first, but the hook keeps r
 | `lang` | The language the tool is rendering in, such as `de`; `en` when none is set. |
 | `view` | Local presentation choices, when the shell sets any (below). |
 | `canvasSize` | The size the tool is being made at, `{ width, height }` in CSS pixels (engine v1.293, [below](#when-the-canvas-size-changes)). |
-| `report(patch, { ready })` | `onInit` and `onInput` only: publish an intermediate patch before the hook finishes. A report is ignored once a newer run has started. In `onInit`, `{ ready: true }` tells a view that shows partial renders that the document can be shown as it stands (engine v1.228). |
+| `report(patch, { ready })` | `onInit` and `onInput` only: publish an intermediate patch before the hook finishes. A report is ignored once a newer run has started. In `onInit`, `{ ready: true }` lets a view that shows partial renders show the document as it stands (engine v1.228). |
 | `progressive` | `onInit` only: `true` when a view is showing reported patches as they arrive, so a partial render is worth sending. |
 
 `onInput` also gets `id` and `value`, the input that changed. Four reserved ids mark runs the runtime starts itself: `'__view'` (a view change, below), `'__tokens'` (a theme or colourway change, below), `'__canvasSize'` (a change of canvas size, below) and `'__emoji'`, which runs when the emoji set changes for a tool that drew emoji itself through `host.emoji.renderSvg`, `host.emoji.renderText` or `host.text.layoutRuns`.
 
 ### Put a message under an input
 
-A hook can tell the person something about one input: the contrast is too low, the quiet zone is too small. The result carries the reserved key `inputNotices` (engine v1.358), and the shell shows each message under the control that causes the problem, so the artwork stays free of warnings.
+A hook can tell the person something about one input: the contrast is too low, the quiet zone is too small. The result has the reserved key `inputNotices` (engine v1.358), and the shell shows each message under the control that causes the problem, so the artwork stays free of warnings.
 
 ```js
 function onInput({ model }) {
@@ -77,14 +77,14 @@ function onInput({ model }) {
 ```
 
 - **Shape.** One entry per input id: `{ tone, text }`, with `tone` one of `info`, `warning` or `error`. `null`, or no entry, means that input has no notice.
-- **Replace or keep.** A result that carries `inputNotices` replaces the whole set, so `{ inputNotices: {} }` clears every notice. A result without the key leaves the notices as they were. A hook with several return paths should state the key on each path, or a fixed problem keeps its message.
+- **Replace or keep.** A result with `inputNotices` replaces the whole set, so `{ inputNotices: {} }` clears every notice. A result without the key leaves the notices as they were. A hook with several return paths should include the key on each path, or a fixed problem keeps its message.
 - **Plain text.** The text is shown as text, never as markup. Line breaks become spaces and anything past 240 characters is cut.
 - **Unknown ids.** An entry for an id the tool does not declare, or an entry of the wrong shape, is left out and logged once.
-- **Budgets.** Notices follow the patch they arrive in: a late `onInit` or `onInput` result still sets them unless a newer run has started, and `report()` may carry them.
-- **Where they go.** Nowhere but the screen. A notice is not an input value and not an extra: the template cannot print one, and none travels in a link, a session, an export, a credential or a `.lolly` file.
+- **Budgets.** Notices follow the patch they arrive in: a late `onInit` or `onInput` result still sets them unless a newer run has started, and `report()` may include them.
+- **Where they go.** Notices appear only on screen. A notice is not an input value and not an extra: the template cannot print one, and none is included in a link, a session, an export, a credential or a `.lolly` file.
 - **Reserved id.** No input may have the id `inputNotices`. A manifest that declares one is refused.
 
-The web app draws the line under the control, reads the text out as the control's description and marks a folded section that holds a notice with a dot. The command line prints one line per notice on stderr after a render. A tool that relies on the key declares `"engineVersion": "^1.358.0"`; an older shell would treat the key as an ordinary extra and show nothing.
+The web app draws the line under the control, reads the text out as the control's description and marks a folded section that contains a notice with a dot. The command line prints one line per notice on stderr after a render. A tool that relies on the key sets `"engineVersion": "^1.358.0"`; an older shell would treat the key as an ordinary extra and show nothing.
 
 <!--i:eti-palette-->
 ## Reacting to the view and the design system
@@ -117,7 +117,7 @@ Never return a colour under the id of a declared colour input. Writing that id r
 
 People choose the size of what they make, such as a 1080 x 1920 story, an A4 page or a 3:1 banner. Engine v1.293 passes that size to every hook as `ctx.canvasSize`, a `{ width, height }` in CSS pixels at 96 per inch. An A4 page arrives as 793.7 x 1122.5. When nobody asked for a size, the size is the manifest's `render.width` x `render.height`. The web app reads the size from the export size fields, the CLI from `--width`, `--height` and `--unit`, the TUI from its Export panel and the MCP server from the request. Each converts with the engine's `canvasSizeOf`, so every shell hands a tool the same numbers for the same request. Templates read the same size as `{{@canvasSize.width}}` and `{{@canvasSize.height}}` ([Templates and rendering](/info/tool-rendering.html#the-template-template-html)).
 
-A tool whose layout follows the canvas shape declares `"render": { "followsCanvasSize": true }`. When the size changes, the runtime runs `onInput` with `id: '__canvasSize'`, then repaints, so the live canvas shows the layout the export writes. As with `'__view'` and `'__tokens'`, the patch from that run can update computed extras but cannot write declared inputs. The size never reaches the saved inputs, undo, links or collaboration. A tool without the key renders as before: the runtime records the size for the tool's next ordinary run, and nothing re-runs or repaints. Declaring the key needs `"engineVersion": "^1.293.0"`.
+A tool whose layout follows the canvas shape sets `"render": { "followsCanvasSize": true }`. When the size changes, the runtime runs `onInput` with `id: '__canvasSize'`, then repaints, so the live canvas shows the layout the export writes. As with `'__view'` and `'__tokens'`, the patch from that run can update computed extras but cannot write declared inputs. The size never reaches the saved inputs, undo, links or collaboration. A tool without the key renders as before: the runtime records the size for the tool's next ordinary run, and nothing re-runs or repaints. The key needs `"engineVersion": "^1.293.0"`.
 
 ```js
 function layout(model, size) {
@@ -131,11 +131,11 @@ function onInit({ model, canvasSize }) { return layout(model, canvasSize); }
 function onInput({ model, canvasSize }) { return layout(model, canvasSize); }
 ```
 
-Do not declare hidden `width` and `height` inputs to get the size. The web shell writes into inputs with those ids, but the size then travels in links and undo, and the CLI warns that `--width` and `--height` shadow them. The export hooks see `ctx.canvasSize` and also `ctx.opts.width` and `ctx.opts.height`, the export's own size. The two can differ: a batch row or a caller can ask for a size the canvas was never set to. [Lolly Logo Wall](/#/tool/logo-wall) is the reference tool. It lays the wall out for the canvas's shape, and again in `beforeExport` only when the export's shape differs.
+Do not declare hidden `width` and `height` inputs to get the size. The web shell writes into inputs with those ids, but the size is then saved in links and undo, and the CLI warns that `--width` and `--height` shadow them. The export hooks see `ctx.canvasSize` and also `ctx.opts.width` and `ctx.opts.height`, the export's own size. The two can differ: a batch row or a caller can ask for a size the canvas was never set to. [Lolly Logo Wall](/#/tool/logo-wall) is the reference tool. It lays the wall out for the canvas's shape, and again in `beforeExport` only when the export's shape differs.
 
 ### Showing what an empty colour input draws
 
-A colour input whose `default` is empty can stay empty, and the tool then picks the colour. Certificate's Ink follows the design system's text colour, and Timezone's Text override follows the theme. In the web app's sidebar an empty colour input shows a neutral pattern and the word **Automatic**, and its picker offers a way back to empty. The same holds for an input whose `default` links a token the active design system does not have: the value stays empty, the tool draws its own fallback and the field reads **Automatic**. Gradient reports its fallback colours this way. A hook can say which colour the tool draws there by returning `autoColors`, keyed by input id:
+A colour input whose `default` is empty can stay empty, and the tool then picks the colour. Certificate's Ink follows the design system's text colour, and Timezone's Text override follows the theme. In the web app's sidebar an empty colour input shows a neutral pattern and the word **Automatic**, and its picker offers a way back to empty. The same is true for an input whose `default` links a token the active design system does not have: the value stays empty, the tool draws its own fallback and the field reads **Automatic**. Gradient reports its fallback colours this way. A hook can report the colour the tool draws there by returning `autoColors`, keyed by input id:
 
 ```js
 return {
@@ -147,7 +147,7 @@ return {
 };
 ```
 
-`value` is the colour the tool draws while that input is empty. Work it out as if the input were empty even when the person has set a colour, so the picker's "Follow the design system" choice shows the colour the input returns to. `source: 'design-system'` makes the field read "Design system" and announce "Ink: follows the design system (Liquorice)". Without the key the field reads "Automatic". Leave `value` out when the template decides the colour later, as Lolly Chart's palette slots do. The field then keeps the neutral pattern. `autoColors` is an ordinary extra: the template never needs to read the value, and other shells ignore the key. [Lolly Certificate](/#/tool/certificate) is the reference tool.
+`value` is the colour the tool draws while that input is empty. Work it out as if the input were empty even when the person has set a colour, so the picker's "Follow the design system" choice shows the colour the input returns to. `source: 'design-system'` makes the field read "Design system" and announce "Ink: follows the design system (Liquorice)". Without the key the field reads "Automatic". Leave `value` out when the template sets the colour later, as Lolly Chart's palette slots do. The field then keeps the neutral pattern. `autoColors` is an ordinary extra: the template never needs to read the value, and other shells ignore the key. [Lolly Certificate](/#/tool/certificate) is the reference tool.
 
 <!--i:eti-camera-->
 ## Live input
@@ -179,7 +179,7 @@ Keep `onFrame` cheap. It is not time-boxed, but the runtime drops a frame while 
 
 Set `render.capture` to give the tool a **record** button. The button captures the person's microphone, camera or screen to a file, as the audio and video counterpart of the `file` transform path. There are four modes:
 
-- `"audio"` - **microphone only**, for a voice note. The first press is a sound check. A tool that declares an `onLevel` hook draws the levels in its own template; for any other tool the shell draws a level bar and coaching tips over the stage.
+- `"audio"` - **microphone only**, for a voice note. The first press is a sound check. A tool with an `onLevel` hook draws the levels in its own template; for any other tool the shell draws a level bar and coaching tips over the stage.
 - `"video"` - **camera only, silent**, with no microphone track.
 - `"av"` - **camera and microphone**, for a talking-head recorder. Use it rather than `"video"` when the clip needs sound. The shell also mounts a coaching display for audio level and background noise.
 - `"screen"` - **display capture** (engine v1.54). The shell mounts a Screenshot and Record pair. The browser's own picker chooses the screen, window or tab, so the tool never sees a target it was not given.
@@ -205,7 +205,7 @@ function onLevel({ level, model, host }) {
 - `rms` - loudness from 0 to 1, the value a level bar follows.
 - `peak` - the instantaneous peak, from 0 to 1.
 - `dbfs` - the peak in decibels: `0` is clipping and `−∞` is silence.
-- `clipping` - true while the peak sits at the "too hot" threshold, about 0.99.
+- `clipping` - true while the peak is at the "too hot" threshold, about 0.99.
 - `t` - the sample's time.
 
 Engine v1.19 adds four optional background-noise cues. Check for them first, because a shell that does not compute spectral levels leaves them `undefined`:
@@ -231,7 +231,7 @@ Engine **v1.150**. Name an audio or video input and a text input, and the shell 
 }
 ```
 
-- **`source`** - the id of the `asset` input holding the clip. While it is empty the button is disabled and says why.
+- **`source`** - the id of the `asset` input with the clip. While it is empty the button is disabled and shows the reason.
 - **`target`** - the id of the `longtext` or `text` input the result is written into. One write, so one undo.
 - **`format`** - `"srt"` (the default) or `"vtt"` for numbered subtitle cue blocks or `"words"` for the plain spoken text, one cue per line with no timestamps.
 - **`auto`** - the optional id of a `boolean` input. While it is on, a freshly recorded or picked clip is processed with no click. The consent sheet still appears the first time the model is not on the device.
@@ -280,7 +280,7 @@ Keep fetches inside the hook budgets above, return extras the template can print
 <!--i:eti-box-->
 ## Portability and isolation
 
-`host.*` is the only surface every shell guarantees.
+`host.*` is the only API every shell guarantees.
 
 - **Stay away from `window`, `document`, `fetch` and `localStorage`.** Hooks are loaded with `new Function` and `host` injected as closure scope, so in a browser shell those globals are reachable. Using them ties your tool to browser shells, breaks headless rendering in the CLI and rules out strict Worker execution. The `onFrame` canvas pattern above is a browser-only exception. The [Threat Model](/info/threat-model.html#trust-boundaries) explains that this injection is a portability rule, not a security sandbox.
 - **No module imports.** Hooks are loaded as one source string, so `import` does not work.
@@ -291,7 +291,7 @@ A built-in tool can set `isolate: true` in its manifest (engine v1.105 and later
 
 Do not set the flag by hand. `node scripts/tool-isolation.ts --verify --write` sets it only when both checks pass: the hooks use none of the page-only globals a Worker lacks (`document`, `window`, `Image` and the like), and `lolly smoke` renders the tool byte for byte the same in the page and in a worker thread. A tool that later gains a page dependency fails `--verify` and loses the flag.
 
-The flag is a request. A sideloaded or remote tool always runs its hooks in strict isolation, whatever its manifest says, and refuses to run when isolation is unavailable.
+The flag is a request. A sideloaded or remote tool always runs its hooks in strict isolation, whatever its manifest sets, and does not run when isolation is unavailable.
 
 ### Shared helper regions (`community/_shared/`)
 
@@ -312,7 +312,7 @@ New `host.*` APIs arrive in minor engine versions, are never removed and are opt
 
 - [`host.images`](/info/host-api.html#host-images) - decode, resize and re-encode images on the device. Read the result's `mime`, `width` and `height` instead of assuming the request was honoured.
 - [`host.geom`](/info/host-api.html#host-geom) - exact vector geometry on SVG path strings: booleans, offset, stroke, simplify and measurement. Failures are returned, never thrown.
-- [`host.text.fontUrl`](/info/host-api.html#host-text) - resolve a font family the host knows to a file for `host.text.toPath()`, with the `variations` a variable face needs. It resolves `null` when no file is found, so keep your `<text>` fallback.
+- [`host.text.fontUrl`](/info/host-api.html#host-text) - resolve a font family the host has to a file for `host.text.toPath()`, with the `variations` a variable face needs. It resolves `null` when no file is found, so keep your `<text>` fallback.
 - [`host.calc`](/info/host-api.html#host-calc) - work out spreadsheet formulas on the device, with `evaluate`, `table` and `functions`. Sales Quote (`quote`, in the `community` folder and not listed on lolly.tools) is the reference tool.
 - [`host.audio.loudness`](/info/host-api.html#host-audio) and `host.audio.align` - EBU R128 loudness of a clip, and the offset between two recordings of one event. Both are optional members of `host.audio`, so check for each one.
 

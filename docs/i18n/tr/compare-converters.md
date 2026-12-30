@@ -1,8 +1,8 @@
 # Lolly ve çevrimiçi dosya dönüştürücüler
 
-_Son denetim: 28 Eylül 2026._
+Lolly görselleri, PDF'leri, yazı tiplerini ve videoları tarayıcında dönüştürür; dosya cihazında kalır. Ücretsizdir ve hesap gerekmez. Başlamak için [bir dönüştürme seç](/info/convert/).
 
-Genellikle "HEIC'ten JPG'ye" veya "PDF sıkıştır" diye aratıp dosyayı karşına çıkan siteye yüklüyorsan Lolly aynı dönüştürmeyi tarayıcında, kendi cihazında yapar.
+_Son denetim: 28 Eylül 2026._
 
 <!--i:eti-award-->
 ## Bir dönüştürücü sitesi neyi daha iyi yapabilir
@@ -14,7 +14,7 @@ Bazı dönüştürücü siteleri Lolly'nin işlemediği biçimleri işler ve kur
 
 Tarayıcı tabanlı bir dönüştürücü, dosyayı işlemek için yükleyebilir veya yerel olarak dönüştürebilir. Lolly'nin dönüştürme yardımcı araçları, hesap, reklam veya izleyici olmadan dosyayı yerel olarak işler. Lolly filigranı veya Content Credentials eklemezler. Yardımcı araçlar, bir dönüştürmenin ihtiyaç duyduğu varlıklar kaydedildikten sonra çevrimdışı çalışır. Dosya boyutu, cihazın belleği ve biçim okuyucusuyla sınırlıdır.
 
-![Utilities görünümü: Lolly Strip Hidden Data, Compress PDF, Convert Image ve cihazdaki diğer işler tek yerde](/t/url-shot?url=%2F%23%2Fu&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%2C.brand-tips%7Bdisplay%3Anone!important%7D&tolerance=0.03&waitSelector=.utilities-view%5Bdata-shots-settled%5D&format=svg&walker=1&dark=1&filename=aud-utilities)
+![Lolly Compare, Lolly Convert, Paylaşıma hazırla ve Lolly Verify kartlarıyla Yardımcı araçlar sekmesi](/t/url-shot?url=%2F%23%2Fu&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%2C.brand-tips%7Bdisplay%3Anone!important%7D&tolerance=0.03&waitSelector=.utilities-view%5Bdata-shots-settled%5D&format=svg&walker=1&dark=1&filename=aud-utilities)
 
 [Lolly'nin açabildiği ve üretebildiği her biçim](/info/formats.html), HEIC'ten JPG'ye, PNG'den SVG'ye ve PDF'ten görsellere dahil, desteklenen dönüştürmeleri ve sınırlarını listeler.
 

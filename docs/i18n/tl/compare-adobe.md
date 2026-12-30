@@ -1,8 +1,8 @@
 # Lolly at Adobe
 
-_Huling sinuri: 28 Setyembre 2026._
+Kaya ng Lolly na mag-convert, mag-export at pumirma ng mga file, at gumawa ng pang-araw-araw na brand graphics, nang walang Creative Cloud account. Para sa detalyadong pag-edit ng larawan at komplikadong artwork, Photoshop, Illustrator at InDesign pa rin.
 
-Kung gumagamit ka ng Photoshop, Illustrator o InDesign para sa pang-araw-araw na mga file, sinasabi ng pahinang ito kung aling mga gawain ang kayang akuin ng Lolly at alin ang mananatili sa Adobe.
+_Huling sinuri: 28 Setyembre 2026._
 
 <!--i:eti-award-->
 ## Ang mas mahusay na ginagawa ng Adobe

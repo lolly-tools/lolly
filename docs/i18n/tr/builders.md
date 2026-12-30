@@ -1,51 +1,97 @@
 # Geliştiriciler için Lolly
 
-Teknik dokümantasyon - araç yazan, Lolly'yi bir üretim hattına entegre eden, kendi sunucusunda barındıran veya platformu genişleten herkes için.
+Lolly dosyalarını bir bağlantıdan, betikten, komut satırından veya yapay zekâ ajanından üret.
 
-**Senin için ne var.** Bir aracı bir kez oluştur, istek sana geri gelmesin. Öğleden sonralarını yiyip bitiren tekrar eden "şunu benim için yapar mısın…" talebi, başkalarının kendi başına - doğru şekilde, sen araya girmeden - doldurduğu bir şablona dönüşür. Çalışman düz HTML/CSS/JS'dir: sürüm kontrollü, karşılaştırılabilir, incelenebilir ve tedarikçi kilidi olmayan açık bir motor üzerinde çalışır, böylece senin kalır. Üretim sürecini otomatikleştir, zamanın on bininci dışa aktarıma değil ilginç soruna gitsin.
+::: try attendance-bars
+:::
 
-Lolly, birkaç **kabuk** (web PWA, Tauri masaüstü/mobil, CLI, TUI) üzerinde aynı render yolunu çalıştıran platform bağımsız bir **motordur**. Araçlar **veridir, gömülü kod değil** - bir manifest artı bir şablon artı isteğe bağlı hook'lar - böylece yeni araçlar uygulama güncellemesi olmadan yayınlanır. Mimari için [Genel Bakış](/info/overview.html) ile başla, ardından ne inşa ettiğine uyan yolu izle.
+Bu bağlantı grafiği kendi sayılarınla açar:
 
-Platforma yeni mi geldin? **[Hızlı Başlangıç](/info/quickstart.html)** derinlere inmeden önce bir marka ve ilk render'ını hazırlar.
+```
+https://lolly.tools/t/chart?chartType=bar&data=City,Day,Night%0ABrisbane,4200,6100%0ADubai,3900,6800
+```
 
-## Mimariyi anla
+<!--i:eti-train-->
+## Başlamanın dört yolu
 
+::: cards
+- <!--i:eti-link--> **[Bağlantı](/info/url-mode.html)** Bir aracın bütün alanları adrese yazılabilir. Kurulum da hesap da gerekmez.
+- <!--i:eti-keyboard--> **[Komut satırı](/info/cli.html)** Bir betikte veya derlemede tek dosya ya da bir klasör dolusu dosya render et.
+- <!--i:eti-chat--> **[Yapay zekâ ajanı](/info/mcp.html)** Bir asistan bağla ve grafik, yaka kartı veya sunum iste.
+- <!--i:eti-building--> **[Kuruluşunun sunucusu](/info/work-automation-api.html)** Lolly Work API'sine iş gönder ve dosyaları al.
+:::
 
+Bütün yollar aynı araçları kullanır; betik de insan da aynı dosyayı elde eder.
 
-- **[Genel Bakış](/info/overview.html)** - Lolly'nin neden var olduğu, motor/kabuk/araçlar ayrımı, yetenek köprüsü ve yerleşik mimari kararlar.
-- **[Tasarım Belirteçleri](/info/design-tokens.html)** - markaların ifade edildiği DTCG belirteç modeli ve araçların bunları nasıl tükettiği.
+<!--i:eti-hammer-->
+## Kendi aracını yap
 
-## Araç yaz
+Araç dediğimiz, içinde girdi listesi, şablon ve biraz CSS bulunan bir klasördür. Formu, önizlemeyi ve dışa aktarma menüsünü Lolly çizer.
 
-Aşağıdaki her kontrol, `tool.json` içinde bildirilen bir girdiden üretildi. Sen manifest satırını yazarsın, host bileşeni çizer ve aynı model hem CLI'yi hem URL'yi yönlendirir.
+::: steps
+- <!--i:eti-pen-tool--> **[Araç yap](/info/authoring-tools.html)** Kılavuzu çalışan bir örnekle izle.
+- <!--i:eti-chat--> **[Ya da bir ajandan iste](/info/agents-make-tools.html)** Ajan aracı yazar, dosyaları kontrol eder ve açman için paketler.
+- <!--i:eti-file-plus--> **[Şablon ekle](/info/tool-starters.html)** İnsanlara başlayabilecekleri hazır örnekler ver.
+:::
 
-![One declared input, one generated control: a url, a colour, a select, a number, a boolean](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code&width=1440&height=900&dpi=192&waitMs=2000&cropSelector=.tool-inputs&walker=1&format=svg&dark=1&filename=aud-manifest-controls)
+<!--i:eti-search-->
+## Bütün kılavuzlar
 
-**[Lolly Chart](/info/chart.html)** · [`section`](/info/tool-inputs.html)
+::: cols
+## Bağlantılar ve ajanlar
 
-- **[Araç Yazma](/info/authoring-tools.html)** - tam kılavuz: manifest, şablon, stiller, hook'lar, kompozisyon ve yayınlama.
-- **[Varlık Yazma](/info/authoring-assets.html)** - katalog varlıkları, katmanlar, yereller, paletler, temalandırılabilir simgeler ve yazı tipleri.
-- **[Host API](/info/host-api.html)** - her aracın karşı yazıldığı `HostV1` yetenek köprüsü (araçların gördüğü tek API).
-- **[URL Modu](/info/url-mode.html)** - her girdi bir URL parametresi olarak; ayrılmış parametreler, kompakt kodlama, paketlenmiş bağlantılar.
+- [Web adresinden görsel çiz](/info/render-from-url.html)
+- [Açıldığında iş yapan bağlantılar](/info/url-export.html)
+- [Uygulamadaki yerlere bağlantılar](/info/url-app-links.html)
+- [Yapay zekâ ajanları](/info/ai-agents.html)
+- [Açık bir belgeyi ajanla düzenle](/info/open-document-agents.html)
+- [Paylaşılan bir belgeye ajan davet et](/info/work-document-agents.html)
+- [Tasarımın ne yapması gerektiğinden başla](/info/visual-intent.html)
+- [Marka becerileri](/info/brand-skills.html)
 
-## Çalıştır ve entegre et
+## Komut satırı
 
-- **[CLI](/info/cli.html)** - arayüzsüz render; GUI ile aynı render yolu, `--foo=bar` argv ile yönlendirilir.
-- **[TUI](/info/tui.html)** - etkileşimli terminal kabuğu.
-- **[MCP Sunucusu](/info/mcp.html)** - bir yapay zeka ajanının araçları keşfedip çalıştırmasını sağlayan yerel uç nokta.
-- **[Yapay Zeka Ajanları](/info/ai-agents.html)** - Lolly'yi bir modelden yönlendirmek: bir URL, API'dir.
-- **[Chrome Uzantısı](/info/extension.html)** - canlı bir URL'yi yeniden kullanılabilir bir varlık olarak yakala.
+- [CLI ile render](/info/cli-rendering.html)
+- [Dosyalar](/info/cli-files.html)
+- [Sunumlar](/info/cli-decks.html)
+- [Toplu işler](/info/cli-automation.html)
+- [Yayımlamadan önce kontrol et](/info/production-checks.html)
+- [Terminalden imzala](/info/cli-signing.html)
+- [Terminal uygulaması](/info/tui.html)
 
-## Yayınla ve işlet
+## Tasarım sistemi dosyaları
 
-- **[Derleme Kılavuzu](/info/build-guide.html)** - her hedefi derle: CLI, TUI, masaüstü, mobil.
-- **[Dağıtım](/info/deployment.html)** - web uygulaması, uygulamalar ve arka uç servisleri; her parçanın nerede çalıştığı.
-- **[Yapılandırma](/info/configuration.html)** - profiller, marka paketleri, yetenek kısıtlaması, özellik bayrakları ve katalog doğrulama.
+- [Tasarım belirteçleri](/info/design-tokens.html)
+- [Belirteç iş akışları](/info/token-workflows.html)
+- [Marka paketleri](/info/brand-pack.html)
+- [Varlıklar](/info/authoring-assets.html)
+- [Bir tasarım içe aktar](/info/design-import.html)
+- [Bir tasarım sistemi kur](/info/brand-studio.html)
 
-## Güven ve veri
+## Lolly Work
 
-**[Content Credentials](/info/creative-rights.html)** · [Lolly Verify](/#/verify)
+- [API](/info/work-api.html)
+- [lw komut satırı](/info/work-cli.html)
+- [Öğrenme sistemleri](/info/learning-integration.html)
+- [Kaldığı yerden süren yüklemeler](/info/work-resumable-uploads.html)
 
-- **[Content Credentials Kimliği](/info/content-credentials-identity.html)** - cihaz üzerinde C2PA için CA tarafından verilen imzalama; motor sözleşmeleri ve operatör çalışma kılavuzu.
-- **[Veri Aktarımı](/info/data-transfer.html)** - `lolly-backup` paketi: zarf, bütünlük ve kabuklar arası garantiler.
-- **[Hakkında](/info/about.html)** - proje, lisans sınırı ve depo.
+## Lolly nasıl yapıldı
+
+- [Mimari](/info/overview.html)
+- [Kısıtlar](/info/constraints.html)
+- [Determinizm](/info/determinism.html)
+- [Yeniden üretilebilirlik](/info/reproducibility.html)
+- [Kaynak kodu al](/info/contributing-setup.html)
+- [Derleme kılavuzu](/info/build-guide.html)
+- [Profiller ve yapılandırma](/info/configuration.html)
+- [Tehdit modeli](/info/threat-model.html)
+
+## Referans
+
+- [Host API](/info/host-api.html)
+- [Araç manifesti](/info/tool-manifest.html)
+- [Ayrılmış URL parametreleri](/info/url-parameters.html)
+- [CLI başvurusu](/info/cli-reference.html)
+- [Veri aktarımı](/info/data-transfer.html)
+- [Sözlük](/info/glossary.html)
+:::

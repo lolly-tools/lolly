@@ -1,8 +1,8 @@
 # Lolly i Canva
 
-_Ostatnio sprawdzono: 28 września 2026._
+Lolly to alternatywa open source dla Canvy do postów, slajdów, ulotek i innych plików zgodnych z marką. Jest bezpłatna, nie wymaga konta i działa na Twoim własnym urządzeniu. Canva lepiej się sprawdzi, gdy chcesz mieć dużą bibliotekę gotowych szablonów i zdjęć stockowych.
 
-Jeśli Twój zespół tworzy wpisy do mediów społecznościowych, slajdy i ulotki w Canva, ta strona wskazuje, gdzie Lolly wykonuje to samo zadanie, a gdzie lepiej sprawdza się Canva.
+_Ostatnio sprawdzono: 28 września 2026._
 
 <!--i:eti-award-->
 ## Co Canva robi lepiej

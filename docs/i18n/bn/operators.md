@@ -1,31 +1,69 @@
 # পরিচালনা করুন
 
-Lolly প্রতিটি ব্যক্তির ডিভাইসে চলে। এই পৃষ্ঠাগুলো তাঁদের জন্য, যাঁরা **Lolly Work** চালান, যা সাইন-ইন, শেয়ার করা প্রজেক্ট, নিয়ন্ত্রিত অ্যাসেট, পর্যালোচনা ও সার্ভারের কাজের জন্য প্রকল্পটির তৈরি প্রতিষ্ঠানের উপযোগী ওপেন সোর্স সার্ভার।
+**Lolly Work**-এ টিম চালান, যা একটি ওপেন সোর্স সার্ভার আর Lolly-তে সাইন-ইন, শেয়ার করা প্রজেক্ট, ব্র্যান্ড লাইব্রেরি ও অনুমোদন যোগ করে।
 
-সদস্যরা কী পান দেখতে [আপনার প্রতিষ্ঠানে Lolly ব্যবহার করুন](/info/organisation.html) দিয়ে শুরু করুন, অথবা সার্ভার কী করে জানতে [Lolly Work-এর স্থাপত্য](/info/work-overview.html) পড়ুন।
+![অংশীদারের নিজের লোগোসহ একটি মূল্যতালিকা, Lolly-তে খোলা](/info/shots/work/partner-template-tool.svg)
 
-<!--i:eti-lock-->
-## প্রবেশাধিকার ও নীতি নির্ধারণ করুন
+এই অংশীদার একটি দাম টাইপ করেছেন। লোগো ও যোগাযোগের তথ্য Lolly Work বসিয়েছে, আর পাতার বাকিটায় তালা দেওয়া।
 
-- [গ্রহণ & পরিচালনা](/info/adoption-governance.html)-তে চালু করার প্রক্রিয়া ও ব্র্যান্ডের নিয়মের ভূমিকা আছে।
-- [পরিচয় ও সেশন](/info/work-identity.html)-এ সাইন-ইন ও গ্রুপ ম্যাপিং আছে। [ভূমিকা ও অনুমতি](/info/work-permissions.html) ভূমিকা, অনুমতি ও মালিকের সুরক্ষাব্যবস্থা ব্যাখ্যা করে।
-- [নীতি ও পরিচালনা](/info/work-governance.html)-তে টুল ওভারলে, লক করা ইনপুট ও নীতি আছে। [প্রতিষ্ঠানের AI নীতি পরিচালনা করুন](/info/work-ai-policy.html)-তে অনুমোদন ও চালানোর সীমা আছে।
-- [অ্যাকাউন্টের ডেটা নিয়ন্ত্রণ](/info/work-account-lifecycle.html) এবং [Lolly Work স্টোরেজ ও ডেটার জীবনচক্র](/info/work-data-lifecycle.html)-এ এক্সপোর্ট, সদস্যের বিদায়, সংরক্ষণকাল ও এগুলোর সীমা আছে।
-- [প্রোফাইল, ব্র্যান্ড ও টুল কনফিগারেশন](/info/configuration.html)-এ Lolly-র একটি বিল্ড কোন টুল ও ডিজাইন সিস্টেম রাখে তা আছে।
+## অ্যাডমিন যা করেন
 
-<!--i:eti-link-->
-## অ্যাসেট যুক্ত করুন ও কাজ পর্যালোচনা করুন
+- ![People পেজ, Invite people বোতামসহ](/info/shots/work/people-directory.svg) **[মানুষকে আমন্ত্রণ জানান](/info/work-invitations.html)** একটি লিংক পাঠান আর ওই ব্যক্তির গ্রুপ বেছে নিন।
+- ![Links পেজ, প্রতিটি লিংকের জন্য Revoke বোতামসহ](/info/shots/work/share-links.svg) **[শেয়ার করা লিংক বন্ধ করুন](/info/work-sharing.html)** ওয়ার্কস্পেসের যেকোনো লিংক প্রত্যাহার করুন।
+- ![Tool policy পেজ, প্রতিটি টুলের জন্য একটি নিয়মসহ](/info/shots/work/tool-policy.svg) **[টুলে তালা দিন](/info/work-governance.html)** লোগো, একটি রঙ বা মাপ স্থির করে দিন।
+- ![একটি অংশীদার কার্যক্রমের Templates পেজ](/info/shots/work/partner-programme-templates.svg) **[টেমপ্লেট প্রকাশ করুন](/info/work-partner-templates.html)** কোন কোন অংশীদার টেমপ্লেটটি ব্যবহার করতে পারবেন তা বেছে নিন।
 
-- [আপনার বর্তমান DAM-এর সঙ্গে Lolly ব্যবহার করুন](/info/use-with-dam.html) উৎসের প্রামাণিকতা ও সংযুক্ত উৎপাদন ব্যাখ্যা করে। [SUSE-র Brandfolder ব্যবহারের বিবরণ](/info/suse-brandfolder.html) গ্রহণের একটি ঘটনা নথিভুক্ত করে। [DAM স্থানান্তরের পরিকল্পনা করুন](/info/dam-transition.html)-এ পরে ঐচ্ছিকভাবে স্থানান্তরের বিবরণ আছে।
+[উন্মুক্ত ডেমো খুলুন](/info/start/what-lolly-work-does-today.html#try-the-demo) আর নমুনা মার্কেটার বা অ্যাডমিন হিসেবে সাইন ইন করুন। কোন ভূমিকা কী করতে পারে, তার তালিকা [ভূমিকা ও অনুমতি](/info/work-permissions.html) পৃষ্ঠায় আছে। নিজের সার্ভার চালাতে [ডিপ্লয়মেন্ট](/info/operate.html) দিয়ে শুরু করুন।
 
-- [ডিজাইন সিস্টেম প্রশাসন](/info/work-design-system-administration.html)-এ উৎসের তালিকা, পর্যালোচিত পরিবর্তন ও আগের অবস্থায় ফেরানোর বিবরণ আছে।
-- [ক্যাটালগ ও কনটেন্ট](/info/work-catalog.html)-এ শেয়ার করা অ্যাসেট ও প্রকাশের নিয়ম আছে। [প্রদানকারীর নির্দেশিকা](/info/work-provider-guides.html) প্রতিটি উৎস প্ল্যাটফর্মের সেটআপ ও যাচাইয়ের প্রয়োজনীয়তা জানায়।
-- [অনুমোদন](/info/work-approvals.html)-এ পর্যালোচনার ধাপ ও দায়িত্বের পৃথকীকরণ আছে। [রেন্ডারিং ও শেয়ারিং](/info/work-sharing.html)-এ লিংক ও সার্ভার আউটপুট আছে।
-- [ডকুমেন্টে একজন এজেন্টকে আমন্ত্রণ জানান](/info/work-document-agents.html)-এ সীমিত ডকুমেন্ট প্রবেশাধিকার, মেয়াদ শেষ হওয়া ও প্রত্যাহারের বিবরণ আছে। আমন্ত্রণ ডেপ্লয়মেন্ট বা অবকাঠামোতে প্রবেশাধিকার দেয় না।
+<!--i:eti-checklist-->
+## রোজকার কাজ
+
+::: steps
+- <!--i:eti-users--> **[মানুষকে আমন্ত্রণ জানান](/info/work-invitations.html)** লিংক পাঠান আর কে কী করতে পারবেন তা ঠিক করুন।
+- <!--i:eti-images--> **[লাইব্রেরি সংযুক্ত করুন](/info/work-provider-guides.html)** আপনার DAM, ড্রাইভ বা বাকেটের ফাইল ব্যবহার করুন।
+- <!--i:eti-badge-check--> **[কাজ অনুমোদন করুন](/info/work-approvals.html)** কে অনুমোদন দেবেন, আর কোন ক্রমে, তা ঠিক করুন।
+- <!--i:eti-building--> **[অংশীদারদের সেট আপ করুন](/info/work-run-a-partner-programme.html)** প্রতিটি কোম্পানিকে তার নিজের লোগোসহ আপনার টেমপ্লেট দিন।
+- <!--i:eti-refresh--> **[আপডেট করুন](/info/work-operations.html)** কনসোলের নোটিশ পড়ুন, তারপর আপগ্রেড করুন।
+- <!--i:eti-history--> **[ব্যাকআপ নিন](/info/work-operations.html#backup-and-restore)** কপি কাজ করে কি না বুঝতে প্রতিটি ব্যাকআপ একবার রিস্টোর করে দেখুন।
+:::
+
+## টিমের তৈরি ফাইল
+
+::: try foyer-sign lineup-screen crew-certificate
+:::
 
 <!--i:eti-search-->
-## পরের কাজ খুঁজুন
+## সব গাইড
 
-- [তৈরি করুন](/info/creators.html)-এ সৃজনশীল কাজ ও দলের কাজের নির্দেশনা আছে।
-- [ডেপ্লয় করুন](/info/operate.html)-এ Lolly ও Lolly Work সার্ভার ইনস্টল ও রক্ষণাবেক্ষণের বিবরণ আছে। ইনস্ট্যান্সের কনফিগারেশন ব্যক্তির কনটেন্ট প্রোফাইল থেকে আলাদা।
-- [বিশ্বাস](/info/trust.html) ডেটার প্রবাহ, স্বাক্ষর ও নিরাপত্তার সীমানা ব্যাখ্যা করে।
+::: cols
+## মানুষ ও অ্যাক্সেস
+
+- [সাইন-ইন ও সেশন](/info/work-identity.html)
+- [ভূমিকা ও অনুমতি](/info/work-permissions.html)
+- [অ্যাকাউন্ট ডেটা নিয়ন্ত্রণ](/info/work-account-lifecycle.html)
+- [এজেন্টকে আমন্ত্রণ জানান](/info/work-document-agents.html)
+
+## Rules
+
+- [গ্রহণ ও গভর্ন্যান্স](/info/adoption-governance.html)
+- [নীতি ও গভর্ন্যান্স](/info/work-governance.html)
+- [AI নীতি](/info/work-ai-policy.html)
+- [একটি বিল্ডে যা থাকে](/info/configuration.html)
+- [ডেটা কোথায় থাকে](/info/work-data-lifecycle.html)
+
+## ব্র্যান্ড লাইব্রেরি
+
+- [আপনার বর্তমান DAM ব্যবহার করুন](/info/use-with-dam.html)
+- [ক্যাটালগ ও কনটেন্ট](/info/work-catalog.html)
+- [ডিজাইন সিস্টেম](/info/work-design-system-administration.html)
+- [DAM বদলের পরিকল্পনা করুন](/info/dam-transition.html)
+- [SUSE যেভাবে Brandfolder ব্যবহার করে](/info/suse-brandfolder.html)
+
+## আউটপুট
+
+- [রেন্ডার ও লিংক শেয়ার করুন](/info/work-sharing.html)
+- [টিম প্রজেক্ট](/info/work-team-projects.html)
+- [রেন্ডার জব ও ব্যাচ](/info/work-renders.html)
+- [ডেলিভারি গন্তব্য](/info/work-delivery.html)
+- [অটোমেশন API](/info/work-automation-api.html)
+:::

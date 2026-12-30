@@ -7,22 +7,22 @@
 <!--i:eti-clock-->
 ## 10秒で動作を確かめる
 
-[`/verify`](/#/verify)を開き、ページにファイルをドロップします。アップロードもアカウントも、サーバーの待ち時間もありません。ここでは、「AIに対する私たちの立場」にある[生成されたクイーンズランドの嵐](/info/ai-stance.html)を確認しています。Geminiが生成し、Lollyが開き、印を付けて変換した画像です。どのバッジも、ファイル自身のバイト列から、デバイス上で判定されています。
+[`/verify`](/#/verify)を開き、ページにファイルをドロップします。アップロードもアカウントも、サーバーの待ち時間もありません。ここでは、「AIに対する私たちの立場」にある[生成されたクイーンズランドの嵐](/info/ai-stance.html)を確認しています。Geminiが生成し、Lollyが開き、印を付けて変換した画像です。結果の内容はすべて、ファイル自身のバイト列から、デバイス上で判定されています。
 
-![スマートフォンの幅の画面に表示したLolly Verify。嵐の画像、緑のMade with Lolly判定、その下に並ぶクレデンシャルが完全でバイト列に変更がないことを示すバッジ](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=440&height=1500&dpi=192&waitMs=6000&waitSelector=.valid-steps&walker=1&format=svg&rasterDpi=96&cropSelector=.valid-top&dark=1&filename=cc-verify-mobile)
+![スマートフォンに表示したLolly Verify。嵐の画像はLollyで作成され、署名済みで変更がなく、AI製と宣言されている](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=440&height=1500&dpi=192&waitMs=6000&waitSelector=.valid-steps&walker=1&format=svg&rasterDpi=96&css=.vf-body%7Bdisplay%3Anone%21important%7D&cropSelector=.valid-result&dark=1&filename=cc-verify-mobile)
 
-判定は、独立した事実をそれぞれ示す、いくつかのバッジで構成されます。
+最初に6つの答えが表示され、それぞれ個別に確認されます。
 
-- <!--i:lock--> **Made with Lolly**: クレデンシャルが完全で、*かつ*Lollyによる書き出しを記録しています。
-- <!--i:seal--> **The credential is intact**: 署名されたC2PAマニフェストを解析でき、そのクレーム自体の署名を検証できます。
-- <!--i:hash--> **The bytes have not changed**: ファイルのハッシュが、署名されたものと今も一致しています。1ピクセルでも変更すると、このバッジは切り替わります。
-- <!--i:sparkle--> **GEN AI**: このピクセルを機械が作ったことを、ファイルが明示しています。Lollyはその事実を隠さず、宣言を読み取って表示します。
+- <!--i:seal--> **クレデンシャル**: 署名は有効で、ファイルは署名後にバイト列が変わっていません。1ピクセルでも書き換えると、この答えは変わります。
+- <!--i:sliders--> **作成ツール**: ファイルに記録されているソフトウェアです。ここではGoogleの生成ツールとLollyです。
+- <!--i:sparkle--> **AI**: 画像は機械が作ったと、ファイルが宣言しています。
+- <!--i:document--> **ライセンス**、**個人データ**、**隠しコンテンツ**: このファイルからは何も見つかりませんでした。
 
-履歴全体がファイルとともに移動します。ここには9つのステップが残っています。Googleが画像を生成して透かしを入れた際に記録した5つと、その後Lollyがこのページのコピーを開き、印を付けて変換した際に記録した4つです。Lolly Verifyは、それらをバイト列から直接読み取り、タイムラインとして描きます。
+履歴はすべてファイルの中にあります。ここには9つのステップがあります。Googleが画像を生成して透かしを入れたときに記録した5つと、Lollyがこのページのコピーを開き、印を付け、変換したときに記録した4つです。**Credential journey**を開くと、タイムラインで確認できます。
 
-![Lolly Verifyが嵐の画像から読み取った変更履歴。Googleが記録した5つのステップ、続いてLollyによる4つのステップがあり、このページのWebPで終わる](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=1440&height=1400&dpi=192&waitMs=6000&walker=1&format=svg&cropSelector=.valid-steps&dark=1&filename=ai-stance-change-history)
+![Lolly Verifyが嵐の画像から読み取った変更履歴。Googleが記録した5つのステップ、続いてLollyによる4つのステップがあり、このページのWebPで終わる](/t/url-shot?url=%2F%23%2Fverify%3Fsrc%3D%2Finfo%2Fthe-flood.webp&width=1440&height=1400&dpi=192&waitMs=6000&walker=1&format=svg&waitSelector=.valid-steps&drive=click%3A.valid-steps%20%3E%20summary%3Bwait%3A600&css=.valid-steps-list%7Bmax-height%3Anone%21important%7D.valid-steps%7Bpadding%3A16px%7D&cropSelector=.valid-steps&dark=1&filename=ai-stance-change-history)
 
-以下の確認は、このデモを支える保証であり、どれも再現できます。[Content Credentials](/info/content-credentials-identity.html)で、それぞれの判定を説明しています。
+以下の確認は、このデモを支える保証であり、どれも再現できます。[Content Credentials](/info/content-credentials-identity.html)で、それぞれの結果を説明しています。
 
 <!--i:eti-globe-->
 ## ブラウザで確認する、追加ツールは不要
@@ -38,11 +38,12 @@
 ::: details Networkタブに表示されることがあるその他の通信
 使ったときだけネットワークに接続する機能もあり、それぞれ同じタブで確認できます。
 
-- Lolly Design System Setupで**Google Font**を追加すると、初回の取得前に一度表示される、その旨を伝える同意ダイアログの後、選んだファミリーだけをGoogleから取得します。
+- Lolly Design System Setupで**Google Font**を追加すると、そのファミリーだけをGoogleから取得します。初めて取得する前に一度だけ、同意を求めるダイアログが表示されます。
 - **ICC印刷プロファイルのプリセット**をクリックすると、ICCの公開レジストリであるcolor.orgから、そのプロファイルを取得します。
 - 任意の内蔵**ラジオ**を再生すると、放送局からストリーミングします。
-- **Meeting Planner**で場所を入力すると、座標とタイムゾーンを取得するため、都市ごとに一度、open-meteoのジオコーディングサービスでその場所を検索します(応答はデバイスに保存します)。入力する欄にも、その旨が表示されます。
-- **Lolly URL Screenshot**は、入力したアドレスを読み込み、その様子を確認できます。
+- **Meeting Planner**で場所を入力すると、座標とタイムゾーンを調べるため、open-meteoのジオコーディングサービスでその場所を都市ごとに一度検索します(結果はデバイスに保存します)。入力欄にもその旨が表示されます。
+- **Lolly Street Map**で、付属する12都市の中心部以外の場所を表示すると、地図のその部分をopenfreemap.orgから範囲ごとに一度ダウンロードします(デバイスに保存します)。都市の入力欄にもその旨が表示されます。
+- **Lolly URL Screenshot**は、入力したアドレスを読み込みます。その様子は画面で確認できます。
 
 ネットワーク機能を宣言するツールが取得できるのは、マニフェストの許可リストにあるホストからだけで、その確認に失敗した場合は許可しません。現在提供されているツールには、その宣言を持つものがないため、ブラウザが強制するContent-Security-Policyによって、上記の通信先はそのホストに限定されます。[プライバシーポリシー](/info/privacy.html)には、ポリシーの更新や有効にした報告など、管理対象インスタンスの通信も含めた、すべての正式な一覧表があります。
 :::
@@ -50,7 +51,7 @@
 <!--i:eti-code-->
 ## ターミナルから確認する
 
-**6. レンダリングエンドポイントは公開データだけを返します。** 入力内容をURLに含める唯一のサーバー機能である、ホットリンクによるレンダリングは、ここで稼働しています。リンクに入れる入力にとってそれが何を意味するかは、[プライバシーポリシー](/info/privacy.html)で説明しています。
+**6. レンダリングエンドポイントは公開データだけを返します。** 入力した内容をURLに含めるサーバー機能は、ホットリンクによるレンダリングだけで、ここで稼働しています。リンクに入れた入力の扱いは、[プライバシーポリシー](/info/privacy.html)で説明しています。
 
 ```bash
 curl -s -o /dev/null -w '%{http_code}\n' 'https://lolly.tools/tool/qr-code.svg?url=test'
@@ -111,14 +112,14 @@ CAは、短期間の作業状態は保持します。レート制限のバケッ
 <!--i:eti-flask-->
 ## テストによる強制
 
-上記のソース確認は、一度限りの監査ではありません。テストスイートに固定されているため、気づかないうちに形骸化することはありません。[`tests/no-trackers.test.ts`](https://github.com/lolly-tools/lolly/blob/main/tests/no-trackers.test.ts)は、上記のスキャンより長いトラッカー名の一覧を確認し、次の場合はビルドを失敗させます。
+上のソース確認は、テストスイートにも入っています。[`tests/no-trackers.test.ts`](https://github.com/lolly-tools/lolly/blob/main/tests/no-trackers.test.ts)は、上のスキャンより長いトラッカー名の一覧を確認し、次の場合にビルドを失敗させます。
 
 - スキャン対象の提供ソースのどこかに、分析SDKまたは追跡SDKが現れた場合。アプリ、エンジン、サーバー、拡張機能、ツールパックのコード全体が対象です。
 - そのソースに、第三者のDNS-over-HTTPSリゾルバーが現れた場合。
 - ソース**または**生成されたサーバーバンドルに、CAの発行ログが復活した場合。
 - プライバシーポリシーから、法的に必要な記述(管理者の名称、法的根拠、苦情を申し立てる権利)がなくなった場合。
 
-クローンしたリポジトリでご自身で実行できます(Node 22.18以降。このファイルには`pnpm install`は不要です)。
+クローンの中で、ご自身で実行できます(Node 22、24、26のいずれか。このファイルに`pnpm install`は不要です)。
 
 ```bash
 node --test tests/no-trackers.test.ts

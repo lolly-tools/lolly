@@ -1,14 +1,14 @@
 # Put a CDN in front of Lolly Work
 
-<a id="put-a-cdn-in-front-of-work"></a>
-
 A CDN can serve Lolly Work's public files from places near your visitors and take load off the
 server. Lolly Work never needs a CDN: an instance with no edge configured keeps working as before,
 air-gapped included.
 
+<a id="put-a-cdn-in-front-of-work"></a>
+
 A CDN sees more than it stores. It answers every request on the hostname it fronts, so it decrypts
 sign-ins, session cookies, tokens and private files on their way through, even when it caches
-none of them. Lolly Work therefore decides which provider may front which hostname before anything else.
+none of them. So Lolly Work first checks which provider may front which hostname.
 
 **What you'll do**, in four steps:
 
@@ -32,7 +32,7 @@ for a request that had no credential of any kind (no cookie, no `Authorization` 
 - share cards for tools that every member may see.
 
 Everything else is private: sessions, projects, the catalog feed, member renders, uploads, errors
-and every answer to a signed-in person. Those responses say `Cache-Control: private, no-store`
+and every answer to a signed-in person. Those responses have `Cache-Control: private, no-store`
 and `CDN-Cache-Control: no-store`, whatever the CDN's own defaults are.
 
 ::: note Public files only
@@ -59,7 +59,7 @@ and private files, so they can never be marked `publicOnly`, under any policy. A
 breaks the rule stops the server at boot with a message that gives the provider, the hostname and
 what to change.
 
-A `publicOnly` hostname, such as `assets.example.org`, answers public reads and nothing else:
+A `publicOnly` hostname, such as `assets.example.org`, answers public reads only:
 
 - Lolly Work removes every credential from requests that arrive there, so nobody can act as a person
   through that hostname;
@@ -77,7 +77,7 @@ hostname defeats this check, and `lw edge probe` reports that.
 <!--i:eti-sliders-->
 ## Configure a provider
 
-Providers live in `instance.json` under `edge`. This example puts Bunny in front of the instance
+Providers go in `instance.json` under `edge`. This example puts Bunny in front of the instance
 and Cloudflare in front of a public assets hostname:
 
 ```json
@@ -109,9 +109,9 @@ and Cloudflare in front of a public assets hostname:
 | `kind` | `bunny` or `cloudflare`. |
 | `hostnames` | The hostnames whose DNS points at this provider. One hostname has one provider. |
 | `publicOnly` | `true` makes the hostname answer public reads only (see above). |
-| `credentialRef` | The environment variable that holds the API key or token. Leave it out to store a sealed credential instead. |
+| `credentialRef` | The environment variable with the API key or token. Leave it out to store a sealed credential instead. |
 | `options` | Bunny: `pullZoneId` and optionally `regions: ["europe"]`. Cloudflare: `zoneId` and optionally `plan` (`free`, `pro`, `business` or `enterprise`, default `free`), which sets the purge budget. |
-| `jurisdiction` | Facts you state about the provider. A statement may fill in what Lolly Work cannot know (Bunny's log location), never contradict what it does know: Cloudflare cannot be declared an EU company. |
+| `jurisdiction` | Facts you state about the provider. A statement may fill a gap in Lolly Work's own facts (Bunny's log location), never contradict one: Cloudflare cannot be declared an EU company. |
 
 Unknown keys are refused, so a typo cannot leave a setting silently off. Every `edge` key is in
 [configuration](configuration.md#edge).

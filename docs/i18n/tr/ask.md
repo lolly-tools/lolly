@@ -1,77 +1,79 @@
-# Lolly'ye Sor
+# Ask Lolly
 
-Ask Lolly, bir soruyu bu kılavuzların eşleşen bölümünü kelimesi kelimesine alıntılayarak yanıtlar; sayfasını kaynak gösterir ve o bölüme bir **Open in docs** bağlantısı verir. Hiçbir şey üretilmez: yanıt cihazında bulunur ve alıntılanır.
+Bir soru yaz; kısa bir yanıt, bir görsel ve aracı açan bir düğme al.
 
-Alıntılanan bölümün altında uygulamada soruyla eşleşen yerler vardır: bir araç, yardımcı araç, kayıtlı proje, katalog varlığı, ayar veya uygulamanın bir sayfası. Her satır yalnızca gezinme sağlar. Bir yanıttaki hiçbir şey ayar değiştirmez, dosya açmaz veya senin adına işlem yapmaz; [Lolly Search](/info/search.html) ile aynı kural geçerlidir.
+- <!--g:phone--> ![Telefonda Lolly'ye Sor: tek bir cümle ve bir festival afişi](/t/url-shot?url=%2F%23%2Fask%3Fq%3DWhat%2520is%2520Lolly%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-what-is-lolly) [Lolly nedir?](/#/ask?q=What%20is%20Lolly%3F)
+- <!--g:phone--> ![Telefonda Lolly'ye Sor: bitmiş bir sosyal medya gönderisi ve Lolly Design'ı açan bir düğme](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520make%2520a%2520social%2520post%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-social-post) [Sosyal medya gönderisini nasıl yaparım?](/#/ask?q=How%20do%20I%20make%20a%20social%20post%3F)
+- <!--g:phone--> ![Telefonda Lolly'ye Sor: birlikte çalışmanın üç yolunu gösteren bir diyagram](/t/url-shot?url=%2F%23%2Fask%3Fq%3DHow%2520do%2520I%2520work%2520with%2520my%2520team%253F&width=390&height=844&dpi=96&waitMs=2600&waitSelector=.ask-picture%20img&walker=1&format=svg&dark=1&filename=ask-team) [Ekibimle nasıl çalışırım?](/#/ask?q=How%20do%20I%20work%20with%20my%20team%3F)
 
 <!--i:eti-chat-->
 ## Soru sorma
 
-Görünümün altındaki soru alanına yaz ve Enter tuşuna bas. İki karakterden kısa her şey yok sayılır. Yanıtlar alanın üzerinde birikir; en yenisi en sondadır.
+**Ara**'yı aç ve **Lolly'ye Sor**'u seç. Sormak için **Enter**'a bas.
 
-![Ask Lolly açık ve boş: görünümün altında soru alanı ve yanıtların belgelerden geldiğini belirten not](/t/url-shot?url=%2F%23%2Fask&width=1200&height=820&waitMs=2200&format=svg&walker=1&filename=ask-view)
-
-::: note Her soru bağımsızdır
-Önceki sorular sonraki sorulara bağlam taşımaz; bu yüzden dışa aktarmayla ilgili bir sorudan sonra "peki ya PDF?" yalnızca PDF hakkında bir soru olarak okunur. Her seferinde sorunun tamamını sor.
-:::
-
-Sorunun ilk sözcüğü, yanıtta neyin önce geleceğini belirler:
-
-| Şununla başlarsan | Önce gelen |
+| Bunu yapmak için | Şunu yaz |
 |---|---|
-| *where*, *find*, *open*, *show*, *go to*, *goto*, *take*, *jump*, *navigate*, *switch* | uygulamada eşleşen yerler |
-| *make*, *create*, *generate*, *build*, *design*, *convert*, *resize*, *compress*, *remove*, *strip*, *export*, *render*, *add* | eşleşen araçlar |
-| *how do I* ve *what is* dahil diğer her şey | varsayılan olan belge bölümü |
+| Nasıl yapıldığını öğren | `how do I export a PNG?` |
+| Bir varlık bul | `show me the logo` |
+| Bir araç aç | `make a certificate` |
 
-Her iki yarı da her zaman getirilir; bu yüzden yanlış yorumlanan bir soru yalnızca yanıtın sırasını değiştirir.
+Devamını sormak için `what about PDF?` gibi birkaç kelime yaz. **Ask fresh**, bu kelimeleri önceki soruyu dikkate almadan yanıtlar.
 
-Eşleştirme, yaygın soru sözcüklerini (*how*, *do*, *I*, *the*, *my*) eler. Bir bölümü diğer sözcüklerinden kaçını kapsadığına, sonra da nerede eşleştiklerine göre sıralar: başlık, gövde metninden daha fazla ağırlık taşır. Eşleştirme büyük küçük harf ve aksan farklarını yok sayarak alt dizeye göre yapılır; bu yüzden yazım hatası düzeltilmez. Hiçbir şey eşleşmediğinde Ask bunu söyler ve belge dizinine yönlendirir.
-
-**Better matching** isteğe bağlıdır. İlk yanıtından sonra Ask, indirme boyutuyla birlikte küçük bir eşleştirme modeli önerebilir. Model, bir soruyu aynı şey için farklı sözcükler kullanan bir kılavuzla eşleştirir. Yalnızca kabul ettiğinde indirilir, bu cihazda çalışır ve yalnızca hangi bölümlerin önce sıralandığını değiştirir. Yanıt yine belgelerin kendi sözleridir. Modeli **Settings → Preferences → Available offline** altında **Ask matching model** olarak da indirebilirsin ([Çevrimdışı kullanılabilir](/info/dashboard.html#available-offline)).
+Telefonda Lolly'ye Sor ekranı kaplar. Bilgisayarda veya iPad'de işinin üstünde açılır ve pencereyi yana sabitleyebilirsin. Sayfayı yenilemek konuşmayı siler.
 
 <!--i:eti-clipboard-->
 ## Yanıtta neler gelir
 
-Yanıt kartının sırası sabittir:
+- **Ana düğme** aracı veya uygulamadaki yeri açar.
+- **Kılavuzu oku** sayfanın tamamını açar.
+- **Daha fazla göster** bölümün geri kalanını açar.
+- **Belgelerde daha fazlası** en çok üç başka bölümü listeler.
 
-1. **Bölümün kendisi**, belge kaynağından render edilir: paragraflar, listeler, tablolar, kod ve alıntılar; uygulama içi ve `/info` bağlantıları etkindir. Uzun bir bölüm, kalanını aynı yerde açan **Show more** ile biter. Görseller çıkarılır ve başka bir siteye bağlantı düz metin olarak görünür.
-2. **Kaynak** - *Sayfa › Başlık* - ve tam o bölüme giden **Open in docs** bağlantısı.
-3. **More in the docs** - eşleşen en fazla dört başka bölüm, bağlantı olarak.
-4. **Uygulama içi satırlar**, Search'ün kullandığı grup başlıklarının altında.
+Yanıttaki her kelime kılavuzlardan alınır.
 
-**Belgelerde aç** · Yanıtın kaynağını açıp yan panelde veya pencerede kılavuza göz atın.
+::: details Yanıt nasıl seçilir
+*how do I add my logo?* gibi sık sorulan bir soru, o soru için seçilmiş bir bölümü açar. Bu sorular İngilizcedir.
 
-**Bu sayfada** · **Sayfalar** · **Geri** · **Belgeleri kapat**
+Diğer sorularda kelimelerin kılavuzlarla karşılaştırılır. Başlıkta geçen kelimeler daha ağır basar. Hiçbir şey eşleşmezse yazımını kontrol et.
+
+Önce varlıkları ve uygulamadaki yerleri görmek için *find*, *show* veya *open* ile başla. Önce araçları görmek için *make* veya *create* ile başla.
+
+**Better matching**, senin kelimelerinden farklı kelimeler kullanan kılavuzları da bulur. İndirme sana bir kez önerilir; **Lolly'ye Sor için eşleştirme modeli** modelini [Ayarlar → Tercihler → Çevrimdışı kullanılabilir](/info/dashboard.html#available-offline) bölümünden de alabilirsin. Model bu cihazda çalışır.
+:::
 
 <!--i:eti-pen-->
-## Açık belgeyi değiştirme
+## Açık olanı değiştirmek
 
-Bir araçta veya Design içinde İngilizce bir komut deneyin. Değişikliği geri alabilirsiniz.
+Bir araç veya Lolly Design açıkken değişikliği Lolly'ye Sor'a veya [Lolly Search](/info/search.html)'e yaz.
 
-`make the heading blue` → **Geri al**
+| Bunu yapmak için | Şunu yaz |
+|---|---|
+| Bir rengi değiştir | `make the heading blue` |
+| Aynı rengi yeniden değiştir | `darker` |
+| İki şeyi birden değiştir | `bigger title and hide the photo` |
+| Bir alanı doldur | `set the name to Ada Lovelace` |
+| Lolly'ye Sor ile yapılan son değişikliği geri al | `undo that` |
+| Hangi türden olursa olsun son değişikliği geri al | `undo` |
 
-<!--i:eti-map-pin-->
-## Nerede bulunur
+Değişiklikleri İngilizce yaz. Design'da önce bir katman seçip `make it blue` yazabilirsin. Aramada değişikliği **Enter**'a basmadan önce görürsün.
 
-Rota `#/ask` şeklindedir. Utilities ızgarasında sekmesi veya kartı yoktur. Görünüme arama çubuğundan veya adresinden ulaşırsın.
+Renkler önce tasarım sisteminden gelir. Tam bir renk için onaltılık değerini yaz. Kelimelerin iki şeye uyuyorsa Lolly hangisini kastettiğini sorar. Kilitli denetimler olduğu gibi kalır.
 
-- <!--i:search--> **Ara → Ask Lolly** · `#/ask`
-- <!--i:link--> **Bir bağlantıdan.** `#/ask?q=how%20do%20I%20export%20a%20transparent%20png`, görünümü o soru zaten sorulmuş olarak açar. URL'nin hash bölümü yalnızca ilk soruyu belirler. Sonradan yazdığın sorular aynı yerde yanıtlanır ve adresi asla değiştirmez.
-
-Yanıtlar bu oturum boyunca kalır: ayrılıp geri gelirsen hâlâ oradadırlar, sayfayı yeniden yüklemek onları temizler. Depolamaya hiçbir şey yazılmaz; bu yüzden yönetilecek geçmiş yoktur.
-
-<!--i:eti-download-->
-## Çevrimdışı
-
-Yanıt, yayımlanmış sayfanın mevcut dildeki sürümünden gelir. Çevrimdışı okumak için arama dizini, sayfalar ve medya önbellekte olmalıdır.
-
-Bu dosyalar olmadan yanıtın belge yarısı görünmez ve hata gösterilmez. Uygulama içi satırlar yine görünür; çünkü zaten cihazda bulunan verilerle eşleşirler.
+::: details Değişikliği bir model önerdiğinde
+Bir talimat okunamıyorsa ve cihazında ayarlarının izin verdiği bir yapay zekâ modeli varsa **AI suggestion** görebilirsin. Sen **Uygula**'ya basana kadar hiçbir şey değişmez. Beklerken tasarım değişirse yeniden sor.
+:::
 
 <!--i:eti-lock-->
-## Gizlilik
+## Cihazında neler kalır
 
-Sorduğun soru cihazdan asla ayrılmaz. Eşleştirme, adlarıyla getirilen dosyalar üzerinde yerel olarak çalışır; bu yüzden yazdıkların hiçbir isteğin parçası değildir. Hiçbir sunucu sorduğun soruyu görmez, hiçbir hesap onu tutmaz ve sayfayı yeniden yükledikten sonra hiçbir kayıt kalmaz. [Gizlilik Politikası](/info/privacy.html), uygulamanın getirdiği veya gönderdiği her şeyi listeler.
+Sorun cihazında kalır. Lolly'ye Sor kılavuz sayfasını indirir ve sorunu hiçbir yere göndermez. Bkz. [Gizlilik Politikası](/info/privacy.html).
+
+Kılavuzları bağlantı olmadan okumak için [Çevrimdışı kullanılabilir](/info/dashboard.html#available-offline) bölümünden **Kılavuzlar ve belgeler**'i indir.
+
+::: details Lolly'ye Sor'u bir bağlantıyla aç
+Sorunu adrese ekle: `#/ask?q=how%20do%20I%20export%20a%20transparent%20png`. Bağlantı açıldığında o soru yanıtlanır. Sonraki sorular adrese eklenmez.
+:::
 
 ---
 
-**İlgili:** Soruları aktaran çubuk için [Lolly Search](/info/search.html). Uygulamanın geri kalanı için [Lolly'yi kullanma](/info/using.html). Önce belgeleri çevrimdışına almak için [Lolly ayarları](/info/dashboard.html#available-offline).
+**İlgili sayfalar:** [Lolly Search](/info/search.html), [Ajanlarla iş birliği](/info/collaborating-with-agents.html) ve [Lolly'yi kullanma](/info/using.html).

@@ -17,112 +17,111 @@ anglické pořadí.
 
 **Lolly jsme vytvořili pro sebe.** SUSE potřebovalo tisíce souborů v souladu se značkou, vytvořených bez předávání čehokoli externím službám. Proto jsme vytvořili nástroj, který vše dělá na zařízení, a vydali ho jako open source, stejně jako vše ostatní, co vytváříme. Udržujeme ho dál, protože ho používáme každý den. **Žádný závazek nevzniká:** všechno tady funguje s námi i bez nás.
 
-Tuto hranici stanoví licence, ne slib: cokoli běží místně, je zdarma navždy. Vydaná verze má licenci, kterou nelze vzít zpět. Žádná přispěvatelská smlouva by nemohla změnit licenci něčí práce.
+Každá vydaná verze si drží svou open source licenci, takže kopii, kterou už používáš, ti nikdo nemůže vzít.
 
 ## Co všechno si SUSE nechává neveřejné? (aneb kdy přijde podraz)
 
-Engine, aplikační obaly, schémata a nástroje nezávislé na značce jsou open source. Ochranné známky SUSE a značkové nástroje zůstávají neveřejné a jsou už oddělené. Veřejná instance na [lolly.tools](https://lolly.tools) používá [Lolly Demo](/info/lolly-demo.html), vlastní designový systém Lolly.
+Engine, aplikace, schémata a obecné nástroje jsou open source. SUSE si nechává neveřejné své ochranné známky, značkové nástroje a práci, která propojuje Lolly s vlastními IT systémy SUSE.
 
-Nic tady nestojí na slibu: každá vydaná verze zůstává open source. Když jiná společnost v roce 2023 uzavřela zdrojové kódy svého podnikového Linuxu, SUSE spoluzaložilo [OpenELA](https://openela.org), aby tento kód zůstal otevřený. Tento projekt přebírá stejný postoj.
-
-SUSE *opravdu* vytváří interní nástroje pro propojení Lolly s vlastními IT systémy. To je interní nastavení SUSE, ne rozdělení na veřejný a neveřejný vývoj. Lolly také směřuje k sestavování prostřednictvím [Open Build Service](https://openbuildservice.org/), s bezpečnými artefakty dodavatelského řetězce dodávanými přes [SUSE Application Collection](https://apps.rancher.io/applications).
+Když jiná společnost v roce 2023 uzavřela zdrojové kódy svého podnikového Linuxu, SUSE spoluzaložilo [OpenELA](https://openela.org), aby tento kód zůstal otevřený.
 
 ## Proč název „Lolly Tools“?
 
-**Lolly**, protože svoboda je sladká a protože v Austrálii, na Novém Zélandu a v Británii znamená lolly sladkost.
-
-**Tools**, protože nástroj zůstává v klidu, dokud ho nevezmeš do ruky. Neběží, když ho nepoužíváš, a nesleduje tě, když ho používáš.
+V Austrálii, na Novém Zélandu a v Británii je lolly sladkost. Nástroj čeká, až ho vezmeš do ruky, a Lolly mezi použitími neběží ani tě nesleduje.
 
 ## Proč je všechno zelené?
 
-lolly.tools se otevírá v [Lolly Demo](/info/lolly-demo.html), vlastním ukázkovém designovém systému Lolly, jehož hlavní barva je zelená. Přepni na **Lolly Starter**, prázdný designový systém, nebo na svůj vlastní v [Settings → Design systems](/#/settings?focus=design-systems-section).
+lolly.tools se otevírá v [Lolly Demo](/info/lolly-demo.html), ukázkovém designovém systému, jehož hlavní barva je zelená. Vyber jinou [barevnou variantu](/info/colourways.html) nebo přejdi na vlastní designový systém v [Nastavení → Designové systémy](/#/settings?focus=design-systems-section).
 
 ## Můžu použít vlastní značku?
 
-Ano. **Lolly Design System Setup** (`#/start`) vytvoří designový systém z jedné barvy, souboru designových tokenů nebo hotového návrhu. Každý nástroj pak kreslí s tvým designovým systémem. [Začátek](/info/quickstart.html#put-your-brand-in) provází všemi třemi cestami.
+Ano. **Lolly Design System Setup** (`#/start`) sestaví designový systém z jedné barvy, souboru designových tokenů nebo hotového návrhu. Všechny nástroje ho pak používají. Kroky ukazuje [Přidej svou značku](/info/quickstart.html#put-your-brand-in).
 
-Designový systém, který dodává tvá organizace nebo tvé sestavení, je spravovaný. Zobrazuje zámek a zůstává jen pro čtení. Chceš-li ho změnit, vytvoř upravitelnou kopii.
+Designový systém od tvé organizace má zámek a je jen pro čtení. Pokud ho chceš změnit, vytvoř si upravitelnou kopii.
 
 ## Kde je to, co jsem včera vytvořil?
 
-Pokud jsi stiskl **Save as** nebo **Save**, tvá práce je v **Projects** na domovské obrazovce, v prohlížeči nebo aplikaci, ze které jsi ukládal. Pokud jsi stiskl pouze **Download**, soubor je ve stažených souborech prohlížeče nebo systému a kopie je obvykle v **Assets**. Nástroje, které [ukládají při práci](/info/find-your-work.html#which-tools-save-as-you-work), uchovávají v **Projects** i neuloženou práci. [Najdi a obnov svou práci](/info/find-your-work.html) pokrývá každý případ.
+- **Po stisknutí Uložit nebo Uložit jako:** otevři **Projekty** na domovské obrazovce, ve stejném prohlížeči nebo aplikaci.
+- **Jen po stisknutí Stáhnout:** podívej se do složky se staženými soubory a pak do části **Assety**.
+
+Všechny případy popisuje [Najdi a obnov svou práci](/info/find-your-work.html).
 
 ## Zavřel jsem kartu. Je moje práce pryč?
 
-Uložená práce je stále v **Projects**. Neuložená práce je pryč, s výjimkou nástrojů, které ukládají při práci a uchovávají ji také v **Projects**. Příště před odchodem stiskni **Save as**. Viz [Pokud jsi zavřel kartu nebo opustil nástroj](/info/find-your-work.html#if-you-closed-the-tab-or-left-the-tool).
+Uložená práce je v části **Projekty**. Některé nástroje [ukládají při práci](/info/find-your-work.html#which-tools-save-as-you-work) a v části **Projekty** je i jejich neuložená práce. V ostatních nástrojích se neuložená práce zavřením karty ztratí, takže nejdřív stiskni **Uložit jako**.
+
+## Jak změním jazyk?
+
+Otevři nabídku v horním rohu domovské obrazovky a zvol **Jazyk**. Lolly jich má 27. Tyto návody mají vlastní tlačítko jazyka vedle vyhledávacího pole.
+
+## Jak odstraním pozadí fotky?
+
+Přidej fotku do části **Assety**, otevři ji a zvol **Odstranit pozadí…**. Lolly uloží vyříznutou kopii a fotka zůstane na tvém zařízení. Pro jednolité pozadí zvol **Barevný klíč**. Tato metoda nic nestahuje.
 
 ## Můžu svou práci sdílet jako soubor místo odkazu?
 
-Ano. Když odkaz nemůže přenést všechno, například tvé vlastní fotky nebo dlouhý text, dialog Share uvede, co by chybělo, a nabídne soubor **.lolly**. Tento jediný soubor obsahuje návrh, použité obrázky a pokud se tak rozhodneš, i nástroj.
+Ano. Pokud máš v práci vlastní fotky nebo hodně textu, zvol v dialogu sdílení soubor **.lolly**. V jednom souboru je návrh, jeho obrázky, a pokud chceš, i nástroj.
 
-Rozhoduješ, kolik se toho přenese. Tvé jméno a údaje se přidají jen tehdy, když to ve svém profilu povolíš. Licencovaná grafika se vynechá, pokud se nerozhodneš ji přidat. Kdokoli otevře soubor obsahující nástroj, dostane před jeho spuštěním otázku, zda nástroji důvěřuje. Viz [Sdílení práce](/info/using.html#sharing-your-work).
+Tvoje jméno se přidá, jen když to dovolí tvůj profil. Licencovaná grafika se vynechá, pokud ji výslovně nepřidáš. Jednotlivé volby vysvětluje [Sdílení práce](/info/using.html#sharing-your-work).
 
 ## K čemu slouží údaje v mém profilu?
 
-Tvé údaje v **Settings** předvyplní nástroje, které je vyžadují, například jméno na odznaku. Zůstávají na tomto zařízení. Nic se nepřidá do toho, co vytvoříš, dokud to výslovně nepovolíš. Pak se vybrané údaje zapečetí do výstupu a označí tě jako zdroj.
-
-Sdílení a Sync odesílají pouze obsah, který vybereš. Na instanci Lolly Work organizace se sdílené relace a práce podléhající jejím pravidlům odesílají i na tento server. Viz [Soukromí](/info/privacy.html).
+Vyplňují nástroje, které je požadují, například jméno na jmenovce. Zůstávají na tvém zařízení a do souborů se nepřidají, pokud tu možnost nezapneš. Co posílají Sync a Lolly Work, uvádějí [Zásady ochrany osobních údajů](/info/privacy.html).
 
 ## Jak získám mobilní nebo desktopové aplikace?
 
-Stáhni je ze stránky [Instalace Lolly](/info/install.html). Stránka uvádí všechna sestavení pro macOS, Windows, Linux a Android a ukazuje, jak zkontrolovat stažený soubor. iPhone a iPad získají **Lolly Tools** z App Store. Odkaz je v [části pro iPhone a iPad](/info/install.html#iphone-and-ipad).
+[Lolly na tvém zařízení](/info/install.html) má návod a soubor ke stažení pro každý telefon, tablet i počítač.
 
-Kdokoli také může sestavit a distribuovat vlastní kopii aplikace s nástroji a nastaveními, které jeho uživatelé potřebují. [Průvodce sestavením](/info/build-guide.html) ukazuje jak.
+Tvoje organizace si také může sestavit vlastní kopii aplikace: viz [Průvodce sestavením](/info/build-guide.html).
 
 ## Lolly hlásí, že vyžaduje WebGPU. Co můžu udělat?
 
-Webová aplikace kreslí pomocí WebGPU, grafické funkce současných prohlížečů, a před otevřením nástroje kontroluje dostupnost WebGPU. Zkus postupně toto:
+Lolly kreslí pomocí WebGPU, grafické funkce současných prohlížečů. Zkus postupně toto:
 
-1. Aktualizuj prohlížeč na aktuální verzi.
-2. Zapni grafickou nebo hardwarovou akceleraci v nastavení prohlížeče a pak prohlížeč restartuj.
-3. Zkus otestovaný prohlížeč: [Podporovaná prostředí](/info/supported-environments.html) je uvádějí.
-4. Na Macu, iPhonu nebo iPadu místo toho [nainstaluj aplikaci](/info/install.html).
+1. Aktualizuj prohlížeč.
+2. V nastavení prohlížeče zapni grafickou nebo hardwarovou akceleraci a pak prohlížeč restartuj.
+3. Použij [otestovaný prohlížeč](/info/supported-environments.html).
+4. Na Macu, iPhonu nebo iPadu si [nainstaluj aplikaci](/info/install.html).
 
 ## Může Lolly upravovat a vykreslovat mé soubory Figma, Penpot, Illustrator nebo InDesign?
 
-Ano. Otevři nástroj **Design** a klikni na **Import a design**: přijímá nativní soubor Figma **.fig** (Save local copy), export Penpot **.penpot**, Illustrator **.ai** nebo **.pdf**, InDesign **.idml** nebo **.indd**, dokument Affinity, Photoshop **.psd**, PowerPoint **.pptx**, CAD **.dxf** nebo **libovolné SVG** ([všechny formáty, které čte](/info/design-import.html#what-comes-in-from-each-app)). Nepotřebuješ účet, plugin ani licenci návrhové aplikace.
+Ano. V **Lolly Design** zvol **Importovat design** a vyber soubor: Figma **.fig**, Penpot **.penpot**, Illustrator **.ai**, InDesign **.idml** nebo **.indd**, Photoshop **.psd**, PowerPoint **.pptx**, **.pdf**, **.dxf**, dokument Affinity nebo **libovolné SVG**. Nepotřebuješ účet, plugin ani licenci návrhové aplikace.
 
-![Otevřené plátno Lolly Design - Import a design je v nabídce Lolly na liště nástrojů](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fz%3D17ZTfS8MwEMf_mryO5NZ288GHrdqJv1CUvWdtOgppMtJMNv96yaV1iRNEQRBZoblwab53l0-uq915bXgrCOSDpf3LzgANnQ4eI0rrPJn7Gh9cd0sE8lIryxtFIFfatFx6L4F0Mi-11GbUiZYr25QjK3bW-S8I5MnUbRXKCkMgb5uqki6JFFU7rjoXYsSgT8GaLebKZSeGAPkUYypMHp80DeugYYR4J_U7X4XRkY8dFHuTYEJ-jDWM3qoqsEHo4Y20-xJi-SPVaOfRUuAL1hiZXNrG4gH6M85Z5lTAk8x8DdlnPL8gecVfBIEU6F5v0bbCor3VUu4JpOPCKTCWsPI9rBS107d6QyCfRET_Ac6wX36X6UpX-49Ip1mAlMEPkM6QX20aoSpECLTmpadcazPQ9hPlWxboRndWmFEIG1s4Yp3E3Ts-0f4GbcruWHLzlC0frmfpfbGk82LxmD0vUndSTcvXAoknWBKCz5LDSIdiRHV0D2Tfq1BIvdY42Zim5WZ_-n3_mRvwBg&width=1360&height=850&dpi=192&waitMs=3000&format=svg&walker=1&chrome=1&localize=1&dark=1&filename=design)
-
-Vrstvy se načtou jako upravitelná pole. Text zůstává přepisovatelný, tvary zůstávají tvary a obrázky se přidají do tvé knihovny. Jakmile rozvržení uložíš, **Share with rules** ho může proměnit v nástroj, který kdokoli s Lolly může znovu vyplnit. Viz [Import návrhu](/info/design-import.html).
+Text zůstává upravitelný a obrázky se přidají do tvé knihovny. Co se přenese z které aplikace, uvádí [Importovat návrh](/info/design-import.html).
 
 ## Můžou dva lidé pracovat na stejném návrhu bez internetu?
 
-Ano. Jeden člověk sdílí pozvánku (odkaz, QR kód nebo krátký kód) a druhý ji přijme. Obě zařízení pak udržují stejnou živou relaci s ukazateli přítomnosti a kroužky fokusu. Funguje to na jakékoli společné síti včetně hotspotu telefonu, protože mezi nimi není žádný server. Viz [Společná práce](/info/collaborate.html). Pro kolegy na různých sítích poskytuje instance Lolly Work organizace ověřenou pracovní spolupráci.
+Ano, ve stejné síti, i přes hotspot telefonu. Jeden člověk pošle pozvánku jako odkaz, QR kód nebo krátký kód a druhý ji přijme. Pro lidi v různých sítích použij Lolly Work. Viz [Společná práce](/info/collaborate.html).
 
-## Co jsou příznaky funkcí?
+## Jak zapnu nebo vypnu funkci?
 
-Příznaky funkcí zapínají nebo vypínají části Lolly. Při samostatném používání si vybíráš osobní nastavení. Organizace používající Lolly Work může podle svých pravidel nastavit výchozí hodnoty nebo skrýt vybrané přepínače a spravované ovládací prvky jsou označené. Viz [Používej Lolly ve své organizaci](/info/organisation.html).
-
-![Osobní příznaky funkcí v samostatné aplikaci; pravidla organizace mohou řídit vybrané přepínače](/t/url-shot?url=%2F%23%2Fprofile%3Ffocus%3Dfeature-flags&width=1440&height=1800&dpi=192&waitMs=2000&format=svg&cropSelector=%23feature-flags-section&walker=1&dark=1&filename=pd-feature-flags)
+Otevři [Nastavení → Další možnosti](/#/settings?focus=feature-flags-section) a použij přepínače. Některé za tebe může nastavit tvoje organizace a ty jsou označené.
 
 ## Čím se utility liší od nástrojů?
 
-Utilita provede jeden rychlý úkol se souborem, který už máš, například komprimuje PDF, převede fotku nebo odstraní skrytá data. Mnohé běží na tvém zařízení bez nahrávání čehokoli na server. Utility udržují uvnitř Lolly úkoly, které lidé obvykle svěřují náhodnému webu. Komprese smlouvy, převod fotek z dovolené, které stále obsahují polohu, nebo vložení tokenu do online formátovače by neměly znamenat předání souboru webu s neznámou dobou uchovávání, jurisdikcí a obchodním modelem. [Lolly Utilities](/info/utilities.html) je uvádí a [Obchod, se kterým jsme nikdy nesouhlasili](/info/status-quo.html) vypráví příběh jejich vzniku.
+Nástroj vytváří něco nového. Utilita udělá jednu věc se souborem, který už máš, například zmenší PDF, převede fotku nebo odstraní skrytá data. Soubor zůstává na tvém zařízení, takže smlouva ani rodinná fotka neputuje na web, který neznáš. [Prohlédni si utility](/info/utilities.html).
 
-![Zobrazení Utilities: Lolly Strip Hidden Data, Compress PDF, Convert Image a další úkoly prováděné na zařízení, vše na jednom místě](/t/url-shot?url=%2F%23%2Fu&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone!important%7D&tolerance=0.03&format=svg&walker=1&dark=1&filename=use-utilities&try=1)
+![Karta Utility s nástroji Lolly Compare, Lolly Convert, Prepare for sharing a Lolly Verify](/t/url-shot?url=%2F%23%2Fu&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone!important%7D&tolerance=0.03&format=svg&walker=1&dark=1&filename=use-utilities&try=1)
 
 ## Může naše organizace používat SSO, sdílené projekty a schvalování?
 
-Ano, s **Lolly Work**, serverem pro organizace ze stejného open source projektu. Běží samostatně a přidává jednotné přihlášení přes tvého poskytovatele identity, zřizování účtů přes SCIM, skupinová oprávnění, sdílené projekty a assety, živou pracovní spolupráci, schvalování a auditní záznamy. Běžná aplikace dál funguje sama o sobě.
+Ano, s **Lolly Work**, open source serverem, který provozuje tvoje organizace. Přidává jednotné přihlášení, sdílené projekty a assety, schvalování a auditní záznamy.
 
-[Používej Lolly ve své organizaci](/info/organisation.html) pokrývá přihlášení a hledání sdílené práce. [Nasazení](/info/deployment.html#organisation-services-with-lolly-work) pokrývá nastavení Lolly Work. Sdílený obsah a záznamy organizace se řídí zásadami ochrany soukromí a uchovávání dané instance.
+Pokud už tvoje organizace Lolly Work má, přečti si [Používej Lolly ve své organizaci](/info/organisation.html). Pokud chceš server zřídit, začni stránkou [Nasazení Lolly Work](/info/work-deployment.html).
 
 ## Jaké překážky můžu při zavádění Lolly očekávat?
 
-Hlavně změnu v tom, jak tým tvoří, ne v technologii. Tým, který chce spravovanou sadu nástrojů, potřebuje někoho, kdo vytvoří jeho designový systém a první šablony. Kdokoli si přesto může hned první den vytvořit vlastní nástroje v Lolly Design, bez nutnosti používat git. Stávající procesy fungují dál, i když jejich výstup neodpovídá značce. Dobře převést jeden viditelný výstup a ukázat vedle sebe stav před a po přesvědčí rychleji než plán.
+Změnit způsob práce týmu trvá déle než instalace. Někdo musí připravit designový systém a první šablony. Začni jednou věcí, kterou tým vytváří často, a porovnej starou verzi s novou.
 
-[Zavádění & správa](/info/adoption-governance.html) pokrývá zapojení podle rolí, měření pilotního provozu a možnou podobu procesu správy.
+Role, zkušební provoz a co měřit popisuje [Zavedení a řízení](/info/adoption-governance.html).
 
 ## Vznikla Lolly pomocí „vibe codingu“?
 
-Lolly vznikla s pomocí AI při psaní kódu, průzkumu a na mnoha místech i tvorbě obsahu, s využitím různých modelů a dodavatelů včetně těch od společností vyvíjejících špičkové modely ve veřejném cloudu. Člověk vytvořil architekturu, záměrně vybíral a upravoval kód a určoval výtvarné směřování aplikace.
+Lolly vytvořili lidé a modely AI společně. Architekturu navrhl člověk, který také kontroloval kód a vedl výtvarnou stránku. S kódem, rešeršemi a na mnoha místech i s obsahem pomáhalo několik modelů od různých firem.
 
-Bezpečnostní upozornění na vysokou nebo kritickou závažnost v závislostech Lolly blokuje CI. Upozornění, které zatím nelze vyřešit, se odloží jen jako schválená výjimka s písemným zdůvodněním. [SECURITY.md](https://github.com/lolly-tools/lolly/blob/main/SECURITY.md#dependency-audit-exceptions) uvádí každou aktuálně platnou výjimku a [poznámky k vydáním](https://github.com/lolly-tools/lolly/releases) uvádějí výjimky obsažené v jednotlivých vydáních. SECURITY.md také říká, jak nahlásit zranitelnost.
+Vydání zablokuje každé bezpečnostní upozornění na vysokou nebo kritickou závažnost v závislostech Lolly. Výjimka potřebuje schválení a písemné zdůvodnění. [SECURITY.md](https://github.com/lolly-tools/lolly/blob/main/SECURITY.md#dependency-audit-exceptions) uvádí ty současné a vysvětluje, jak nahlásit zranitelnost.
 
-Kontroly při sestavení také odmítají formulace, které působí strojově, v komentářích kódu, aplikaci i této dokumentaci, aby text zůstal srozumitelný pro každého čtenáře. Vedlejším účinkem je, že detektor může obtížněji rozpoznat, který text napsal model. To nebylo naším záměrem.
-
-Především Lolly staví na desetiletích práce odborníků z celého světa na open source.
+Sestavení také odmítá formulace, které působí strojově, v komentářích kódu, v aplikaci i v této dokumentaci, aby text zůstal prostý. Vedlejším účinkem je, že detektor může hůř poznat, který text napsal model. To jsme neměli v úmyslu.
 
 **Informace o použití generativní AI:**
 
@@ -139,15 +138,15 @@ Tento seznam nezahrnuje modely přibalené přímo do Lolly.
 
 ## Kam se poděly nástroje se značkou SUSE?
 
-Jsou v samostatném soukromém repozitáři. Veřejný klon nestahuje balíček značky SUSE, takže sestavení z něj používá neutrální profil `lolly-start`, pokud si nevybereš jiný. Tento profil obsahuje komunitní nástroje nezávislé na značce a prázdnou značku, kterou vyplníš vlastními údaji. [lolly.tools](https://lolly.tools) se sestavuje s profilem `lolly-demo` a otevírá se v [Lolly Demo](/info/lolly-demo.html), vlastním designovém systému Lolly. SUSE provozuje vlastní instanci, aby chránila své ochranné známky.
+Jsou v neveřejném repozitáři, protože obsahují ochranné známky SUSE. Veřejná kopie Lolly má obecné nástroje a prázdný designový systém, který si vyplníš.
 
 ## Jakou příchuť má logo Lolly?
 
-Někdo říká limetka, jiný máta a někdy jablko. Lolly dodává sladkost a ty vytváříš příchuť.
+Limetka, máta nebo jablko, podle toho, koho se zeptáš.
 
 ## Co Lolly myslí suverenitou obsahu?
 
-Kontrolu nad tím, jak tvůj obsah vzniká, jak se spravuje, ukládá a přesouvá mezi systémy, které si vybereš. Lolly podporuje místní tvorbu, upravitelnou práci a přenosné nástroje. Lolly Work přidává sdílené služby řízené organizací. Stále záleží na licencích zdrojů, dostupných závislostech a datových tocích pracovního postupu. [Co je suverenita obsahu?](/info/content-sovereignty.html) vysvětluje jednotlivé možnosti kontroly a jejich meze.
+Určuješ, jak tvůj obsah vzniká, kde se ukládá, kam se přesouvá a kterými systémy prochází. Jednotlivé možnosti a jejich meze vysvětluje [Suverenita obsahu](/info/content-sovereignty.html).
 
 ## Můžeme si ponechat stávající DAM?
 

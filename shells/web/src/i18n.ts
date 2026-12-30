@@ -28,6 +28,7 @@ import type { Lang, LangSort } from '../../../engine/src/lang.ts';
 // adds nothing to the boot chunk and cannot cycle back into i18n.
 import { escape } from './utils.ts';
 import { INFO_PUBLIC_ORIGIN, infoLocaleBuilt } from './lib/info-locales.ts';
+import { docsPageFile } from './lib/docs-paths.ts';
 import { isPluralForms, pluralCategory, pluralCount, selectPluralTemplate } from './lib/plural.ts';
 import type { CatalogValue } from './lib/plural.ts';
 
@@ -287,7 +288,7 @@ export function docsHref(slug: string, lang: Lang = currentLang()): string {
 
 /** `/info/<file>` for English, `/info/<lang>/<file>` for every other locale. */
 function infoPath(slug: string, lang: Lang): string {
-  const file = slug === 'index' ? 'index.html' : `${slug}.html`;
+  const file = docsPageFile(slug);
   return lang === 'en' ? `/info/${file}` : `/info/${lang}/${file}`;
 }
 

@@ -1,31 +1,69 @@
 # Kelola
 
-Lolly berjalan di perangkat setiap orang. Halaman-halaman ini ditujukan bagi siapa pun yang menjalankan **Lolly Work**, server organisasi open source dari proyek ini untuk login, proyek bersama, aset terkelola, peninjauan dan tugas server.
+Kelola tim dengan **Lolly Work**, server sumber terbuka yang menambahkan proses masuk, proyek bersama, pustaka merek dan persetujuan ke Lolly.
 
-Mulai dengan [Gunakan Lolly di organisasi Anda](/info/organisation.html) untuk melihat apa yang didapat anggota, atau [Arsitektur Lolly Work](/info/work-overview.html) untuk mengetahui apa yang dilakukan server.
+![Lembar harga dengan logo milik mitra, terbuka di Lolly](/info/shots/work/partner-template-tool.svg)
 
-<!--i:eti-lock-->
-## Atur akses dan kebijakan
+Mitra ini mengetik harga. Lolly Work mengisi logo dan kontaknya, dan bagian lain lembar itu dikunci.
 
-- [Adopsi & Tata Kelola](/info/adoption-governance.html) membahas penerapan dan peran aturan merek.
-- [Identitas dan sesi](/info/work-identity.html) membahas login dan pemetaan grup. [Peran dan pemberian hak akses](/info/work-permissions.html) menjelaskan peran, pemberian hak akses dan perlindungan pemilik.
-- [Kebijakan dan tata kelola](/info/work-governance.html) membahas overlay alat, input terkunci dan kebijakan. [Kelola kebijakan AI organisasi](/info/work-ai-policy.html) membahas persetujuan dan batas eksekusi.
-- [Kontrol data akun](/info/work-account-lifecycle.html) dan [Penyimpanan dan siklus hidup data Lolly Work](/info/work-data-lifecycle.html) membahas ekspor, penghentian akses anggota, retensi dan batasannya.
-- [Profil, merek dan konfigurasi alat](/info/configuration.html) membahas alat dan design system yang disertakan dalam build Lolly.
+## Yang dilakukan admin
 
-<!--i:eti-link-->
-## Hubungkan aset dan tinjau pekerjaan
+- ![Halaman People, dengan tombol Invite people](/info/shots/work/people-directory.svg) **[Undang orang](/info/work-invitations.html)** Kirim tautan dan pilih grup orang itu.
+- ![Halaman Links, dengan tombol Revoke untuk setiap tautan](/info/shots/work/share-links.svg) **[Hentikan tautan berbagi](/info/work-sharing.html)** Cabut tautan mana pun di ruang kerja.
+- ![Halaman Tool policy, dengan aturan untuk setiap alat](/info/shots/work/tool-policy.svg) **[Kunci alat](/info/work-governance.html)** Tetapkan logo, warna atau ukuran.
+- ![Halaman Templates pada program mitra](/info/shots/work/partner-programme-templates.svg) **[Terbitkan templat](/info/work-partner-templates.html)** Pilih mitra yang bisa memakai templat itu.
 
-- [Gunakan Lolly dengan DAM Anda yang ada](/info/use-with-dam.html) menjelaskan otoritas sumber dan produksi yang terhubung. [Kisah SUSE Brandfolder](/info/suse-brandfolder.html) mencatat satu penerapan. [Rencanakan transisi DAM](/info/dam-transition.html) membahas perpindahan opsional di kemudian hari.
+[Buka demo publik](/info/start/what-lolly-work-does-today.html#try-the-demo) dan masuk sebagai contoh pemasar atau admin. [Peran dan hak akses](/info/work-permissions.html) mencantumkan apa yang bisa dilakukan setiap peran. Untuk menjalankan server sendiri, mulai di [Deployment](/info/operate.html).
 
-- [Administrasi design system](/info/work-design-system-administration.html) membahas inventaris sumber, perubahan yang ditinjau dan pengembalian ke versi sebelumnya.
-- [Katalog dan konten](/info/work-catalog.html) membahas aset bersama dan aturan ketersediaannya. [Panduan penyedia](/info/work-provider-guides.html) memberikan persyaratan penyiapan dan verifikasi untuk setiap platform sumber.
-- [Persetujuan](/info/work-approvals.html) membahas rantai peninjauan dan pemisahan tugas. [Rendering dan berbagi](/info/work-sharing.html) membahas tautan dan keluaran server.
-- [Undang agen ke dokumen](/info/work-document-agents.html) membahas akses dokumen dengan cakupan terbatas, kedaluwarsa dan pencabutan. Undangan tidak memberikan akses deployment atau infrastruktur.
+<!--i:eti-checklist-->
+## Sehari-hari
+
+::: steps
+- <!--i:eti-users--> **[Undang orang](/info/work-invitations.html)** Kirim tautan dan pilih apa yang boleh dilakukan setiap orang.
+- <!--i:eti-images--> **[Hubungkan pustaka](/info/work-provider-guides.html)** Pakai file di DAM, drive atau bucket Anda.
+- <!--i:eti-badge-check--> **[Setujui pekerjaan](/info/work-approvals.html)** Tentukan siapa yang menyetujui, dan urutannya.
+- <!--i:eti-building--> **[Siapkan mitra](/info/work-run-a-partner-programme.html)** Beri setiap perusahaan templat Anda dengan logonya sendiri.
+- <!--i:eti-refresh--> **[Perbarui](/info/work-operations.html)** Baca pemberitahuan di konsol, lalu lakukan pembaruan.
+- <!--i:eti-history--> **[Cadangkan](/info/work-operations.html#backup-and-restore)** Pulihkan setiap cadangan sekali untuk membuktikan salinannya berfungsi.
+:::
+
+## File yang dibuat tim
+
+::: try foyer-sign lineup-screen crew-certificate
+:::
 
 <!--i:eti-search-->
-## Temukan tugas berikutnya
+## Semua panduan
 
-- [Buat](/info/creators.html) memuat tugas kreatif dan panduan kerja tim.
-- [Deploy](/info/operate.html) membahas pemasangan dan pemeliharaan Lolly serta server Lolly Work. Konfigurasi instans terpisah dari profil konten seseorang.
-- [Kepercayaan](/info/trust.html) menjelaskan aliran data, tanda tangan dan batas keamanan.
+::: cols
+## Orang dan akses
+
+- [Proses masuk dan sesi](/info/work-identity.html)
+- [Peran dan hak akses](/info/work-permissions.html)
+- [Kontrol data akun](/info/work-account-lifecycle.html)
+- [Undang agen](/info/work-document-agents.html)
+
+## Rules
+
+- [Adopsi dan tata kelola](/info/adoption-governance.html)
+- [Kebijakan dan tata kelola](/info/work-governance.html)
+- [Kebijakan AI](/info/work-ai-policy.html)
+- [Yang disertakan dalam build](/info/configuration.html)
+- [Tempat data disimpan](/info/work-data-lifecycle.html)
+
+## Pustaka merek
+
+- [Gunakan DAM Anda yang sudah ada](/info/use-with-dam.html)
+- [Katalog dan konten](/info/work-catalog.html)
+- [Sistem desain](/info/work-design-system-administration.html)
+- [Rencanakan transisi DAM](/info/dam-transition.html)
+- [Cara SUSE memakai Brandfolder](/info/suse-brandfolder.html)
+
+## Keluaran
+
+- [Bagikan render dan tautan](/info/work-sharing.html)
+- [Proyek tim](/info/work-team-projects.html)
+- [Tugas render dan batch](/info/work-renders.html)
+- [Tujuan pengiriman](/info/work-delivery.html)
+- [API otomatisasi](/info/work-automation-api.html)
+:::

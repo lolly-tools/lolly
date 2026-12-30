@@ -1,8 +1,8 @@
 # Lolly 與 Adobe
 
-_最後查核：2026 年 9 月 28 日。_
+沒有 Creative Cloud 帳號，也能用 Lolly 轉換、匯出與簽署檔案，並製作日常的品牌圖像。精細的照片編輯與複雜的圖稿，仍適合交給 Photoshop、Illustrator 與 InDesign。
 
-如果你用 Photoshop、Illustrator 或 InDesign 處理日常檔案，本頁會說明哪些工作可交給 Lolly，哪些仍由 Adobe 處理。
+_最後查核：2026 年 9 月 28 日。_
 
 <!--i:eti-award-->
 ## Adobe 做得更好的地方

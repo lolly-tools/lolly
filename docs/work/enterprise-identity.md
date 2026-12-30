@@ -1,11 +1,9 @@
 # Set up enterprise identity
 
-This runbook is for the operator connecting Lolly Work to an organisation's identity
-provider, with logout, optional assurance claims and machine credentials. Use it with
-[Install](install.md) and [Operations](operations.md). What the settings mean for the people
-signing in is on [Sign-in and sessions](identity.md).
+Connect Lolly Work to your organisation's identity provider, then add sign-out, optional assurance
+claims and service tokens. [Sign-in and sessions](identity.md) covers what people see.
 
-Lolly Work owns organisation sign-in, admission and revocation. Serve the Lolly web shell and Lolly Work on
+Lolly Work handles organisation sign-in, admission and revocation. Serve the Lolly web shell and Lolly Work on
 the same HTTPS origin. The optional Lolly Content Credentials CA has its own provider
 registration and trust policy; a Lolly Work session does not sign a person into that CA.
 
@@ -303,8 +301,8 @@ assigned to another connector cannot be reassigned by this route. Earlier tokens
 date, and resources without an assignment, stay unavailable to SCIM.
 :::
 
-SAML is not implemented. A broker such as Keycloak bridges a SAML-only provider to the OpenID
-Connect that Lolly Work already speaks ([SAML recipe](identity-providers.md#saml)).
+SAML is not implemented. A broker such as Keycloak connects a SAML-only provider to
+Lolly Work through OpenID Connect ([SAML recipe](identity-providers.md#saml)).
 
 ### Service tokens
 
@@ -318,13 +316,13 @@ lw tokens create --label governance-sync --role admin --days 90
 
 - Give a token scopes when you can. Scopes (`render`, `documents`, `files`, `delivery`,
   `catalog.read`, `audit.read` and the opt-in `approvals.request`, which lets a token ask for
-  review of its own finished renders) say what the token may reach and refuse every other route
+  review of its own finished renders) set what the token may reach and refuse every other route
   with `403 TOKEN_SCOPE`, including routes added later. `--tools` limits it further to the tools you list. The
   [automation guide](automation-api.md#before-you-start-a-token-and-a-permission) lists what each
   scope opens.
 - A scope only narrows. A route must pass the scope and then the role and grants, so no scope gives
   a token an action its role lacks. A token with scopes and no role takes the `automation` role,
-  which has the actions the scopes need without the rest of the admin role. No person can hold
+  which has the actions the scopes need without the rest of the admin role. No person can have
   that role.
 - A token with no scopes needs a role, any but `guest` or `automation`, and reaches all that the role
   allows. Use this for automation no scope covers yet, such as governance export and apply or

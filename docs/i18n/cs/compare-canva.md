@@ -1,8 +1,8 @@
 # Lolly a Canva
 
-_Poslední kontrola: 28. září 2026._
+Lolly je open source alternativa ke Canvě pro příspěvky na sítě, snímky, letáky a další soubory, které se drží značky. Je zdarma, nepotřebuje účet a běží na tvém vlastním zařízení. Canva se hodí víc, když chceš velkou knihovnu hotových šablon a fotobanku.
 
-Pokud tvůj tým vytváří příspěvky na sociální sítě, snímky a letáky v Canva, tato stránka říká, kde Lolly zvládne stejnou práci a kde se lépe hodí Canva.
+_Poslední kontrola: 28. září 2026._
 
 <!--i:eti-award-->
 ## Co Canva zvládá lépe

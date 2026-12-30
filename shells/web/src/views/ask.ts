@@ -10,7 +10,8 @@
  * → #/ask re-ask and a Back into the view, and dies on reload. A #/ask?q= seed
  * (from the spotlight "Ask Lolly:" row) is asked once on mount; the composer then
  * answers in place without touching the URL - the hash is the entry seed only.
- */import '../styles/parts/ask.css';
+ */
+import '../styles/parts/ask.css';
 import { escape } from '../utils.ts';
 import { icon } from '../lib/icons.ts';
 import { t, tRaw } from '../i18n.ts';
@@ -57,7 +58,10 @@ export async function mountAsk(viewEl: HTMLElement, host: AskHost, params: strin
   // answers in place without touching the URL.
   const query = new URLSearchParams(params);
   const seed = query.get('q')?.trim() ?? '';
-  const panel = await mountAskPanel(viewEl.querySelector<HTMLElement>('.ask-layout')!, host, { seed, bench: query.has('bench') });
+  const panel = await mountAskPanel(viewEl.querySelector<HTMLElement>('.ask-layout')!, host, {
+    seed, bench: query.has('bench'),
+    agent: { slot: viewEl.querySelector<HTMLElement>('[data-topright]')!, className: 'ask-top-btn' },
+  });
   if (!viewEl.isConnected) { panel.destroy(); detachProfileMenu(); return; }
   armViewEnter(viewEl, '.plat-header, .ask-composer');
   if (!seed) panel.focus();

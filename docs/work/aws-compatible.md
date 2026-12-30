@@ -1,47 +1,27 @@
 # Run Lolly Work on AWS or MulgaDC Spinifex
 
+Run Lolly Work on Kubernetes, on one virtual machine or as a ready-made disk image, on any cloud with the AWS APIs. [MulgaDC Spinifex](https://mulgadc.com) is one of them, a private cloud on your own hardware.
+
 <a id="run-work-on-aws-or-mulgadc-spinifex"></a>
 
-Lolly Work runs on Amazon Web Services and on clouds that offer the same APIs, such as
-[MulgaDC Spinifex](https://mulgadc.com), a private cloud you run on your own hardware, in
-your own data centre or at the edge. The same AWS command line tool, Terraform or Packer
-files and Kubernetes tools work on both. On Spinifex you point them at its endpoints instead
-of Amazon's.
-
-::: note Tested on a Spinifex sandbox
-This guide comes from test runs on a Spinifex sandbox with AWS CLI v2.38 between 26 and
-29 October 2026: a full run of the four shapes, a re-run with a load balancer and a render
-load test, and on 29 October the Lolly Work 1.1.3 ready-made package on one VM. The issues
-those runs reported to MulgaDC are fixed, so no step below needs a workaround.
-:::
+**Tested on** a MulgaDC Spinifex sandbox between 26 and 29 October 2026, with the AWS command line tools 2.38. The one-machine installation used Lolly Work 1.1.3. None has been run on Amazon's own cloud yet.
 
 <!--i:eti-grid-->
-## Choose a shape
+## Pick an installation
 
-All four shapes passed the same acceptance on Spinifex: the first owner signs in, members
-see the tool catalogue, a project is created, renders finish with their evidence, and the
-instance comes back after a restart. On 29 October **One VM** passed again with Lolly Work 1.1.3,
-both as a new installation and as an update in place from the 1.1.1 package, and the browser
-listed the tools and drew a QR code.
-
-| Shape | What runs where | Choose it when |
+| Installation | What runs where | Good for |
 |---|---|---|
-| **[Kubernetes](#kubernetes)** | The [Lolly Work chart](platform-deployment.md) on an EKS cluster, with RDS and S3 | You already run Kubernetes, or want render workers that scale |
-| **[Lolly appliance](#lolly-appliance-preview)** (preview) | openSUSE Leap 16.1 Immutable with K3s, Lolly Work and its own PostgreSQL, imported as your own machine image | You want a host that updates itself in snapshots and rolls back |
-| **[One VM](#one-vm)** | An EC2 virtual machine runs the [ready-made package](ready-made-package.md): Lolly Work, PostgreSQL, the web app and Caddy in Docker Compose | You want the fewest moving parts |
-| **[One VM with managed services](#one-vm-with-managed-services)** | The same VM, with the database on RDS PostgreSQL and files on S3 | You want database backups and file storage handled by the cloud |
+| **[Kubernetes](#kubernetes)** | The [Lolly Work chart](platform-deployment.md) on an EKS cluster, with RDS and S3 | Teams that run Kubernetes, and render workers that scale |
+| **[Lolly appliance](#lolly-appliance-preview)** (preview) | openSUSE Leap 16.1 Immutable with K3s, Lolly Work and its own PostgreSQL, imported as your own machine image | A host that updates itself and can roll back |
+| **[One VM](#one-vm)** | An EC2 virtual machine runs the [ready-made package](ready-made-package.md): Lolly Work, PostgreSQL, the web app and Caddy in Docker Compose | The fewest parts to look after |
+| **[One VM with managed services](#one-vm-with-managed-services)** | The same VM, with the database on RDS PostgreSQL and files on S3 | Database backups and file storage handled by the cloud |
 
-Render output was byte-for-byte identical between the Kubernetes and appliance runs, and
-between the two VM shapes, although each pair ran different Lolly Work builds. What the runs
-did not cover, such as render workers under load and restoring the managed database, is
-listed under [not tested yet](#not-tested-yet).
+In each one, the test signed in as the first owner, listed the tools, created a project, rendered files and restarted the instance. [Not tested yet](#not-tested-yet) lists the gaps.
 
 <!--i:eti-sliders-->
 ## Point the AWS tools at Spinifex
 
-::: note On AWS, skip this section
-The AWS tools find Amazon's endpoints themselves.
-:::
+On AWS, skip this section.
 
 Spinifex serves its compute, identity, database, Kubernetes and registry APIs from one
 endpoint and object storage (S3) from another. Add a profile to `~/.aws/config`, with your
@@ -113,7 +93,7 @@ aws rds create-db-instance --db-instance-identifier lolly-work \
 Spinifex refuses the flag, because the database endpoint is a private address in the VPC.
 :::
 
-In the re-run the database was available about four minutes after the request.
+Create an empty database named `lolly` on that instance before the first start, for example with `createdb`.
 
 Lolly Work connects with full certificate verification. Put the Spinifex certificate authority
 where the server container can read the file, and set the connection to verify the host name:
@@ -122,8 +102,6 @@ where the server container can read the file, and set the connection to verify t
 DATABASE_URL=postgres://lollyadmin:<password>@<database endpoint>:5432/lolly?sslmode=verify-full
 NODE_EXTRA_CA_CERTS=/app/spinifex-ca.pem
 ```
-
-In the first run, Lolly Work applied all 64 migrations on the managed database over TLS 1.3.
 
 **Files.** Create a bucket and a user that can reach that bucket only:
 
@@ -154,20 +132,15 @@ Give Lolly Work the bucket in `instance.json` and the user's key as the secret
 ```
 
 On AWS, leave out `endpoint`. Lolly Work checks the store when it starts and logs what it found.
-Spinifex keeps an object's content type and metadata, so the log reads
-`the store keeps content types and metadata`. In the re-run, uploaded PNG and SVG files came
-back byte for byte with their own content types. For a store that drops them,
-[Stores that drop object metadata](configuration.md#blobs) explains how Lolly Work keeps them in
-records of its own.
+For a store that loses content types,
+read [Stores that drop object metadata](configuration.md#blobs).
 
 <!--i:eti-lock-->
 ## Put a load balancer in front
 
-An Application Load Balancer can end HTTPS for Lolly Work with a certificate from ACM. The re-run
-put one in front of **One VM with managed services**.
+An Application Load Balancer can end HTTPS for Lolly Work with a certificate from ACM.
 
-1. **Certificate.** Import your certificate, its key and its chain into ACM. The runs used
-   an imported certificate:
+1. **Certificate.** Import your certificate, its key and its chain into ACM:
 
    ```bash
    aws acm import-certificate --certificate fileb://work.crt \
@@ -202,11 +175,7 @@ put one in front of **One VM with managed services**.
 4. **The address.** Point your domain at the load balancer's DNS name, and use that domain as
    Lolly Work's domain when you write the installation folder.
 
-In the re-run the listener served TLS 1.3 and HTTP/2 with the imported certificate, and the
-target was healthy within seconds. Live collaboration worked through the load balancer: two
-people joined one session over WebSocket, both with an HTTP/1.1 upgrade and over HTTP/2, an
-edit reached the other seat in 173 ms (median of 20, measured from outside the cloud), and
-the sockets stayed open through 90 idle seconds.
+In the test, live editing worked through the load balancer. An edit reached the second person in 173 ms, the median of 20.
 
 ::: warning Count both proxies for client addresses
 The load balancer adds the client's address to `X-Forwarded-For`. With Caddy between the
@@ -220,32 +189,25 @@ To cache public files at an edge as well, see
 [Put a CDN in front of Lolly Work](edge-cdn.md).
 
 <!--i:eti-gauge-->
-## Render capacity
+## Measured render speed
 
-The re-run sent 300 durable render jobs through the load balancer from outside the cloud:
-one-page SVG and PNG renders of tools without hooks, on a 4 vCPU, 8 GiB instance running the
-ready-made package with RDS and S3, and the server's own renderer (no Chromium worker). Each
-job was submitted, polled until done and its output downloaded. The automation bucket was
-raised for the test, because every request came from one address.
+A 4 vCPU, 8 GiB instance rendered 13 to 18 one-page SVG and PNG files a second, without a Chromium worker.
+
+::: details How the speed was measured
+The test sent 300 render jobs at each level through the load balancer from outside the cloud, to the ready-made package with RDS and S3. All 600 jobs succeeded.
 
 | Jobs at once | Renders per second | Time per job, median | Time per job, 95th percentile | Queue and render on the server, 95th percentile | Server CPU |
 |---|---|---|---|---|---|
 | 10 | 13.4 | 610 ms | 856 ms | 251 ms | about 1.2 cores |
 | 25 | 17.9 | 1,249 ms | 1,783 ms | 1,025 ms | about 1.6 cores |
 
-All 600 jobs succeeded.
-
-::: note One address shares one automation bucket
-With the default buckets, the same 300 jobs from one address used up the automation bucket
-within seconds and then ran at about 0.4 renders a second, limited by the rate limit rather
-than the server.
+The rate limit was raised for the test. With the default limit, one address gets about 0.4 renders a second after a short burst.
 :::
 
 <!--i:eti-hexagon-->
 ## Kubernetes
 
-1. **Create the cluster.** An EKS cluster on Spinifex is K3s underneath (K3s 1.32 on Alpine
-   Linux in both runs). Create the cluster and a node group in the usual way, with two roles:
+1. **Create the cluster.** Create the cluster and a node group with two roles:
    one for the cluster and one for the nodes, which needs `AmazonEKSWorkerNodePolicy`,
    `AmazonEKS_CNI_Policy` and `AmazonEC2ContainerRegistryReadOnly`. The node group's role
    flag is `--node-role`:
@@ -259,13 +221,12 @@ than the server.
    aws eks update-kubeconfig --name lolly
    ```
 
-   In the first run the cluster was active in about 90 seconds and a two-node group in about
-   90 more. `kubectl` authenticates through `aws eks get-token`, as on AWS.
+   On Spinifex, an EKS cluster is K3s 1.32 on Alpine Linux.
 2. **Let the nodes reach the database.** Allow port 5432 into the database's security group
    from the node group's security group. Without that rule the chart's migration Job times
    out.
 3. **Choose where images come from.** Nodes with internet access pull Lolly Work's signed images
-   from GitHub's registry by digest; nothing more is needed. To use your own ECR registry,
+   from GitHub's registry by digest. To use your own ECR registry,
    copy each image together with its signature, then refer to it as
    `<repositoryUri>@<digest>`:
 
@@ -277,39 +238,27 @@ than the server.
    ```
 
    `oras cp -r` copies the signature with the image, so `cosign verify` passes against your
-   registry; `cosign copy` does not copy the current signature format, on AWS ECR either. The
-   copy of the Lolly Work server image took about 10 seconds and verified.
-4. **Install the chart.** Follow [Install on Kubernetes](platform-deployment.md) with an
+   registry; `cosign copy` does not copy the current signature format, on AWS ECR either.
+4. **Install the chart.** Follow [Lolly Work on Kubernetes](platform-deployment.md) with an
    external database. Mount the Spinifex certificate authority as described in the chart's
    [PostgreSQL certificate verification](https://github.com/lolly-tools/lolly-work/blob/main/deploy/helm/POSTGRES-TLS.md),
    and add the `blobs` block from **One VM with managed services** to the instance
    configuration. Production mode needs a catalogue generation; see
-   [what production mode needs from a pack](configuration.md#instance). In the re-run,
-   production mode with the image's demo pack, `catalogPublicationGeneration: 1` and a
-   catalogue signing key in `LW_CATALOG_SIGNING_KEY` was ready 35 seconds after
-   `helm install` started.
-5. **Check readiness.** `kubectl -n lolly get pods` should show Lolly Work ready. If it is not,
-   `/readyz` answers with `checks` that say which condition is holding readiness back.
+   [what production mode needs from a pack](configuration.md#instance).
+5. **Check readiness.** `kubectl -n lolly get pods` should show Lolly Work ready. If not,
+   `/readyz` lists the checks that failed.
 
 <!--i:eti-package-->
 ## Lolly appliance (preview)
 
 The [Lolly appliance](https://github.com/lolly-tools/lolly-work/tree/main/deploy/appliance)
-is a disk image that boots into a working Lolly Work: openSUSE Leap 16.1 Immutable, K3s, Lolly Work in
-production mode, its own PostgreSQL, HTTPS with the machine's own certificate and Cockpit for
-the host.
+is a disk image with openSUSE Leap 16.1 Immutable, Lolly Work, its own PostgreSQL and HTTPS.
 
-::: note A preview on a release candidate
-The appliance is built on the Leap 16.1 release candidate, and no appliance image is
-published. Build the disk yourself or take it from Lolly Work's CI build, as in step 1.
+::: note Preview
+The appliance uses the Leap 16.1 release candidate, and no image is published. Build the disk yourself or take it from Lolly Work's CI build, as in step 1.
 :::
 
-One image definition builds two runtime profiles. **k3s**, the default, runs Lolly Work
-under K3s, installed by K3s's Helm controller. **podman**, for small machines, runs the
-same release as Podman containers defined by Quadlet units, and idles in about half the
-memory of the k3s profile. On both, `lolly-update` applies signed Lolly Work updates, host
-updates land in read-only root snapshots, and the host rolls back when Lolly Work does not
-come up after one. The steps below use the k3s profile.
+Pick **k3s**, the default, or **podman** for a small machine. The podman profile uses about half the memory when idle. `lolly-update` applies signed updates, and the host rolls back when Lolly Work does not start after a host update.
 
 ![The Lolly appliance on its k3s profile: people reach Lolly Work over HTTPS with the machine's own certificate, and Lolly Work keeps its records in its own PostgreSQL. An administrator reaches Cockpit through an SSH tunnel, because Cockpit answers only from local networks, and manages the openSUSE Leap 16.1 Immutable host, which updates in snapshots and can roll back.](/info/diagrams/work-deployment/appliance.svg)
 
@@ -320,8 +269,7 @@ a volume and a snapshot:
    appliance's `build.sh` on an x86_64 Linux host, or take the compressed raw disk from
    Lolly Work's CI build, and check it against `SHA256SUMS`.
 2. **Write the disk onto a new 20 GiB volume** from any Linux instance in the same zone. On a
-   new volume, `conv=sparse` skips the empty blocks; in the re-run that wrote the disk in under
-   a minute, where writing every block ran at about 30 MB/s:
+   new volume, `conv=sparse` skips the empty blocks:
 
    ```bash
    zstd -dc lolly-appliance-<version>-x86_64.raw.zst | dd of=/dev/vdb bs=4M conv=sparse,fsync
@@ -346,17 +294,15 @@ a volume and a snapshot:
 5. **Sign in.** `lolly-appliance owner-link` over SSH prints the owner's one-time setup link.
    Cockpit answers only from local networks, so reach port 9090 through an SSH tunnel.
 
-In the re-run, root SSH answered 61 seconds after launch and Lolly Work's `/readyz` about 150
-seconds after launch (138 seconds after the kernel started). After a reboot Lolly Work was ready 91
-seconds after the kernel started. The machine used 1.5 GiB of its 3.8 GiB of memory. K3s set
-its container network's MTU to 1392 by itself, so the appliance needs no MTU setting. The
-first run built the same stack by hand from the plain Leap image and Lolly Work's
-[K3s kit](https://github.com/lolly-tools/lolly-work/tree/main/deploy/suse); the appliance
-now does those steps at first boot.
+In the test, Lolly Work was ready about 150 seconds after launch and used 1.5 GiB of memory.
 
 <!--i:eti-flask-->
 ## Not tested yet
 
-The Chromium render worker and render workers scaling under load, several Lolly Work replicas,
-restoring the managed database from a backup, certificates issued by ACM, network load
-balancers and GPU capacity.
+- Amazon's own cloud
+- the Chromium render worker, and many render workers under load
+- several Lolly Work replicas
+- a restore of the managed database from a backup
+- certificates issued by ACM
+- network load balancers
+- GPUs

@@ -60,7 +60,7 @@ Lolly pune regulile reutilizabile ale brandului în instrument: culori, fonturi,
 
 Verificarea unui instrument o singură dată ușurează producția repetabilă, deoarece fiecare rezultat moștenește regulile lui de layout. Textele, imaginile încărcate și drepturile de utilizare pot avea în continuare nevoie de verificare, iar Lolly Work oferă cataloage partajate și pași de aprobare pentru asta. Pentru echipa de creație, instrumentul este o barieră de protecție: tu aduci în continuare datele, textul și imaginea, iar instrumentul păstrează fiecare rezultat conform cu brandul.
 
-![Toată munca celui care produce fișierul: să scrie cuvintele. Tipografia, culoarea și spațierea au fost stabilite când a fost creat instrumentul](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DHello&width=1440&height=900&dpi=192&waitMs=2000&walker=1&format=svg&filename=aud-rules-in-the-tool)
+![Instrumentul Wordmark cu Form scris în caseta de text și logoul text roz terminat, lângă controale](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DForm%26weight%3D700%26size%3D320%26tracking%3D-10%26style%3Daccent-dot%26color%3D%257Bcolor.semantic.primary%257D%26accent%3D%257Bcolor.semantic.secondary%257D%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522spring%2522%257D&width=1240&height=640&dpi=192&waitMs=2000&walker=1&format=svg&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=aud-rules-in-the-tool)
 
 Încă trei diferențe:
 
@@ -75,7 +75,9 @@ Designul îndrăzneț rezistă în limitele de protecție. Această hartă urban
 <!--i:eti-stamp-->
 ## Inovează probabilistic, scalează determinist
 
-Cele mai multe prezentări de „creativitate cu AI” pun modelul de partea greșită a unei delimitări vechi. Copiștii și miniaturiștii au stabilit unde se află. Lucrezi liber la schiță, unde orice poate fi încercat și nimic nu este definitiv. Apoi treci la tipar, care fixează rezultatul. Arta era în schițe, iar tiparul o răspândea, și puteai avea încredere în lucrarea tipărită fiindcă presa își respecta promisiunea la fiecare imprimare.
+**Lolly economisește timp, atenție și tokenuri.** Un model AI poate ajuta la primul fișier, iar un instrument le face pe celelalte fără el.
+
+Cele mai multe prezentări despre „creativitate cu AI” pun modelul de partea greșită a unei linii vechi. Copiștii și miniaturiștii au stabilit pe unde trece linia. La schiță lucrezi liber, poți încerca orice și nimic nu este definitiv. Apoi mergi la presă, unde lucrurile devin definitive. Arta era în schițe, presa o ducea mai departe, iar în lucrarea tipărită puteai avea încredere pentru că fiecare exemplar ieșea la fel.
 
 Lolly este presa. Adu orice vrei la etapa ideilor, un model, un designer sau un desen sumar, dar în momentul în care o idee trebuie să devină multe fișiere, ea trece prin ceva care randează la fel de fiecare dată, din intrări pe care oricine le poate reciti. Comparația de mai sus este, de fapt, despre cine face repetabil acel pas de fixare a rezultatului.
 
@@ -84,12 +86,12 @@ Lolly este presa. Adu orice vrei la etapa ideilor, un model, un designer sau un 
 <!--i:eti-tag-->
 ## Gratuit pentru totdeauna
 
-**Dacă se randează pe dispozitivul tău, este gratuit pentru totdeauna.** Motorul, interfețele de rulare, instrumentele și formatele sunt open source, iar o versiune lansată nu poate fi luată înapoi. Lolly Work este și el open source. O organizație plătește pentru infrastructura și operarea pe care le alege, fără taxă de licență software per utilizator sau per randare pentru găzduirea proprie. [Întrebări & răspunsuri](/info/faq.html) spune povestea din spatele promisiunii.
+**Dacă se randează pe dispozitivul tău, este gratuit pentru totdeauna.** Motorul, shell-urile, instrumentele și formatele sunt open source, iar o versiune lansată nu poate fi luată înapoi. Și Lolly Work este open source. O organizație plătește pentru infrastructura și operarea pe care le alege, fără o taxă de licență pentru fiecare utilizator sau randare când își găzduiește singură serviciul. [Întrebări și răspunsuri](/info/faq.html) are povestea din spate.
 
 <!--i:eti-map-pin-->
 ## Unde se află conținutul tău
 
-Munca de creație în Lolly poate rula pe hardware pe care îl deții, iar tokenurile de design, fonturile, logourile și instrumentele sale sunt fișiere pe care le poți păstra. Cu Lolly Work, proiectele partajate, resursele, politica și înregistrările de audit se află în stocarea configurată de organizația ta. [Încredere](/info/trust.html) explică de ce contează asta, iar [Politica de confidențialitate](/info/privacy.html) și [Verifică singur](/info/verify-yourself.html) îți permit să verifici afirmația în loc să ne crezi pe cuvânt.
+Munca de creație din Lolly poate rula pe echipamente care îți aparțin, iar tokenurile de design, fonturile, logourile și instrumentele sunt fișiere pe care le poți păstra. Cu Lolly Work, proiectele partajate, resursele, politicile și înregistrările de audit stau în spațiul de stocare configurat de organizația ta. [Încredere](/info/trust.html) explică de ce contează, iar [Politica de confidențialitate](/info/privacy.html) și [Verifică singur](/info/verify-yourself.html) te lasă să verifici afirmația.
 
 <!--i:eti-grid-->
 ## Instrument cu instrument

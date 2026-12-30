@@ -1,12 +1,10 @@
 # What Lolly Work does today
 
-Lolly Work is the server an organisation runs beside Lolly; people still make things on
-their own devices. Lolly Work adds the parts a team shares: one sign-in, shared projects, a
-governed library of brand assets, server renders, links you can turn off, approvals and an
-audit trail.
+Lolly Work is a server your organisation runs for its Lolly users. It adds one sign-in, shared projects,
+a library of brand assets, server renders, links you can turn off, approvals and an audit log.
 
-Use [standalone Lolly](/info/) for individual editing and batches. Choose Work when
-people need shared templates, managed access or [on-demand rendering](/info/#on-demand).
+One person making files on one device needs only [Lolly](/info/). Add Lolly Work when people share
+templates, need managed access or want [on-demand rendering](/info/#on-demand).
 
 ## Try the demo
 
@@ -15,7 +13,7 @@ locked fields. Use sample data only. The sandbox resets and its address can chan
 
 {{WORK_DEMO_LINK}}
 
-For a lasting workspace, [choose an installation](/info/operate/official-installations.html).
+To run your own server, start at [Deploy](/info/operate.html).
 Check the [release notes](https://github.com/lolly-tools/lolly-work/releases) for the version you deploy.
 
 ::: figure work-status-capabilities
@@ -48,8 +46,8 @@ What Lolly Work %work{version} does, what to check on your own systems before yo
   with a render worker, including video Content Credentials when a signing identity is configured.
   Durable render jobs and batches that recover after a restart, with signed callbacks, live
   `google-sheets` and `airtable` data sources, and delivery by reference. Multi-edition campaigns
-  (`#/campaigns`, `/api/v1/campaigns*`) with cell reuse, slice approvals, embargo and expiry
-  windows, `.ics` social calendar feeds and HMAC inbound webhook triggers (`/api/v1/triggers*`).
+  (`#/campaigns`, `/api/v1/campaigns`) with cell reuse, slice approvals, embargo and expiry
+  windows, `.ics` social calendar feeds and HMAC inbound webhook triggers (`/api/v1/triggers`).
   Signed links that expire and that you can turn off, including guest links. See
   [Share renders and links](sharing.md) and [Render jobs and batches](renders.md).
 - **Delivery.** Send finished exports to 19 destination kinds: S3-compatible storage, WebDAV, a
@@ -61,7 +59,7 @@ What Lolly Work %work{version} does, what to check on your own systems before yo
   [Organisation delivery destinations](delivery.md).
 - **Approvals.** Ordered chains with `any`, quorum and `all` rules. Separation of duties.
   Review of a frozen set of source files, or of one exact exported file. The approved file can
-  carry a signed record of the approval in its Content Credentials when the requester leaves that
+  have a signed record of the approval in its Content Credentials when the requester leaves that
   box ticked and the server can sign. One approval can cover a template's variants. See
   [Approvals](approvals.md).
 - **Partner programmes.** Resellers, distributors and other partners each get their own tools,
@@ -96,7 +94,7 @@ Brandfolder has successful integration use reported at SUSE, including administr
 - **Identity.** Check your registered callbacks, real owner groups, SCIM subject correlation,
   denied groups, revocation and source disable. [Customer setup](customer-setup.md) walks
   through each check and shows which integrations it has observed.
-- **Sources.** Each [provider guide](providers/README.md) says what has been confirmed against
+- **Sources.** Each [provider guide](providers/README.md) lists what has been confirmed against
   a real tenant and what to verify on yours: field names, approval mapping and original-file
   checksums. [Check a source on your own tenant](providers/tenant-check.md) gives the steps.
 - **Delivery.** The S3 adapter has been checked live against an S3-compatible host. WebDAV
@@ -122,14 +120,14 @@ Brandfolder has successful integration use reported at SUSE, including administr
 - **Moving off a hosted render API.** The Bannerbear V5, Bannerbear V2 and Placid adapters, off
   by default, come from those vendors' public documentation and fixtures and have not run against
   a live account. [The move from a hosted render API](move-from-render-api.md) has a check list
-  for anyone who holds such an account.
+  for anyone who has such an account.
 - **Shell and pack on Kubernetes.** Bring a built web shell on a volume you populate; brand
   packs are bring-your-own too (`pack.type` defaults to `none`). A wrong shell path fails at
   boot rather than serving an ungoverned app.
 
 ![The client fleet view: which shell and engine versions are talking to this deployment](shots/client-fleet.svg)
 
-The console's Fleet view lists the Lolly versions that talk to your server, for matching
+The console's **Monitoring → Connected apps** page lists the Lolly versions that talk to your server, for matching
 clients to a release.
 
 <!--i:eti-calendar-->
@@ -140,7 +138,7 @@ These are finished and come with the release after %work{version}:
 - **Event subscriptions.** Send a receiver what happens to deliveries, renders, approvals, the
   library, brand edits, campaigns, projects and templates, in order and signed, and send any part
   again. See [Follow what happens on the instance](automation-api.md#follow-what-happens-on-the-instance).
-- **Renders that refuse to change.** Name an earlier render, and the new one fails, saying what
+- **Renders that refuse to change.** Name an earlier render, and the new one fails, with a list of what
   changed, when the tool, engine, design system, policy or a library file is no longer the same.
   See [Lock a render to an earlier one](renders.md#lock-a-render-to-an-earlier-one).
 - **What a piece was asked to do.** A server render can record its visual intent in the file.
@@ -163,7 +161,7 @@ scheduled Release Packets, and server MP4 and WebM rendering with video Content 
 ## Not built yet
 
 - **Communication kinds on published templates.** A design system can declare its communication kinds and check house rules locally; per-kind governance switches, staff-group template publishing and template receipts for kinds are not built on Lolly Work yet.
-- **Deciding approvals over the organisation MCP endpoint.** A token holding `approvals.request`
+- **Deciding approvals over the organisation MCP endpoint.** A token with `approvals.request`
   can ask for a review of its own render. Deciding stays with people.
 - **Bringing an old render back.** A locked render refuses change. It cannot fetch an earlier
   version of a tool, font or library file. See

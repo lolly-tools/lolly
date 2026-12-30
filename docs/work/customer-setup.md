@@ -1,11 +1,9 @@
 # Configure your first Lolly Work instance
 
-<a id="configure-your-first-work-instance"></a>
+After you install Lolly Work, open **Customer setup** at `/admin#/setup`. In six steps the first owner
+gets a working sign-in and a checked sample file.
 
-Once Lolly Work is installed, **Customer setup** at `/admin#/setup` takes the first owner
-from a fresh instance to a real owner sign-in and a downloadable, checked sample. It
-reads the running deployment and walks through the settings that need a restart. Tokens,
-tool policy, brand sources and approval chains link to their own console screens.
+<a id="configure-your-first-work-instance"></a>
 
 ::: timeline
 - <!--i:server--> **[1. Deployment](#1-deployment).** Name the instance, set its public address and choose what it serves.
@@ -16,10 +14,9 @@ tool policy, brand sources and approval chains link to their own console screens
 - <!--i:checklist--> **[6. Finish setup](#6-finish-setup).** See what is configured, what is proved and what is left.
 :::
 
-The page generates a proposal, never an edit: it does not overwrite a mounted
-configuration file. After you apply the file and restart, the page compares the generated
-settings with the running instance. A configured setting is not a tested integration, so
-discovery, sign-in and sample results are reported separately from configuration.
+The page writes a new configuration file for you to download, and leaves the mounted file as it is. After
+you apply the file and restart, the page compares the new settings with the running instance. It reports
+discovery, sign-in and sample results separately, because a setting alone does not prove that they work.
 
 ![Customer setup deployment settings and secret presence checks](shots/customer-setup-deployment.svg)
 
@@ -29,7 +26,7 @@ and settings from your own running app.
 <!--i:eti-user-check-->
 ## Start with a reachable owner
 
-Follow [Install Lolly Work](install.md) for your deployment shape. For the first setup,
+Follow [Install Lolly Work](install.md) on your host. For the first setup,
 use restricted **evaluation** with a development owner, or configure OIDC and the owner
 mapping before the first production start.
 
@@ -57,7 +54,7 @@ while you test identity if accounts, audit evidence and output must survive a re
 
 Sign in through the development route, open the console and choose **Customer setup**.
 The page needs `instance.config`, normally an owner action. Production refuses
-development sign-in and memory storage by design, so do this stage before the production
+development sign-in and memory storage, so do this stage before the production
 cutover.
 
 <!--i:eti-globe-->

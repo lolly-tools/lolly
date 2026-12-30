@@ -1,6 +1,6 @@
 # Inputs in URLs
 
-Every input a tool declares can be set in a link, written by hand or from code. The key is the input's `id` from the tool's manifest; run `lolly <tool>` with no flags to list a tool's input ids.
+Every input of a tool can be set in a link, written by hand or from code. The key is the input's `id` from the tool's manifest; run `lolly <tool>` with no flags to list a tool's input ids.
 
 ## Setting tool inputs
 
@@ -30,9 +30,9 @@ Pass the value. URL-encode spaces and special characters.
 ?url=https%3A%2F%2Fexample.com
 ```
 
-The Wordmark tool takes only text params, so one link sets the whole wordmark: `/t/wordmark?text=Ship it&weight=800&tracking=-12&size=200`.
+One link sets the whole wordmark: `/t/wordmark?text=Phase&weight=800&tracking=-12&size=200&color=%23da1889`.
 
-![The word "Ship it" outlined in a heavy weight with the letters pulled tight, both settings carried in by the link alone](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DShip%2520it%26weight%3D800%26tracking%3D-12%26size%3D200&width=1440&height=900&dpi=192&waitMs=2200&walker=1&format=svg&cropSelector=%23tool-canvas&filename=um-text-wordmark)
+![The word Phase in heavy pink letters set close together](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DPhase%26weight%3D800%26tracking%3D-12%26size%3D200%26color%3D%2523da1889&width=1440&height=900&dpi=192&waitMs=2200&walker=1&format=svg&cropSelector=%23tool-canvas&filename=um-text-wordmark)
 
 ### Select
 
@@ -100,7 +100,7 @@ A `#lolly-version=` suffix on an asset value pins one retained version. The link
 ::: details Pinning an asset version (engine 1.185 and later)
 `AssetRef.pin` requests an exact retained version and an optional format. The `version` property records the last resolution and does not pin an asset by itself. For typed state, use `{ id: "library/photo", source: "library", pin: { version: "v1", format: "png" } }`. The engine's `encodeAssetVersion(id, pin)` writes the reserved `#lolly-version=` suffix inside the asset value. Let `serializeUrlState` do the outer query encoding.
 
-Pins work in top-level and block asset fields. A missing version stays a reference with an empty image URL and a resolution warning. It does not draw current bytes or delete the reference. Uploaded asset ids stay device-local even when pinned. Editable `.lolly` files and explicit transfers can carry the retained bytes they point at.
+Pins work in top-level and block asset fields. A missing version stays a reference with an empty image URL and a resolution warning. It does not draw current bytes or delete the reference. Uploaded asset ids stay device-local even when pinned. Editable `.lolly` files and explicit transfers can include the retained bytes they point at.
 :::
 
 ![An audiogram card whose waveform is drawn from the generated song in the link, with the title and the wide 16:9 size set alongside it](/t/url-shot?url=%2F%23%2Ftool%2Faudiogram%3Faudio%3Dzzfxm%253A11%253Alofi%26title%3DLate%2520Study%26subtitle%3DGenerated%2520from%2520a%2520seed%26style%3Dwave%26size%3Dwide&width=1440&height=900&dpi=192&waitMs=4200&css=%23ag-wave%7Bdisplay%3Anone!important%7D.ag-ph%7Bdisplay%3Ablock!important%7D&walker=1&format=svg&rasterDpi=110&cropSelector=%23tool-canvas&dark=1&filename=um-asset-audiogram)
@@ -114,7 +114,7 @@ Pins work in top-level and block asset fields. A missing version stays a referen
 On load the runtime re-renders the value through `host.compose.renderUrl` instead of looking it up in the catalog. This puts one tool's output, such as a QR code or a filtered hero graphic, into another tool's image slot through a shareable link. See [Tool composition](/info/url-mode.html#tool-composition-portable-embed-url) and the authoring guide.
 
 ::: note Uploaded images stay on your device
-Images you add from your device (`AssetRef.source: "user"`, ids like `user/upload/…`) live only in that device's storage, so a link leaves them out. The recipient picks their own image, or you send a `.lolly` file that carries yours ([What a link carries](/info/url-app-links.html#what-a-link-carries)).
+Images you add from your device (`AssetRef.source: "user"`, ids like `user/upload/…`) are only in that device's storage, so a link leaves them out. The recipient picks their own image, or you send a `.lolly` file that includes yours ([What a link carries](/info/url-app-links.html#what-a-link-carries)).
 :::
 
 ### Blocks
@@ -173,7 +173,7 @@ A `table` input (a user-defined grid of column headings and rows, such as `agend
 ?t=Pain,Summary,Strategy~Assurance,Is%20it%20open%3F,Table%20stakes%2C%20compete%20with%20why
 ```
 
-A JSON form (`{"columns":[…],"rows":[…]}`) also parses. Long tables use the packed `z` link like any other big state. Long tables travel in the packed `z` link. On the CLI the same value works inline, or `--<inputId>-data=table.csv` fills the input from a CSV / TSV / Markdown-table file (first row = headings):
+A JSON form (`{"columns":[…],"rows":[…]}`) also parses. Long tables use the packed `z` link like any other big state. On the CLI the same value works inline, or `--<inputId>-data=table.csv` fills the input from a CSV / TSV / Markdown-table file (first row = headings):
 
 ```bash
 lolly agenda --sessions-data=./sessions.csv --output=agenda.pdf
@@ -190,7 +190,7 @@ t0_z0_b4*t1500_eo_z140_b0*t4000_eh_z140_x-60
 ::: details Keyframe track grammar
 A box's `kf` field packs an animation track (position, size, scale, rotation, opacity, blur, depth) into one string of the characters `A-Za-z0-9._*()-` only. `*` separates keyframes; `_` separates the tokens inside a keyframe. The first token is always `t<ms>` (the keyframe's local box time, unscaled). The remaining tokens are channel values and an optional ease token:
 
-- **Channels:** `x12.5`, `y-40`, `s1.2`, `r15`, `z140`, `o0.8`, `b2.5`, the size pair `w1280` / `h720`, the tilt pair `rx-8` / `ry20`, plus camera-only `f`/`a`/`p`. Tilt is a **camera** channel: `rx` pitches the camera and `ry` yaws the camera, in degrees, about the point the camera looks at. The centre of the frame stays put and the artwork turns about that centre. **Negative `rx` pitches the camera down over the surface**: the near edge of a layer is at the bottom of the frame and the far edge goes toward a horizon at the top. Any non-zero angle makes the projection perspective. A motion export of a tilted scene is captured off the live page frame by frame. A tilted scene that also holds a **video clip** refuses to export as motion and shows a notice.
+- **Channels:** `x12.5`, `y-40`, `s1.2`, `r15`, `z140`, `o0.8`, `b2.5`, the size pair `w1280` / `h720`, the tilt pair `rx-8` / `ry20`, plus camera-only `f`/`a`/`p`. Tilt is a **camera** channel: `rx` pitches the camera and `ry` yaws the camera, in degrees, about the point the camera looks at. The centre of the frame stays put and the artwork turns about that centre. **Negative `rx` pitches the camera down over the surface**: the near edge of a layer is at the bottom of the frame and the far edge goes toward a horizon at the top. Any non-zero angle makes the projection perspective. A motion export of a tilted scene is captured off the live page frame by frame. A tilted scene that also has a **video clip** does not export as motion and shows a notice.
 - **Absolute vs relative.** `x`/`y`/`s`/`r`/`o`/`b` are **offsets and multipliers** over the box's own values, so a track composes with the authored pose and with any enter/exit transition. `z`, `w` and `h` are **absolute** and **replace** the box's own field for the segment they are keyed on. Use size when the content must reflow. A keyed `w` lays out the box again: text rewraps and a border stays one pixel wide. `s` scales the finished picture.
 - **Path handles:** `hi(-80)(-60)` and `ho(80)(-60)` bend the travel into and out of a keyframe's position, in px from that position, before any camera. Handles follow the channel tokens and are only on a keyframe that sets both `x` and `y`. A handle of `(0)(0)` is the same as none. Between two keyframes with a handle, the box travels along that curve at the speed the segment's ease gives along the curve's length.
 - **Ease:** one of the eight presets `el`/`ei`/`eo`/`eio`/`ev`/`ea`/`es`/`ek`, the hold `eh` or a paren-delimited bezier `eb(0.32)(0)(0.67)(1)`. **Absent means `eio`** (ease-in-out), so an uneased segment is smoothed, never linear.
@@ -217,7 +217,7 @@ Tools can opt into a shorter form. The web app writes this form when you **copy 
 ```
 :::
 
-- **`urlKey` aliases.** An input or block field can declare a short key, such as `textColor` → `tc`, so `?tc=ff0000` sets that input.
+- **`urlKey` aliases.** An input or block field can have a short key, such as `textColor` → `tc`, so `?tc=ff0000` sets that input.
 - **Colours without `#`.** A 6-character hex is stored bare (`?color=0c322c`) and gets its `#` back on parse.
 - **Tilde-delimited block arrays.** Instead of JSON, blocks are written as `field,field,field~field,field,field`: one `~`-separated group per item, values URL-encoded, colours without `#`.
 - **Omitted defaults.** A value equal to the input's default is left out of the link.

@@ -1,8 +1,8 @@
 # Lolly ve render API'leri
 
-_Son denetim: 5 Kasım 2026._
+Lolly, kendi bilgisayarında, CI'da veya denetlediğin bir sunucuda şablonlardan görsel üretir. Bannerbear veya Placid gibi barındırılan bir API'nin yerine kullanabilirsin. Adımlar [Barındırılan bir render API'sinden geçiş](/info/work-move-from-render-api.html) sayfasında.
 
-Bir API üzerinden şablonlardan görseller üretiyorsan bu sayfa, o üretimi kendi cihazında, CI'da veya kontrol ettiğin bir sunucuda çalıştırdığında nelerin değiştiğini anlatır. [Barındırılan bir render API'sinden geçiş yap](/info/work-move-from-render-api.html) adımları verir.
+_Son denetim: 5 Kasım 2026._
 
 <!--i:eti-award-->
 ## Barındırılan render API'leri neyi daha iyi yapar
@@ -19,11 +19,11 @@ Bir API üzerinden şablonlardan görseller üretiyorsan bu sayfa, o üretimi ke
 <!--i:eti-home-->
 ## Kendi sunucunda barındırmak sana ne sağlar
 
-- **İçeriğin kendi sistemlerinde kalır.** Girdiler, varlıklar ve çıktılar seçtiğin altyapıda bulunur. Cihazda veya CI'da render etmek bir hizmet gerektirmez.
-- **Kurallar araçta bulunur.** Renkler, yazı tipleri, logolar ve kilitli girdiler [tasarım sisteminden](/info/brand-studio.html) gelir; bu yüzden çağrı yapan yalnızca izin verdiğin şeyleri değiştirebilir. [Lolly Work](/info/compare.html#what-runs-where), araç görünürlüğünü ve girdi politikalarını her isteğe uygular.
+- **İçeriğin kendi sistemlerinde kalır.** Girdiler, varlıklar ve çıktılar senin seçtiğin altyapıda saklanır. Cihazda veya CI'da render etmek bir hizmet gerektirmez.
+- **Kurallar aracın içindedir.** Renkler, yazı tipleri, logolar ve kilitli girdiler [tasarım sisteminden](/info/brand-studio.html) gelir, bu yüzden aracı çağıran yalnızca izin verdiğin şeyleri değiştirebilir. [Lolly Work](/info/compare.html#what-runs-where) araç görünürlüğünü ve girdi politikalarını her isteğe uygular.
 - **Her yerde aynı araç.** Bir araç dizüstü bilgisayarda, CI işinde veya sunucuda aynı girdilerden render eder. İnsanlar aynı aracı uygulamada düzenleyebilir.
-- **Elinde tuttuğun kayıtlar.** [Render makbuzları](/info/work-renders.html#evidence-and-identity), denetim kaydı ve imzalama kimliği yapılandırdığın yerde Content Credentials.
-- **Açık kaynak ve kullanıma göre ücret yok.** Kodu sen çalıştırırsın ve yalnızca kendi altyapının maliyetini ödersin.
+- **Sende kalan kayıtlar.** [Render makbuzları](/info/work-renders.html#evidence-and-identity), denetim kaydı ve imzalama kimliği yapılandırdığın yerde Content Credentials.
+- **Açık kaynak, kullanım başına ücret yok.** Kodu sen çalıştırırsın ve yalnızca kendi altyapın için ödeme yaparsın.
 
 Bu hizmetlerin senin için yaptığı işi sen üstlenirsin. Kalıcı bir sunucu, kalıcı veritabanı ve çıktı depolaması gerektirir. Tarayıcıya ihtiyaç duyan araçlar Chromium işçisine ihtiyaç duyar. [Lolly Work'ü kur](/info/work-install.html) ikisini de açıklar.
 

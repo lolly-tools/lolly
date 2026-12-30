@@ -1,10 +1,9 @@
 # Metrics and alerts
 
-Lolly Work exports Prometheus metrics on `GET /metrics`. This page lists every metric,
-the alerts the Helm chart can install and the Grafana dashboard that comes with them.
-The alerts and the dashboard are for a platform team that already runs Prometheus and
-Grafana, and both are off by default. Without them, Lolly Work still raises its own console
-alerts for blob offload and credential expiry
+Lolly Work has Prometheus metrics at `GET /metrics`. The Helm chart can also install alerts and a
+Grafana dashboard, and both are off by default.
+
+Without them, the console still raises its own alerts for blob offload and credential expiry
 ([keep Lolly Work running](operations.md#blob-offload-trigger)).
 
 <!--i:eti-download-->
@@ -140,7 +139,7 @@ metrics:
 | `LollyWorkNotificationsFailing` | warning | Every delivery on a channel in the last hour failed, for 15 minutes | `lw_notify_total` |
 | `LollyWorkRateLimitBucketsHigh` | warning | The limiter has tracked over 80% of `rateLimit.maxBuckets` addresses for 15 minutes | `lw_rate_limit_buckets` |
 
-Each alert has a `severity` label, a summary and a description that says what to
+Each alert has a `severity` label, a summary and a description of what to
 check first. Some limits to know:
 
 - `LollyWorkRenderFailures` cannot tell a failing render worker (502), a busy one

@@ -26,8 +26,8 @@ Femten skrifter, alle fra Google Fonts ved en fastsatt commit. Hver fil vises me
 
 Hver skrift beholder alle vekter på vektaksen sin, så en fet kinesisk, japansk eller koreansk overskrift blir fet. Noto Sans-skriftene har breddeaksen låst til normal, noe som halverer hver fil. De kinesiske, japanske og koreanske skriftene har ingen breddeakse. Noto Sans er delt etter skriftsystem, så et kyrillisk ord laster bare ned de kyrilliske bokstavene. Omrissene er uendret fra originalkilden.
 
-::: details Hvor skriftene ligger og hvordan de bygges
-Skriftene ligger i én delt mappe, `community/fallback-fonts`, og leveres til hvert designsystem fra `/catalog/packs/fallback-fonts/`, som emojisettene. `scripts/import-fallback-fonts.ts` bygger filene fra originalskriftene som er låst til bestemte versjoner i `scripts/data/fallback-fonts.json`, kontrollerer hver originalfil mot dens registrerte SHA-256 og skriver lisenstekstene ved siden av skriftene.
+::: details Hvor skriftene ligger, og hvordan de bygges
+Skriftene ligger i én delt mappe, `community/fallback-fonts`, og leveres til alle designsystemer fra `/catalog/packs/fallback-fonts/`, på samme måte som emojisettene. `scripts/import-fallback-fonts.ts` bygger filene fra originalskriftene som er låst til bestemte versjoner i `scripts/data/fallback-fonts.json`, sjekker hver originalfil mot den registrerte SHA-256-verdien og skriver lisenstekstene ved siden av skriftene.
 :::
 
 <!--i:eti-globe-->
@@ -44,19 +44,19 @@ Disse fire skriftene utelater latinske, greske og kyrilliske bokstaver, som desi
 
 Kinesisk, japansk og koreansk deler de fleste tegnene, men tegner mange av dem forskjellig. 直 skrives for eksempel på én måte på kinesisk og en annen på japansk. Ett tekstløp henter alle sine delte tegn fra én av disse skriftene, aldri to. Lolly velger skriften i denne rekkefølgen:
 
-1. Tekstløpets språk, fra `lang` i elementet eller det nærmeste omsluttende elementet i dokumentet. Et verktøys språkinnstilling, som Language i sertifikatet, angir dette. Språket i Lollys eget grensesnitt og designsystemets språk teller ikke, så et dokument eksporteres likt for alle.
-2. Tekstløpets skriftsystem: kana betyr japansk og Hangul betyr koreansk. Når tekstløpet ikke har noen av dem, leser Lolly dokumentet, så en overskrift med bare kanji i et japansk dokument tegnes på japansk. Et dokument med både kana og Hangul avgjør ingenting i dette trinnet.
-3. Et tegn som bare tradisjonelt kinesisk bruker, som 體 eller 說, i tekstløpet eller ellers i dokumentet, betyr tradisjonelt kinesisk, med mindre den samme teksten også inneholder et tegn som bare forenklet kinesisk bruker.
+1. Språket til tekstløpet, fra `lang` i elementet eller det nærmeste omsluttende elementet i dokumentet. Språkinnstillingen i et verktøy, for eksempel Language i diplomet, angir dette. Språket i Lollys eget grensesnitt og språket til designsystemet teller ikke, så et dokument eksporteres likt for alle.
+2. Skriftsystemet til tekstløpet: kana betyr japansk, og hangul betyr koreansk. Når tekstløpet ikke har noen av dem, leser Lolly dokumentet, så en overskrift med bare kanji i et japansk dokument tegnes på japansk. Et dokument med både kana og hangul avgjør ingenting i dette trinnet.
+3. Et tegn som bare tradisjonell kinesisk bruker, for eksempel 體 eller 說, i tekstløpet eller ellers i dokumentet, betyr tradisjonell kinesisk, med mindre den samme teksten også har et som bare forenklet kinesisk bruker.
 4. Ellers forenklet kinesisk.
 
 Et tegn den valgte skriften mangler, hentes aldri fra en av de tre andre. Det forblir et bilde. Kana eller Hangul som den valgte skriften mangler, som koreanske ord på en linje merket som japansk, kan fortsatt komme fra den japanske eller koreanske skriften, men bare når den skriften ikke ville tegnet noen av linjens delte tegn.
 
-På siden lister et lerret med to av disse språkene begge skriftene, og nettleseren tegner de delte tegnene med den første. Eksporten tegner hvert tekstløp med sin egen.
+På siden lister et lerret med to av disse språkene begge skriftene, og nettleseren tegner de felles tegnene med den første. Eksporten tegner hvert tekstløp med sin egen.
 
 <!--i:eti-download-->
 ## Når en skrift lastes ned
 
-Ingenting lastes ned før et dokument inneholder et tegn som ingen skrift i designsystemet kan tegne. Et symbol på en engelsk linje, som ★ eller ※, laster aldri ned en kinesisk, japansk eller koreansk skrift.
+Ingenting lastes ned før et dokument har et tegn som ingen skrift i designsystemet kan tegne. Et symbol på en engelsk linje, for eksempel ★ eller ※, laster aldri ned en kinesisk, japansk eller koreansk skrift.
 
 Første gang et dokument trenger en reserveskrift, laster Lolly ned den ene skriften og beholder den på enheten din. Et japansk dokument laster bare ned den japanske skriften, 2,2 MB, og et tradisjonelt kinesisk dokument den tradisjonelle skriften på 3,8 MB. Fra da av tegnes skriftsystemet uten nett, og skriften blir værende når katalogen ryddes. Skriften lagres sammen med katalogens filer, aldri blant de opplastede skriftene dine, og vises ikke i merkevarens skriftliste.
 
@@ -65,11 +65,11 @@ Kommandolinjen, terminalappen og MCP-serveren leser de samme filene fra disk, s�
 <!--i:eti-eye-->
 ## På siden og i eksporten
 
-Siden bruker samme reserveskrift som eksporten, så en linje med slike bokstaver har samme bredde begge steder. Bare på det lerretet legger Lolly til reserveskriften etter designsystemets egne skrifter og før alle systemskrifter. Et verktøy som angir sin egen skriftliste, i stilene eller på elementene, får reserveskriften på samme sted. Et lerret som designsystemet dekker, beholder skriftlisten uendret.
+Siden bruker den samme reserveskriften som eksporten, så en linje med slike bokstaver har samme bredde begge steder. Bare på det lerretet legger Lolly til reserveskriften etter designsystemets egne skrifter og før alle systemskrifter. Et verktøy som angir sin egen skriftliste, i stilene eller på elementene, får reserveskriften på samme sted. Et lerret som designsystemet dekker, beholder skriftlisten uendret.
 
 Siden lar en skriftliste være når den starter med en systemskrift, som `system-ui` eller Helvetica, fordi eksporten tegner den teksten med designsystemets skrifter og siden ikke gjør det.
 
-I en PDF blir ordene til omriss i reserveskriften uansett tekstinnstilling, fordi levende PDF-tekst ikke kan inneholde et skriftsystem den innebygde skriften mangler. I SVG, EMF, EPS, DXF og WMF blir de til omriss når tekst konverteres til omriss. Når teksten beholdes levende, tegnes den av leserens egne skrifter. Når en reserveskrift tegnet en del av en eksport, viser eksportpanelet en merknad som:
+I en PDF blir ordene til konturer i reserveskriften uansett tekstinnstilling, fordi levende PDF-tekst ikke kan vise et skriftsystem den innebygde skriften mangler. I SVG, EMF, EPS, DXF og WMF blir de til konturer når tekst gjøres om til konturer. Når teksten beholdes levende, tegnes den med skriftene til den som leser. Når en reserveskrift har tegnet en del av en eksport, viser eksportpanelet en merknad som denne:
 
 > Japansk tekst tegnes med Noto Sans JP, fordi skriftene i dette designsystemet ikke har disse bokstavene.
 
@@ -78,12 +78,12 @@ Kommandolinjen skriver samme setning som en merknad.
 <!--i:eti-image-->
 ## Hva som forblir et bilde
 
-Et tegn utenfor de fire nasjonale settene, som 𠮷 eller et tilleggstegn for Hongkong, har ingen reserveskrift. Sjeldne tegn som 𠮷, tegnene lagt til for Hongkong gjennom tilleggstegnsettet og skriftsystemer uten reserveskrift, som tamil, etiopisk eller syrisk, behandles alle på samme måte. Heller ikke et skriftsystem som tamil, etiopisk eller syrisk har noen reserveskrift. I en PDF legges linjen med slik tekst inn som et bilde på 300 dpi, og eksportpanelet lister skriftsystemene. I en SVG forblir tekstløpet levende tekst, som leserens egne skrifter tegner.
+Et tegn utenfor de fire nasjonale settene, for eksempel 𠮷 eller et tilleggstegn fra Hongkong, har ingen reserveskrift. I en PDF legges linjen med slik tekst inn som et bilde på 300 dpi, og eksportpanelet lister skriftsystemene. I en SVG forblir tekstløpet levende tekst, som tegnes med skriftene til den som leser.
 
 ::: details I EPS-, WMF- og EMF-eksporter
 En EPS, WMF eller EMF med **Outline fonts** på har ingen levende tekst å falle tilbake på, så tekstløpet legges også inn som et bilde på 300 dpi. Bildet maler tekstens farge bare der bokstavene er, så bakgrunnen synes gjennom. Eksportpanelet lister skriftsystemene. Et bilde tegnes bare rettvendt, så et rotert eller skråstilt tekstløp stopper eksporten med en melding som siterer tekstløpet. I en WMF eller EMF er bildet et par punktgrafikkoperasjoner, en maske og en fargelegging. Microsoft Office og LibreOffice tegner dem som tiltenkt. En app som ignorerer dem, som Inkscape, viser ordene på en hvit boks.
 
-En EMF med **Outline fonts** av beholder et slikt tekstløp som levende tekst, som leserens egne skrifter tegner. Unntaket er et tekstløp levende EMF-tekst ikke kan inneholde, som tekst med bokstavavstand. Lolly gjør det tekstløpet om til omriss, så et tekstløp ingen skrift kan tegne, legges inn som et bilde også der.
+En EMF med **Konturfonter** av beholder et slikt tekstløp som levende tekst, som tegnes med skriftene til den som leser. Unntaket er et tekstløp som levende EMF-tekst ikke kan gjengi, for eksempel tekst med bokstavavstand. Lolly gjør det om til konturer, så et tekstløp ingen skrift kan tegne, legges inn som et bilde også der.
 :::
 
 ::: warning En DXF-eksport stopper ved tekst ingen skrift kan tegne
@@ -98,6 +98,6 @@ Kortet **Before you export** i Lolly Design og `render`-kontrollene i `lolly che
 <!--i:eti-stamp-->
 ## Lisenser og kreditering
 
-Alle reserveskrifter er underlagt SIL Open Font License 1.1. Hver katalogoppføring registrerer lisensen med en hash av lisensteksten, så rettighetsreglene i [Kreative rettigheter og kreditering](/info/creative-rights.html) leser lisensen som enhver annen skrifts lisens. Lisenstekstene ligger ved siden av skriftene. Noto Sans-filene oppgir ikke noe Reserved Font Name. De kinesiske, japanske og koreanske skriftene er fra Adobe og reserverer navnet Source. De reduserte filene beholder Noto-navnene sine, som ikke bruker det navnet.
+Alle reserveskriftene har lisensen SIL Open Font License 1.1. Hver katalogoppføring registrerer lisensen med en hash av lisensteksten, så rettighetsreglene i [Kreative rettigheter og kreditering](/info/creative-rights.html) leser den som lisensen til enhver annen skrift. Lisenstekstene ligger ved siden av skriftene. Noto Sans-filene har ikke noe Reserved Font Name. De kinesiske, japanske og koreanske skriftene er fra Adobe og reserverer navnet Source. De reduserte filene beholder Noto-navnene sine, som ikke bruker det navnet.
 
-Lisensen sier at vilkårene ikke gjelder for dokumenter laget med skriftene. En eksport inneholder bare omrissene av bokstavene den bruker, som med designsystemets egne skrifter. Lolly legger ikke til noe skriftprogram, noen krediteringslinje eller noen ny oppføring i innholdsattesten for en reserveskrift.
+Vilkårene i lisensen gjelder ikke dokumenter laget med skriftene. En eksport inneholder bare konturene av bokstavene den bruker, på samme måte som med designsystemets egne skrifter. Lolly legger ikke til noen skriftfil, noen krediteringslinje eller noen ny oppføring i Content Credential for en reserveskrift.

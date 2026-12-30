@@ -23,7 +23,7 @@
  */
 import { currentLang, docsAppHref, type Lang } from '../../i18n.ts';
 import type { DocsRecord, PreparedRecord } from './docs-rank.ts';
-import { prepareRecords } from './docs-rank.ts';
+import { docsRecordAddress, prepareRecords } from './docs-rank.ts';
 import { infoLocaleBuilt } from '../info-locales.ts';
 
 // The record shape, the weights and the folding live in docs-rank.ts, which the /info
@@ -42,13 +42,12 @@ export function docsBase(lang: Lang): string {
   return lang === 'en' || !infoLocaleBuilt(lang) ? '/info' : `/info/${lang}`;
 }
 
-/** The /info deep-link for a record - base + '/' + p + '.html' + ('#' + a when
- *  anchored) - EXACTLY the docs sidebar's construction. This is the SHARE/SEO
- *  form (the static, crawlable page); INTERNAL navigation uses docsAppHrefFor
- *  below, which routes the in-app reader instead. The .html suffix is
- *  required (a /info/<lang>/ directory URL 404s in dev - see docsHref's note). */
+/** The /info deep-link for a record - base + '/' + the page's address + ('#' + a when
+ *  anchored) - EXACTLY the /info search's construction (docsRecordAddress). This is
+ *  the SHARE/SEO form (the static, crawlable page); INTERNAL navigation uses
+ *  docsAppHrefFor below, which routes the in-app reader instead. */
 export function docsHrefFor(base: string, rec: DocsRecord): string {
-  return `${base}/${rec.p}.html${rec.a ? `#${rec.a}` : ''}`;
+  return `${base}/${docsRecordAddress(rec)}`;
 }
 
 /** The IN-APP docs-reader href for a record - `#/docs/<slug>`, with the section's

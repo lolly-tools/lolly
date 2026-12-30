@@ -1,60 +1,46 @@
 # Buat file pertama Anda
 
-Unduh kode QR untuk alamat web dan simpan salinan yang dapat Anda buka dan ubah nanti. Anda tidak memerlukan akun dan tidak perlu menyiapkan apa pun terlebih dahulu.
+Ubah kartu kutipan, unduh gambarnya dan simpan salinan yang bisa Anda sunting. Anda bisa mulai tanpa akun.
 
-::: note Sebelum memulai
-Siapkan alamat web yang akan dibuka kode, diawali dengan `https://`.
-:::
-
-::: steps
-- <!--i:eti-pen--> **[Buat kodenya](#make-the-code)** Masukkan alamat Anda di Lolly QR Code dan atur warnanya.
-- <!--i:eti-download--> **[Unduh file](#download-the-file)** Ekspor PNG untuk layar, atau SVG atau PDF untuk cetak.
-- <!--i:eti-folder-plus--> **[Simpan salinan yang dapat disunting](#keep-an-editable-copy)** Simpan pekerjaan Anda agar kode dapat diubah nanti.
+::: try pull-quote
 :::
 
 <!--i:eti-pen-->
-## Buat kodenya
+## Ganti kata-katanya
 
-1. Buka [Lolly QR Code](/#/tool/qr-code?url=https%3A%2F%2Fexample.com). Kontrol berada di samping pratinjau, atau di atas pratinjau pada ponsel. Pratinjau menunjukkan hasil file nantinya.
-2. Di **URL**, ganti seluruh alamat contoh dengan alamat Anda. Pratinjau berubah saat Anda mengetik.
-3. Untuk menyesuaikan dengan warna Anda sendiri, atur **Module colour** dan **Background**. Pertahankan kontras yang kuat di antara keduanya, atau ponsel akan kesulitan membaca kode.
-4. **Quiet zone**, di bawah **Modules**, dimulai dari 4. Pertahankan pada 4 atau lebih. Kamera ponsel mencari margin polos tersebut.
+1. Buka kartu di atas. Kontrolnya ada di samping gambar, atau di atas gambar pada ponsel.
+2. Ganti teks di **Kutipan**. Kartu digambar ulang saat Anda mengetik.
+3. Di **Phrase to emphasise**, ketik beberapa kata dari kutipan Anda.
+4. Buka **Atribusi** dan ganti nama serta jabatannya.
+
+<!--i:eti-palette-->
+## Pilih warnanya
+
+Buka **Tampilan**, lalu pilih **Gaya** dan **Ground**. Bagian **Sistem desain** memiliki enam colourway untuk dicoba. [Tambahkan merek Anda sendiri](/info/quickstart.html#put-your-brand-in) untuk memakai warna dan font Anda di semua alat.
 
 <!--i:eti-download-->
 ## Unduh file
 
-1. Tekan **Export** pada pil **Export | Save as**, di dasar kontrol pada komputer atau mengambang di bagian bawah layar pada ponsel.
-2. Buka menu format di samping nama file (awalnya **SVG**) dan pilih **PNG** untuk layar atau pesan. Untuk cetak, lihat catatan di bawah.
-3. Tekan **Download**. File masuk ke unduhan browser Anda. Jika file tidak ada di sana, lihat [Temukan file yang Anda unduh](/info/find-your-work.html#find-a-file-you-downloaded).
+1. Tekan **Ekspor**.
+2. Pilih **PNG** untuk layar atau pesan, atau **PDF** untuk cetak.
+3. Tekan **Unduh PNG**. File masuk ke folder unduhan Anda.
 
-::: check Pindai kode sebelum membagikan file
-Buka file yang diunduh di layar dan pindai kode dengan kamera ponsel. Jika Anda membuatnya di ponsel, pindai dari ponsel kedua atau layar komputer. Ponsel akan menawarkan alamat web Anda.
-:::
-
-::: note Jika kode akan dicetak atau sering disentuh
-Pilih **SVG** atau **PDF** agar kode tetap tajam pada ukuran berapa pun. Uji hasil cetak pada ukuran yang akan digunakan. Jika kode mungkin lecet atau basah, atur **Error correction**, di bawah **Modules**, ke **High (30%)** agar kode yang rusak tetap terbaca.
-:::
+Jika file tidak ada di folder itu, lihat [Temukan file yang Anda unduh](/info/find-your-work.html#find-a-file-you-downloaded).
 
 <!--i:eti-folder-plus-->
 ## Simpan salinan yang dapat disunting
 
-Agar kode dapat diubah nanti, simpan juga pekerjaan Anda:
+Tekan **Simpan**, di samping **Ekspor**. Kartu Anda kini ada di **Proyek** di layar beranda. Buka kartunya kapan saja, ganti kata-katanya dan ekspor lagi.
 
-1. Tekan **Save as**, lalu **Save**. Saat panel Export terbuka, **Save as** berada di panel. Saat panel tertutup, gunakan tanda centang di samping **Export**. Kode masuk ke **My library**, dan pesan **Saved** menawarkan **Open Projects**.
-2. Lain kali, tekan **Home** dan buka tampilan **Projects** (ikon folder pada ponsel). Kode Anda ada di sana, bernama **QR Code**. Buka, ubah apa pun dan ekspor lagi.
-
-Pekerjaan tersimpan tetap berada di perangkat ini, dalam browser atau aplikasi yang Anda gunakan, kecuali Anda mengaktifkan [Sync](/info/sync.html). [Temukan dan pulihkan pekerjaan Anda](/info/find-your-work.html) membahas folder, versi sebelumnya dan pemindahan pekerjaan ke perangkat lain.
+Pekerjaan tersimpan tetap di perangkat ini kecuali Anda mengaktifkan [Sync](/info/sync.html). [Temukan dan pulihkan karya Anda](/info/find-your-work.html) membahas folder dan versi sebelumnya.
 
 <!--i:eti-sparkles-->
 ## Proyek pertama lainnya
 
-- [Lolly Audiogram](/#/tool/audiogram) mengubah catatan suara menjadi video dengan bentuk gelombang bergerak, kata-kata Anda pada sampul dan warna Anda. Jatuhkan rekaman ke **Audio**, tambahkan **Title** lalu ekspor **MP4**.
-- [Lolly Filter](/#/tool/filter) mengolah foto untuk poster: titik halftone cetak, dua warna rata atau beberapa blok rona. Pilih foto di bawah **Image**, pilih **Effect** lalu ekspor **PNG**, atau **SVG** pada efek berlabel *vector*.
-- [Generator musik](/#/music) menggubah trek dari genre dan seed. Tekan tombol acak berbentuk bulat hingga Anda menyukai yang diputar, lalu buka **Render** dan unduh file M4A atau WAV. Musik yang Anda buat bebas digunakan, bahkan secara komersial, dengan kredit **Musik dibuat dengan Lolly (https://lolly.tools), CC BY 4.0**. [Panduan generator musik](/info/music-generator.html) menunjukkan setiap kontrol, dan [Musik latar gratis](/info/background-music.html) memiliki sampel setiap genre.
+- <!--i:photos--> [Kode QR dengan logo Anda](/info/qr-codes.html).
+- <!--i:document--> [Kartu nama](/info/business-cards.html).
+- <!--i:pentool--> [Audiogram](/#/tool/audiogram) dari catatan suara: video dengan bentuk gelombang yang bergerak dan judul.
+- <!--i:palette--> [Filter foto](/#/tool/filter) untuk poster: titik halftone, dua warna datar atau blok nada warna.
+- <!--i:music--> [Sebuah musik](/#/music) dalam genre apa pun, bebas dipakai dengan kredit **Music made with Lolly (https://lolly.tools), CC BY 4.0**. [Musik latar gratis](/info/background-music.html) memuat contoh setiap genre dan [panduan music generator](/info/music-generator.html) menjelaskan kontrolnya.
 
-<!--i:eti-map-pin-->
-## Selanjutnya
-
-- **Kirim tautan sebagai pengganti file.** Setiap kontrol yang Anda ubah ada dalam alamat halaman. **Share** di panel ekspor memberikan tautan yang membuka kembali desain yang sama di layar orang lain. Foto yang Anda unggah dari perangkat sendiri tidak ikut dalam tautan. Lihat [Membagikan pekerjaan Anda](/info/using.html#sharing-your-work).
-- **Tambahkan warna dan font Anda sekali**, agar setiap alat dimulai dengan keduanya: [Panduan mulai cepat](/info/quickstart.html).
-- [Menggunakan Lolly](/info/using.html) adalah panduan lengkap aplikasi. [Lolly untuk Kreator](/info/creators.html) menunjukkan hal lain yang dapat dibuat Lolly.
+[Contoh lainnya](/info/examples.html) · [Bagikan karya Anda sebagai tautan](/info/using.html#sharing-your-work) · [Menggunakan Lolly](/info/using.html)

@@ -11,7 +11,7 @@ Sie genehmigen jede Anfrage, und die Desktop-App erledigt dieselben Aufgaben ohn
 <!--i:eti-checklist-->
 ## Vor der Installation
 
-Auch ohne die Erweiterung lässt sich **Lolly URL Screenshot** öffnen, und Sie können eine Aufnahme zusammenstellen. Ein Hinweis oben in den Steuerelementen des Tools sagt, was fehlt.
+Auch ohne die Erweiterung öffnet sich **Lolly URL Screenshot**, und Sie können eine Aufnahme gestalten. Ein Hinweis über den Steuerelementen des Tools erklärt, was fehlt.
 
 ![Der Hinweis des Tools URL Screenshot auf die Erweiterung, der erscheint, wenn kein Host für die Aufnahme in eine Datei verfügbar ist](/t/url-shot?url=%2F%23%2Ftool%2Furl-shot&width=1440&height=900&dpi=192&waitMs=2400&walker=1&format=svg&cropSelector=%23capture-hint-notice&dark=1&filename=exp-url-shot-notice)
 
@@ -22,7 +22,7 @@ Alle Steuerelemente funktionieren ohne die Erweiterung: die Ziel-URL, die Scroll
 <!--i:eti-download-->
 ## Installieren
 
-**Selbst laden (für Entwickler).** Der Quellcode der Erweiterung liegt im Repository unter `shells/chrome-extension/`. Der Paketierungsschritt erstellt aus diesem Ordner das Produktionspaket. Dieses Paket funktioniert nur mit Lolly unter `https://lolly.tools`.
+**Selbst laden (für Entwickler).** Der Quellcode der Erweiterung liegt im Repository unter `shells/chrome-extension/`. Der Paketierungsschritt erstellt aus diesem Ordner das Produktionspaket. Dieses Paket funktioniert mit Lolly unter `https://lolly.tools` und unter jeder [Arbeitsbereichsadresse, die Sie hinzufügen](#use-the-extension-with-your-own-lolly).
 
 1. Führen Sie `pnpm run pack:chrome-extension` aus. Dadurch wird das Paket in `dist/chrome-extension/` erstellt.
 2. Öffnen Sie `chrome://extensions`.
@@ -33,21 +33,35 @@ Alle Steuerelemente funktionieren ohne die Erweiterung: die Ziel-URL, die Scroll
 ::: details Für einen lokalen Entwicklungsserver oder den Quellordner
 Führen Sie für einen lokalen Entwicklungsserver `pnpm run pack:chrome-extension:dev` aus und laden Sie stattdessen `dist/chrome-extension-dev`. Dieses Paket akzeptiert auch `http://localhost:5173` und trägt **Development** im Namen.
 
-Für PNG-Screenshots können Sie auch den Ordner `shells/chrome-extension/` selbst laden. Diesem Ordner fehlt der Seitendurchlauf, den der Paketierungsschritt einbaut. Ein SVG aus diesem Ordner enthält einen Screenshot, keine Formen.
+Für PNG-Screenshots können Sie auch den Ordner `shells/chrome-extension/` selbst laden. Diesem Ordner fehlt der Seitendurchlauf, den erst der Paketierungsschritt einbaut. Ein SVG aus diesem Ordner enthält einen Screenshot, keine Formen.
 :::
+
+<!--i:eti-link-->
+## Die Erweiterung mit Ihrem eigenen Lolly verwenden
+
+Wenn Ihre Organisation ein eigenes Lolly betreibt, etwa `https://brand.example.com`, fügen Sie diese Adresse einmal hinzu. Sie brauchen Version 0.6.0 oder neuer der Erweiterung.
+
+1. Öffnen Sie das Lolly Ihrer Organisation in einem Tab.
+2. Klicken Sie in der Symbolleiste des Browsers auf die Schaltfläche **Lolly URL Screenshot**. Die Seite **Lolly workspaces** öffnet sich mit der eingetragenen Adresse.
+3. Drücken Sie **Add workspace**. Chrome fragt, ob die Erweiterung auf diese Website zugreifen darf. Wählen Sie **Zulassen**.
+4. Laden Sie den Lolly-Tab neu.
+
+Eine Adresse gilt genau: `https://brand.example.com` deckt keine Subdomain und keinen anderen Port ab. Verwenden Sie eine `https://`-Adresse. Einfaches `http://` funktioniert nur für einen Server auf Ihrem eigenen Computer, etwa `http://localhost:8787`.
+
+Mit dem Hinzufügen einer Adresse darf diese Website anfragen. Jede Anfrage öffnet weiterhin das Genehmigungsfenster und braucht ein eigenes **Approve once**. Drücken Sie auf derselben Seite **Remove**, damit eine Adresse nicht mehr anfragen kann. Den Zugriff auf diese Website, den Chrome erteilt hat, gibt die Erweiterung gleichzeitig zurück.
 
 <!--i:eti-user-check-->
 ## Was passiert, wenn Lolly anfragt
 
 ![Der Lolly-Tab fragt eine Seite an, und Sie drücken Approve once im Genehmigungsfenster der Erweiterung. Ein Hintergrund-Tab öffnet sich, liest die Seite und schließt sich. Dann erhält der Lolly-Tab das Ergebnis.](/info/diagrams/concepts/extension-request.svg)
 
-1. **Lolly fragt an.** Ein kleines Skript teilt Lolly mit, dass die Erweiterung vorhanden ist, sodass eine Aufnahme oder das Einlesen einer Seite ohne weitere Einrichtung beginnen kann.
-2. **Sie genehmigen.** Die Erweiterung öffnet ihr eigenes Fenster **Approve page request**. Es zeigt die anfragende Website, ob sie einen Screenshot oder den Seiteninhalt möchte, und die Seitenadresse. Nichts wird gelesen, bevor Sie **Approve once** drücken. **Cancel** oder das Schließen des Fensters beendet die Anfrage.
-3. **Chrome fragt einmal pro Website.** Wenn Sie zum ersten Mal eine Anfrage für eine Website genehmigen, fragt Chrome zusätzlich, ob die Erweiterung auf diese Website zugreifen darf. Chrome behält diesen Zugriff, sobald Sie ihn erlauben, aber jede spätere Anfrage braucht weiterhin ein eigenes **Approve once**.
-4. **Die Seite wird in einem Hintergrund-Tab gelesen.** Die Erweiterung öffnet die Zielseite in einem Hintergrund-Tab, erfasst sie über das DevTools Protocol (dasselbe `Page.captureScreenshot`, das die Desktop-App verwendet), schließt den Tab und gibt das Ergebnis an den anfragenden Lolly-Tab zurück.
+1. **Lolly fragt an.** Über ein kleines Skript erkennt Lolly die Erweiterung, sodass eine Aufnahme oder das Lesen einer Seite ohne weitere Einrichtung beginnen kann.
+2. **Sie stimmen zu.** Die Erweiterung öffnet ihr eigenes Fenster **Approve page request**. Es zeigt, welche Website anfragt, ob sie einen Screenshot oder den Seiteninhalt möchte, und die Adresse der Seite. Nichts wird gelesen, bis Sie **Approve once** drücken. **Cancel** oder das Schließen des Fensters beendet die Anfrage.
+3. **Chrome fragt einmal pro Website.** Wenn Sie zum ersten Mal einer Anfrage für eine Website zustimmen, fragt auch Chrome, ob die Erweiterung auf diese Website zugreifen darf. Chrome behält diesen Zugriff, sobald Sie ihn erlauben, aber jede spätere Anfrage braucht weiterhin ihr eigenes **Approve once**.
+4. **Die Seite wird in einem Hintergrund-Tab gelesen.** Die Erweiterung öffnet die Zielseite in einem Hintergrund-Tab, nimmt sie über das DevTools Protocol auf (dasselbe `Page.captureScreenshot`, das die Desktop-App verwendet), schließt den Tab und gibt das Ergebnis an den Lolly-Tab zurück, der angefragt hat.
 
 ::: details Wie eine SVG-Aufnahme funktioniert
-Für ein **SVG** durchläuft die Erweiterung die Seite, statt ein Bild des Bildschirms aufzunehmen. Ein mit der Erweiterung geliefertes Skript liest das Layout der Seite im Hintergrund-Tab und wandelt die Seite in Formen und Textumrisse um. Die Datei bleibt in jeder Größe scharf, und jeder Teil bleibt bearbeitbar. Bilder auf der Seite bleiben Bilder. Alles, was die Seite mit einem Canvas, einem Video oder einem Effekt zeichnet, den SVG nicht darstellen kann, wird aus einem Screenshot desselben Moments kopiert. Lolly prüft das Ergebnis anhand dieses Screenshots. Weichen beide zu stark voneinander ab, enthält das SVG stattdessen den Screenshot.
+Für ein **SVG** durchläuft die Erweiterung die Seite, statt ein Bild des Bildschirms aufzunehmen. Ein mitgeliefertes Skript liest im Hintergrund-Tab das Layout der Seite und macht daraus Formen und Text in Konturen. Die Datei bleibt in jeder Größe scharf, und jeder Teil bleibt bearbeitbar. Bilder auf der Seite bleiben Bilder. Alles, was die Seite mit einem Canvas, einem Video oder einem in SVG nicht darstellbaren Effekt zeichnet, wird aus einem Screenshot desselben Moments kopiert. Lolly prüft das Ergebnis anhand dieses Screenshots. Weichen die beiden zu stark voneinander ab, enthält das SVG stattdessen den Screenshot.
 
 Um den Text in der Schrift der Seite als Umrisse darzustellen, übergibt die Erweiterung Lolly die Schriftdateien, die die Seite geladen hat. Chrome speichert die Bytes einer Schrift nicht dort, wo eine Erweiterung sie lesen kann. Daher fordert die Erweiterung jede Schrift erneut von der Seite an. Ihr Browser antwortet üblicherweise aus seinem Cache, und für diese Anfrage gilt weiterhin die Sicherheitsrichtlinie der Seite.
 :::
@@ -78,21 +92,21 @@ Das Einfügen einer Adresse füllt nur das Feld aus. Nichts wird gelesen, bevor 
 <!--i:eti-lock-->
 ## Berechtigungen
 
-Die `manifest.json` der Erweiterung deklariert vier Berechtigungen sowie den Website-Zugriff, den sie für jede Website einzeln anfragt. Sie setzt `minimum_chrome_version: 111`, und die aktuelle Version ist 0.5.0.
+Die `manifest.json` der Erweiterung listet vier Berechtigungen auf, dazu den Zugriff auf Websites, um den sie für jede Website einzeln bittet. Sie setzt `minimum_chrome_version: 111`, und die aktuelle Version ist 0.6.0.
 
-| Berechtigung | Wozu sie dient | Wann sie erteilt wird |
+| Berechtigung | Wofür | Wann sie erteilt wird |
 |---|---|---|
-| `debugger` | Steuert den Hintergrund-Tab über das DevTools Protocol, das den Screenshot erstellt und bei einem SVG den Seitendurchlauf ausführt. | Bei der Installation |
-| `tabs` | Öffnet den temporären Hintergrund-Tab und schließt ihn danach; prüft außerdem, dass seit Ihrer Genehmigung weder die Lolly-Seite noch die Zielseite die Adresse gewechselt hat. | Bei der Installation |
-| `scripting` | Führt den Leser für eine einzelne Seite innerhalb der von Ihnen genannten Website aus, für die Quelle Website. | Bei der Installation |
-| `storage` | Vermerkt die ID eines geöffneten Tabs ausschließlich im Sitzungsspeicher, damit der Tab auch dann geschlossen wird, wenn der Browser die Erweiterung während des Lesens pausiert. Wird beim nächsten Start geleert; nichts über Sie wird gespeichert. | Bei der Installation |
-| `optional_host_permissions: ["http://*/*", "https://*/*"]` | Website-Zugriff, der bei der Installation nicht erteilt wird. Wenn Sie **Approve once** drücken, fragt die Erweiterung Chrome nach Zugriff auf die eine Website dieser Anfrage. | Wenn Sie zum ersten Mal eine Anfrage für diese Website genehmigen, nachdem Chrome Sie gefragt hat |
+| `debugger` | Steuert den Hintergrund-Tab über das DevTools Protocol. Das erstellt den Screenshot und führt bei einem SVG den Seitendurchlauf aus. | Bei der Installation |
+| `tabs` | Öffnet den temporären Hintergrund-Tab, schließt ihn danach und prüft, dass weder die Lolly-Seite noch die Zielseite seit Ihrer Genehmigung gewechselt hat. | Bei der Installation |
+| `scripting` | Führt für die Quelle Website den Leser für eine Seite innerhalb der von Ihnen genannten Website aus und lässt die Erweiterung Lolly unter den Arbeitsbereichsadressen antworten, die Sie hinzufügen. | Bei der Installation |
+| `storage` | Merkt sich die ID eines selbst geöffneten Tabs, nur im Sitzungsspeicher, damit sich der Tab auch dann schließt, wenn der Browser die Erweiterung mitten im Lesen anhält. Wird beim nächsten Start gelöscht. Speichert außerdem die Arbeitsbereichsadressen, die Sie hinzufügen, nur auf diesem Gerät. | Bei der Installation |
+| `optional_host_permissions: ["http://*/*", "https://*/*"]` | Zugriff auf Websites, bei der Installation nicht erteilt. Wenn Sie **Approve once** drücken, bittet die Erweiterung Chrome um Zugriff auf die eine Website in dieser Anfrage. Beim Hinzufügen eines Arbeitsbereichs bittet sie um Zugriff auf dessen Adresse. | Wenn Sie zum ersten Mal eine Anfrage für diese Website genehmigen oder diesen Arbeitsbereich hinzufügen, nachdem Chrome Sie gefragt hat |
 
 Die Erweiterung liest nur die von Ihnen genehmigte Seite. Sie liest oder sendet keine Daten zu Ihrem Surfverhalten.
 
 <!--i:eti-help-->
 ## Fehlerbehebung
 
-- **Sie sehen noch immer "Get the extension"?** Laden Sie den Lolly-Tab neu.
-- **Auf dieser Website passiert nichts?** Die Erweiterung funktioniert nur auf `https://lolly.tools` sowie im Entwicklungspaket auf `http://localhost:5173`. Ein anderer Ursprung, etwa eine selbst gehostete Kopie von Lolly, braucht einen eigenen Build der Erweiterung, der diesen Ursprung sowohl in `manifest.json` als auch in `policy.js` aufführt. Nur das Manifest zu bearbeiten reicht nicht.
-- **Eine Aufnahme schlägt fehl?** Prüfen Sie, ob die URL erreichbar ist und mit `http://` oder `https://` beginnt. Einige Seiten blockieren automatische Aufnahmen. Wenn Sie **Cancel** gedrückt, das Genehmigungsfenster geschlossen oder länger als 30 Sekunden gewartet haben, starten Sie die Aufnahme erneut.
+- **Sie sehen immer noch „Get the extension“?** Laden Sie den Lolly-Tab neu.
+- **Auf dieser Website passiert nichts?** Die Erweiterung funktioniert unter `https://lolly.tools` und unter den Arbeitsbereichsadressen, die Sie hinzugefügt haben. Bei einem selbst gehosteten Lolly [fügen Sie dessen Adresse hinzu](#use-the-extension-with-your-own-lolly) und laden dann den Tab neu. Das Entwicklungspaket akzeptiert auch `http://localhost:5173`.
+- **Eine Aufnahme schlägt fehl?** Prüfen Sie, ob die URL erreichbar ist und mit `http://` oder `https://` beginnt. Einige Seiten blockieren automatische Aufnahmen. Wenn Sie **Cancel** gedrückt, das Genehmigungsfenster geschlossen oder länger als 30 Sekunden gewartet haben, starten Sie die Aufnahme noch einmal.

@@ -7,7 +7,7 @@ Dit is de formaatspecificatie voor mensen die shells, tools of scripts rond back
 ![De twee knoppen die een hele installatie verplaatsen: Export my data schrijft één zip, Import data leest hem weer in](/t/url-shot?url=%2F%23%2Fsettings%3Ffocus%3Dstorage-section&width=1440&height=1800&dpi=192&waitMs=2400&css=.store-move%3Ediv%3Anth-of-type%282%29%2C.store-move%3Ep%3Alast-of-type%7Bdisplay%3Anone%7D&waitSelector=%5Bdata-store-group%3Dmove%5D&drive=click%3A%5Bdata-store-group%3Dmove%5D%3Esummary&walker=1&format=svg&cropSelector=%5Bdata-store-group%3Dmove%5D&dark=1&filename=pd-transfer-controls)
 
 ::: note Reikwijdte
-Een bundel bevat *gebruikersgegevens*, geen catalogustools. Catalogustools en catalogusassets synchroniseren afzonderlijk en worden verondersteld aanwezig te zijn op de doelinstallatie, in het uiterste geval in een hogere versie. Tools die een gebruiker heeft gemaakt, reizen mee in `profile.json`. Importeren installeert of upgradet nooit een catalogustool.
+Een bundel bevat *gegevens van de gebruiker*, geen tools uit de catalogus. Tools en assets uit de catalogus worden apart gesynchroniseerd en horen al op het doelapparaat te staan, hooguit in een hogere versie. Tools die een gebruiker heeft gemaakt, staan in `profile.json`. Importeren installeert nooit een tool uit de catalogus en werkt er ook geen bij.
 :::
 
 <!--i:eti-badge-check-->
@@ -28,8 +28,8 @@ De download krijgt de naam van zijn eigenaar: `LollyTools-<First>-<Last>-<YYYY-M
 | Pad | Vereist | Inhoud |
 |---|---|---|
 | `manifest.json` | ja | Formaat-id, versies, aantallen en integriteit per onderdeel. Een lezer leest dit bestand eerst. |
-| `profile.json` | indien ingesteld | Het `me`-record van de gebruiker: naam, contactgegevens, verwijzing naar portretfoto en vlaggen, plus mappen, Trash, projectblauwdrukken, gebruikerssjablonen en door de gebruiker gemaakte tools, favorieten, verborgen tools, taal- en emojikeuze. Gelezen via `host.profile`. |
-| `sessions.json` | ja | Elke opgeslagen sessie: slot, tool-id en -versie, label, miniatuur (data-URL) en volledige invoergegevens. Gelezen via `host.state`. |
+| `profile.json` | indien ingesteld | Het `me`-record van de gebruiker: naam, contactgegevens, verwijzing naar portretfoto en vlaggen, plus mappen, prullenbak, projectblauwdrukken, gebruikerssjablonen en door de gebruiker gemaakte tools, favorieten, verborgen tools, taal- en emojikeuze. Gelezen via `host.profile`. |
+| `sessions.json` | ja | Elke opgeslagen sessie: slot, tool-id en -versie, label, miniatuur (data-URL) en volledige invoergegevens. Gelezen via `host.state`. Op het apparaat wordt elke afbeelding één keer opgeslagen, op basis van de hash van de bytes, en de back-up schrijft dezelfde data-URL als een oudere build, zodat een oudere build die ongewijzigd terugzet. |
 | `assets.json` | ja | Metadata voor elke geüploade asset (afbeeldingen, lettertypen, merktokens, logo's, opgeslagen kopieën van downloads), elk met een verwijzing naar zijn bytes onder `assets/blobs/`. |
 | `assets/blobs/<n>.<ext>` | per asset | De ruwe bytes van de asset, ongecomprimeerd opgeslagen omdat de meeste formaten al gecomprimeerd zijn. De extensie is cosmetisch; het MIME-type in `assets.json` is bepalend. |
 | `assets/blobs/<n>.c2pa` | indien aanwezig | Geëxtraheerde Content Credentials als exacte binaire bytes, waarnaar `_credentialFile` in het assetrecord verwijst. Dit zijn geen ondertekeningssleutels van het apparaat. |
@@ -90,10 +90,10 @@ Twee versienummers laten het formaat groeien zonder oudere installaties achter t
 
 ![Een wijziging in het bundelformaat is ofwel aanvullend, zodat oude lezers haar kunnen negeren, ofwel incompatibel, waarbij een verkeerde import gegevens beschadigt. Aanvullend verhoogt formatVersion en behoudt minReader; incompatibel verhoogt formatVersion en minReader. Een lezer importeert wanneer minReader hoogstens zijn eigen versie is.](/info/diagrams/concepts/backup-version-gate.svg)
 
-- Een lezer importeert een bundel wanneer `manifest.minReader` hoogstens zijn eigen lezerversie is. Hij weigert alleen met "een nieuwere versie van de app is nodig" wanneer de bundel een nieuwere lezer vereist.
-- Een **aanvullende** wijziging, zoals een nieuw optioneel onderdeel of een nieuw optioneel manifestveld, verhoogt `formatVersion` en laat `minReader` ongemoeid. Oudere apps importeren nog steeds elk onderdeel dat ze herkennen, en onderdelen die ze niet herkennen worden als overgeslagen gemeld, niet stilzwijgend weggelaten.
-- Een **incompatibele** wijziging, waarbij een verkeerde import van een onderdeel gegevens beschadigt of een optioneel onderdeel verplicht wordt, verhoogt `minReader`. Oudere apps weigeren dan netjes in plaats van iets te importeren dat ze niet aankunnen. Oudere apps weigeren de bundel dan netjes.
-- Als een toekomstige bundel `formatVersion` instelt maar `minReader` weglaat, vallen lezers terug op toelating op basis van `formatVersion` en behandelen ze de wijziging als incompatibel.
+- Een lezer importeert een bundel als `manifest.minReader` niet hoger is dan zijn eigen lezerversie. Hij weigert alleen, met de melding dat een nieuwere versie van de app nodig is, als de bundel een nieuwere lezer vereist.
+- Een **aanvullende** wijziging, zoals een nieuw optioneel onderdeel of een nieuw optioneel manifestveld, verhoogt `formatVersion` en laat `minReader` staan. Oudere apps importeren nog steeds elk onderdeel dat ze herkennen. Onderdelen die ze niet herkennen, worden als overgeslagen gemeld en niet stil weggelaten.
+- Een **brekende** wijziging, waarbij een verkeerde import gegevens beschadigt of een optioneel onderdeel verplicht wordt, verhoogt `minReader`. Oudere apps weigeren de bundel dan, in plaats van iets te importeren dat ze niet aankunnen.
+- Stelt een toekomstige bundel wel `formatVersion` in maar geen `minReader`, dan kijken lezers naar `formatVersion` en behandelen ze de wijziging als brekend.
 
 ::: note Vuistregel voor auteurs
 Als elke bestaande lezer nog steeds juist zou werken door je toevoeging te negeren, is de wijziging aanvullend: verhoog `formatVersion` en laat `minReader` ongemoeid. Verhoog anders `minReader`.
@@ -113,8 +113,8 @@ Het manifest vermeldt noch zichzelf, noch het opnieuw gegenereerde `lolly.txt`.
 
 Een import draait in een van twee modi.
 
-- **Merge** is wat **Import data…** en de eerste deelname aan synchronisatie, **Bring it to this device**, doen. Gegevens op de doelinstallatie blijven behouden, en niets buiten de bundel wordt aangeraakt.
-- **Replace** is wat apparaatsynchronisatie gebruikt om apparaten gelijk te houden. Het neemt het profielrecord, de voorkeuren, sessies, afbeeldingen en de keuze van het actieve design system van de gesynchroniseerde kopie over. Het verwijdert alleen items die een ander apparaat sinds de laatste synchronisatie heeft verwijderd. Het herstellen van een eerdere kopie slaat eerst het apparaat op, maakt het apparaat vervolgens gelijk aan die kopie en verwijdert alles wat de kopie niet bevat. [Je apparaten synchroniseren](/info/sync.html) behandelt wat een gebruiker ziet.
+- **Merge** is wat **Gegevens importeren…** en de eerste koppeling met Sync, **Naar dit apparaat brengen**, doen. Gegevens op het doelapparaat blijven staan, en buiten de bundel wordt niets aangeraakt.
+- **Replace** is wat Sync gebruikt om apparaten gelijk te houden. Het neemt het profiel, de voorkeuren, de sessies, de afbeeldingen en de keuze van het actieve design system uit de gesynchroniseerde kopie over. Het verwijdert alleen items die een ander apparaat sinds de laatste synchronisatie heeft verwijderd. Zet je een eerdere kopie terug, dan wordt eerst het apparaat opgeslagen. Daarna wordt het gelijkgemaakt aan die kopie en verdwijnt alles wat niet in de kopie staat. In [Je apparaten synchroniseren](/info/sync.html) staat wat iemand ziet.
 
 Samenvoegen behandelt elke soort gegevens als volgt:
 
@@ -132,28 +132,28 @@ Samenvoegen behandelt elke soort gegevens als volgt:
 
 **Opgeslagen sessies worden automatisch opnieuw aan hun afbeeldingen gekoppeld.** Assetverwijzingen worden op id bewaard. De bridge zoekt ze opnieuw op nadat de afbeeldingen zijn hersteld, omdat `blob:`-URL's een herlaadactie niet overleven.
 
-**Geschiedenisrecords veranderen nooit nadat ze zijn geschreven.** Een herhaalde import van assetversies en bewerkings-id's voegt niets toe, en een id die al andere bytes of geschiedenis aanduidt, wordt geweigerd, niet overschreven. Het opnieuw importeren van een identieke huidige asset behoudt zijn versie, en een gewijzigde huidige asset moet een andere versie hebben.
+**Geschiedenisrecords veranderen nooit nadat ze zijn geschreven.** Importeer je assetversies en bewerkings-id's nog een keer, dan komt er niets bij. Een id die al voor andere bytes of een andere geschiedenis is gebruikt, wordt geweigerd en niet overschreven. Importeer je een identieke huidige asset opnieuw, dan houdt die zijn versie. Een gewijzigde huidige asset moet een andere versie hebben.
 
-**Creatiegeschiedenis heeft nog een paar regels.** Een creatie waarvan het slot op de doelinstallatie voor een andere creatie wordt gebruikt, wordt als een afzonderlijke creatie toegevoegd, en een creatie in Trash op de doelinstallatie blijft daar. Bij een controlepunt-id die andere inhoud op de doelinstallatie aanduidt, blijft de inhoud van de doelinstallatie behouden. Een archief dat niet door zijn eigen controles komt, stopt de import voordat een profiel, sessie, asset of voorkeur verandert, en een identieke herhaalde import neemt geen extra opslagruimte in.
+**Voor de creatiegeschiedenis gelden nog een paar regels.** Gebruikt het doelapparaat het slot van een creatie al voor een andere creatie, dan komt ze er als aparte creatie bij. Een creatie in de Prullenbak van het doelapparaat blijft daar. Is een checkpoint-id op het doelapparaat voor andere inhoud gebruikt, dan blijft die van het doelapparaat staan. Een archief dat zijn eigen controles niet doorstaat, stopt de import voordat een profiel, sessie, asset of voorkeur verandert. Een identieke import nog een keer kost geen extra opslag.
 
 **De samenvatting meldt wat er is gebeurd.** Elke import geeft `profile`, `sessions`, `userAssets`, `prefs`, `skipped` en `failedAssets` terug.
 
 - `failedAssets` telt geüploade assets die niet konden worden hersteld, bijvoorbeeld omdat de opslag van het apparaat vol is.
-- `skipped` telt onderdelen van een nieuwere schrijver die deze build niet herkende. De app toont het aantal ("… · N nieuwere items overgeslagen").
-- Met bestandsgeschiedenis voegt de samenvatting `assetVersions`, `fileOperations`, `fileBatches` en `failedHistory` toe. Volle opslag of een conflict met een onveranderlijke id kan een gedeeltelijk herstel veroorzaken, en de app vertelt de gebruiker dan de oorspronkelijke back-up te bewaren.
-- Met creatiegeschiedenis voegt ze `revisions` en `recoveryDrafts` toe, waarbij alleen wordt geteld wat deze import heeft toegevoegd, en `added`, `kept`, `replaced`, `copies` en `hidden` voor de manier waarop elke creatie is samengevoegd. `skippedCheckpoints` telt controlepunten waarvan de id andere inhoud op de doelinstallatie aanduidt, en `historyLeftOut` telt oudere controlepunten en concepten die niet in de geschiedenisruimte van het apparaat pasten.
-- Een vervangende import voegt `removed` en `failedRemovals` toe.
+- `skipped` telt onderdelen van een nieuwere schrijver die deze build niet herkende. De app toont het aantal (‘… · N nieuwere items overgeslagen’).
+- Met bestandsgeschiedenis komen `assetVersions`, `fileOperations`, `fileBatches` en `failedHistory` bij het overzicht. Door volle opslag of een conflict met een onveranderlijke id kan het herstel onvolledig zijn. De app vraagt dan de oorspronkelijke back-up te bewaren.
+- Met creatiegeschiedenis komen `revisions` en `recoveryDrafts` erbij, die alleen tellen wat deze import heeft toegevoegd, en `added`, `kept`, `replaced`, `copies` en `hidden` voor de manier waarop elke creatie is samengevoegd. `skippedCheckpoints` telt checkpoints waarvan de id op het doelapparaat voor andere inhoud is gebruikt. `historyLeftOut` telt oudere checkpoints en concepten die niet in de geschiedenisruimte van het apparaat pasten.
+- Bij een import met Replace komen `removed` en `failedRemovals` erbij.
 
 Herstellen is niet één transactie over de opslag voor profielen, sessies, assets en geschiedenis heen. Cloudsynchronisatie verhoogt de toegepaste revisie **niet** na een gedeeltelijk of niet-ondersteund herstel, zodat de kopie beschikbaar blijft om het opnieuw te proberen.
 
 <!--i:eti-unlink-->
 ## Wat niet meegaat
 
-- **Cataloguscaches** (gedownloade assetmetadata en blobs, de toolindex), die het doel opnieuw synchroniseert.
-- **Catalogustools en catalogusassets**, waarvan wordt aangenomen dat ze op het doel aanwezig zijn. Merktokens, lettertypen en logo's die de gebruiker heeft toegevoegd zijn gebruikersassets en gaan wel mee.
-- **`blob:` en object-URL's**, die de bridge bij het laden opnieuw aanmaakt.
-- **Conversieoriginelen, actieve uitvoeringsleases en machinegebonden toegangs- of ondertekeningsgeheimen.** Deze zijn geen overdraagbare geschiedenis. Een opgeslagen resultaat is een kopie. Het betekent niet dat er een back-up van de oorspronkelijke bron is gemaakt.
-- **De exportvolgordeteller**, de dagelijkse teller voor downloadnamen in `localStorage` (`lolly-export-seq`). Hij blijft buiten `PREF_KEYS`, dus hij gaat nooit mee in een bundel.
+- **Caches van de catalogus** (gedownloade metadata en bestanden van assets, de toolindex), die het doelapparaat opnieuw synchroniseert.
+- **Tools en assets uit de catalogus**, die op het doelapparaat horen te staan. Merktokens, lettertypen en logo's die de gebruiker heeft toegevoegd, zijn assets van de gebruiker en zitten er wel in.
+- **`blob:`- en object-URL's**, die de bridge bij het laden opnieuw maakt.
+- **Originelen van conversies, lopende uitvoeringsleases en toegangs- of ondertekeningsgeheimen van deze machine.** Dat is geen overdraagbare geschiedenis. Een opgeslagen resultaat is een kopie. Het betekent niet dat er een back-up van de oorspronkelijke bron is.
+- **De exportteller**, die per dag de namen van downloads nummert in `localStorage` (`lolly-export-seq`). Hij staat bewust niet in `PREF_KEYS`, dus hij komt nooit in een bundel.
 
 De opslagmeter toont dezelfde verdeling. Saved sessions, My images en File results & versions gaan mee in een bundel. De assetcache, toolvoorbeelden en offline vastgezette items kunnen opnieuw worden opgebouwd en blijven achter.
 
@@ -162,7 +162,7 @@ De opslagmeter toont dezelfde verdeling. Saved sessions, My images en File resul
 <!--i:eti-building-->
 ## Organisatiegegevens met Lolly Work
 
-Deze bundel maakt een back-up van de persoonlijke bibliotheek op het apparaat. Een bundel is geen back-up van een **Lolly Work**-instantie. Organisatieaccounts, toegangsbeleid, gedeelde projecten, catalogusversies, goedkeuringen, rendertaken en auditrecords worden door die dienst bewaard. Maak opnieuw verbinding en meld je aan om weer toegang tot gedeeld werk te krijgen. Een persoonlijke bundel importeren verleent die toegang niet.
+Deze bundel is een back-up van de persoonlijke bibliotheek op het apparaat. Een bundel is geen back-up van een instantie van **Lolly Work**. Die dienst bewaart de accounts van de organisatie, het toegangsbeleid, gedeelde projecten, catalogusversies, goedkeuringen, renderopdrachten en de auditrecords. Maak opnieuw verbinding en meld je aan om weer bij gedeeld werk te kunnen. Een persoonlijke bundel importeren geeft die toegang niet.
 
 Beheerders maken back-ups van servergegevens, bewaren en wissen ze met de eigen gidsen van Lolly Work: [Back-up en herstel](/info/work-operations.html#backup-and-restore) en [Lolly Work: opslag en levenscyclus van gegevens](/info/work-data-lifecycle.html). Een apparaat wissen of exporteren voert geen van die serverbewerkingen uit.
 
@@ -173,42 +173,42 @@ Beheerders maken back-ups van servergegevens, bewaren en wissen ze met de eigen 
 
 Twee shells vallen buiten die garantie:
 
-- De **eenmalige CLI** heeft niets om mee te nemen: de toestand zit in het geheugen en blijft één aanroep bestaan.
-- De **TUI** bewaart de toestand in `~/.lolly` (sessies, mappen, profiel). De Profile-weergave schrijft een eigen, eenvoudiger back-uparchief: `saved-state/<slot>.json` per sessie plus `profile.json` en `folders.json`, zonder manifest, zonder `formatVersion` of `minReader` en zonder integriteitsmap. Een lezer van dit formaat wijst dat archief af als "geen Lolly-back-up", hoewel de namen op elkaar lijken (`lolly-backup-<stamp>.zip`). Beide samenvoegen is een bekend open punt.
+- De **CLI met losse opdrachten** heeft niets om te exporteren: de status staat in het geheugen en duurt één aanroep.
+- De **TUI** bewaart de status in `~/.lolly` (sessies, mappen, profiel). De profielweergave schrijft een eigen, eenvoudiger back-uparchief: `saved-state/<slot>.json` per sessie plus `profile.json` en `folders.json`, zonder manifest, zonder `formatVersion` of `minReader` en zonder integriteitslijst. Een lezer van dit formaat weigert dat archief als ‘geen Lolly-back-up’, al lijken de namen op elkaar (`lolly-backup-<stamp>.zip`). Dat de twee nog niet zijn samengevoegd, is een bekend gemis.
 
 <!--i:eti-clock-->
 ## Nog niet overdraagbaar
 
-Nieuwe soorten overdraagbare gegevens kunnen later als aanvullende onderdelen worden toegevoegd (een nieuwe `formatVersion`, dezelfde `minReader`). Design systems gaan al op deze manier mee, als `design-systems.json` plus hun gebruikersassets.
+Nieuwe soorten overdraagbare gegevens kunnen er later als aanvullend onderdeel bij komen (een nieuwe `formatVersion`, dezelfde `minReader`). Design systems zitten er al op die manier in, als `design-systems.json` plus hun gebruikersassets.
 
-Twee namen zijn gereserveerd voor gegevens die nog niet meegaan:
+Twee namen zijn gereserveerd voor gegevens die nog niet in een bundel zitten:
 
-- **`tokens.json`** zou een [W3C DTCG](https://tr.designtokens.org/format/)-document met designtokens bevatten, met zijn groepen, sets en thema's, het formaat dat [Penpot importeert en exporteert](https://help.penpot.app/user-guide/design-systems/design-tokens/). De eigen merktokens van een gebruiker gaan al mee als de asset `user/tokens/brand` in `assets.json`, en de tokens van een design system gaan mee met zijn record.
-- **`penpot/`** is gereserveerd voor een ingelezen Penpot-bestand, of het deel ervan dat relevant is voor Lolly, aangeboden als tool.
+- **`tokens.json`** zou een [W3C DTCG](https://tr.designtokens.org/format/)-document met design tokens bevatten, met de groepen, sets en thema's, het formaat dat [Penpot importeert en exporteert](https://help.penpot.app/user-guide/design-systems/design-tokens/). De eigen merktokens van een gebruiker staan al in `assets.json` als de asset `user/tokens/brand`, en de tokens van een design system staan in het record ervan.
+- **`penpot/`** is gereserveerd voor een ingelezen Penpot-bestand, of het deel daarvan dat voor Lolly telt, aangeboden als tool.
 
 <!--i:eti-history-->
 ## Geschiedenisonderdelen
 
 De twee geschiedenisonderdelen zijn optioneel en hebben hun eigen versies.
 
-::: details Aanmaakgeschiedenis (v3)
-Handmatige back-ups van een webinstallatie met aanmaakgeschiedenis bevatten `revision-history.json`, met een eigen schema `{ version: 1, documents, revisions, recoveries }`. Het bevat de bewaarde ID's, canonieke invoersnapshots, versiestempels, rastervoorbeelden en afzonderlijke schrijfconcepten. De geschiedenisadapter legt de huidige sessies en hun laatste revisies vast in één leestransactie, en `sessions.json` gebruikt dezelfde huidige snapshots voor oudere lezers.
+::: details Creatiegeschiedenis (v3)
+Handmatige back-ups van een webinstallatie met creatiegeschiedenis bevatten `revision-history.json`, met een eigen schema `{ version: 1, documents, revisions, recoveries }`. Daarin staan de bewaarde id's, canonieke momentopnamen van de invoer, versiestempels, rastervoorbeelden en aparte concepten per schrijver. Op het apparaat bewaart de geschiedenis ook SVG-voorbeelden. Die blijven buiten het archief, zodat elke lezer van het formaat het bestand accepteert. Bevat het archief de huidige afbeelding van een sessie niet, dan komt die in de rij van de sessie in `sessions.json`, als data-URL in `thumb`. Bij het herstellen krijgt de sessie de afbeelding terug. Builds van vóór 1.2.2 slaan die rij over, zoals elke rij die het archief bevat, en herstellen de sessie zonder de afbeelding. De geschiedenisadapter legt de huidige sessies en hun laatste revisies in één leestransactie vast, en `sessions.json` gebruikt dezelfde momentopnamen voor oudere lezers.
 
 Herstellen controleert de SHA-256 en het aantal bytes van de payload, unieke identiteiten, relaties tussen documenten en laatste revisies, afstamming, tijdstempels, voorbeeldtypen en limieten voordat het archief in één transactie wordt vastgelegd. Verwijzingen naar bovenliggende revisies die zijn gecompacteerd kunnen ontbreken. Bestaand huidig werk wordt nooit stilzwijgend vervangen: wanneer een creatie aan beide kanten bestaat, wordt de kant die niet als huidig behouden blijft een beschermd concept.
 
-Het archief heeft een overdrachtslimiet van 384 MiB. Opslaglimieten worden afgedwongen zonder bewaarde controlepunten af te kappen. Exporteren schrijft `revision-history.json` en `sessions.json` in blokken, met dezelfde bytes die één `JSON.stringify` oplevert, zodat de bestandstekst nooit in zijn geheel in het geheugen staat. Een geschiedenisbestand dat de limiet zou overschrijden wordt weggelaten zodra dat gebeurt en vanaf dat moment alleen nog geteld. Het archief wordt vervolgens opnieuw gemaakt zonder de oudste automatische controlepunten, en het exportoverzicht telt die als `checkpointsLeftOut`, of het archief wordt geweigerd.
+Het archief heeft een overdrachtslimiet van 384 MiB. Opslaglimieten gelden zonder dat bewaarde checkpoints worden afgekapt. De export schrijft `revision-history.json` en `sessions.json` in blokken, met dezelfde bytes als één `JSON.stringify`, zodat de volledige tekst nooit in het geheugen staat. Een geschiedenisbestand dat over de limiet zou gaan, vervalt op dat moment en wordt daarna alleen nog geteld. Het archief wordt dan opnieuw gemaakt zonder de oudste automatische checkpoints, die het exportoverzicht telt als `checkpointsLeftOut`, of het archief wordt geweigerd.
 
 Een shell zonder deze mogelijkheid herstelt gewone sessies en meldt het geschiedenisonderdeel als overgeslagen. Geschiedenis in het native bestandssysteem blijft niet ondersteund totdat de adapter duurzame geschiedenistransacties biedt. Gasten in een privésamenwerking hebben geen duurzame geschiedenis of herstelarchief.
 
 Persoonlijke snapshotsynchronisatie laat de aanmaakgeschiedenis weg. Een snapshot toepassen op een lokaal document met geschiedenis bewaart de vorige werktoestand als afzonderlijk herstelconcept en maakt het schrijftoken van elke open editor ongeldig. De onveranderlijke controlepunten blijven op het apparaat. Dit beschermt de lokale geschiedenis wanneer een snapshot wordt vervangen. Het voegt gelijktijdige apparaatgeschiedenissen niet samen.
 
-Historische assetverwijzingen blijven bewaard, terwijl renderen assets nog steeds opzoekt via de bestaande bibliotheek op het doel. Dit archief garandeert nog niet de exacte oude assetbytes of oude toolrenders. Bytes van assetversies en bestandsresultaten gaan mee in hun eigen back-uponderdeel.
+Oude verwijzingen naar assets blijven bewaard, maar bij het renderen worden assets nog steeds in de bestaande bibliotheek van het doelapparaat opgezocht. Dit archief garandeert nog niet de precieze oude bytes van een asset of oude renders van een tool. De bytes van assetversies en bestandsresultaten staan in een eigen onderdeel van de back-up.
 :::
 
 ::: details Opgeslagen versies en bestandsresultaten (v2)
-Het optionele geschiedenisonderdeel bevat `{ version: 2, assetVersions: [...], operations: [...], batches: [...] }`, en lezers accepteren ook de eerdere history-v1-structuur zonder batches. Elke snapshot bevat de vaste asset-ID en exacte versie, de opslagtijd, bytelengte en hexadecimale SHA-256, plus een assetrecord waarvan `_file` en de optionele `_credentialFile` naar binaire onderdelen verwijzen. Bewerkingen bevatten de oorspronkelijke bestandsgegevens, het verzoek, het rapport, tijdstempels en een optionele `_file` voor het resultaat. Namen van opslagbackends, OPFS-handles en uitvoeringsleases gaan niet mee. Lezers die alleen geschiedenis v1 kennen weigeren de nieuwe geschiedenisversie vóór het importeren, zodat batchlidmaatschap nooit stilzwijgend wordt weggelaten.
+Het optionele geschiedenisonderdeel bevat `{ version: 2, assetVersions: [...], operations: [...], batches: [...] }`. Lezers accepteren ook de eerdere vorm van geschiedenis v1 zonder batches. Elke momentopname bevat de vaste id en precieze versie van de asset, het moment van opslaan, de lengte in bytes en de SHA-256 in hex, plus een assetrecord waarvan `_file` en de optionele `_credentialFile` naar binaire onderdelen wijzen. Bewerkingen bevatten de gegevens van het oorspronkelijke bestand, het verzoek, het rapport, tijdstempels en een optionele `_file` met het resultaat. Namen van opslagbackends, OPFS-handles en uitvoeringsleases zitten er niet in. Lezers die alleen geschiedenis v1 kennen, weigeren de nieuwe versie vóór het importeren, zodat nooit stil verloren gaat bij welke batch iets hoort.
 
-Batchmanifesten leggen elke geselecteerde bron vast vóór verwerking, inclusief bestanden die nooit zijn gelezen, geannuleerde leden, mislukte reserveringen van resultaatruimte en onderbroken werk. Elk lid heeft een vaste bewerkings-ID, bronverwijzing en brongegevens, de gevraagde uitvoernaam en een eindrapport. Een ongelezen bron heeft opgegeven gegevens, geen verzonnen digest. Importeren valideert de identiteit van leden en de consistentie met elk meegeleverd bewerkingsrapport. Lolly Batch-rapporten blijven beschikbaar wanneer afzonderlijke resultaten zijn verwijderd, maar een bewijs betekent niet dat de uitvoerbytes nog zijn opgeslagen.
+Batchmanifesten leggen elke gekozen bron vast vóór de verwerking, ook bestanden die nooit zijn gelezen, geannuleerde onderdelen, mislukte reserveringen van ruimte en onderbroken werk. Elk onderdeel heeft een vaste bewerkings-id, een verwijzing naar de bron met gegevens, de gevraagde uitvoernaam en een eindrapport. Een ongelezen bron heeft opgegeven gegevens, geen verzonnen digest. De import controleert de identiteit van elk onderdeel en of die klopt met een meegeleverd bewerkingsrapport. Rapporten van Lolly Batch blijven beschikbaar als losse resultaten zijn verwijderd, maar een bewijs betekent niet dat de uitvoer nog is opgeslagen.
 
 - **Eerst valideren.** Elk bekend geschiedenisrecord, rapport en elk bestand waarnaar wordt verwezen wordt gevalideerd voordat een profiel- of assetimport iets schrijft. Ontbrekende bytes en een afwijkende SHA-256 leiden tot afwijzing, zelfs als de envelop geen integriteitsmap heeft. Geëxtraheerde credentials blijven bytearrays, ook bij imports uit oudere schrijvers die ze als objecten met numerieke sleutels serialiseerden.
 - **Lopend werk.** Lopende bewerkingen worden onderbroken records in de back-up, met een foutrapport en zonder resultaat. Herstellen start nooit achtergrondwerk opnieuw en importeert geen actieve lease. Opnieuw proberen betekent het oorspronkelijke bestand opnieuw selecteren, waarbij het wordt gecontroleerd tegen de vastgelegde SHA-256 als die beschikbaar is.
@@ -220,7 +220,7 @@ Batchmanifesten leggen elke geselecteerde bron vast vóór verwerking, inclusief
 - **Waar mensen dit zien.** **Convert → Recent file operations** toont het geschiedenisgebruik, rapporten, downloads en de versiebeheerder, die ook eerdere versies van verwijderde bibliotheekassets vindt. Een snapshot herstellen maakt een nieuwe huidige versie en bewaart de geselecteerde snapshot. **Settings → Preferences → Storage** telt resultaten en versies apart van wegwerpcaches.
 - **Opruimen.** Expliciet opruimen van tijdelijke bestanden verwijdert alleen bytes die eigendom zijn van bewerkingen en waarnaar niet wordt verwezen. Huidige records beschermen hun bestanden, en recente OPFS-bestanden krijgen één uur respijt. Opgeslagen resultaten en assetsnapshots worden niet automatisch gewist.
 
-Oudere lezers accepteren nog steeds de v2-envelop (`minReader: 1`) en herstellen de onderdelen die ze kennen, waarbij ze niet-ondersteunde geschiedenisonderdelen als overgeslagen tellen. Volledig geschiedenisherstel vereist een shell met de adapter `fileHistory`, een aansluitpunt binnen de shell, geen `HostV1`-mogelijkheid voor tools. Echt herstel tussen twee apparaten wordt gedekt door de lokale Chromium-acceptatiecheck. Herstel op geïnstalleerde desktop-, iOS- en Android-apps moet nog afzonderlijk worden goedgekeurd.
+Oudere lezers accepteren de v2-envelop nog steeds (`minReader: 1`) en herstellen de onderdelen die ze herkennen. Geschiedenisonderdelen die ze niet ondersteunen, tellen ze als overgeslagen. Volledig herstel van de geschiedenis vereist een shell met de adapter `fileHistory`. Die is intern in de shell en geen `HostV1`-mogelijkheid voor tools. Echt herstel tussen twee apparaten valt onder de lokale Chromium-test. Herstel in geïnstalleerde desktop-, iOS- en Android-apps moet nog apart worden goedgekeurd.
 :::
 
 <!--i:eti-code-->

@@ -1,51 +1,97 @@
 # Lolly för utvecklare
 
-Den tekniska dokumentationen - för dig som skapar verktyg, integrerar Lolly i en pipeline, driftar det själv, eller vidareutvecklar plattformen.
+Skapa Lolly-filer från en länk, ett skript, kommandoraden eller en AI-agent.
 
-**Vad du får ut av det.** Bygg ett verktyg en gång, så slutar förfrågningarna komma tillbaka till dig. Det repetitiva "kan du inte bara göra en åt mig…" som äter upp dina eftermiddagar blir en mall som andra fyller i själva - korrekt, utan att du behöver vara inblandad. Ditt arbete är vanlig HTML/CSS/JS: versionshanterat, diffbart, granskningsbart och kör på en öppen motor utan inlåsning till en leverantör, så det förblir ditt. Automatisera produktionskörningen så går din tid till det intressanta problemet, inte den tiotusende exporten.
+::: try attendance-bars
+:::
 
-Lolly är en plattformsoberoende **motor** som kör samma renderingsväg genom flera **skal** (web-PWA, Tauri desktop/mobil, CLI, TUI). Verktyg är **data, inte medföljande kod** - ett manifest plus en mall plus valfria hooks - så nya verktyg levereras utan en appuppdatering. Börja med [Översikt](/info/overview.html) för arkitekturen, och följ sedan det spår som passar det du bygger.
+Den här länken öppnar diagrammet med dina egna siffror:
 
-Ny på plattformen? **[Snabbstart](/info/quickstart.html)** ser till att du har ett varumärke och din första rendering på plats innan du går på djupet.
+```
+https://lolly.tools/t/chart?chartType=bar&data=City,Day,Night%0ABrisbane,4200,6100%0ADubai,3900,6800
+```
 
-## Förstå arkitekturen
+<!--i:eti-train-->
+## Fyra sätt att börja
 
+::: cards
+- <!--i:eti-link--> **[En länk](/info/url-mode.html)** Varje fält i ett verktyg kan ligga i adressen. Ingen installation och inget konto.
+- <!--i:eti-keyboard--> **[Kommandoraden](/info/cli.html)** Rendera en fil eller en mapp med filer i ett skript eller ett bygge.
+- <!--i:eti-chat--> **[En AI-agent](/info/mcp.html)** Anslut en assistent och be om ett diagram, en namnbricka eller en presentation.
+- <!--i:eti-building--> **[Organisationens server](/info/work-automation-api.html)** Skicka jobb till Lolly Work API och hämta filerna.
+:::
 
+Alla sätt använder samma verktyg, så ett skript och en människa får samma fil.
 
-- **[Översikt](/info/overview.html)** - varför Lolly finns, uppdelningen mellan motor/skal/verktyg, kapabilitetsbryggan och de fastslagna arkitektoniska besluten.
-- **[Design Tokens](/info/design-tokens.html)** - DTCG-tokenmodellen som varumärken uttrycks i, och hur verktyg använder den.
+<!--i:eti-hammer-->
+## Gör ditt eget verktyg
 
-## Skapa verktyg
+Ett verktyg är en mapp med en lista över indata, en mall och lite CSS. Lolly ritar formuläret, förhandsvisningen och exportmenyn.
 
-Varje kontroll nedan genererades från en deklarerad indata i `tool.json`. Du skriver manifestraden, värden ritar kontrollen, och samma modell driver CLI:t och URL:en.
+::: steps
+- <!--i:eti-pen-tool--> **[Bygg ett verktyg](/info/authoring-tools.html)** Följ guiden med ett exempel som fungerar.
+- <!--i:eti-chat--> **[Eller be en agent](/info/agents-make-tools.html)** Agenten skriver verktyget, kontrollerar filerna och packar ihop dem så att du kan öppna dem.
+- <!--i:eti-file-plus--> **[Lägg till mallar](/info/tool-starters.html)** Ge andra färdiga exempel att utgå från.
+:::
 
-![One declared input, one generated control: a url, a colour, a select, a number, a boolean](/t/url-shot?url=%2F%23%2Ftool%2Fqr-code&width=1440&height=900&dpi=192&waitMs=2000&cropSelector=.tool-inputs&walker=1&format=svg&dark=1&filename=aud-manifest-controls)
+<!--i:eti-search-->
+## Alla guider
 
-**[Lolly Chart](/info/chart.html)** · [`section`](/info/tool-inputs.html)
+::: cols
+## Länkar och agenter
 
-- **[Skapa verktyg](/info/authoring-tools.html)** - den fullständiga guiden: manifest, mall, stilar, hooks, komposition och publicering.
-- **[Skapa tillgångar](/info/authoring-assets.html)** - katalogtillgångar, nivåer, språkversioner, paletter, temaikoner och typsnitt.
-- **[Host API](/info/host-api.html)** - `HostV1`-kapabilitetsbryggan som varje verktyg skrivs mot (det enda API:et verktygen ser).
-- **[URL Mode](/info/url-mode.html)** - varje inmatning som en URL-parameter; reserverade parametrar, kompakt kodning, packade länkar.
+- [Rita en bild från en webbadress](/info/render-from-url.html)
+- [Länkar som gör något när de öppnas](/info/url-export.html)
+- [Länkar till platser i appen](/info/url-app-links.html)
+- [AI-agenter](/info/ai-agents.html)
+- [Redigera ett öppet dokument med en agent](/info/open-document-agents.html)
+- [Bjud in en agent till ett delat dokument](/info/work-document-agents.html)
+- [Börja med vad designen ska göra](/info/visual-intent.html)
+- [Varumärkesfärdigheter](/info/brand-skills.html)
 
-## Kör och integrera
+## Kommandoraden
 
-- **[CLI](/info/cli.html)** - huvudlös rendering; samma renderingsväg som GUI, styrd av `--foo=bar`-argv.
-- **[TUI](/info/tui.html)** - det interaktiva terminalskalet.
-- **[MCP Server](/info/mcp.html)** - den inbyggda ändpunkten som låter en AI-agent upptäcka och köra verktyg.
-- **[AI-agenter](/info/ai-agents.html)** - att styra Lolly från en modell: en URL är API:et.
-- **[Chrome-tillägg](/info/extension.html)** - fånga en levande URL som en återanvändbar tillgång.
+- [Rendera med CLI](/info/cli-rendering.html)
+- [Filer](/info/cli-files.html)
+- [Presentationer](/info/cli-decks.html)
+- [Batcher och jobb](/info/cli-automation.html)
+- [Kontrollera innan du publicerar](/info/production-checks.html)
+- [Signera från terminalen](/info/cli-signing.html)
+- [Terminalappen](/info/tui.html)
 
-## Släpp och driv det
+## Filer för designsystem
 
-- **[Byggguide](/info/build-guide.html)** - bygg alla mål: CLI, TUI, desktop, mobil.
-- **[Driftsättning](/info/deployment.html)** - webbappen, apparna och backend-tjänsterna; var varje del körs.
-- **[Konfiguration](/info/configuration.html)** - profiler, varumärkespaket, kapabilitetsspärrar, funktionsflaggor och katalogvalidering.
+- [Designtokens](/info/design-tokens.html)
+- [Tokenflöden](/info/token-workflows.html)
+- [Varumärkespaket](/info/brand-pack.html)
+- [Tillgångar](/info/authoring-assets.html)
+- [Importera en design](/info/design-import.html)
+- [Sätt upp ett designsystem](/info/brand-studio.html)
 
-## Förtroende och data
+## Lolly Work
 
-**[Content Credentials](/info/creative-rights.html)** · [Lolly Verify](/#/verify)
+- [API:et](/info/work-api.html)
+- [Kommandoraden lw](/info/work-cli.html)
+- [Lärsystem](/info/learning-integration.html)
+- [Uppladdningar som kan återupptas](/info/work-resumable-uploads.html)
 
-- **[Content Credentials-identitet](/info/content-credentials-identity.html)** - CA-utfärdad signering för C2PA på enheten; motorns kontrakt och driftguiden för operatörer.
-- **[Dataöverföring](/info/data-transfer.html)** - `lolly-backup`-paketet: kuvertformat, integritet och skalöverskridande garantier.
-- **[Om](/info/about.html)** - projektet, dess licensgräns och repositoryt.
+## Så är Lolly byggt
+
+- [Arkitektur](/info/overview.html)
+- [Begränsningar](/info/constraints.html)
+- [Determinism](/info/determinism.html)
+- [Reproducerbarhet](/info/reproducibility.html)
+- [Hämta källkoden](/info/contributing-setup.html)
+- [Byggguide](/info/build-guide.html)
+- [Profiler och konfiguration](/info/configuration.html)
+- [Hotmodell](/info/threat-model.html)
+
+## Referens
+
+- [Host-API](/info/host-api.html)
+- [Verktygsmanifest](/info/tool-manifest.html)
+- [Reserverade URL-parametrar](/info/url-parameters.html)
+- [CLI-referens](/info/cli-reference.html)
+- [Dataöverföring](/info/data-transfer.html)
+- [Ordlista](/info/glossary.html)
+:::

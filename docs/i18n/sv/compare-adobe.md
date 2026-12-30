@@ -1,8 +1,8 @@
 # Lolly och Adobe
 
-_Senast kontrollerat: 28 september 2026._
+Lolly kan konvertera, exportera och signera filer och göra vardaglig grafik för ett varumärke, utan ett Creative Cloud-konto. Avancerad fotoredigering och komplexa illustrationer hör fortfarande hemma i Photoshop, Illustrator och InDesign.
 
-Om du använder Photoshop, Illustrator eller InDesign för vardagliga filer säger den här sidan vilka jobb Lolly kan ta över och vilka som stannar hos Adobe.
+_Senast kontrollerat: 28 september 2026._
 
 <!--i:eti-award-->
 ## Vad Adobe gör bättre

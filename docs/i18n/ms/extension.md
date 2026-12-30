@@ -11,7 +11,7 @@ Anda meluluskan setiap permintaan, dan apl desktop melakukan tugas yang sama tan
 <!--i:eti-checklist-->
 ## Sebelum anda memasang
 
-Tanpa sambungan, **Lolly URL Screenshot** masih boleh dibuka dan anda boleh menggubah tangkapan. Nota di bahagian atas kawalan alat menyatakan apa yang tiada.
+Tanpa sambungan, **Lolly URL Screenshot** masih boleh dibuka dan anda masih boleh menyediakan tangkapan. Nota di bahagian atas kawalan alat menerangkan apa yang tiada.
 
 ![Nota alat URL Screenshot yang menawarkan sambungan, ditunjukkan apabila tangkapan ke fail tiada hos untuk dijalankan](/t/url-shot?url=%2F%23%2Ftool%2Furl-shot&width=1440&height=900&dpi=192&waitMs=2400&walker=1&format=svg&cropSelector=%23capture-hint-notice&dark=1&filename=exp-url-shot-notice)
 
@@ -22,7 +22,7 @@ Setiap kawalan berfungsi tanpa sambungan: URL sasaran, kedalaman tatal, kelewata
 <!--i:eti-download-->
 ## Pasang
 
-**Muatkan sendiri (pembangun).** Sumber sambungan berada dalam repositori di `shells/chrome-extension/`. Langkah pembungkusan membina pakej pengeluaran daripada folder itu. Pakej itu hanya berfungsi dengan Lolly di `https://lolly.tools`.
+**Muatkan sendiri (pembangun).** Kod sumber sambungan berada dalam repositori di `shells/chrome-extension/`. Langkah pembungkusan membina pakej pengeluaran daripada folder itu. Pakej itu berfungsi dengan Lolly di `https://lolly.tools`, dan di mana-mana [alamat ruang kerja yang anda tambah](#use-the-extension-with-your-own-lolly).
 
 1. Jalankan `pnpm run pack:chrome-extension`. Ia membina pakej ke dalam `dist/chrome-extension/`.
 2. Buka `chrome://extensions`.
@@ -33,21 +33,35 @@ Setiap kawalan berfungsi tanpa sambungan: URL sasaran, kedalaman tatal, kelewata
 ::: details Untuk pelayan pembangunan setempat, atau folder sumber
 Untuk pelayan pembangunan setempat, jalankan `pnpm run pack:chrome-extension:dev` dan muatkan `dist/chrome-extension-dev` sebagai ganti. Pakej itu juga menerima `http://localhost:5173` dan mempunyai **Development** dalam namanya.
 
-Memuatkan folder `shells/chrome-extension/` itu sendiri juga berfungsi untuk tangkapan skrin PNG. Folder itu tiada penelusuran halaman, yang dibina dalam langkah pembungkusan. SVG daripada folder itu mengandungi tangkapan skrin, bukan bentuk.
+Memuatkan folder `shells/chrome-extension/` itu sendiri juga berfungsi untuk tangkapan skrin PNG. Folder itu tidak mempunyai penelusuran halaman, yang hanya dibina semasa langkah pembungkusan. SVG daripada folder itu mengandungi tangkapan skrin, bukan bentuk.
 :::
+
+<!--i:eti-link-->
+## Gunakan sambungan dengan Lolly anda sendiri
+
+Jika organisasi anda menjalankan Lolly sendiri, seperti `https://brand.example.com`, tambah alamat itu sekali. Anda memerlukan sambungan versi 0.6.0 atau lebih baharu.
+
+1. Buka Lolly organisasi anda dalam satu tab.
+2. Klik butang **Lolly URL Screenshot** dalam bar alat pelayar. Halaman **Lolly workspaces** dibuka dengan alamat yang sudah diisi.
+3. Tekan **Add workspace**. Chrome bertanya sama ada sambungan boleh mengakses laman itu. Pilih **Allow**.
+4. Muat semula tab Lolly.
+
+Alamat mestilah tepat: `https://brand.example.com` tidak merangkumi subdomain atau port lain. Gunakan alamat `https://`. `http://` biasa hanya berfungsi untuk pelayan pada komputer anda sendiri, seperti `http://localhost:8787`.
+
+Menambah alamat membenarkan laman itu membuat permintaan. Setiap permintaan tetap membuka tetingkap kelulusan dan tetap memerlukan **Approve once** sendiri. Tekan **Alih keluar** pada halaman yang sama untuk menghentikan sesuatu alamat daripada membuat permintaan. Akses Chrome ke laman itu dipulangkan pada masa yang sama.
 
 <!--i:eti-user-check-->
 ## Apa yang berlaku apabila Lolly meminta
 
 ![Tab Lolly meminta satu halaman dan anda menekan Approve once dalam tetingkap kelulusan sambungan. Tab latar belakang dibuka, membaca halaman dan ditutup. Kemudian tab Lolly mendapat hasilnya.](/info/diagrams/concepts/extension-request.svg)
 
-1. **Lolly meminta.** Skrip kecil memberitahu Lolly bahawa sambungan tersedia, jadi tangkapan atau pembacaan halaman boleh bermula tanpa persediaan lanjut.
-2. **Anda meluluskan.** Sambungan membuka tetingkap **Approve page request** sendiri. Ia menunjukkan laman yang meminta, sama ada ia mahukan tangkapan skrin atau kandungan halaman dan alamat halaman. Tiada apa-apa dibaca sehingga anda menekan **Approve once**. **Cancel**, atau menutup tetingkap, menamatkan permintaan.
-3. **Chrome meminta sekali bagi setiap laman.** Kali pertama anda meluluskan permintaan untuk sesuatu laman, Chrome turut bertanya sama ada sambungan boleh mengakses laman itu. Chrome mengekalkan akses itu setelah anda membenarkannya, tetapi setiap permintaan kemudian masih memerlukan **Approve once** sendiri.
-4. **Halaman dibaca dalam tab latar belakang.** Sambungan membuka halaman sasaran dalam tab latar belakang, menangkapnya melalui DevTools Protocol (`Page.captureScreenshot` yang sama seperti yang digunakan apl desktop), menutup tab dan menyerahkan hasil kembali kepada tab Lolly yang meminta.
+1. **Lolly meminta.** Skrip kecil membolehkan Lolly mengesan sambungan, jadi tangkapan atau bacaan halaman boleh bermula tanpa persediaan lanjut.
+2. **Anda meluluskan.** Sambungan membuka tetingkap **Approve page request** sendiri. Tetingkap itu menunjukkan laman yang meminta, sama ada laman itu mahukan tangkapan skrin atau kandungan halaman, dan alamat halaman. Tiada apa-apa dibaca sehingga anda menekan **Approve once**. **Batal**, atau menutup tetingkap, menamatkan permintaan itu.
+3. **Chrome bertanya sekali bagi setiap laman.** Kali pertama anda meluluskan permintaan untuk sesuatu laman, Chrome juga bertanya sama ada sambungan boleh mengakses laman itu. Chrome mengekalkan akses itu selepas anda membenarkannya, tetapi setiap permintaan seterusnya tetap memerlukan **Approve once** sendiri.
+4. **Halaman dibaca dalam tab latar belakang.** Sambungan membuka halaman sasaran dalam tab latar belakang, menangkapnya melalui DevTools Protocol (`Page.captureScreenshot` yang sama seperti yang digunakan oleh aplikasi desktop), menutup tab itu dan menyerahkan hasilnya kepada tab Lolly yang meminta.
 
 ::: details Cara tangkapan SVG berfungsi
-Untuk **SVG**, sambungan menelusuri halaman dan bukannya mengambil gambar skrin. Skrip yang dibungkus bersama sambungan membaca reka letak halaman dalam tab latar belakang dan menukar halaman kepada bentuk dan teks bergaris luar. Fail kekal tajam pada sebarang saiz dan setiap bahagian kekal boleh disunting. Gambar pada halaman kekal sebagai gambar. Apa-apa yang dilukis halaman menggunakan kanvas, video atau kesan yang tidak dapat diwakili SVG disalin daripada tangkapan skrin pada saat yang sama. Lolly menyemak hasilnya dengan tangkapan skrin itu. Apabila kedua-duanya terlalu berbeza, SVG mengandungi tangkapan skrin sebagai ganti.
+Untuk **SVG**, sambungan menelusuri halaman dan tidak mengambil gambar skrin. Skrip yang dibungkus bersama sambungan membaca susun atur halaman dalam tab latar belakang dan menukar halaman menjadi bentuk dan teks garis luar. Fail kekal tajam pada sebarang saiz dan setiap bahagian kekal boleh disunting. Gambar pada halaman kekal sebagai gambar. Apa-apa yang dilukis oleh halaman dengan kanvas, video atau kesan yang tidak dapat dilukis oleh SVG disalin daripada tangkapan skrin pada saat yang sama. Lolly menyemak hasilnya dengan tangkapan skrin itu. Apabila kedua-duanya terlalu berbeza, SVG mengandungi tangkapan skrin itu.
 
 Untuk menukar teks kepada garis luar dalam muka taip halaman itu sendiri, sambungan menyerahkan fail fon yang dimuatkan halaman kepada Lolly. Chrome tidak menyimpan bait fon di tempat yang boleh dibaca sambungan, jadi sambungan meminta setiap fon daripada halaman sekali lagi. Pelayar anda biasanya menjawab daripada cachenya, dan dasar keselamatan halaman itu sendiri masih terpakai pada permintaan itu.
 :::
@@ -78,21 +92,21 @@ Menampal alamat hanya mengisi medan. Tiada apa-apa dibaca sehingga anda memulaka
 <!--i:eti-lock-->
 ## Kebenaran
 
-`manifest.json` sambungan mengisytiharkan empat kebenaran, serta akses laman yang dimintanya satu laman pada satu masa. Ia menetapkan `minimum_chrome_version: 111`, dan versi semasa ialah 0.5.0.
+`manifest.json` sambungan ini menyenaraikan empat kebenaran, serta akses laman yang dimintanya satu laman pada satu masa. Fail itu menetapkan `minimum_chrome_version: 111`, dan versi semasa ialah 0.6.0.
 
-| Kebenaran | Kegunaannya | Bila ia diberikan |
+| Kebenaran | Kegunaannya | Bila diberikan |
 |---|---|---|
-| `debugger` | Mengawal tab latar belakang melalui DevTools Protocol, yang mengambil tangkapan skrin dan, untuk SVG, menjalankan penelusuran halaman. | Semasa pemasangan |
+| `debugger` | Memacu tab latar belakang melalui DevTools Protocol, yang mengambil tangkapan skrin dan, untuk SVG, menelusuri halaman. | Semasa pemasangan |
 | `tabs` | Membuka tab latar belakang sementara dan menutupnya selepas itu, serta menyemak bahawa halaman Lolly dan halaman sasaran tidak berpindah sejak anda meluluskan. | Semasa pemasangan |
-| `scripting` | Menjalankan pembaca satu halaman dalam laman yang anda namakan, untuk sumber Website. | Semasa pemasangan |
-| `storage` | Mencatat id tab yang dibukanya, dalam storan sesi sahaja, supaya tab masih ditutup jika pelayar menggantung sambungan ketika pembacaan sedang berjalan. Dikosongkan pada permulaan seterusnya; tiada apa-apa tentang anda disimpan. | Semasa pemasangan |
-| `optional_host_permissions: ["http://*/*", "https://*/*"]` | Akses laman, tidak diberikan semasa pemasangan. Apabila anda menekan **Approve once**, sambungan meminta akses daripada Chrome kepada satu laman dalam permintaan itu. | Kali pertama anda meluluskan permintaan untuk laman itu, selepas Chrome bertanya kepada anda |
+| `scripting` | Menjalankan pembaca satu halaman di dalam laman yang anda namakan, untuk sumber Website, dan membolehkan sambungan menjawab Lolly di alamat ruang kerja yang anda tambah. | Semasa pemasangan |
+| `storage` | Mencatat id tab yang dibukanya, dalam storan sesi sahaja, supaya tab tetap ditutup jika pelayar menggantung sambungan di tengah bacaan. Dikosongkan pada permulaan seterusnya. Kebenaran ini juga menyimpan alamat ruang kerja yang anda tambah, pada peranti ini sahaja. | Semasa pemasangan |
+| `optional_host_permissions: ["http://*/*", "https://*/*"]` | Akses laman, tidak diberikan semasa pemasangan. Apabila anda menekan **Approve once**, sambungan meminta Chrome akses ke satu laman dalam permintaan itu. Menambah ruang kerja meminta akses ke alamat tersebut. | Kali pertama anda meluluskan permintaan untuk laman itu atau menambah ruang kerja itu, selepas Chrome bertanya kepada anda |
 
 Sambungan hanya membaca halaman yang anda luluskan. Ia tidak membaca atau menghantar data pelayaran anda.
 
 <!--i:eti-help-->
 ## Penyelesaian masalah
 
-- **Masih melihat "Get the extension"?** Muat semula tab Lolly.
-- **Tiada apa-apa berlaku di laman ini?** Sambungan hanya berfungsi di `https://lolly.tools`, serta `http://localhost:5173` dalam pakej pembangunan. Asal lain, seperti salinan Lolly yang dihoskan sendiri, memerlukan binaan sambungannya sendiri yang menyenaraikan asal itu dalam kedua-dua `manifest.json` dan `policy.js`. Menyunting manifes sahaja tidak berfungsi.
-- **Tangkapan gagal?** Semak bahawa URL boleh dicapai dan bermula dengan `http://` atau `https://`. Sesetengah halaman menyekat tangkapan automatik. Jika anda menekan **Cancel**, menutup tetingkap kelulusan atau menunggu lebih daripada 30 saat, mulakan tangkapan sekali lagi.
+- **Masih melihat “Get the extension”?** Muat semula tab Lolly.
+- **Tiada apa-apa berlaku di laman ini?** Sambungan berfungsi di `https://lolly.tools` dan di alamat ruang kerja yang anda tambah. Untuk Lolly yang dihoskan sendiri, [tambah alamatnya](#use-the-extension-with-your-own-lolly), kemudian muat semula tab. Pakej pembangunan juga menerima `http://localhost:5173`.
+- **Tangkapan gagal?** Semak bahawa URL boleh dicapai dan bermula dengan `http://` atau `https://`. Sesetengah halaman menyekat tangkapan automatik. Jika anda menekan **Batal**, menutup tetingkap kelulusan atau menunggu lebih daripada 30 saat, mulakan tangkapan sekali lagi.

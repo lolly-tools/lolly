@@ -1,6 +1,6 @@
 # Document model draft
 
-This draft specification for review, dated 2026-09-24, describes what a complete, portable Lolly tool is made of, so any shell can open one and do the same things with the tool. If you build a shell, write tools at scale or review how Lolly records its work, read the chapter for your work and send what you find.
+A Lolly document is a complete tool that any shell can open and use in the same way. This draft specification, dated 2026-09-24, describes what a document contains. If you build a shell, write tools at scale or review how Lolly records its work, read the chapter for your work and send what you find.
 
 ::: note Not normative yet
 Nothing in this draft is normative until the status chapter records that the review happened.
@@ -11,13 +11,13 @@ Nothing in this draft is normative until the status chapter records that the rev
 <!--i:eti-file-->
 ## What the draft says
 
-A Lolly document is a complete tool: its typed interface, the content someone authored, its dependencies, rules and behaviour, and the operations it offers. The [glossary](/info/glossary.html) defines a tool as a directory holding a manifest, a template and optional hooks. A document is that material plus the state a person authored and the results of running the tool.
+A Lolly document is a complete tool: its typed interface, the content someone authored, its dependencies, rules and behaviour, and the operations it offers. The [glossary](/info/glossary.html) defines a tool as a directory with a manifest, a template and optional hooks. A document is that material plus the state a person authored and the results of running the tool.
 
-Four records carry a document: a **definition**, an **instance**, an **evaluation** and an **artifact**. Each carries its own schema version, and a reader may upgrade a record when reading one. [Records and identity](/info/spec/document-model/records.html) shows which contract in this repository holds each record today.
+A document has four records: a **definition**, an **instance**, an **evaluation** and an **artifact**. Each has its own schema version, and a reader may upgrade a record when reading one. [Records and identity](/info/spec/document-model/records.html) shows which contract in this repository covers each record today.
 
 An **operation** is what a tool can do: render, transform, extract, inspect, present or perform an authorised action. One tool may offer several. The operation is the shared interface, whatever produces the result. A valid tool never needs a canvas. The on-device utilities take a file in and hand bytes out. Unpack, Prepare, Batch, Lolly Verify and the Lolly Rebrand review are web app routes, not manifest tools. Each gets a typed operation adapter with a typed outcome, and none needs a drawing surface.
 
-Compositions, timelines and recorded sessions are optional. An authored instance and one evaluation of it keep separate identities, so a new organisation policy never rewrites what someone authored. Rules travel with a tool and may also come from a Lolly Work instance, which also supplies the authority that accepts a result. Governance never decides what a render or an operation means; the definition does. Outside a governed instance, the person at the keyboard holds the acceptance authority.
+Compositions, timelines and recorded sessions are optional. An authored instance and one evaluation of it keep separate identities, so a new organisation policy never rewrites what someone authored. Rules come with a tool and may also come from a Lolly Work instance, which also supplies the authority that accepts a result. Governance never decides what a render or an operation means; the definition does. Outside a governed instance, the person at the keyboard has the acceptance authority.
 
 <!--i:eti-gauge-->
 ## Status
@@ -41,7 +41,7 @@ The specification is a web document of twelve chapters. [Read it in the app](/#/
 ## The model
 
 - [Constitution](/info/spec/document-model/constitution.html): the thesis, the four records, the vocabulary and the thirteen invariants.
-- [Records and identity](/info/spec/document-model/records.html): which contract holds each record today, with its file path.
+- [Records and identity](/info/spec/document-model/records.html): which contract covers each record today, with its file path.
 - [Source rows, payloads and patches](/info/spec/document-model/source-and-patches.html): flat rows, one owner pointer, typed payload records and the patch envelope (R1).
 - [Operations and outcomes](/info/spec/document-model/operations.html): the six operation shapes, one outcome vocabulary and the output target a render satisfies (R5).
 - [Values, expressions, code and time](/info/spec/document-model/values-and-time.html): typed values, the expression language, the eight hook protocols, the execution classes and the five clocks (R2, R3).
@@ -71,5 +71,5 @@ Read a chapter, then open an issue on [the repository](https://github.com/lolly-
 - No released suite threshold. The comparator probe in the conformance chapter shows why one whole-image number cannot separate a lost caption from a half-pixel shift, and Lolly 1.2.5 calibrates the three-check still comparator over positive and negative fixtures without publishing cross-hardware suite thresholds ahead of external chapter review (R9, C8).
 - Only the fixture-backed shared types. After the five Step 2 counterexample fixtures passed in `tests/conformance/document-model-proof-cases.test.ts`, Lolly 1.2.5 added the initial Step 3 contracts (`OutcomeV1`, `FindingV1`, `TypedPayloadRecordV1`, `PatchEnvelopeV1`, `RetainedPackageStateV1`, `ComponentDefinitionV1` and `DependencyGraphV1`) and the controlled campaign contracts (`CampaignBomV1` and `ReleasePacketV1`) in `packages/core`. `DocumentV1`, `EvaluationReceiptV1`, `ConformanceReportV1`, `AcceptanceV1`, `ExpressionV1`, `RuleV1` and `TimelineV1` stay draft shapes until their own fixtures and chapter reviews complete.
 - No determinism or reproducibility claim beyond the ones [Determinism](/info/determinism.html) and [Reproducibility](/info/reproducibility.html) already make.
-- No cloud dependency. The core evaluates on the device. A governed client that loses its connection must keep enforcing the policy it holds (R7). The web app does not do that yet: once its cached copy is 24 hours old and the server cannot be reached, it fails closed ([policy chapter](/info/spec/document-model/policy.html)).
+- No cloud dependency. The core evaluates on the device. A governed client that loses its connection must keep enforcing the policy it has (R7). The web app does not do that yet: once its cached copy is 24 hours old and the server cannot be reached, it fails closed ([policy chapter](/info/spec/document-model/policy.html)).
 - Nothing about spatial output or fabrication beyond an extension boundary. Both stay written explorations, and this draft commits to building neither (D5).

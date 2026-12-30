@@ -17,112 +17,111 @@ el orden del inglés.
 
 **Creamos Lolly para nosotros mismos.** SUSE necesitaba miles de archivos que respetaran su marca, hechos sin entregar nada a servicios externos. Así que creamos una herramienta que lo hace todo en el dispositivo y la publicamos como código abierto, como todo lo demás que hacemos. Seguimos manteniéndola porque la usamos a diario. **No hay ninguna obligación:** todo lo que hay aquí funciona con o sin nosotros.
 
-Ese límite lo marca la licencia, no una promesa: todo lo que se ejecuta localmente es gratis, para siempre. Una versión publicada tiene una licencia que impide retirarla. Ningún acuerdo de contribución podría cambiar la licencia del trabajo de nadie.
+Cada versión publicada conserva su licencia de código abierto, así que nadie puede quitarte una copia que ya usas.
 
 ## ¿Cuánto mantiene SUSE en privado? (o cuándo cambiarán las reglas por sorpresa)
 
-El motor, las interfaces, los esquemas y las herramientas independientes de la marca son de código abierto. Las marcas registradas de SUSE y sus herramientas de marca se mantienen privadas y ya están separadas. La instancia pública de [lolly.tools](https://lolly.tools) ejecuta [Lolly Demo](/info/lolly-demo.html), el design system propio de Lolly.
+El motor, las aplicaciones, los esquemas y las herramientas generales son de código abierto. SUSE mantiene en privado sus marcas registradas, sus herramientas de marca y el trabajo que conecta Lolly con sus propios sistemas informáticos.
 
-Nada aquí depende de una promesa: toda versión publicada sigue siendo de código abierto. Cuando otra empresa cerró el código fuente de su Linux empresarial en 2023, SUSE cofundó [OpenELA](https://openela.org) para mantener ese código abierto. Este proyecto hereda esa postura.
-
-SUSE *sí* está creando herramientas internas para conectar Lolly con sus propios sistemas informáticos. Esa es la configuración interna de SUSE, no una división entre desarrollo público y privado. Lolly también aspira a compilarse a través de [Open Build Service](https://openbuildservice.org/), con artefactos de una cadena de suministro segura entregados por [SUSE Application Collection](https://apps.rancher.io/applications).
+Cuando otra empresa cerró el código fuente de su Linux empresarial en 2023, SUSE cofundó [OpenELA](https://openela.org) para mantener abierto ese código.
 
 ## ¿Por qué el nombre "Lolly Tools"?
 
-**Lolly** porque la libertad es dulce, y porque en Australia, Nueva Zelanda y Gran Bretaña una lolly es una golosina.
-
-**Tools** porque una herramienta se queda quieta hasta que la coges. No se ejecuta cuando no la usas, y no te observa mientras la usas.
+En Australia, Nueva Zelanda y Gran Bretaña, un «lolly» es un caramelo. Una herramienta espera a que la uses, y Lolly no se ejecuta ni te observa entre un uso y otro.
 
 ## ¿Por qué todo es verde?
 
-lolly.tools se abre con [Lolly Demo](/info/lolly-demo.html), el design system de ejemplo propio de Lolly, cuyo color principal es el verde. Cambia a **Lolly Starter**, un design system en blanco, o al tuyo en [Settings → Design systems](/#/settings?focus=design-systems-section).
+lolly.tools se abre con [Lolly Demo](/info/lolly-demo.html), un sistema de diseño de ejemplo cuyo color principal es el verde. Elige otra [combinación de color](/info/colourways.html) o cambia a tu propio sistema de diseño en [Ajustes → Sistemas de diseño](/#/settings?focus=design-systems-section).
 
 ## ¿Puedo usar mi propia marca?
 
-Sí. **Lolly Design System Setup** (`#/start`) crea un design system a partir de un color, un archivo de tokens de diseño o un diseño terminado. Todas las herramientas dibujan entonces con tu design system. [Empezar](/info/quickstart.html#put-your-brand-in) recorre las tres vías.
+Sí. **Lolly Design System Setup** (`#/start`) crea un sistema de diseño a partir de un color, un archivo de tokens de diseño o un diseño terminado. Todas las herramientas usan después ese sistema de diseño. [Añade tu marca](/info/quickstart.html#put-your-brand-in) muestra los pasos.
 
-Un design system que proporciona tu organización o tu compilación está gestionado. Muestra un candado y se mantiene en modo de solo lectura. Para cambiarlo, haz una copia editable.
+Un sistema de diseño de tu organización lleva un candado y es de solo lectura. Haz una copia editable para cambiarlo.
 
 ## ¿Dónde está lo que hice ayer?
 
-Si pulsaste **Save as** o **Save**, tu trabajo está en **Projects** en la pantalla de inicio, en el navegador o la aplicación desde donde lo guardaste. Si solo pulsaste **Download**, el archivo está en las descargas de tu navegador o sistema, y suele haber una copia en **Assets**. Las herramientas que [guardan mientras trabajas](/info/find-your-work.html#which-tools-save-as-you-work) también conservan el trabajo sin guardar en **Projects**. [Encontrar y recuperar tu trabajo](/info/find-your-work.html) cubre todos los casos.
+- **Pulsaste Guardar o Guardar como:** abre **Proyectos** en la pantalla de inicio, en el mismo navegador o aplicación.
+- **Solo pulsaste Descargar:** mira en tu carpeta de descargas y después en **Recursos**.
+
+[Encontrar y recuperar tu trabajo](/info/find-your-work.html) cubre todos los casos.
 
 ## Cerré la pestaña. ¿He perdido mi trabajo?
 
-El trabajo guardado sigue en **Projects**. El trabajo sin guardar se pierde, excepto en las herramientas que guardan mientras trabajas, que también lo conservan en **Projects**. La próxima vez, pulsa **Save as** antes de salir. Consulta [Si cerraste la pestaña o saliste de la herramienta](/info/find-your-work.html#if-you-closed-the-tab-or-left-the-tool).
+El trabajo guardado está en **Proyectos**. Algunas herramientas [guardan mientras trabajas](/info/find-your-work.html#which-tools-save-as-you-work), y su trabajo sin guardar también está en **Proyectos**. En las demás, el trabajo sin guardar se pierde al cerrar la pestaña, así que pulsa antes **Guardar como**.
+
+## ¿Cómo cambio el idioma?
+
+Abre el menú de la esquina superior de la pantalla de inicio y elige **Idioma**. Lolly tiene 27. Estas guías tienen su propio botón de idioma junto al cuadro de búsqueda.
+
+## ¿Cómo quito el fondo de una foto?
+
+Añade la foto a **Recursos**, ábrela y elige **Eliminar fondo…**. Lolly guarda una copia recortada, y la foto se queda en tu dispositivo. Para un fondo liso, elige **Clave de color**. Ese método no necesita ninguna descarga.
 
 ## ¿Puedo compartir mi trabajo como archivo en lugar de un enlace?
 
-Sí. Cuando un enlace no puede llevarlo todo, como tus propias fotos o un texto largo, el diálogo Share dice qué faltaría y ofrece un archivo **.lolly**. Ese único archivo contiene el diseño, las imágenes que usa y, si lo eliges, la herramienta.
+Sí. Elige un archivo **.lolly** en el diálogo para compartir cuando la pieza tiene fotos tuyas o mucho texto. Un solo archivo tiene el diseño, sus imágenes y, si quieres, la herramienta.
 
-Tú decides cuánto viaja. Tu nombre y tus datos solo se incluyen si lo autorizas en tu perfil. Las ilustraciones con licencia se excluyen salvo que elijas incluirlas. A quien abre un archivo que lleva una herramienta se le pregunta si confía en ella antes de que pueda ejecutarse. Consulta [Compartir tu trabajo](/info/using.html#sharing-your-work).
+Tu nombre se incluye solo si tu perfil lo permite. Las ilustraciones con licencia se dejan fuera salvo que las incluyas tú. [Compartir tu trabajo](/info/using.html#sharing-your-work) explica cada opción.
 
 ## ¿Para qué sirven los datos de mi perfil?
 
-Tus datos de **Settings** rellenan de antemano las herramientas que los piden, como un nombre en una insignia. Se quedan en este dispositivo. No se incluye nada en lo que creas salvo que actives la opción. Entonces los datos que elijas se incorporan de forma sellada y te identifican como la fuente.
-
-Compartir y Sync envían solo el contenido que eliges. En una instancia de Lolly Work de una organización, las sesiones compartidas y el trabajo sujeto a sus normas también van a ese servidor. Consulta [Privacidad](/info/privacy.html).
+Rellenan las herramientas que los piden, como el nombre de una acreditación. Se quedan en tu dispositivo y no aparecen en tus archivos salvo que actives esa opción. [Privacidad](/info/privacy.html) enumera lo que envían Sync y Lolly Work.
 
 ## ¿Cómo consigo las aplicaciones móviles o de escritorio?
 
-Descárgalas desde [Instalar Lolly](/info/install.html). La página enumera todas las compilaciones para macOS, Windows, Linux y Android, y muestra cómo comprobar el archivo que descargaste. En iPhone y iPad, **Lolly Tools** se obtiene del App Store. [La sección de iPhone y iPad](/info/install.html#iphone-and-ipad) tiene el enlace.
+[Lolly en tu dispositivo](/info/install.html) tiene una guía y una descarga para cada teléfono, tableta y ordenador.
 
-Cualquiera puede también compilar y distribuir su propia copia de la aplicación, con las herramientas y los ajustes que necesita su público. La [Guía de compilación](/info/build-guide.html) explica cómo.
+Tu organización también puede compilar su propia copia de la aplicación: consulta la [Guía de compilación](/info/build-guide.html).
 
 ## Lolly dice que necesita WebGPU. ¿Qué puedo hacer?
 
-La aplicación web dibuja con WebGPU, una función gráfica de los navegadores actuales, y comprueba si hay WebGPU antes de abrir una herramienta. Prueba esto en orden:
+Lolly dibuja con WebGPU, una función gráfica de los navegadores actuales. Prueba esto en orden:
 
-1. Actualiza tu navegador a la versión actual.
-2. Activa la aceleración gráfica o por hardware en los ajustes del navegador y luego reinicia el navegador.
-3. Prueba un navegador probado: [Entornos compatibles](/info/supported-environments.html) los enumera.
-4. En un Mac, iPhone o iPad, [instala la aplicación](/info/install.html) en su lugar.
+1. Actualiza tu navegador.
+2. Activa la aceleración gráfica o por hardware en los ajustes del navegador y reinícialo.
+3. Usa un [navegador probado](/info/supported-environments.html).
+4. En un Mac, iPhone o iPad, [instala la aplicación](/info/install.html).
 
 ## ¿Puede Lolly editar y renderizar mis archivos de Figma, Penpot, Illustrator o InDesign?
 
-Sí. Abre la herramienta **Design** y haz clic en **Import a design**: acepta un **.fig** nativo de Figma (Save local copy), una exportación **.penpot** de Penpot, un **.ai** o **.pdf** de Illustrator, un **.idml** o **.indd** de InDesign, un documento de Affinity, un **.psd** de Photoshop, un **.pptx** de PowerPoint, un **.dxf** de CAD o **cualquier SVG** ([todos los formatos que lee](/info/design-import.html#what-comes-in-from-each-app)). No necesitas cuenta, plugin ni licencia de una aplicación de diseño.
+Sí. En **Lolly Design**, elige **Importar un diseño** y selecciona el archivo: Figma **.fig**, Penpot **.penpot**, Illustrator **.ai**, InDesign **.idml** o **.indd**, Photoshop **.psd**, PowerPoint **.pptx**, **.pdf**, **.dxf**, un documento de Affinity o **cualquier SVG**. No necesitas cuenta, plugin ni licencia de una aplicación de diseño.
 
-![El lienzo abierto de Lolly Design - Import a design está en el menú de Lolly de la barra de herramientas](/t/url-shot?url=%2F%23%2Ftool%2Fdesign%3Fz%3D17ZTfS8MwEMf_mryO5NZ288GHrdqJv1CUvWdtOgppMtJMNv96yaV1iRNEQRBZoblwab53l0-uq915bXgrCOSDpf3LzgANnQ4eI0rrPJn7Gh9cd0sE8lIryxtFIFfatFx6L4F0Mi-11GbUiZYr25QjK3bW-S8I5MnUbRXKCkMgb5uqki6JFFU7rjoXYsSgT8GaLebKZSeGAPkUYypMHp80DeugYYR4J_U7X4XRkY8dFHuTYEJ-jDWM3qoqsEHo4Y20-xJi-SPVaOfRUuAL1hiZXNrG4gH6M85Z5lTAk8x8DdlnPL8gecVfBIEU6F5v0bbCor3VUu4JpOPCKTCWsPI9rBS107d6QyCfRET_Ac6wX36X6UpX-49Ip1mAlMEPkM6QX20aoSpECLTmpadcazPQ9hPlWxboRndWmFEIG1s4Yp3E3Ts-0f4GbcruWHLzlC0frmfpfbGk82LxmD0vUndSTcvXAoknWBKCz5LDSIdiRHV0D2Tfq1BIvdY42Zim5WZ_-n3_mRvwBg&width=1360&height=850&dpi=192&waitMs=3000&format=svg&walker=1&chrome=1&localize=1&dark=1&filename=design)
-
-Las capas llegan como cuadros editables. El texto se puede seguir reescribiendo, las formas siguen siendo formas y las imágenes se añaden a tu biblioteca. Una vez guardado el diseño, **Share with rules** puede convertirlo en una herramienta que cualquiera con Lolly puede volver a rellenar. Consulta [Importar un diseño](/info/design-import.html).
+El texto sigue siendo editable y las imágenes pasan a tu biblioteca. [Importar un diseño](/info/design-import.html) enumera lo que se importa de cada aplicación.
 
 ## ¿Pueden dos personas trabajar en el mismo diseño sin internet?
 
-Sí. Una persona comparte una invitación (un enlace, un código QR o un código corto) y la otra la acepta. Ambos dispositivos mantienen entonces la misma sesión en vivo, con presencia y anillos de foco. Esto funciona en cualquier red compartida, incluido el punto de acceso de un teléfono, porque no hay ningún servidor de por medio. Consulta [Trabajar juntos](/info/collaborate.html). Para colegas en redes distintas, una instancia de Lolly Work de una organización ofrece colaboraciones de trabajo autenticadas.
+Sí, en la misma red, incluido el punto de acceso de un teléfono. Una persona comparte una invitación como enlace, código QR o código corto, y la otra la acepta. Para personas en redes distintas, usa Lolly Work. Consulta [Trabajar juntos](/info/collaborate.html).
 
-## ¿Qué son los indicadores de función?
+## ¿Cómo activo o desactivo una función?
 
-Los indicadores de función activan o desactivan partes de Lolly. En el uso independiente, eliges tus ajustes personales. Una organización que usa Lolly Work puede definir valores predeterminados u ocultar determinados interruptores según su política, y los controles gestionados están etiquetados. Consulta [Usar Lolly en tu organización](/info/organisation.html).
-
-![Indicadores de función personales en la aplicación independiente; la política de la organización puede controlar determinados interruptores](/t/url-shot?url=%2F%23%2Fprofile%3Ffocus%3Dfeature-flags&width=1440&height=1800&dpi=192&waitMs=2000&format=svg&cropSelector=%23feature-flags-section&walker=1&dark=1&filename=pd-feature-flags)
+Abre [Ajustes → Opciones adicionales](/#/settings?focus=feature-flags-section) y usa los interruptores. Tu organización puede fijar algunos por ti, y esos llevan una etiqueta.
 
 ## ¿Qué diferencia a las utilidades de las herramientas?
 
-Una utilidad hace una tarea rápida con un archivo que ya tienes, como comprimir un PDF, convertir una foto o eliminar datos ocultos. Muchas se ejecutan en tu dispositivo sin subir nada. Las utilidades mantienen dentro de Lolly las tareas que la gente suele encargar a un sitio web cualquiera. Comprimir un contrato, convertir fotos de vacaciones que aún contienen su ubicación o pegar un token en un formateador en línea no debería significar entregar el archivo a un sitio cuya retención, jurisdicción y modelo de negocio desconoces. [Lolly Utilities](/info/utilities.html) las enumera, y [El trato que nunca aceptamos](/info/status-quo.html) cuenta la historia detrás de ellas.
+Una herramienta crea algo nuevo. Una utilidad hace una tarea con un archivo que ya tienes, como comprimir un PDF, convertir una foto o eliminar datos ocultos. Tu archivo se queda en tu dispositivo, así que un contrato o una foto familiar no acaba en un sitio web que no conoces. [Mira las utilidades](/info/utilities.html).
 
-![La vista Utilities: Lolly Strip Hidden Data, Compress PDF, Convert Image y las otras tareas que se ejecutan en el dispositivo, todas en un mismo lugar](/t/url-shot?url=%2F%23%2Fu&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone!important%7D&tolerance=0.03&format=svg&walker=1&dark=1&filename=use-utilities&try=1)
+![La pestaña Utilidades, con tarjetas de Lolly Compare, Lolly Convert, Preparar para compartir y Lolly Verify](/t/url-shot?url=%2F%23%2Fu&width=1440&height=900&dpi=192&waitMs=1600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone!important%7D&tolerance=0.03&format=svg&walker=1&dark=1&filename=use-utilities&try=1)
 
 ## ¿Puede nuestra organización usar SSO, proyectos compartidos y aprobaciones?
 
-Sí, con **Lolly Work**, el servidor para organizaciones del mismo proyecto de código abierto. Se ejecuta por separado y añade inicio de sesión único a través de tu proveedor de identidad, aprovisionamiento SCIM, permisos de grupo, proyectos y recursos compartidos, colaboraciones de trabajo en vivo, aprobaciones y registros de auditoría. La aplicación de uso diario sigue funcionando por sí sola.
+Sí, con **Lolly Work**, un servidor de código abierto que gestiona tu organización. Añade inicio de sesión único, proyectos y recursos compartidos, aprobaciones y registros de auditoría.
 
-[Usar Lolly en tu organización](/info/organisation.html) explica cómo iniciar sesión y encontrar trabajo compartido. [Despliegue](/info/deployment.html#organisation-services-with-lolly-work) explica cómo configurar Lolly Work. El contenido compartido y los registros de la organización siguen las políticas de privacidad y retención de esa instancia.
+Si tu organización ya tiene Lolly Work, lee [Usar Lolly en tu organización](/info/organisation.html). Para instalar un servidor, empieza por [Desplegar Lolly Work](/info/work-deployment.html).
 
 ## ¿Qué dificultades puedo esperar al adoptar Lolly?
 
-Sobre todo, cambios en cómo produce trabajo un equipo, no en la tecnología. Un equipo que quiere un conjunto de herramientas sujeto a normas necesita a alguien que cree su design system y las primeras plantillas. Cualquiera puede crear sus propias herramientas en Lolly Design desde el primer día, sin necesitar git. Los procesos existentes siguen funcionando incluso cuando su resultado no respeta la marca. Adaptar bien un resultado visible, con el antes y el después uno junto al otro, demuestra su utilidad más rápido que un plan.
+Cambiar la forma de trabajar de un equipo lleva más tiempo que la instalación. Alguien tiene que configurar el sistema de diseño y las primeras plantillas. Empieza por una pieza que tu equipo haga a menudo y compara la versión antigua con la nueva.
 
-[Adopción y gobernanza](/info/adoption-governance.html) explica la incorporación según el rol, cómo medir una prueba piloto y cómo puede ser un proceso de gobernanza.
+[Adopción y gobernanza](/info/adoption-governance.html) cubre los roles, los proyectos piloto y qué medir.
 
 ## ¿Se programó Lolly mediante "vibe coding"?
 
-Lolly se desarrolló con programación asistida por IA, exploración asistida por IA y, en muchos casos, contenido asistido por IA, usando una combinación de modelos y proveedores, incluidos los de empresas de modelos de vanguardia en la nube pública. Una persona creó la arquitectura, seleccionó y revisó el código con intención y dirigió artísticamente la experiencia.
+Lolly lo han creado juntos personas y modelos de IA. Una persona ideó la arquitectura, revisó el código y llevó la dirección de arte. Varios modelos de distintas empresas ayudaron con el código, la investigación y, en muchos sitios, el contenido.
 
-Un aviso de gravedad alta o crítica en las dependencias de Lolly bloquea CI. Un aviso que aún no se puede corregir solo se deja pendiente como excepción aprobada con un motivo por escrito. [SECURITY.md](https://github.com/lolly-tools/lolly/blob/main/SECURITY.md#dependency-audit-exceptions) enumera cada excepción vigente, y las [notas de versión](https://github.com/lolly-tools/lolly/releases) enumeran las que lleva cada versión. SECURITY.md también explica cómo comunicar una vulnerabilidad.
+Un aviso de seguridad de gravedad alta o crítica en las dependencias de Lolly bloquea una versión. Una excepción necesita aprobación y un motivo por escrito. [SECURITY.md](https://github.com/lolly-tools/lolly/blob/main/SECURITY.md#dependency-audit-exceptions) enumera las actuales y explica cómo informar de una vulnerabilidad.
 
-Las comprobaciones de la compilación también rechazan expresiones que parecen escritas por una máquina en los comentarios del código, la aplicación y esta documentación, para que el texto sea sencillo para todos los lectores. Un efecto secundario es que a un detector le puede costar más distinguir qué texto escribió un modelo. No nos propusimos causar eso.
-
-Por encima de todo, Lolly se apoya en décadas de trabajo de código abierto de expertos de todo el mundo.
+La compilación también rechaza expresiones que parecen escritas por una máquina en los comentarios del código, la aplicación y esta documentación, para que el texto sea sencillo. Un efecto secundario es que a un detector le puede costar más distinguir qué texto escribió un modelo. No era nuestra intención.
 
 **Declaración de uso de IA generativa:**
 
@@ -139,15 +138,15 @@ Esta lista no incluye los modelos incorporados a Lolly.
 
 ## ¿Dónde están las herramientas con la marca SUSE?
 
-Están en un repositorio privado aparte. Una clonación pública no descarga el paquete de marca de SUSE, así que una compilación a partir de ella usa el perfil neutro `lolly-start` salvo que elijas otro. Ese perfil incluye las herramientas de la comunidad independientes de la marca y una marca en blanco que rellenas con la tuya. [lolly.tools](https://lolly.tools) se compila con el perfil `lolly-demo` y se abre en [Lolly Demo](/info/lolly-demo.html), el design system propio de Lolly. SUSE opera su propia instancia para proteger sus marcas registradas.
+Están en un repositorio privado, porque contienen las marcas registradas de SUSE. Una copia pública de Lolly tiene las herramientas generales y un sistema de diseño en blanco para que lo rellenes.
 
 ## ¿De qué sabor es ese logotipo de Lolly?
 
-Hay quien dice lima, otros dicen menta y a veces manzana. Lolly pone el dulzor y tú creas el sabor.
+Lima, menta o manzana, según a quién preguntes.
 
 ## ¿Qué entiende Lolly por soberanía del contenido?
 
-El control sobre cómo se crea, gestiona, almacena y mueve tu contenido entre los sistemas que eliges. Lolly permite la producción local, el trabajo editable y las herramientas portables. Lolly Work añade servicios compartidos controlados por la organización. Las licencias de las fuentes, las dependencias disponibles y los flujos de datos del proceso siguen siendo relevantes. [¿Qué es la soberanía del contenido?](/info/content-sovereignty.html) explica cada control y sus límites.
+Tú controlas cómo se crea, se guarda y se mueve tu contenido, y por qué sistemas pasa. [Soberanía del contenido](/info/content-sovereignty.html) explica cada control y sus límites.
 
 ## ¿Podemos conservar nuestro DAM actual?
 

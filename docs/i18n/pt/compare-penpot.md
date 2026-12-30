@@ -1,8 +1,8 @@
 # Lolly e Penpot
 
-_Última verificação: 28 de setembro de 2026._
+O Penpot serve para projetar interfaces e protótipos, e o Lolly serve para criar arquivos prontos a partir de um design. Os dois são de código aberto e leem os mesmos tokens de design, então uma equipe pode usar os dois juntos.
 
-Se sua equipe cria designs no Penpot, o Lolly trabalha junto com ele. Ambos são de código aberto e leem os mesmos tokens de design. Esta página diz a que tarefa cada um se destina.
+_Última verificação: 28 de setembro de 2026._
 
 <!--i:eti-award-->
 ## O que o Penpot faz melhor

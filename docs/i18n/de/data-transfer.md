@@ -7,7 +7,7 @@ Dies ist die Formatspezifikation für Personen, die Shells, Tools oder Skripte r
 ![Die beiden Schaltflächen, die eine ganze Installation übertragen: Export my data schreibt eine zip-Datei, Import data liest sie wieder ein](/t/url-shot?url=%2F%23%2Fsettings%3Ffocus%3Dstorage-section&width=1440&height=1800&dpi=192&waitMs=2400&css=.store-move%3Ediv%3Anth-of-type%282%29%2C.store-move%3Ep%3Alast-of-type%7Bdisplay%3Anone%7D&waitSelector=%5Bdata-store-group%3Dmove%5D&drive=click%3A%5Bdata-store-group%3Dmove%5D%3Esummary&walker=1&format=svg&cropSelector=%5Bdata-store-group%3Dmove%5D&dark=1&filename=pd-transfer-controls)
 
 ::: note Geltungsbereich
-Ein Bündel enthält *Benutzerdaten*, keine Katalog-Tools. Katalog-Tools und Katalog-Assets werden separat synchronisiert und auf dem Ziel als vorhanden vorausgesetzt, schlimmstenfalls in einer höheren Version. Von Benutzern erstellte Tools werden in `profile.json` mitgeführt. Ein Import installiert oder aktualisiert nie ein Katalog-Tool.
+Ein Bündel enthält *Benutzerdaten*, keine Katalog-Tools. Katalog-Tools und Katalog-Assets werden getrennt synchronisiert und auf dem Ziel vorausgesetzt, schlimmstenfalls in einer höheren Version. Von Benutzern erstellte Tools stehen in `profile.json`. Ein Import installiert oder aktualisiert nie ein Katalog-Tool.
 :::
 
 <!--i:eti-badge-check-->
@@ -27,19 +27,19 @@ Der Download wird nach seinem Eigentümer benannt: `LollyTools-<First>-<Last>-<Y
 
 | Pfad | Erforderlich | Inhalt |
 |---|---|---|
-| `manifest.json` | ja | Format-ID, Versionen, Anzahlen und Integrität pro Teil. Ein Reader liest diese Datei zuerst. |
-| `profile.json` | wenn gesetzt | Der `me`-Datensatz des Benutzers: Name, Kontakt, Porträtbildreferenz und Flags sowie Ordner, Papierkorb, Projektbaupläne, Benutzervorlagen und selbst erstellte Tools, Favoriten, ausgeblendete Tools, Sprache und Emoji-Auswahl. Gelesen über `host.profile`. |
-| `sessions.json` | ja | Jede gespeicherte Sitzung: Slot, Tool-ID und Version, Bezeichnung, Miniaturbild (Daten-URL) und vollständige Eingabedaten. Gelesen über `host.state`. |
-| `assets.json` | ja | Metadaten für jedes hochgeladene Asset (Bilder, Schriften, Marken-Tokens, Logos, gespeicherte Kopien von Downloads), jeweils mit Verweis auf seine Bytes unter `assets/blobs/`. |
-| `assets/blobs/<n>.<ext>` | pro Asset | Die unverarbeiteten Asset-Bytes, unkomprimiert gespeichert, weil die meisten bereits komprimierte Formate sind. Die Erweiterung ist rein kosmetisch; maßgeblich ist der MIME-Typ in `assets.json`. |
-| `assets/blobs/<n>.c2pa` | wenn vorhanden | Extrahierte Content Credentials als exakte Binärbytes, referenziert durch `_credentialFile` im Asset-Datensatz. Dies sind keine Signierschlüssel des Geräts. |
-| `design-systems.json` | wenn vorhanden | Die auf dieser Installation erstellten oder hinzugefügten Designsysteme als `{ active, records }`. Siehe [Importregeln](#import-rules). |
-| `file-history.json` | optional | Versionierte Asset-Snapshots, abgeschlossene Berichte über Dateioperationen und vollständige Batch-Manifeste, mit einer eigenen Version. Bereitgestellt vom internen Backup-Adapter `fileHistory` der Shell. |
-| `revision-history.json` | optional, manuelle Backups | Stabile Werk-IDs, aufbewahrte Checkpoints, Miniaturbilder und fortlaufende Wiederherstellungsentwürfe. Bereitgestellt von `host.state.history.backup`, wo unterstützt. |
-| `file-history/versions/` | pro Snapshot | Frühere Asset-Bytes und extrahierte Credentials, unabhängig davon, ob das aktuelle Asset noch existiert. |
-| `file-history/results/` | pro abgeschlossener Operation | Exakte Ausgabebytes. Keine zur Umwandlung ausgewählte Originaldatei wird aufbewahrt oder aufgenommen. |
+| `manifest.json` | ja | Format-ID, Versionen, Anzahlen und Integrität je Teil. Ein Leser liest diese Datei zuerst. |
+| `profile.json` | wenn gesetzt | Der `me`-Datensatz des Benutzers: Name, Kontakt, Verweis auf das Porträtfoto und Flags sowie Ordner, Papierkorb, Projekt-Blueprints, eigene Vorlagen und selbst erstellte Tools, Favoriten, ausgeblendete Tools, Sprache und Emoji-Auswahl. Gelesen über `host.profile`. |
+| `sessions.json` | ja | Jede gespeicherte Sitzung: Slot, Tool-ID und Version, Bezeichnung, Vorschaubild (Data-URL) und vollständige Eingabedaten. Gelesen über `host.state`. Auf dem Gerät wird jedes Bild nur einmal gespeichert, anhand des Hashs seiner Bytes, und die Sicherung schreibt dieselbe Data-URL wie ein älterer Build, sodass ein älterer Build sie unverändert wiederherstellt. |
+| `assets.json` | ja | Metadaten zu jedem hochgeladenen Asset (Bilder, Schriften, Marken-Tokens, Logos, gespeicherte Kopien von Downloads), jeweils mit Verweis auf die Bytes unter `assets/blobs/`. |
+| `assets/blobs/<n>.<ext>` | je Asset | Die Rohbytes des Assets, unkomprimiert gespeichert, weil die meisten bereits komprimierte Formate sind. Die Dateiendung ist kosmetisch; maßgeblich ist der MIME-Typ in `assets.json`. |
+| `assets/blobs/<n>.c2pa` | falls vorhanden | Extrahierte Content Credentials als exakte Binärbytes, auf die `_credentialFile` im Asset-Datensatz verweist. Dies sind keine Signaturschlüssel des Geräts. |
+| `design-systems.json` | falls vorhanden | Die auf dieser Installation erstellten oder hinzugefügten Designsysteme, als `{ active, records }`. Siehe [Importregeln](#import-rules). |
+| `file-history.json` | optional | Versionierte Asset-Snapshots, Berichte abgeschlossener Dateioperationen und vollständige Batch-Manifeste, mit eigener Versionsnummer. Bereitgestellt vom internen Sicherungsadapter `fileHistory` der Shell. |
+| `revision-history.json` | optional, manuelle Sicherungen | Stabile Erstellungs-IDs, behaltene Checkpoints, Vorschaubilder und laufende Wiederherstellungsentwürfe. Bereitgestellt von `host.state.history.backup`, wo unterstützt. |
+| `file-history/versions/` | je Snapshot | Frühere Asset-Bytes und extrahierte Credentials, unabhängig davon, ob das aktuelle Asset noch existiert. |
+| `file-history/results/` | je abgeschlossener Operation | Exakte Ausgabebytes. Keine zur Umwandlung ausgewählte Originaldatei wird aufbewahrt oder eingeschlossen. |
 | `prefs.json` | ja | Lokale Einstellungen des Benutzers: `theme`, `sidebarWidth` und der Aktivitätszähler `ct-metrics`. |
-| `lolly.txt` | ja | Eine lesbare Zusammenfassung des Bündels (Anzahlen, Profil, Dateiname) für alle, die das ZIP ohne Lolly öffnen. Bei jedem Export neu erzeugt und beim Import erkannt, sodass sie nie als übersprungener Teil zählt. Sie wird nach der Integritätszuordnung geschrieben, daher deckt die Zuordnung diese Datei nicht ab. |
+| `lolly.txt` | ja | Eine lesbare Zusammenfassung des Pakets (Anzahlen, Profil, Dateiname) für alle, die das ZIP ohne Lolly öffnen. Sie wird bei jedem Export neu erzeugt und beim Import erkannt, zählt also nie als übersprungener Teil. Sie wird nach der Integritätsliste geschrieben, daher deckt die Liste diese Datei nicht ab. |
 
 ::: details Wie der Export das ZIP schreibt
 Der Export schreibt das ZIP Teil für Teil (`shells/web/src/lib/zip-stream.ts`). Uploads, gespeicherte Ergebnisse und gespeicherte Asset-Versionen werden in Abschnitten von 4 MiB gelesen, niemals vollständig. Gespeicherte Ergebnisse und Versionen werden zuerst gegen ihren festgehaltenen SHA-256 geprüft. Anschließend wird jede Datei für ihre Prüfsumme und ihren Integritäts-Digest gelesen, und das ZIP verweist auf die Datei an ihrem Speicherort.
@@ -90,10 +90,10 @@ Zwei Versionsnummern lassen das Format wachsen, ohne ältere Installationen zur�
 
 ![Eine Änderung am Bündelformat ist entweder additiv, sodass alte Reader sie ignorieren können, oder inkompatibel, sodass ein falscher Import Daten beschädigt. Additiv erhöht formatVersion und behält minReader bei; inkompatibel erhöht formatVersion und minReader. Ein Reader importiert, wenn minReader höchstens seiner eigenen Version entspricht.](/info/diagrams/concepts/backup-version-gate.svg)
 
-- Ein Reader importiert ein Bündel, wenn `manifest.minReader` höchstens seiner eigenen Reader-Version entspricht. Nur wenn das Bündel einen neueren Reader verlangt, lehnt er es mit „benötigt eine neuere Version der App“ ab.
-- Eine **additive** Änderung, etwa ein neuer optionaler Teil oder ein neues optionales Manifestfeld, erhöht `formatVersion` und lässt `minReader` unverändert. Ältere Apps importieren weiterhin jeden Teil, den sie erkennen, und melden Teile, die sie nicht erkennen, als übersprungen, statt sie stillschweigend zu verwerfen.
-- Eine **inkompatible** Änderung, bei der ein falscher Import eines Teils Daten beschädigt oder ein optionaler Teil verpflichtend wird, erhöht `minReader`. Ältere Apps lehnen dann sauber ab, statt etwas zu importieren, das sie nicht verarbeiten können. Ältere Apps lehnen das Bündel dann sauber ab.
-- Wenn ein künftiges Bündel `formatVersion` setzt, aber `minReader` weglässt, entscheiden Reader ersatzweise anhand von `formatVersion` über den Import und behandeln die Änderung als inkompatibel.
+- Ein Leser importiert ein Bündel, wenn `manifest.minReader` höchstens seiner eigenen Leserversion entspricht. Er lehnt nur dann mit „braucht eine neuere Version der App“ ab, wenn das Bündel einen neueren Leser verlangt.
+- Eine **additive** Änderung, etwa ein neuer optionaler Teil oder ein neues optionales Manifestfeld, erhöht `formatVersion` und lässt `minReader` unverändert. Ältere Apps importieren weiterhin jeden Teil, den sie erkennen. Teile, die sie nicht erkennen, melden sie als übersprungen, statt sie stillschweigend wegzulassen.
+- Eine **inkompatible** Änderung, bei der ein falscher Import eines Teils Daten beschädigt oder ein optionaler Teil verpflichtend wird, erhöht `minReader`. Ältere Apps lehnen das Bündel dann ab, statt etwas zu importieren, womit sie nicht umgehen können.
+- Wenn ein künftiges Bündel `formatVersion` setzt, aber `minReader` weglässt, richten sich Leser nach `formatVersion` und behandeln die Änderung als inkompatibel.
 
 ::: note Faustregel für Autoren
 Wenn jeder vorhandene Reader weiterhin richtig arbeiten würde, indem er Ihre Ergänzung ignoriert, ist die Änderung additiv: Erhöhen Sie `formatVersion` und lassen Sie `minReader` unverändert. Andernfalls erhöhen Sie `minReader`.
@@ -113,8 +113,8 @@ Das Manifest listet weder sich selbst noch die neu erzeugte `lolly.txt` auf.
 
 Ein Import läuft in einem von zwei Modi.
 
-- **Merge** ist der Modus von **Import data…** und dem ersten Beitritt zur Synchronisierung, **Bring it to this device**. Daten auf dem Ziel bleiben erhalten, und nichts außerhalb des Bündels wird verändert.
-- **Replace** verwendet die Gerätesynchronisierung, um Geräte auf demselben Stand zu halten. Sie übernimmt den Profildatensatz, die Einstellungen, Sitzungen, Bilder und die Auswahl des aktiven Designsystems aus der synchronisierten Kopie. Sie entfernt nur Elemente, die ein anderes Gerät seit der letzten Synchronisierung gelöscht hat. Beim Wiederherstellen einer früheren Kopie wird zuerst das Gerät gesichert, dann an diese Kopie angeglichen und alles entfernt, was die Kopie nicht enthält. [Ihre Geräte synchronisieren](/info/sync.html) beschreibt, was eine Person dabei sieht.
+- **Zusammenführen** machen **Daten importieren…** und der erste Beitritt zu Sync, **Auf dieses Gerät übernehmen**. Daten auf dem Ziel bleiben, und nichts außerhalb des Bündels wird angefasst.
+- **Ersetzen** verwendet Sync, um Geräte auf demselben Stand zu halten. Es übernimmt aus der synchronisierten Kopie den Profildatensatz, Präferenzen, Sitzungen, Bilder und die Wahl des aktiven Designsystems. Es entfernt nur Elemente, die ein anderes Gerät seit der letzten Synchronisierung gelöscht hat. Das Wiederherstellen einer früheren Kopie sichert zuerst das Gerät, gleicht das Gerät dann an diese Kopie an und entfernt alles, was nicht in der Kopie steht. [Geräte synchronisieren](/info/sync.html) beschreibt, was man davon sieht.
 
 Beim Zusammenführen wird jede Datenart so behandelt:
 
@@ -132,16 +132,16 @@ Beim Zusammenführen wird jede Datenart so behandelt:
 
 **Gespeicherte Sitzungen werden automatisch wieder mit ihren Bildern verknüpft.** Asset-Referenzen werden nach ID aufbewahrt. Die Bridge löst sie nach der Wiederherstellung der Bilder erneut auf, weil `blob:`-URLs ein Neuladen nicht überstehen.
 
-**Verlaufseinträge ändern sich nach dem Schreiben nie.** Ein wiederholter Import von Asset-Versionen und Operations-IDs fügt nichts hinzu, und eine ID, die bereits andere Bytes oder einen anderen Verlauf bezeichnet, wird abgelehnt, nicht überschrieben. Der erneute Import eines identischen aktuellen Assets behält dessen Version bei, und ein geändertes aktuelles Asset muss eine andere Version tragen.
+**Verlaufseinträge ändern sich nach dem Schreiben nie.** Ein wiederholter Import von Asset-Versionen und Operations-IDs fügt nichts hinzu, und eine ID, die schon für andere Bytes oder einen anderen Verlauf verwendet wird, wird abgelehnt und nicht überschrieben. Der erneute Import eines identischen aktuellen Assets behält dessen Version, und ein geändertes aktuelles Asset muss eine andere Version haben.
 
-**Für den Werkverlauf gelten einige weitere Regeln.** Ein Werk, dessen Slot das Ziel für ein anderes Werk verwendet, wird als separates Werk hinzugefügt, und ein Werk im Papierkorb des Ziels bleibt dort. Bezeichnet eine Checkpoint-ID auf dem Ziel andere Inhalte, bleiben die des Ziels erhalten. Ein Archiv, das seine eigenen Prüfungen nicht besteht, stoppt den Import, bevor Profile, Sitzungen, Assets oder Einstellungen geändert werden, und ein identischer wiederholter Import belegt keinen zusätzlichen Speicher.
+**Für den Erstellungsverlauf gelten ein paar weitere Regeln.** Eine Arbeit, deren Slot das Ziel für eine andere Arbeit verwendet, kommt als eigene Arbeit hinzu, und eine Arbeit im Papierkorb des Ziels bleibt dort. Steht eine Checkpoint-ID auf dem Ziel für andere Inhalte, bleiben die des Ziels. Ein Archiv, das seine eigenen Prüfungen nicht besteht, stoppt den Import, bevor sich Profile, Sitzungen, Assets oder Präferenzen ändern, und ein identischer wiederholter Import belegt keinen zusätzlichen Speicher.
 
 **Die Zusammenfassung meldet, was passiert ist.** Jeder Import gibt `profile`, `sessions`, `userAssets`, `prefs`, `skipped` und `failedAssets` zurück.
 
 - `failedAssets` zählt hochgeladene Assets, die nicht wiederhergestellt werden konnten, etwa weil der Gerätespeicher voll ist.
-- `skipped` zählt Teile eines neueren Writers, die dieser Build nicht erkannt hat. Die App zeigt die Anzahl („… · N neuere Elemente übersprungen“).
-- Mit Dateiverlauf ergänzt die Zusammenfassung `assetVersions`, `fileOperations`, `fileBatches` und `failedHistory`. Ein voller Speicher oder ein Konflikt mit einer unveränderlichen ID kann zu einer teilweisen Wiederherstellung führen, und die App fordert die Person dann auf, das Quell-Backup aufzubewahren.
-- Mit Werkverlauf ergänzt sie `revisions` und `recoveryDrafts`, die nur zählen, was dieser Import hinzugefügt hat, sowie `added`, `kept`, `replaced`, `copies` und `hidden` dafür, wie jedes Werk zusammengeführt wurde. `skippedCheckpoints` zählt Checkpoints, deren ID auf dem Ziel andere Inhalte bezeichnet, und `historyLeftOut` zählt ältere Checkpoints und Entwürfe, die nicht in den Verlaufsspeicher des Geräts passten.
+- `skipped` zählt Teile von einem neueren Schreiber, die dieser Build nicht erkannt hat. Die App zeigt die Anzahl („… · N neuere Elemente übersprungen“).
+- Mit Dateiverlauf ergänzt die Zusammenfassung `assetVersions`, `fileOperations`, `fileBatches` und `failedHistory`. Ein voller Speicher oder ein Konflikt mit einer unveränderlichen ID kann zu einer teilweisen Wiederherstellung führen. Die App bittet dann, die ursprüngliche Sicherung aufzubewahren.
+- Mit Erstellungsverlauf ergänzt sie `revisions` und `recoveryDrafts`, die nur zählen, was dieser Import hinzugefügt hat, sowie `added`, `kept`, `replaced`, `copies` und `hidden` dafür, wie jede Arbeit zusammengeführt wurde. `skippedCheckpoints` zählt Checkpoints, deren ID auf dem Ziel für andere Inhalte steht, und `historyLeftOut` zählt ältere Checkpoints und Entwürfe, die nicht in den Verlaufsspeicher des Geräts passten.
 - Ein ersetzender Import ergänzt `removed` und `failedRemovals`.
 
 Die Wiederherstellung ist keine gemeinsame Transaktion über die Profil-, Sitzungs-, Asset- und Verlaufsspeicher hinweg. Nach einer teilweisen oder nicht unterstützten Wiederherstellung setzt die Cloud-Synchronisierung ihre angewendete Revision **nicht** weiter, sodass die Kopie für einen erneuten Versuch verfügbar bleibt.
@@ -149,11 +149,11 @@ Die Wiederherstellung ist keine gemeinsame Transaktion über die Profil-, Sitzun
 <!--i:eti-unlink-->
 ## Was nicht mit übertragen wird
 
-- **Katalog-Caches** (heruntergeladene Asset-Metadaten und Blobs, der Tool-Index), die das Ziel erneut synchronisiert.
-- **Katalog-Tools und Katalog-Assets**, die auf dem Ziel als vorhanden vorausgesetzt werden. Marken-Tokens, Schriften und Logos, die der Nutzer hinzugefügt hat, sind Nutzer-Assets und werden mit übertragen.
+- **Katalog-Caches** (heruntergeladene Asset-Metadaten und Blobs, der Tool-Index), die das Ziel neu synchronisiert.
+- **Katalog-Tools und Katalog-Assets**, die auf dem Ziel vorausgesetzt werden. Marken-Tokens, Schriften und Logos, die der Benutzer hinzugefügt hat, sind Benutzer-Assets und sind enthalten.
 - **`blob:`- und Objekt-URLs**, die die Bridge beim Laden neu erzeugt.
-- **Konvertierungsoriginale, aktive Ausführungs-Leases und gerätelokale Zugangs- oder Signaturgeheimnisse.** Sie gehören nicht zum übertragbaren Verlauf. Ein gespeichertes Ergebnis ist eine Kopie. Es bedeutet nicht, dass die ursprüngliche Quelle gesichert wurde.
-- **Der Export-Sequenzzähler**, der tägliche Zähler für Download-Dateinamen in `localStorage` (`lolly-export-seq`). Er ist nicht in `PREF_KEYS` enthalten und wird daher nie in einem Paket übertragen.
+- **Konvertierungsoriginale, laufende Ausführungs-Leases und gerätelokale Zugangs- oder Signaturgeheimnisse.** Sie gehören nicht zum übertragbaren Verlauf. Ein gespeichertes Ergebnis ist eine Kopie. Es bedeutet nicht, dass die ursprüngliche Quelle gesichert wurde.
+- **Der Export-Zähler**, der Tageszähler für die Namen von Downloads in `localStorage` (`lolly-export-seq`). Er steht nicht in `PREF_KEYS` und ist daher nie in einem Bündel.
 
 Die Speicheranzeige zeigt dieselbe Aufteilung. Saved sessions, My images und File results & versions kommen in ein Paket. Der Asset-Cache, Tool-Vorschauen und offline angeheftete Inhalte lassen sich neu aufbauen und bleiben zurück.
 
@@ -162,7 +162,7 @@ Die Speicheranzeige zeigt dieselbe Aufteilung. Saved sessions, My images und Fil
 <!--i:eti-building-->
 ## Organisationsdaten mit Lolly Work
 
-Dieses Paket sichert die persönliche Bibliothek des Geräts. Ein Paket ist keine Sicherung einer **Lolly Work**-Instanz. Organisationskonten, Zugriffsrichtlinien, gemeinsame Projekte, Katalogversionen, Freigaben, Render-Aufträge und Audit-Einträge liegen bei diesem Dienst. Verbinden Sie sich erneut und melden Sie sich an, um wieder auf gemeinsame Arbeit zuzugreifen. Der Import eines persönlichen Pakets gewährt diesen Zugriff nicht.
+Dieses Bündel sichert die persönliche Bibliothek des Geräts. Ein Bündel ist keine Sicherung einer **Lolly Work**-Instanz. Organisationskonten, Zugriffsrichtlinien, geteilte Projekte, Katalogversionen, Freigaben, Render-Aufträge und Prüfeinträge liegen bei diesem Dienst. Verbinden Sie sich erneut und melden Sie sich an, um wieder auf geteilte Arbeit zuzugreifen. Der Import eines persönlichen Bündels gewährt diesen Zugriff nicht.
 
 Betreiber sichern, bewahren und löschen Serverdaten nach den eigenen Anleitungen von Lolly Work: [Sicherung und Wiederherstellung](/info/work-operations.html#backup-and-restore) und [Lolly Work: Speicher und Datenlebenszyklus](/info/work-data-lifecycle.html). Das Leeren oder Exportieren eines Geräts führt keine dieser Serveroperationen aus.
 
@@ -173,42 +173,42 @@ Betreiber sichern, bewahren und löschen Serverdaten nach den eigenen Anleitunge
 
 Zwei Shells fallen nicht unter diese Garantie:
 
-- Die **CLI für einzelne Aufrufe** hat nichts zu übertragen: Ihr Zustand liegt im Arbeitsspeicher und besteht für einen Aufruf.
-- Die **TUI** hält ihren Zustand in `~/.lolly` (Sitzungen, Ordner, Profil). Ihre Ansicht Profile schreibt ein eigenes, einfacheres Sicherungsarchiv: `saved-state/<slot>.json` pro Sitzung sowie `profile.json` und `folders.json`, ohne Manifest, ohne `formatVersion` oder `minReader` und ohne Integritätsverzeichnis. Ein Leser dieses Formats weist das Archiv als "keine Lolly-Sicherung" zurück, obwohl die Namen ähnlich sind (`lolly-backup-<stamp>.zip`). Die Vereinheitlichung beider Formate ist eine bekannte Lücke.
+- Die **CLI für einzelne Aufrufe** hat nichts zu exportieren: Ihr Zustand liegt im Arbeitsspeicher und hält einen Aufruf lang.
+- Die **TUI** hält ihren Zustand in `~/.lolly` (Sitzungen, Ordner, Profil). Ihre Profilansicht schreibt ein eigenes, einfacheres Sicherungsarchiv: `saved-state/<slot>.json` für jede Sitzung sowie `profile.json` und `folders.json`, ohne Manifest, ohne `formatVersion` oder `minReader` und ohne Integritätsliste. Ein Leser dieses Formats weist das Archiv als „keine Lolly-Sicherung“ zurück, obwohl die Namen ähnlich sind (`lolly-backup-<stamp>.zip`). Dass die beiden noch nicht vereinheitlicht sind, ist bekannt.
 
 <!--i:eti-clock-->
 ## Noch nicht übertragbar
 
-Neue Arten übertragbarer Daten können später als zusätzliche Teile hinzukommen (eine neue `formatVersion`, derselbe `minReader`). Designsysteme werden bereits so übertragen, als `design-systems.json` zusammen mit ihren Nutzer-Assets.
+Neue Arten übertragbarer Daten können später als zusätzliche Teile hinzukommen (eine neue `formatVersion`, derselbe `minReader`). Designsysteme sind bereits so enthalten, als `design-systems.json` mit ihren Benutzer-Assets.
 
-Zwei Namen sind für Daten reserviert, die noch nicht übertragen werden:
+Zwei Namen sind für Daten reserviert, die noch in keinem Bündel stecken:
 
-- **`tokens.json`** würde ein Design-Token-Dokument nach [W3C DTCG](https://tr.designtokens.org/format/) mit seinen Gruppen, Sets und Themes enthalten, dem Format, das [Penpot importiert und exportiert](https://help.penpot.app/user-guide/design-systems/design-tokens/). Die eigenen Marken-Tokens eines Nutzers werden bereits als Asset `user/tokens/brand` in `assets.json` übertragen, und die Tokens eines Designsystems werden mit dessen Datensatz übertragen.
-- **`penpot/`** ist für eine eingelesene Penpot-Datei oder deren für Lolly relevanten Teil reserviert, der als Tool bereitgestellt wird.
+- **`tokens.json`** würde ein Design-Token-Dokument nach [W3C DTCG](https://tr.designtokens.org/format/) mit Gruppen, Sets und Themes enthalten, dem Format, das [Penpot importiert und exportiert](https://help.penpot.app/user-guide/design-systems/design-tokens/). Die eigenen Marken-Tokens eines Benutzers stehen bereits als Asset `user/tokens/brand` in `assets.json`, und die Tokens eines Designsystems stehen in dessen Datensatz.
+- **`penpot/`** ist für eine eingelesene Penpot-Datei oder ihren für Lolly wichtigen Teil reserviert, angeboten als Tool.
 
 <!--i:eti-history-->
 ## Verlaufsteile
 
 Die beiden Verlaufsteile sind optional und haben eigene Versionen.
 
-::: details Versionsverlauf von Werken (v3)
-Manuelle Sicherungen einer Webinstallation mit Versionsverlauf enthalten `revision-history.json` mit dem eigenen Schema `{ version: 1, documents, revisions, recoveries }`. Die Datei enthält die aufbewahrten IDs, kanonische Eingabe-Snapshots, Versionsstempel, Rastervorschauen und separate Entwürfe der schreibenden Instanzen. Der Verlaufsadapter erfasst aktuelle Sitzungen und deren aktuelle Stände in einer Lesetransaktion, und `sessions.json` verwendet dieselben aktuellen Snapshots für ältere Leser.
+::: details Erstellungsverlauf (v3)
+Manuelle Sicherungen aus einer Web-Installation mit Erstellungsverlauf enthalten `revision-history.json` mit dem eigenen Schema `{ version: 1, documents, revisions, recoveries }`. Darin stehen die behaltenen IDs, kanonische Momentaufnahmen der Eingaben, Versionsstempel, Rastervorschauen und getrennte Entwürfe jedes Schreibers. Der Verlauf behält auf dem Gerät auch SVG-Vorschauen. Diese kommen nicht ins Archiv, damit jeder Leser des Formats die Datei annimmt. Wenn das Archiv das aktuelle Bild einer Sitzung nicht enthält, kommt das Bild als Data-URL in `thumb` in die Zeile der Sitzung in `sessions.json`, und eine Wiederherstellung gibt es dem Stand dieser Sitzung zurück. Builds vor 1.2.2 überspringen diese Zeile, wie jede Zeile, die das Archiv enthält, und stellen die Sitzung ohne das Bild wieder her. Der Verlaufsadapter erfasst aktuelle Sitzungen und ihre jeweils letzten Stände in einer Lesetransaktion, und `sessions.json` verwendet für ältere Leser dieselben Momentaufnahmen.
 
 Die Wiederherstellung prüft SHA-256 und Byteanzahl der Nutzdaten, eindeutige Identitäten, Beziehungen zwischen Dokumenten und aktuellen Ständen, Abstammung, Zeitstempel, Vorschautypen und Grenzen, bevor sie das Archiv in einer Transaktion übernimmt. Verweise auf bei der Kompaktierung entfernte Vorgänger dürfen fehlen. Bestehende aktuelle Arbeit wird nie stillschweigend ersetzt: Wenn ein Werk auf beiden Seiten vorhanden ist, wird die Seite, die nicht aktuell bleibt, zu einem geschützten Entwurf.
 
-Für das Archiv gilt ein Übertragungslimit von 384 MiB. Speichergrenzen werden eingehalten, ohne aufbewahrte Checkpoints zu kürzen. Der Export schreibt `revision-history.json` und `sessions.json` in Blöcken, mit denselben Bytes wie ein einzelner Aufruf von `JSON.stringify`, sodass der Dateitext nie vollständig im Speicher liegt. Eine Verlaufsdatei, die das Limit überschreiten würde, wird genau dann verworfen und von da an nur noch gezählt. Das Archiv wird anschließend ohne seine ältesten automatischen Checkpoints erneut erstellt, und die Exportübersicht zählt diese als `checkpointsLeftOut`, oder das Archiv wird abgelehnt.
+Das Archiv hat ein Übertragungslimit von 384 MiB. Speichergrenzen gelten, ohne dass behaltene Checkpoints gekürzt werden. Der Export schreibt `revision-history.json` und `sessions.json` in Blöcken, mit denselben Bytes wie ein einzelnes `JSON.stringify`, sodass der Dateitext nie vollständig im Arbeitsspeicher liegt. Eine Verlaufsdatei, die das Limit überschreitet, wird in diesem Moment verworfen und ab dort nur noch gezählt. Das Archiv wird dann ohne seine ältesten automatischen Checkpoints neu erstellt, und die Exportübersicht zählt diese als `checkpointsLeftOut`, oder das Archiv wird abgelehnt.
 
 Eine Shell ohne diese Fähigkeit stellt gewöhnliche Sitzungen wieder her und meldet den Verlaufsteil als übersprungen. Nativer Dateisystemverlauf wird erst unterstützt, wenn sein Adapter dauerhafte Verlaufstransaktionen bereitstellt. Gäste in einer privaten Zusammenarbeit haben weder einen dauerhaften Verlauf noch ein Wiederherstellungsarchiv.
 
 Die persönliche Snapshot-Synchronisierung lässt den Versionsverlauf aus. Wird ein Snapshot auf ein lokales Dokument mit Verlauf angewendet, bleibt dessen vorheriger Arbeitsstand als separater Wiederherstellungsentwurf erhalten, und das Schreib-Token jedes geöffneten Editors wird ungültig. Seine unveränderlichen Checkpoints bleiben auf dem Gerät. Das schützt den lokalen Verlauf beim Ersetzen durch einen Snapshot. Parallele Verläufe verschiedener Geräte werden dadurch nicht zusammengeführt.
 
-Historische Asset-Verweise bleiben erhalten, während das Rendering Assets weiterhin über die vorhandene Bibliothek des Ziels auflöst. Dieses Archiv garantiert noch nicht die exakten alten Asset-Bytes oder alte Tool-Renderings. Die Bytes von Asset-Versionen und Dateiergebnissen werden in einem eigenen Sicherungsteil übertragen.
+Frühere Asset-Verweise bleiben erhalten, während das Rendern Assets weiterhin über die vorhandene Bibliothek des Ziels auflöst. Dieses Archiv garantiert noch nicht die exakten alten Asset-Bytes oder alte Tool-Renderings. Die Bytes von Asset-Versionen und Dateiergebnissen stehen in einem eigenen Teil der Sicherung.
 :::
 
 ::: details Gespeicherte Versionen und Dateiergebnisse (v2)
-Der optionale Verlaufsteil enthält `{ version: 2, assetVersions: [...], operations: [...], batches: [...] }`, und Leser akzeptieren auch die frühere history-v1-Struktur ohne Batches. Jeder Snapshot enthält die stabile Asset-ID und die genaue Version, seinen Speicherzeitpunkt, die Bytelänge und den hexadezimalen SHA-256-Wert sowie einen Asset-Datensatz, dessen `_file` und optionales `_credentialFile` auf binäre Teile verweisen. Operationen enthalten die Angaben zur Originaldatei, Anfrage, Bericht, Zeitstempel und optional eine Ergebnisdatei `_file`. Namen der Speicher-Backends, OPFS-Handles und Ausführungs-Leases werden nicht übertragen. Leser, die nur history v1 kennen, lehnen die neue Verlaufsversion vor dem Import ab, sodass die Batch-Zugehörigkeit nie stillschweigend verloren geht.
+Der optionale Verlaufsteil enthält `{ version: 2, assetVersions: [...], operations: [...], batches: [...] }`, und Leser nehmen auch die frühere Form history-v1 ohne Batches an. Jede Momentaufnahme enthält die stabile Asset-ID und die genaue Version, den Speicherzeitpunkt, die Bytelänge und den SHA-256 in Hex, dazu einen Asset-Datensatz, dessen `_file` und optionales `_credentialFile` auf binäre Teile verweisen. Operationen enthalten die Angaben zur Originaldatei, die Anfrage, den Bericht, Zeitstempel und optional das Ergebnis `_file`. Namen von Speicher-Backends, OPFS-Handles und Ausführungs-Leases sind nicht enthalten. Leser, die nur history v1 unterstützen, lehnen die neue Verlaufsversion vor dem Import ab, sodass die Zugehörigkeit zu einem Batch nie stillschweigend verloren geht.
 
-Batch-Manifeste erfassen jede ausgewählte Quelle vor der Verarbeitung, auch nie gelesene Dateien, abgebrochene Einträge, fehlgeschlagene Reservierungen von Ergebnisspeicher und unterbrochene Arbeit. Jeder Eintrag hat eine stabile Operations-ID, einen Quellenverweis mit Angaben zur Quelle, den angeforderten Ausgabenamen und einen Abschlussbericht. Für eine ungelesene Quelle gibt es deklarierte Angaben, keinen erfundenen Hashwert. Der Import prüft die Identität des Eintrags und die Konsistenz mit einem gegebenenfalls enthaltenen Operationsbericht. Berichte von Lolly Batch bleiben verfügbar, wenn einzelne Ergebnisse entfernt wurden, aber ein Beleg bedeutet nicht, dass die Ausgabebytes noch gespeichert sind.
+Batch-Manifeste erfassen jede ausgewählte Quelle vor der Verarbeitung, auch nie gelesene Dateien, abgebrochene Einträge, fehlgeschlagene Reservierungen von Ergebnisspeicher und unterbrochene Arbeit. Jeder Eintrag hat eine stabile Operations-ID, einen Verweis auf die Quelle mit Angaben, den gewünschten Ausgabenamen und einen Abschlussbericht. Eine ungelesene Quelle hat gemeldete Angaben, keinen erfundenen Hash. Der Import prüft die Identität jedes Eintrags und ob er zu einem enthaltenen Operationsbericht passt. Berichte von Lolly Batch bleiben verfügbar, wenn einzelne Ergebnisse entfernt wurden, aber ein Beleg bedeutet nicht, dass die Ausgabebytes noch gespeichert sind.
 
 - **Zuerst validieren.** Jeder bekannte Verlaufsdatensatz, Bericht und jede referenzierte Datei wird validiert, bevor beim Import Profil- oder Asset-Daten geschrieben werden. Fehlende Bytes und abweichende SHA-256-Werte führen auch dann zum Fehler, wenn das Hüllformat kein Integritätsverzeichnis enthält. Extrahierte Credentials bleiben Byte-Arrays, auch beim Import von älteren Schreibern, die sie als Objekte mit numerischen Schlüsseln serialisiert haben.
 - **Laufende Arbeit.** Laufende Operationen werden in der Sicherung zu unterbrochenen Datensätzen mit einem Fehlerbericht und ohne Ergebnis. Eine Wiederherstellung startet nie Hintergrundarbeit neu und importiert nie eine aktive Lease. Für einen erneuten Versuch muss die Originaldatei erneut ausgewählt werden; sie wird anhand ihres aufgezeichneten SHA-256-Werts geprüft, sofern dieser verfügbar ist.
@@ -220,7 +220,7 @@ Batch-Manifeste erfassen jede ausgewählte Quelle vor der Verarbeitung, auch nie
 - **Wo dies zu sehen ist.** **Convert → Recent file operations** zeigt die Verlaufsnutzung, Berichte, Downloads und den Versionsmanager, der auch frühere Versionen gelöschter Bibliotheks-Assets findet. Die Wiederherstellung eines Snapshots erstellt eine neue aktuelle Version und behält den ausgewählten Snapshot. **Settings → Preferences → Storage** zählt Ergebnisse und Versionen getrennt von entbehrlichen Caches.
 - **Bereinigung.** Eine ausdrückliche Bereinigung temporärer Dateien entfernt nur nicht referenzierte Bytes, die Operationen gehören. Aktuelle Datensätze schützen ihre Dateien, und für neue OPFS-Dateien gilt eine Schonfrist von einer Stunde. Gespeicherte Ergebnisse und Asset-Snapshots werden nicht automatisch gelöscht.
 
-Ältere Leser akzeptieren weiterhin das v2-Hüllformat (`minReader: 1`) und stellen die ihnen bekannten Teile wieder her; nicht unterstützte Verlaufsteile zählen sie als übersprungen. Für eine vollständige Verlaufswiederherstellung ist eine Shell mit dem Adapter `fileHistory` nötig, einer internen Schnittstelle der Shell, keiner für Tools verfügbaren `HostV1`-Fähigkeit. Die echte Wiederherstellung zwischen zwei Geräten wird durch die lokale Chromium-Abnahmeprüfung abgedeckt. Die Wiederherstellung in installierten Desktop-, iOS- und Android-Apps muss noch separat abgenommen werden.
+Ältere Leser nehmen den v2-Umschlag (`minReader: 1`) weiterhin an, stellen die Teile wieder her, die sie erkennen, und zählen nicht unterstützte Verlaufsteile als übersprungen. Für die vollständige Wiederherstellung des Verlaufs braucht es eine Shell mit dem Adapter `fileHistory`. Er ist intern in der Shell und keine `HostV1`-Fähigkeit für Tools. Die Wiederherstellung zwischen zwei echten Geräten prüft der lokale Chromium-Test. Die Wiederherstellung in installierten Desktop-, iOS- und Android-Apps muss noch getrennt abgenommen werden.
 :::
 
 <!--i:eti-code-->

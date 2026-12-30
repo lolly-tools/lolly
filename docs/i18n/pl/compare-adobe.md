@@ -1,8 +1,8 @@
 # Lolly i Adobe
 
-_Ostatnio sprawdzono: 28 września 2026._
+Lolly może konwertować, eksportować i podpisywać pliki oraz tworzyć codzienną grafikę marki bez konta Creative Cloud. Szczegółowa edycja zdjęć i złożone ilustracje pozostają domeną Photoshopa, Illustratora i InDesigna.
 
-Jeśli używasz Photoshop, Illustrator lub InDesign do codziennych plików, ta strona wskazuje, które zadania może przejąć Lolly, a które pozostają w Adobe.
+_Ostatnio sprawdzono: 28 września 2026._
 
 <!--i:eti-award-->
 ## Co Adobe robi lepiej

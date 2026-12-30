@@ -1,9 +1,8 @@
 # Partner approvals
 
 ::: intro eti-stamp
-Every approval for partners is off by default. Turn on only the ones your organisation wants: each
-is a switch or a setting of its own. Partners and their agents can ask for a review, and deciding
-always stays with your own people.
+Approvals for partners are off by default. Turn on only the ones your organisation wants. Partners and
+their agents can ask for a review, and only your own people decide.
 :::
 
 ![Approvals you can turn on: contact edits to a company's details, kit changes by anyone and an agent's request about its own render each go to an approval chain, where your people decide.](/info/diagrams/work-partners/approval-paths.svg)
@@ -14,7 +13,7 @@ themselves, who is in them and how a step is decided, are in [Approvals](approva
 <!--i:eti-shield-check-->
 ## What partners can never decide
 
-Deciding approvals is one of the admin actions refused for partners whatever a grant says, along
+Deciding approvals is one of the admin actions refused for partners whatever a grant allows, along
 with editing grants, policy, programmes or the catalog, inviting people, sending messages and making
 groups. A programme's agent tokens and an admin viewing as a partner meet the same limits
 ([What partners can never do](partner-programmes.md#what-partners-can-never-do)).

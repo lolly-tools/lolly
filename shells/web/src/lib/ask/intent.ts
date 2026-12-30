@@ -29,6 +29,10 @@ const MAKE_LEADS = new Set([
   'remove', 'strip', 'export', 'render', 'add',
 ]);
 
+/** Verbs a question starts with. They say what to do and not what it is about, so they
+ *  do not count when a section is weighed as an answer. */
+export const isLeadVerb = (word: string): boolean => FIND_LEADS.has(word) || MAKE_LEADS.has(word);
+
 export function queryWords(tokens: readonly string[]): string[] {
   return tokens.map(token => token.replace(/^[¿¡"'“‘(]+|[?？!！。、.,:;”’"')]+$/gu, '')).filter(Boolean);
 }

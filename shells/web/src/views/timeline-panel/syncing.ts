@@ -39,8 +39,11 @@ export function sync(tp: TpCtx): void {
   // indefinitely - a thumbnail that actively lies is worse than the flat fill it
   // replaced. Timing is excluded (see appearanceSig), so a drag does not re-key.
   const akey = tp.thumbs.appearanceKey(boxes);
-  const looksDifferent = akey !== tp.lastAppearance;
+  const looksDifferent = akey !== tp.lastAppearance || tp.syncedUnpainted;
   tp.lastAppearance = akey;
+  // A bar takes its words and its picture from the box on the canvas. A link opens this
+  // panel before the first paint, so the paint signal runs this again (timeline-panel.ts).
+  tp.syncedUnpainted = boxes.length > 0 && !tp.canvasEl.querySelector('.lolly-box');
   if (key !== tp.lastKey) {
     tp.lastKey = key;
     tp.rows.rebuild(boxes);

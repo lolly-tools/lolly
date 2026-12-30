@@ -13,7 +13,9 @@
  *    The `ask` group is skipped (it would recurse into this surface).
  */
 import { GROUP_CAP, searchProviders, type SearchGroupId, type SearchHit } from '../search/registry.ts';
-import { queryWords } from './intent.ts';
+import { isLeadVerb, queryWords } from './intent.ts';
+import { questionWords } from './stop-words.ts';
+import { currentLang, type Lang } from '../../i18n.ts';
 import { scoreHaystack } from '../search/match.ts';
 import { loadDocsIndex, type DocsRecord, type PreparedRecord } from '../search/docs-index.ts';
 import { cachedEmbedModel, embedAvailable, embedQuery } from './embed.ts';
@@ -25,16 +27,18 @@ import { createDebugLogger } from '../ort.ts';
 const bench = createDebugLogger({ tag: 'ask-bench', storageKey: 'lolly:askBench', globalFlag: '__lollyAskBench' });
 let embedWarm = false;
 
-/** One ranked documentation section. */
-export interface DocsSectionHit { rec: DocsRecord; score: number }
+/** One ranked documentation section. `coverage` is the share of the question's subject
+ *  (its words without the leading verbs) that the section contains, set when only the
+ *  words were compared. */
+export interface DocsSectionHit { rec: DocsRecord; score: number; coverage?: number }
 
 /**
  * A small English stopword set. A natural-language question ("how do I export a
  * transparent PNG?") is mostly function words that appear in no section, and the
  * spotlight matcher is AND-across-tokens - so scoring the raw question finds
- * nothing. Stripping these focuses the match on the content terms. English-only
- * and English-first by design (plans/103): other locales keep every token, where
- * the additive OR scoring below simply treats the extra words as weak signal.
+ * nothing. Stripping these focuses the match on the content terms. Every language
+ * uses this list, because its index holds the English pages too, and adds its own
+ * from stop-words.ts.
  */
 const STOPWORDS = new Set([
   'a', 'an', 'the', 'is', 'are', 'am', 'be', 'do', 'does', 'did', 'how', 'what', 'why',
@@ -54,24 +58,40 @@ const STOPWORDS = new Set([
  * then by weight. This is the ONE place docs ranking lives; plans/103 M1 blends a
  * semantic score in here and nowhere else.
  */
-export function rankAskLexical(entries: readonly PreparedRecord[], tokens: readonly string[]) {
+export function rankAskLexical(entries: readonly PreparedRecord[], tokens: readonly string[], lang: Lang = currentLang()) {
   const words = queryWords(tokens);
-  const content = words.filter((t) => !STOPWORDS.has(t));
+  const local = questionWords(lang);
+  const content = words.filter((t) => !STOPWORDS.has(t) && !local.has(t));
   const use = content.length ? content : words; // never strip a query to nothing
-  const scored: Array<DocsSectionHit & { matched: number; i: number }> = [];
+  const subject = use.filter((t) => !isLeadVerb(t));
+  // A whole word, or its plural, counts for more than a longer word with the same start:
+  // "connect" is in "Connect Brandfolder" and not in "SUSE connected Brandfolder".
+  const whole = use.map(wholeWord);
+  const scored: Array<DocsSectionHit & { matched: number; words: number; i: number }> = [];
   for (let i = 0; i < entries.length; i++) {
     const { rec, fields } = entries[i]!;
     let score = 0;
     let matched = 0;
+    let about = 0;
     for (const tok of use) {
       const s = scoreHaystack(fields, [tok]);
-      if (s > 0) { score += s; matched++; }
+      if (s > 0) { score += s; matched++; about += Number(subject.includes(tok)); }
     }
-    if (matched > 0) scored.push({ rec, score, matched, i });
+    const words = whole.filter((re) => fields.some((f) => re.test(f.text))).length;
+    if (matched > 0) scored.push({ rec, score, matched, words, coverage: subject.length ? about / subject.length : 1, i });
   }
-  // Coverage first (a section hitting more of the question wins), then weight.
-  scored.sort((a, b) => b.matched - a.matched || b.score - a.score);
+  // Coverage first (a section hitting more of the question wins), then a page in the
+  // reader's language ahead of an English one (`e`), then whole words, then weight. On an
+  // equal score a section comes before its page.
+  scored.sort((a, b) => b.matched - a.matched || Number(a.rec.e ?? 0) - Number(b.rec.e ?? 0)
+    || b.words - a.words || b.score - a.score || Number(!a.rec.h) - Number(!b.rec.h));
   return scored;
+}
+
+/** Finds a word, or its plural, with no letter or digit on either side. */
+function wholeWord(token: string): RegExp {
+  const word = token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(?:^|[^\\p{L}\\p{N}])${word}(?:s|es)?(?:$|[^\\p{L}\\p{N}])`, 'u');
 }
 
 export async function retrieveDocsSections(tokens: readonly string[], limit: number, raw?: string): Promise<DocsSectionHit[]> {
@@ -84,7 +104,7 @@ export async function retrieveDocsSections(tokens: readonly string[], limit: num
   // failure degrades to the lexical ranking above - never a wrong answer, and
   // never an implicit model download.
   const sem = raw ? await semanticTopK(raw, entries.length) : null;
-  if (!sem) return scored.slice(0, limit).map(({ rec, score }) => ({ rec, score }));
+  if (!sem) return scored.slice(0, limit).map(({ rec, score, coverage }) => ({ rec, score, coverage }));
   return blendHybrid(scored, sem, entries, limit);
 }
 

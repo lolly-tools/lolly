@@ -16,7 +16,7 @@ That card brightens ordinary artwork for HDR screens. See [Export a file](/info/
 
 Standard editing stays the default. The choice is saved with the document, and Sequence follows it for video.
 
-A brand swatch can hold an sRGB face and a Display P3 or Rec.2020 face. A standard document uses the sRGB face and a wide colour document the wider one. New swatch picks keep their token reference, so switching the document's range picks the right face. A compatible display shows the P3 colours. Your display never changes the saved colour or the exported master.
+A brand swatch can have an sRGB face and a Display P3 or Rec.2020 face. A standard document uses the sRGB face and a wide colour document the wider one. New swatch picks keep their token reference, so switching the document's range picks the right face. A compatible display shows the P3 colours. Your display never changes the saved colour or the exported master.
 
 <!--i:eti-image-upload-->
 ## Bring in originals
@@ -69,5 +69,5 @@ Float images and video frames are limited to 8,388,608 pixels, including UHD, wi
 ::: details What the float path refuses
 This release supports flat Lolly Design artboards and affine Sequence camera moves. Perspective, 3D scene boxes, slide scene capture, blur and filter effects and depth shadows are refused in the float export path. HDR image layers can animate scale but not their box dimensions yet. Export one Lolly Design artboard at a time, and remove Lolly Design still clip paths first. Lolly Darkroom perspective correction, live camera HDR and before and after comparison are not available.
 
-A refusal keeps the source from being quietly reduced to an 8-bit intermediate. HDR display calibration and checks on physical mobile devices are still outstanding.
+A refusal keeps the source from being reduced to an 8-bit intermediate without notice. HDR display calibration and checks on physical mobile devices are still outstanding.
 :::

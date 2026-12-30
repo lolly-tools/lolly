@@ -1,186 +1,104 @@
 # Sign-in and sessions
 
-Choose how colleagues sign in to Lolly Work, who gets in, how long a session lasts and how to
-end access.
+Choose how people sign in to Lolly Work, who gets in and how long they stay signed in. To stop someone's access, press **Disable access** on the console's **People** page.
 
-<!--i:eti-help-->
-## How a sign-in works
+![The People directory: every signed-in member with role, groups and instant lockout](shots/people-directory.svg)
 
-Your identity provider proves who a person is. Lolly Work then checks its admission rules on
-every sign-in, before it writes an account. When both pass, Lolly Work finds or creates the
-person's account and sets a session cookie.
+<!--i:eti-checklist-->
+## Set up sign-in
 
-::: figure work-identity-two-questions
-The provider proves who someone is; Lolly Work decides whether they belong, then links the account and starts a session.
+::: steps
+- <!--i:eti-sliders--> **Choose a method.** Most organisations use the sign-in they already have.
+- <!--i:eti-shield-check--> **Decide who gets in.** List domains or addresses in [`idp.admission`](#who-may-sign-in), or invite people.
+- <!--i:eti-user-check--> **Add the first owner.** Put the address in [`bootstrapOwners`](#bootstrap-owners).
+- <!--i:eti-users--> **Match your groups to roles.** Set [`roleGroups`](#groups-role) once groups arrive from your provider.
+- <!--i:eti-clock--> **Set the session length.** The default is [12 hours](#session-length-and-renewal).
 :::
-
-A session is a signed token. Lolly Work keeps no table of live sessions. It keeps a small store
-of revoked ones (sign-outs and back-channel logouts).
-
-| Principal | Cookie | Comes from | Lasts |
-|---|---|---|---|
-| Member | `lw_session` | any member sign-in: OpenID Connect, GitHub, email and password, a passkey, a reverse proxy, a device code or the dev provider | `policy.sessionTtlHours` (default 12 hours), renewed while in use up to `policy.sessionMaxHours` |
-| Guest | `lw_guest` | admission through a guest-edit link | the remaining lifetime of that link |
-
-Cookies are `HttpOnly`, `SameSite=Lax`, `Path=/` and `Secure` whenever `instance.baseUrl`
-uses https. A member session wins when both cookies are present. Every token carries a `typ`
-domain in its signed payload, so a session token can never be replayed as a guest token, a
-link signature or an OAuth state.
 
 <!--i:eti-sliders-->
 ## Choose how people sign in
 
 | Method | Suits | Set it up |
 |---|---|---|
-| Your OpenID Connect provider (Keycloak, Entra ID, Okta, Auth0, Google) | most organisations | [Set up enterprise identity](enterprise-identity.md), then the [provider recipes](identity-providers.md#provider-recipes) |
-| More than one provider | a migration in progress, or a subsidiary with its own directory | [More than one IdP](identity-providers.md#more-than-one-idp) |
-| GitHub | teams that already work there | [the GitHub recipe](identity-providers.md#github) |
-| Email and password | people your provider cannot reach | [below](#email-and-password) |
-| Passkey | a quick second way in, added after a first sign-in | [below](#passkeys) |
+| OpenID Connect, such as Keycloak, Entra ID, Okta, Auth0 or Google | most organisations | [Set up enterprise identity](enterprise-identity.md) |
+| Several providers | a migration, or a subsidiary with its own directory | [More than one IdP](identity-providers.md#more-than-one-idp) |
+| GitHub | teams that already work there | [The GitHub recipe](identity-providers.md#github) |
+| Email and password | people your provider cannot reach | [Email and password](#email-and-password) |
+| Passkey | a second way in, after a first sign-in | [Passkeys](#passkeys) |
 | Reverse proxy | hosts that already sign people in, such as YunoHost | [Reverse-proxy sign-in](identity-providers.md#reverse-proxy-sign-in) |
-| Device code | the CLI and native apps | [below](#device-code-sign-in) |
+| Device code | the CLI and the apps | [Device-code sign-in](#device-code-sign-in) |
 | Dev provider | local development, demos and tests only | [The dev provider](identity-providers.md#the-dev-provider) |
-
-Every method ends with the same admission checks, role derivation and cookie, and an
-`auth.login` audit row.
 
 ### Email and password
 
-Some people cannot use the instance's identity providers, for example when a Google Workspace
-administrator restricts which third-party apps its accounts may sign in to. For them, add one
-`kind: "password"` entry to `idp.additional`
-([configuration](configuration.md#email-and-password-kind-password)):
+Add one `kind: "password"` entry to `idp.additional`:
 
 ```json
 "additional": [{ "id": "email", "kind": "password", "label": "Email and password" }]
 ```
 
-The sign-in chooser then offers **Sign in with email and password**, a server-rendered form.
-With no other sign-in configured, `/api/auth/login` is that form.
-
-There is no sign-up and no email is sent. A person gets a password like this:
+There is no sign-up page, and Lolly Work sends no email. An administrator sends each person a link:
 
 ::: timeline
-- <!--i:usercheck--> An admin or owner invites the address, or the address is already admitted by the lists or belongs to an account.
-- <!--i:link--> In the console, they press **Copy sign-in link** on the invitation, or **Copy password link** on the person. The console copies a one-time link and shows its expiry.
-- <!--i:mail--> They send the link themselves, by chat or email. It works once, for 7 days. A new link for the same address cancels any unused one. Only an owner can issue one for a person with owner access or an owner-only permission.
-- <!--i:lock--> The person opens the link, sees their address and chooses a password: 12 to 256 characters, and not the address. The same page asks for an optional name (1 to 80 characters), which becomes the account's display name in People lists, presence and notices.
+- <!--i:link--> On **People**, press **Copy sign-in link** on an invitation or **Copy password link** on a person.
+- <!--i:mail--> Send the link yourself. It works once, for 7 days, and a new link cancels the old one.
+- <!--i:lock--> The person opens the link and chooses a password of 12 to 256 characters.
 :::
 
-When the admin ticks **Can set a password** on an invitation, the invite link itself offers
-**Set a password** ([setting a password from the
-link](invitations.md#setting-a-password-from-the-link)).
-
-For a forgotten password, ask the person who invited you for a new link. The old password
-keeps working until the new one is set. Setting the new password ends every session the
-account had.
-
-::: warning A password link signs in whoever holds it
-Some links are therefore owner-only:
-
-- a link that leads to an owner: an owner's account, a `bootstrapOwners` address or an
-  invitation into an owner group;
-- a link that adds a password to an account that already signs in another way, unless it is
-  the issuer's own account.
+::: warning A password link signs in whoever has the link
+Send the link in private. Only an owner can make one for another owner, for a `bootstrapOwners` address, for an owner group or for an account that already signs in another way.
 :::
 
-Each link is checked again when it is opened and when it is used, against its issuer's
-standing at that moment. If the issuer is disabled or no longer an admin, or the address now
-needs an owner, the link stops working and an `auth.password.link.refused` audit row says why. An owner signs in with a password only when an owner issued the link that set that password.
+For a forgotten password, send a new link. The old password works until the new one is set, and setting the new one ends every session.
 
-A password sign-in finishes like any other: admission runs, an open invitation is accepted
-and its groups join, and the sign-in joins the existing person who holds the same verified
-email ([one person, several sign-ins](#one-person-several-sign-ins)), unless that person's
-only verified sign-ins are pinned to a directory. A password brings no provider groups.
+::: details Password links in detail
+- An owner signs in with a password only if an owner made the link. You can make a link for your own account.
+- A link stops working if its maker is disabled or is no longer an administrator. The audit log records `auth.password.link.refused`.
+- With **Let them set a password from the invite link** ticked on an invitation, the personal link itself offers **Set a password**. See [Setting a password from the link](invitations.md#setting-a-password-from-the-link).
+- A password sign-in counts as unverified, because no mailbox proved the address. Another sign-in never joins the account by that address. The person can add the other sign-in from their own profile.
+- Removing a person's password sign-in deletes the password. The sign-in an account was created with cannot be removed. Use **Disable access** in that case.
 
-Lolly Work stores a password sign-in as unverified, because no mailbox proved the address an
-admin typed. A later sign-in through another provider therefore never joins an account
-by a password's address. A person who wants both adds the other sign-in from their profile
-while signed in with the password.
-
-Removing a person's email and password sign-in, from their profile or in the console, deletes
-the password. A new password needs a new link. The sign-in an account was created with cannot
-be removed. To stop that one, use **Disable access**, which also cancels the person's unused
-links.
-
-::: details How password guessing is slowed, and how passwords are stored
-Guessing is slowed in two ways:
-
-- Every attempt uses the `auth` rate-limit bucket.
-- Ten failed attempts in a row lock the address for 15 minutes. A success resets the count. An attempt is counted before its password is checked, so a burst of
-  parallel guesses gets no more than ten checks. Attempts during a lock are not counted.
-
-An admin or owner can **Unlock** a person from the console without making them choose a new
-password. Anyone can lock an address by guessing its password. An unknown address, a wrong
-password and a locked address all get the same answer: "That email and password do not
-match." The form carries a signed double-submit token against login CSRF. Passwords are
-stored as scrypt hashes, and passwords, hashes and link tokens never reach a log line or the
-audit chain.
-:::
-
-An instance whose only sign-in is email and password has no admin to issue the first link.
-The operator prints one for an address listed in `bootstrapOwners`, on the machine where the
-server runs:
+If email and password is the only sign-in, print the first owner's link on the server. The same command lets a locked-out bootstrap owner back in:
 
 ```sh
 docker compose exec server node scripts/password-link.ts --email ana@example.com
 ```
 
-That link behaves like one an owner issued: once, for 7 days and still subject to
-admission. The same command lets a locked-out bootstrap owner back in.
+[Configuration](configuration.md#email-and-password-kind-password) lists every setting.
+:::
+
+::: details How password guessing is slowed, and how passwords are stored
+Ten failed attempts in a row lock the address for 15 minutes. Attempts also count against the `auth` rate limit. Anyone can lock an address by guessing, so an administrator can **Unlock** a person without a new password.
+
+An unknown address, a wrong password and a locked address all get the same answer. Passwords are stored as scrypt hashes. Passwords and link tokens never reach a log or the audit log.
+:::
 
 ### Passkeys
 
-A person with an account can add a passkey as another way in. Passkeys are offered when `instance.baseUrl` is `https` on a host name, or `http://localhost`. A base
-URL that is an IP address turns them off.
+A person adds a passkey in Lolly under **Settings → Workspace → Account security**, then uses **Sign in with a passkey**. A person can have 10 passkeys. Adding or removing one needs a sign-in within the last 10 minutes.
 
-- **Adding one.** In Lolly, **Settings** shows **Account security** for a signed-in member,
-  which opens `/api/auth/security`. Adding or removing a passkey needs a sign-in within the
-  last 10 minutes, or the page asks the person to sign in again first. A person can
-  hold at most 10 passkeys, and the device must verify the user with a screen lock,
-  fingerprint, face or security key.
-- **Signing in.** When passkeys are on, the sign-in page offers **Sign in with a passkey**
-  (`/api/auth/passkeys/login`). The server refuses a passkey that belongs to a disabled
-  account; otherwise it sets an ordinary `lw_session` cookie at the account's current session
-  epoch. A passkey brings no provider groups.
-- **Routes.** `POST /api/auth/passkeys/register/options` and `.../register/verify`,
-  `POST /api/auth/passkeys/authenticate/options` and `.../authenticate/verify`, and
-  `POST /api/auth/passkeys/:id/remove`.
+Passkeys need `instance.baseUrl` to be `https` with a host name, or `http://localhost`. An IP address turns passkeys off.
 
 ::: warning Signing out everywhere leaves a passkey working
-A passkey is a local credential with no provider session, so a provider logout leaves the
-passkey in place. To stop passkey sign-in, disable the account or
-send SCIM `active=false`.
+A sign-out at your identity provider does not remove a passkey either. To stop passkey sign-in, disable the account or send SCIM `active=false`.
 :::
-
-[Set up enterprise identity](enterprise-identity.md#5-operate-and-upgrade) explains how
-passkeys behave during offboarding.
 
 ### Device-code sign-in
 
-A device that cannot run the browser flow, such as the CLI or a native shell against a gated
-instance, signs in with a code:
+The CLI and the apps sign in with a short code:
 
 ::: timeline
-- <!--i:code--> The device asks `POST /api/v1/auth/device` for a short code.
-- <!--i:globe--> The person opens `/activate` in any browser where they are already signed in, and confirms the code.
-- <!--i:check--> The device's next poll collects an ordinary session cookie for that person.
+- <!--i:code--> The device shows a code.
+- <!--i:globe--> The person opens `/activate` in a browser where they are signed in, and enters the code.
+- <!--i:check--> The device is signed in as that person.
 :::
 
-The approving browser session is the only authority. The flow never touches provider
-credentials and works the same over OpenID Connect and the dev provider. Before setting the
-cookie, the server checks the person's admission, invitation and disabled state again, so an
-account closed during the flow gets nothing (`denied`). Codes last ten minutes and work once.
-Pending codes are listed in the console's Fleet view, where an admin can deny one but never
-approve one. Codes are database rows, so any replica answers the poll. High availability needs
-no sticky sessions, and function-only deployments support the flow.
+A code lasts ten minutes and works once. Administrators see waiting codes in the console under **Monitoring > Connected apps**. They can deny a code but cannot approve one.
 
 <!--i:eti-shield-check-->
 ## Who may sign in
 
-`idp.admission` decides whether a person belongs, on every OpenID Connect, GitHub, password and reverse-proxy
-sign-in, after the provider's token (or the password) is verified and **before** an account
-is written. A refused person gets a 403 page and leaves only an `auth.denied` audit row.
+`idp.admission` is checked at every sign-in, before an account is made. An admitted person's email address is on the list, is in a listed domain or has an open invitation.
 
 ```json
 "idp": {
@@ -191,273 +109,125 @@ is written. A refused person gets a 403 page and leaves only an `auth.denied` au
 }
 ```
 
-The checks run in this order, and the first one that applies decides:
-
-1. **A disabled account is refused.** Lolly Work reads every account with the same email, under
-   every provider, so a person disabled under one provider cannot sign in through another,
-   or as a fresh account the lists or an invitation would admit. Re-enable each of their
-   accounts to let them back in.
-2. **Directory pins.** When `hostedDomain` is set, Google's `hd` claim must equal that domain.
-   When `tenantId` is set, Entra's `tid` claim must equal that tenant ID. A mismatch or a missing claim always
-   refuses, whatever the lists say.
-3. **No admission block.** With no `idp.admission`, every verified sign-in is admitted, and
-   production setup shows a warning.
-4. **Unverified email.** An email the provider does not vouch for (below) is refused before
-   the lists are read, so the refusal never reveals whether an address is listed or invited.
-5. **The lists.** An open invitation for the email (while `invitations` is not `false`), the
-   email in `emails`, or its domain in `domains` admits the person. Emails compare
-   case-insensitively. The domain is the part after the last `@`, matched exactly, so
-   `example.com` does not admit `sub.example.com`. An empty policy (`{}`) admits invitations
-   only.
-6. **Partner programmes.** A partner domain that is proved and not paused admits a verified
-   address at that exact domain, and a person who joined a programme through a domain stays
-   admitted while that membership lasts. Both count for new accounts and partner accounts only.
-   An existing staff account is admitted by the steps above or not at all. Both are kept in the database, not in this
-   configuration ([Partner programmes](partner-programmes.md#add-people-by-domain)).
-
-::: note A hostedDomain pin refuses invited people outside it
-With `hostedDomain` set, only accounts in that Google Workspace get past step 2, invited
-people included. To let in people from outside that Workspace, add a second Google registration without
-`hostedDomain` (an `idp.additional` entry) and admit those people by exact `emails` or by
-invitation, never by `domains`.
+::: warning Without idp.admission, everyone your provider verifies gets in
+An empty `{}` admits invited people only. Domains match exactly, so `example.com` does not admit `sub.example.com`.
 :::
 
-The refusal page starts with the workspace name ("Example Studio is invite only"), shows the
-account the person used, and says to sign in with the account the invitation went to or to
-ask an admin. It links to `/api/auth/login?prompt=select_account` so a browser holding
-several accounts can pick another. Behind a proxy the link is left out, because only the proxy
-can switch accounts. With `policy.requests.join` on, a person refused as not invited can also
-[ask to join](invitations.md#asking-to-join). The page never shows which emails or domains
-are listed.
+[Invite people and handle requests](invitations.md) covers invitations and requests to join.
 
-Removing someone from the lists blocks their next sign-in, and the console's disable ends live
-sessions at once ([offboarding](#offboarding-disable-and-revocation)).
+::: details The order of the checks
+The first check that applies decides:
 
-**Invitations** admit one address each, with optional groups and an end date. Inviting,
-invite links and requests to join or for access are on [Invite people and handle
-requests](invitations.md).
+1. **Disabled.** A person disabled under one provider cannot get in through another. Re-enable each of their accounts to let them back in.
+2. **Directory pins.** With `hostedDomain` set, Google's `hd` claim must match. With `tenantId` set, Entra's `tid` claim must match. A missing claim is refused, whatever is in the lists.
+3. **No admission rules.** Every verified sign-in is admitted, and setup shows a warning.
+4. **Unverified email.** Refused before the lists are read, so the answer never reveals who is listed.
+5. **The lists.** An open invitation, an address in `emails` or a domain in `domains`.
+6. **Partner programmes.** A proved partner domain admits new accounts and partner accounts. See [Add people by domain](partner-programmes.md#add-people-by-domain).
 
-### Verified email
+A `hostedDomain` pin also refuses invited people outside that Google Workspace. To admit them, add a second Google entry without the pin and list exact `emails` or send invitations. Do not use `domains` there.
 
-Admission by email, domain or invitation needs an address the provider vouches for. Each
-provider's `emailVerification` says how:
+A refused person sees the workspace name and the account they used, and can choose another account or [ask to join](invitations.md#asking-to-join). The page never shows who is listed. The audit log records `auth.denied`.
+:::
 
-- `claim` (the default): the provider's ID token must carry `email_verified: true`, the
-  boolean. The string `"true"` does not count, and a missing claim is not verified.
-- `trusted`: every email this provider sends counts as verified. Use it only for a provider
-  pinned to your own directory that omits the claim, such as Entra single-tenant with
-  `tenantId` set.
+::: details Verified email
+Admission by address needs an email that the provider confirms. `emailVerification` has two settings for each provider:
 
-`email_verified` vouches only for the `email` claim. When `claimMap.email` points
-at another claim (`preferred_username`, `upn`), the mapped value counts as verified only when
-it equals the `email` claim. Otherwise the address is unverified under `claim`, and you must
-choose `trusted` on purpose for a provider whose usernames you control. A reverse proxy is the
-authority for the address it sends, so proxy sign-ins count as verified.
+- **`claim`** (default): the ID token must have `email_verified: true` as a boolean. The text `"true"` and a missing claim both count as unverified.
+- **`trusted`**: every address from this provider counts as verified. Use this only for a provider pinned to your own directory, such as Entra with `tenantId` set.
 
-### Bootstrap owners
+If `claimMap.email` points at another claim, such as `upn`, the address counts as verified only when it equals the `email` claim. Addresses from a reverse proxy count as verified.
+:::
 
-A provider such as Google sends no groups, so nobody could reach the owner role.
-`idp.bootstrapOwners` lists the emails that get the owner group when their account is first
-created: the first name in `roleGroups.owner`, or the literal `owner`.
+::: details Bootstrap owners
+`idp.bootstrapOwners` lists the addresses that become owners when their account is first made. Use this when your provider sends no groups, as with Google.
 
-- It applies only to an admitted person with a verified email.
-- The group is stored in local membership, and an owner may remove it later; later sign-ins
-  do not restore the group.
-- Each grant writes an `auth.bootstrap-owner` audit row.
-- Every bootstrap owner must be admitted by `emails` or `domains`, and the server refuses a
-  configuration where one is not. That check reads the lists only: a `hostedDomain` or
-  `tenantId` pin can still refuse the owner's account, so check that the owner passes every
-  pin on the provider they will use.
-
-Once real owner groups exist, empty the list.
+- The person must have a verified email and be admitted by `emails` or `domains`. The server refuses a configuration where one is not.
+- A `hostedDomain` or `tenantId` pin can still refuse an owner, so check that the address passes.
+- An owner can remove the group later, and later sign-ins do not restore the group.
+- Empty the list once you have other owners.
+:::
 
 ::: details Audit actions for sign-in and admission
-- `auth.denied`: actor `anonymous`; payload `provider`, `idp`, `reason` and the lowercased
-  `email`. Reasons are `not-invited`, `email-unverified`, `hosted-domain`, `tenant` and
-  `disabled`. A refused device sign-in has provider `device` and reason `not-admitted`. A
-  refusal that came from an invite link adds `invitationId`.
-- `auth.login`: carries `admittedVia` (`email`, `domain`, `invitation` or `linked`) whenever a
-  policy admitted the person. `provider` is `oidc` for an OpenID Connect provider, or `github`,
-  `password`, `passkey`, `proxy`, `device` or `dev`.
-- `auth.failed`: a GitHub sign-in that could not finish (see the [GitHub
-  recipe](identity-providers.md#github)).
-- `auth.bootstrap-owner`: payload `idp` and `group`.
-- `auth.password.link.issue`, `auth.password.link.refused`, `auth.password.set`,
-  `auth.password.fail`, `auth.password.locked`, `auth.password.unlock` and
-  `auth.password.remove`.
+- `auth.login` records the method, and in `admittedVia` whether an address, a domain, an invitation or a linked sign-in admitted the person.
+- `auth.denied` records the email and a reason: `not-invited`, `email-unverified`, `hosted-domain`, `tenant`, `disabled`, `not-admitted` or `session-max`.
+- `auth.failed` is a [GitHub](identity-providers.md#github) sign-in that could not finish.
+- `auth.bootstrap-owner` records the group that was given.
+- `auth.password.link.issue`, `auth.password.link.refused`, `auth.password.set`, `auth.password.fail`, `auth.password.locked`, `auth.password.unlock` and `auth.password.remove`.
 - `auth.passkey.add` and `auth.passkey.remove`.
-- Invitations and requests write `invite.*` and `access.*` rows, listed in [Invite people and
-  handle requests](invitations.md#audit-actions-for-invitations-and-requests).
+- [Invitations and requests](invitations.md#audit-actions-for-invitations-and-requests) have their own actions.
 :::
 
 <!--i:eti-clock-->
 ## Session length and renewal
 
-A member session lasts `policy.sessionTtlHours`. With `policy.sessionMaxHours` set, a person
-who keeps working is not sent back to sign in when the session ends:
-
-::: timeline
-- <!--i:usercheck--> **Sign in.** The cookie records `authAt`, when the sign-in that started its chain happened.
-- <!--i:pentool--> **Keep working.** Past half its lifetime, the next qualifying request gets a fresh cookie for another `sessionTtlHours`, with the same `authAt`.
-- <!--i:clock--> **Reach the cap.** No renewal reaches past `authAt + sessionMaxHours`. The last one is cut short.
-- <!--i:lock--> **Sign in again.** After the cap, the person starts a new chain.
-:::
-
-`sessionMaxHours` is optional. When absent, it equals `sessionTtlHours` and nothing is
-renewed. It must be at least `sessionTtlHours` and at most 720. A typical setting keeps the session short and the cap at a few days, for example `sessionTtlHours: 12` with `sessionMaxHours: 72`. A typical setting is
-`sessionTtlHours: 12` with `sessionMaxHours: 72`.
+A session lasts `policy.sessionTtlHours`, 12 hours by default. To keep active people signed in for longer, set `policy.sessionMaxHours` too. For example, 12 and 72 let someone who keeps working stay signed in for three days.
 
 ::: details The renewal rules in detail
-- Qualifying requests are every API write, and reads of the documents the apps poll:
-  `GET /api/auth/session`, `GET /api/v1/org-config` and `GET /api/v1/inbox`. Their responses
-  are private and never kept by a shared cache, which a `Set-Cookie` must not reach. Pages,
-  assets and other reads never renew.
-- A cookie minted before `authAt` existed counts from its sign-in time, which every sign-in
-  but the dev provider's records, or else from when it was issued.
-- A renewal that would add less than a minute is skipped.
-- Each renewal asks again what a sign-in would: the account must be enabled, the cookie must
-  be at the account's current session epoch, and the person must still be admitted (the
-  lists, or an invitation that is not revoked). A revoked, disabled or no longer admitted
-  person gets no new cookie, so their session ends when the current cookie does, or at once
-  for a disable or an epoch bump.
-- A renewal is not a sign-in: the time of the last completed sign-in, which passkey changes
-  ask for, does not move.
-- Nothing else starts a new chain without a sign-in. A device approved at `/activate` gets a
-  cookie in the approving browser's chain, ending no later than `authAt + sessionMaxHours`.
-  Once the approving chain has reached its cap the device is refused (`denied`, audited as
-  `auth.denied` with `reason: 'session-max'`).
-- With renewal off, a device approved at `/activate` gets only the approving browser's
-  remaining time, at most `sessionTtlHours` from its sign-in. A CLI or desktop sign-in
-  approved late in a browser session therefore ends sooner; signing in again in the browser
-  first gives it the full lifetime.
-- Removing one of your own sign-ins ends every session you hold and keeps the browser you
-  acted from signed in, with a cookie in the same chain and cut the same way.
+- `sessionMaxHours` must be at least `sessionTtlHours` and at most 720. Without this setting, sessions are never renewed.
+- Past half its lifetime, a session in use gets a fresh cookie. No renewal goes past `sessionMaxHours` after the sign-in.
+- Every API write renews a session, and so do the three reads the apps repeat: `GET /api/auth/session`, `GET /api/v1/org-config` and `GET /api/v1/inbox`. Opening a page or an asset does not.
+- Each renewal checks again that the account is enabled and still admitted.
+- A device approved at `/activate` ends no later than the browser session that approved the code. Sign in again in the browser first to give the device the full time.
+:::
+
+::: details Cookies and tokens
+| Person | Cookie | Lasts |
+|---|---|---|
+| Member | `lw_session` | `policy.sessionTtlHours`, renewed up to `policy.sessionMaxHours` |
+| Guest | `lw_guest` | the time left on the guest link |
+
+Cookies are `HttpOnly` and `SameSite=Lax`, and `Secure` when `instance.baseUrl` uses https. A member session wins when a browser has both. A session is a signed token. Lolly Work keeps no list of live sessions, only a list of revoked ones.
 :::
 
 <!--i:eti-link-->
 ## One person, several sign-ins
 
-One account can have several sign-ins, such as Google and GitHub, with the same projects,
-groups, inbox and role. Each sign-in is an identity (one provider subject, such as
-`github:4242`). `user_identities` (migration 0039) links each identity to one account. The session cookie always identifies the account's own `users.sub`, the
-subject it was created with, whichever sign-in was used.
+One account can have several sign-ins, such as Google and GitHub, with the same projects, groups and role. People add another sign-in from their profile. An administrator can see and remove sign-ins on the person's page in **People**.
 
-**How a sign-in finds its account.** After the provider proves who the person is, and before
-anything is written, the server looks in this order and stops at the first answer:
-
-1. an identity row for this subject;
-2. an account created with this subject before identities were recorded (the identity row is
-   written now);
-3. when the provider links by email and confirmed the address, exactly one account that
-   already holds a confirmed identity with the same address. The new identity joins that account, and
-   the audit log records `identity.link` with `via: "email"`;
-4. otherwise a new account, created with this subject.
-
-Step 3 has two guards:
-
-- When two or more accounts hold that address, nothing is linked. The sign-in gets an account
-  of its own, and the log records `identity.link-ambiguous` with the number of candidates so
-  an owner can sort it out.
-- When every confirmed identity holding the address came through a provider pinned to a
-  directory (`hostedDomain` or `tenantId`), only a provider with the same pin may join that account.
-  The pin ties the account to the organisation's directory. GitHub never checks a verified
-  address again, so a former holder of a reassigned mailbox could
-  still present that address there. Such a sign-in gets an account of its own, the log records
-  `identity.link-held` with `reason: "pinned"`, and the person can still add it by hand.
-
-Admission still runs before any write, and a sign-in linked to a disabled person is refused.
-When a linked sign-in's own address is not on the admission lists, the person is admitted on
-their own standing: their account's email must pass the lists, the provider's pins still
-apply, and `auth.login` records `admittedVia: "linked"`. That standing lasts only while the
-account's own sign-in has been used within `idp.linkedStandingDays` (default 30). After that,
-a person deleted at their work provider can no longer get in through a linked personal
-sign-in.
-
-A sign-in that is not the account's own leaves the account's name and email unchanged.
-Provider groups are kept per sign-in, and the account carries the groups of every sign-in used
-within `idp.linkedStandingDays`. A GitHub sign-in therefore neither clears a work provider's
-groups nor keeps them alive. When the work provider drops a group, the next sign-in there
-removes that group. When the work sign-in goes unused for the window, its groups lapse. A sign-in added
-by hand asserts no groups until its first real sign-in.
-
-**Which providers link by email.** Per provider, `linkByEmail` decides:
-
-- additional providers default to `false`;
-- the primary defaults to `true` under `claim` and `false` under `trusted`;
-- an explicit setting overrides those defaults;
-- owner and admin accounts never join by email;
-- a trusted provider enabled for linking still needs a `hostedDomain` or `tenantId` pin.
-
-An identity's verified address is recorded whatever its provider's linking preference, but
-automatic linking needs that provider's permission. Trusted verification accepts a missing
-claim, never an explicit negative or malformed one.
-
-```json
-"additional": [
-  { "id": "github", "kind": "github", "clientId": "Iv1.abc", "displayName": "GitHub",
-    "clientSecretRef": "LW_IDP_GITHUB_SECRET" },
-  { "id": "entra", "issuer": "https://login.microsoftonline.com/<tenant>/v2.0",
-    "clientId": "...", "displayName": "Microsoft", "emailVerification": "trusted",
-    "tenantId": "<tenant>", "linkByEmail": false }
-]
-```
-
-**Adding a sign-in by hand.** A signed-in person opens
-`GET /api/auth/link?idp=<id>&returnTo=<path>`. Lolly Work runs that provider with the account
-picker, since the browser is often still signed in to the linked account. It links the
-returned identity to the current account, whatever its email. The same session
-must start and finish the link, and a link never starts a new session. An
-identity that already belongs to someone else is refused with a 409 page and an
-`identity.link-refused` audit row. A new link writes `identity.link` with `via: "self"`.
-
-**Seeing and removing sign-ins.** `GET /api/v1/me/identities` lists the person's own sign-ins
-(`idp`, `displayName`, `email`, `emailVerified`, `linkedAt`, `lastLoginAt`, `canUnlink` and a
-`subjectHash`, the first 16 hex characters of the SHA-256 of the subject, so a raw provider
-subject never leaves the server). It also lists the sign-ins the instance offers, each with
-its `linkPath`.
-
-- `DELETE /api/v1/me/identities/<idp>/<subjectHash>` removes one and answers 204.
-- Two are never removed: the sign-in the account was created with (409 `ACCOUNT_SIGN_IN`) and
-  the last one (409 `LAST_SIGN_IN`).
-- Admins and owners see anyone's sign-ins at `GET /api/v1/users/<id>/identities` and in each
-  person's detail on the console's People view. Removing one there
-  (`DELETE /api/v1/users/<id>/identities/<idp>/<subjectHash>`) needs `grant.edit`, and an
-  owner's sign-ins are owner-only.
-- Each removal writes `identity.unlink` with `by: "self"` or `"admin"` and
-  `sessionsRevoked: true`. Every session carries the account's own subject, so a removal ends
-  every session of the account, as **Sign out on all devices** does. A person removing their
-  own sign-in gets a fresh session on the device they used.
-- A removed identity whose provider links by email and confirms a matching address joins the
-  same person again at its next sign-in. To keep one out for good, set `linkByEmail: false`
-  on that provider or disable the account.
-
-An invitation is accepted by whichever account signs in with the invited address, including
-an existing account that reaches it through a newly linked sign-in. Adding a sign-in from the
-profile accepts the invitation at once when that provider vouches for the invited address and links by
-email (`invite.accept` with `via: "link"`).
-
-::: details Accounts from before migration 0039
-**Upgrading.** Migration 0039 writes one identity row per existing account from `users.sub`
-(the provider is the prefix before the first `:`, or `primary` when there is none), with the
-email marked unconfirmed. Nothing links by email to a backfilled row until that person signs
-in again through the same identity and the provider confirms the address.
+::: figure work-identity-two-questions
+The provider proves who someone is; Lolly Work decides whether they belong, then links the account and starts a session.
 :::
 
+::: details How a sign-in finds its account
+Lolly Work stops at the first match:
+
+1. The sign-in is already linked to an account.
+2. An older account was made with this sign-in.
+3. The provider links by email, and one account already has the same confirmed address. The audit log records `identity.link`.
+4. Otherwise a new account is made.
+
+If two accounts have the same address, nothing is linked and the audit log records `identity.link-ambiguous`. An account pinned by `hostedDomain` or `tenantId` accepts only a provider with the same pin, and a refusal is recorded as `identity.link-held`. The person can still link the sign-in from their profile.
+
+`linkByEmail` turns email linking on or off for each provider. The default is off for additional providers, on for the main provider with `claim` and off with `trusted`. Owner and administrator accounts never join by email. A `trusted` provider also needs a pin.
+:::
+
+::: details How long a linked sign-in keeps working
+A linked sign-in keeps working while the account's main sign-in was used within `idp.linkedStandingDays`, 30 by default. After that, a person removed at your identity provider cannot get in through a personal account they linked earlier.
+
+Groups are kept for each sign-in. The account has the groups of every sign-in used within the same number of days. A linked sign-in never changes the account's name or email.
+:::
+
+::: details Removing a sign-in
+- Two sign-ins cannot be removed: the one the account was made with (`409 ACCOUNT_SIGN_IN`) and the last one (`409 LAST_SIGN_IN`).
+- Removing one ends every session of the account. A person who removes their own stays signed in on the device they used.
+- An administrator needs `grant.edit`, and only an owner can remove an owner's sign-in.
+- If the provider links by email, the same sign-in joins the account again next time. To prevent that, set `linkByEmail: false` or disable the account.
+- The audit log records `identity.unlink`. A sign-in that belongs to someone else is refused with `409` and recorded as `identity.link-refused`.
+
+[API reference](api.md#sign-in-and-sessions) lists the routes.
+:::
+
+::: details Accounts from before migration 0039
+The upgrade links each existing account to the sign-in it was made with, and marks the email as unconfirmed. Nothing joins that account by email until the person signs in again and the provider confirms the address.
+:::
+
+<a id="groups-role"></a>
+
 <!--i:eti-users-->
-## Groups → role
+## Groups and roles
 
-Groups arrive from the provider claim that `groupsClaim` points at. The console can add
-**local groups** on top, for structure your directory does not model:
-
-```
-GET/POST /api/v1/groups              # list / create a local group
-DELETE   /api/v1/groups/:name
-PUT      /api/v1/users/:id/local-groups
-```
-
-The effective group set is the union of provider and local groups. With no explicit mapping,
-the highest literal `owner`, `admin`, `approver` or `author` group wins, otherwise `member`.
-Map your own group names without renaming directory groups:
+A person's groups decide their role. Groups come from your provider's `groupsClaim`, and you can add **local groups** in the console. Map your own group names in `idp.roleGroups`:
 
 ```json
 "idp": {
@@ -471,98 +241,51 @@ Map your own group names without renaming directory groups:
 }
 ```
 
-- The order is owner, admin, approver, author, member, viewer; the highest match wins.
-- Omitted high roles keep their literal defaults, and an explicit empty array turns that
-  mapping off.
-- Names are exact, case sensitive and may contain commas. Duplicate assignments and wildcard
-  names are refused.
-- Existing accounts resolve roles from the current mapping on authenticated reads, including
-  directory paging.
-- Local group editing can grant any mapped role and is an audited administration action.
-- Additional providers namespace subjects, not groups, so give groups distinct names if
-  authority differs.
+The highest match wins, in this order: owner, admin, approver, author, member, viewer. Someone with no match is a member. [Roles and grants](permissions.md) lists what each role can do.
 
-[Customer setup](customer-setup.md) validates mappings, previews the intended owner,
-generates deployment files and requires a real owner sign-in before its preview API removes
-an enabled development login. It also checks installed OpenID Connect discovery and matches
-retained SCIM creation and sign-in events by durable subject and account ID, without
-displaying tokens.
+::: details Rules for group names
+- Without a mapping, groups called `owner`, `admin`, `approver` and `author` give those roles. An empty list turns that role's mapping off.
+- Names are exact and case sensitive, and may contain commas. Duplicates and wildcards are refused.
+- A changed mapping applies to existing accounts at their next request.
+- Anyone who can edit local groups can give any mapped role. Each change is audited.
+- Groups with the same name from two providers count as one group. Use different names if they should have different access.
 
-Governance also targets people by group: overlay visibility, approval-chain eligibility,
-provider exposure and grant principals (`group:<name>`) all read groups. What
-each role may do is in [Roles and grants](permissions.md).
+[Customer setup](customer-setup.md) checks a mapping and shows the intended owner before you deploy.
+:::
 
 <!--i:eti-lock-->
 ## Offboarding, disable and revocation
 
-![The People directory: every signed-in member with role, groups and instant lockout](shots/people-directory.svg)
+**Disable access** stops a person at once. Every session ends on its next request, and links they shared stop working (`410 LINK_MAKER_DISABLED`). Enable the account again and the links work again. SCIM `active=false` does the same.
 
-Disabling someone is instant and ends their sessions:
+To revoke a person's links and tokens for good, use the offboarding step in [Account data controls](account-lifecycle.md). Project transfer and personal data are covered there too. The last active owner cannot be disabled.
 
-```
-POST /api/v1/users/:id/disabled     # { disabled: true }   (or SCIM active=false)
-```
-
-`resolveMember` rejects a disabled account on every request, and disabling also bumps the
-person's **session epoch**, a counter each session token carries from when it was minted. A
-token minted before the bump is refused from that moment, so every live session of the
-disabled person ends on its next request. SCIM `active=false` does the same. The share,
-embed, download and collection links the person made stop serving at the same moment
-(`410 LINK_MAKER_DISABLED`) and serve again if the account is re-enabled. Their guest links
-already stop with the inviter. The bounded offboarding
-operation, which revokes the person's links and tokens for good, is in [Account data
-controls](account-lifecycle.md). Both preserve another active owner.
-
-Every way a session can end:
-
+::: details Every way a session can end
 | Action | Ends | Who |
 |---|---|---|
-| **Disable access**, or SCIM `active=false` | every session of the person, at once | admin (console) or your provider (SCIM) |
-| **Sign out on all devices** (`POST /api/v1/me/revoke-sessions`) | every session you hold, in any browser or app | the person themselves |
-| **Signed in on**, in the console (`POST /api/v1/me/sessions/:id/end`) | one browser or app you chose, from the release after %work{version} | the person themselves |
-| End one session (`POST /api/v1/users/:id/sessions/:session/end`, `grant.edit`, or `lw users end-session`) | one browser or app another person is signed in on, from the release after %work{version} | admin |
-| Admin revoke (`POST /api/v1/users/:id/revoke-sessions`, `grant.edit`) | every session of another person, without disabling them | admin |
-| Sign out (`POST /api/auth/logout`) | this browser's session chain and any guest cookie | the person |
-| Provider back-channel logout | the sessions from one provider session (`sid`) | your provider ([setup](enterprise-identity.md#2-register-the-client)) |
-| Session expiry | the session, at `sessionTtlHours`, or the cap with renewal | automatic |
+| **Disable access**, or SCIM `active=false` | every session of the person | administrator or your provider |
+| **Sign out everywhere** on a person in the console | every session of the person, who may sign in again | administrator with `grant.edit` |
+| **Sign out everywhere** in Lolly, under **Settings → Workspace** | every session of your own | the person |
+| **Signed in on**, in the console, or `lw users end-session` | one browser or app, from the release after %work{version} | the person, or an administrator |
+| **Sign out** | this browser's session | the person |
+| Provider back-channel logout | the sessions from one provider sign-in | your provider ([setup](enterprise-identity.md#2-register-the-client)) |
+| Expiry | the session | automatic |
 
-- **Sign out on all devices** accepts only the person's own session cookie. A service token or
-  an agent acting for someone gets `401`. It allows five calls an hour per person
-  (`429 RATE_LIMITED`, `retry-after`), clears this browser's cookies as sign-out does
-  (`204`), and is audited as `user.sessions.revoked` with the person as both actor and
-  subject and payload `{ self: true }`. The admin route writes the same action without that
-  marker.
-- Replaying a signed-out cookie cannot restore access. Renewals carry the same revocation id.
-  Older cookies use a token-specific fallback carried into renewal, which leaves other device
-  sessions active. Revocation markers stay in the logout store for 31 days, longer than the
-  30-day maximum session chain.
-- A group or role change is **immediate for API authorization**: `requireAction` reads the
-  live account on every request and ignores the role in the cookie. Only the role a shell's
-  own token *claims* waits for the next mint, and lowering `policy.sessionTtlHours` shortens
-  that window.
-- An admin cannot end one chosen session of another person, only all of them.
+The routes for one browser or app are `POST /api/v1/me/sessions/:id/end` and `POST /api/v1/users/:id/sessions/:session/end`.
 
-Ownership transfer, retained content and personal-data review are separate actions in
-[Account data controls](account-lifecycle.md).
+A person can use **Sign out everywhere** five times an hour. Agents and service tokens cannot use that route. Copying an old cookie back does not restore access.
+
+A changed group or role applies to the next API request. The role shown in an open app can be out of date until its session renews.
+:::
 
 <!--i:eti-user-check-->
 ## Guest sessions
 
-A guest-edit link admits someone with no account. The server sets an `lw_guest` cookie scoped
-to that link's tool, and its session when the link identifies one, for whatever remains of
-the link's lifetime. Guests carry the `guest` role, which grants nothing by default. Their
-access comes only from the link. `policy.guestLinks.maxTtlHours` caps the lifetime, and
-`guestLinks.enabled: false` refuses new guest links.
+A guest link admits someone without an account to one tool or document, until the link expires. `policy.guestLinks.maxTtlHours` limits how long, and `guestLinks.enabled: false` refuses new guest links. The guest role gives no other access.
 
-A guest link can also offer the workspace's own sign-ins, so that a visitor makes an account
-instead ([one link for many people](invitations.md#one-link-for-many-people)).
-
-How a guest joins is in [Share renders and links](sharing.md#guest-links-in-a-browser), and
-what a guest can do in a live room is in [Roles and grants](permissions.md#guest-write-authority).
+[Guest links in a browser](sharing.md#guest-links-in-a-browser) covers how a guest joins, and [Guest write authority](permissions.md#guest-write-authority) covers what they can do.
 
 <!--i:eti-cpu-->
 ## Machine credentials
 
-Your provider's SCIM connector and your automation sign in with bearer tokens, not cookies.
-Both are owner-minted, shown once and stored as hashes. [SCIM provisioning and service
-tokens](enterprise-identity.md#machine-credentials) cover minting, expiry, rotation and scope.
+SCIM connectors and automation use bearer tokens. An owner makes each token. It is shown once and stored as a hash. [SCIM provisioning and service tokens](enterprise-identity.md#machine-credentials) covers expiry, rotation and scope.

@@ -11,7 +11,7 @@ You approve every request, and the desktop app does the same jobs without the ex
 <!--i:eti-checklist-->
 ## Before you install
 
-Without the extension, **Lolly URL Screenshot** still opens and you can compose a shot. A note at the top of the tool's controls says what is missing.
+Without the extension, **Lolly URL Screenshot** still opens and you can compose a shot. A note at the top of the tool's controls explains what is missing.
 
 ![The URL Screenshot tool's note offering the extension, shown when capture to file has no host to run on](/t/url-shot?url=%2F%23%2Ftool%2Furl-shot&width=1440&height=900&dpi=192&waitMs=2400&walker=1&format=svg&cropSelector=%23capture-hint-notice&dark=1&filename=exp-url-shot-notice)
 
@@ -33,7 +33,7 @@ Every control works without the extension: the target URL, the scroll depth, the
 ::: details For a local development server, or the source folder
 For a local development server, run `pnpm run pack:chrome-extension:dev` and load `dist/chrome-extension-dev` instead. That package also accepts `http://localhost:5173` and has **Development** in its name.
 
-Loading the `shells/chrome-extension/` folder itself also works for PNG screenshots. That folder has no page walk, which the packaging step builds in. An SVG from that folder holds a screenshot, not shapes.
+Loading the `shells/chrome-extension/` folder itself also works for PNG screenshots. That folder has no page walk, which the packaging step builds in. An SVG from that folder contains a screenshot, not shapes.
 :::
 
 <!--i:eti-link-->
@@ -55,13 +55,13 @@ Adding an address lets that site ask. Every request still opens the approval win
 
 ![The Lolly tab asks for one page and you press Approve once in the extension's approval window. A background tab opens, reads the page and closes. Then the Lolly tab gets the result.](/info/diagrams/concepts/extension-request.svg)
 
-1. **Lolly asks.** A small script tells Lolly the extension is present, so a capture or a page reading can start with no further setup.
+1. **Lolly asks.** A small script lets Lolly detect the extension, so a capture or a page reading can start with no further setup.
 2. **You approve.** The extension opens its own **Approve page request** window. It shows the requesting site, whether it wants a screenshot or the page contents, and the page address. Nothing is read until you press **Approve once**. **Cancel**, or closing the window, ends the request.
 3. **Chrome asks once per site.** The first time you approve a request for a site, Chrome also asks whether the extension may access that site. Chrome keeps that access once you allow it, but every later request still needs its own **Approve once**.
 4. **The page is read in a background tab.** The extension opens the target page in a background tab, captures it through the DevTools Protocol (the same `Page.captureScreenshot` the desktop app uses), closes the tab and hands the result back to the Lolly tab that asked.
 
 ::: details How an SVG capture works
-For an **SVG**, the extension walks the page instead of taking a picture of the screen. A script packaged with the extension reads the page's layout in the background tab and turns the page into shapes and outlined text. The file stays sharp at any size and every part stays editable. Pictures on the page stay pictures. Anything the page draws with a canvas, a video or an effect SVG cannot express is copied from a screenshot of the same moment. Lolly checks the result against that screenshot. When the two differ too much, the SVG holds the screenshot instead.
+For an **SVG**, the extension walks the page instead of taking a picture of the screen. A script packaged with the extension reads the page's layout in the background tab and turns the page into shapes and outlined text. The file stays sharp at any size and every part stays editable. Pictures on the page stay pictures. Anything the page draws with a canvas, a video or an effect SVG cannot express is copied from a screenshot of the same moment. Lolly checks the result against that screenshot. When the two differ too much, the SVG contains the screenshot instead.
 
 To outline the text in the page's own typeface, the extension hands Lolly the font files the page loaded. Chrome does not keep a font's bytes where an extension can read them, so the extension asks the page for each font again. Your browser usually answers from its cache, and the page's own security policy still applies to that request.
 :::
@@ -92,7 +92,7 @@ Pasting an address only fills in the field. Nothing is read until you start the 
 <!--i:eti-lock-->
 ## Permissions
 
-The extension's `manifest.json` declares four permissions, plus site access that it asks for one site at a time. It sets `minimum_chrome_version: 111`, and the current version is 0.6.0.
+The extension's `manifest.json` lists four permissions, plus site access that it asks for one site at a time. It sets `minimum_chrome_version: 111`, and the current version is 0.6.0.
 
 | Permission | What it is for | When it is granted |
 |---|---|---|

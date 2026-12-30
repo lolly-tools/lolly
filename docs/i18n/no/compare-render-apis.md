@@ -1,8 +1,8 @@
 # Lolly og API-er for gjengivelse
 
-_Sist sjekket: 5. november 2026._
+Lolly lager bilder fra maler på din egen datamaskin, i CI eller på en server du har kontroll over. Du kan bruke Lolly i stedet for et vertet API som Bannerbear eller Placid. [Bytt fra et vertet render-API](/info/work-move-from-render-api.html) har stegene.
 
-Hvis du genererer bilder fra maler gjennom et API, sier denne siden hva som endres når du kjører den produksjonen på din egen enhet, i CI eller på en server du kontrollerer. [Flytt fra et vertsbasert API for gjengivelse](/info/work-move-from-render-api.html) viser trinnene.
+_Sist sjekket: 5. november 2026._
 
 <!--i:eti-award-->
 ## Hva vertsbaserte API-er for gjengivelse gjør bedre
@@ -19,11 +19,11 @@ Hvis det er ordningen du ønsker, er disse tjenestene et godt valg.
 <!--i:eti-home-->
 ## Hva egen drift gir deg
 
-- **Innholdet ditt blir på systemene dine.** Inndata, ressurser og utdata ligger på infrastruktur du har valgt. Gjengivelse på en enhet eller i CI trenger ingen tjeneste.
-- **Reglene ligger i verktøyet.** Farger, skrift, logoer og låste inndata kommer fra [designsystemet](/info/brand-studio.html) ditt, så den som kaller verktøyet, kan bare endre det du tillater. [Lolly Work](/info/compare.html#what-runs-where) håndhever verktøysynlighet og inndatapolicyer for hver forespørsel.
-- **Det samme verktøyet overalt.** Et verktøy gjengir fra de samme inndataene på en bærbar datamaskin, i en CI-jobb eller på en server. Folk kan redigere det samme verktøyet i appen.
-- **Dokumentasjon du har kontroll over.** [Gjengivelseskvitteringer](/info/work-renders.html#evidence-and-identity), et revisjonsspor og Content Credentials der du konfigurerer en signeringsidentitet.
-- **Åpen kildekode og ingen forbruksmåling.** Du kjører koden og betaler bare for din egen infrastruktur.
+- **Innholdet ditt blir på systemene dine.** Felt, ressurser og ferdige filer lagres på infrastruktur du har valgt. Gjengivelse på en enhet eller i CI trenger ingen tjeneste.
+- **Reglene er i verktøyet.** Farger, skrifter, logoer og låste felt kommer fra [designsystemet](/info/brand-studio.html) ditt, så den som kaller verktøyet, kan bare endre det du tillater. [Lolly Work](/info/compare.html#what-runs-where) bruker reglene for synlige verktøy og felt på hver forespørsel.
+- **Det samme verktøyet overalt.** Et verktøy gjengir fra de samme feltene på en bærbar datamaskin, i en CI-jobb eller på en server. Folk kan redigere det samme verktøyet i appen.
+- **Dokumentasjon du beholder.** [Gjengivelseskvitteringer](/info/work-renders.html#evidence-and-identity), et revisjonsspor og Content Credentials der du setter opp en signeringsidentitet.
+- **Åpen kildekode og ingen måler.** Du kjører koden og betaler bare for din egen infrastruktur.
 
 Du tar på deg arbeidet disse tjenestene gjør for deg. En varig server trenger en vedvarende database og lagring av utdata. Verktøy som trenger en nettleser, trenger Chromium-arbeideren. [Installer Lolly Work](/info/work-install.html) beskriver begge deler.
 

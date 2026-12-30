@@ -60,7 +60,7 @@ Lolly legger gjenbrukbare merkevareregler i verktøyet: farger, skrifter, utfall
 
 Å sjekke et verktøy én gang gjør gjentakbar produksjon enklere, fordi hvert resultat arver layoutreglene. Tekst, opplastede bilder og bruksrettigheter kan fortsatt trenge en sjekk, og Lolly Work tilbyr delte kataloger og godkjenningstrinn for det. For det kreative teamet er verktøyet et rekkverk: du bidrar fortsatt med dataene, teksten og bildet, og verktøyet holder hvert resultat innenfor merkevareprofilen.
 
-![Hele jobben til produsenten: skriv ordene. Typografi, farge og avstand ble bestemt da verktøyet ble laget](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DHello&width=1440&height=900&dpi=192&waitMs=2000&walker=1&format=svg&filename=aud-rules-in-the-tool)
+![Verktøyet Wordmark med Form skrevet i tekstfeltet og det ferdige rosa navnetrekket ved siden av kontrollene](/t/url-shot?url=%2F%23%2Ftool%2Fwordmark%3Ftext%3DForm%26weight%3D700%26size%3D320%26tracking%3D-10%26style%3Daccent-dot%26color%3D%257Bcolor.semantic.primary%257D%26accent%3D%257Bcolor.semantic.secondary%257D%26_themes%3D%257B%2522%2522%253A%2522light%2522%252C%2522colourway%2522%253A%2522spring%2522%257D&width=1240&height=640&dpi=192&waitMs=2000&walker=1&format=svg&css=%23emoji-section%2C%23sidebar-utils%7Bdisplay%3Anone%21important%7D.stage-kit%2C.stage-nav%2C.edge-dock-collapse%2C.panel-grip%2C.history-controls%2C.tool-search-btn%7Bdisplay%3Anone%21important%7D&filename=aud-rules-in-the-tool)
 
 Tre forskjeller til:
 
@@ -75,7 +75,9 @@ Dristig design overlever rekkverkene. Dette bykartet i plakatkvalitet har ekte v
 <!--i:eti-stamp-->
 ## Innover probabilistisk, skaler deterministisk
 
-De fleste salgspresentasjoner om «kreativ AI» plasserer modellen på feil side av et gammelt skille. Skrivere og illuminatører slo fast hvor det går. Du arbeider fritt med skissen, der alt kan prøves og ingenting er fastlagt. Så går du til trykkpressen, som fastlegger. Kunsten lå i skissene, og pressen spredte den, og det trykte arbeidet var til å stole på fordi pressen holdt løftet sitt for hvert avtrykk.
+**Lolly sparer tid, oppmerksomhet og tokener.** En AI-modell kan hjelpe med den første filen, og et verktøy lager resten uten.
+
+De fleste som selger «kreativ AI», setter modellen på feil side av en gammel grense. De som skrev og illustrerte bøker for hånd, fant ut hvor den går. Du arbeider fritt med skissen, der alt kan prøves og ingenting er bestemt. Så går du til trykkpressen, og der er det bestemt. Kunsten lå i skissene, pressen spredte den, og du kunne stole på det trykte fordi hvert avtrykk var likt.
 
 Lolly er pressen. Bruk hva du vil til ideene, en modell, en designer eller en grov skisse, men i det øyeblikket en idé skal bli mange filer, går den gjennom noe som gjengir likt hver gang, fra inndata alle kan lese tilbake. Sammenligningen ovenfor handler egentlig om hvem som gjør det fastlagte trinnet gjentakbart.
 
@@ -84,12 +86,12 @@ Lolly er pressen. Bruk hva du vil til ideene, en modell, en designer eller en gr
 <!--i:eti-tag-->
 ## Gratis for alltid
 
-**Hvis det gjengis på enheten din, er det gratis for alltid.** Motoren, skallene, verktøyene og formatene har åpen kildekode, og en utgitt versjon kan ikke trekkes tilbake. Lolly Work har også åpen kildekode. En organisasjon betaler for infrastrukturen og driften den velger, uten programvarelisensavgift per bruker eller gjengivelse ved egen drift. [Spørsmål & svar](/info/faq.html) forteller historien bak løftet.
+**Gjengis det på enheten din, er det gratis for alltid.** Motoren, skallene, verktøyene og formatene er åpen kildekode, og en versjon som er utgitt, kan ikke trekkes tilbake. Lolly Work er også åpen kildekode. En organisasjon betaler for infrastrukturen og driften den velger, uten lisensavgift per bruker eller gjengivelse når den drifter selv. [Spørsmål og svar](/info/faq.html) har bakgrunnen.
 
 <!--i:eti-map-pin-->
 ## Hvor innholdet ditt ligger
 
-Kreativt arbeid i Lolly kan kjøre på maskinvare du eier, og designtokener, skrifter, logoer og verktøy er filer du kan beholde. Med Lolly Work ligger delte prosjekter, ressurser, policy og revisjonsposter i lagring organisasjonen din konfigurerer. [Tillit](/info/trust.html) forklarer hvorfor det betyr noe, og [Personvernerklæringen](/info/privacy.html) og [Verifiser selv](/info/verify-yourself.html) lar deg sjekke påstanden i stedet for å ta oss på ordet.
+Det kreative arbeidet i Lolly kan kjøre på maskinvare du eier, og designtokenene, skriftene, logoene og verktøyene er filer du kan beholde. Med Lolly Work ligger delte prosjekter, ressurser, policy og revisjonslogger i lagring organisasjonen din setter opp. [Tillit](/info/trust.html) forklarer hvorfor det betyr noe, og med [personvernerklæringen](/info/privacy.html) og [Verifiser selv](/info/verify-yourself.html) kan du sjekke påstanden.
 
 <!--i:eti-grid-->
 ## Verktøy for verktøy

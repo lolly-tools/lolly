@@ -839,7 +839,10 @@ export async function templatePick(tview: ToolViewCtx): Promise<void> {
   if (toolId === 'design' && (Object.hasOwn(tview.initialValues, '$fields') || Object.hasOwn(tview.initialValues, '$responsive') || Object.hasOwn(tview.initialValues, '__designTool'))) {
     try {
       const prepared = prepareDesignTemplateValues(tview.initialValues);
-      tview.initialValues = { ...tview.initialValues, ...(prepared.values as Record<string, InputValue>) };
+      // The layers now carry the fields, so the authoring list goes. Left in, it asks the
+      // sizing step below for links those layers no longer have, and the size is lost.
+      const { $fields: _authored, ...opened } = tview.initialValues;
+      tview.initialValues = { ...opened, ...(prepared.values as Record<string, InputValue>) };
     } catch { /* keep raw values when malformed */ }
   }
   if (toolId === 'design' && hasDesignResponsive(tview.initialValues)) {
