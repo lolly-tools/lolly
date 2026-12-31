@@ -95,11 +95,6 @@ test('English fallback pages keep the language menu without claiming a translati
   assert.match(guide, /<aside class="docs-sidebar" data-nosnippet>/);
   assert.match(guide, /<footer data-nosnippet>/);
   assert.match(guide, /<div class="site-sheet" data-nosnippet>/);
-});
-
-test('English comparisons identify their author and last review in search metadata', {
-  skip: !existsSync(new URL('create/compare.html', output)) ? 'built English comparisons are absent' : false,
-}, () => {
   for (const [pagePath, expectedDate] of [
     ['create/compare.html', '2026-12-31'],
     ['create/compare-canva.html', '2026-12-31'],
@@ -110,7 +105,7 @@ test('English comparisons identify their author and last review in search metada
     ['create/compare-render-apis.html', '2026-11-05'],
     ['create/compare-ai-design-mcps.html', '2026-12-25'],
   ] as const) {
-    const html = readFileSync(new URL(pagePath, output), 'utf8');
+    const html = read(pagePath);
     assert.ok(html.includes(`rel="canonical" href="https://lolly.tools/info/${pagePath}"`), pagePath);
     const tech = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)?.[1] ?? '{}');
     assert.equal(tech['@type'], 'TechArticle', pagePath);
