@@ -3,8 +3,10 @@
 // app icon, still or moving.
 //
 // 1. THE ARTWORK IS NEVER CHANGED. A logo is placed whole, in a version the design system
-//    has for the ground under it. It is not recoloured, stretched, cropped, turned or
-//    taken apart. Motion moves the whole logo, or a block of colour in front of it.
+//    has for the ground under it. It is not recoloured, stretched or cropped. Motion moves
+//    the whole logo or a block of colour in front of it. Piece by piece and Pop move its
+//    shapes in turn: each one keeps the outline it has in the file, and lands where the
+//    file has it.
 //
 // 2. RULES. Clear space, the smallest size and the allowed treatments come from the
 //    design system's own mark rules where it states them.
@@ -21,7 +23,7 @@
 const PIECES = { logo: 1, endcard: 1, partner: 1, icon: 1 };
 const ARRANGEMENTS = { fields: 1, centre: 1, corner: 1, split: 1 };
 const GROUNDS = { paper: 1, ink: 1, lead: 1, tint: 1 };
-const ARRIVALS = { none: 1, fade: 1, rise: 1, uncover: 1, pass: 1 };
+const ARRIVALS = { none: 1, fade: 1, rise: 1, uncover: 1, pass: 1, build: 1, pop: 1 };
 const JOINERS = { rule: 1, times: 1, plus: 1, none: 1 };
 // A partner with no file is written out at this share of its box's height.
 const NAME_SIZE = 0.78;
@@ -179,31 +181,173 @@ async function brandLogo(on, t, want) {
   return null;
 }
 
-const _aspects = new Map();
+const _texts = new Map();
+
+// The source of an SVG, or '' for anything else. A failed read is not remembered.
+async function svgText(asset) {
+  const key = asset.id || asset.url;
+  if (_texts.has(key)) return _texts.get(key);
+  if (!host.assets || !host.assets.bytes || !(asset.format === 'svg' || /^data:image\/svg|\.svg(?:[?#]|$)/.test(asset.url))) return '';
+  try {
+    const text = new TextDecoder().decode(await host.assets.bytes(asset.url));
+    if (_texts.size > 24) _texts.clear();
+    _texts.set(key, text);
+    return text;
+  } catch { return ''; }
+}
 
 // Width over height, from the record or the root of an SVG. 0 when neither states one.
 async function aspectOf(asset) {
   if (!asset || !asset.url) return 0;
   if (asset.width > 0 && asset.height > 0) return asset.width / asset.height;
-  const key = asset.id || asset.url;
-  if (_aspects.has(key)) return _aspects.get(key);
-  let a = 0;
-  try {
-    if (host.assets && host.assets.bytes && (asset.format === 'svg' || /^data:image\/svg|\.svg(?:[?#]|$)/.test(asset.url))) {
-      const root = /<svg\b[^>]*>/i.exec(new TextDecoder().decode((await host.assets.bytes(asset.url)).slice(0, 8192)));
-      const tag = root ? root[0] : '';
-      const box = /\sviewBox\s*=\s*["']\s*[-\d.eE+]+[\s,]+[-\d.eE+]+[\s,]+([\d.eE+]+)[\s,]+([\d.eE+]+)/i.exec(tag);
-      if (box) a = Number(box[1]) / Number(box[2]);
-      else {
-        const w = /\swidth\s*=\s*["']([\d.]+)(?:px)?["']/i.exec(tag), h = /\sheight\s*=\s*["']([\d.]+)(?:px)?["']/i.exec(tag);
-        if (w && h) a = Number(w[1]) / Number(h[1]);
-      }
-    }
-  } catch { a = 0; }
-  a = Number.isFinite(a) && a > 0 ? a : 0;
-  _aspects.set(key, a);
-  return a;
+  const root = /<svg\b[^>]*>/i.exec(await svgText(asset)), tag = root ? root[0] : '';
+  const box = /\sviewBox\s*=\s*["']\s*[-\d.eE+]+[\s,]+[-\d.eE+]+[\s,]+([\d.eE+]+)[\s,]+([\d.eE+]+)/i.exec(tag);
+  const w = /\swidth\s*=\s*["']([\d.]+)(?:px)?["']/i.exec(tag), h = /\sheight\s*=\s*["']([\d.]+)(?:px)?["']/i.exec(tag);
+  const a = box ? Number(box[1]) / Number(box[2]) : w && h ? Number(w[1]) / Number(h[1]) : 0;
+  return Number.isFinite(a) && a > 0 ? a : 0;
 }
+
+// lg-pieces-start
+// A logo's shapes, for the motions that move them in turn. Only flat artwork is read:
+// filled shapes with no stroke, gradient, mask, transform or live text. Anything else
+// gives null, and the logo moves whole.
+const ARITY = { m: 2, l: 2, h: 1, v: 1, c: 6, s: 4, q: 4, t: 2, a: 7, z: 0 };
+const MOST_PIECES = 28;
+
+// The numbers after one command, as written. An arc's two flags may have no space after them.
+function numbers(text, arc) {
+  const out = [], one = /[\s,]*([-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?)/y, flag = /[\s,]*([01])/y;
+  let at = 0;
+  for (;;) {
+    const re = arc && (out.length % 7 === 3 || out.length % 7 === 4) ? flag : one;
+    re.lastIndex = at;
+    const m = re.exec(text);
+    if (!m) return /^[\s,]*$/.test(text.slice(at)) ? out : null;
+    out.push(m[1]);
+    at = re.lastIndex;
+  }
+}
+
+// One path cut into its closed outlines. Only the start of each is rewritten, as an
+// absolute point, so every curve keeps the numbers the file has.
+function outlines(d) {
+  const out = [], re = /([a-zA-Z])([^a-df-zA-DF-Z]*)/g;
+  if (!/^\s*[Mm]/.test(d)) return null;
+  let x = 0, y = 0, sx = 0, sy = 0, open = null, m;
+  function begin() { sx = x; sy = y; open = ['M' + Number(x.toFixed(5)) + ' ' + Number(y.toFixed(5))]; out.push(open); }
+  while ((m = re.exec(d))) {
+    const c = m[1], k = c.toLowerCase(), rel = c === k, size = ARITY[k];
+    if (size === undefined) return null;
+    let n = numbers(m[2], k === 'a');
+    if (!n || (size ? !n.length || n.length % size : n.length)) return null;
+    if (k === 'z') { if (open) open.push('Z'); x = sx; y = sy; open = null; continue; }
+    if (k === 'm') {
+      x = (rel ? x : 0) + Number(n[0]); y = (rel ? y : 0) + Number(n[1]);
+      begin();
+      n = n.slice(2);
+      if (!n.length) continue;
+    } else if (!open) begin();
+    open.push((k === 'm' ? (rel ? 'l' : 'L') : c) + n.join(' '));
+    const step = k === 'm' ? 2 : size;
+    for (let i = 0; i < n.length; i += step) {
+      if (k === 'h') x = (rel ? x : 0) + Number(n[i]);
+      else if (k === 'v') y = (rel ? y : 0) + Number(n[i]);
+      else { x = (rel ? x : 0) + Number(n[i + step - 2]); y = (rel ? y : 0) + Number(n[i + step - 1]); }
+    }
+  }
+  return out.map((o) => o.join(''));
+}
+
+function flatShapes(text) {
+  const src = text.replace(/<!--[\s\S]*?-->|<(metadata|title|desc)\b[\s\S]*?<\/\1>/gi, '');
+  const root = /<svg\b[^>]*>/i.exec(src);
+  const box = root && /\sviewBox\s*=\s*["']([-\d.eE+\s,]+)["']/.exec(root[0]);
+  if (!box || src.length > 200000) return null;
+  const rules = {}, body = src.slice(root.index).replace(/<style\b[^>]*>([\s\S]*?)<\/style>/gi, (_, css) => {
+    css.replace(/([^{}]+)\{([^{}]*)\}/g, (_r, names, decl) => names.split(',').forEach((n) => { const k = n.trim().replace(/^\./, ''); rules[k] = (own(rules, k) ? rules[k] : '') + ';' + decl; }));
+    return '';
+  });
+  const shapes = [], stack = [], re = /<(\/?)([a-zA-Z][\w:.-]*)([^>]*?)(\/?)>/g;
+  let m;
+  while ((m = re.exec(body))) {
+    const tag = m[2];
+    if (tag.indexOf(':') !== -1) continue;
+    if (m[1]) { if (tag === 'g' || tag === 'svg') stack.pop(); continue; }
+    if (tag === 'defs' || tag === 'style') { if (m[4] || /^\s*<\/defs>/.test(body.slice(re.lastIndex))) continue; return null; }
+    const at = {}, attrs = / ([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
+    let a;
+    while ((a = attrs.exec(m[3].replace(/\s+/g, ' ')))) at[a[1]] = a[2] !== undefined ? a[2] : a[3];
+    const css = (at.class || '').split(' ').map((c) => (own(rules, c) ? rules[c] : '')).join(';') + ';' + (at.style || '');
+    css.split(';').forEach((r) => { const i = r.indexOf(':'); if (i > 0) at[r.slice(0, i).trim()] = r.slice(i + 1).trim(); });
+    if (at.transform || at.mask || at.filter || at['clip-path'] || at.display || at.visibility || (at.stroke && at.stroke !== 'none')) return null;
+    const up = stack.length ? stack[stack.length - 1] : { fill: '#000000', rule: 'nonzero', opacity: 1 };
+    const share = (at.opacity === undefined ? 1 : Number(at.opacity)) * (at['fill-opacity'] === undefined ? 1 : Number(at['fill-opacity']));
+    const paint = { fill: at.fill || up.fill, rule: at['fill-rule'] || up.rule, opacity: up.opacity * share };
+    if (tag === 'g' || tag === 'svg') { if (!m[4]) stack.push(paint); continue; }
+    if (paint.fill === 'none') continue;
+    if (!/^(#[0-9a-f]{3,8}|rgba?\([\d.,%\s/]+\)|(?!currentcolor|inherit|context)[a-z]+)$/i.test(paint.fill) || !/^(nonzero|evenodd)$/.test(paint.rule) || !(paint.opacity >= 0 && paint.opacity <= 1)) return null;
+    const v = (k) => Number(at[k] || 0);
+    let d = '';
+    if (tag === 'path') d = at.d || '';
+    else if (tag === 'polygon') { const p = numbers(at.points || '', false); d = p && p.length > 5 && p.length % 2 === 0 ? 'M' + p.join(' ') + 'Z' : ''; }
+    else if (tag === 'rect' && !at.rx && !at.ry) d = 'M' + v('x') + ' ' + v('y') + 'h' + v('width') + 'v' + v('height') + 'h' + -v('width') + 'Z';
+    else if (tag === 'circle' || tag === 'ellipse') { const rx = v(tag === 'circle' ? 'r' : 'rx'), ry = v(tag === 'circle' ? 'r' : 'ry'); d = 'M' + (v('cx') - rx) + ' ' + v('cy') + 'a' + rx + ' ' + ry + ' 0 1 0 ' + 2 * rx + ' 0a' + rx + ' ' + ry + ' 0 1 0 ' + -2 * rx + ' 0Z'; }
+    const cut = d ? outlines(d) : null;
+    if (!cut) return null;
+    shapes.push(Object.assign(paint, { cut: cut }));
+  }
+  return shapes.length ? { viewBox: box[1].trim(), shapes: shapes } : null;
+}
+
+// Outlines that belong together make one piece: a letter with its counter, an i with its
+// dot, a symbol with everything drawn on top. The symbol comes first, then the rest as read.
+function piecesOf(text) {
+  const geom = typeof host !== 'undefined' && host && host.geom;
+  if (!geom || typeof geom.bounds !== 'function' || !text) return null;
+  const art = flatShapes(text), all = [];
+  if (!art) return null;
+  for (let s = 0; s < art.shapes.length; s++) for (const d of art.shapes[s].cut) {
+    const found = geom.bounds(d), b = found.ok ? found.value : null;
+    if (!b) return null;
+    all.push({ s: s, d: d, x: b.x0, y: b.y0, r: b.x1, b: b.y1, set: all.length });
+    if (all.length > 400) return null;
+  }
+  function root(i) { while (all[i].set !== i) i = all[i].set; return i; }
+  for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
+    const p = all[i], q = all[j], ox = Math.min(p.r, q.r) - Math.max(p.x, q.x), oy = Math.min(p.b, q.b) - Math.max(p.y, q.y);
+    const thin = Math.min(p.r - p.x, q.r - q.x), low = Math.min(p.b - p.y, q.b - q.y);
+    // A dot or an accent is small, and sits just over its letter.
+    const over = p.y < q.y ? p : q, under = over === p ? q : p, stem = under.b - under.y;
+    const dot = oy <= 0 && over.b - over.y < stem * 0.5 && -oy < stem * 0.25;
+    const loose = p.s === q.s && art.shapes[p.s].rule === 'nonzero';
+    const joined = !loose ? ox > 0 && oy > 0 : ox > thin * 0.5 && (oy > low * 0.5 || dot);
+    if (joined) all[root(j)].set = root(i);
+  }
+  const by = new Map();
+  all.forEach((c, i) => {
+    const k = root(i), g = by.get(k) || { x: c.x, y: c.y, r: c.r, b: c.b, paths: [] };
+    g.x = Math.min(g.x, c.x); g.y = Math.min(g.y, c.y); g.r = Math.max(g.r, c.r); g.b = Math.max(g.b, c.b);
+    const last = g.paths[g.paths.length - 1];
+    if (last && last.s === c.s) last.d += c.d;
+    else g.paths.push({ s: c.s, d: c.d, fill: art.shapes[c.s].fill, rule: art.shapes[c.s].rule, opacity: Number(art.shapes[c.s].opacity.toFixed(3)) });
+    by.set(k, g);
+  });
+  const groups = [...by.values()];
+  if (groups.length < 2 || groups.length > MOST_PIECES) return null;
+  const mid = (list) => list.sort((p, q) => p - q)[Math.floor(list.length / 2)];
+  const area = (g) => (g.r - g.x) * (g.b - g.y), high = (g) => g.b - g.y;
+  const big = groups.reduce((p, q) => (area(q) > area(p) ? q : p)), rest = groups.filter((g) => g !== big);
+  if (area(big) >= 1.8 * mid(rest.map(area)) && high(big) >= 1.1 * mid(rest.map(high))) big.symbol = true;
+  const rows = [];
+  (big.symbol ? rest : groups).sort((p, q) => p.y + p.b - q.y - q.b).forEach((g) => {
+    const row = rows[rows.length - 1];
+    if (row && Math.min(row.b, g.b) - Math.max(row.y, g.y) > 0.5 * Math.min(row.b - row.y, high(g))) { row.list.push(g); row.y = Math.min(row.y, g.y); row.b = Math.max(row.b, g.b); }
+    else rows.push({ y: g.y, b: g.b, list: [g] });
+  });
+  const read = rows.flatMap((row) => row.list.sort((p, q) => p.x - q.x));
+  return { viewBox: art.viewBox, pieces: (big.symbol ? [big] : []).concat(read).map((g) => ({ symbol: !!g.symbol, paths: g.paths.map((p) => ({ d: p.d, fill: p.fill, rule: p.rule, opacity: p.opacity })) })) };
+}
+// lg-pieces-end
 
 // ── the frame ───────────────────────────────────────────────────────────────
 
@@ -347,28 +491,33 @@ async function render(ctx) {
   const scale = Math.min(1.4, Math.max(0.5, (Number(v.logoScale) || 100) / 100));
   const see = v.transparentBg === true || v.transparentBg === 'true';
   const custom = v.logo && v.logo.url ? v.logo : null;
-  let missing = false;
+  let missing = false, whole = false;
 
   async function ownLogo(on, upright) {
     const asset = custom || await brandLogo(on, t, { shape: v.logoShape === 'upright' || (v.logoShape !== 'wide' && upright) ? 'upright' : 'wide', oneInk: v.logoInk === 'one' });
     if (!asset) { missing = true; return null; }
-    return { url: asset.url, aspect: (await aspectOf(asset)) || 2.6, own: true };
+    const art = arrive === 'build' || arrive === 'pop' ? piecesOf(await svgText(asset)) : null;
+    if (!art && (arrive === 'build' || arrive === 'pop')) whole = true;
+    return { url: asset.url, aspect: (await aspectOf(asset)) || 2.6, art: art };
   }
 
   const parts = { lgIcon: null, lgBlocks: [], lgPic: null, lgWash: '', lgLogos: null, lgOther: null, lgLine: null, lgLink: null };
   const order = { blocks: 0 };
 
   function place(b) { return 'left:' + pct(b.x, W) + ';top:' + pct(b.y, H) + ';width:' + pct(b.w, W) + ';height:' + pct(b.h, H); }
-  const V = { top: 'flex-start', middle: 'center', bottom: 'flex-end' }, A = { start: 'flex-start', center: 'center', right: 'flex-end' };
+  const V = { top: 'flex-start', middle: 'center', bottom: 'flex-end' }, SIDE = { top: 0, start: 0, bottom: 1, right: 1 };
 
   // One group of logos, in a row or a column, whichever draws them larger. Sizes are shares
   // of the group's own box, so the stage can be shown at any scale.
-  function group(cell, items, joiner, even) {
-    const across = groupSizes(items, cell, false, clear, minPx), down = groupSizes(items, cell, true, clear, minPx);
+  function group(room, items, joiner, even) {
+    const across = groupSizes(items, room, false, clear, minPx), down = groupSizes(items, room, true, clear, minPx);
     const stacked = items.length > 1 && down.side > across.side * 1.15, s = stacked ? down : across;
     if (even) even.side = Math.min(even.side, s.side);
     const total = (stacked ? s.heights : s.widths).reduce((n, x) => n + x, 0) + s.gap * (items.length - 1);
-    const grow = Math.min(scale * (even && even.final ? even.side / s.side : 1), (stacked ? cell.h : cell.w) / total, stacked ? cell.w / Math.max(...s.widths) : cell.h / Math.max(...s.heights));
+    const grow = Math.min(scale * (even && even.final ? even.side / s.side : 1), (stacked ? room.h : room.w) / total, stacked ? room.w / Math.max(...s.widths) : room.h / Math.max(...s.heights));
+    // The group's own box, at its side of the room, so a joiner lines up with the logos.
+    const w = grow * (stacked ? Math.max(...s.widths) : total), h = grow * (stacked ? total : Math.max(...s.heights));
+    const cell = { x: room.x + (room.w - w) * (SIDE[room.a] ?? 0.5), y: room.y + (room.h - h) * (SIDE[room.v] ?? 0.5), w: w, h: h };
     function type(px) { return 'font-size:' + (Math.round(px / u * 1e3) / 1e3) + 'cqmin'; }
     const row = [];
     items.forEach((it, i) => {
@@ -383,9 +532,9 @@ async function render(ctx) {
         });
       }
       const h = s.heights[i] * grow, w = s.widths[i] * grow;
-      row.push({ logo: true, url: it.url, name: it.name, style: 'width:' + pct(w, cell.w) + ';height:' + pct(h, cell.h), type: type(h * NAME_SIZE) });
+      row.push({ logo: true, url: it.url, name: it.name, art: it.art || null, after: i > 0 && !stacked, style: 'width:' + pct(w, cell.w) + ';height:' + pct(h, cell.h), type: type(h * NAME_SIZE) });
     });
-    return { style: place(cell) + ';color:' + inkOn(cell.on, t) + ';flex-direction:' + (stacked ? 'column' : 'row') + ';justify-content:' + (stacked ? V[cell.v] || 'center' : A[cell.a] || 'center') + ';align-items:' + (stacked ? A[cell.a] || 'center' : V[cell.v] || 'center'), row: row };
+    return { style: place(cell) + ';color:' + inkOn(room.on, t) + ';flex-direction:' + (stacked ? 'column' : 'row'), row: row };
   }
 
   if (piece === 'icon') {
@@ -430,6 +579,7 @@ async function render(ctx) {
 
   const motion = arrive === 'none' ? null : timing(arrive, parts, t, Math.min(12, Math.max(0.5, Number(v.hold) || 2)) * 1000, v.leave === true || v.leave === 'true');
   return Object.assign(parts, {
+    inputNotices: whole ? { arrive: { tone: 'info', text: 'This logo moves whole. Its shapes overlap, or its file has effects that keep them together.' } } : {},
     lgClass: 'lg-' + piece + (motion ? ' lg-by-' + arrive : ''),
     lgStyle: 'background:' + (see || piece === 'icon' ? 'transparent' : p.ground) + ';color:' + inkOn(p.ground, t),
     lgPass: arrive === 'pass' && piece !== 'icon' ? { style: 'background:' + ([t.partner, t.lead].find((c) => contrast(c, p.ground) >= 1.5) || p.one) } : null,
@@ -461,6 +611,18 @@ function timing(arrive, parts, t, holdMs, leave) {
     steps[name] = frames + ' ' + Math.round(ms) + 'ms ' + (curve || ease) + ' ' + Math.round(start) + 'ms';
     end = Math.max(end, start + ms);
   }
+  // The symbol, then the letters close behind. A long name takes no longer than a short one.
+  function pieces(name, list, start) {
+    const pop = arrive === 'pop', letters = list.filter((p) => !p.symbol).length;
+    const step = Math.min(unit * (pop ? 0.16 : 0.22), block * 1.4 / letters), one = pop ? unit * 1.3 : block * 0.9;
+    let from = start;
+    list.forEach((p, i) => {
+      if (p.symbol) { put(name + 'p' + i, pop ? 'lg-pop' : 'lg-appear', from, pop ? block * 1.1 : block, pop ? 'linear' : ''); from += block * (pop ? 0.62 : 0.4); return; }
+      put(name + 'p' + i, pop ? 'lg-tip' : 'lg-part', from, one, pop ? 'linear' : '');
+      from += step;
+    });
+    return from + one * 0.3;
+  }
   if (pass) {
     // One block of colour crosses the frame. What it leaves behind is the finished piece.
     const cross = block * 1.7;
@@ -476,13 +638,14 @@ function timing(arrive, parts, t, holdMs, leave) {
     parts.lgBlocks.forEach((b, i) => { put('block' + i, FROM[b.from] || FROM.left, i * gap, block); });
     if (parts.lgBlocks.length) at = (parts.lgBlocks.length - 1) * gap + block * 0.5;
     if (parts.lgPic) { put('pic', 'lg-settle', at * 0.5, block * 1.6); at += block * 0.25; }
-    const frames = arrive === 'rise' ? 'lg-lift' : arrive === 'uncover' ? 'lg-wipe-left' : 'lg-appear';
-    const each = arrive === 'uncover' ? block * 1.15 : block;
+    const frames = arrive === 'rise' ? 'lg-lift' : arrive === 'uncover' ? 'lg-wipe-left' : arrive === 'pop' ? 'lg-pop' : 'lg-appear';
+    const each = arrive === 'uncover' || arrive === 'pop' ? block * 1.15 : block;
     ['logos', 'other'].forEach((name) => {
       const g = parts[name === 'logos' ? 'lgLogos' : 'lgOther'];
       if (!g) return;
       g.row.forEach((r, i) => {
-        put(name + i, r.joint ? 'lg-fade' : frames, at, r.joint ? unit : each);
+        if (r.art) { at = pieces(name + i, r.art.pieces, at); return; }
+        put(name + i, r.joint ? 'lg-fade' : frames, at, r.joint ? unit : each, arrive === 'pop' && !r.joint ? 'linear' : '');
         at += r.joint ? gap : gap * 2;
       });
     });
