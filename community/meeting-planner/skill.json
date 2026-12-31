@@ -1,7 +1,0 @@
-{
-  "version": 1,
-  "toolId": "meeting-planner",
-  "toolVersionRange": "^1.3.3",
-  "skillRevision": "1.0.0",
-  "references": ["skill/workflow.md"]
-}

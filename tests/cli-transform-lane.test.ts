@@ -30,10 +30,8 @@ const { smokeCli, TRANSFORM_FIXTURES } = await import('../shells/cli/src/smoke.t
 const { runBatchCli } = await import('../shells/cli/src/batch.ts');
 
 const fixture = (...parts: string[]): string => fileURLToPath(new URL(`./fixtures/${parts.join('/')}`, import.meta.url));
-const PPTX = fixture('rebrand', 'simple.pptx');
 const PDF = fixture('rebrand', 'flattened.pdf');
 const PNG = fixture('public-journeys', 'welcome.png');
-const TTF = fixture('text-composition', 'fonts', 'notosanshebrew', 'NotoSansHebrew[wdth,wght].ttf');
 
 const work = await mkdtemp(join(tmpdir(), 'lolly-transform-lane-'));
 after(() => rm(work, { recursive: true, force: true }));
@@ -45,18 +43,18 @@ async function quietly<T>(fn: () => Promise<T>): Promise<T> {
   try { return await fn(); } finally { process.stderr.write = write; }
 }
 
-test('smoke runs rebrand-deck and compress-pdf over their fixtures and checks the bytes', async () => {
+test('smoke runs pages and redact over their fixtures and checks the bytes', async () => {
   let out = '';
-  const code = await smokeCli({ only: 'rebrand-deck,compress-pdf', out: (line: string) => { out += line; } });
+  const code = await smokeCli({ only: 'pages,redact', out: (line: string) => { out += line; } });
   assert.equal(code, 0, out);
-  assert.match(out, /✓ rebrand-deck\s+pptx\s+[\d,]+ B .*\(transform over simple\.pptx\)/);
-  assert.match(out, /✓ compress-pdf\s+pdf\s+[\d,]+ B .*\(transform over flattened\.pdf\)/);
+  assert.match(out, /✓ pages\s+pdf\s+[\d,]+ B .*\(transform over flattened\.pdf\)/);
+  assert.match(out, /✓ redact\s+png\s+[\d,]+ B .*\(transform over welcome\.png\)/);
   assert.match(out, /smoke: 2 ✓ {2}0 ✗/);
   const directory = /outputs in (.+)\n/.exec(out)![1]!;
-  const deck = await readFile(join(directory, 'rebrand-deck.pptx'));
-  assert.deepEqual([...deck.subarray(0, 4)], [0x50, 0x4b, 0x03, 0x04], 'a pptx is a zip container');
-  const pdf = await readFile(join(directory, 'compress-pdf.pdf'));
+  const pdf = await readFile(join(directory, 'pages.pdf'));
   assert.equal(pdf.subarray(0, 5).toString('latin1'), '%PDF-');
+  const png = await readFile(join(directory, 'redact.png'));
+  assert.deepEqual([...png.subarray(0, 4)], [0x89, 0x50, 0x4e, 0x47], 'a png carries the PNG signature');
 });
 
 test('every transform fixture is a file this checkout holds', () => {
@@ -66,7 +64,7 @@ test('every transform fixture is a file this checkout holds', () => {
 
 test('smoke --format=svg stays green: a transform whose fixture is not svg is skipped', async () => {
   let out = '';
-  const code = await smokeCli({ only: 'redact,claim,strip-data', format: 'svg', out: (line: string) => { out += line; } });
+  const code = await smokeCli({ only: 'redact', format: 'svg', out: (line: string) => { out += line; } });
   assert.equal(code, 0, out);
   assert.match(out, /– redact\s+-\s+skipped: runs over a png fixture, so it writes png, not "svg"/);
 });
@@ -95,40 +93,38 @@ test('a transform input type with no committed fixture is a skip, never a pass',
 
 test('batch runs a transform tool over a two-row CSV, one named file per row', async () => {
   const csv = join(work, 'rows.csv');
-  await writeFile(csv, `toolId,source,filename\nrebrand-deck,${PPTX},\ncompress-pdf,${PDF},smaller\n`);
+  await writeFile(csv, `toolId,source,filename\npages,${PDF},\nredact,${PNG},cleaned\n`);
   const outDir = join(work, 'out');
   const code = await quietly(() => runBatchCli(csv, { outDir }));
   assert.equal(code, 0);
-  assert.deepEqual((await readdir(outDir)).sort(), ['01-simple.pptx', '02-smaller.pdf']);
-  const deck = await readFile(join(outDir, '01-simple.pptx'));
-  assert.deepEqual([...deck.subarray(0, 4)], [0x50, 0x4b, 0x03, 0x04]);
-  const pdf = await readFile(join(outDir, '02-smaller.pdf'));
+  assert.deepEqual((await readdir(outDir)).sort(), ['01-flattened.pdf', '02-cleaned.png']);
+  const pdf = await readFile(join(outDir, '01-flattened.pdf'));
   assert.equal(pdf.subarray(0, 5).toString('latin1'), '%PDF-');
+  const png = await readFile(join(outDir, '02-cleaned.png'));
+  assert.deepEqual([...png.subarray(0, 4)], [0x89, 0x50, 0x4e, 0x47]);
 });
 
 test('a format cell on a transform row gets the transform refusal; other rows still run', async () => {
   const csv = join(work, 'format.csv');
-  await writeFile(csv, `toolId,source,format\ncompress-pdf,${PDF},pdf\ncompress-pdf,${PDF},\n`);
+  await writeFile(csv, `toolId,source,format\npages,${PDF},pdf\npages,${PDF},\n`);
   const outDir = join(work, 'format-out');
   const code = await quietly(() => runBatchCli(csv, { outDir, keepGoing: true }));
   assert.equal(code, 2, 'the refused row is a usage error');
   assert.deepEqual(await readdir(outDir), ['02-flattened.pdf']);
 });
 
-test('batch: a relative source path, and converters named after the container they wrote', async () => {
+test('batch: a relative source path resolves cleanly for a transform tool', async () => {
   const dir = join(work, 'relative');
   const { mkdir } = await import('node:fs/promises');
   await mkdir(dir, { recursive: true });
   await copyFile(PNG, join(dir, 'welcome.png'));
   const rel = relative(process.cwd(), join(dir, 'welcome.png'));
-  const csv = join(work, 'convert.csv');
-  await writeFile(csv, `toolId,source,target\nconvert-image,${rel},png\nfont-convert,"${TTF}",woff\n`);
-  const outDir = join(work, 'convert-out');
+  const csv = join(work, 'relative.csv');
+  await writeFile(csv, `toolId,source\nredact,${rel}\n`);
+  const outDir = join(work, 'relative-out');
   const code = await quietly(() => runBatchCli(csv, { outDir }));
   assert.equal(code, 0);
-  assert.deepEqual((await readdir(outDir)).sort(), ['01-welcome.png', '02-notosanshebrew-wdth-wght.woff']);
+  assert.deepEqual(await readdir(outDir), ['01-welcome.png']);
   const png = await readFile(join(outDir, '01-welcome.png'));
   assert.deepEqual([...png.subarray(0, 4)], [0x89, 0x50, 0x4e, 0x47]);
-  const woff = await readFile(join(outDir, '02-notosanshebrew-wdth-wght.woff'));
-  assert.equal(woff.subarray(0, 4).toString('latin1'), 'wOFF');
 });

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
 //
-// Compress and Sign are operations of Pages. Their own ids are permanent, so the two
-// older tools still load and run for an old link, the CLI and the MCP server, and their
-// manifests point at Pages, which holds every input they had.
+// Compress and Sign are operations of Pages. Their older community tool directories
+// were removed, and Pages holds every input they had while tool-successors.ts maps
+// old links onto Pages.
 //
 // Run with:
 //   node --test tests/pages-compress-sign.test.ts
@@ -55,16 +55,6 @@ function signHost(seen: { stamp?: any; previewed?: Uint8Array }): any {
     },
   };
 }
-
-test('Compress and Sign are retired into Pages and no longer listed', async () => {
-  for (const id of ['compress-pdf', 'sign']) {
-    const { manifest } = await load(id);
-    assert.equal(manifest.deprecated, true, id);
-    assert.equal(manifest.replacedBy, 'pages', id);
-    assert.equal(manifest.listed, false, id);
-    assert.equal(validateManifest(manifest).valid, true, id);
-  }
-});
 
 test('Pages keeps its inputs in place and adds the two operations after them', async () => {
   const { manifest } = await load('pages');
@@ -267,15 +257,6 @@ test('switching the operation leaves nothing of the last panel behind', async ()
     assert.match(html, /<option value="rotate" selected>/);
     assert.match(html, /Download PDF/);
   } finally { runtime.destroy(); }
-});
-
-test('an old Compress or Sign link still opens the older tool with its own template', async () => {
-  const compress = await load('compress-pdf');
-  const one = await createRuntime(compress, BARE_HOST, parseUrlState('level=strong', compress.manifest).values as never);
-  try { assert.match(one.getHydrated(), /class="cmp"/); } finally { one.destroy(); }
-  const sign = await load('sign');
-  const two = await createRuntime(sign, BARE_HOST, parseUrlState('page=2&lock=true', sign.manifest).values as never);
-  try { assert.match(two.getHydrated(), /class="sign-root"/); } finally { two.destroy(); }
 });
 
 test('the address a retired tool hands over is one Pages reads back whole', async () => {

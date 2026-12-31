@@ -82,7 +82,6 @@
       "status": "raw-utility",
       "code": [
         "engine/src/runtime.ts",
-        "community/font-convert/hooks.js",
         "shells/web/src/views/convert-workbench.ts",
         "shells/web/src/lib/convert-codecs.ts",
         "shells/web/src/lib/office-text.ts",
@@ -110,9 +109,9 @@
     {
       "id": "delivery.strip-hidden-data",
       "kind": "delivery",
-      "title": "Strip metadata from a file (Verify and the strip-data utility)",
+      "title": "Strip metadata from a file (Verify)",
       "status": "raw-utility",
-      "code": ["engine/src/strip-metadata.ts", "shells/web/src/views/valid.ts", "community/strip-data/hooks.js"],
+      "code": ["engine/src/strip-metadata.ts", "shells/web/src/views/valid.ts"],
       "evidence": [
         { "file": "shells/web/src/views/valid-claim.test.ts", "test": "a strip that removed somebody else's credit says so, and offers the credit" },
         { "file": "shells/web/src/views/valid-claim.test.ts", "test": "the strip note never claims the credit was handled" }

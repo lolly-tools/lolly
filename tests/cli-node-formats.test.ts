@@ -26,9 +26,6 @@ const cases: Array<[tool: string, format: string, starts: RegExp]> = [
   ['captions', 'vtt', /^WEBVTT\n/],
   ['captions', 'ttml', /^<\?xml version="1\.0" encoding="UTF-8"\?>\n<tt /],
   ['captions', 'scc', /^Scenarist_SCC V1\.0\n/],
-  ['color-palette', 'css', /^:root \{\n\s+--color-/],
-  ['color-palette', 'scss', /^\$color-/],
-  ['color-palette', 'gpl', /^GIMP Palette\n/],
 ];
 
 for (const [tool, format, starts] of cases) {

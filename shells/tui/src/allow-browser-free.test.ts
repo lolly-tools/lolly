@@ -24,7 +24,7 @@ process.env.LOLLY_WEB_DIST = join(root, 'no-web');
 process.env.LOLLY_RENDERER = 'chromium';
 delete process.env.LOLLY_WEB_BASE;
 
-const SKIP = existsSync(join(REPO, 'community', 'color-palette', 'tool.json')) ? false : 'community pack not mounted';
+const SKIP = existsSync(join(REPO, 'community', 'gradient', 'tool.json')) ? false : 'community pack not mounted';
 
 test('the TUI refuses by default, and with the flag draws, warns and records the acceptance', { skip: SKIP }, async () => {
   const { createTuiBridge } = await import('./bridge.ts');
@@ -32,11 +32,11 @@ test('the TUI refuses by default, and with the flag draws, warns and records the
   const { verifyC2pa } = await import('../../../engine/src/c2pa-verify.ts');
   const { BROWSER_FREE_ACCEPTED } = await import('@lolly-tools/node-shell/export-route');
   const { host, dom } = await createTuiBridge({});
-  const { runtime, manifest } = await mountTool('color-palette', host, '', {});
+  const { runtime, manifest } = await mountTool('gradient', host, '', {});
 
   const refusedPath = join(root, 'refused.png');
   await assert.rejects(exportToFile(runtime, dom, manifest, 'png', refusedPath, { width: 600, height: 600, allowBrowserFree: false }),
-    /has not been measured.*To go on, install a browser render tier .* or pass --allow-browser-free to accept a browser-free render that may differ/s);
+    /feTurbulence.*To go on, install a browser render tier .* or pass --allow-browser-free to accept a browser-free render that may differ/s);
   assert.equal(existsSync(refusedPath), false, 'nothing written by default');
 
   const notes: string[] = [];

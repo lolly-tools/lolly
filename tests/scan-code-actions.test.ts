@@ -4,17 +4,12 @@ import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 import { JSDOM } from 'jsdom';
 
-// The reader's Copy, Open and Reveal script, in QR Code's template (scan mode) and in
-// the retired scan-code tool's, which keeps working under its own id.
+// The reader's Copy, Open and Reveal script in QR Code's template (scan mode).
 const value = 'WIFI:S:Cafe;P:exact & private;;';
 const scriptOf = async (id: string): Promise<string> =>
   (await readFile(new URL(`../community/${id}/template.html`, import.meta.url), 'utf8')).match(/<script>([\s\S]*?)<\/script>/)![1]!;
 
-test('the two templates carry the same reader script', async () => {
-  assert.equal(await scriptOf('qr-code'), await scriptOf('scan-code'));
-});
-
-for (const id of ['qr-code', 'scan-code']) {
+for (const id of ['qr-code']) {
 const script = await scriptOf(id);
 
 for (const api of ['missing', 'rejecting']) {

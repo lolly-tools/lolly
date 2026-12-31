@@ -1,7 +1,0 @@
-{
-  "name": "Supprimer les données cachées",
-  "description": "Supprime des propriétés DOCX choisies ou les métadonnées d'images et de PDF, et inspecte les autres contenus cachés d'Office, sur ton appareil.",
-  "a11yLabel": "Rapport de données cachées pour {{fileName}}",
-  "inputs.source.label": "Image ou PDF",
-  "inputs.source.help": "Un fichier JPEG, PNG, SVG ou PDF. Il est lu dans ton navigateur et ne quitte jamais ton appareil."
-}

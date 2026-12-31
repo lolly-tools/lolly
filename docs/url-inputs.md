@@ -52,9 +52,9 @@ Pass the option value (not the label).
 ?padding=4
 ```
 
-A number can also set a count. Colour Palette builds one ramp cell per step, so `/t/color-palette?steps=11` returns a wider sheet than the default seven.
+A number can also set a count. Gradient draws one bloom per colour point, so `/t/gradient?count=3` draws fewer blooms than the default five.
 
-![A palette sheet eleven cells wide, the count set only by the steps param](/t/url-shot?url=%2F%23%2Ftool%2Fcolor-palette%3Fsteps%3D11&width=1440&height=900&dpi=192&waitMs=2200&walker=1&format=svg&cropSelector=%23tool-canvas&dark=1&filename=um-number-steps)
+![A palette sheet eleven cells wide, the count set only by the steps param](/t/url-shot?url=%2F%23%2Ftool%2Fgradient%3Fcount%3D3&width=1440&height=900&dpi=192&waitMs=2200&walker=1&format=svg&cropSelector=%23tool-canvas&dark=1&filename=um-number-steps)
 
 ### Boolean
 
@@ -131,7 +131,7 @@ Each object's keys must match the field `id`s in the tool's manifest. Fields can
 
 **CLI:**
 ```bash
-lolly meeting-planner --people='[{"name":"Mei","city":"Nuremberg"},{"name":"Lisa","city":"Sydney"}]'
+lolly timezone --locations='[{"place":"Nuremberg, DE"},{"place":"Sydney, AU"}]'
 ```
 
 ::: note A blocks value has no size cap
@@ -155,14 +155,14 @@ Tools such as `frame`, `darkroom`, `filter`, `3d-studio` and `gradient` use vect
 A `file` input (the user's own file, processed in memory) is **never** put in a URL. Its bytes live only on the device. On the CLI a file param is a filesystem path, loaded into memory before rendering:
 
 ```bash
-lolly strip-data --source=./photo.jpg --output=clean.jpg
+lolly pages --source=./report.pdf --operation=compress --output=small.pdf
 ```
 
 In the web shell, a link that references a `file` input resolves as blank, and the recipient picks their own file.
 
 To fetch a remote file into a tool that accepts files, use the shell's separate
 [`open` parameter](/info/url-parameters.html#open-a-file-from-another-system), such as
-`/t/strip-data?open=<encoded-https-file-url>`. The link points at a source; the file's bytes still
+`/t/pages?open=<encoded-https-file-url>`. The link points at a source; the file's bytes still
 stay outside the tool's URL state.
 
 ### Table

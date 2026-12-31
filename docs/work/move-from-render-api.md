@@ -92,7 +92,7 @@ A mapping sets which tool serves a vendor template, and which input each vendor 
     {
       "source": "placid",
       "template": "ospo24ysn",
-      "toolId": "link-card",
+      "toolId": "card",
       "format": "png",
       "layers": {
         "title": { "text": "heading" },
@@ -100,7 +100,7 @@ A mapping sets which tool serves a vendor template, and which input each vendor 
         "img": { "image": "image" }
       },
       "ignore": ["title.text_color"],
-      "fixed": { "siteName": "Example" }
+      "fixed": { "kind": "link", "siteName": "Example" }
     }
   ]
 }
@@ -219,8 +219,9 @@ These URLs keep working. If output [retention](configuration.md#policy) removes 
 Existing signed URLs keep working with a host change alone, if you give the template the old private token:
 
 ```json
-{ "source": "placid", "template": "ospo24ysn", "toolId": "link-card", "format": "png",
+{ "source": "placid", "template": "ospo24ysn", "toolId": "card", "format": "png",
   "layers": { "title": { "text": "heading" } },
+  "fixed": { "kind": "link" },
   "url": { "credentialRef": "PLACID_PRIVATE_TOKEN" } }
 ```
 

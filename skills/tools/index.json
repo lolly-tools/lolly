@@ -3,28 +3,6 @@
   "tools": [
     {
       "version": 1,
-      "toolId": "3d",
-      "toolVersion": "1.3.5",
-      "toolVersionRange": "1.3.5",
-      "skillRevision": "2",
-      "origin": "generated",
-      "references": [
-        "reference/inputs.json"
-      ],
-      "files": {
-        "SKILL.md": {
-          "sha256": "d59ecda8a2fc5b5e089130fbaf28ab33d3e75f86e467caad77a3af4aae619f8c",
-          "bytes": 2097
-        },
-        "reference/inputs.json": {
-          "sha256": "257f98c275e2e54909cb5592969a48f004840548e6602e8a3b76c9a7266c6ef5",
-          "bytes": 10342
-        }
-      },
-      "path": "3d/SKILL.md"
-    },
-    {
-      "version": 1,
       "toolId": "3d-studio",
       "toolVersion": "0.18.0",
       "toolVersionRange": "0.18.0",
@@ -172,33 +150,6 @@
         }
       },
       "path": "audiogram/SKILL.md"
-    },
-    {
-      "version": 1,
-      "toolId": "backdrop",
-      "toolVersion": "1.3.0",
-      "toolVersionRange": "1.3.0",
-      "skillRevision": "2",
-      "origin": "generated",
-      "references": [
-        "reference/inputs.json",
-        "reference/examples.json"
-      ],
-      "files": {
-        "SKILL.md": {
-          "sha256": "a4da96b1793834fd5d6686c1f10e7d19d460c78c8092023f66cbb7cc09b831af",
-          "bytes": 2100
-        },
-        "reference/inputs.json": {
-          "sha256": "22a771151a75b4b5695b6511182b370dc40d209d30a2878bce34465da0202c83",
-          "bytes": 10746
-        },
-        "reference/examples.json": {
-          "sha256": "6ac9a779f8b1f95a016b155be252d2596560978d126b336e1773cc91953ba888",
-          "bytes": 1287
-        }
-      },
-      "path": "backdrop/SKILL.md"
     },
     {
       "version": 1,
@@ -485,28 +436,6 @@
     },
     {
       "version": 1,
-      "toolId": "claim",
-      "toolVersion": "2.0.3",
-      "toolVersionRange": "2.0.3",
-      "skillRevision": "2",
-      "origin": "generated",
-      "references": [
-        "reference/inputs.json"
-      ],
-      "files": {
-        "SKILL.md": {
-          "sha256": "5eefead0664c1c537d34a5db5a5a1cbdee3910b16a0de42675ebc1c371117257",
-          "bytes": 1736
-        },
-        "reference/inputs.json": {
-          "sha256": "6692efc0b03e04b3649fb0546c35d4747ad6c85a453ad21e040688967d9a3749",
-          "bytes": 3774
-        }
-      },
-      "path": "claim/SKILL.md"
-    },
-    {
-      "version": 1,
       "toolId": "clean",
       "toolVersion": "1.1.1",
       "toolVersionRange": "^1.1.1",
@@ -531,60 +460,6 @@
         }
       },
       "path": "clean/SKILL.md"
-    },
-    {
-      "version": 1,
-      "toolId": "color-palette",
-      "toolVersion": "2.3.5",
-      "toolVersionRange": "2.3.5",
-      "skillRevision": "2",
-      "origin": "generated",
-      "references": [
-        "reference/inputs.json",
-        "reference/examples.json"
-      ],
-      "files": {
-        "SKILL.md": {
-          "sha256": "b35205f278ce859f1ad45a02fd9ce44e04553811646e29deedc6df5d643211e1",
-          "bytes": 1975
-        },
-        "reference/inputs.json": {
-          "sha256": "a4fff533eb9f7d09095cf4fafecaa07194258a2dcf8f8737f0746dd3bdedd38e",
-          "bytes": 4355
-        },
-        "reference/examples.json": {
-          "sha256": "008c481e88dbd394f73b520be42f6435fa3f33456385e1e73cf044f278a07db5",
-          "bytes": 1578
-        }
-      },
-      "path": "color-palette/SKILL.md"
-    },
-    {
-      "version": 1,
-      "toolId": "compress-pdf",
-      "toolVersion": "1.0.3",
-      "toolVersionRange": "^1.0.3",
-      "skillRevision": "1.0.0",
-      "origin": "authored",
-      "references": [
-        "reference/inputs.json",
-        "skill/workflow.md"
-      ],
-      "files": {
-        "SKILL.md": {
-          "sha256": "9b0ce9a471a96c726ce03ab9c9bf14b9b277b66a0867a1822612d9c60aed9f97",
-          "bytes": 1590
-        },
-        "reference/inputs.json": {
-          "sha256": "233bc2a1160842428ac29779af36052652888b4e6136caefece67da423c10498",
-          "bytes": 930
-        },
-        "skill/workflow.md": {
-          "sha256": "62ac635bd80a1ebeac224ca821808a4e7a672e2288cd47c0db71fdca63f3919c",
-          "bytes": 2606
-        }
-      },
-      "path": "compress-pdf/SKILL.md"
     },
     {
       "version": 1,
@@ -617,28 +492,6 @@
         }
       },
       "path": "contrast-check/SKILL.md"
-    },
-    {
-      "version": 1,
-      "toolId": "convert-image",
-      "toolVersion": "1.1.4",
-      "toolVersionRange": "1.1.4",
-      "skillRevision": "2",
-      "origin": "generated",
-      "references": [
-        "reference/inputs.json"
-      ],
-      "files": {
-        "SKILL.md": {
-          "sha256": "a8ce8d8e2f69de946d83bfd9d17e5b91159fe68d71eaa3bcaf898f71db27d1c1",
-          "bytes": 1734
-        },
-        "reference/inputs.json": {
-          "sha256": "15a9ce613258ad6373e5796de8b537293ec570aa7599e952d3ffa04856fab572",
-          "bytes": 1963
-        }
-      },
-      "path": "convert-image/SKILL.md"
     },
     {
       "version": 1,
@@ -1038,28 +891,6 @@
     },
     {
       "version": 1,
-      "toolId": "font-convert",
-      "toolVersion": "1.1.2",
-      "toolVersionRange": "1.1.2",
-      "skillRevision": "2",
-      "origin": "generated",
-      "references": [
-        "reference/inputs.json"
-      ],
-      "files": {
-        "SKILL.md": {
-          "sha256": "e9b8434131b7968f44dae70b585960e1e36947e8586f6ed122610499bff3801c",
-          "bytes": 1672
-        },
-        "reference/inputs.json": {
-          "sha256": "9075d4e9aef5bffde81d9b264e61055c5dec582bdb5bb1734d94cb2d1efec2cf",
-          "bytes": 1818
-        }
-      },
-      "path": "font-convert/SKILL.md"
-    },
-    {
-      "version": 1,
       "toolId": "frame",
       "toolVersion": "1.2.0",
       "toolVersionRange": "^1.2.0",
@@ -1215,38 +1046,6 @@
     },
     {
       "version": 1,
-      "toolId": "link-card",
-      "toolVersion": "1.3.0",
-      "toolVersionRange": "^1.3.0",
-      "skillRevision": "1.0.0",
-      "origin": "authored",
-      "references": [
-        "reference/inputs.json",
-        "reference/examples.json",
-        "skill/workflow.md"
-      ],
-      "files": {
-        "SKILL.md": {
-          "sha256": "6306f5e486e0ec274ad32054fc011c6fdb90e7e9aa72aac80b02fec72c79a344",
-          "bytes": 1860
-        },
-        "reference/inputs.json": {
-          "sha256": "24d141a49c79ba4fe1ee7023ef8ef802479a3ec502641d8b5a98d4aae13b77fb",
-          "bytes": 7345
-        },
-        "reference/examples.json": {
-          "sha256": "7a35d6158827d18475b03bbdaebf96b7ad41db2fb1bada85b5304a4cdeb49b63",
-          "bytes": 2464
-        },
-        "skill/workflow.md": {
-          "sha256": "97d245cce87f5a189e0109a7c7483a72114e9f06bb78d0db18a4cc7d74552836",
-          "bytes": 3245
-        }
-      },
-      "path": "link-card/SKILL.md"
-    },
-    {
-      "version": 1,
       "toolId": "logo-motion",
       "toolVersion": "1.1.0",
       "toolVersionRange": "^1.1.0",
@@ -1333,33 +1132,6 @@
     },
     {
       "version": 1,
-      "toolId": "meeting-planner",
-      "toolVersion": "1.3.3",
-      "toolVersionRange": "^1.3.3",
-      "skillRevision": "1.0.0",
-      "origin": "authored",
-      "references": [
-        "reference/inputs.json",
-        "skill/workflow.md"
-      ],
-      "files": {
-        "SKILL.md": {
-          "sha256": "d78a99c183de798c7d8e6d74e997fa80c643748a0c8b8cf3cedebc8731304000",
-          "bytes": 1890
-        },
-        "reference/inputs.json": {
-          "sha256": "ba8704b1fe631c06d35a7b940d6bef96e7ea2618bf3cd2d4d826ade09f383bec",
-          "bytes": 5700
-        },
-        "skill/workflow.md": {
-          "sha256": "51bd5cbffb2f64165d87eefd4ffe674df79c311fb0fb490c1223e685963b110a",
-          "bytes": 4143
-        }
-      },
-      "path": "meeting-planner/SKILL.md"
-    },
-    {
-      "version": 1,
       "toolId": "multi-page-pdf",
       "toolVersion": "1.4.0",
       "toolVersionRange": "^1.4.0",
@@ -1389,33 +1161,6 @@
         }
       },
       "path": "multi-page-pdf/SKILL.md"
-    },
-    {
-      "version": 1,
-      "toolId": "org-chart",
-      "toolVersion": "1.2.2",
-      "toolVersionRange": "^1.2.2",
-      "skillRevision": "1.0.0",
-      "origin": "authored",
-      "references": [
-        "reference/inputs.json",
-        "skill/workflow.md"
-      ],
-      "files": {
-        "SKILL.md": {
-          "sha256": "cd5ae484e6d0cac2f487093e672e0ed1ee363a49dc334d12ab8326f587f86825",
-          "bytes": 1715
-        },
-        "reference/inputs.json": {
-          "sha256": "5cd36d1efa280f65b5d45230e80d5d59120c4ca3973c7a5f40aa6f01674ab8c8",
-          "bytes": 28456
-        },
-        "skill/workflow.md": {
-          "sha256": "6683f35d1077bc710a3f90b4ad024512db32adc77dfa0f864a64f01ee9d382f1",
-          "bytes": 4591
-        }
-      },
-      "path": "org-chart/SKILL.md"
     },
     {
       "version": 1,
@@ -1638,33 +1383,6 @@
     },
     {
       "version": 1,
-      "toolId": "rebrand-deck",
-      "toolVersion": "1.2.2",
-      "toolVersionRange": "^1.2.2",
-      "skillRevision": "1.0.0",
-      "origin": "authored",
-      "references": [
-        "reference/inputs.json",
-        "skill/workflow.md"
-      ],
-      "files": {
-        "SKILL.md": {
-          "sha256": "92b699aaebd377d15f29577550f30a306a6792ecb9664321e04066136901d5f1",
-          "bytes": 1736
-        },
-        "reference/inputs.json": {
-          "sha256": "daddbd86f79525ecd5cb016be291479ef303274cc0b8480f0764a4092be4891a",
-          "bytes": 1607
-        },
-        "skill/workflow.md": {
-          "sha256": "540bbe24879960302c53fecc3c7bec6cf67bd6806375be98ecfbd1a02c36a756",
-          "bytes": 3143
-        }
-      },
-      "path": "rebrand-deck/SKILL.md"
-    },
-    {
-      "version": 1,
       "toolId": "record",
       "toolVersion": "1.5.0",
       "toolVersionRange": "^1.5.0",
@@ -1746,28 +1464,6 @@
     },
     {
       "version": 1,
-      "toolId": "scan-code",
-      "toolVersion": "0.1.4",
-      "toolVersionRange": "0.1.4",
-      "skillRevision": "2",
-      "origin": "generated",
-      "references": [
-        "reference/inputs.json"
-      ],
-      "files": {
-        "SKILL.md": {
-          "sha256": "b83436a58d4f8c258d9a6424f7df0cc4b18dac035130815ae6a222dc66b3918b",
-          "bytes": 1561
-        },
-        "reference/inputs.json": {
-          "sha256": "fcc004dd8c4587d4992e35994f53f23aaf726a8986a9ce40dce34d6779aa9f48",
-          "bytes": 1221
-        }
-      },
-      "path": "scan-code/SKILL.md"
-    },
-    {
-      "version": 1,
       "toolId": "scorecard",
       "toolVersion": "1.3.0",
       "toolVersionRange": "^1.3.0",
@@ -1824,28 +1520,6 @@
         }
       },
       "path": "screencap/SKILL.md"
-    },
-    {
-      "version": 1,
-      "toolId": "sign",
-      "toolVersion": "1.1.3",
-      "toolVersionRange": "1.1.3",
-      "skillRevision": "2",
-      "origin": "generated",
-      "references": [
-        "reference/inputs.json"
-      ],
-      "files": {
-        "SKILL.md": {
-          "sha256": "d4071f78a9ad38d39ee6a0235bd5aba3c12049d303034d6a08673013da1d1dd2",
-          "bytes": 1757
-        },
-        "reference/inputs.json": {
-          "sha256": "166cda2636880688b985db01114281dd8d32bb9bc14c39ecb3929f23ad9240d6",
-          "bytes": 2235
-        }
-      },
-      "path": "sign/SKILL.md"
     },
     {
       "version": 1,
@@ -1977,60 +1651,6 @@
     },
     {
       "version": 1,
-      "toolId": "strip-data",
-      "toolVersion": "1.5.3",
-      "toolVersionRange": "^1.5.3",
-      "skillRevision": "1.0.0",
-      "origin": "authored",
-      "references": [
-        "reference/inputs.json",
-        "skill/workflow.md"
-      ],
-      "files": {
-        "SKILL.md": {
-          "sha256": "d7d9e3ca4bd1e0fedcf517c8b85744a1adbfb5355b2f883b8dc4678873bd99b3",
-          "bytes": 1806
-        },
-        "reference/inputs.json": {
-          "sha256": "6dfce49afd016b4cc9961f87c9d6d33aed4513408718e57067abaebbe5f96915",
-          "bytes": 1273
-        },
-        "skill/workflow.md": {
-          "sha256": "c2a6dd825581fe23cc4b4e8e775a1eaeaef4a82dededdc172a3d559d67d01d5d",
-          "bytes": 3452
-        }
-      },
-      "path": "strip-data/SKILL.md"
-    },
-    {
-      "version": 1,
-      "toolId": "synth",
-      "toolVersion": "0.2.5",
-      "toolVersionRange": "0.2.5",
-      "skillRevision": "2",
-      "origin": "generated",
-      "references": [
-        "reference/inputs.json",
-        "reference/examples.json"
-      ],
-      "files": {
-        "SKILL.md": {
-          "sha256": "71d0d1a9824ba6096ee851f92eb2f10d95554abc50dbd470c31ba603a93743bb",
-          "bytes": 1980
-        },
-        "reference/inputs.json": {
-          "sha256": "3716604efd72576372e0e638557bfb6c58859e52f4b96f8926de5f2666ede961",
-          "bytes": 4722
-        },
-        "reference/examples.json": {
-          "sha256": "5dd727bc0634f41a2745637ef1f315edb622262ff0858165373e6129a9dcc791",
-          "bytes": 695
-        }
-      },
-      "path": "synth/SKILL.md"
-    },
-    {
-      "version": 1,
       "toolId": "text-helper",
       "toolVersion": "2.0.0",
       "toolVersionRange": "^2.0.0",
@@ -2141,28 +1761,6 @@
         }
       },
       "path": "url-shot/SKILL.md"
-    },
-    {
-      "version": 1,
-      "toolId": "voice-recorder",
-      "toolVersion": "1.1.4",
-      "toolVersionRange": "1.1.4",
-      "skillRevision": "2",
-      "origin": "generated",
-      "references": [
-        "reference/inputs.json"
-      ],
-      "files": {
-        "SKILL.md": {
-          "sha256": "3373ca13ebf0ede989594b1ddae60d17bb7bf92a920fffd84e8f2c1f31f951be",
-          "bytes": 1651
-        },
-        "reference/inputs.json": {
-          "sha256": "1e87e6b9c49963b66a344ceb1af7c053426833cdaf9a8ffc45dfe8e493467660",
-          "bytes": 1250
-        }
-      },
-      "path": "voice-recorder/SKILL.md"
     },
     {
       "version": 1,

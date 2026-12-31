@@ -2470,6 +2470,16 @@ const RENAMED_TOOL_IDS: Record<string, string> = {
   'screenshot-frame': 'frame',
   'web-icon': 'icon',
   'prompt-to-image': 'prompt-card',
+  // Deprecated community tools removed from community/ (kept as redirects for old links).
+  '3d': '3d-studio',
+  'backdrop': 'gradient',
+  'compress-pdf': 'pages',
+  'link-card': 'card',
+  'meeting-planner': 'timezone',
+  'org-chart': 'design',
+  'scan-code': 'qr-code',
+  'sign': 'pages',
+  'voice-recorder': 'audiogram',
 };
 const canonToolId = (id: string): string => RENAMED_TOOL_IDS[id] ?? id;
 

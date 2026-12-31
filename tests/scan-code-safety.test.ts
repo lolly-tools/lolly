@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 /**
  * The code reader's safety model (plans/162 section 2.4, section 2.6 safety tests),
- * run over both places the reader lives: QR Code's scan mode, and the retired
- * scan-code tool, which keeps working under its own id.
+ * run over QR Code's scan mode.
  *
  * A scanned code is untrusted input. The classifier is pure and is exercised here
  * through the tool's `paste` mode (the same analysis a typed-in value gets), so
@@ -25,17 +24,16 @@ import { createRuntime } from '../engine/src/runtime.ts';
 import { baseHost } from './helpers/host.ts';
 
 const COMMUNITY = join(dirname(fileURLToPath(import.meta.url)), '..', 'community');
-const SKIP = !existsSync(join(COMMUNITY, 'scan-code')) && 'scan-code not mounted';
+const SKIP = !existsSync(join(COMMUNITY, 'qr-code')) && 'qr-code not mounted';
 const load = (id: string): Promise<any> => loadTool(id, (path: string) => readFile(join(COMMUNITY, path), 'utf8'));
 
-/** The two readers, and the values that put each one in front of a pasted code. */
+/** The reader and the values that put it in front of a pasted code. */
 const READERS: { name: string; tool: any; paste(value: string): Record<string, string> }[] = SKIP ? [] : [
   { name: 'qr-code scan mode', tool: await load('qr-code'), paste: (value) => ({ mode: 'scan', source: 'paste', scanText: value }) },
-  { name: 'scan-code', tool: await load('scan-code'), paste: (value) => ({ mode: 'paste', paste: value }) },
 ];
 
-test('both readers are under test', { skip: SKIP }, () => {
-  assert.deepEqual(READERS.map(r => r.name), ['qr-code scan mode', 'scan-code']);
+test('qr-code scan mode reader is under test', { skip: SKIP }, () => {
+  assert.deepEqual(READERS.map(r => r.name), ['qr-code scan mode']);
 });
 
 for (const reader of READERS) {

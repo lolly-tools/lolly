@@ -21,7 +21,7 @@
  *
  * So this file proves it bites both ways AND that it doesn't bite the real
  * manifests: a typo'd key fails, a `*Field` pointing at a missing id fails, and the
- * shipped org-chart / design manifests pass both halves unchanged.
+ * shipped design manifest passes both halves unchanged.
  *
  * The last test is the anti-regression one: it re-derives the canvas-key union
  * across every MOUNTED pack and asserts the schema still covers it. That is the
@@ -192,26 +192,6 @@ test('canvas.connect field references resolve against the EDGES input, not the b
 });
 
 // ─── the real manifests must still pass BOTH halves ──────────────────────────
-//
-// org-chart is the trap the plan called out: it ships six stroke keys the schema
-// did not list, so flipping additionalProperties:false against the stale list
-// would have failed a shipped tool in CI. It lives in the PRIVATE SUSE pack, so
-// gate on the pack (never skip silently when it IS mounted).
-
-// org-chart moved from the SUSE pack to community/ (2026-09-06): it carries no
-// brand asset, so every profile lists it. Always present in a full checkout.
-const SUSE_PACK = join(ROOT, 'community');
-const SKIP_SUSE = false as const;
-assert.ok(existsSync(join(SUSE_PACK, 'org-chart/tool.json')),
-  'community/org-chart/tool.json is missing - the tool was renamed or deleted');
-
-test('the real org-chart manifest passes the schema AND the reference check', { skip: SKIP_SUSE }, () => {
-  const m = JSON.parse(readFileSync(join(SUSE_PACK, 'org-chart/tool.json'), 'utf8'));
-  const eng = validateManifest(m);
-  assert.equal(eng.valid, true, `org-chart must validate against the closed canvas set: ${JSON.stringify(eng.errors)}`);
-  assert.equal(validateTool(m).valid, true, 'org-chart must validate against the core schema copy too');
-  assert.deepEqual(canvasFieldRefErrors(m), [], 'org-chart canvas.*Field values must all resolve');
-});
 
 test('the community design manifest passes the schema AND the reference check', () => {
   // community/ is the public pack, so this half runs on a public clone too - 

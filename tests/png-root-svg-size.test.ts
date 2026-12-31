@@ -13,9 +13,9 @@
  * kind of box it holds.
  *
  * The root is the one the CLI's SVG export writes: the node, or the `<svg>` at the
- * end of a chain of single drawable children. Colour Palette, Contrast Check, Print
- * Sheet and Signature wrap their root `<svg viewBox>` in a `<div>`, and keep the
- * sized export they always had.
+ * end of a chain of single drawable children. Contrast Check, Print Sheet and
+ * Signature wrap their root `<svg viewBox>` in a `<div>`, and keep the sized
+ * export they always had.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -95,7 +95,7 @@ test('a tool that wraps its root <svg> in a <div> draws a sized PNG, or says why
     assert.deepEqual([meta.width, meta.height], [1000, 1000], 'signature is 1000 x 1000');
     // Measured outside the fidelity bands, or a paged document: the browser-free route
     // refuses them (resvg-admission.ts), and with no browser tier nothing is written.
-    for (const [toolId, why] of [['color-palette', /has not been measured/], ['contrast-check', /has not been measured/], ['print-sheet', /a paged document/]] as const) {
+    for (const [toolId, why] of [['contrast-check', /has not been measured/], ['print-sheet', /a paged document/]] as const) {
       const refused = cliPng(toolId, dir);
       assert.equal(refused.status, 3, `${toolId}: ${refused.stderr}`);
       assert.match(refused.stderr, why, toolId);

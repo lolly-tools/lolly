@@ -15,7 +15,6 @@ const svg = (label: string) => 'data:image/svg+xml,' + encodeURIComponent(
 const cases: Array<{ id: string; values: Record<string, InputValue>; edit: string }> = [
   { id: 'deck-studio', values: { deck: [{ layout: 'content', heading: 'Hello' }] }, edit: 'footerText' },
   { id: 'stationery', values: { company: 'Example' }, edit: 'company' },
-  { id: 'link-card', values: { siteName: 'Example', url: 'https://example.org' }, edit: 'siteName' },
   { id: 'certificate', values: { company: 'Example' }, edit: 'company' },
   { id: 'multi-page-pdf', values: { coverTitle: 'Example' }, edit: 'coverTitle' },
 ];

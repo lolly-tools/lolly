@@ -280,22 +280,13 @@ test('manifest: mode select carries per-option formats, all subsets of render.fo
 
 // Backdrop is the Field method. Its inputs sit after every input Gradient already had,
 // so Batch columns keep their order, and each shows only in that method.
-test('manifest: the Field inputs follow seed, show only in Field, and keep Backdrop\'s definitions', async () => {
+test('manifest: the Field inputs follow seed and show only in Field', () => {
   const ids = manifest.inputs.map((i: { id: string }) => i.id) as string[];
   const added = ['eventLook', 'speakerSide', 'effect', 'background', 'brandInfluence', 'intensity', 'density', 'scale', 'rotation', 'fieldSpeed', 'phase'];
   assert.deepEqual(ids.slice(ids.indexOf('seed') + 1), added);
-  const backdrop = JSON.parse(await readFile(join(ROOT, 'community', 'backdrop', 'tool.json'), 'utf8'));
-  const old = new Map(backdrop.inputs.map((i: { id: string }) => [i.id, i])) as Map<string, Record<string, unknown>>;
   for (const id of added) {
     const input = manifest.inputs.find((i: { id: string }) => i.id === id) as Record<string, any>;
     assert.equal(input.showIf.mode, 'field', `${id} shows only in Field`);
-    const was = old.get(id === 'fieldSpeed' ? 'speed' : id)!;
-    for (const key of ['type', 'default', 'min', 'max', 'step']) {
-      // Gradient's first colour is the lead colour, which was Backdrop's ground. On that ground the
-      // effects that draw one colour would draw nothing, so here the ground starts on the surface.
-      if (id === 'background' && key === 'default') continue;
-      assert.deepEqual(input[key], was[key], `${id} keeps Backdrop's ${key}`);
-    }
   }
   const ground = manifest.inputs.find((i: { id: string }) => i.id === 'background');
   const first = manifest.inputs.find((i: { id: string }) => i.id === 'color1');
@@ -342,26 +333,12 @@ test('manifest: mode-gated showIf wiring holds', () => {
   assert.ok(!(byId.get('count') as { showIf?: unknown }).showIf, 'count (the colour swatches) stays global');
 });
 
-// The same picture as Backdrop means the same shaders with the same numbers. The effect
-// table, the three original fragments and the mount code are one block of text in both
-// templates; only the element the mount hangs on and where the handle is kept differ.
-test('field: the template runs the block of shader code Backdrop runs', async () => {
-  // Gradient adds one thing Backdrop never needed, a remount after a lost WebGL context,
-  // because many Gradient cells can share a page. That passage is left out of the comparison.
-  const cut = (source: string): string => {
-    const from = source.indexOf('    var BRAND_MIX = {');
-    const to = source.indexOf("    tag.addEventListener('load'");
-    assert.ok(from > 0 && to > from, 'the block is present');
-    const block = source.slice(from, to);
-    const lost = block.indexOf('      /* Many fields on one page');
-    return lost < 0 ? block : block.slice(0, lost) + block.slice(block.indexOf('      var driving = false;'));
-  };
-  const gradient = cut(await readFile(join(ROOT, 'community', 'gradient', 'template.html'), 'utf8'));
-  const backdrop = cut(await readFile(join(ROOT, 'community', 'backdrop', 'template.html'), 'utf8'))
-    .replaceAll('store.__bdMount', 'store.__mgFieldMount')
-    .replace('new PS.ShaderMount(host,', 'new PS.ShaderMount(fieldHost,');
-  const comment = (block: string): string => block.replace(/\/\* The vendored lib loads once[\s\S]*?\*\//, '');
-  assert.equal(comment(gradient), comment(backdrop));
+test('field: every effect offered has a shader, and every shader is offered', async () => {
+  const source = await readFile(join(ROOT, 'community', 'gradient', 'template.html'), 'utf8');
+  const from = source.indexOf('    var BRAND_MIX = {');
+  const to = source.indexOf("    tag.addEventListener('load'");
+  assert.ok(from > 0 && to > from, 'the shader block is present');
+  const gradient = source.slice(from, to);
   const table = [...gradient.matchAll(/^\s{6}'([a-z-]+)': \{ frag:/gm)].map((m) => m[1]!);
   const options = manifest.inputs.find((i: { id: string }) => i.id === 'effect').options.map((o: { value: string }) => o.value);
   assert.deepEqual(table.sort(), [...options].sort(), 'every effect offered has a shader, and every shader is offered');

@@ -6,7 +6,7 @@
  * markup fades out in the cross-view layer (view-fade.ts), and a tool opened from
  * another tool keeps the old markup until its own layout is ready. The tool's sheet
  * used to be removed in the teardown, so the markup stood bare for up to half a second.
- * Claim is the clearest case: its icon has no size of its own, and it filled the canvas.
+ * Redact is a clear case: its icon has no size of its own, and without its sheet it fills the canvas.
  *
  *   LOLLY_EXPORT_TEST_URL=http://127.0.0.1:5173 node --import ./tests/browser-gpu.ts --test tests/tool-leave-styles.browser.test.ts
  */
@@ -16,14 +16,13 @@ import { chromium, type Page } from 'playwright';
 
 const origin = process.env.LOLLY_EXPORT_TEST_URL ?? process.env.LOLLY_GALLERY_TEST_URL ?? process.env.LOLLY_IMPORT_TEST_URL;
 const skip = origin ? false : 'Set LOLLY_EXPORT_TEST_URL, LOLLY_GALLERY_TEST_URL or LOLLY_IMPORT_TEST_URL to a running web shell.';
-const ICON = '.eit-empty-icon svg';
+const ICON = '.rd-empty-icon svg';
 
 interface Seen { frames: number; widest: number; inFade: number; bare: number }
 
-/** Open Claim and wait until its sheet is mounted and its icon is drawn at its own size. */
-async function openClaim(page: Page): Promise<number> {
-  // A bare open of Claim goes to Verify now; an open that carries a value still runs the tool.
-  await page.goto(`${origin}/#/tool/claim?title=`);
+/** Open Redact and wait until its sheet is mounted and its icon is drawn at its own size. */
+async function openRedact(page: Page): Promise<number> {
+  await page.goto(`${origin}/#/tool/redact`);
   await page.waitForFunction((icon) => !!document.head.querySelector('style[data-lolly-scope]') && !!document.querySelector(icon), ICON, { timeout: 60_000 });
   if (await page.locator('.tmpl-chooser-panel').first().isVisible().catch(() => false)) await page.keyboard.press('Escape');
   await page.waitForTimeout(600);
@@ -63,7 +62,7 @@ test('a tool that fades out to another view keeps its styles until it is gone', 
   const browser = await chromium.launch({ headless: true });
   try {
     const page = await browser.newPage({ viewport: { width: 1280, height: 860 }, reducedMotion: 'no-preference' });
-    const width = await openClaim(page);
+    const width = await openRedact(page);
     const seen = await leaveTo(page, '#/utilities');
     assert.ok(seen.inFade > 0, 'the old view faded out, so the fade layer held the tool for some frames');
     assert.equal(seen.bare, 0, 'no frame showed the tool without its sheet');
@@ -76,7 +75,7 @@ test('a tool replaced by another tool keeps its styles until the next one is dra
   const browser = await chromium.launch({ headless: true });
   try {
     const page = await browser.newPage({ viewport: { width: 1280, height: 860 } });
-    const width = await openClaim(page);
+    const width = await openRedact(page);
     const seen = await leaveTo(page, '#/tool/qr-code');
     assert.equal(seen.bare, 0, 'no frame showed the old tool without its sheet');
     assert.ok(seen.widest <= width + 1, `the icon kept its size until it was replaced: ${seen.widest}px against ${width}px`);

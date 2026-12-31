@@ -23,7 +23,7 @@ Verify cleans JPEG, PNG, SVG and PDF files, and sound files such as MP3 and WAV.
 From the [command line](/info/cli-files.html), the same job is one command:
 
 ```bash
-lolly strip-data --source=./holiday.jpg --output=./holiday-clean.jpg
+lolly prepare ./holiday.jpg --strip-hidden-data --output=./holiday-clean.jpg
 ```
 
 Sending a document with names in the text? [Black out the words](/t/redact).

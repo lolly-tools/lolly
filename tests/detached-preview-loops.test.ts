@@ -9,11 +9,10 @@
  * A gallery look, a batch row and a compose child are one-shot renders: the shell
  * mounts the template on an offscreen stage, exports it and removes the stage. No one
  * calls the disposer a template registered; only the NEXT paint of the same tool does.
- * The 3D, Booth, Flythrough and 3-D chart loops checked an epoch that moves only on
+ * The Booth, Flythrough and 3-D chart loops checked an epoch that moves only on
  * that next paint, so each look they rendered kept drawing on a detached canvas for
  * the rest of the session. A cold gallery rendering a hundred looks then starved its
- * own preview queue and never settled. Synth (tests/synth.test.ts) and Timezone
- * already had this guard.
+ * own preview queue and never settled. Timezone already had this guard.
  *
  * jsdom cannot run these loops to their first frame (they need a GPU renderer and a
  * loaded model or picture), so this asserts the guard in the source, as the synth
@@ -42,7 +41,6 @@ function body(source: string, name: string): string {
 }
 
 const LOOPS = [
-  { file: 'community/3d/template.html', loop: 'loop', handle: 'window.__lolly3d = { dispose: disposeAll }' },
   { file: 'community/booth-studio/template.html', loop: 'loop', handle: 'home.__lollyBooth = { dispose: disposeAll }' },
   { file: 'community/flythrough/template.html', loop: 'loop', handle: 'home.__lollyFly = { dispose: disposeAll }' },
 ];

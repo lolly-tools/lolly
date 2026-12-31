@@ -1,12 +1,11 @@
 // SPDX-License-Identifier: MPL-2.0
 // Golden + parity tests for the editor's connector routing geometry
 // (shells/web/src/views/free-canvas-math.ts). This math was lifted out of
-// free-canvas.ts so it could be tested, and it MIRRORS the committed-render routing in
-// brands/suse/tools/org-chart/hooks.js. These golden values lock the shell path output;
-// the parity test at the end guards the elbow fractions from drifting between the two files.
+// free-canvas.ts so it could be tested; these golden values lock the shell path output
+// and verify the routing constants remain centralized in engine/src/connectors.ts.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -29,17 +28,6 @@ import {
   pathRouteStyle, isConnectorRouteStyle, CONNECTOR_ROUTE_STYLES, routedLineSvg,
 } from '../engine/src/connectors.ts';
 import { cornerFitDashArray } from '../engine/src/dash-fit.ts';
-
-// org-chart ships in the (private) SUSE brand pack; the hook↔shell parity tests can only
-// run when the pack is mounted (see profiles.json). Gate on the SOURCE pack, not through
-// the content resolver: with the pack mounted, a missing hooks.js means the tool was
-// renamed or deleted - FAIL, don't skip. org-chart moved to community/ on 2026-09-06 (no
-// brand asset inside), so it is present in every full checkout and this suite never skips.
-const SUSE_PACK = new URL('../community/', import.meta.url);
-const HOOK_URL = new URL('org-chart/hooks.js', SUSE_PACK);
-const SKIP_SUSE = false as const;
-assert.ok(existsSync(HOOK_URL),
-  'community/org-chart/hooks.js is missing - the tool was renamed or deleted');
 
 // A stacked pair (a above b) and a diagonal pair (a up-left of b), in native px.
 const aTop = { x: 0, y: 0, w: 100, h: 50 };
@@ -106,19 +94,11 @@ test('smoothEdgePath: renders a single cubic S-curve (golden)', () => {
   assert.equal(smoothEdgePath(pts), 'M50 50C50 125 50 125 50 200');
 });
 
-test('the elbow fractions live in the engine, and ONLY in the engine', { skip: SKIP_SUSE }, () => {
-  // These three parity tests used to check that org-chart/hooks.js hand-mirrored the
-  // engine's routing constants. Plan 96 P4 deleted that mirror: the hook builds decoration
-  // ROWS and hands them to host.connectors.build, so there is one implementation and the
-  // question is no longer "do the two agree" but "is there still only one". A re-appearing
-  // copy of the routing maths in a pack hook is what these now catch.
+test('the elbow fractions live in the engine', () => {
   const engine = readFileSync(new URL('../engine/src/connectors.ts', import.meta.url), 'utf8');
   for (const frac of ['0.18', '0.82']) {
     assert.ok(engine.includes(frac), `engine/connectors.ts should encode elbow fraction ${frac}`);
   }
-  const hook = readFileSync(HOOK_URL, 'utf8');
-  assert.doesNotMatch(hook, /elbowFrac|function waypoints\(/,
-    'org-chart/hooks.js must not route on its own - that is host.connectors.build');
 });
 
 // ── Arc family (a sampled quadratic bow; the render draws a real Q) ────────────
@@ -138,14 +118,11 @@ test('edgeWaypoints: arc-flip bows the opposite side; arc-wide bows deeper', () 
   assert.ok(Math.abs(m('arc-wide')) > Math.abs(m('arc')), 'wide bows deeper than the plain arc');
 });
 
-test('the arc variants live in the engine, and the hook only NAMES them', { skip: SKIP_SUSE }, () => {
+test('the arc variants live in the engine', () => {
   const engine = readFileSync(new URL('../engine/src/connectors.ts', import.meta.url), 'utf8');
   for (const key of ['arc-wide', 'arc-flip', 'arc-flip-wide']) {
     assert.ok(engine.includes(key), `engine/connectors.ts should encode arc variant ${key}`);
   }
-  const hook = readFileSync(HOOK_URL, 'utf8');
-  assert.doesNotMatch(hook, /ARC_VARIANTS/,
-    'org-chart/hooks.js must not carry its own arc table');
 });
 
 // ── Arrowheads (export-safe geometry - plan 90 thread A) ───────────────────────
@@ -345,20 +322,11 @@ test('makeConnectorsApi: the factory every shell attaches carries the whole surf
   assert.deepEqual(api.dashFit!.parse('6 4'), [6, 4]);
 });
 
-test('the arrowhead SHAPES are the engine\'s; the hook keeps only the inset it must', { skip: SKIP_SUSE }, () => {
+test('the arrowhead shapes and insets live in the engine', () => {
   const engine = readFileSync(new URL('../engine/src/connectors.ts', import.meta.url), 'utf8');
   for (const token of ['diamond', 'circle', 'bar', "'open'", '0.52', '0.5523', '0.42']) {
     assert.ok(engine.includes(token), `engine/connectors.ts should encode ${token}`);
   }
-  const hook = readFileSync(HOOK_URL, 'utf8');
-  // No head DRAWING in the hook - every shape comes back from host.connectors.pathHeadSvg.
-  assert.doesNotMatch(hook, /function arrowHead\(|function circlePath\(/,
-    'org-chart/hooks.js must not draw its own arrowheads');
-  // The one number it legitimately still mirrors is the shaft PULL-BACK: the head is drawn
-  // by the engine and the trim is applied here, so the two formulas have to agree. They are
-  // written to agree, and this is the check that they still do - the constants, and the
-  // pairing, are asserted against the engine's own edgeHeadInset below.
-  assert.match(hook, /function headInsetFor\(/, 'the hook keeps its pull-back mirror');
   assert.equal(edgeHeadInset('triangle', 10), 9);
   assert.equal(edgeHeadInset('diamond', 10), 20);
   for (const [kind, expected] of [['triangle', 10 * 0.9], ['diamond', 20], ['open', 0], ['bar', 0], ['none', 0]] as const) {

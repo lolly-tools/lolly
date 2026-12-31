@@ -191,7 +191,7 @@ The same inputs always give the same **render**, so a tool can be a build step. 
 
 ```bash
 # Generate an OG image at build time instead of committing a binary:
-lolly link-card --url=https://example.com --heading="Ship today." --export=png --output=./public/og.png
+lolly card --kind=link --url=https://example.com --heading="Ship today." --export=png --output=./public/og.png
 ```
 
 The same render is not always the same bytes, because a default render is signed.
@@ -242,8 +242,8 @@ Even bare, only some formats repeat byte for byte. Measured by hashing two conse
 | Path | Byte-identical across runs? | Measured with |
 |---|---|---|
 | **SVG**, **EMF**, **EPS**, **DXF** | **Yes.** The format has no clock or random seed. | `qr-code --url=https://example.com` |
-| **JSON, CSV, VCF, MD** | **Yes**, for the format. | `color-palette --export=csv`, `chart --export=md`, `meeting-planner --export=json`; no public tool exports VCF |
-| **ICS** | **No.** RFC 5545 requires a `DTSTAMP`, which is the clock: two runs a second apart differ in exactly that line. | `meeting-planner --export=ics` |
+| **JSON, CSV, VCF, MD** | **Yes**, for the format. | `contrast-check --export=csv`, `chart --export=md`, `timezone --export=json`; no public tool exports VCF |
+| **ICS** | **No.** RFC 5545 requires a `DTSTAMP`, which is the clock: two runs a second apart differ in exactly that line. | `timezone --export=ics` |
 | **PNG** from an `<svg>`-based tool (the resvg tier) | **Yes.** | `qr-code --export=png` |
 | **PDF** | **No.** Every PDF has `/CreationDate` and `/ModDate`: 128 bytes differed in a measured 57 KB file with `--c2pa=off`, all in the trailer and metadata. | `qr-code --export=pdf --c2pa=off` |
 | **JPG, WebP, HTML-layout PNG** (the paint tier) | **No.** The browser's paint and encode change run to run; even the file length moves. | `qr-code --export=jpg`, `qr-code --export=webp` |

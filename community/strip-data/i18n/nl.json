@@ -1,7 +1,0 @@
-{
-  "name": "Verborgen data verwijderen",
-  "description": "Verwijder gekozen DOCX-eigenschappen of metadata van afbeeldingen en pdf's en bekijk andere verborgen Office-inhoud, op je apparaat.",
-  "a11yLabel": "Rapport verborgen data voor {{fileName}}",
-  "inputs.source.label": "Afbeelding of PDF",
-  "inputs.source.help": "Een JPEG, PNG, SVG of PDF. Wordt gelezen in je browser en verlaat nooit je apparaat."
-}

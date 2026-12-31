@@ -8,24 +8,26 @@ Clean, convert or redact files you already have, or run speech and the on-device
 Some tools take **your own file** as input and return a transformed copy: strip hidden data, crop, convert. Pass the file as a path:
 
 ```bash
-lolly strip-data --source=./holiday.jpg --output=./holiday-clean.jpg
+lolly pages --source=./slides.pdf --operation=compress --output=./slides-small.pdf
 ```
 
 These tools transform bytes and render no page, so the output follows the file you gave. `--export=` is **refused**:
 
 ```bash
-$ lolly strip-data --source=./photo.jpg --export=png --output=./clean.png
-Error: "strip-data" is an on-device transform (file in → file out), so --export=png has
+$ lolly pages --source=./slides.pdf --export=png --output=./slides.png
+Error: "pages" is an on-device transform (file in → file out), so --export=png has
 nothing to act on: the output container follows the file you gave it, and the reserved
 export format never reaches the tool. Drop the flag, or use one of the tool's own inputs
 if it offers a conversion.
 ```
 
-A tool that converts takes the new format through its **own input**. `convert-image` calls that input `target` (`webp`, `jpeg` or `png`):
+A tool that converts takes the new format through its **own input**. `clean` calls that input `audioFormat` (`wav`, `mp3`, `m4a` or `opus`):
 
 ```bash
-lolly convert-image --source=./photo.heic --target=png --output=./photo.png
+lolly clean --source=./take.wav --audioFormat=mp3 --output=./take.mp3
 ```
+
+For images, fonts, spreadsheets and PDFs, use `lolly files convert` (below).
 
 An `--output` extension that disagrees with the bytes gives a **warning** on stderr, not a refusal. The transform cannot change the container, so the file is written under your name. Without `--output` or `--filename`, the bytes go to stdout.
 

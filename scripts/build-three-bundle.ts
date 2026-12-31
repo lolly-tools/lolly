@@ -73,7 +73,7 @@ export { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     label: 'WebGPU build + GLTFLoader/RoomEnvironment/OrbitControls',
     needs: ['WebGPURenderer', 'GLTFLoader', 'RoomEnvironment', 'PMREMGenerator'],
     refuses: /class \w+ extends \w+\{[^}]*isWebGLRenderer/,
-    targets: ['community/3d/lib/three.min.js', 'brands/suse/tools/3d/lib/three.min.js'],
+    targets: ['brands/suse/tools/3d/lib/three.min.js'],
   },
   {
     globalName: 'LollyThreeGl',

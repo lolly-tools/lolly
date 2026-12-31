@@ -115,7 +115,7 @@ Two cases were added when the table in the [constitution](constitution.html) map
 **24. Accessible intent across outputs.** One chart whose accessibility metadata carries a title, a description, a reading order and a data table is exported to SVG, PDF, PNG and MP4 (`packages/core/src/chart-v1.ts`).
 Expected outcome: each output must carry the parts its format has a place for, and each must be checked by a check of its own that reads the exported file, never the screen render or the spec (D1, C8). An output with no place for the reading order or the table must report that loss as a finding in the one finding shape, never drop it silently (R5, `packages/core/src/file-v1.ts`). A declared motion description must reach the motion output or be reported missing. No output may be recorded as accessible because another output was. Today the chart template writes the title and description into the SVG as `<title>`, `<desc>` and an `aria-label` (`community/chart/template.html`). A test pins that template source (`tests/chart-spec.test.ts`), and nothing reads the metadata back from an exported file.
 
-**25. Local utility with no record.** The on-device `strip-data` tool removes metadata from a person's file under Q4's default for a utility: capture off, retention none and replay semantic from pinned inputs (`community/strip-data/tool.json`).
+**25. Local utility with no record.** The on-device `strip-data` tool (now removed, so `community/strip-data/tool.json` does not exist; metadata removal moved into Verify) removes metadata from a person's file under Q4's default for a utility: capture off, retention none and replay semantic from pinned inputs (`engine/src/strip-metadata.ts`, `shells/web/src/lib/tool-retired-views.ts`).
 Expected outcome: the operation must succeed with a typed outcome and no receipt, and an absent receipt must read as "no receipt was retained", never as "not evaluated" (D11, R15). The output must carry no provenance and no watermark. The host must keep neither the input file nor a record of the run once it ends, and the run must declare that it kept none rather than leave it to be inferred. A second run on the same input file, held by the person and not by the host, must compare as `equivalent-content` or `identical-bytes` with the first (`engine/src/compare.ts`). Today a picked file never reaches a link (`engine/src/url-mode.ts`) and the output carries no stamp (`engine/src/runtime.ts`), but no declaration says what a run captured or kept, so neither fact can be checked from outside the run.
 
 ### Editable motion and nested time (R1, R10, R11, R12, R15)
@@ -268,7 +268,7 @@ The other questions are stated in other chapters. Q5 is answered in [Conformance
 - `docs/determinism.md`
 - `packages/core/src/file-v1.ts`
 - `community/chart/template.html`
-- `community/strip-data/tool.json`
+- `community/strip-data/tool.json` (removed; does not exist in this tree; see `engine/src/strip-metadata.ts` and `shells/web/src/lib/tool-retired-views.ts`)
 - `tests/chart-spec.test.ts`
 - `plans/276-document-model-evidence/README.md`
 - `packages/core/src/outcome-v1.ts`

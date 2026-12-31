@@ -502,18 +502,25 @@ test('Calendar event cards follow document colourways and modes even with a diff
   } finally { await context.close(); }
 });
 
-test('Convert Font accepts a file and exposes conversion through the shared controls', { timeout: 120_000 }, async () => {
+test('Convert accepts a font file and exposes subsetting and conversion through the shared controls', { timeout: 120_000 }, async () => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', reducedMotion: 'reduce' });
   try {
     const page = await context.newPage();
-    await open(page, 'tool/font-convert?qa=1');
-    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: 'Choose a font…' }).click()]);
-    await chooser.setFiles({ name: 'sample.ttf', mimeType: 'font/ttf', buffer: readFileSync(new URL('../shells/web/public/fonts/Outfit[wght].ttf', import.meta.url)) });
-    await page.locator('[data-input-id="subset"]').selectOption('latin');
-    await page.locator('.font-convert-subset').waitFor({ state: 'visible' });
-    const downloadButton = page.locator('[data-export-file]');
-    await downloadButton.scrollIntoViewIfNeeded();
-    assert.ok(await reachable(page, '[data-export-file]'));
+    await open(page, 'convert');
+    await page.locator('[data-file]').setInputFiles({ name: 'sample.ttf', mimeType: 'font/ttf', buffer: readFileSync(new URL('../shells/web/public/fonts/Outfit[wght].ttf', import.meta.url)) });
+    await page.locator('[data-format]').selectOption('woff');
+    await page.locator('[data-subset]').selectOption('latin');
+    await page.locator('[data-font-details]').waitFor({ state: 'visible' });
+    await page.waitForFunction(() => {
+      const button = document.querySelector<HTMLButtonElement>('[data-convert]');
+      return !!button && !button.disabled;
+    });
+    const convertButton = page.locator('[data-convert]');
+    await convertButton.scrollIntoViewIfNeeded();
+    assert.ok(await reachable(page, '[data-convert]'));
+    await convertButton.click();
+    const downloadButton = page.locator('[data-download]');
+    await downloadButton.waitFor({ state: 'visible' });
     const [download] = await Promise.all([page.waitForEvent('download'), downloadButton.click()]);
     assert.equal(download.suggestedFilename(), 'sample-subset.woff');
     const path = await download.path();

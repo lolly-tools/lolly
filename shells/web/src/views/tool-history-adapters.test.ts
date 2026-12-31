@@ -45,27 +45,28 @@ function classes(tools: Iterable<ToolManifest>): Record<'A' | 'B' | 'C' | 'D', s
 }
 const counts = (ids: Record<'A' | 'B' | 'C' | 'D', string[]>) => ({ A: ids.A.length, B: ids.B.length, C: ids.C.length, D: ids.D.length });
 
-test('community: 60 document tools, 3 with a side file, 13 file utilities and 3 recording tools', () => {
+test('community: 54 document tools, 2 with a side file, 5 file utilities and 2 recording tools', () => {
   const ids = classes(community.values());
-  assert.deepEqual(counts(ids), { A: 60, B: 3, C: 13, D: 3 }, JSON.stringify(ids));
-  assert.deepEqual(ids.B, ['3d', 'darkroom', 'qr-code']);
-  assert.deepEqual(ids.C, ['annotate', 'claim', 'clean', 'compress-pdf', 'convert-image', 'font-convert', 'pages', 'rebrand-deck', 'redact', 'scan-code', 'sign', 'strip-data', 'trim']);
-  assert.deepEqual(ids.D, ['record', 'screencap', 'voice-recorder']);
+  assert.deepEqual(counts(ids), { A: 54, B: 2, C: 5, D: 2 }, JSON.stringify(ids));
+  assert.deepEqual(ids.B, ['darkroom', 'qr-code']);
+  assert.deepEqual(ids.C, ['annotate', 'clean', 'pages', 'redact', 'trim']);
+  assert.deepEqual(ids.D, ['record', 'screencap']);
   // Sandbox took its Save action away and is still filed like every tool (Andy,
   // 27 September 2026); jump and Text have no export; icon, url-shot and the blocks
   // tools used to be refused by the old capability and field-type checks.
-  for (const id of ['sandbox', 'jump', 'text-helper', 'write', 'countdown-timer', 'doc-studio', 'icon', 'url-shot', 'calendar-ics', 'diagram-builder', 'meeting-planner']) {
+  for (const id of ['sandbox', 'jump', 'text-helper', 'write', 'countdown-timer', 'doc-studio', 'icon', 'url-shot', 'calendar-ics', 'diagram-builder']) {
     assert.ok(ids.A.includes(id), `${id} is a document tool`);
   }
 });
 
-test('SUSE: the pack adds 9 document tools and 1 recording tool', { skip: suseMounted ? false : 'brands/suse is not checked out, so the SUSE pack cannot be counted here' }, () => {
-  // 3d, 3d-studio, Dynamic Layout, Deck, Badges and Logo in Motion are shared; the SUSE copies are overlays, not new tools.
+test('SUSE: the pack adds 9 document tools, 1 with a side file and 1 recording tool', { skip: suseMounted ? false : 'brands/suse is not checked out, so the SUSE pack cannot be counted here' }, () => {
+  // 3d-studio, Dynamic Layout, Deck, Badges and Logo in Motion are shared; 3d now lives only in SUSE.
   const added = [...suse.values()].filter(tool => !community.has(tool.id));
   const ids = classes(added);
-  assert.deepEqual(counts(ids), { A: 9, B: 0, C: 0, D: 1 }, JSON.stringify(ids));
+  assert.deepEqual(counts(ids), { A: 9, B: 1, C: 0, D: 1 }, JSON.stringify(ids));
   assert.ok(ids.A.includes('email-signature'), 'untyped blocks fields are text, so email-signature is a document tool');
   assert.ok(ids.A.includes('susecon-background'), 'background scenes keep their authored document history');
+  assert.deepEqual(ids.B, ['3d']);
   assert.deepEqual(ids.D, ['top-tail-recorder']);
 });
 
@@ -84,7 +85,7 @@ test('every document and side-file tool keeps history unless the exceptions map 
   for (const tool of community.values()) if (historyClass(tool) === 'document' || historyClass(tool) === 'side-file') assert.equal(historyException(tool.id), null, tool.id);
   assert.equal(historyException('constructor'), null, 'a prototype key is not an exception');
   assert.deepEqual(historyParticipation(community.get('darkroom')!, false), { mode: 'document', localHistory: true, recordDeviceActivity: true, notKept: ['lutFile'] });
-  assert.deepEqual(historyParticipation(community.get('3d')!, false), { mode: 'document', localHistory: true, recordDeviceActivity: true, notKept: ['modelUpload'] });
+  if (suse.has('3d')) assert.deepEqual(historyParticipation(suse.get('3d')!, false), { mode: 'document', localHistory: true, recordDeviceActivity: true, notKept: ['modelUpload'] });
   assert.deepEqual(historyParticipation(community.get('sandbox')!, false), { mode: 'document', localHistory: true, recordDeviceActivity: true, notKept: [] });
 });
 

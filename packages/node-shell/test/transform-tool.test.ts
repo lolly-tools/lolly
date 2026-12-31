@@ -20,6 +20,6 @@ test('an exportFile tool is a transform unless it says it renders stills', () =>
 test('every community utility stays a transform and Darkroom renders stills', () => {
   const ids = readdirSync(community).filter((id) => existsSync(join(community, id, 'tool.json')));
   const transforms = ids.filter((id) => isFileTransform(JSON.parse(readFileSync(join(community, id, 'tool.json'), 'utf8'))));
-  for (const id of ['strip-data', 'compress-pdf', 'convert-image', 'redact', 'trim']) assert.ok(transforms.includes(id), id);
+  for (const id of ['annotate', 'clean', 'pages', 'redact', 'trim']) assert.ok(transforms.includes(id), id);
   assert.ok(!transforms.includes('darkroom'));
 });

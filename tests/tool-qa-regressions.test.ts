@@ -16,7 +16,7 @@ async function render(id: string, values: Record<string, InputValue> = {}, overr
   return runtime.getHydrated() as string;
 }
 
-for (const id of ['color-palette', 'contrast-check', 'diagram-builder']) {
+for (const id of ['contrast-check', 'diagram-builder']) {
   test(`${id}: standalone SVG carries the active brand fonts, including nested labels`, async () => {
     const html = await render(id, {}, { tokens: { resolve: async (ref: string) =>
       ref === '{font.brand}' ? 'Example Sans' : ref === '{font.mono}' ? 'Example Mono' : null } });
@@ -54,7 +54,7 @@ test('URL Capture omits unavailable preview controls and explains the required h
 });
 
 test('Scan Copy waits for the clipboard and exposes rejection without false success', async () => {
-  const raw = await fetchTool('scan-code/template.html');
+  const raw = await fetchTool('qr-code/template.html');
   const script = raw.match(/<script>([\s\S]*?)<\/script>/)![1];
   let finish: (() => void) | undefined;
   const dom = new JSDOM(`<div><button data-copy="exact payload">Copy</button><p class="sc-copy-status"></p><script>${script}</script></div>`, {

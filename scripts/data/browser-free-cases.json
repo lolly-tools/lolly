@@ -47,46 +47,6 @@
    ]
   },
   {
-   "name": "color-palette-default",
-   "tool": "color-palette",
-   "aim": "default (swatches, small text)",
-   "args": []
-  },
-  {
-   "name": "color-palette-tetrad-grid-deutan",
-   "tool": "color-palette",
-   "aim": "more swatches, grid, simulated vision",
-   "args": [
-    "--seed=#166534",
-    "--harmony=tetrad-4",
-    "--grid=true",
-    "--vision=deutan"
-   ]
-  },
-  {
-   "name": "color-palette-contrast-mm300",
-   "tool": "color-palette",
-   "aim": "physical units, 160 x 100 mm at 300 dpi",
-   "args": [
-    "--seed=#2563eb",
-    "--mode=contrast",
-    "--bg=#ffffff",
-    "--unit=mm",
-    "--width=160",
-    "--height=100",
-    "--dpi=300"
-   ]
-  },
-  {
-   "name": "color-palette-3200",
-   "tool": "color-palette",
-   "aim": "very large (2x)",
-   "args": [
-    "--width=3200",
-    "--height=2000"
-   ]
-  },
-  {
    "name": "contrast-check-default",
    "tool": "contrast-check",
    "aim": "default (text samples at several sizes)",
@@ -106,7 +66,7 @@
    "tool": "contrast-check",
    "aim": "Cyrillic, CJK, Arabic and emoji",
    "args": [
-    "--sample=Привет мир · 日本語のテキスト · مرحبا بالعالم 🎨✨"
+    "--sample=\u041f\u0440\u0438\u0432\u0435\u0442 \u043c\u0438\u0440 \u00b7 \u65e5\u672c\u8a9e\u306e\u30c6\u30ad\u30b9\u30c8 \u00b7 \u0645\u0631\u062d\u0628\u0627 \u0628\u0627\u0644\u0639\u0627\u0644\u0645 \ud83c\udfa8\u2728"
    ]
   },
   {
@@ -215,7 +175,7 @@
     "--lowerThird=true",
     "--ltTheme=glass",
     "--firstname=Ana",
-    "--lastname=Kovač",
+    "--lastname=Kova\u010d",
     "--title=Creative Director",
     "--showLogo=true"
    ]
@@ -483,7 +443,7 @@
    "tool": "wordmark",
    "aim": "Cyrillic, Greek, CJK, Arabic",
    "args": [
-    "--input.text=Ёлка Ωmega 日本 مرحبا",
+    "--input.text=\u0401\u043b\u043a\u0430 \u03a9mega \u65e5\u672c \u0645\u0631\u062d\u0628\u0627",
     "--weight=300"
    ]
   },

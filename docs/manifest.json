@@ -585,17 +585,12 @@
       "icon": "wrench",
       "aliases": [],
       "tools": [
-        "strip-data#hidden-data-and-redact",
         "redact#hidden-data-and-redact",
-        "compress-pdf#pdf-pages",
-        "convert-image#convert",
-        "font-convert#convert",
         "text-helper#text",
         "pages#pdf-pages",
-        "sign#pdf-pages",
         "trim#audio-and-video",
         "clean#audio-and-video",
-        "voice-recorder#audio-and-video"
+        "audiogram#audio-and-video"
       ],
       "contentLicense": "CC-BY-SA-4.0",
       "group": "Make something"

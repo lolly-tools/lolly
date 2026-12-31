@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MPL-2.0
 //
-// Strip Hidden Data and Redact save a PDF again, so a digital signature the PDF
-// already carries does not verify on the saved copy. Like Pages, each shows one
-// line above its download button for a signed PDF and never stops the download.
-// The findings list still lists the signature, without a second sentence about
-// what saving does to the signature.
+// Redact saves a PDF again, so a digital signature the PDF already carries does
+// not verify on the saved copy. Like Pages, it shows one line above its download
+// button for a signed PDF and never stops the download. The findings list still
+// lists the signature, without a second sentence about what saving does to the
+// signature. (Strip Hidden Data was retired and removed from community/.)
 //
 // Run with:
 //   node --test tests/signed-pdf-strip-redact.test.ts
@@ -61,54 +61,6 @@ async function emptySignatureField(): Promise<Uint8Array> {
   return doc.save();
 }
 
-test('Strip Hidden Data: a signed PDF gets the line once, above the button, and still downloads', async () => {
-  const tool = await load('strip-data');
-  const logged: string[] = [];
-  const signed = await fixture('signed.pdf');
-  const runtime = await createRuntime(tool, host(logged), { source: fileRef(signed, 'contract.pdf') } as never);
-  try {
-    const html = panel(runtime);
-    assert.deepEqual(lines(html), [ONE]);
-    // Directly above the button, which is ready to press.
-    const button = /data-signed-note>[^<]*<strong>digitally signed<\/strong>[^<]*<\/p>\s*<button type="button" class="btn btn--primary exif-download" data-export-file[^>]*>Download clean PDF/.exec(html);
-    assert.ok(button, 'the line sits above the button');
-    assert.doesNotMatch(button![0], /disabled/);
-    // The list still lists the signature. What saving does to the signature is said once, by the line.
-    assert.match(html, /<span class="exif-finding-label">Digital signature<\/span>\s*<span class="exif-finding-detail" title="1 signed field">1 signed field<\/span>/);
-    assert.doesNotMatch(html, /invalidates/);
-    assert.match(html, /\(A re-save isn't byte-for-byte\.\)|\(A re-save isn&#x27;t byte-for-byte\.\)/);
-    assert.equal((html.match(/digitally signed/g) || []).length, 1, 'said once');
-    const saved = await runtime.exportFile() as any;
-    assert.equal(saved.filename, 'contract-clean.pdf');
-    assert.ok(saved.bytes.length > 0);
-    assert.notDeepEqual(saved.bytes, signed, 'the PDF was saved again');
-    assert.deepEqual(logged, [ONE], 'the same sentence reaches the log once');
-  } finally { runtime.destroy(); }
-});
-
-test('Strip Hidden Data: an unsigned PDF, an empty signature field and a picture get no line and no log', async () => {
-  const tool = await load('strip-data');
-  const cases: Array<[string, Uint8Array, string]> = [
-    ['unsigned.pdf', await fixture('unsigned.pdf'), 'application/pdf'],
-    ['form.pdf', await emptySignatureField(), 'application/pdf'],
-    ['dot.png', TINY_PNG, 'image/png'],
-  ];
-  for (const [name, bytes, mime] of cases) {
-    const logged: string[] = [];
-    const runtime = await createRuntime(tool, host(logged), { source: fileRef(bytes, name, mime) } as never);
-    try {
-      const html = panel(runtime);
-      assert.deepEqual(lines(html), [], name);
-      assert.doesNotMatch(html, /digitally signed|data-signed-note/, name);
-      // With no signed PDF loaded the general sentence under the button is the one statement.
-      if (name === 'unsigned.pdf') assert.match(html, /invalidates any digital signature/);
-      const saved = await runtime.exportFile() as any;
-      assert.ok(saved.bytes.length > 0, name);
-      assert.deepEqual(logged, [], name);
-    } finally { runtime.destroy(); }
-  }
-});
-
 test('Redact: a signed PDF gets the line once, above the button, and the saved copy has no signature', async () => {
   const tool = await load('redact');
   for (const bars of [[], BAR]) {
@@ -161,11 +113,11 @@ test('Redact: an unsigned PDF, an empty signature field and a picture get no lin
   }
 });
 
-test('the three tools carry one shared sentence, and each line is read out once', async () => {
+test('the two tools carry one shared sentence, and each line is read out once', async () => {
   const shared = await readFile(join(ROOT, 'community', '_shared', 'signed-pdf.js'), 'utf8');
   const region = /\/\/ === lolly:shared signedPdf[^\n]*\n([\s\S]*?)\/\/ === \/lolly:shared signedPdf ===/;
   const canonical = region.exec(shared)![1];
-  for (const id of ['pages', 'strip-data', 'redact']) {
+  for (const id of ['pages', 'redact']) {
     const hooks = await readFile(join(ROOT, 'community', id, 'hooks.js'), 'utf8');
     assert.equal(region.exec(hooks)?.[1], canonical, `${id} carries the shared region`);
     assert.equal((hooks.match(/will not verify on the saved copy/g) || []).length, 2, `${id} has no sentence of its own`);

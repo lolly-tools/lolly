@@ -2,9 +2,9 @@
 /**
  * Plan 378 M6, M7, M8 and M10 verification tests:
  *  - M6: Chart exact palette + low-contrast notice, Deck Studio & Diagram Builder palette fidelity
- *  - M7: Shared brand-logo-size helper, Link Card logo/chip/imageFit, Quote Card brandLogo/logoSize, compose asset.logo.*
- *  - M8: Restraint (ornament + shape.radius on link-card/quote-card/brief; sample flag in buildInputModel/createRuntime)
- *  - M10: Canvas sizing (followsCanvasSize on link-card, quote-card, quote, chart across 1:1, 4:5, 9:16, 16:9)
+ *  - M7: Shared brand-logo-size helper, Quote Card brandLogo/logoSize, compose asset.logo.*
+ *  - M8: Restraint (ornament + shape.radius on quote-card/brief; sample flag in buildInputModel/createRuntime)
+ *  - M10: Canvas sizing (followsCanvasSize on quote-card, quote, chart)
  */
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -87,7 +87,7 @@ test('M6 chart: pale series colour triggers low-contrast notice and template kee
   assert.match(tpl, /function legible\(hex\)\s*\{\s*return hex;\s*\}/);
 });
 
-// ── M7: Shared brand-logo-size helper, Link Card, Quote Card, compose ────────
+// ── M7: Shared brand-logo-size helper, Quote Card, compose ───────────────────
 
 test('M7 brand-logo-size: scales from canvas short side and enforces marks.default.minSize floor', async () => {
   const source = await fetchCommunity('_shared/brand-logo.js');
@@ -108,19 +108,6 @@ test('M7 brand-logo-size: scales from canvas short side and enforces marks.defau
   const resolveMarks = new Function('host', `${source}\nreturn resolveBrandLogoSize;`)(hostWithMarks);
   assert.equal((await resolveMarks('small', 300, 'px')).value, 42, 'honours marks.default.minSize.px');
   assert.equal((await resolveMarks('small', 100, 'mm')).value, 12, 'honours marks.default.minSize.mm');
-});
-
-test('M7 link-card: hides typed letter chip, scales logo via logoSize, and supports imageFit', async () => {
-  const tool = await loadTool('link-card', fetchCommunity);
-  const rt = await createRuntime(tool, tokenHost(), {
-    logoSize: 'large',
-    imageFit: 'contain',
-  });
-  const html = rt.getHydrated() as string;
-  assert.doesNotMatch(html, /class="lc-favicon"/);
-  assert.match(html, /class="lc-logo"/);
-  assert.match(html, /--lc-logo-h:72\.5px/);
-  assert.match(rt.getHydratedString('{{framingStyle}}'), /object-fit:contain/);
 });
 
 test('M7 quote-card: brandLogo defaults off and activates via design system toolDefaults', async () => {
@@ -182,15 +169,7 @@ test('M7 compose: composeDesignSlides resolves asset.logo.* from tokens when ctx
 
 // ── M8: Restraint (ornament, shape.radius, sample flag) ──────────────────────
 
-test('M8 ornament & shape.radius: link-card, quote-card and brief honour standard vs plain', async () => {
-  const linkCard = await loadTool('link-card', fetchCommunity);
-  const lcStd = await createRuntime(linkCard, tokenHost());
-  assert.match(lcStd.getHydrated() as string, /data-ornament="standard"/);
-  assert.match(lcStd.getHydrated() as string, /--lc-radius:10px/);
-  const lcPlain = await createRuntime(linkCard, tokenHost(), { ornament: 'plain' });
-  assert.match(lcPlain.getHydrated() as string, /data-ornament="plain"/);
-  assert.match(lcPlain.getHydrated() as string, /--lc-radius:0px/);
-
+test('M8 ornament & shape.radius: quote-card and brief honour standard vs plain', async () => {
   const quoteCard = await loadTool('quote-card', fetchCommunity);
   const qcPlain = await createRuntime(quoteCard, tokenHost(), { ornament: 'plain' });
   assert.match(qcPlain.getHydrated() as string, /qc-plain/);
@@ -237,36 +216,14 @@ test('M8 sample flag: interactive mount keeps samples; explicit content clears u
   assert.match(qcHtml, /Ship fewer defaults\./);
   assert.doesNotMatch(qcHtml, /Maya Lindqvist/);
   assert.doesNotMatch(qcHtml, /Northline Studio/);
-
-  // End-to-end on real link-card tool: setting heading does not print Atlas Field.
-  const linkCard = await loadTool('link-card', fetchCommunity);
-  const lcRt = await createRuntime(linkCard, tokenHost(), { heading: 'Release notes' });
-  const lcHtml = lcRt.getHydrated() as string;
-  assert.match(lcHtml, /Release notes/);
-  assert.doesNotMatch(lcHtml, /Atlas Field/);
 });
 
 // ── M10: Answer to the canvas ────────────────────────────────────────────────
 
-test('M10 followsCanvasSize: link-card, quote-card, quote and chart declare it and respond to canvasSize', async () => {
-  for (const id of ['link-card', 'quote-card', 'quote', 'chart']) {
+test('M10 followsCanvasSize: quote-card, quote and chart declare it and respond to canvasSize', async () => {
+  for (const id of ['quote-card', 'quote', 'chart']) {
     const tool = await loadTool(id, fetchCommunity);
     assert.equal(tool.manifest.render?.followsCanvasSize, true, `${id}: declares followsCanvasSize`);
-  }
-
-  // Link Card reflows across 1:1, 4:5, 9:16, 16:9.
-  const linkCard = await loadTool('link-card', fetchCommunity);
-  const shapes: Array<[number, number, string]> = [
-    [1080, 1080, 'stack'],
-    [1080, 1350, 'stack'],
-    [1080, 1920, 'stack'],
-    [1920, 1080, 'split'],
-  ];
-  for (const [width, height, expectedShape] of shapes) {
-    const rt = await createRuntime(linkCard, tokenHost(), {}, { canvasSize: { width, height } });
-    assert.equal(rt.getHydratedString('{{cardW}}'), String(width));
-    assert.equal(rt.getHydratedString('{{cardH}}'), String(height));
-    assert.equal(rt.getHydratedString('{{layoutShape}}'), expectedShape);
   }
 
   // Chart follows ctx.canvasSize when width/height are unset, and honours explicit width/height.

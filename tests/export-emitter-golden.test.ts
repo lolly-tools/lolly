@@ -13,11 +13,11 @@
  *     and physical-unit output (mm) plus the EPS CMYK colour mode.
  * (b) Data/text formats hydrated by the engine (buildDataPayload in
  *     engine/src/runtime.ts) through the real runtime.export path: the
- *     community chart-creator / color-palette template.csv siblings (real
- *     public tools, real hooks), the model-derived JSON payload, and a
- *     synthetic tool double pinning the ics/vcf helpers (icsStamp / rfcText - 
- *     community ships no ics/vcf tool; the SUSE ones live in a private pack
- *     that would force CI skips).
+ *     community contrast-check template.csv sibling (real public tool, real
+ *     hooks), the model-derived JSON payload, and a synthetic tool double
+ *     pinning the ics/vcf helpers (icsStamp / rfcText - community ships no
+ *     ics/vcf tool; the SUSE ones live in a private pack that would force CI
+ *     skips).
  *
  * Every input is pinned - no now-defaults, no randomness - so the goldens are
  * byte-stable across runs and machines.
@@ -304,33 +304,33 @@ async function hydrateData(tool: LoadedTool, initial: Record<string, unknown>, f
   return { dataText: out.dataText!, dataMime: out.dataMime! };
 }
 
-test('data: color-palette template.csv golden (hook-computed csvRows)', async () => {
-  const tool = loadCommunityTool('color-palette', ['csv']);
-  // seed pinned to a literal hex - its manifest default is a brand-token ref
-  // the stub host can't resolve.
-  const { dataText, dataMime } = await hydrateData(
-    tool, { seed: '#336699', harmony: 'triad-3', steps: 5, neutrals: true }, 'csv');
+test('data: contrast-check template.csv hydration (hook-computed csvRows)', async () => {
+  const tool = loadCommunityTool('contrast-check', ['csv']);
+  const inputs = { color: '#14171a', background: '#ffffff', mode: 'pair', textSize: 'normal' };
+  const { dataText, dataMime } = await hydrateData(tool, inputs, 'csv');
   assert.equal(dataMime, 'text/csv');
-  goldenCase('data/color-palette-csv', dataText);
-  // Non-vacuity: csvRows comes from the tool's onInit hook - an empty hydration
-  // (hook failed silently) would be header-only, so demand real swatch rows.
   const rows = dataText.trim().split('\n');
-  assert.ok(rows.length > 5, `hook produced swatch rows, got ${rows.length} lines`);
+  assert.equal(rows[0], 'fg,bg,ratio,level,lc,band', 'CSV header matches contrast-check template.csv');
+  // Non-vacuity: csvRows comes from the tool's onInit hook - an empty hydration
+  // (hook failed silently) would be header-only, so demand real simulation rows.
+  assert.ok(rows.length > 3, `hook produced contrast rows, got ${rows.length} lines`);
   assert.ok(/#[0-9a-fA-F]{6}/.test(dataText), 'rows carry hex colours');
+  const again = await hydrateData(tool, inputs, 'csv');
+  assert.equal(again.dataText, dataText, 'same pinned inputs produce identical CSV bytes');
 });
 
-test('data: model-derived JSON payload golden', async () => {
-  const tool = loadCommunityTool('color-palette', ['csv']);
-  const { dataText, dataMime } = await hydrateData(
-    tool, { seed: '#336699', harmony: 'triad-3', steps: 5, neutrals: true }, 'json');
+test('data: model-derived JSON payload hydration', async () => {
+  const tool = loadCommunityTool('contrast-check', ['csv']);
+  // Leave background at its token-alias default so this brand-free host verifies
+  // unresolved colours do not emit raw token aliases into the JSON payload.
+  const { dataText, dataMime } = await hydrateData(tool, { color: '#14171a' }, 'json');
   assert.equal(dataMime, 'application/json');
-  goldenCase('data/color-palette-json', dataText);
   const parsed = JSON.parse(dataText);
-  assert.equal(parsed.tool, 'color-palette');
-  assert.equal(parsed.inputs.seed, '#336699', 'pinned input survives into the payload');
+  assert.equal(parsed.tool, 'contrast-check');
+  assert.equal(parsed.inputs.color, '#14171a', 'pinned input survives into the payload');
   // This brand-free host cannot resolve the default token. Export uses its
   // effective value rather than treating the authored alias as a paint literal.
-  assert.equal(parsed.inputs.bg, '', 'unresolved color does not emit a raw token alias');
+  assert.equal(parsed.inputs.background, '', 'unresolved color does not emit a raw token alias');
 });
 
 // Synthetic tool double for ics/vcf: community ships no ics/vcf tool (those
