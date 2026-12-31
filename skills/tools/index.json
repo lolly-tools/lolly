@@ -616,6 +616,28 @@
     },
     {
       "version": 1,
+      "toolId": "deck-builder",
+      "toolVersion": "2.0.0",
+      "toolVersionRange": "2.0.0",
+      "skillRevision": "2",
+      "origin": "generated",
+      "references": [
+        "reference/inputs.json"
+      ],
+      "files": {
+        "SKILL.md": {
+          "sha256": "be2c818e9389ce36cd17952b90d37d3620b632312f445590d73255fbe0076a75",
+          "bytes": 2706
+        },
+        "reference/inputs.json": {
+          "sha256": "563828de8b19e51f16e6172a521d7f4106987aaf8cea1700df508a0b560af7cd",
+          "bytes": 33605
+        }
+      },
+      "path": "deck-builder/SKILL.md"
+    },
+    {
+      "version": 1,
       "toolId": "deck-studio",
       "toolVersion": "1.2.4",
       "toolVersionRange": "1.2.4",

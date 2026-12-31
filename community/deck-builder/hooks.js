@@ -934,7 +934,7 @@ function placeLook(look, kind, layout, W, H, has, C, at) {
   const wide = W / H >= 1.15;
   const tall = W / H < 0.85;
   const row = 4.4 * u;
-  const low = m + row + 2.6 * u;
+  const low = m + row + 4 * u;
   const o = { fields: [], lines: [], slots: [], ground: C.ground, foot: { x: m, y: H - m - row, w: W - 2 * m } };
   const f = (x, y, w, h, c, r) => o.fields.push({ x: x * W, y: y * H, w: w * W, h: h * H, c, r: r || 0 });
   const head = (x, y, w, h, fs, va, al) => { o.head = { x, y, w, h: Math.max(h, u), fs: fs * u, va: va || 't', al: al || 'left' }; };
@@ -987,7 +987,7 @@ function placeLook(look, kind, layout, W, H, has, C, at) {
         o.foot = { x: m, y: H * 0.88 - row / 2, w: W - 2 * m };
       } else if (kind === 'number') {
         f(0, 0, 0.62, 1, a); f(0.62, 0, 0.38, 0.34, b);
-        head(m, m, W * 0.62 - 1.6 * m, H - m - low, 50, 'm');
+        head(m, m, W * 0.62 - 2 * m, H - m - low, 50, 'm');
         body(W * 0.62 + m * 0.9, H * 0.34 + m * 0.8, W * 0.38 - m * 1.8, H * 0.66 - m * 0.8 - low, 4.8);
         o.foot.w = W * 0.62 - 2 * m;
       } else if (kind === 'photo') {
@@ -1201,7 +1201,10 @@ function placeLook(look, kind, layout, W, H, has, C, at) {
     const under = (y, h, fs, w, va) => body(W * (1 - w) / 2, H * y, W * w, H * h, fs, va || 't', 'center');
     const foot = 1 - low / H;
     const ring = (cx, cy, d) => o.slots.push({ x: cx - d / 2, y: cy - d / 2, w: d, h: d, r: 1 });
-    if (kind === 'title') { disc(0.5, wide ? 1.1 : 1.02, wide ? H * 1.36 : H * 1.02); mid(0.14, has.body ? 0.46 : 0.62, 15, 0.8); under(0.64, foot - 0.64, 4.8, 0.6); }
+    // The rising disc either clears the logo in the corner or takes it in whole. It never cuts across it.
+    const clear = W / 2 - H * 0.33;
+    const rise = 2 * Math.hypot(H * 0.148, clear >= H * 0.5 ? Math.min(clear, H * 0.53) : W / 2 - H * 0.03);
+    if (kind === 'title') { disc(0.5, wide ? 1.04 : 1.02, wide ? rise : H * 1.02); mid(0.14, has.body ? 0.46 : 0.62, 15, 0.8); under(0.64, foot - 0.64, 4.8, 0.6); }
     else if (kind === 'section') { disc(wide ? 0.1 : 0.5, wide ? 0.5 : 0.1, M * 0.95); mid(0.2, has.body ? 0.4 : 0.6, 13, 0.76); under(0.64, foot - 0.64, 4.6, 0.6); }
     else if (kind === 'point') { disc(0.5, 0.5, Math.hypot(W, H) * 1.06); mid(0.14, has.body ? 0.5 : 0.68, 13.5, 0.82); under(0.68, foot - 0.68, 4.6, 0.6); }
     else if (kind === 'quote') { disc(0.5, 0, M * 0.72); mid(0.14, has.body ? 0.56 : 0.68, 9.6, 0.78); under(0.74, foot - 0.74, 4.2, 0.6); }
@@ -1282,7 +1285,7 @@ function designPage(look, layout, parts, slots, row, page, W, H, at, C, logos, b
   const mode = normLogo(row.logo);
   if (brandLogo && mode !== 'off' && logos) {
     const under = behind(left.x + u, left.y + low / 2);
-    const v = pickLogo(logos, bgIsDark(under), mode === 'mono' || useMono || contrastOf(under, page.T.primary) < 1.6);
+    const v = pickLogo(logos, bgIsDark(under), mode === 'mono' || useMono || contrastOf(under, page.T.primary) < 2);
     if (v && v.url) {
       const aspect = v.aspect > 0 && isFinite(v.aspect) ? v.aspect : 3.4;
       const w = Math.min(low * aspect, left.w * (o.foot.tiles ? 1 : 0.7));
@@ -1724,7 +1727,11 @@ async function onInit(ctx) {
   _logos = await resolveLogos();
   return compute(ctx.model, _theme, _logos, ctx.canvasSize);
 }
-function onInput(ctx) { return compute(ctx.model, _theme || THEME_FALLBACK, _logos, ctx.canvasSize); }
+function onInput(ctx) {
+  // A theme, colourway or design system change arrives as '__tokens': read the colours and marks again.
+  if (ctx.id === '__tokens') return onInit(ctx);
+  return compute(ctx.model, _theme || THEME_FALLBACK, _logos, ctx.canvasSize);
+}
 
 // ── export ───────────────────────────────────────────────────────────────────
 
