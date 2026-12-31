@@ -33,6 +33,15 @@ test('provider registers as the settings group', () => {
   assert.equal(provider.id, 'settings');
 });
 
+test('searches for a single service open that row without adding duplicate settings hits', async () => {
+  for (const [query, kind] of [['sign in google drive', 'gdrive'], ['connect penpot', 'penpot'], ['icloud', 'icloud'],
+    ['webdav', 'webdav'], ['dropbox onedrive', ''], ['authentication', '']] as const) {
+    const list = '#/settings?focus=connections-section';
+    const rows = (await search(query)).filter(hit => hit.href.startsWith(list));
+    assert.deepEqual(rows.map(hit => hit.href), [list + (kind ? '&service=' + kind : '')], query);
+  }
+});
+
 test("'contrast' surfaces the Accessibility destinations", async () => {
   const hits = await search('contrast');
   // The pref itself (title match) outranks the section (keyword match) - both land

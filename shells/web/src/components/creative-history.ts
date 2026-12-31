@@ -142,6 +142,9 @@ export function sendInformation(targets: readonly { label: string; requiresCrede
     if (target.requiresCredential) note.append(' ', t('{name} requires a Content Credential.', { name: target.label }));
   }
   note.append(' ', download ? t('Choose Download to keep a local copy instead.') : t('Close Send to keep working locally.'));
+  const services = element('a', t('Manage connected services'));
+  services.href = '#/settings?focus=connections-section';
+  note.append(' ', services);
   return note;
 }
 

@@ -184,7 +184,7 @@ export const NAV_SECTIONS: ReadonlyArray<ProfileNavSection> = [
   { id: 'a11y-section', icon: 'eye', label: 'Accessibility', keywords: 'motion contrast large text previews comfort a11y reduce sound mute focus music neurospicy atmosphere' },
   // Sync is part of each storage service's row in this card, so its search keywords ride
   // here - a query for "passphrase" or "icloud" must still land.
-  { id: 'connections-section', icon: 'upload', label: 'Connected services', keywords: 'connect send drive dropbox onedrive s3 bucket nextcloud webdav providers oauth sync devices continuity snapshot backup cloud icloud across phone desktop passphrase encrypt' },
+  { id: 'connections-section', icon: 'upload', label: 'Connected services', keywords: 'connect connectors send google drive dropbox onedrive microsoft s3 bucket nextcloud webdav penpot mastodon bluesky discord linkedin providers oauth sign in login authentication sync devices continuity snapshot backup cloud icloud across phone desktop passphrase encrypt' },
   // Plan 288: which sites Lolly may contact without asking (Sandbox demos, web page
   // boxes in Design). After the services you connect, because both say who Lolly talks to.
   { id: 'trusted-sites-section', icon: 'shieldCheck', label: 'Trusted sites', keywords: 'trusted sites domains allow block web pages iframe embed sandbox fetch inline network privacy organisation policy' },

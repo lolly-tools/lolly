@@ -8,7 +8,8 @@ Keep your projects, design systems and settings the same on your computer, phone
 ## Turn on sync
 
 ::: steps
-- <!--i:eti-link--> **Connect your storage** Open **Settings → Preferences → Connected services** and open your storage's row. If there is a **Stay connected** box, tick the box first.
+- <!--i:eti-link--> **Find your storage** Search for its name or open **Settings → Preferences → Connected services**. Select the service.
+- <!--i:eti-user-check--> **Check the account** For sync, tick **Stay connected** or **Remember this account** if offered. Sign in with the provider or use **Save & test**. Check the account shown before turning on sync.
 - <!--i:eti-refresh--> **Turn on sync** In the same row, turn on **Keep my devices in step**. The first copy uploads at once.
 - <!--i:eti-monitor--> **Repeat on each device** Connect the same storage there and turn on the same switch.
 - <!--i:eti-circle-check--> **Check the row** The row shows when this device last synced. **Sync now** syncs at once.
@@ -26,6 +27,7 @@ In a browser, the buttons have "this browser" in place of "this device".
 
 | Storage | Browser | Desktop app | Mobile app |
 |---|---|---|---|
+| [iCloud](#icloud) | No | No | iPhone and iPad apps with iCloud sync enabled |
 | [Dropbox](#dropbox) | Yes | Yes | Yes |
 | [Google Drive](#google-drive) | Yes, with a sign-in each visit | If registered | If registered |
 | [OneDrive](#onedrive) | If registered | If registered | If registered |
@@ -44,7 +46,7 @@ The list stops injected code from sending your work somewhere else. Your own Nex
 ::: details Send your exports there too
 Turn on **Save every export here** in the storage's row, and each finished export is also sent there. [Export a file](/info/exporting.html#copy-share-or-send) covers sending one file.
 
-In the mobile app, a service with the tag **Through Share** cannot sync. When you export, choose that service in your device's Share menu. For iCloud Drive, choose **Save to Files** there.
+**Through Share** means that the service receives exports through the Share menu. Sign in to the service's own app first. For iCloud Drive, choose **Save to Files**.
 :::
 
 ::: cols
@@ -107,12 +109,21 @@ Personal sync does not back up [Lolly Work](/info/organisation.html). An organis
 <!--i:eti-sliders-->
 ## Set up each kind of storage
 
+::: details iCloud
+On iPhone or iPad, open the **iCloud** row. Lolly uses the Apple Account on your device.
+
+- **Files only** means this version supports manual exports. Choose **Save to Files → iCloud Drive**. Signing in again cannot turn on automatic sync.
+- **Signed out** means you need to open the device's **Settings**, tap **Apple Account** and sign in. Return to Lolly and tap **Check again**.
+- **Ready** means you can turn on **Keep my devices in step**. Check the last sync time to confirm a copy was saved. Lolly keeps that copy private, separate from the files you export.
+:::
+
 ::: details Dropbox
 Lolly can see only its own app folder in your Dropbox. If the site or app has no Dropbox app, use your own:
 
 1. In the Dropbox App Console, create an app with **Scoped access** and **App folder** access.
-2. Add the redirect URI. In a browser, use `<the Lolly site>/oauth-return.html`. In the mobile app, use `tools.lolly.mobile:/oauth2redirect`. The desktop app needs none.
-3. Paste the **App key** into the Dropbox row in Lolly and connect. In the mobile app, the field is under **Connect with your own Dropbox app**.
+2. Under **Permissions**, enable `files.content.write`, `files.content.read` and `account_info.read`. Submit the changes.
+3. Add the redirect URI shown under **Get a Dropbox app key** in Lolly. The desktop app needs none.
+4. Paste the **App key** into the Dropbox row and choose **Sign in with Dropbox**. In the mobile app, the field is under **Connect with your own Dropbox app**.
 :::
 
 ::: details Google Drive

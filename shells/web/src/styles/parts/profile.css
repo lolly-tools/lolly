@@ -978,11 +978,16 @@ html[data-a11y-motion="reduce"] .profile-view .profile-theme:hover { transform: 
 /* Everything about the synced copy, lined up under the entry's name. */
 .profile-view .pconn-use-more { display: grid; gap: var(--sp-5); padding: 0 0 var(--sp-6) calc(var(--profile-mark-size) + var(--sp-6)); }
 .profile-view .pconn-use-more > * { margin: 0; }
-.profile-view .pconn-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: .6rem .8rem; }
+.profile-view .pconn-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr)); gap: .6rem .8rem; min-width: 0; }
 .profile-view .pconn-form[hidden] { display: none; }
 .profile-view .pconn-field { display: flex; flex-direction: column; gap: .25rem; font-size: var(--fs-md); }
-.profile-view .pconn-form > .pconn-note, .profile-view .pconn-form > .pconn-actions { grid-column: 1 / -1; }
+.profile-view .pconn-form > :is(.pconn-note, .pconn-actions, .pconn-fold) { grid-column: 1 / -1; }
+.profile-view .pconn-form ol { padding-inline-start: 1.4em; overflow-wrap: anywhere; }
+.profile-view .pconn-form li + li { margin-top: var(--sp-3); }
 .profile-view .pconn-actions { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+@media (pointer: coarse) {
+  .profile-view .pconn-actions button, .profile-view .pconn-persist, .profile-view .pconn-fold-sum { min-height: 44px; }
+}
 .profile-view .pconn-status { font-size: var(--fs-md); opacity: .85; }
 .profile-view .pconn-status:empty { display: none; }
 /* While a sync runs its own line says so, with the spin. What was true before it started
@@ -992,7 +997,10 @@ html[data-a11y-motion="reduce"] .profile-view .profile-theme:hover { transform: 
 .profile-view [data-sync-busy] .pconn-sync-state { display: none; }
 .profile-view .pconn-status .lolly-spin { --lolly-spin-size: calc(24px * var(--a11y-fs)); color: inherit; font-size: inherit; }
 .profile-view .pconn-state:empty { display: none; }
-.profile-view .pconn-state { flex: none; display: inline-flex; }
+.profile-view .pconn-state { display: inline-flex; max-width: 45%; min-width: 0; }
+.profile-view .pconn-state > * { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.profile-view .pconn-setup { color: var(--ui-color-text-accent); font-size: var(--fs-md); font-weight: 600; }
+.profile-view [data-pconn] { scroll-margin-block-start: 4.75rem; }
 /* The choice a conflict or a first join asks for, and the earlier copies. */
 .profile-view .pconn-sync-choice { padding: var(--sp-6); border-radius: var(--radius-md); background: var(--ui-color-selection-surface); display: grid; gap: var(--sp-5); font-size: var(--fs-md); }
 .profile-view .pconn-sync-choice > p { margin: 0; }

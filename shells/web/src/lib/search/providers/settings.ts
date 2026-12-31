@@ -32,7 +32,7 @@ import { visibleProfileSections } from '../../../views/profile/shared.ts';
 import { DASH_SECTIONS, dashHref } from '../../dashboard-registry.ts';
 import {
   CATEGORY_FLAGS, JELLY_FLAG, WOBBLY_FLAG, WOBBLY_MESH_FLAG, STRIP_UPLOAD_META_FLAG, COLOURWAY_ASSET_TREATMENTS_FLAG, PREFLIGHT_FLAG, LEARNING_FLAG,
-  flagHidden,
+  CONNECTOR_FLAGS, flagHidden,
 } from '../../../feature-flags.ts';
 import type { FeatureFlag } from '../../../feature-flags.ts';
 
@@ -75,7 +75,15 @@ function fieldsOf(titles: readonly string[], keywords: readonly string[]): Searc
   return out;
 }
 
-function buildItems(): SettingsItem[] {
+/** A specific provider name opens its row. A generic search still opens the list. */
+function serviceHint(tokens: readonly string[]): string {
+  const matches = CONNECTOR_FLAGS.filter(f => f.connector !== 'wallpaper' &&
+    fold(f.label).split(/\s+/).some(word => word !== '/' && tokens.includes(word))).map(f => f.connector);
+  if (tokens.includes('icloud')) matches.push('icloud');
+  return matches.length === 1 ? '&service=' + encodeURIComponent(matches[0]!) : '';
+}
+
+function buildItems(tokens: readonly string[]): SettingsItem[] {
   const items: SettingsItem[] = [];
 
   // The Workspace tab: the words someone tries when they have an address and no idea
@@ -94,7 +102,7 @@ function buildItems(): SettingsItem[] {
       icon: icon(s.icon, { size: 16 }),
       title: t(s.label),
       subtitle: t('Preferences'),
-      href: `#/settings?focus=${encodeURIComponent(s.id)}`,
+      href: `#/settings?focus=${encodeURIComponent(s.id)}` + (s.id === 'connections-section' ? serviceHint(tokens) : ''),
       fields: fieldsOf([t(s.label), s.label], [s.keywords]),
     });
   }
@@ -144,7 +152,7 @@ export function createSettingsProvider(): SearchProvider {
     id: 'settings',
     async search(tokens, limit): Promise<SearchHit[]> {
       const hits: SearchHit[] = [];
-      for (const item of buildItems()) {
+      for (const item of buildItems(tokens)) {
         const score = scoreHaystack(item.fields, tokens);
         if (score <= 0) continue;
         hits.push({ icon: item.icon, title: item.title, subtitle: item.subtitle, href: item.href, score });
