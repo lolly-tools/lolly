@@ -254,15 +254,12 @@ const EXPORT_ARGS = {
   durable: { type: 'boolean', description: 'Embed the durable Content Credential that survives re-encoding (opt-in, off by default).' },
   madeWith: {
     type: 'boolean',
-    description: "The design-system record: the design system, its published version and its colourway, plus its brand page address when its publisher opted in, written into the file's metadata and Content Credential, "
-      + 'with the colourway beside the tool in the description. ON by default - pass false to leave it out (the `_madewith=0` link param).',
+    description: 'Embed design-system, version, colourway and optional brand page record (default true; false sets _madewith=0).',
   },
   spots: {
     type: 'string',
     enum: ['process'],
-    description: "How the CMYK formats print the design system's spot inks. Leave it out to keep each spot ink on its own named plate (the default). "
-      + "'process' prints each spot ink with the four process inks, using the CMYK build the design system gives it, so a pdf-cmyk has only the C, M, Y and K plates. "
-      + 'Finishes (foil, emboss, spot varnish, die lines) keep their own plates. The `_spots=process` link param. Nothing about the choice is written into the file.',
+    description: 'Print spot inks as CMYK process inks instead of named plates (finishes keep plates; _spots=process).',
   },
 };
 
@@ -275,15 +272,11 @@ const EXPORT_ARGS = {
 const EMOJI_ARGS = {
   emoji: {
     type: 'string',
-    description: 'Draw emoji from this set: "<id>@<version>" (e.g. community/emoji/twemoji/color@17.0.3), '
-      + 'its last two segments (twemoji/color@17.0.3), or a bare id when one version is registered. '
-      + 'lolly_describe_tool lists the registered sets under emojiSets. Without it, emoji draw as a neutral placeholder.',
+    description: 'Emoji set "<id>@<version>" (or last two segments; see lolly_describe_tool emojiSets). Omitted = neutral placeholder.',
   },
   emojifx: {
     type: 'string',
-    description: 'Brand treatment for that artwork: original, snap, mono, duotone or influence:<1-9999> basis points, '
-      + "with an optional ',unprotected' to treat skin tones, flags and custom symbols too. "
-      + 'Colours come from the brand in force. Needs emoji: a treatment with no set has no artwork to treat.',
+    description: 'Emoji treatment: original, snap, mono, duotone or influence:<1-9999> (optional ,unprotected). Requires emoji.',
   },
 };
 
@@ -513,32 +506,25 @@ export const TOOL_DEFS: McpToolDef[] = [
         missingFont: {
           type: 'string',
           enum: ['fail', 'fallback'],
-          description: 'What a named font family with no font file on this server does. "fail" (the default) returns no file and an error that gives the family and the input or layer that asks for it. '
-            + '"fallback" draws those lines in another face and adds a warning that gives the family. Generic families (sans-serif, serif, monospace, system-ui) and the faces the design system has never fail.',
+          description: '"fail" (default) refuses missing fonts; "fallback" substitutes another face with a warning.',
         },
         background: { type: 'string', description: 'Override background colour.' },
-        member: { type: 'string', description: 'Brand member id from the design system members record (applies its colourway selection, member-bound words and ?member=auto marks).' },
+        member: { type: 'string', description: 'Brand member id (applies colourway, member-bound words and ?member=auto marks).' },
         colorProfile: { type: 'string', description: "srgb | none | a CMYK press condition (e.g. 'fogra39')." },
         brandSkills: {
           type: 'array',
           items: { type: 'string' },
           maxItems: 16,
-          description: 'The names of the brand skills (lolly://design-system/skills) you read and followed for this piece. '
-            + 'Each is recorded with the design-system record as "guided by" provenance: the skill id, its revision and its hash. '
-            + 'It records guidance, not a check: nothing tests the piece against a skill. An unknown name fails the call and lists the available names. '
-            + 'Left out with madeWith: false.',
+          description: 'Brand skill names (lolly://design-system/skills) recorded as guided-by provenance (omitted when madeWith is false).',
         },
         c2pa: {
           type: 'string',
           enum: ['off', '7', '30', '90', '365'],
-          description: 'Content Credentials for this file. "off": none, on every format. A number: this server stamps one with that certificate lifetime in days. '
-            + 'Left out, a browser-free render has none and a browser-tier render (PDF, or a tool laid out in HTML) keeps the one the web shell stamps. '
-            + 'When you pass it, the result says what the file holds, read back from the file.',
+          description: 'Content Credentials lifetime in days, or "off". Default: none browser-free; browser tier keeps web default. Read back from the file.',
         },
         password: {
           type: 'string',
-          description: 'Open password for a "pdf" or "zip" (40-bit RC4 on a PDF, ZipCrypto on a ZIP: a deterrent, not protection for confidential files). '
-            + 'Never logged and never put in a URL. The file is read back and the result says so. Any other format, a PDF with bleed or marks, or a non-ASCII PDF password fails the call with no file.',
+          description: 'Open password for "pdf" (40-bit RC4) or "zip" (ZipCrypto) deterrent only; never logged or put in URLs.',
         },
         link: { type: 'boolean', description: 'Also return the editable lolly.tools link (default true).' },
         ...RENDER_INTENT_ARGS,

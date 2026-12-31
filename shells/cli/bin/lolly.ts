@@ -41,6 +41,7 @@ const USAGE = `lolly - constraint-first asset generation from the terminal.
 Usage:
   lolly                                    welcoming start in a TTY; list tools when piped
   lolly demo [--output=./lolly-demo-out]   render 3 starter SVGs + DTCG 2025.10 tokens (no catalog needed)
+  lolly guide [topic]                      print a compact offline reference card (max 4 KiB)
   lolly start                              show colour, .lolly/import and explore paths
   lolly system status                      show the active terminal design system
   lolly system init --color=#7c3aed        build and activate a system from one colour
@@ -724,6 +725,18 @@ async function main(): Promise<void> {
     return;
   }
 
+  // `guide`: compact offline reference cards extracted from skills/lolly/reference/*.md.
+  if (cmd === 'guide') {
+    const { formatGuideIndex, readGuideTopic } = await import('../src/guide.ts');
+    const topic = positionals[1];
+    if (!topic) { writeOut(formatGuideIndex()); return; }
+    const card = readGuideTopic(topic);
+    if (!card) {
+      throw usageError(`Unknown guide topic "${topic}". Run \`lolly guide\` to list topics.`);
+    }
+    writeOut(card);
+    return;
+  }
   // `intent`: what a piece has to do, answered with a tool per surface and the reasons (plan
   // 350 W4). Its value flag is refused bare and a flag it does not take is refused by name.
   if (cmd === 'intent') {
