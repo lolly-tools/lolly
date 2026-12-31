@@ -1,43 +1,45 @@
 ---
 name: lolly-jump
-description: "Operate the Lolly Jump tool (jump) using its declared inputs and supported output formats."
+description: Build a serverless one-link landing page or press-and-hold forwarder whose entire state travels inside the share link using Jump (jump).
 ---
 
-# Jump
+# Jump (jump)
 
-Tool ID: `jump`. Tool version: `1.2.2`. Engine range: `^1.82.0`.
+Use `jump` to publish a bio/link landing page or redirect forwarder with zero
+server storage: the links, heading, colours, and style ride inside the share
+URL (`z` packed or `zx` password-gated).
 
-A one-link landing page: your links, heading, portrait and colours - and the whole page lives inside the link you share.
+Read [the jump workflow](skill/workflow.md) for the `render.export: false`
+limit, URL aliases, link cap, redirect rules, and verification checks. Read
+[the actual input definitions](reference/inputs.json) for all choices and
+defaults.
 
-Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
+## When to use vs siblings
 
-Declared output formats: html. The connected surface may support a subset; check its capabilities.
+| Need | Tool to choose |
+| --- | --- |
+| Live clickable link page or forwarder carried inside one URL | `jump` |
+| Static social link preview graphic (PNG/SVG/PDF) | `card` (`kind: "link"`) |
+| Screenshot or PDF capture of an existing live URL | `url-shot` |
+| Scannable QR image pointing to a Jump link | `qr-code` |
 
-Required host APIs: none. Device capabilities: none.
+Legacy `link-card` is deprecated; prefer `card` with `kind: "link"` for new
+static link preview tiles.
 
-## Inputs
+## Key rules
 
-| ID | Type | URL alias |
-| --- | --- | --- |
-| style | select | st |
-| mood | select | m |
-| color | color | ink |
-| background | color | pp |
-| accent | color | ac |
-| footer | boolean | ft |
-| links | table | l |
-| heading | text | t |
-| subheading | text | sub |
-| avatar | asset | av |
-| backdrop | asset | bg |
-| onVisit | select | go |
-
-Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
-
-Read [the declared examples](reference/examples.json) for reproducible starting inputs from this tool version.
-
-## Review
-
-Inspect the rendered result for clipping, readability and fidelity to the supplied content. Recheck the affected output after an edit. Return the editable source or link when the person will continue editing. Do not claim that validation proves visual quality.
-
-A skill supplies guidance only. The connection determines available operations and access. Confirm the tool and document identity before acting; preserve the open document's effective design system. Never infer live layer editing from this manifest.
+- `jump` declares only `formats: ["html"]` and sets `export: false` and
+  `webPreview: true`. There is no Download button for PNG, SVG, or PDF; share
+  the link with `nostage` for a plain chrome-free web page.
+- `links` (alias `l`) holds up to **10 valid rows** in `[URL, Name, Emoji]`
+  column order; extra rows trigger a warning notice and are ignored.
+- Bare domains receive `https://`; anchor links permit `http:`, `https:`,
+  `mailto:`, `tel:`, and `sms:`. Auto-redirects (`onVisit: "forward"` or
+  `"gate"`) permit only `http:`, `https:`, `mailto:`, and `tel:`.
+- `color`, `background`, and `accent` automatically generate both light and
+  dark `prefers-color-scheme` palettes on every page.
+- `footer` (alias `ft`, default `true`) prints "Made with Lolly" only on the 5
+  animated styles (`cinema`, `aurora`, `editorial`, `mural`, `orbit`), never
+  on `buttons`, `cards`, or `minimal`.
+- Never place private credentials or sensitive URLs in unencrypted share links;
+  use Share password packing (`zx`) to protect a forwarder.

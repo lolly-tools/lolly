@@ -2,17 +2,18 @@
   "version": 1,
   "toolId": "card-deck",
   "toolVersion": "1.0.0",
-  "toolVersionRange": "1.0.0",
-  "skillRevision": "2",
-  "origin": "generated",
+  "toolVersionRange": "^1.0.0",
+  "skillRevision": "1.0.0",
+  "origin": "authored",
   "references": [
     "reference/inputs.json",
-    "reference/examples.json"
+    "reference/examples.json",
+    "skill/workflow.md"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "fd2030bb2a8bd84a378b80087f60cd6f86be4c6d8fd0857ff5d4a72307e1bbbb",
-      "bytes": 2442
+      "sha256": "95c4c18c7717c953f7f8f2f4d0a1cf6e990f64c460c409b2c85d7cec55381da3",
+      "bytes": 2046
     },
     "reference/inputs.json": {
       "sha256": "17691d15ccffce03d530d90e30b72eefb5af0b4ffbf666069c2386f772152124",
@@ -21,6 +22,10 @@
     "reference/examples.json": {
       "sha256": "2e5ed47b761208bfc528f33f317e2d674c9a6a08a428fb81b0d51f4b907203c0",
       "bytes": 1008
+    },
+    "skill/workflow.md": {
+      "sha256": "38ca29369a842a7110298ab5b4a7ac233cc691156cd0e333d5e5abd32c99b8ff",
+      "bytes": 4606
     }
   }
 }

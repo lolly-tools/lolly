@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "toolId": "booth-studio",
+  "toolVersionRange": "^0.5.0",
+  "skillRevision": "1.0.0",
+  "references": ["skill/workflow.md"]
+}

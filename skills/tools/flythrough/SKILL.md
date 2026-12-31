@@ -1,44 +1,44 @@
 ---
 name: lolly-flythrough
-description: "Operate the Lolly Flythrough tool (flythrough) using its declared inputs and supported output formats."
+description: Fly a 3D WebGL camera through a screenshot or layered SVG with extruded depth, keyframe poses and video export using Flythrough (flythrough).
 ---
 
-# Flythrough
+# Flythrough (flythrough)
 
-Tool ID: `flythrough`. Tool version: `0.3.1`. Engine range: `^1.0.0`.
+`flythrough` lifts a screenshot or SVG (`shot`) into a WebGL 3D scene and
+animates a camera through keyframe `poses` (or a custom `kf` wire track). An
+SVG with two or more liftable layers gains true parallax and extrusion; a
+bitmap flies as one flat plane.
 
-Fly a 3D camera through a screenshot. The picture lifts into layers at real depth; a timeline of poses animates the move. Export as video.
+Read [the Flythrough workflow](skill/workflow.md) for `urlKey` aliases, camera
+modes, WebGL caps and verification checks. Read
+[the actual input definitions](reference/inputs.json) for pose fields and
+defaults.
 
-Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
+## Choose the right 3D tool
 
-Declared output formats: png, jpg, webp, webm, mp4, gif, avif, tiff, webp-anim, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
+| Need | Tool |
+| --- | --- |
+| Fly a 3D camera through a screenshot or layered SVG | `flythrough` |
+| Dress a 3D exhibition/event booth stand with sponsor artwork | `booth-studio` |
+| Build a 3D landscape or stage SVG artwork, type and 3D models | `3d-studio` |
 
-Required host APIs: none. Device capabilities: none.
+## Key rules
 
-## Inputs
-
-| ID | Type | URL alias |
-| --- | --- | --- |
-| shot | asset | sh |
-| move | select | m |
-| duration | number | sec |
-| loop | boolean | lp |
-| holdFrame | boolean | hold |
-| framePosition | number | at |
-| background | color | bg |
-| iso | boolean | iso |
-| reverse | boolean | rev |
-| light | number | lt |
-| shadow | number | sd |
-| floor | number | fl |
-| floorViewport | boolean | flv |
-| poses | blocks | ps |
-| camera | text | kf |
-
-Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
-
-## Review
-
-Inspect the rendered result for clipping, readability and fidelity to the supplied content. Recheck the affected output after an edit. Return the editable source or link when the person will continue editing. Do not claim that validation proves visual quality.
-
-A skill supplies guidance only. The connection determines available operations and access. Confirm the tool and document identity before acting; preserve the open document's effective design system. Never infer live layer editing from this manifest.
+- **Browser / WebGL tier required:** loads vendored
+  `/tools/flythrough/lib/three.min.js` (`LollyThreeGl`) and runs
+  `singleInstance: true` (browsers cap ~16 WebGL contexts). Fails with
+  `data-export-error` if WebGL or Three.js is unavailable.
+- **No `RESERVED` collisions:** none of the 15 input ids or `urlKey` aliases
+  collide with reserved flags.
+- **Raster and video formats only:** `png`, `jpg`, `webp`, `webm`, `mp4`,
+  `gif`, `avif`, `tiff`, `webp-anim` (default `1280 x 720`, output spelling
+  `jpg`, not `jpeg`). No SVG, PDF or CMYK export.
+- **Still exports from motion:** set `holdFrame: true` and `framePosition`
+  (`0` to `100`, default `50`) to freeze a pose for stills; video exports
+  ignore `holdFrame` and render the full flight.
+- **SVG lift vs flat bitmap:** `host.lift.svg` needs at least 2 layers to
+  separate depth; bitmaps, unliftable SVGs or hosts without `host.lift.svg`
+  render as one plane. Default shot is `/tools/flythrough/assets/sample.svg`.
+- **Stage & texture caps:** `hooks.js` scales canvas dimensions to fit max edge
+  `4096` and `4096 x 2160` area; textures cap at `4096 px`.

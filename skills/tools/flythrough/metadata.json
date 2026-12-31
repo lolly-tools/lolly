@@ -2,20 +2,25 @@
   "version": 1,
   "toolId": "flythrough",
   "toolVersion": "0.3.1",
-  "toolVersionRange": "0.3.1",
-  "skillRevision": "2",
-  "origin": "generated",
+  "toolVersionRange": "^0.3.1",
+  "skillRevision": "1.0.0",
+  "origin": "authored",
   "references": [
-    "reference/inputs.json"
+    "reference/inputs.json",
+    "skill/workflow.md"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "810a86d28b7fca949dbae22e7eb873af12e62bd2161908edb0afe984fbc72f27",
-      "bytes": 1962
+      "sha256": "52397072b442b1683c9ab2ddb256cc0047d4fe9f6bceca80b92873e62305c176",
+      "bytes": 2112
     },
     "reference/inputs.json": {
       "sha256": "d898e84f59421cc3c9f27774657c0cb7cbfac50129752856902235ee96c21a5a",
       "bytes": 10600
+    },
+    "skill/workflow.md": {
+      "sha256": "2f4831c48cba4025214ebea0ec421a11adfd84e398128748be93f31654b674b8",
+      "bytes": 4203
     }
   }
 }

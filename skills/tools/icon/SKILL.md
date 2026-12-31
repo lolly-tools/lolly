@@ -1,46 +1,41 @@
 ---
 name: lolly-icon
-description: "Operate the Lolly Icon tool (icon) using its declared inputs and supported output formats."
+description: Create a favicon, app icon, maskable or monochrome tile, 1200x630 social card, or full PWA icon kit zip with manifest.json using Icon (icon).
 ---
 
-# Icon
+# Icon (icon)
 
-Tool ID: `icon`. Tool version: `1.1.4`. Engine range: `^1.0.0`.
+`icon` builds square `512x512` favicons and app icons (`ico`, `png`, `svg`,
+`penpot`, `webp`), a `1200x630` social card (`variant: "og"`), or a complete
+PWA kit archive (`zip`) containing multi-size assets and `manifest.json`.
 
-Favicon and app-icon maker - a multi-size .ico, PNG and SVG, or the whole app kit as one zip.
+Read [the Icon workflow](skill/workflow.md) for kit contents, `compose`
+requirements, export sizing rules and verification checks. Read
+[the actual input definitions](reference/inputs.json) for all fields and
+defaults.
 
-Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
+## When to use vs siblings
 
-Declared output formats: ico, png, svg, penpot, zip, webp, svgz, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
+| Need | Tool |
+| --- | --- |
+| Design a new favicon, app badge, maskable/monochrome icon, social card or PWA zip kit | `icon` |
+| Convert an existing catalog asset ID or Lolly tool link to another format/size | `asset-export` |
 
-Required host APIs: none. Device capabilities: compose.
+## Key rules
 
-## Inputs
-
-| ID | Type | URL alias |
-| --- | --- | --- |
-| text | text |  |
-| image | asset |  |
-| imageZoom | number |  |
-| imageX | number |  |
-| imageY | number |  |
-| background | color |  |
-| color | color |  |
-| shape | select |  |
-| weight | select |  |
-| tracking | number |  |
-| labelScale | number |  |
-| variant | select |  |
-| appName | text |  |
-| appShortName | text |  |
-| maskable | boolean |  |
-| monochrome | boolean |  |
-| showGrid | boolean |  |
-
-Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
-
-## Review
-
-Inspect the rendered result for clipping, readability and fidelity to the supplied content. Recheck the affected output after an edit. Return the editable source or link when the person will continue editing. Do not claim that validation proves visual quality.
-
-A skill supplies guidance only. The connection determines available operations and access. Confirm the tool and document identity before acting; preserve the open document's effective design system. Never infer live layer editing from this manifest.
+- **Format `zip` requires `compose`:** `exportStill` invokes
+  `host.compose.render` once per kit member (7 nested renders by default, 5 when
+  both `maskable` and `monochrome` are `false`) inside a `10`-second budget.
+- **No password on kit zips:** `zip` exports are stored uncompressed (`method 0`)
+  and fail if a `password` or `strongPassword` option is passed.
+- **Social card auto-sizing:** exporting `variant: "og"` alone (not `zip`) at
+  default square `px` dimensions automatically resizes output to `1200x630`.
+  Its card ground uses `color` (label colour) and text uses `background`.
+- **Transparent outer corners:** `beforeExport` forces transparent canvas
+  backgrounds for `ico`, `png` and `webp` so `rounded` and `circle` tiles carry
+  no white box corners.
+- **Label auto-fit:** `text` holds up to `8` characters (up to ~4 reads best at
+  `16` px) and supports static monospace weights `600`, `700` and `800` only.
+- **Browser rendering needed:** there is no `browser-free.json`; CSS container
+  units (`cqmin`, `cqh`) and SVG `feColorMatrix` monochrome filtering depend on
+  browser layout.

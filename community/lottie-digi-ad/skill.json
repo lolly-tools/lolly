@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "toolId": "lottie-digi-ad",
+  "toolVersionRange": "^1.0.4",
+  "skillRevision": "1.0.0",
+  "references": ["skill/workflow.md"]
+}

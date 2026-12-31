@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "toolId": "contrast-check",
+  "toolVersionRange": "^1.2.1",
+  "skillRevision": "1.0.0",
+  "references": ["skill/workflow.md"]
+}

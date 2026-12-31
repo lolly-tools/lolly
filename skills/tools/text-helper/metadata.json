@@ -2,20 +2,25 @@
   "version": 1,
   "toolId": "text-helper",
   "toolVersion": "2.0.0",
-  "toolVersionRange": "2.0.0",
-  "skillRevision": "2",
-  "origin": "generated",
+  "toolVersionRange": "^2.0.0",
+  "skillRevision": "1.0.0",
+  "origin": "authored",
   "references": [
-    "reference/inputs.json"
+    "reference/inputs.json",
+    "skill/workflow.md"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "dbb1e618726b4ca5674f1fbed3d1be7fdfdb6c5c13296aef943632c29a34dd42",
-      "bytes": 1800
+      "sha256": "1f19931f3168d475d33acb5795530e65ab180c70758defe414a062e83608af95",
+      "bytes": 1974
     },
     "reference/inputs.json": {
       "sha256": "d3ed28298379d80bc89fdaf9682a51493198c5667e4e6e5f8be9f3e256b1efc7",
       "bytes": 749
+    },
+    "skill/workflow.md": {
+      "sha256": "f4d8483d0c3137e881775443b0c1286423c111947643ff611ceab4d7a5f21737",
+      "bytes": 5854
     }
   }
 }

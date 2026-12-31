@@ -1,156 +1,41 @@
 ---
 name: lolly-filter
-description: "Operate the Lolly Filter tool (filter) using its declared inputs and supported output formats."
+description: Apply ten vector or raster photo effects (halftone, scanline, posterize, voronoi, duotone, pixel-stretch, misprint, dither, ASCII art, glitch) plus logo and lower-third overlays using Filter (filter).
 ---
 
-# Filter
+# Filter (filter)
 
-Tool ID: `filter`. Tool version: `1.8.0`. Engine range: `^1.341.0`.
+`filter` combines six vector effects (`halftone`, `scanline`, `posterize`,
+`voronoi`, `dither`, `ascii`) and four raster effects (`duotone`,
+`pixel-stretch`, `imperfections`, `glitch`), plus optional logo and lower-third
+overlays and live-camera mode.
 
-Photo effects: halftone, scanline, posterize, voronoi, dither or ASCII art (vector) or duotone, pixel-stretch, misprint or glitch (raster).
+Read [the Filter workflow](skill/workflow.md) for colliding CLI flags,
+per-effect formats, cell caps and verification checks. Read
+[the actual input definitions](reference/inputs.json) for all 125 inputs.
 
-Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
+## Choose the right image tool
 
-Declared output formats: svg, penpot, pdf, pdf-cmyk, emf, png, jpg, webp, avif, tiff, cmyk-tiff, gif, apng, webp-anim, webm, mp4, txt, md, svgz, wmf, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
+| Need | Tool |
+| --- | --- |
+| Halftone, scanline, posterize, voronoi, dither, ASCII art (`.txt`/`.md`), pixel-stretch, misprint, glitch, quick duotone, overlays | `filter` |
+| Photographic colour grading, curves, HSL, LUTs, XMP presets, HDR/EXR, PSD/XCF layers | `darkroom` |
+| Simulated foil, spot UV, emboss/deboss finishes and spot plates | `finish-preview` |
 
-Required host APIs: none. Device capabilities: none.
+## Key rules
 
-## Inputs
-
-| ID | Type | URL alias |
-| --- | --- | --- |
-| effect | select |  |
-| image | asset |  |
-| ht_gridSize | number |  |
-| ht_dotScale | number |  |
-| ht_shape | select |  |
-| ht_smoothing | number |  |
-| ht_dither | select |  |
-| ht_colorSource | select |  |
-| ht_colorLevels | select |  |
-| ht_fgColor | color |  |
-| ht_transparentBg | boolean |  |
-| ht_bgColor | color |  |
-| ht_invert | boolean |  |
-| ht_brightness | number |  |
-| ht_gamma | number |  |
-| ht_fit | select |  |
-| sc_lineSize | number |  |
-| sc_gapSize | number |  |
-| sc_separatePixels | boolean |  |
-| sc_everyLine | boolean |  |
-| sc_colorSource | select |  |
-| sc_highlight | color |  |
-| sc_light | color |  |
-| sc_mid | color |  |
-| sc_shade | color |  |
-| sc_shadow | color |  |
-| sc_background | color |  |
-| sc_brightness | number |  |
-| sc_fit | select |  |
-| pz_steps | number |  |
-| pz_threshold | boolean |  |
-| pz_thresholdLevel | number |  |
-| pz_quality | number |  |
-| pz_smoothing | number |  |
-| pz_resample | boolean |  |
-| pz_brightness | number |  |
-| pz_invert | boolean |  |
-| pz_colors | blocks |  |
-| pz_transparentBg | boolean |  |
-| pz_bgColor | color |  |
-| vo_cells | number |  |
-| vo_jitter | number |  |
-| vo_relax | number |  |
-| vo_seed | number |  |
-| vo_edgeWidth | number |  |
-| vo_edgeColor | color |  |
-| vo_transparentBg | boolean |  |
-| vo_bgColor | color |  |
-| du_treatment | select |  |
-| du_treatmentAmount | number |  |
-| du_treatShadow | color |  |
-| du_treatMid | color |  |
-| du_treatHighlight | color |  |
-| du_imageFraming | vector |  |
-| px_direction | select |  |
-| px_threshold | number |  |
-| px_spread | number |  |
-| px_feather | number |  |
-| px_imageFraming | vector |  |
-| im_preset | select |  |
-| im_strength | number |  |
-| im_seed | number |  |
-| im_ink1 | color |  |
-| im_ink2 | color |  |
-| im_fit | select |  |
-| im_plates | select |  |
-| im_misregAmount | number |  |
-| im_bleedAmount | number |  |
-| im_degradeAmount | number |  |
-| im_paperTint | color |  |
-| im_paperTintStrength | number |  |
-| im_grainAmount | number |  |
-| di_algorithm | select | dalg |
-| di_diffusion | number | ddf |
-| di_serpentine | boolean | dsp |
-| di_strength | number | dst |
-| di_scale | number | dsc |
-| di_pixelShape | select | dps |
-| di_palette | select | dpal |
-| di_colorCount | number | dcc |
-| di_fit | select | dfit |
-| as_ramp | select | arp |
-| as_cellSize | number | acs |
-| as_fontWeight | select | afw |
-| as_threshold | number | ath |
-| as_colorMode | select | acm |
-| as_fgColor | color | afg |
-| as_bgColor | color | abg |
-| as_invert | boolean | ainv |
-| as_fit | select | afit |
-| gl_sortThreshold | number | gst |
-| gl_sortDirection | select | gsd |
-| gl_sortBandLength | number | gsb |
-| gl_offsetR | vector | gor |
-| gl_offsetG | vector | gog |
-| gl_offsetB | vector | gob |
-| gl_blockAmount | number | gba |
-| gl_blockSize | number | gbs |
-| gl_seed | number | gse |
-| gl_fit | select | gfit |
-| contrast | number |  |
-| hue | number |  |
-| saturation | number |  |
-| lightness | number |  |
-| treatmentColor | color |  |
-| blendMode | select |  |
-| treatmentIntensity | number |  |
-| noFilter | boolean |  |
-| showLogo | boolean |  |
-| logoPosition | select |  |
-| logoStyle | select |  |
-| logoScale | number |  |
-| lowerThird | boolean |  |
-| ltTheme | select |  |
-| ltPosition | select |  |
-| firstname | text |  |
-| lastname | text |  |
-| title | text |  |
-| nameWeight | number |  |
-| subtitleWeight | number |  |
-| ltHeadshot | asset |  |
-| liveRes | number |  |
-| width | number |  |
-| height | number |  |
-| ovClear | boolean |  |
-
-Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
-
-Read [the declared examples](reference/examples.json) for reproducible starting inputs from this tool version.
-
-## Review
-
-Inspect the rendered result for clipping, readability and fidelity to the supplied content. Recheck the affected output after an edit. Return the editable source or link when the person will continue editing. Do not claim that validation proves visual quality.
-
-A skill supplies guidance only. The connection determines available operations and access. Confirm the tool and document identity before acting; preserve the open document's effective design system. Never infer live layer editing from this manifest.
+- **`width` and `height` collide with `RESERVED`:** on the CLI, pass
+  `--input.width=<n>` and `--input.height=<n>` alongside `--width=`/`--height=`.
+  Notice the mismatch: `render.width`/`render.height` are `1080 x 1080`, while
+  the `width`/`height` inputs default to `1000 x 1000` (range `1` to `8000`).
+- Pick `effect` carefully because each option declares its own output formats:
+  only `ascii` emits `txt` and `md`; `cmyk-tiff` and `webp-anim` are declared
+  on `imperfections`; `emf` is declared on `halftone`, `dither` and `ascii`.
+- Use output format spelling `jpg` (not `jpeg`); `openWith` accepts `png`,
+  `jpg`, `jpeg`, `webp`, `avif`, `gif`, `svg` and `bmp`.
+- **Browser canvas required:** pixel decoding needs a real 2D `<canvas>`. Note
+  that `glitch` caps its working canvas at `1600 px` still (`1024 px` live).
+- Set `noFilter: true` with `ovClear: true` to export a standalone logo or
+  lower-third overlay (clear ground on PNG/WebP/GIF/APNG; surface colour on
+  video).
+- **Provenance:** `renditionOf` records `c2pa.filtered` on `image`.

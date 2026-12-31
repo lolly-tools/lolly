@@ -1,51 +1,44 @@
 ---
 name: lolly-audiogram
-description: "Operate the Lolly Audiogram tool (audiogram) using its declared inputs and supported output formats."
+description: Turn a voice clip or song into an animated waveform, spectrum or MilkDrop video with optional captions, audio excerpt export and SRT/VTT sidecars using Audiogram (audiogram).
 ---
 
-# Audiogram
+# Audiogram (audiogram)
 
-Tool ID: `audiogram`. Tool version: `2.10.0`. Engine range: `>=1.261.0 <2.0.0`.
+Use `audiogram` to record a voice note with live level coaching, animate an audio
+clip in the active design system's colours, show timed subtitles, or export
+`.srt`/`.vtt` sidecars alongside the video or audio excerpt. `audiogram`
+replaces the deprecated `voice-recorder` (`listed: false`).
 
-Turn a voice clip or song into a video in your design system's colours that moves with the sound.
+Compare with sibling tools:
+- `voice-recorder` is deprecated; prefer `audiogram` for all new voice notes
+  and mic level coaching.
+- `record` for camera talking-head videos wrapped in animated intro and outro
+  bookends.
+- `captions` for burning subtitles over still video/image frames or exporting
+  `.ttml`, `.scc` and `.json` subtitle files.
+- `clean` for denoising, repairing hum/clicks/echo, trimming silent edges and
+  loudness-normalising recordings.
 
-Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
+Read [the audiogram workflow](skill/workflow.md) for MCP/CLI/URL examples,
+decoder limits, caption precedence and verification checks. Read
+[the actual input definitions](reference/inputs.json) for all choices and
+defaults.
 
-Declared output formats: png, webm, mp4, gif, webp-anim, html, wav, mp3, m4a, opus, srt, vtt, apng, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
+## Key rules
 
-Required host APIs: none. Device capabilities: none.
-
-## Inputs
-
-| ID | Type | URL alias |
-| --- | --- | --- |
-| audio | asset |  |
-| title | text |  |
-| subtitle | text |  |
-| style | select |  |
-| vizLook | select |  |
-| vizBrand | select |  |
-| credit | boolean |  |
-| layout | select |  |
-| size | select |  |
-| start | number |  |
-| beat | boolean |  |
-| targetLevel | select |  |
-| showTips | boolean |  |
-| captions | boolean |  |
-| transcript | longtext |  |
-| autoCaption | boolean |  |
-| accent | color |  |
-| ink | color |  |
-| bg | color |  |
-| titleMotion | select |  |
-
-Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
-
-Read [the declared examples](reference/examples.json) for reproducible starting inputs from this tool version.
-
-## Review
-
-Inspect the rendered result for clipping, readability and fidelity to the supplied content. Recheck the affected output after an edit. Return the editable source or link when the person will continue editing. Do not claim that validation proves visual quality.
-
-A skill supplies guidance only. The connection determines available operations and access. Confirm the tool and document identity before acting; preserve the open document's effective design system. Never infer live layer editing from this manifest.
+- Node and CLI decode **WAV** and **ZzFXM** only. MP3, M4A, AAC, Ogg, Opus,
+  FLAC, WebM and MP4 fail to decode headlessly and fall back to the seeded 8 s
+  placeholder waveform; use a browser shell for compressed audio.
+- Pick `style`: `bars`, `mirror`, `spectrum`, `wave`, `scope`, `ring`, `blob`,
+  `ridge`, `dots`, or `milkdrop`. `milkdrop` requires WebGL2 (`host.viz`) and
+  silently falls back to `bars` in headless renders and exported HTML.
+- Pick `layout` (`bottom`, `center`, `overlay`, `overlay-top`,
+  `overlay-center`, `minimal`) and `size` (`square` 1080x1080, `wide`
+  1920x1080, `story` 1080x1920).
+- `start` shifts the video, audio-only exports (`wav`, `mp3`, `m4a`, `opus`)
+  and `.srt`/`.vtt` sidecars to begin at that second and run to clip end.
+- `transcript` takes SRT or WebVTT (`sharePrivacy: "personal"`), but embedded
+  script-audio word timings (`meta.tts.words`) win when present.
+- `vizLook`, `vizBrand` and `credit` apply only when `style: "milkdrop"`. The
+  artist credit stays visible even in `minimal` layout unless `credit: false`.

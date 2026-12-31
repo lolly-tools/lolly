@@ -2,20 +2,25 @@
   "version": 1,
   "toolId": "record",
   "toolVersion": "1.5.0",
-  "toolVersionRange": "1.5.0",
-  "skillRevision": "2",
-  "origin": "generated",
+  "toolVersionRange": "^1.5.0",
+  "skillRevision": "1.0.0",
+  "origin": "authored",
   "references": [
-    "reference/inputs.json"
+    "reference/inputs.json",
+    "skill/workflow.md"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "1f05647b5dd2de3a1d00de28f806432c64fde9c8587330dceb25371f4296bddc",
-      "bytes": 1806
+      "sha256": "f200fc2e6b38b4a4c82772da8a3c29140cfac7d4f2ed85577d652995e86a000b",
+      "bytes": 2149
     },
     "reference/inputs.json": {
       "sha256": "7ff8073c7c3941bbfd2cec1abe454022c0f13847f9c9a91b0ddfb99d05f0c8b3",
       "bytes": 23625
+    },
+    "skill/workflow.md": {
+      "sha256": "ca9ccb8a7a7b3c2aa80f473ec9832958bd086f2810df698f1925571f4884b09d",
+      "bytes": 3636
     }
   }
 }

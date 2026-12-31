@@ -1,37 +1,39 @@
 ---
 name: lolly-countdown-timer
-description: "Operate the Lolly Countdown tool (countdown-timer) using its declared inputs and supported output formats."
+description: Run an interactive live countdown timer in the browser or export a branded opening countdown video (MP4/WebM/PNG/HTML) using Countdown (countdown-timer).
 ---
 
-# Countdown
+# Countdown (countdown-timer)
 
-Tool ID: `countdown-timer`. Tool version: `1.2.0`. Engine range: `^1.356.0`.
+Use `countdown-timer` either as a full-screen interactive browser timer
+(`timerMode: "live"`) or as a deterministic event-opening countdown video
+(`timerMode: "clip"`) with seven visual looks and four aspect ratios.
 
-Run a live timer or make a branded countdown video for an event.
+Choose a sibling tool when the job differs:
 
-Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
+- `logo-motion` creates animated logo reveals, end cards, partnership lockups,
+  and app icons without a countdown clock.
+- `agenda` produces multi-session conference timetables, signage screens, and
+  slide decks.
+- `lottie-digi-ad` sequences multiple animated ad scenes carrying Lottie
+  assets rather than a single timer screen.
 
-Declared output formats: html, png, webm, mp4, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
+Read [the countdown-timer workflow](skill/workflow.md) for live-vs-clip export
+rules, aspect sizes, and MCP/CLI/URL examples. Read
+[the actual input definitions](reference/inputs.json) for choices and defaults.
 
-Required host APIs: none. Device capabilities: none.
+## Key rules
 
-## Inputs
-
-| ID | Type | URL alias |
-| --- | --- | --- |
-| timerMode | select |  |
-| eventLook | select |  |
-| motionStyle | select |  |
-| eventName | text |  |
-| subheading | text |  |
-| aspect | select |  |
-
-Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
-
-Read [the declared examples](reference/examples.json) for reproducible starting inputs from this tool version.
-
-## Review
-
-Inspect the rendered result for clipping, readability and fidelity to the supplied content. Recheck the affected output after an edit. Return the editable source or link when the person will continue editing. Do not claim that validation proves visual quality.
-
-A skill supplies guidance only. The connection determines available operations and access. Confirm the tool and document identity before acting; preserve the open document's effective design system. Never infer live layer editing from this manifest.
+- Switch `timerMode` to `"clip"` before exporting. `timerMode: "live"` (the
+  default) sets `export: false` and `webPreview: true`, leaving only `save`
+  enabled in the UI.
+- Set the clip countdown length via the export duration (`--seconds=` in CLI,
+  default `10` s). There is no separate duration input in `tool.json`.
+- Pick `eventLook` from `classic` (default), `signal`, `orbit`, `sanctuary`,
+  `split-flap`, `ring`, or `brutal`, and `motionStyle` from `steady` (default),
+  `tick`, `pulse`, or `cascade`.
+- Pick `aspect` to match the stage: `screen-16x9` (`1600 x 900`), `square-1x1`
+  (`1080 x 1080`), `vertical-9x16` (`1080 x 1920`), or `banner-wide`
+  (`1600 x 480`).
+- Export `mp4` or `webm` for playback video, `html` for a self-contained web
+  page, or `png` for the `t=0` opening frame.

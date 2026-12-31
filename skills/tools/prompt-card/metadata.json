@@ -2,17 +2,18 @@
   "version": 1,
   "toolId": "prompt-card",
   "toolVersion": "1.2.0",
-  "toolVersionRange": "1.2.0",
-  "skillRevision": "2",
-  "origin": "generated",
+  "toolVersionRange": "^1.2.0",
+  "skillRevision": "1.0.0",
+  "origin": "authored",
   "references": [
     "reference/inputs.json",
-    "reference/examples.json"
+    "reference/examples.json",
+    "skill/workflow.md"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "a8676a9cf8239d865407c1e59c0f1e06f7f3a56932c2abbc0250e06b6dc466db",
-      "bytes": 2066
+      "sha256": "b96fbd121d23a1f8651b9636b2cb0570228888036e6334077baa04816b5b5f4c",
+      "bytes": 2053
     },
     "reference/inputs.json": {
       "sha256": "b60b6ba3a3646d553e56931ca5f1086b78f39bc3d51fc4fa1a5290a0c1749360",
@@ -21,6 +22,10 @@
     "reference/examples.json": {
       "sha256": "25725e410e1df128dcdc31b439f703e1a540c5200a04a462681059f2ce01f75d",
       "bytes": 3381
+    },
+    "skill/workflow.md": {
+      "sha256": "a5fca554a48913f4135201931a43a7a389efb7c15044f9ac9334ca1ea7c2cae3",
+      "bytes": 3803
     }
   }
 }

@@ -1,35 +1,40 @@
 ---
 name: lolly-write
-description: "Operate the Lolly Write tool (write) using its declared inputs and supported output formats."
+description: Open, edit and export plain text or Markdown documents on-device using Write (write), with live preview, line focus and local English writing checks.
 ---
 
-# Write
+# Write (write)
 
-Tool ID: `write`. Tool version: `1.0.0`. Engine range: `^1.242.0`.
+`write` is an on-device plain text and Markdown editor built on the shared Text
+workspace. It runs with `privacy: "on-device"` and `isolate: true`, opens
+directly in writing mode, and emits plain text or Markdown bytes via
+`exportFile`.
 
-Write and edit plain text or Markdown. Keep editable files in Projects, save copies to Assets, or download your text.
+Read [the Write workflow](skill/workflow.md) for MCP/CLI examples, limits and
+verification checks. Read [the actual input definitions](reference/inputs.json)
+for defaults and types.
 
-Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
+## Choose the right text or document tool
 
-Declared output formats: html. The connected surface may support a subset; check its capabilities.
+| Need | Tool |
+| --- | --- |
+| Edit plain text or Markdown files on-device (`.txt`, `.md`, `.markdown`) | `write` |
+| Render branded multi-page PDF, DOCX, ODT, HTML or PPTX from Markdown | `doc-studio` |
+| Render a branded one-page memo or handout from short Markdown | `brief` |
+| Inspect/transform text, logs, code, emoji or ASCII lettering | `text-helper` |
 
-Required host APIs: none. Device capabilities: none.
+## Key rules
 
-This is an on-device utility. File bytes require a separately permitted file route; a share link does not include local uploads.
-
-## Inputs
-
-| ID | Type | URL alias |
-| --- | --- | --- |
-| body | longtext |  |
-| source | longtext |  |
-| language | text |  |
-| workspaceMode | text |  |
-
-Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
-
-## Review
-
-Inspect the rendered result for clipping, readability and fidelity to the supplied content. Recheck the affected output after an edit. Return the editable source or link when the person will continue editing. Do not claim that validation proves visual quality.
-
-A skill supplies guidance only. The connection determines available operations and access. Confirm the tool and document identity before acting; preserve the open document's effective design system. Never infer live layer editing from this manifest.
+- `render.export` is `false` and `render.urlSync` is `false`: `write` produces
+  only `html` for its interactive workspace and returns file bytes through
+  `exportFile` (not image/PDF exports).
+- Set `body` to the document text and `language` to `"markdown"` for
+  `text/markdown;charset=utf-8` output (default filename `Untitled.md`), or
+  leave `"plain"` for `text/plain;charset=utf-8` (`Untitled.txt`).
+- Pass JSON `{"name":"notes.md"}` in `source` to set the download filename;
+  invalid JSON falls back cleanly to the default filename.
+- No input ids collide with `RESERVED`.
+- Shared Text workspace limit: UTF-8 files up to **4 MiB**. Local Writing
+  check scans up to **50,000 characters** and shows up to **100 suggestions**
+  (ignoring Markdown code and link destinations); those hints are not a full
+  grammar checker.

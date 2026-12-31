@@ -1,42 +1,42 @@
 ---
 name: lolly-signature
-description: "Operate the Lolly Signature tool (signature) using its declared inputs and supported output formats."
+description: Create a clean handwritten signature graphic on transparency with nib styles and optional endorsement or archival stamp lockups using Signature (signature).
 ---
 
-# Signature
+# Signature (signature)
 
-Tool ID: `signature`. Tool version: `1.1.0`. Engine range: `^1.0.0`.
+`signature` renders a `1200x400` transparent signature graphic (`svg`,
+`penpot`, `png`, `webp`, `avif`, `pdf`) from SVG stroke data, with four nib
+styles (`monoline`, `fountain`, `brush`, `fine`) and four lockups
+(`transparent`, `baseline`, `endorsement`, `stamp`).
 
-Sign with a finger, stylus or mouse and get a clean signature on transparency - SVG or PNG, with nib styles and optional endorsement lockups.
+Read [the Signature workflow](skill/workflow.md) for `urlKey` aliases, path
+format differences, hook clamps and privacy notes. Read
+[the actual input definitions](reference/inputs.json) for all fields and
+defaults.
 
-Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
+## When to use vs siblings
 
-Declared output formats: svg, penpot, png, webp, avif, pdf, svgz, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
+| Need | Tool |
+| --- | --- |
+| Draw or render a reusable transparent signature image or endorsement block | `signature` |
+| Place a signature onto a PDF, optionally sign a Content Credential and lock the file | `sign` |
 
-Required host APIs: none. Device capabilities: none.
+## Key rules
 
-## Inputs
-
-| ID | Type | URL alias |
-| --- | --- | --- |
-| strokes | longtext | d |
-| penStyle | select | ps |
-| inkTone | select | it |
-| color | color | c |
-| penWidth | number | pw |
-| smoothing | number | sm |
-| presentation | select | pr |
-| signerName | text | sn |
-| signerTitle | text | st |
-| signedDate | date | sd |
-| trim | boolean | tr |
-
-Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
-
-Read [the declared examples](reference/examples.json) for reproducible starting inputs from this tool version.
-
-## Review
-
-Inspect the rendered result for clipping, readability and fidelity to the supplied content. Recheck the affected output after an edit. Return the editable source or link when the person will continue editing. Do not claim that validation proves visual quality.
-
-A skill supplies guidance only. The connection determines available operations and access. Confirm the tool and document identity before acting; preserve the open document's effective design system. Never infer live layer editing from this manifest.
+- **Default `strokes` is pre-filled**, not blank: pass `strokes: ""` to clear
+  the sample curve.
+- **`penWidth` clamps to `7` in `hooks.js`:** `tool.json` allows up to `18`,
+  but `hooks.js` clamps `penWidth` to `[0.25, 7]`. Values above `7` render as
+  `7`.
+- **Two path modes:** uppercase `M...L...` polylines support Chaikin `smoothing`
+  plus tapered polygon ribbons for `fountain` and `brush` (caps: `400` strokes,
+  `6000` points). Rich curve paths (`C/Q/S/T/A/H/V/Z/m/l`, including the
+  default) bypass smoothing and draw layered strokes instead.
+- **No `jpg` format:** outputs preserve alpha (`transparentBg: true`).
+- **Interactive pad is web-only:** drawing, undo and clear buttons require the
+  web canvas; headless CLI/MCP runs pass `strokes` directly.
+- **Browser-free ready:** `browser-free.json` reports `verdict: "resvg"` with
+  all four measured cases inside bounds.
+- **Privacy:** `signature` is **not** marked `privacy: "on-device"`. Avoid
+  placing real personal signatures inside public share URLs or hosted calls.

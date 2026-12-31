@@ -1,74 +1,41 @@
 ---
 name: lolly-gradient
-description: "Operate the Lolly Gradient tool (gradient) using its declared inputs and supported output formats."
+description: Build multi-colour gradients in six modes (blend, subdivide, mesh, warp, flow and 16 GPU field effects) with still SVG/raster or video-loop exports using Gradient (gradient).
 ---
 
-# Gradient
+# Gradient (gradient)
 
-Tool ID: `gradient`. Tool version: `1.5.0`. Engine range: `^1.0.0`.
+`gradient` builds `1600x900` backgrounds from 1 to 6 swatches using six modes:
+`blend` (default, vector), `subdivide` (faceted vector Coons mesh), `mesh`
+(smooth raster Coons mesh), `warp` (WebGL freeform field), `flow` (WebGL wave
+loop) and `field` (16 WebGL2 GPU effects).
 
-Six ways to build a gradient from the design system swatches: Blend, Subdivide, Mesh, Warp, Flow and Field, which has sixteen GPU effects. Export stills or video loops.
+Read [the Gradient workflow](skill/workflow.md) for mode-specific controls,
+format limits, WebGL requirements and verification checks. Read
+[the actual input definitions](reference/inputs.json) for all 43 fields and
+defaults.
 
-Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
+## When to use vs siblings
 
-Declared output formats: svg, penpot, png, jpg, webp, avif, webm, mp4, gif, pdf, tiff, webp-anim, svgz, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
+| Need | Tool |
+| --- | --- |
+| Build a vector/mesh/warp/flow gradient, or one of the 16 GPU field effects | `gradient` |
+| Open the unlisted legacy 16-effect GPU backdrop tool directly | `backdrop` |
 
-Required host APIs: none. Device capabilities: none.
+## Key rules
 
-## Inputs
-
-| ID | Type | URL alias |
-| --- | --- | --- |
-| count | number |  |
-| color1 | color |  |
-| color2 | color |  |
-| color3 | color |  |
-| color4 | color |  |
-| color5 | color |  |
-| color6 | color |  |
-| mode | select |  |
-| blend | select |  |
-| pos1 | vector |  |
-| pos2 | vector |  |
-| pos3 | vector |  |
-| pos4 | vector |  |
-| pos5 | vector |  |
-| pos6 | vector |  |
-| rows | number |  |
-| cols | number |  |
-| curvature | number |  |
-| detail | number |  |
-| meshData | text |  |
-| spread | number |  |
-| blur | number |  |
-| grain | number |  |
-| grainBlend | select |  |
-| animate | boolean |  |
-| distance | number |  |
-| speed | number |  |
-| flowSpeed | number |  |
-| waveScale | number |  |
-| waveAmp | number |  |
-| angle | number |  |
-| seed | number |  |
-| eventLook | select |  |
-| speakerSide | select |  |
-| effect | select |  |
-| background | color |  |
-| brandInfluence | select |  |
-| intensity | number |  |
-| density | number |  |
-| scale | number |  |
-| rotation | number |  |
-| fieldSpeed | number |  |
-| phase | number |  |
-
-Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
-
-Read [the declared examples](reference/examples.json) for reproducible starting inputs from this tool version.
-
-## Review
-
-Inspect the rendered result for clipping, readability and fidelity to the supplied content. Recheck the affected output after an edit. Return the editable source or link when the person will continue editing. Do not claim that validation proves visual quality.
-
-A skill supplies guidance only. The connection determines available operations and access. Confirm the tool and document identity before acting; preserve the open document's effective design system. Never infer live layer editing from this manifest.
+- **`count` minimum is 2 outside `field` mode:** `hooks.js` clamps `count` to
+  at least `2` for `blend`, `subdivide`, `mesh`, `warp` and `flow`. Only `field`
+  accepts `count: 1`.
+- **Format spelling is `jpg`**, never `jpeg`. `subdivide` and `mesh` export
+  stills only; `blend` (with `animate: true`), `warp`, `flow` and `field` also
+  export animated loops (`webm`, `mp4`, `gif`, `webp-anim`).
+- **Vector vs WebGL rendering:** `blend` and `subdivide` emit SVG (`resvg`
+  handles `subdivide` with `grain: 0` and `blur: 0`; `blend` filters and
+  alpha-fading gradients escalate to the browser). `mesh` needs Canvas 2D; `warp`,
+  `flow` and `field` need WebGL/WebGL2 and fall back to a static CSS wash in
+  headless CLI jsdom.
+- **Field clips do not loop cleanly:** `field` renders an `8`-second clip
+  (`FIELD_CLIP`) with open-ended shader time.
+- **GIF duration cap:** animated GIF exports are capped at `16` seconds; other
+  video formats cap at `floor(595 / fps)` frames.
