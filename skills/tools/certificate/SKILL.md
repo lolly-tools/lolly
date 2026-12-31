@@ -1,52 +1,37 @@
 ---
 name: lolly-certificate
-description: "Operate the Lolly Certificate tool (certificate) using its declared inputs and supported output formats."
+description: Generate completion, achievement, award, appreciation and participation certificates in eight styles, print or social sizes, video motion and CSV rosters using Certificate (certificate).
 ---
 
-# Certificate
+# Certificate (certificate)
 
-Tool ID: `certificate`. Tool version: `1.3.0`. Engine range: `^1.293.0`.
+Use `certificate` for single recognition sheets or CSV-driven rosters across
+true print trims (A4, US Letter), social formats, slides and animated clips.
+For business cards, letterhead, name badges or email signatures, use
+`stationery` instead. For multi-row sales cards or shelf tickets, use
+`battlecards`.
 
-Completion and award certificates: eight styles, print and social sizes, and motion - one name at a time, or a roster from a CSV.
+Read [the certificate workflow](skill/workflow.md) for `urlKey` aliases,
+language limits, motion rules and roster CSV headers. Read
+[the actual input definitions](reference/inputs.json) for choices and defaults.
 
-Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
+## Key rules
 
-Declared output formats: pdf, pdf-cmyk, svg, penpot, png, jpg, webp, tiff, cmyk-tiff, mp4, webm, gif, apng, webp-anim, svgz, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
-
-Required host APIs: none. Device capabilities: none.
-
-## Inputs
-
-| ID | Type | URL alias |
-| --- | --- | --- |
-| certKind | select | k |
-| firstname | text |  |
-| lastname | text |  |
-| awardtopic | text |  |
-| awarddate | date |  |
-| style | select | st |
-| pageSize | select | ps |
-| motion | select | mo |
-| presenter | text |  |
-| presenterTitle | text |  |
-| company | text |  |
-| brandLogo | boolean |  |
-| logoStyle | select | lv |
-| seal | boolean | se |
-| sealStyle | select | ss |
-| serial | text |  |
-| accent | color |  |
-| color | color |  |
-| background | color |  |
-| language | select | ln |
-| heading | text |  |
-
-Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
-
-Read [the declared examples](reference/examples.json) for reproducible starting inputs from this tool version.
-
-## Review
-
-Inspect the rendered result for clipping, readability and fidelity to the supplied content. Recheck the affected output after an edit. Return the editable source or link when the person will continue editing. Do not claim that validation proves visual quality.
-
-A skill supplies guidance only. The connection determines available operations and access. Confirm the tool and document identity before acting; preserve the open document's effective design system. Never infer live layer editing from this manifest.
+- Set `certKind` (`k`): `completion`, `achievement`, `award`, `appreciation`,
+  or `participation`. Note that `participation` keeps its title and citation in
+  English even when `language` is non-English.
+- Fill `firstname`, `lastname`, `awardtopic`, and `awarddate` (`YYYY-MM-DD`
+  formats in full for the print language; plain strings such as `"Spring 2026"`
+  pass through verbatim).
+- Pick `style` (`st`): `classic`, `modern`, `minimal`, `celebration`,
+  `sanctuary`, `engraved`, `editorial`, or `brutal`, paired with `pageSize`
+  (`ps`) and optional `sealStyle` (`ss`: `crest`, `laurel`, `minimal`,
+  `stamp`).
+- Leave `presenter` empty to drop the signature column; leave `serial` empty to
+  omit any reference code (the tool never invents one).
+- Use `brandLogo: true` (default) with `logoStyle` (`lv`: `auto`, `colour`,
+  `mono`) to pull the active design system logo, or set `false` to show only
+  `company`.
+- Use `motion` (`mo`: `none`, `fade`, `reveal`, `shimmer`, `confetti`) only for
+  `mp4`, `webm`, `gif`, `apng` or `webp-anim` exports; PDF, print and still
+  images always render the finished sheet.

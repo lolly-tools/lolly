@@ -1,51 +1,37 @@
 ---
 name: lolly-meeting-planner
-description: "Operate the Lolly Meeting Planner tool (meeting-planner) using its declared inputs and supported output formats."
+description: Legacy deprecated world-clock and meeting map tool (meeting-planner). Route new work to timezone; use this skill only to maintain existing meeting-planner links.
 ---
 
-# Meeting Planner
+# Meeting Planner (meeting-planner) - Deprecated
 
-Tool ID: `meeting-planner`. Tool version: `1.3.3`. Engine range: `^1.0.0`.
+`meeting-planner` is **deprecated** (`listed: false`, `replacedBy: "timezone"`).
+For any new global meeting graphic, timezone map, animated tour, or schedule
+export, **use `timezone` instead**. Only use `meeting-planner` when reproducing
+or editing an existing saved link or slot.
 
-Plan a global meeting and see the time for every teammate's timezone.
+Choose the current sibling tool by task:
 
-Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
+- `timezone` (direct replacement): vector atlas or WebGL globe, IANA timezone
+  identifiers, configurable `eventMinutes`, `referenceZone`, DST `ambiguity`,
+  camera tours, and `json`/`csv`/`md`/`ics` exports.
+- `calendar-ics`: RFC-valid `.ics` invites with explicit `meetingEndTime`,
+  `allDay`, and `reminder`.
+- `week`: one week of busy, proposed, declined, tentative and booked slots.
+- `agenda`: multi-session event programmes with screens, PPTX and `.ics`.
 
-Declared output formats: png, jpeg, svg, penpot, ics, json, pdf, webp, csv, svgz, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
+Read [the meeting-planner workflow](skill/workflow.md) for legacy input rules,
+geocoding caveats and migration tips. Read
+[the actual input definitions](reference/inputs.json) for choices and defaults.
 
-Required host APIs: none. Device capabilities: none.
+## Key rules
 
-## Inputs
-
-| ID | Type | URL alias |
-| --- | --- | --- |
-| eventName | text |  |
-| people | blocks |  |
-| titleWeight | number |  |
-| city | text |  |
-| meetingTime | datetime-local |  |
-| liveClock | boolean |  |
-| theme | select |  |
-| layout | select |  |
-| projection | select |  |
-| showNight | boolean |  |
-| showGraticule | boolean |  |
-| showBorders | boolean |  |
-| landColor | color |  |
-| oceanColor | color |  |
-| mapZoom | text |  |
-| pinColor | color |  |
-| pinShape | select |  |
-| pinSize | number |  |
-| labelSize | number |  |
-| showNameInPin | boolean |  |
-| hideCity | boolean |  |
-| fontSize | number |  |
-
-Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
-
-## Review
-
-Inspect the rendered result for clipping, readability and fidelity to the supplied content. Recheck the affected output after an edit. Return the editable source or link when the person will continue editing. Do not claim that validation proves visual quality.
-
-A skill supplies guidance only. The connection determines available operations and access. Confirm the tool and document identity before acting; preserve the open document's effective design system. Never infer live layer editing from this manifest.
+- Always set `meetingTime` explicitly (`YYYY-MM-DDTHH:mm`); leaving it empty
+  computes tomorrow at 10:00 local time dynamically.
+- Remember that `city` and every `people[].city` call the external
+  `geocoding-api.open-meteo.com` service at runtime to resolve coordinates and
+  timezones (cached in browser `localStorage`).
+- Do not rely on `meeting-planner` `.ics` export for custom durations or
+  attendee lists: `template.ics` hardcodes `DURATION:PT1H` and omits `people`.
+- Clear `mapZoom` or pass literal commas (`"2.25,-348.76,-147.81"`), because
+  `template.html` does not URL-decode the `%2C` default string.

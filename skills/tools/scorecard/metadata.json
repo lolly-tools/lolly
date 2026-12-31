@@ -2,17 +2,18 @@
   "version": 1,
   "toolId": "scorecard",
   "toolVersion": "1.3.0",
-  "toolVersionRange": "1.3.0",
-  "skillRevision": "2",
-  "origin": "generated",
+  "toolVersionRange": "^1.3.0",
+  "skillRevision": "1.0.0",
+  "origin": "authored",
   "references": [
     "reference/inputs.json",
-    "reference/examples.json"
+    "reference/examples.json",
+    "skill/workflow.md"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "e58059af4ae4ed159c8304b844de910d4867c05cb0b8af33512309a71b5a6536",
-      "bytes": 2014
+      "sha256": "b5044e9fb8cf7d9dcb8fa9acb022fbf68e56f577711b2a293c494506fac26f41",
+      "bytes": 2287
     },
     "reference/inputs.json": {
       "sha256": "1e1f5232df3bf7eec7097f4aa7c576a6dd9c103b746f1fdb3954629f0860db54",
@@ -21,6 +22,10 @@
     "reference/examples.json": {
       "sha256": "bf407fbf784ebb15a65c5e6553bfa74d3387b4fce52bb9ae19342a46432af2dc",
       "bytes": 6049
+    },
+    "skill/workflow.md": {
+      "sha256": "70c32152225aef509213564984b5e567c4af181f8c6b333303943ac65a36f061",
+      "bytes": 3607
     }
   }
 }

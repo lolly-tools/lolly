@@ -2,17 +2,18 @@
   "version": 1,
   "toolId": "link-card",
   "toolVersion": "1.3.0",
-  "toolVersionRange": "1.3.0",
-  "skillRevision": "2",
-  "origin": "generated",
+  "toolVersionRange": "^1.3.0",
+  "skillRevision": "1.0.0",
+  "origin": "authored",
   "references": [
     "reference/inputs.json",
-    "reference/examples.json"
+    "reference/examples.json",
+    "skill/workflow.md"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "afddc4cb899adb5dd55b6ee20236309df481f37918ca2c98615116961625890f",
-      "bytes": 2151
+      "sha256": "6306f5e486e0ec274ad32054fc011c6fdb90e7e9aa72aac80b02fec72c79a344",
+      "bytes": 1860
     },
     "reference/inputs.json": {
       "sha256": "24d141a49c79ba4fe1ee7023ef8ef802479a3ec502641d8b5a98d4aae13b77fb",
@@ -21,6 +22,10 @@
     "reference/examples.json": {
       "sha256": "7a35d6158827d18475b03bbdaebf96b7ad41db2fb1bada85b5304a4cdeb49b63",
       "bytes": 2464
+    },
+    "skill/workflow.md": {
+      "sha256": "97d245cce87f5a189e0109a7c7483a72114e9f06bb78d0db18a4cc7d74552836",
+      "bytes": 3245
     }
   }
 }

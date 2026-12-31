@@ -2,20 +2,25 @@
   "version": 1,
   "toolId": "redact",
   "toolVersion": "1.8.2",
-  "toolVersionRange": "1.8.2",
-  "skillRevision": "2",
-  "origin": "generated",
+  "toolVersionRange": "^1.8.2",
+  "skillRevision": "1.0.0",
+  "origin": "authored",
   "references": [
-    "reference/inputs.json"
+    "reference/inputs.json",
+    "skill/workflow.md"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "1c62c62d018dea4fbe03f2815f2805872a27f9fea4de9a5077810a19420a8c5d",
-      "bytes": 1903
+      "sha256": "ed750b7dbb1e4569fbd5cbee821329a58181a1d6648f2579fab6ccd15c36167a",
+      "bytes": 1811
     },
     "reference/inputs.json": {
       "sha256": "e5b5bbfcf48897a801ad9514ce7f007d0ef773031904c08e0fa0a117638a32cb",
       "bytes": 4657
+    },
+    "skill/workflow.md": {
+      "sha256": "3d61debf884eea997294c441e0cef63fd7c90a8723d45827bdab390090670614",
+      "bytes": 4333
     }
   }
 }

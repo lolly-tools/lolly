@@ -1,37 +1,37 @@
 ---
 name: lolly-asset-export
-description: "Operate the Lolly Asset Export tool (asset-export) using its declared inputs and supported output formats."
+description: Render any catalog asset ID, local image/SVG file or Lolly tool link out to SVG, PNG, JPG, WebP, PDF, CMYK print formats, ICO, EPS, DXF, EMF or ZIP using Asset Export (asset-export).
 ---
 
-# Asset Export
+# Asset Export (asset-export)
 
-Tool ID: `asset-export`. Tool version: `1.2.0`. Engine range: `^1.341.0`.
+`asset-export` is an unlisted (`listed: false`) context utility that frames and
+converts an existing catalog asset ID, local file or Lolly tool URL into any of
+15 output formats. It has **no `hooks.js`**.
 
-Render any catalog asset - or a Lolly tool link - out to any format and size.
+Read [the Asset Export workflow](skill/workflow.md) for colliding CLI flags,
+MCP/CLI/URL examples, browser-free limits and verification checks. Read
+[the actual input definitions](reference/inputs.json) for defaults and formats.
 
-Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
+## Choose the right asset tool
 
-Declared output formats: svg, penpot, png, jpg, webp, pdf, pdf-cmyk, cmyk-tiff, ico, zip, avif, tiff, eps, dxf, emf, svgz, wmf, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
+| Need | Tool |
+| --- | --- |
+| Export an existing catalog asset or tool link to another format/size | `asset-export` |
+| Design a new favicon or app-icon kit (badge, shape, manifest) | `icon` |
+| Convert a local photo/image file directly with no catalog framing | `convert-image` / `lolly files convert` |
 
-Required host APIs: none. Device capabilities: none.
+## Key rules
 
-## Inputs
-
-| ID | Type | URL alias |
-| --- | --- | --- |
-| src | asset |  |
-| fit | select |  |
-| width | number |  |
-| height | number |  |
-| background | color |  |
-| transparentBg | boolean |  |
-
-Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
-
-Read [the declared examples](reference/examples.json) for reproducible starting inputs from this tool version.
-
-## Review
-
-Inspect the rendered result for clipping, readability and fidelity to the supplied content. Recheck the affected output after an edit. Return the editable source or link when the person will continue editing. Do not claim that validation proves visual quality.
-
-A skill supplies guidance only. The connection determines available operations and access. Confirm the tool and document identity before acting; preserve the open document's effective design system. Never infer live layer editing from this manifest.
+- **`width` and `height` collide with `RESERVED`:** on the CLI, bare
+  `--width=`/`--height=` set export dimensions only; pass `--input.width=<n>`
+  and `--input.height=<n>` to set the SVG `viewBox` inputs so framing matches
+  the export size without unintended letterboxing.
+- Pass the source asset via `src` (catalog ID, local path on CLI, or a Lolly
+  tool embed URL). Vector assets stay vector through SVG and PDF.
+- Pick `fit`: `contain` (default, whole asset) or `cover` (fills frame, may
+  crop edges). Set `transparentBg: true` to drop the background rect.
+- `asset-export` is **not** `privacy: "on-device"`. Never pass private tool
+  URLs or secrets through `src` or public `/tool/asset-export.*` links.
+- Records source conversion provenance (`renditionOf`: `c2pa.converted`) when
+  Content Credentials are enabled.

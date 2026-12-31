@@ -1,42 +1,37 @@
 ---
 name: lolly-redact
-description: "Operate the Lolly Redact tool (redact) using its declared inputs and supported output formats."
+description: Permanently black out sensitive regions in JPEG, PNG, WebP, SVG or PDF files by rebuilding the file and verifying the output before delivery using Redact (redact).
 ---
 
-# Redact
+# Redact (redact)
 
-Tool ID: `redact`. Tool version: `1.8.2`. Engine range: `^1.214.0`.
+`redact` is an on-device privacy utility (`privacy: "on-device"`) that
+destroys covered content under opaque bars, strips metadata, rebuilds the file
+and runs a verification gate before returning any bytes.
 
-Black out sensitive content by rebuilding the file, then verify the output before it downloads, all on your device.
+Read [the Redact workflow](skill/workflow.md) for MCP (`lolly_redact`), CLI
+(`--verify`), bar coordinates, gotchas and verification checks. Read
+[the actual input definitions](reference/inputs.json) for defaults and fields.
 
-Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
+## Choose the right utility
 
-Declared output formats: png, jpg, webp, svg, penpot, pdf, svgz, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
+| Need | Tool |
+| --- | --- |
+| Permanently black out words, faces or regions in image/SVG/PDF | `redact` (`lolly_redact`) |
+| Strip metadata only (no bars, pixels/sound unchanged) | `strip-data` / `lolly prepare` / Verify |
+| Reorder, rotate, merge, split, compress or sign PDF pages | `pages` |
 
-Required host APIs: none. Device capabilities: none.
+## Key rules
 
-This is an on-device utility. File bytes require a separately permitted file route; a share link does not include local uploads.
-
-## Inputs
-
-| ID | Type | URL alias |
-| --- | --- | --- |
-| source | file |  |
-| style | select |  |
-| stampLabel | text |  |
-| quantise | boolean |  |
-| grayscale | boolean |  |
-| svgVector | boolean |  |
-| keepText | boolean |  |
-| resign | boolean |  |
-| bars | blocks |  |
-| ocr | text |  |
-| fileKind | text |  |
-
-Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
-
-## Review
-
-Inspect the rendered result for clipping, readability and fidelity to the supplied content. Recheck the affected output after an edit. Return the editable source or link when the person will continue editing. Do not claim that validation proves visual quality.
-
-A skill supplies guidance only. The connection determines available operations and access. Confirm the tool and document identity before acting; preserve the open document's effective design system. Never infer live layer editing from this manifest.
+- **Always supply at least one bar** with positive `w` and `h`. Both
+  `exportFile` and `lolly_redact` reject empty bar lists.
+- Bar coordinates are `page,x,y,w,h`: PDF bars in **points** from the page's
+  top-left, image bars in **pixels** from the top-left.
+- Default PDF mode (`keepText: false`) flattens pages to images at 200 DPI;
+  `keepText: true` deletes covered content while keeping remaining text
+  selectable and checking nothing remains under any bar.
+- Default SVG mode rasterises to PNG; `svgVector: true` deletes touched SVG
+  elements and requires browser-measured `n` marks (escalates to browser tier).
+- Never pass `--export=` on the CLI. Pass `--verify` to confirm the self-check
+  ran before bytes were written.
+- **Invisible whole-image watermarks are not detected or removed** by `redact`.

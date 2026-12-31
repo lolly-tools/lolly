@@ -1,44 +1,39 @@
 ---
 name: lolly-wordmark
-description: "Operate the Lolly Wordmark tool (wordmark) using its declared inputs and supported output formats."
+description: Generate pure-path vector wordmarks and typographic lockups outlined via HarfBuzz so recipients need no installed font, using Wordmark (wordmark).
 ---
 
-# Wordmark
+# Wordmark (wordmark)
 
-Tool ID: `wordmark`. Tool version: `1.1.0`. Engine range: `^1.214.0`.
+Use `wordmark` to turn short text (plus an optional subtitle) into pure SVG
+`<path>` outlines in the active design system's sans or mono font. Exports
+render identically without the font installed and run browser-free via resvg
+for Latin text supported by the resolved font.
 
-Type a word, get a pure-path vector wordmark in the design system font - recipients never need the font installed.
+Read [the wordmark workflow](skill/workflow.md) for lockup styles, CLI flags,
+print/CAD formats, and script fallback limits. Read
+[the actual input definitions](reference/inputs.json) for all choices and
+defaults.
 
-Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
+## When to use vs siblings
 
-Declared output formats: svg, penpot, emf, eps, eps-cmyk, dxf, pdf, pdf-cmyk, cmyk-tiff, tiff, png, jpeg, webp, avif, svgz, wmf, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
+| Need | Tool to choose |
+| --- | --- |
+| Horizontal wordmark, masthead, framed lockup, pill badge, or print/CAD SVG/EPS/DXF | `wordmark` |
+| Square favicon, multi-size `.ico`, app icon, or PWA icon kit zip | `icon` |
 
-Required host APIs: none. Device capabilities: none.
+## Key rules
 
-## Inputs
-
-| ID | Type | URL alias |
-| --- | --- | --- |
-| text | text |  |
-| style | select |  |
-| subheading | text |  |
-| font | select |  |
-| weight | number |  |
-| size | number |  |
-| tracking | number |  |
-| textCase | select |  |
-| features | select |  |
-| color | color |  |
-| accent | color |  |
-| align | select |  |
-| padding | number |  |
-
-Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
-
-Read [the declared examples](reference/examples.json) for reproducible starting inputs from this tool version.
-
-## Review
-
-Inspect the rendered result for clipping, readability and fidelity to the supplied content. Recheck the affected output after an edit. Return the editable source or link when the person will continue editing. Do not claim that validation proves visual quality.
-
-A skill supplies guidance only. The connection determines available operations and access. Confirm the tool and document identity before acting; preserve the open document's effective design system. Never infer live layer editing from this manifest.
+- On the CLI, pass **`--input.text=`** for the wordmark string (`text` is in
+  CLI `VALUE_FLAGS`, though not in URL-mode `RESERVED`).
+- Format spelling matters: `tool.json` declares **`jpeg`** (not `jpg`), plus
+  `svg`, `penpot`, `emf`, `eps`, `eps-cmyk`, `dxf`, `pdf`, `pdf-cmyk`,
+  `cmyk-tiff`, `tiff`, `png`, `webp`, and `avif`.
+- Non-Latin or complex scripts missing from the resolved font (Cyrillic,
+  Greek, CJK, Arabic, emoji) fall back to live `<text>` (requiring the font at
+  view time) and are refused by browser-free rendering.
+- `style: "editorial-caps"` forces uppercase when `textCase` is `"as-typed"`
+  and enforces a minimum tracking of `round(size * 0.14)`.
+- `style: "pill-badge"` automatically chooses `#111111` or `#ffffff` ink for
+  contrast against `accent` rather than reading `color`.
+- `text` caps at 120 characters and `subheading` caps at 160 characters.

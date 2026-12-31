@@ -2,17 +2,18 @@
   "version": 1,
   "toolId": "week",
   "toolVersion": "1.3.0",
-  "toolVersionRange": "1.3.0",
-  "skillRevision": "2",
-  "origin": "generated",
+  "toolVersionRange": "^1.3.0",
+  "skillRevision": "1.0.0",
+  "origin": "authored",
   "references": [
     "reference/inputs.json",
-    "reference/examples.json"
+    "reference/examples.json",
+    "skill/workflow.md"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "e6504e9234cc3d4fe2abc5672f1de2564c7cdd9b3a17c0ecc63ac2d7eaac07b6",
-      "bytes": 2020
+      "sha256": "08563745d52facaaec17419ea3f7b28b3c85bb75865ad352dd98bc6173b44c5f",
+      "bytes": 1960
     },
     "reference/inputs.json": {
       "sha256": "d75ad8fb7fbb72364c7cc3e69c2e48b7418111075466af75c2e2e2b0b048ea4b",
@@ -21,6 +22,10 @@
     "reference/examples.json": {
       "sha256": "1518a5eb01c567977b57ffc65d4ce6f90faccdf320bcf20306b644cb79670fc3",
       "bytes": 6614
+    },
+    "skill/workflow.md": {
+      "sha256": "1cd8f2de89e7d31d6dba78f767c98f32619da6d9d35c1e8507e84250c32bdb8c",
+      "bytes": 4013
     }
   }
 }
