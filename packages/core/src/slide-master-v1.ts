@@ -203,7 +203,7 @@ export interface MasterTypeScaleV1 {
  * `mono` is not a third side. It is the extra tag that names the mono mark WITHIN a
  * side, so the four slots of `LogoSetV1` come from two queries per side, which is
  * what `resolveLogos` in both deck tools does (`community/deck-studio/hooks.js` near
- * 150, `brands/suse/tools/deck-builder/hooks.js` near 660):
+ * 150, `community/deck-builder/hooks.js` near 660):
  *
  *   - mono mark for a side: that side's tags PLUS the mono tags;
  *   - colour mark for a side: that side's tags, taking the first result that is not

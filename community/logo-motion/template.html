@@ -1,0 +1,135 @@
+<div class="lg {{lgClass}}" style="{{lgStyle}}"{{#if lgClipMs}} data-clip-ms="{{lgClipMs}}"{{/if}}>
+  {{!-- Parts are written in the order they stack, because the vector formats draw in this order. --}}
+  {{#if lgIcon}}<div class="lg-tile" style="{{lgIcon.style}}" data-m="icon"></div>{{/if}}
+  {{#each lgBlocks}}<div class="lg-block" style="{{style}}" data-m="block{{@index}}" data-from="{{from}}"></div>{{/each}}
+  {{#if lgPic}}<div class="lg-pic" style="{{lgPic.style}}"><div class="lg-pic-in" data-m="pic"><img src="{{asset picture}}" alt="" {{framing "pictureFraming"}}></div>{{#if lgWash}}<div class="lg-wash" style="{{lgWash}}"></div>{{/if}}</div>{{/if}}
+  {{#if lgLogos}}<div class="lg-group" style="{{lgLogos.style}}" data-m="logos">{{#each lgLogos.row}}{{#if joint}}<div class="lg-joint" style="{{style}}" data-m="logos{{@index}}">{{#if rule}}<span class="lg-rule" style="{{rule}}"></span>{{else}}{{mark}}{{/if}}</div>{{else}}<div class="lg-mark" style="{{style}}"><div class="lg-mark-in" data-m="logos{{@index}}">{{#if url}}<img src="{{url}}" alt="{{name}}">{{else}}<span class="lg-name" style="{{type}}">{{name}}</span>{{/if}}</div></div>{{/if}}{{/each}}</div>{{/if}}
+  {{#if lgOther}}<div class="lg-group" style="{{lgOther.style}}" data-m="other">{{#each lgOther.row}}{{#if joint}}<div class="lg-joint" style="{{style}}" data-m="other{{@index}}"></div>{{else}}<div class="lg-mark" style="{{style}}"><div class="lg-mark-in" data-m="other{{@index}}">{{#if url}}<img src="{{url}}" alt="{{name}}">{{else}}<span class="lg-name" style="{{type}}">{{name}}</span>{{/if}}</div></div>{{/if}}{{/each}}</div>{{/if}}
+  {{#if lgLine}}<div class="lg-words" style="{{lgLine.style}}"><p class="lg-line" dir="auto" data-m="line">{{lgLine.text}}</p></div>{{/if}}
+  {{#if lgLink}}<div class="lg-words" style="{{lgLink.style}}"><p class="lg-link" dir="auto" data-m="link">{{lgLink.text}}</p></div>{{/if}}
+  {{#if lgEmpty}}<p class="lg-empty">Add a logo to this design system, or choose one under Logo.</p>{{/if}}
+  {{#if lgPass}}<div class="lg-pass" style="{{lgPass.style}}" data-m="pass"></div>{{/if}}
+  {{#if lgHasMotion}}
+  {{!-- The motion pipeline seeks through a clock it finds on a <canvas> descendant
+        (bridge/frame-clock.ts), so this 0 x 0 one carries __lollyFrameRender and paints nothing. --}}
+  <canvas class="lg-clock" width="0" height="0" aria-hidden="true"></canvas>
+  <button type="button" class="lg-play" data-export-hide>Play motion</button>
+  <script type="application/json" class="lg-motion-data">{{{lgMotionJson}}}</script>
+  {{/if}}
+  <script>
+  (function () {
+    /* Re-runs on every paint, so `var` only and nothing on window. */
+    var cs = document.currentScript;
+    var ROOT = cs && cs.parentNode && cs.parentNode.closest ? cs.parentNode.closest('.lg') : null;
+    if (!ROOT) return;
+    function alive() { return ROOT.isConnected; }
+    function all(sel) { return Array.prototype.slice.call(ROOT.querySelectorAll(sel)); }
+
+    /* A partner written out keeps inside its box, whatever width the typeface runs to. */
+    function fitNames() {
+      all('.lg-name').forEach(function (el) {
+        var over = el.offsetWidth / Math.max(1, el.parentNode.clientWidth);
+        if (over > 1) el.style.fontSize = parseFloat(getComputedStyle(el).fontSize) / over * 0.99 + 'px';
+      });
+    }
+
+    /* The words start at the largest type their place allows and come down until they fit. */
+    function fit() {
+      if (!alive() || !ROOT.clientWidth) return;
+      fitNames();
+      var unit = Math.min(ROOT.clientWidth, ROOT.clientHeight) / 100;
+      all('.lg-words').forEach(function (box) {
+        var hi = (parseFloat(box.style.getPropertyValue('--max')) || 4) * unit, lo = Math.min(5, hi), p = box.firstElementChild;
+        function fits(px) { box.style.fontSize = px + 'px'; return p.offsetHeight <= box.clientHeight + 1 && p.scrollWidth <= box.clientWidth + 1; }
+        if (fits(hi)) return;
+        while (hi - lo > 0.3) { var mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; }
+        fits(lo);
+      });
+    }
+
+    var data = null;
+    try {
+      var holder = ROOT.querySelector('.lg-motion-data');
+      if (holder) data = JSON.parse(holder.textContent || 'null');
+    } catch (e) { data = null; }
+    if (data) all('[data-m]').forEach(function (el) {
+      var step = data.steps[el.getAttribute('data-m')];
+      if (step) el.setAttribute('data-svg-motion', step);
+    });
+    fit();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    if (typeof ResizeObserver === 'function') new ResizeObserver(fit).observe(ROOT);
+
+    var clock = ROOT.querySelector('.lg-clock');
+    if (!data || !clock) return;
+    var leaving = [];
+
+    /* The page at rest is the finished piece, so a still only has to drop the animations. */
+    function settle() {
+      ROOT.classList.remove('lg-playing');
+      all('[data-svg-motion]').forEach(function (el) { el.style.animation = ''; });
+      leaving.forEach(function (a) { a.cancel(); });
+      leaving = [];
+    }
+    /* Leaving is the arrival's other half: the words and the logo go, then the blocks close
+       the way they came, and a loop starts again on the empty ground. */
+    var AWAY = { left: 'inset(0 0 0 100%)', right: 'inset(0 100% 0 0)', up: 'inset(0 0 100% 0)', down: 'inset(100% 0 0 0)' };
+    function leave() {
+      var at = data.end + data.holdMs;
+      function go(el, frames, wait, ms) { leaving.push(el.animate(frames, { delay: at + wait, duration: ms, easing: data.ease, fill: 'forwards' })); }
+      all('.lg-words, .lg-group').forEach(function (el) { go(el, [{ opacity: 1 }, { opacity: 0 }], 0, data.unit * 0.8); });
+      all('.lg-pic, .lg-tile').forEach(function (el) { go(el, [{ opacity: 1 }, { opacity: 0 }], data.gap * 2, data.unit); });
+      var blocks = all('.lg-block'), ms = data.outMs - data.gap * (2 + Math.max(0, blocks.length - 1));
+      blocks.forEach(function (el, i) { go(el, [{ clipPath: 'inset(0 0 0 0)' }, { clipPath: AWAY[el.getAttribute('data-from')] || AWAY.left }], data.gap * (2 + i), Math.max(200, ms)); });
+    }
+    function arm() {
+      if (ROOT.classList.contains('lg-playing')) return;
+      ROOT.classList.add('lg-playing');
+      all('[data-svg-motion]').forEach(function (el) { el.style.animation = el.getAttribute('data-svg-motion') + ' both'; });
+      if (data.outMs) leave();
+    }
+
+    /* The preview plays once when the motion changes, never on a keystroke, and never by
+       itself for someone who asked for less motion. */
+    function reduced() {
+      try {
+        return matchMedia('(prefers-reduced-motion: reduce)').matches ||
+          document.documentElement.getAttribute('data-a11y-motion') === 'reduce';
+      } catch (e) { return false; }
+    }
+    var timer = 0, release = 0;
+    function start() {
+      if (!alive()) return;
+      settle(); arm();
+      clearTimeout(timer);
+      timer = setTimeout(function () { if (alive() && !clock.__lollyFrameDriven) settle(); }, (data.outMs ? data.clip : data.end) + 60);
+    }
+    function watchRelease() {
+      clearTimeout(release);
+      release = setTimeout(function check() {
+        if (!alive()) return;
+        if (clock.__lollyFrameDriven) { release = setTimeout(check, 250); return; }
+        settle();
+      }, 250);
+    }
+    /* Export: t in [0, 1) of a clip `clipSec` long. A still gets the finished piece. */
+    clock.__lollyFrameRender = function (t, clipSec) {
+      if (!alive()) return;
+      clearTimeout(timer);
+      if (!(clipSec > 0)) { settle(); watchRelease(); return; }
+      arm();
+      var ms = Math.min(1, Math.max(0, t)) * clipSec * 1000;
+      ROOT.getAnimations({ subtree: true }).forEach(function (a) { a.pause(); a.currentTime = ms; });
+      watchRelease();
+    };
+    clock.__lollyFrameRender.stillPose = true;
+
+    var play = ROOT.querySelector('.lg-play'), stage = ROOT.parentNode, key = holder.textContent.length + '|' + ROOT.className;
+    if (play) play.addEventListener('click', function () { if (stage) stage.__lgPlayed = key; start(); });
+    if (stage && ROOT.closest('#tool-canvas, #tool-content') && stage.__lgPlayed !== key) {
+      stage.__lgPlayed = key;
+      if (!reduced()) start();
+    }
+  })();
+  </script>
+</div>

@@ -211,6 +211,25 @@ function applyElementTransform(el: Element, t: Mat): Mat {
   return transform ? matMul(t, parseTransformList(transform)) : t;
 }
 
+/** The matrix a nested `<svg>` puts its children through: its x and y, then its viewBox
+ *  fitted into its width and height the way preserveAspectRatio asks. Percentages are
+ *  read against the outer viewBox (`outerW`, `outerH`). */
+function nestedViewport(el: Element, t: Mat, outerW: number, outerH: number): Mat {
+  const placed = matMul(t, { a: 1, b: 0, c: 0, d: 1, e: len(el.getAttribute('x') ?? undefined, outerW), f: len(el.getAttribute('y') ?? undefined, outerH) });
+  const box = (el.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
+  const [x = 0, y = 0, w = 0, h = 0] = box;
+  if (box.length !== 4 || !box.every(Number.isFinite) || !(w > 0 && h > 0)) return placed;
+  const width = len(el.getAttribute('width') ?? '100%', outerW);
+  const height = len(el.getAttribute('height') ?? '100%', outerH);
+  let sx = width / w;
+  let sy = height / h;
+  const fit = (el.getAttribute('preserveAspectRatio') || 'xMidYMid meet').trim();
+  if (!/^none/i.test(fit)) sx = sy = /slice/i.test(fit) ? Math.max(sx, sy) : Math.min(sx, sy);
+  const alignX = /xMin/i.test(fit) ? 0 : /xMax/i.test(fit) ? 1 : 0.5;
+  const alignY = /YMin/i.test(fit) ? 0 : /YMax/i.test(fit) ? 1 : 0.5;
+  return matMul(placed, { a: sx, b: 0, c: 0, d: sy, e: (width - w * sx) * alignX - x * sx, f: (height - h * sy) * alignY - y * sy });
+}
+
 /** Geometry closures + per-leaf opacity handed to emitText. */
 interface LeafTextGeometry {
   mapPt: (x: number, y: number) => { x: number; y: number };
@@ -552,7 +571,8 @@ export async function svgDomToIr(svgEl: Element, ctx: SvgIrContext = {}): Promis
         'stroke-width': prop(el, style, 'stroke-width', inherited),
         opacity: undefined, // group opacity does not inherit as a property; applied per-leaf
       };
-      for (const child of el.children) await visit(child, et, inh);
+      const inner = tag === 'svg' && el !== svgEl ? nestedViewport(el, et, vbW, vbH) : et;
+      for (const child of el.children) await visit(child, inner, inh);
       return;
     }
 

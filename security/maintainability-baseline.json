@@ -21,7 +21,7 @@
   ],
   "modules": {
     "shells/web/src/bridge/export-svg-walker.ts": {
-      "lines": 1889,
+      "lines": 1890,
       "largestFunctionLines": 1619,
       "importFanIn": 7,
       "importFanOut": 27,
@@ -63,10 +63,10 @@
       "typeEscapes": 0
     },
     "shells/web/src/main.ts": {
-      "lines": 1563,
+      "lines": 1571,
       "largestFunctionLines": 965,
       "importFanIn": 0,
-      "importFanOut": 151,
+      "importFanOut": 155,
       "typeEscapes": 40
     },
     "shells/web/src/views/color-lab.ts": {
@@ -77,10 +77,10 @@
       "typeEscapes": 0
     },
     "shells/web/src/views/deck-editor.ts": {
-      "lines": 1997,
-      "largestFunctionLines": 1665,
+      "lines": 1993,
+      "largestFunctionLines": 1656,
       "importFanIn": 2,
-      "importFanOut": 12,
+      "importFanOut": 13,
       "typeEscapes": 0
     },
     "shells/web/src/views/design-import.ts": {

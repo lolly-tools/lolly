@@ -4,7 +4,7 @@
  *
  * The table below is lifted from the two shipping deck tools, which answer this
  * question separately today: community/deck-studio/hooks.js (bgIsDark near 183,
- * pickLogo near 167) and brands/suse/tools/deck-builder/hooks.js (near 603 and
+ * pickLogo near 167) and community/deck-builder/hooks.js (near 603 and
  * 678). If a case here starts disagreeing with them, the decks have moved. The one
  * case the two tools answer differently from each other, a colour neither can read, is
  * marked in the table with the answer this module takes and why.

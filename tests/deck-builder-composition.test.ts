@@ -12,11 +12,12 @@ import { JSDOM } from 'jsdom';
 test('the tool planner bundle matches its engine source', () => {
   execFileSync(process.execPath, ['scripts/build-slide-composition.ts', '--check']);
 });
-const root = 'brands/suse/tools/';
-const mounted = existsSync(root);
+const root = 'community/';
+const masters = 'brands/suse/catalog/assets/suse/slides/masters.json';
+const mounted = existsSync(masters);
 test('generated tool output preserves nine groups, uses the master scale, and remains safe HTML', { skip: !mounted && 'SUSE brand pack not mounted' }, async () => {
   const tool = await loadTool('deck-builder', async path => readFileSync(root + path, 'utf8'));
-  const master = readFileSync('brands/suse/catalog/assets/suse/slides/masters.json');
+  const master = readFileSync(masters);
   const host = baseHost({ assets: { get: async (id: string) => ({ id, url: 'asset:' + id }), query: async (q: { type?: string }) => q.type === 'data' ? [{ id: 'master' }] : [], bytes: async () => new Uint8Array(master) } });
   const content = '# Nine priorities\n\n' + Array.from({ length: 9 }, (_, i) => `## Group ${i + 1}\n- First point\n- Second point`).join('\n\n');
   const runtime = await createRuntime(tool, host, { deck: [{ layout: 'auto', content }] });
@@ -31,7 +32,7 @@ test('generated tool output preserves nine groups, uses the master scale, and re
   runtime.destroy();
 });
 
-test('export measures all slides in the node realm and refuses overflowing generated text', { skip: !mounted && 'SUSE brand pack not mounted' }, async () => {
+test('export measures all slides in the node realm and refuses overflowing generated text', async () => {
   const tool = await loadTool('deck-builder', async path => readFileSync(root + path, 'utf8'));
   const runtime = await createRuntime(tool, baseHost({ export: { render: async () => new Blob(['ok']) } }), { deck: [{ layout: 'auto', content: '# Title\n- One\n- Two\n- Three' }] });
   const dom = new JSDOM('<div id="canvas"><div class="slides"><section class="sl-l-auto"><div data-overflow="true"></div></section></div></div>');

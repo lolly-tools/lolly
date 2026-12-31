@@ -113,7 +113,7 @@ function pptxIsInlineTextTree(el: Element): boolean {
   return true;
 }
 
-type PptxRunDraft = { text: string; sizePt: number; color?: string; bold?: boolean; italic?: boolean; underline?: boolean; strike?: boolean; baseline?: 'sup' | 'sub'; font?: string };
+type PptxRunDraft = { text: string; sizePt: number; color?: string; bold?: boolean; italic?: boolean; underline?: boolean; strike?: boolean; baseline?: 'sup' | 'sub'; font?: string; spacingPt?: number };
 function pptxRunStyle(text: string, cs: CSSStyleDeclaration, deco?: { u: boolean; s: boolean }): PptxRunDraft {
   const cc = parseCssColorFull(cs.color);
   const run: PptxRunDraft = {
@@ -130,6 +130,8 @@ function pptxRunStyle(text: string, cs: CSSStyleDeclaration, deco?: { u: boolean
   if (deco?.s) run.strike = true;
   if (cs.verticalAlign === 'super') run.baseline = 'sup';
   else if (cs.verticalAlign === 'sub') run.baseline = 'sub';
+  const spacing = parseFloat(cs.letterSpacing);
+  if (spacing) run.spacingPt = spacing * 0.75;
   return run;
 }
 
@@ -176,7 +178,17 @@ function pptxCollectRuns(el: Element): PptxRunDraft[] {
   return runs;
 }
 
-type PptxParaDraft = { align: 'l' | 'ctr' | 'r' | 'just'; runs: PptxRunDraft[]; bullet?: boolean | 'number'; level?: number };
+type PptxParaDraft = { align: 'l' | 'ctr' | 'r' | 'just'; runs: PptxRunDraft[]; bullet?: boolean | 'number'; level?: number; lineSpacingPt?: number };
+
+/**
+ * The line pitch of a block of tightly set lines, in points, or 0. A headline is often
+ * drawn closer than a face's own single spacing, and at that spacing its last line would
+ * land on the text below. One line, and text set at a normal pitch, keep single spacing.
+ */
+function pptxTightPitch(style: CSSStyleDeclaration, height: number): number {
+  const pitch = parseFloat(style.lineHeight), size = parseFloat(style.fontSize);
+  return pitch > 0 && size > 0 && pitch < size * 1.15 && height > pitch * 1.5 ? pitch * 0.75 : 0;
+}
 
 /**
  * Split collected runs into paragraphs at their break runs, and read Design's list
@@ -521,7 +533,7 @@ async function pptxSlideFromPage(pageEl: Element, opts: ExportOpts): Promise<Ppt
       parseFloat(style.borderBottomLeftRadius) || 0,
     );
     if (fill || borders.outline || radiusPx > 0) {
-      shapes.push({ kind: 'rect', ...box, fill, line: borders.outline, radius: radiusPx > 0 ? Math.round(radiusPx * E) : undefined });
+      shapes.push({ kind: 'rect', ...box, fill, line: borders.outline, radius: radiusPx > 0 ? Math.round(radiusPx * E) : undefined, ...(el.getAttribute?.('data-pptx-name') ? { name: el.getAttribute('data-pptx-name')! } : {}) });
     }
     for (const e of borders.edges) shapes.push({ kind: 'rect', x: e.x, y: e.y, cx: e.cx, cy: e.cy, fill: e.fill });
     if (/url\(/.test(style.backgroundImage)) await bgImagePic(el, style, rect);
@@ -534,7 +546,10 @@ async function pptxSlideFromPage(pageEl: Element, opts: ExportOpts): Promise<Ppt
       if (runs.length) {
         const align: 'l' | 'ctr' | 'r' | 'just' =
           style.textAlign === 'center' ? 'ctr' : style.textAlign === 'right' ? 'r' : style.textAlign === 'justify' ? 'just' : 'l';
-        shapes.push({ kind: 'text', ...boxOf(rect), anchor: 't', paras: pptxParasFromRuns(runs, align) });
+        const pitch = pptxTightPitch(style, rect.height);
+        const paras = pptxParasFromRuns(runs, align);
+        if (pitch) for (const p of paras) p.lineSpacingPt = pitch;
+        shapes.push({ kind: 'text', ...boxOf(rect), anchor: 't', paras, ...(style.whiteSpace === 'nowrap' ? { nowrap: true } : {}) });
       }
       return;   // inline children are consumed as runs - don't recurse into them
     }

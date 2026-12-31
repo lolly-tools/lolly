@@ -18,6 +18,11 @@
 //    units and reads durations and curves from the design system. The script assigns
 //    them once the page is laid out, because a line only exists after layout.
 //
+// 5. A PICTURE BEHIND the words is a scene around the card: the card keeps every layout
+//    and is given a part of the frame. A colour laid over a picture is measured against
+//    the lightest and the darkest pixel the picture could hold, so the words read on
+//    any picture without looking at it.
+//
 // Nothing here touches the page, so the hooks can run in a Worker.
 
 // === lolly:shared esc - generated from community/_shared/text.js; edit there and run npm run sync:shared ===
@@ -95,6 +100,9 @@ const MOTIONS = { none: 1, word: 1, line: 1, sweep: 1, draw: 1 };
 // never grow; they only shrink when a long quote would not fit.
 const GROW = { type: 4.5, glyph: 3, pull: 3, citation: 2.4, portrait: 2.4, marker: 2.2 };
 const PLAY_LABEL = 'Play motion';
+const BEHIND = { block: 1, fade: 1, wash: 1 };
+// What stands in for a ground the design system did not give: the stylesheet's fallbacks.
+const BASE_GROUND = { lead: '#1e293b', ink: '#0f172a', paper: '#ffffff' };
 
 // Built-in timing where a design system names none. A system's motion tokens replace them.
 const UNIT_MS = 400;
@@ -360,14 +368,16 @@ function contrast(a, b) {
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 }
 
-// The first candidate that clears `min` on `ground`, else whichever came closest.
+// The first candidate that clears `min` on `ground`, else whichever came closest. Given
+// several grounds, a colour is worth its poorest reading.
 function readable(candidates, ground, min) {
+  const grounds = Array.isArray(ground) ? ground : [ground];
   let best = '';
   let bestScore = -1;
   for (let i = 0; i < candidates.length; i++) {
     const c = candidates[i];
     if (!c) continue;
-    const score = contrast(c, ground);
+    const score = Math.min(...grounds.map((g) => contrast(c, g)));
     if (score >= min) return c;
     if (score > bestScore) { best = c; bestScore = score; }
   }
@@ -383,6 +393,56 @@ function mixHex(a, b, t) {
     out.push(Math.round(c1 + (c2 - c1) * k).toString(16).padStart(2, '0'));
   }
   return '#' + out.join('');
+}
+
+// ── a picture behind the words ──────────────────────────────────────────────
+
+// The two extremes a picture can show through a colour laid over it at strength `a`.
+function through(ground, a) {
+  return [mixHex('#000000', ground, a), mixHex('#ffffff', ground, a)];
+}
+
+// The least colour that keeps `ink` readable over any picture, and never so little that
+// a busy picture competes with the words.
+function washStrength(ground, ink) {
+  for (let a = 0.5; a < 0.94; a += 0.02) {
+    if (Math.min(...through(ground, a).map((g) => contrast(ink, g))) >= 4.5) return Math.round(a * 100) / 100;
+  }
+  return 0.94;
+}
+
+// The part of the frame the card takes, in percent, by the frame's shape. A block sits in
+// the corner the words start from and runs off two edges; a fade keeps one side solid.
+function behindRegion(kind, ratio, rtl, photo) {
+  let w = 100;
+  let h = 100;
+  if (kind === 'block') {
+    if (ratio > 2.2) { w = photo ? 68 : 56; } else if (ratio > 1.15) { w = photo ? 74 : 62; h = 78; } else if (ratio > 0.85) { w = 84; h = 68; } else { w = 88; h = photo ? 64 : 56; }
+  } else if (kind === 'fade') {
+    if (ratio > 1.15) w = photo ? 74 : 64; else h = photo ? 70 : 60;
+  }
+  return { left: rtl ? 100 - w : 0, top: 100 - h, width: w, height: h };
+}
+
+function rgba(h, a) {
+  return 'rgba(' + [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join(',') + ',' + a + ')';
+}
+
+function behindScene(kind, size, opts) {
+  const box = behindRegion(kind, size.width / size.height, opts.rtl, opts.photo);
+  const place = 'left:' + box.left + '%;top:' + box.top + '%;width:' + box.width + '%;height:' + box.height + '%';
+  const a = kind === 'block' ? 1 : washStrength(opts.ground, opts.ink);
+  const scene = { place: place, grounds: kind === 'block' ? opts.ground : [opts.ground].concat(through(opts.ground, a)), panel: '', wash: '' };
+  if (kind === 'block') scene.panel = place + ';background:' + opts.ground;
+  else if (kind === 'wash') scene.wash = 'background:' + rgba(opts.ground, a);
+  else {
+    const across = box.width < 100;
+    const reach = across ? box.width : box.height;
+    const to = across ? (opts.rtl ? 'to left' : 'to right') : 'to top';
+    scene.wash = 'background:linear-gradient(' + to + ',' + rgba(opts.ground, Math.max(0.97, a)) + ' ' + Math.round(reach * 0.55) + '%,'
+      + rgba(opts.ground, a) + ' ' + reach + '%,' + rgba(opts.ground, 0) + ' 100%)';
+  }
+  return scene;
 }
 
 // Compute the active background for a ground + style pair from design-system tokens.
@@ -403,7 +463,7 @@ function styleGroundColor(style, ground, t) {
 }
 
 // Aesthetic palette tokens for non-classic styles, keeping text at >= 4.5:1 contrast.
-function stylePaletteVars(style, ground, t) {
+function stylePaletteVars(style, ground, t, over) {
   if (!t.surface || !t.text || !t.lead) return { css: '', bg: '' };
   const onLead = t.onLead || readable([t.surface, t.text, '#111111', '#ffffff'], t.lead, 4.5);
   const g = styleGroundColor(style, ground, t);
@@ -411,7 +471,8 @@ function stylePaletteVars(style, ground, t) {
     ? [t.text, onLead, t.surface, '#111111', '#ffffff']
     : [onLead, t.surface, t.text, '#ffffff', '#111111'];
   const ink = readable(fallbackInks, g, 4.5);
-  const deco = readable(ground === 'lead' ? [t.partner, onLead, ink] : [t.lead, t.partner, ink], g, 3);
+  const on = over || g;
+  const deco = readable(ground === 'lead' ? [t.partner, onLead, ink] : [t.lead, t.partner, ink], on, 3);
   const rule = style === 'contrast'
     ? ink
     : readable(ground === 'lead' ? [onLead, t.partner, ink] : [t.edge || t.muted, t.lead, ink], g, style === 'swiss' ? 2.4 : 1.7);
@@ -420,8 +481,8 @@ function stylePaletteVars(style, ground, t) {
     : style === 'sanctuary'
       ? mixHex(g, deco, 0.14)
       : readable(ground === 'lead' ? [t.partner, onLead] : [t.lead, t.partner, ink], g, 1.6);
-  const em = readable(ground === 'lead' ? [onLead, ink] : [t.lead, t.partner, ink], g, 4.5);
-  const hlBg = ground === 'lead' ? onLead : readable([t.lead, t.partner, ink], g, 2.2);
+  const em = readable(ground === 'lead' ? [onLead, ink] : [t.lead, t.partner, ink], on, 4.5);
+  const hlBg = ground === 'lead' ? onLead : readable([t.lead, t.partner, ink], on, 2.2);
   const hlInk = readable([onLead, t.lead, t.surface, t.text, '#111111', '#ffffff'], hlBg, 4.5);
   const accent = style === 'sanctuary' || style === 'editorial' ? deco : ink;
   const css = [
@@ -441,26 +502,60 @@ function stylePaletteVars(style, ground, t) {
 
 // The colours a new layout reads. Empty when the design system could not be read,
 // and the stylesheet's own var() fallbacks draw the card instead.
-function paletteVars(ground, t, emphasisOnly) {
+function paletteVars(ground, t, emphasisOnly, over) {
   if (!t.surface || !t.text || !t.lead) return '';
   const onLead = t.onLead || readable([t.surface, t.text], t.lead, 4.5);
   const g = ground === 'lead' ? t.lead : ground === 'ink' ? t.text : t.surface;
   const ink = ground === 'lead' ? onLead : ground === 'ink' ? t.surface : t.text;
+  const on = over || g;
   // Decoration is not text, so 3:1 is enough, and the lead colour leads where it can.
-  const deco = readable(ground === 'lead' ? [t.partner, onLead] : [t.lead, t.partner, ink], g, 3);
+  const deco = readable(ground === 'lead' ? [t.partner, onLead] : [t.lead, t.partner, ink], on, 3);
   // The band behind a picture sits on the ground, and is decoration too.
   const band = readable(ground === 'lead' ? [t.partner, onLead] : [t.lead, t.partner, ink], g, 1.6);
   // An emphasised word is text, so it has to clear 4.5:1, or stay in the ink colour.
-  const em = readable(ground === 'lead' ? [onLead] : ground === 'ink' ? [t.partner, t.lead, ink] : [t.text], g, 4.5);
+  const em = readable(ground === 'lead' ? [onLead] : ground === 'ink' ? [t.partner, t.lead, ink] : [t.text], on, 4.5);
   // A marker is a pair made to sit together: the lead and the colour on it, swapped
   // on the lead's own ground so it still shows.
-  const hlBg = ground === 'lead' ? onLead : readable([t.lead, t.partner, ink], g, 2);
+  const hlBg = ground === 'lead' ? onLead : readable([t.lead, t.partner, ink], on, 2);
   const hlInk = hlBg === onLead ? t.lead : readable([onLead, t.surface, t.text], hlBg, 4.5);
   if (emphasisOnly) return '--qc-em:' + em;
   return ['--qc-deco:' + deco, '--qc-band:' + band, '--qc-em:' + em, '--qc-hl-bg:' + hlBg, '--qc-hl-ink:' + hlInk].join(';');
 }
 
+// ── Markdown ────────────────────────────────────────────────────────────────
+
+function mdText(s) {
+  return s.replace(/[\\`*_[\]<>#]/g, '\\$&');
+}
+
+// The quote as a block quotation with its source under it, for a page that sets its own type.
+function quoteMarkdown(v) {
+  const quote = clean(v.quote);
+  const hit = findPhrase(quote, clean(v.phrase));
+  const words = hit
+    ? mdText(quote.slice(0, hit.start)) + '**' + mdText(quote.slice(hit.start, hit.end)) + '**' + mdText(quote.slice(hit.end))
+    : mdText(quote);
+  const name = clean(v.name);
+  const work = clean(v.source);
+  const comma = commaFor(name + clean(v.role) + work);
+  const who = joinParts([name && '**' + mdText(name) + '**', mdText(clean(v.role))], comma);
+  const where = joinParts([work && '*' + mdText(work) + '*', mdText(clean(v.publication)), mdText(clean(v.date))], comma);
+  const link = clean(v.url);
+  return joinParts([
+    words.split('\n').map((line) => (line.trim() ? '> ' + line : '>')).join('\n'),
+    joinParts([who, where], '  \n'),
+    link && '<' + link.replace(/[<>\s]/g, encodeURIComponent) + '>',
+  ], '\n\n') + '\n';
+}
+
 // ── the piece as a whole ────────────────────────────────────────────────────
+
+// Whether a person has moved or zoomed the picture. Until then the layout places it.
+function framed(f) {
+  if (!f || typeof f !== 'object') return false;
+  const rest = { zoom: 100, x: 50, y: 50, rotate: 0 };
+  return Object.keys(rest).some((k) => typeof f[k] === 'number' && Number.isFinite(f[k]) && f[k] !== rest[k]);
+}
 
 function wordCount(quote) {
   const latin = quote.split(/\s+/).filter(Boolean).length;
@@ -491,7 +586,9 @@ async function compute(model, canvasSize) {
   const built = quoteMarkup(quote, phrase, { split: wantsSplit, marker: marker });
   const src = sourceLines(v);
   const moving = motion !== 'none';
-  const theme = (isNew || moving || phrase || v.brandLogo || isStyled) ? await readTheme() : null;
+  const rtl = RTL_RE.test(quote);
+  const pictured = !!(v.backdrop && v.backdrop.url);
+  const theme = (isNew || moving || phrase || v.brandLogo || isStyled || pictured) ? await readTheme() : null;
   let logo = null;
   let logoStyle = '';
   if (v.brandLogo && theme) {
@@ -509,9 +606,21 @@ async function compute(model, canvasSize) {
   }
   brandLogoWarning(v.brandLogo && !logo);
 
+  let scene = null;
+  if (pictured) {
+    const kind = own(BEHIND, v.behind) ? v.behind : 'block';
+    const base = (ground === 'lead' ? theme.lead : ground === 'ink' ? theme.text : theme.surface);
+    const g = (isStyled && styleGroundColor(style, ground, theme)) || base || BASE_GROUND[ground];
+    const inks = ground === 'lead' ? [theme.onLead, theme.surface, theme.text] : ground === 'ink' ? [theme.surface] : [theme.text];
+    const size = canvasSize && canvasSize.width > 0 && canvasSize.height > 0 ? canvasSize : { width: 1600, height: 1200 };
+    const photo = !!(v.headshot && v.headshot.url) && (layout === 'beside' || layout === 'portrait');
+    scene = behindScene(kind, size, { ground: g, ink: readable(inks.concat('#ffffff', '#111111'), g, 4.5), rtl: rtl, photo: photo });
+  }
+
   const classes = [
     isStyled ? 'qc-style-' + style : '',
-    isNew && RTL_RE.test(quote) ? 'qc-rtl' : '',
+    isNew && rtl ? 'qc-rtl' : '',
+    scene ? 'qc-over' : '',
     findPhrase(quote, phrase) && !marker ? 'qc-emphasis' : '',
     plain ? 'qc-plain' : '',
   ].filter(Boolean).join(' ');
@@ -522,13 +631,14 @@ async function compute(model, canvasSize) {
   const stagger = built.units ? Math.min(STAGGER_MS, Math.floor(MAX_DEAL_MS / built.units)) : 0;
   const styleParts = [];
   if (isStyled && theme) {
-    const sv = stylePaletteVars(style, ground, theme);
+    const sv = stylePaletteVars(style, ground, theme, scene && scene.grounds);
     if (sv.css) styleParts.push(sv.css);
-  } else if ((isNew || phrase) && theme) {
-    const pv = paletteVars(ground, theme, !isNew);
+  } else if ((isNew || phrase || scene) && theme) {
+    const pv = paletteVars(ground, theme, !isNew && !scene, scene && scene.grounds);
     if (pv) styleParts.push(pv);
   }
   if (logoStyle) styleParts.push(logoStyle);
+  if (scene) styleParts.push('--qc-accent:var(--qc-deco)', scene.place);
 
   return {
     quoteHtml: built.html,
@@ -536,11 +646,16 @@ async function compute(model, canvasSize) {
     sourceHtml: src.sourceHtml,
     refHtml: layout === 'citation' ? src.refHtml : '',
     linkHtml: src.linkHtml,
-    linkClass: RTL_RE.test(quote) && layout !== 'centred' ? ' qc-link-end' : '',
+    linkClass: rtl && layout !== 'centred' ? ' qc-link-end' : '',
     qcClass: classes,
     qcStyle: styleParts.join(';'),
+    qcScene: scene ? { panel: scene.panel, wash: scene.wash } : null,
+    // A picture beside the words is shown whole; everywhere else it fills its place.
+    headshotFit: layout === 'beside' ? 'contain' : 'cover',
+    qcHeadFramed: framed(v.headshotFraming),
+    mdSource: quoteMarkdown(v),
     qcGrow: GROW[layout] || 0,
-    qcGlyph: !plain && layout === 'glyph' ? (RTL_RE.test(quote) ? '”' : '“') : '',
+    qcGlyph: !plain && layout === 'glyph' ? (rtl ? '”' : '“') : '',
     qcRules: !plain && layout === 'pull',
     qcHideMark: isNew || plain,
     hasMotion: moving,

@@ -1,0 +1,50 @@
+{
+  "id": "story",
+  "name": "Story",
+  "category": "Brand",
+  "description": "A tall set for phones, one thought at a time.",
+  "values": {
+    "look": "fields",
+    "size": "story",
+    "transition": "match",
+    "transitionSpeed": 0.9,
+    "slideDuration": 3.5,
+    "pageNumbers": true,
+    "brandLogo": true,
+    "deck": [
+      {
+        "layout": "title",
+        "content": "# Five days, five lunches\n\nA week of quick ones",
+        "theme": "auto"
+      },
+      {
+        "layout": "hero",
+        "content": "# Monday: greens\n\nWhatever is left, plus lemon.",
+        "theme": "auto",
+        "media1": {
+          "source": "library",
+          "id": "lolly/demo/sample-photo"
+        }
+      },
+      {
+        "layout": "bignum",
+        "content": "# 12 min\n\nfrom fridge to table.",
+        "theme": "auto"
+      },
+      {
+        "layout": "auto",
+        "content": "# You need\n\n- Rice\n- Two eggs\n- Something green\n- Chilli oil",
+        "theme": "auto"
+      },
+      {
+        "layout": "mainpoint",
+        "content": "# Save this for later",
+        "theme": "auto"
+      }
+    ]
+  },
+  "gallerySize": {
+    "width": 1080,
+    "height": 1920
+  }
+}

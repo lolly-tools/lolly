@@ -837,20 +837,22 @@ export class PdfDoc {
    * default) paints the glyphs; 'invisible' (mode 3) paints nothing and keeps the words
    * searchable and copyable; 'clip' (mode 7) adds the glyphs to the clip for what is
    * painted next. A clip outlives the call, so the caller brackets it with
-   * saveGraphicsState and restoreGraphicsState.
+   * saveGraphicsState and restoreGraphicsState. `spacing` is CSS letter-spacing in page
+   * units, added after every character.
    */
-  text(text: string, x: number, y: number, opts: { align?: string; baseline?: string; render?: 'fill' | 'invisible' | 'clip' } = {}): this {
+  text(text: string, x: number, y: number, opts: { align?: string; baseline?: string; render?: 'fill' | 'invisible' | 'clip'; spacing?: number } = {}): this {
     if (text == null) return this;
     const font = this.activeFont;
     const lines = String(text).split('\n');
     const rgb = parseHexColor(this.textColor);
     const lead = this.fontSize * 1.15;
+    const spacing = Number.isFinite(opts.spacing) ? opts.spacing! : 0;
     this.sink.fonts.add(font.key);
     const show: string[] = [];
     let left = Infinity, right = -Infinity;
     lines.forEach((line, i) => {
       if (!line) return;
-      const w = this.widthOf(line, font, this.fontSize);
+      const w = this.widthOf(line, font, this.fontSize) + (spacing ? spacing * [...line].length : 0);
       const align = opts.align ?? 'left';
       const lx = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
       left = Math.min(left, lx);
@@ -859,7 +861,7 @@ export class PdfDoc {
       // page's top-left change of basis. y is the baseline.
       show.push(`1 0 0 -1 ${num(lx)} ${num(y + i * lead)} Tm`, `${this.encodeText(line, font)} Tj`);
     });
-    const size = `/${font.name} ${num(this.fontSize)} Tf`;
+    const size = `/${font.name} ${num(this.fontSize)} Tf${spacing ? ` ${num(spacing)} Tc` : ''}`;
     if (opts.render === 'clip' || opts.render === 'invisible') {
       // No q around a clip, which has to last until the caller's own Q.
       if (opts.render === 'invisible') this.out('q');
@@ -869,7 +871,7 @@ export class PdfDoc {
       for (const op of show) this.out(op);
       this.out('ET');
       // The render mode is graphics state: back to filling for text drawn before the Q.
-      this.out(opts.render === 'clip' ? '0 Tr' : 'Q');
+      this.out(opts.render === 'clip' ? `0 Tr${spacing ? ' 0 Tc' : ''}` : 'Q');
       return this;
     }
     const fill = this.textFill;

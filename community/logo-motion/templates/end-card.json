@@ -1,0 +1,22 @@
+{
+  "id": "end-card",
+  "name": "End card",
+  "category": "Film",
+  "description": "The last frame of a film: logo, line and link.",
+  "gallerySize": {
+    "width": 1920,
+    "height": 1080
+  },
+  "values": {
+    "piece": "endcard",
+    "arrangement": "split",
+    "ground": "paper",
+    "heading": "Made to be mended",
+    "link": "yourname.org/repair",
+    "arrive": "rise",
+    "hold": 3,
+    "__export_width": "1920",
+    "__export_height": "1080",
+    "__export_unit": "px"
+  }
+}

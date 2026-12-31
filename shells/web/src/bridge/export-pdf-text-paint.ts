@@ -199,16 +199,17 @@ export function paintOutlinedRun(pdf: Writer, d: string, mapX: (v: number) => nu
  * set in its own colour at its own alpha, or as invisible text when that colour is
  * transparent, so the words can still be found.
  */
-export function paintLiveRun(pdf: Writer, text: string, x: number, y: number, paint: RunPaint): void {
+export function paintLiveRun(pdf: Writer, text: string, x: number, y: number, paint: RunPaint, spacing = 0): void {
   const under = paint.under;
+  const set = { baseline: 'alphabetic', ...(spacing ? { spacing } : {}) };
   if (!under) {
-    if (paint.alpha > 0) withRunAlpha(pdf, paint.alpha, () => { pdf.text(text, x, y, { baseline: 'alphabetic' }); });
-    else pdf.text(text, x, y, { baseline: 'alphabetic', render: 'invisible' });
+    if (paint.alpha > 0) withRunAlpha(pdf, paint.alpha, () => { pdf.text(text, x, y, set); });
+    else pdf.text(text, x, y, { ...set, render: 'invisible' });
     return;
   }
   pdf.saveGraphicsState();
   try {
-    pdf.text(text, x, y, { baseline: 'alphabetic', render: 'clip' });
+    pdf.text(text, x, y, { ...set, render: 'clip' });
     paintUnder(pdf, under);
     if (paint.alpha > 0) {
       // The run's own colour over the background, across the run's extent; the clip

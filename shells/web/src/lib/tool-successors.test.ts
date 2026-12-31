@@ -2,7 +2,7 @@
 /** Where a retired tool's document opens in its successor (lib/tool-successors.ts). */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { backdropToGradient, flowChartToDesign, linkCardToCard, meetingPlannerToTimezone, successorHref, THREE_D_SCENES, threeDRotation, threeDToStudio, voiceRecorderToAudiogram, scanToQrCode, compressToPages, signToPages } from './tool-successors.ts';
+import { backdropToGradient, flowChartToDesign, linkCardToCard, meetingPlannerToTimezone, successorHref, THREE_D_SCENES, threeDRotation, threeDToStudio, voiceRecorderToAudiogram, scanToQrCode, compressToPages, signToPages, quotesToQuote } from './tool-successors.ts';
 
 test('a Meeting Planner document becomes Timezone places, with the host city first and as the clock', () => {
   const carried = meetingPlannerToTimezone({
@@ -547,4 +547,31 @@ test('Link Card into Card: skips uploaded memory blobs and unknown options, and 
   assert.equal(values.ground, 'ink');
   assert.equal(values.ornament, 'plain');
   assert.deepEqual(values.imageFraming, { zoom: 120, x: 40, y: 60 });
+});
+
+test('Quotes into Quote: the words, the speaker, the pictures and their places travel', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { parseUrlState } = await import('../../../../engine/src/url-mode.ts');
+  const manifest = JSON.parse(await readFile(new URL('../../../../community/quote-card/tool.json', import.meta.url), 'utf8'));
+  const href = successorHref('quotes', 'quote-card', {
+    theme: 'main', quoteStyle: 'wrapping', layout: 'speaker-top', quote: 'Say *less*. **Show more.** ~~Later.~~', name: 'Ada', company: 'Editor',
+    headshot: { id: 'lolly/demo/sample-portrait' }, headshotFraming: { zoom: 150, x: 40, y: 20, rotate: 0 },
+    bgImage: { id: 'lolly/photos/turquoise-rolling-waves' }, imageFraming: { zoom: 120, x: 10, y: 90 }, bgOpacity: 0.4, weight: 300,
+  });
+  const { values } = parseUrlState(href.split('?')[1]!, manifest);
+  assert.equal(values.quote, '\u201cSay less. Show more. Later.\u201d');
+  assert.equal(values.phrase, 'Show more.');
+  assert.deepEqual([values.name, values.role, values.layout, values.ground, values.behind], ['Ada', 'Editor', 'type', 'lead', 'wash']);
+  assert.deepEqual(values.headshotFraming, { zoom: 150, x: 40, y: 20, rotate: 0 });
+  assert.deepEqual(values.backdropFraming, { zoom: 120, x: 10, y: 90 });
+  assert.match(href, /headshot=lolly%2Fdemo%2Fsample-portrait/);
+  assert.match(href, /backdrop=lolly%2Fphotos%2Fturquoise-rolling-waves/);
+});
+
+test('Quotes into Quote: each theme, mark and layout has its place, and an uploaded picture is chosen again', () => {
+  assert.equal(quotesToQuote({ theme: 'light' }).ground, 'paper');
+  assert.equal(quotesToQuote({ theme: 'dark' }).ground, 'ink');
+  assert.equal(quotesToQuote({ layout: 'minimal', quoteStyle: 'big' }).layout, 'glyph');
+  assert.equal(quotesToQuote({ layout: 'side-by-side', quoteStyle: 'none' }).layout, 'beside');
+  assert.deepEqual(quotesToQuote({ headshot: { id: 'blob:x' }, bgImage: { id: 'data:image/png;base64,AA==' }, headshotFraming: { zoom: 200 } }), {});
 });

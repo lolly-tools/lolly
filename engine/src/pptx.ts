@@ -50,6 +50,8 @@ export interface PptxRun {
   /** Baseline shift: `'sup'` (`30000`), `'sub'` (`-25000`), or a DrawingML percentage
    *  in 1/1000ths of a percent (`-100000` to `100000`). Omitted = normal baseline. */
   baseline?: number | 'sup' | 'sub';
+  /** Space added after every character, in points. Negative tightens. Omitted = none. */
+  spacingPt?: number;
 }
 /** A paragraph. `align`/`runs` are the original contract; the rest are additive rich-text
  *  controls (bullets, indent level, spacing) and are all optional. A bare
@@ -78,7 +80,8 @@ export interface PptxPara {
 
 /** `geom: 'ellipse'` draws PowerPoint's own ellipse preset (a circle when cx equals cy);
  *  otherwise the rect is square-cornered, or a roundRect when it carries a `radius`. */
-export interface PptxRect { kind: 'rect'; x: number; y: number; cx: number; cy: number; rot?: number; fill?: PptxFill; line?: { color: string; w: number; alpha?: number }; radius?: number; geom?: 'ellipse'; anim?: PptxAnim; }
+/** `name` is the shape's object name. Morph matches shapes whose names start with `!!` from slide to slide. */
+export interface PptxRect { kind: 'rect'; x: number; y: number; cx: number; cy: number; rot?: number; fill?: PptxFill; line?: { color: string; w: number; alpha?: number }; radius?: number; geom?: 'ellipse'; anim?: PptxAnim; name?: string }
 /** A NATIVE custom-geometry vector shape (`p:sp` with `a:custGeom`). Its `paths` are
  *  SVG `d` strings whose coordinates already live in this shape's EMU box space
  *  (0..cx, 0..cy). The emitter parses each with parseSvgPath and lowers M/L/C/Z to
@@ -95,6 +98,8 @@ export interface PptxText {
   ph?: { type: PptxPhType; idx?: number };
   /** Native animation (plans/175 WP-E) - see PptxAnim below. */
   anim?: PptxAnim;
+  /** The words stay on the lines they were given, however wide the reader's font draws them. */
+  nowrap?: boolean;
 }
 /** A picture. `media` is the index (into the slide's media[]) of the raster blip;
  *  `svg`, when set, is the index of an .svg part embedded via svgBlip (media is then
@@ -220,8 +225,10 @@ export interface PptxAudio {
  * How this slide ARRIVES on screen - PowerPoint's own slide transition, played as the
  * deck moves from the previous slide onto this one.
  *
- * Three kinds, because three is what maps honestly. `fade` and `push` are real OOXML
- * transitions (`<p:fade/>`, `<p:push dir="…"/>`); `cut` is the absence of one, and is
+ * `fade` and `push` are real OOXML transitions (`<p:fade/>`, `<p:push dir="…"/>`). `morph`
+ * is PowerPoint 2016's own extension: shapes with the same `!!` name travel from their
+ * place on one slide to their place on the next. It is written the way PowerPoint writes
+ * the element, with a fade for every reader that does not know Morph. `cut` is the absence of one, and is
  * spelled out rather than left to `undefined` so a caller can say "no transition here"
  * deliberately. Both produce no `<p:transition>` element at all, which is what keeps a
  * deck that never sets this byte-identical to the decks this builder wrote before the
@@ -233,7 +240,7 @@ export interface PptxAudio {
  * (a real duration needs the p14 extension namespace, which is not worth its cost here).
  */
 export interface PptxSlideTransition {
-  kind: 'fade' | 'push' | 'cut';
+  kind: 'fade' | 'push' | 'cut' | 'morph';
   dir?: 'l' | 'r' | 'u' | 'd';
   ms?: number;
 }
@@ -399,7 +406,7 @@ function geomXml(radius?: number, cx = 0, cy = 0, geom?: PptxRect['geom']): stri
 }
 
 function rectXml(r: PptxRect, id: number): string {
-  return `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="rect${id}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>` +
+  return `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="${xmlEsc(r.name ?? `rect${id}`)}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>` +
     `<p:spPr>${xfrmXml(r)}${geomXml(r.radius, r.cx, r.cy, r.geom)}${fillXml(r.fill)}${lineXml(r.line)}</p:spPr>` +
     `<p:txBody><a:bodyPr/><a:lstStyle/><a:p/></p:txBody></p:sp>`;
 }
@@ -465,7 +472,8 @@ function runXml(run: PptxRun): string {
         ? clampInt(run.baseline, -100000, 100000)
         : undefined;
   const baseline = baselineVal !== undefined ? ` baseline="${baselineVal}"` : '';
-  const attrs = `lang="en-US" sz="${clampInt(run.sizePt * 100, 100, 400000)}" b="${run.bold ? 1 : 0}" i="${run.italic ? 1 : 0}"${u}${strike}${baseline} dirty="0"`;
+  const spc = run.spacingPt && Number.isFinite(run.spacingPt) ? ` spc="${clampInt(run.spacingPt * 100, -400000, 400000)}"` : '';
+  const attrs = `lang="en-US" sz="${clampInt(run.sizePt * 100, 100, 400000)}" b="${run.bold ? 1 : 0}" i="${run.italic ? 1 : 0}"${u}${strike}${spc}${baseline} dirty="0"`;
   const fill = run.color ? `<a:solidFill>${clr(run.color, run.alpha)}</a:solidFill>` : '';
   const font = faceXml(run.font);
   // hlinkClick sits after latin/ea/cs in CT_TextCharacterProperties; the ppaction marks it an
@@ -531,7 +539,7 @@ function phXml(ph: { type: string; idx?: number } | undefined): string {
 function textXml(t: PptxText, id: number): string {
   // noAutofit keeps the box at its authored geometry (matches the DOM box) so text
   // sits where the layout put it. spAutoFit grew boxes and overlapped neighbours.
-  const body = `<a:bodyPr wrap="square" anchor="${t.anchor ?? 't'}" lIns="0" tIns="0" rIns="0" bIns="0"><a:noAutofit/></a:bodyPr>`;
+  const body = `<a:bodyPr wrap="${t.nowrap ? 'none' : 'square'}" anchor="${t.anchor ?? 't'}" lIns="0" tIns="0" rIns="0" bIns="0"><a:noAutofit/></a:bodyPr>`;
   const paras = t.paras.length ? t.paras.map(paraXml).join('') : '<a:p/>';
   // A ph-bound shape is a real placeholder, not a text box: spLocks noGrp + the ph in
   // nvPr (template convention), while keeping its own xfrm (see PptxText.ph).
@@ -975,6 +983,13 @@ function transitionXml(slide: PptxSlide): string {
     : kind === 'push'
       ? `<p:push dir="${tr!.dir === 'r' || tr!.dir === 'u' || tr!.dir === 'd' ? tr!.dir : 'l'}"/>`
       : '<p:fade/>';
+  if (kind === 'morph') {
+    const slow = ` spd="slow"${adv}`;
+    return '<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006">' +
+      '<mc:Choice xmlns:p159="http://schemas.microsoft.com/office/powerpoint/2015/09/main" Requires="p159">' +
+      `<p:transition${slow}><p159:morph option="byObject"/></p:transition></mc:Choice>` +
+      `<mc:Fallback><p:transition${slow}><p:fade/></p:transition></mc:Fallback></mc:AlternateContent>`;
+  }
   return inner ? `<p:transition${spd}${adv}>${inner}</p:transition>` : `<p:transition${adv}/>`;
 }
 
