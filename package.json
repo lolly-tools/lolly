@@ -85,6 +85,7 @@
     "build:catalog:all": "node scripts/build-catalog-all.ts",
     "build:readme-tools": "node scripts/build-readme-tools.ts",
     "validate:catalog": "node scripts/validate-catalog.ts",
+    "token:reachability": "node scripts/token-reachability.ts",
     "build:engine-modules": "node scripts/gen-engine-modules.ts",
     "check:engine-modules": "node scripts/gen-engine-modules.ts --check",
     "check:engine-purity": "node scripts/check-engine-purity.ts",
