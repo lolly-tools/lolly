@@ -6,7 +6,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mountPoseView, poseCamera, poseGaze, poseMatrix, poseModelOf, poseTurns } from './pose-view.ts';
+import { mountPoseView, poseCamera, poseGaze, poseMatrix, poseModelOf, poseRims, poseTurns } from './pose-view.ts';
 import type { PoseGaze, PoseLook, PoseModel } from './pose-view.ts';
 
 type V = [number, number, number];
@@ -150,4 +150,16 @@ test('a board keeps its place in the picture and an eye keeps its middle, whatev
 
 test('there is no view where the page has no WebGL2', () => {
   assert.equal(mountPoseView({ createElement: () => ({ getContext: () => null }) } as unknown as Document), null);
+});
+
+test('corners that share a spot move outward together, so a sharp rim never opens', () => {
+  const position = new Float32Array([1, 2, 3, 1, 2, 3, 4, 5, 6, 7, 8, 9, 7, 8, 9, 1, 2, 3]);
+  const normal = new Int8Array([127, 0, 0, 9, 0, 127, 0, 9, 0, 0, 127, 9, 127, 0, 0, 9, -127, 0, 0, 9, 0, 0, 127, 9]);
+  const color = new Uint8Array(24).fill(255); color[5 * 4 + 3] = 2; // the last corner belongs to a part of its own
+  const rim = poseRims({ position, normal, color }), at = (v: number): number[] => [...rim.slice(v * 4, v * 4 + 3)];
+  assert.deepEqual(at(0), at(1), 'two corners of a rim');
+  assert.deepEqual(at(0), [90, 90, 0]);
+  assert.deepEqual(at(2), [0, 0, 127], 'a corner on its own keeps its way');
+  assert.deepEqual([at(3), at(4)], [[0, 0, 0], [0, 0, 0]], 'the two faces of a thin sheet stay');
+  assert.deepEqual(at(5), [0, 0, 127], 'another part does not pull at it');
 });
