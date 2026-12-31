@@ -1,0 +1,69 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+/* Keep startup notices and timed actions in flow with each other. The safe
+   edges follow the side rail when a fold or split moves the native tabs. */
+.undo-toasts {
+  position: fixed;
+  z-index: 9400;
+  left: var(--safe-left);
+  right: var(--safe-right);
+  margin-inline: auto;
+  bottom: calc(var(--vv-bottom, 0px) + var(--safe-bottom) + 4.5rem);
+  width: max-content;
+  max-width: min(520px, calc(var(--side-clear-w) - 24px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+/* UIKit paints its own tab bar outside the web view's stacking order. */
+html[data-native-view-tabs="ios"] .undo-toasts {
+  bottom: calc(var(--vv-bottom, 0px) + var(--safe-bottom) + max(84px, 4.5rem));
+}
+
+.undo-toasts > .notice-row {
+  box-sizing: border-box;
+  display: flex;
+  align-self: stretch;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 10px 14px;
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-2);
+  font-size: var(--fs-md);
+  line-height: 1.35;
+}
+/* A modal adopts the stack. Leave the trust decision and Cancel unobstructed. */
+.undo-toasts:has(> #lolly-catalog-refused[hidden]) { display: none; }
+.undo-toasts > .notice-row:has(button) { padding: 2px 4px 2px 14px; }
+.notice-row > span:first-child {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.notice-row > :is([data-catalog-trust-reset], .undo-toast-btn) {
+  appearance: none;
+  cursor: pointer;
+  flex: none;
+  margin-inline-start: auto;
+  min-height: 44px;
+  min-width: 44px;
+  max-width: 50%;
+  padding: 4px 10px;
+  border: 0;
+  background: none;
+  color: hsl(var(--primary-text));
+  border-radius: var(--radius);
+  font: inherit;
+  font-weight: 700;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.notice-row > :is([data-catalog-trust-reset], .undo-toast-btn):hover {
+  background: hsl(var(--muted));
+}

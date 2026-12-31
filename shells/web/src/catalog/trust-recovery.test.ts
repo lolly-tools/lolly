@@ -75,7 +75,9 @@ test('signature failures never offer a trust reset button; rollback refusals con
   noteCatalogIntegrityFailure(new Error('Catalog refused: the catalog offered is older than one already trusted'));
   const badge = document.getElementById('lolly-catalog-refused')!;
   const btn = badge.querySelector<HTMLButtonElement>('[data-catalog-trust-reset]');
-  assert.ok(btn, 'rollback refusal exposes Trust current catalog button');
+  assert.equal(badge.querySelector('span')?.textContent, 'Older catalog blocked');
+  assert.ok(btn);
+  assert.equal(btn.textContent, 'Review');
   assert.equal(badge.style.pointerEvents, 'auto');
 
   const waitForDialog = async (): Promise<HTMLDialogElement> => {
@@ -90,10 +92,13 @@ test('signature failures never offer a trust reset button; rollback refusals con
   // Cancelling the confirmation leaves the watermark untouched.
   btn.click();
   const cancelDlg = await waitForDialog();
+  assert.equal(badge.hidden, true);
+  assert.match(cancelDlg.textContent!, /Trust the older catalog/);
   cancelDlg.querySelector<HTMLButtonElement>('[data-act="cancel"]')!.click();
   await new Promise(r => setTimeout(r, 10));
   assert.deepEqual(clearedOrigins, []);
   assert.equal(retried, 0);
+  assert.equal(badge.hidden, false);
   assert.ok(document.getElementById('lolly-catalog-refused'));
 
   // Confirming clears only this origin's watermark, removes the refusal badge and triggers sync.

@@ -31,6 +31,7 @@ import type { ToolIntegrityOpts } from '../../../../engine/src/loader.ts';
 import { getInstanceBase, instanceCatalogKeyId, instanceFetch, instancePath, toolsAreBundled } from '../lib/instance.ts';
 import type { CatalogSnapshot } from './snapshot.ts';
 import { t } from '../i18n.ts';
+import { getNoticeStack } from '../lib/float-cluster.ts';
 import { CatalogRefusedError, isAccessRefused, noteCatalogRefused } from '../lib/catalog-access.ts';
 
 declare global {
@@ -173,17 +174,13 @@ function trustBadge(id: string, message: string, alert = false): void {
   if (!badge) {
     badge = document.createElement('div');
     badge.id = id;
-    badge.style.cssText = [
-      'position:fixed', 'right:calc(12px + var(--safe-right, 0px))', 'bottom:calc(12px + var(--safe-bottom, 0px))',
-      'z-index:2147483647', 'max-width:calc(100vw - 24px)', 'padding:6px 12px',
-      'border-radius:var(--radius-pill, 999px)', 'border:1px solid hsl(var(--border, 210 15% 50%))',
-      'background:hsl(var(--popover, 210 20% 12%))', 'color:hsl(var(--popover-foreground, 0 0% 100%))',
-      'font:500 12px/1.4 var(--font-brand, system-ui)', 'overflow-wrap:anywhere', 'pointer-events:none',
-    ].join(';');
-    document.body.appendChild(badge);
+    badge.className = 'notice-row';
+    getNoticeStack().appendChild(badge);
   }
   badge.setAttribute('role', alert ? 'alert' : 'status');
-  badge.textContent = message;
+  const label = document.createElement('span');
+  label.textContent = message;
+  badge.replaceChildren(label);
 }
 
 /** Plain HTTP LAN hosts remain usable, with an explicit integrity state. */
@@ -213,7 +210,6 @@ export function showUnsignedBadge(): void {
       badge.remove();
       try { sessionStorage.setItem(UNSIGNED_DISMISSED, '1'); } catch { /* closed for this page only */ }
     });
-    Object.assign(badge.style, { display: 'flex', alignItems: 'center', gap: '4px', paddingRight: '4px' });
     badge.append(close);
   });
 }
@@ -361,29 +357,20 @@ export function noteCatalogIntegrityFailure(error: unknown): void {
   if (typeof document === 'undefined' || !document.body) return;
   document.documentElement.dataset.catalogTrust = 'refused';
   document.getElementById('lolly-catalog-state')?.remove();
-  const message = error instanceof Error ? error.message : 'The catalog could not be verified.';
+  const rollback = isCatalogRollbackFailure(error);
+  const message = rollback ? t('Older catalog blocked') : t('Catalog verification failed');
   trustBadge('lolly-catalog-refused', message, true);
   const badge = document.getElementById('lolly-catalog-refused');
   if (!badge) return;
-  if (!isCatalogRollbackFailure(error)) {
+  if (!rollback) {
     badge.style.pointerEvents = 'none';
     return;
   }
   badge.style.pointerEvents = 'auto';
-  badge.style.display = 'inline-flex';
-  badge.style.alignItems = 'center';
-  badge.style.gap = '10px';
-  badge.style.flexWrap = 'wrap';
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.dataset.catalogTrustReset = 'true';
-  btn.textContent = t('Trust current catalog');
-  btn.style.cssText = [
-    'appearance:none', 'cursor:pointer', 'padding:3px 10px',
-    'border-radius:var(--radius-pill, 999px)',
-    'border:1px solid currentColor', 'background:transparent', 'color:inherit',
-    'font:600 12px/1.3 var(--font-brand, system-ui)',
-  ].join(';');
+  btn.textContent = t('Review');
   let busy = false;
   let confirming = false;
   btn.addEventListener('click', () => {
@@ -393,14 +380,18 @@ export function noteCatalogIntegrityFailure(error: unknown): void {
       try {
         if (typeof document !== 'undefined') {
           const { confirmDialog } = await import('../components/confirm-dialog.ts');
+          badge.hidden = true;
           const ok = await confirmDialog({
-            title: t('Trust current catalog?'),
-            message: t('This server offered a validly signed catalog with a lower sequence number than this browser stored earlier, such as after a server restore or repair. Accept the current signed catalog and keep your local work?'),
-            confirmLabel: t('Trust current catalog'),
+            title: t('Trust the older catalog?'),
+            message: t('The signature is valid. Only trust this catalog if you expected an older version. Your local work stays on this device.'),
+            confirmLabel: t('Trust'),
           });
-          if (!ok) return;
+          if (!ok || !btn.isConnected) return;
         }
-      } finally { confirming = false; }
+      } finally {
+        badge.hidden = false;
+        confirming = false;
+      }
       busy = true;
       btn.disabled = true;
       try {

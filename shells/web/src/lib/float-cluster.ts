@@ -29,6 +29,17 @@ export function getFloatCluster(): HTMLElement {
   return cluster;
 }
 
+/** Startup notices and timed actions share one stack, including inside a dialog. */
+export function getNoticeStack(): HTMLElement {
+  const host = getFloatCluster();
+  const existing = host.querySelector<HTMLElement>(':scope > .undo-toasts');
+  if (existing) return existing;
+  const stack = document.createElement('div');
+  stack.className = 'undo-toasts';
+  host.appendChild(stack);
+  return stack;
+}
+
 /** A modal <dialog> just opened - move the cluster inside it. Called by
  *  mountModal right after showModal(). */
 export function adoptFloatCluster(host: HTMLElement): void {
