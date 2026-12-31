@@ -3,8 +3,12 @@
 .share-agent .share-section-body { display:grid; gap:var(--sp-3); }
 .share-agent p { margin:0; font-size:var(--fs-sm); line-height:1.5; color:hsl(var(--muted-foreground)); }
 .share-agent label { display:grid; gap:var(--sp-2); font-size:var(--fs-sm); }
+.share-agent-modes { display:flex; flex-wrap:wrap; gap:var(--sp-2); }
+.share-agent-mode { display:inline-flex; align-items:center; gap:var(--sp-1); padding:var(--sp-1) var(--sp-2); border:1px solid hsl(var(--border)); border-radius:var(--radius-sm); font-size:var(--fs-sm); cursor:pointer; }
+.share-agent-mode:has(input:checked) { border-color:var(--ui-color-accent-primary, hsl(var(--foreground))); color:var(--ui-color-text-default); }
 .share-agent-actions { display:flex; flex-wrap:wrap; gap:var(--sp-2); }
 .share-agent-actions .btn { display:inline-flex; align-items:center; gap:var(--sp-2); }
+.share-agent-download { text-decoration:none; }
 .share-agent-setup {color:var(--ui-color-text-default); text-decoration:none; display:inline-flex; align-items:center; gap:var(--sp-2); width:fit-content; font-size:var(--fs-sm); }
 .share-agent [role="status"]:empty { display:none; }
 }

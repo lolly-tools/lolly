@@ -2,7 +2,17 @@
 import test, { type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
-import { buildAgentShareSection, agentGuidanceInstructions, agentInstructions, installAgentGuidance, installAgentInvitations } from './agent-share.ts';
+import {
+  buildAgentShareSection,
+  agentGuidanceInstructions,
+  agentSkillBundleInstructions,
+  agentCliInstructions,
+  agentUrlInstructions,
+  agentInstructions,
+  installAgentGuidance,
+  installAgentInvitations,
+  type AgentInstructionGuidance,
+} from './agent-share.ts';
 import { agentInvitationHost, type AgentGuidanceHost, type AgentInvitationHost } from '../lib/agent-invitation-host.ts';
 import { agentRosterFor } from '../lib/agent-collaborators.ts';
 import type { LiveEditor } from '../lib/live-agent.ts';
@@ -210,7 +220,9 @@ test('saved documents offer no live invite, and instructions carry the supplied 
   assert.ok(value.includes(`https://relay.example/live/mcp with Authorization: Bearer ${'a'.repeat(43)}`));
   assert.match(value, /transactionId/); assert.doesNotMatch(value, /childIds|\$in/);
   assert.match(value, /discover this editor's adapter/);
-  assert.match(value, /https:\/\/lolly.tools\/api\/mcp\/agents/);
+  assert.match(value, /http:\/\/localhost\/api\/mcp\/agents/);
+  assert.match(value, /Connect any MCP client/);
+  assert.doesNotMatch(value, /For ChatGPT, install/);
   assert.match(value, /Pasting this invitation alone cannot install tools/);
   assert.match(value, /same invitation on every hosted tool call/);
   assert.match(agentInstructions('invitation', 'read'), /allows reading only/);
@@ -234,7 +246,7 @@ test('every mounted tool has a named guidance handoff when no live host is avail
   const section = buildAgentShareSection({ toolId: guide.toolId, baseParts: ['exposure=1'], copy: async text => { copied.push(text); }, document: () => doc })!;
   document.body.appendChild(section);
   try {
-    assert.match(section.querySelector('summary')!.textContent!, /Agent instructions/);
+    assert.match(section.querySelector('summary')!.textContent!, /Use with an agent/);
     assert.equal(section.querySelector('select'), null, 'guidance does not imply a live access grant');
     assert.equal(section.querySelectorAll('button').length, 1);
     section.open = true;
@@ -248,7 +260,7 @@ test('every mounted tool has a named guidance handoff when no live host is avail
     assert.match(copied[0]!, /http:\/\/localhost\/tools\/darkroom\/skill\/retouch.md/);
     assert.doesNotMatch(copied[0]!, /skill\/skill\//);
     assert.match(copied[0]!, /Installed Darkroom guidance/);
-    assert.match(copied[0]!, /"exposure".*"max":3/);
+    assert.match(copied[0]!, /`exposure` \(number, -3\.\.3\)/);
     assert.match(copied[0]!, /http:\/\/localhost\/t\/darkroom\?exposure=1/);
     assert.match(copied[0]!, /contains no invitation or permission/);
     assert.match(section.querySelector('[role="status"]')!.textContent!, /Live document access is not included/);
@@ -341,7 +353,7 @@ test('skill, setup and authored references follow a configured instance and depl
     assert.match(instructions, /https:\/\/instance\.example\/lolly\/t\/darkroom\?exposure=2/);
     assert.doesNotMatch(instructions, /localhost|lolly\.tools|\/reference\/inputs\.json/);
     const section = buildAgentShareSection({ baseParts: [], copy: async () => {}, document: () => ({ inputs: {}, agentGuidance: guide }) })!;
-    assert.equal(section.querySelector('a')!.href, 'https://instance.example/lolly/info/build/mcp.html#install-lolly-in-chatgpt');
+    assert.equal(section.querySelector('a')!.href, 'https://instance.example/lolly/info/build/mcp.html#choose-an-endpoint');
   } finally { _setBaseForTests(''); }
 });
 
@@ -417,4 +429,78 @@ test('a live invitation carries the same brand skill links as the guidance hando
   const unset = installAgentGuidance(fixture.runtime, guide); context.after(unset);
   const result = await fixture.host.create('edit', 'Designer');
   assert.match(result.instructions, /lolly-demo-motion, revision 1\.0\): http:\/\/localhost\/catalog\/assets\/lolly\/skills\/motion\/SKILL\.md/);
+});
+
+test('multi-harness modes emit skill bundle, CLI with --input. prefixes, compact URL prompt, and avoid mid-JSON truncation', async () => {
+  const richSkill: ToolSkillV1 = {
+    toolId: 'doc-studio',
+    toolVersion: '1.7.0',
+    toolVersionRange: '^1.7.0',
+    skillRevision: '1.0.0',
+    origin: 'authored',
+    markdown: '# Doc Studio\nRender branded PDFs from Markdown.',
+    references: ['reference/inputs.json', 'skill/workflow.md'],
+    files: {
+      'skill/workflow.md': 'Use --input.theme=technical on the CLI.',
+      'reference/inputs.json': JSON.stringify([
+        { id: 'theme', type: 'select', options: [{ value: 'system' }, { value: 'technical' }] },
+        { id: 'columns', type: 'select', urlKey: 'col', options: [{ value: '1' }, { value: '2' }] },
+        { id: 'width', type: 'number', group: 'export' },
+      ]),
+    },
+  };
+  const guide: AgentInstructionGuidance = {
+    documentId: 'doc:1',
+    toolId: 'doc-studio',
+    toolVersion: '1.7.0',
+    facts: 'doc-studio 1.7.0',
+    skill: richSkill,
+  };
+
+  const bundle = agentSkillBundleInstructions(guide, ['theme=technical'], 'Docs bot');
+  assert.match(bundle, /## SKILL\.md/);
+  assert.match(bundle, /## skill\/workflow\.md/);
+  assert.match(bundle, /Use --input\.theme=technical/);
+  assert.doesNotMatch(bundle, /lolly_live_connect/);
+
+  const cli = agentCliInstructions(guide, ['theme=technical', 'col=2'], 'Docs bot');
+  assert.match(cli, /lolly describe doc-studio/);
+  assert.match(cli, /--input\.theme='technical'/);
+  assert.match(cli, /--columns='2'/);
+
+  const urlPrompt = agentUrlInstructions(guide, ['theme=technical'], 'Local model');
+  assert.ok(urlPrompt.length < 2000, `URL prompt stays compact for small models (${urlPrompt.length})`);
+  assert.match(urlPrompt, /\/t\/doc-studio\?<url-encoded-inputs>/);
+  assert.match(urlPrompt, /alias col/);
+  assert.match(urlPrompt, /Never put secrets/);
+  assert.doesNotMatch(urlPrompt, /`width`/);
+
+  const mcp = agentGuidanceInstructions(guide, ['theme=technical']);
+  assert.match(mcp, /skill\/workflow\.md/);
+  assert.match(mcp, /`theme` \(select, system\|technical\)/);
+  assert.doesNotMatch(mcp, /\[\{"id":"theme"/);
+
+  const copied: string[] = [];
+  const host: AgentGuidanceHost = {
+    documentId: 'doc:1', toolId: 'doc-studio', toolVersion: '1.7.0', facts: 'doc-studio', active: () => true, skill: async () => richSkill,
+  };
+  const section = buildAgentShareSection({ toolId: 'doc-studio', baseParts: ['theme=technical'], copy: async t => { copied.push(t); }, document: () => ({ inputs: {}, toolVersion: '1.7.0', agentGuidance: host }) })!;
+  document.body.appendChild(section);
+  try {
+    assert.equal(section.querySelector('.share-agent-download'), null);
+    const radios = [...section.querySelectorAll<HTMLInputElement>('input[type="radio"]')];
+    assert.equal(radios.length, 4);
+    radios.find(r => r.value === 'cli')!.checked = true;
+    radios.find(r => r.value === 'cli')!.dispatchEvent(new dom.window.Event('change'));
+    assert.equal(section.querySelector('.share-agent-download'), null);
+    section.querySelector('button')!.click(); await tick(); await tick();
+    assert.match(copied[0]!, /--input\.theme='technical'/);
+    radios.find(r => r.value === 'url')!.checked = true;
+    radios.find(r => r.value === 'url')!.dispatchEvent(new dom.window.Event('change'));
+    section.querySelector('button')!.click(); await tick(); await tick();
+    assert.match(copied[1]!, /Never put secrets/);
+    radios.find(r => r.value === 'skill')!.checked = true;
+    radios.find(r => r.value === 'skill')!.dispatchEvent(new dom.window.Event('change'));
+    assert.ok(section.querySelector<HTMLAnchorElement>('.share-agent-download'));
+  } finally { section.remove(); }
 });
