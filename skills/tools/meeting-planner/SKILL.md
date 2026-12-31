@@ -33,5 +33,5 @@ geocoding caveats and migration tips. Read
   timezones (cached in browser `localStorage`).
 - Do not rely on `meeting-planner` `.ics` export for custom durations or
   attendee lists: `template.ics` hardcodes `DURATION:PT1H` and omits `people`.
-- Clear `mapZoom` or pass literal commas (`"2.25,-348.76,-147.81"`), because
-  `template.html` does not URL-decode the `%2C` default string.
+- `mapZoom` accepts either URL-encoded (`%2C`) or literal comma strings
+  (`"2.25,-348.76,-147.81"`); clear `mapZoom` to reset to the default view.
