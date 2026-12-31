@@ -588,13 +588,50 @@ test('extend: the longer wait still ends, and a hook that never asks is timed as
     let from = Date.now();
     const asked = await createRuntime(toolWith({ onInit: true }, asking(5000, never)), host, {}, { initWaitMs: 120 });
     assert.ok(Date.now() - from >= 110, 'waited what it promised');
-    assert.ok(logs.some((l) => /onInit timed out after 120ms/.test(l)), logs.join(' | '));
+    assert.ok(logs.some((l) => /onInit timed out after 1[12]\dms/.test(l)), logs.join(' | '));
     asked.destroy();
     from = Date.now();
     const silent = await createRuntime(toolWith({ onInit: true }, `function onInit() { ${never} }`), host, {}, { initWaitMs: 5000 });
     assert.ok(Date.now() - from < 1000, 'a stalled hook that did not ask holds nothing up');
     assert.ok(logs.some((l) => /onInit timed out after 20ms/.test(l)), logs.join(' | '));
     silent.destroy();
+  } finally { setBudgets(); delete (globalThis as any).__lollyGiven; }
+});
+
+test('extend: a stopped clock cannot keep a stalled hook waiting', async () => {
+  const real = Date.now;
+  try {
+    setBudgets({ onInit: 20 });
+    const { host, logs } = logHost();
+    Date.now = () => 1_700_000_000_000;
+    const rt = await createRuntime(toolWith({ onInit: true }, asking(5000, 'return new Promise(() => {});')), host, {}, { initWaitMs: 60 });
+    assert.ok(logs.some((l) => /onInit timed out after 60ms/.test(l)), logs.join(' | '));
+    rt.destroy();
+  } finally { Date.now = real; setBudgets(); delete (globalThis as any).__lollyGiven; }
+});
+
+test('extend: asking once the wait is over is told what the wait was', async () => {
+  try {
+    setBudgets({ onInit: 20 });
+    const { host } = logHost();
+    const rt = await createRuntime(toolWith({ onInit: true }, `function onInit({ extend }) {
+      return new Promise((r) => setTimeout(() => { globalThis.__lollyGiven = extend(1000); r({ note: 'late' }); }, 60));
+    }`), host, {}, { initWaitMs: 1000 });
+    await rt.whenSettled();
+    assert.equal((globalThis as any).__lollyGiven, 20);
+    rt.destroy();
+  } finally { setBudgets(); delete (globalThis as any).__lollyGiven; }
+});
+
+test('extend: a run that works before it waits is still timed from its start', async () => {
+  try {
+    setBudgets({ onInit: 20 });
+    const { host, logs } = logHost();
+    const from = Date.now();
+    const rt = await createRuntime(toolWith({ onInit: true }, asking(5000, 'const until = Date.now() + 100; while (Date.now() < until); return new Promise(() => {});')), host, {}, { initWaitMs: 160 });
+    assert.ok(Date.now() - from < 240, `gave up after ${Date.now() - from}ms, not 100 + 160`);
+    assert.ok(logs.some((l) => /onInit timed out/.test(l)), logs.join(' | '));
+    rt.destroy();
   } finally { setBudgets(); delete (globalThis as any).__lollyGiven; }
 });
 

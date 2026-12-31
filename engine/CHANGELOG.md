@@ -8,7 +8,7 @@ Moved verbatim from the comment block that used to live in `src/index.ts`.
 
 ## 1.415.0
 
-- A tool with heavy work can ask for more time to open. `onInit` receives `ctx.extend(ms)`, which answers with how long the host will wait: never less than the usual 5 seconds and never more than the new `createRuntime` option `initWaitMs`. The command line, the MCP server, a link that exports and a batch pass `UNATTENDED_INIT_WAIT_MS` (60 seconds; 15 on the hosted server), a composed tool gets `COMPOSED_INIT_WAIT_MS` (7 seconds) and a view on screen keeps to 5. A hook that never asks is timed as before, so a stalled request holds a render no longer than it did. Absent in a worker, whose hooks stop at their own limit.
+- A tool with heavy work can ask for more time to open. `onInit` receives `ctx.extend(ms)`, which answers with how long the host will wait: never less than the usual 5 seconds and never more than the new `createRuntime` option `initWaitMs`. The command line, the MCP server, a link that exports and a batch pass `UNATTENDED_INIT_WAIT_MS` (45 seconds; 10 on the hosted server), a composed tool gets `COMPOSED_INIT_WAIT_MS` (7 seconds) and a view on screen keeps to 5. A hook that never asks is timed as before, so a stalled request holds a render no longer than it did. Absent in a worker, whose hooks stop at their own limit.
 
 ## 1.414.0
 

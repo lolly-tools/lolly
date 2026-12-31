@@ -465,8 +465,9 @@ async function applyEmojiRequest(
 }
 
 /** How long a render waits for a tool that asks for more time (engine 1.415). The hosted
- *  function is stopped after 30 seconds (vercel.json), and drawing the file comes after. */
-const INIT_WAIT_MS = process.env.VERCEL ? 15_000 : UNATTENDED_INIT_WAIT_MS;
+ *  function is stopped after 30 seconds (vercel.json), a repair may open the tool twice
+ *  and drawing the file comes after. */
+const INIT_WAIT_MS = process.env.VERCEL ? 10_000 : UNATTENDED_INIT_WAIT_MS;
 
 /**
  * Hydrate a tool into the render canvas, choose its emoji set and draw every
@@ -694,8 +695,12 @@ async function renderTierA(
   communication?: string | null,
   member?: string | null,
 ): Promise<{ textReport?: ExportTextReport; bytes: Uint8Array; mime: string; ingredients: C2paSourceIngredient[]; drawn: DrawnHere; rights: RightsEvaluationV1; warnings: string[]; inputNotices: RenderNotices; productionInputs?: Record<string, string>; meta: ExportMeta | null; svgSized: boolean; resvg?: { facts: ResvgRouteFacts; placement: SvgPlacement } }> {
+  const admission = size.admit ? toolAdmission(await loadToolCached(toolId)) : undefined;
+  // A picture that may be handed to the browser tier opens the tool again there, so only a
+  // file drawn here for certain is worth the longer wait.
+  const patient = admission ? admission.browserFree : size.patient;
   return withHost(profile, async (dom, host, run) => {
-    const { runtime, canvas, warnings } = await mountAndDraw(dom, host, toolId, values, emoji, tokenSelection, size.canvas, communication, member, size.patient ? INIT_WAIT_MS : undefined);
+    const { runtime, canvas, warnings } = await mountAndDraw(dom, host, toolId, values, emoji, tokenSelection, size.canvas, communication, member, patient ? INIT_WAIT_MS : undefined);
     // The PNG route's admission (resvg-admission.ts), read off this DOM before the export
     // rewrites the root's size. A refusal known here spares the SVG export.
     let resvg: { facts: ResvgRouteFacts; placement: SvgPlacement } | undefined;
@@ -707,7 +712,7 @@ async function renderTierA(
         ? readLayout(canvas, root, aw, ah, tool.styles, tool.manifest.render)
         : { placement: { kind: 'fill' } as SvgPlacement, refusals: [] };
       const placement = layout.placement;
-      const early = [...routeRefusals({ tool: toolAdmission(tool), paged: !!tool.manifest.render.paged, canvasPixels: pixelWorkCount(dom.window.document, host.raster) > 0 }), ...layout.refusals];
+      const early = [...routeRefusals({ tool: admission!, paged: !!tool.manifest.render.paged, canvasPixels: pixelWorkCount(dom.window.document, host.raster) > 0 }), ...layout.refusals];
       if (early.length) throw new RenderError(new ResvgRefusedError(early).message);
       resvg = { facts: {}, placement };
     }
@@ -794,8 +799,7 @@ interface TierASize {
   /** This SVG feeds the resvg PNG: read what the admission needs (resvg-admission.ts),
    *  with the output size in pixels when the request gives both sides. */
   admit?: { width?: number; height?: number };
-  /** The file is drawn here for certain, so a tool may have the longer wait. A picture
-   *  that may be handed to the browser tier opens the tool again there. */
+  /** A tool that asks for more time may have the longer wait. */
   patient?: boolean;
 }
 
@@ -1473,7 +1477,6 @@ async function renderCandidate(toolId: string, query: string, o: RenderOpts = {}
       const pxBoth = both ? targetPx(merged.height, merged.unit, merged.dpi) : undefined;
       const svg = await renderTierA(toolId, values, 'svg', exportOpts({ ...merged, width: undefined, height: undefined, unit: 'px' }), profile, emoji, productionContract, st.tokenSelection, {
         canvas: canvasSize,
-        patient: toolAdmission(await loadToolCached(toolId)).browserFree,
         ...(both ? { svg: { width: requested.width!, height: requested.height! } } : {}),
         admit: { ...(px ? { width: px } : {}), ...(pxBoth ? { height: pxBoth } : {}) },
       }, st.communication, st.member);

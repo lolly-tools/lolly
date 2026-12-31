@@ -32,7 +32,7 @@ import type { Runtime } from '../../../engine/src/runtime.ts';
 // NODE_FORMATS: the DOM-free/raster format split, shared with the TUI. Everything not
 // in it - raster, pdf, video - is produced by raster.ts (resvg fast path, else the
 // scoped Chromium).
-import { NODE_FORMATS, DEEP_FORMATS, needsFloatScene, nodePathFormat, pxDims, matchedExportFormat, canCarryPrintPrep, printPrepRefusal } from '@lolly-tools/node-shell/raster';
+import { NODE_FORMATS, HOOK_OWNED_FORMATS, DEEP_FORMATS, needsFloatScene, nodePathFormat, pxDims, matchedExportFormat, canCarryPrintPrep, printPrepRefusal } from '@lolly-tools/node-shell/raster';
 import { wantsNativeHdrStill } from './raster.ts';
 import { buildExportC2paOpts, placedPicturesIn, recordedDesignInFile } from '@lolly-tools/node-shell/c2pa-opts';
 // The enrolled signing identity (key + x5chain) - type only here; the module itself is
@@ -1217,7 +1217,8 @@ async function runToolCliCandidate({ onTextReport, requestedSize, toolId, inputV
   // or a PDF for the browser tier opens the tool again there, and that wait is the one that counts.
   const formats = tool.manifest.render.formats;
   const asked = resolveJpegSynonym(format ?? paramFormat ?? formatFromOutput(outputPath ?? '', formats) ?? formats[0]!, formats);
-  const drawnHere = NODE_FORMATS.includes(asked) || resvgTool.browserFree || isOn(params['allow-browser-free']);
+  const drawnHere = NODE_FORMATS.includes(asked) || HOOK_OWNED_FORMATS.includes(asked) || (toolId === 'design' && ['pdf', 'pptx'].includes(asked))
+    || (asked === 'png' && (resvgTool.browserFree || isOn(params['allow-browser-free'])));
   // Fixed artboards own their size. Other tools receive the requested canvas in CSS pixels.
   const runtime = await createRuntime(tool, host, values, {
     ...hookExecutorOpts(), tokenSelection: parsedUrl.tokenSelection, communication: parsedUrl.communication, member: parsedUrl.member, canvasSize: fixedArtboards ? null : canvasSizeOf(width, height, unit ?? 'px'),

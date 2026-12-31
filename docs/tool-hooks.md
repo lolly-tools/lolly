@@ -76,8 +76,8 @@ async function onInit({ model, canvasSize, extend, progressive, report }) {
 
 | Where the tool runs | The longest wait |
 | --- | --- |
-| The command line, the local MCP server, a link that exports, a batch | 60 seconds |
-| The hosted MCP server | 15 seconds |
+| The command line, the local MCP server, a link that exports, a batch | 45 seconds |
+| The hosted MCP server | 10 seconds |
 | A tool drawn inside another tool | 7 seconds |
 | A view on screen, a hook in a Worker, an older engine | 5 seconds |
 

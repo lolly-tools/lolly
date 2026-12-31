@@ -59304,9 +59304,10 @@ async function createRuntime(tool, host, initialState = {}, opts = {}) {
   };
   function invokeHook(name, invoke, onLate, honourReady = false) {
     let budget3 = HOOK_BUDGET_MS[name];
+    let waiting = true;
     const extend = name === "onInit" ? (ms) => {
       const most = Number.isFinite(opts.initWaitMs) ? opts.initWaitMs : 0;
-      if (Number.isFinite(ms)) budget3 = Math.max(budget3, Math.min(ms, most));
+      if (waiting && Number.isFinite(ms)) budget3 = Math.max(budget3, Math.min(ms, most));
       return budget3;
     } : void 0;
     const started = Date.now();
@@ -59337,6 +59338,11 @@ async function createRuntime(tool, host, initialState = {}, opts = {}) {
       if (onLate) noteLanded(seq);
       return { sync: true, value: out };
     }
+    const held2 = Date.now() - started;
+    const limit3 = () => budget3 > HOOK_BUDGET_MS[name] ? Math.max(HOOK_BUDGET_MS[name], budget3 - held2) : budget3;
+    const gaveUp = () => {
+      waiting = false;
+    };
     const p = Promise.resolve(out).then((patch) => {
       finished = true;
       return onLate && seq !== hookRunSeq ? null : patch;
@@ -59345,7 +59351,7 @@ async function createRuntime(tool, host, initialState = {}, opts = {}) {
       throw error2;
     });
     if (onLate) void p.then(() => noteLanded(seq), () => noteLanded(seq));
-    if (!onLate) return { sync: false, promise: withTimeout2(p, () => budget3, tool.manifest.id) };
+    if (!onLate) return { sync: false, promise: withTimeout2(p, budget3, tool.manifest.id) };
     const applyWhenDone = () => {
       p.then((patch) => {
         if (seq !== hookRunSeq || !patch) return;
@@ -59354,7 +59360,7 @@ async function createRuntime(tool, host, initialState = {}, opts = {}) {
       }, () => {
       });
     };
-    const promise = Promise.race([withTimeout2(p, () => budget3, tool.manifest.id), ready]).then((patch) => {
+    const promise = Promise.race([withTimeout2(p, limit3, tool.manifest.id, gaveUp), ready]).then((patch) => {
       if (patch !== "ready") return patch;
       applyWhenDone();
       return null;
@@ -61257,19 +61263,22 @@ async function loadHooks(tool, host) {
     exportStill: hookFn(mod.exportStill)
   };
 }
-function withTimeout2(promise, ms, toolId) {
+function withTimeout2(promise, ms, toolId, gaveUp) {
   const limit3 = typeof ms === "function" ? ms : () => ms;
   return new Promise((resolve9, reject) => {
-    const from = Date.now();
     let t;
-    const arm = (left) => {
+    const arm = (from, to) => {
       t = setTimeout(() => {
-        const more = limit3() - (Date.now() - from);
-        if (more > 0) arm(more);
-        else reject(new Error(`timed out after ${limit3()}ms (${toolId})`));
-      }, left);
+        const now2 = limit3();
+        if (now2 > to) {
+          arm(to, now2);
+          return;
+        }
+        gaveUp?.();
+        reject(new Error(`timed out after ${now2}ms (${toolId})`));
+      }, to - from);
     };
-    arm(limit3());
+    arm(0, limit3());
     Promise.resolve(promise).then(
       (v) => {
         clearTimeout(t);
@@ -61370,7 +61379,7 @@ var init_runtime = __esm({
       exportFile: 1e4,
       exportStill: 1e4
     };
-    UNATTENDED_INIT_WAIT_MS = 6e4;
+    UNATTENDED_INIT_WAIT_MS = 45e3;
     COMPOSED_INIT_WAIT_MS = 7e3;
     TOKENS_CHANGED_INPUT_ID = "__tokens";
     CANVAS_SIZE_INPUT_ID = "__canvasSize";
@@ -222036,7 +222045,7 @@ async function applyEmojiRequest(runtime, host, request3) {
   });
   return warnings;
 }
-var INIT_WAIT_MS = process.env.VERCEL ? 15e3 : UNATTENDED_INIT_WAIT_MS;
+var INIT_WAIT_MS = process.env.VERCEL ? 1e4 : UNATTENDED_INIT_WAIT_MS;
 async function mountAndDraw(dom, host, toolId, values, emoji, tokenSelection, canvasSize, communication, member, initWaitMs) {
   const tool = await loadToolCached(toolId);
   const runtime = await createRuntime(tool, host, values, {
@@ -222129,8 +222138,10 @@ function resolveEmojiSetName(named, sets) {
   return { error: `Unknown emoji set "${raw}". Registered sets: ${registered}.` };
 }
 async function renderTierA(toolId, values, fmt6, opts, profile2, emoji, productionContract, tokenSelection, size = {}, communication, member) {
+  const admission = size.admit ? toolAdmission(await loadToolCached(toolId)) : void 0;
+  const patient = admission ? admission.browserFree : size.patient;
   return withHost(profile2, async (dom, host, run4) => {
-    const { runtime, canvas, warnings } = await mountAndDraw(dom, host, toolId, values, emoji, tokenSelection, size.canvas, communication, member, size.patient ? INIT_WAIT_MS : void 0);
+    const { runtime, canvas, warnings } = await mountAndDraw(dom, host, toolId, values, emoji, tokenSelection, size.canvas, communication, member, patient ? INIT_WAIT_MS : void 0);
     let resvg;
     if (size.admit) {
       const root3 = drawnRootSvg(canvas);
@@ -222138,7 +222149,7 @@ async function renderTierA(toolId, values, fmt6, opts, profile2, emoji, producti
       const tool = await loadToolCached(toolId);
       const layout2 = root3 && aw && ah ? readLayout(canvas, root3, aw, ah, tool.styles, tool.manifest.render) : { placement: { kind: "fill" }, refusals: [] };
       const placement2 = layout2.placement;
-      const early = [...routeRefusals({ tool: toolAdmission(tool), paged: !!tool.manifest.render.paged, canvasPixels: pixelWorkCount(dom.window.document, host.raster) > 0 }), ...layout2.refusals];
+      const early = [...routeRefusals({ tool: admission, paged: !!tool.manifest.render.paged, canvasPixels: pixelWorkCount(dom.window.document, host.raster) > 0 }), ...layout2.refusals];
       if (early.length) throw new RenderError(new ResvgRefusedError(early).message);
       resvg = { facts: {}, placement: placement2 };
     }
@@ -222669,7 +222680,6 @@ async function renderCandidate(toolId, query2, o = {}) {
       const pxBoth = both ? targetPx(merged.height, merged.unit, merged.dpi) : void 0;
       const svg = await renderTierA(toolId, values, "svg", exportOpts({ ...merged, width: void 0, height: void 0, unit: "px" }), profile2, emoji, productionContract, st.tokenSelection, {
         canvas: canvasSize,
-        patient: toolAdmission(await loadToolCached(toolId)).browserFree,
         ...both ? { svg: { width: requested.width, height: requested.height } } : {},
         admit: { ...px3 ? { width: px3 } : {}, ...pxBoth ? { height: pxBoth } : {} }
       }, st.communication, st.member);

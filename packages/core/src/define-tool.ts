@@ -120,7 +120,7 @@ export interface ToolHooks {
     /**
      * Ask the host to wait longer than five seconds for this run, up to `ms` counted
      * from its start (engine 1.415). The answer is how long it will wait: a command
-     * line or an agent gives up to a minute, a view on screen keeps to five seconds.
+     * line or an agent gives up to 45 seconds, a view on screen keeps to five.
      * Absent on an older engine and in a worker, which also wait five seconds.
      */
     extend?(ms: number): number;

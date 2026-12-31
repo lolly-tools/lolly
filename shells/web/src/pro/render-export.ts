@@ -501,8 +501,9 @@ async function renderRowToBlobOnce(row: BatchRow, host: HostV1, { format, width,
   const runtime = await createRuntime(tool, hosts.runtime, seeded, {
     savedSession: row.savedSession,
     composeStack, ...(selection ? { tokenSelection: selection } : {}),
-    // A row's file is worth waiting for when the tool asks. A thumbnail is not.
-    ...(thumbnail ? {} : { initWaitMs: composeStack ? COMPOSED_INIT_WAIT_MS : UNATTENDED_INIT_WAIT_MS }),
+    // A row's file is worth waiting for when the tool asks. A thumbnail is not, and a
+    // composed child (a preview unless the caller says otherwise) has its own limit.
+    ...(composeStack ? { initWaitMs: COMPOSED_INIT_WAIT_MS } : thumbnail ? {} : { initWaitMs: UNATTENDED_INIT_WAIT_MS }),
     canvasSize: layoutBySize ? canvasSizeOf(width, height, unit || 'px') : null,
   });
 

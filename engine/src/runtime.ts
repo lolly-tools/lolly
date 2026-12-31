@@ -264,8 +264,10 @@ export const HOOK_BUDGET_MS = {
  * (v1.415): a command line, an agent, a link that exports, a batch. Shells pass it as
  * `createRuntime`'s `initWaitMs`. A hook that never asks still gets
  * `HOOK_BUDGET_MS.onInit`, so a stalled fetch holds a render no longer than before.
+ * Under the 60 seconds without progress after which the browser tier gives a picture up
+ * (node-shell export-wait.ts), with room for the page to load.
  */
-export const UNATTENDED_INIT_WAIT_MS = 60000;
+export const UNATTENDED_INIT_WAIT_MS = 45000;
 /** The same for a tool composed into another one, which has `COMPOSE_TIMEOUT_MS` for
  *  its whole render: what is left goes to drawing the file. */
 export const COMPOSED_INIT_WAIT_MS = 7000;
@@ -995,9 +997,10 @@ export async function createRuntime(
   ): { sync: true; value: unknown } | { sync: false; promise: Promise<unknown> } {
     let budget = HOOK_BUDGET_MS[name];
     // v1.415: onInit may ask for more, up to what this mount allows.
+    let waiting = true;
     const extend: HookExtend | undefined = name === 'onInit' ? (ms) => {
       const most = Number.isFinite(opts.initWaitMs) ? opts.initWaitMs! : 0;
-      if (Number.isFinite(ms)) budget = Math.max(budget, Math.min(ms, most));
+      if (waiting && Number.isFinite(ms)) budget = Math.max(budget, Math.min(ms, most));
       return budget;
     } : undefined;
     const started = Date.now();
@@ -1029,12 +1032,16 @@ export async function createRuntime(
       if (onLate) noteLanded(seq);
       return { sync: true, value: out };
     }
+    // A run that asked for more is timed from its start, its synchronous part included.
+    const held = Date.now() - started;
+    const limit = (): number => (budget > HOOK_BUDGET_MS[name] ? Math.max(HOOK_BUDGET_MS[name], budget - held) : budget);
+    const gaveUp = (): void => { waiting = false; };
     const p = Promise.resolve(out).then(patch => {
       finished = true;
       return onLate && seq !== hookRunSeq ? null : patch;
     }, error => { finished = true; throw error; });
     if (onLate) void p.then(() => noteLanded(seq), () => noteLanded(seq));
-    if (!onLate) return { sync: false, promise: withTimeout(p, () => budget, tool.manifest.id) };
+    if (!onLate) return { sync: false, promise: withTimeout(p, budget, tool.manifest.id) };
     // Keep listening for the real result once the caller has stopped waiting.
     const applyWhenDone = (): void => {
       p.then((patch) => {
@@ -1043,7 +1050,7 @@ export async function createRuntime(
         onLate(patch);
       }, () => { /* the timeout already told the story */ });
     };
-    const promise = Promise.race([withTimeout(p, () => budget, tool.manifest.id), ready]).then((patch) => {
+    const promise = Promise.race([withTimeout(p, limit, tool.manifest.id, gaveUp), ready]).then((patch) => {
       // Ready before done: what the hook reported is already merged, and the rest
       // arrives through the same late path a budget overrun takes, without the error.
       if (patch !== 'ready') return patch;
@@ -3500,20 +3507,21 @@ export const inRealmHookExecutor: HookExecutor = loadHooks;
 // parent's first paint. On timeout the resolve rejects → the slot is dropped.
 const COMPOSE_TIMEOUT_MS = 10000;
 
-function withTimeout<T>(promise: Promise<T> | T, ms: number | (() => number), toolId: string): Promise<T> {
+function withTimeout<T>(promise: Promise<T> | T, ms: number | (() => number), toolId: string, gaveUp?: () => void): Promise<T> {
   const limit = typeof ms === 'function' ? ms : () => ms;
   return new Promise((resolve, reject) => {
-    const from = Date.now();
     let t: ReturnType<typeof setTimeout>;
-    // A limit that moved while the clock ran is waited out before giving up.
-    const arm = (left: number): void => {
+    // A limit that moved while the timer ran is waited out before giving up. Counted in
+    // timers and not on a clock, which a test may freeze and a machine may set back.
+    const arm = (from: number, to: number): void => {
       t = setTimeout(() => {
-        const more = limit() - (Date.now() - from);
-        if (more > 0) arm(more);
-        else reject(new Error(`timed out after ${limit()}ms (${toolId})`));
-      }, left);
+        const now = limit();
+        if (now > to) { arm(to, now); return; }
+        gaveUp?.();
+        reject(new Error(`timed out after ${now}ms (${toolId})`));
+      }, to - from);
     };
-    arm(limit());
+    arm(0, limit());
     Promise.resolve(promise).then(
       v => { clearTimeout(t); resolve(v); },
       (e: unknown) => { clearTimeout(t); reject(e); },
