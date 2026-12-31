@@ -1,39 +1,34 @@
 ---
 name: lolly-deck-studio
-description: "Operate the Lolly Markdown Slides tool (deck-studio) using its declared inputs and supported output formats."
+description: Build native, editable PowerPoint (.pptx), PDF, PNG and HTML slide decks from Markdown or a JSON spec using Markdown Slides (deck-studio).
 ---
 
-# Markdown Slides
+# Markdown Slides (deck-studio)
 
-Tool ID: `deck-studio`. Tool version: `1.2.4`. Engine range: `^1.56.0`.
+Use `deck-studio` when you want deterministic, on-brand slide decks exported as
+native editable PowerPoint (`.pptx`), PDF, PNG, JPEG, WebP, or HTML without
+hand-authoring PPTX XML or slide HTML.
 
-Turn Markdown or a JSON spec into a native, editable PowerPoint deck. Exports .pptx (editable), plus PDF and PNG.
+Read [the slide workflow](skill/workflow.md) for Markdown/JSON deck syntax,
+MCP/CLI/URL examples and verification checks. Read
+[the actual input definitions](reference/inputs.json) for choices and defaults.
 
-Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
+## Choose the right document tool
 
-Declared output formats: pptx, pdf, png, html, jpg, webp, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
+| Need | Tool |
+| --- | --- |
+| Editable presentation deck (`pptx`, `pdf`, `png`, `html`) | `deck-studio` |
+| Multi-page branded PDF/DOCX/Markdown report or runbook | `doc-studio` |
+| One-page summary memo (`pdf`, `png`, `svg`, `html`) | `brief` |
+| Full design-system slide master with custom layers | `design` |
 
-Required host APIs: none. Device capabilities: none.
+## Key rules
 
-## Inputs
-
-| ID | Type | URL alias |
-| --- | --- | --- |
-| mode | select |  |
-| deck | blocks |  |
-| size | select |  |
-| pageNumbers | boolean |  |
-| brandLogo | boolean |  |
-| footerText | text |  |
-| sourceAuthor | text |  |
-| spec | longtext |  |
-
-Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
-
-Read [the declared examples](reference/examples.json) for reproducible starting inputs from this tool version.
-
-## Review
-
-Inspect the rendered result for clipping, readability and fidelity to the supplied content. Recheck the affected output after an edit. Return the editable source or link when the person will continue editing. Do not claim that validation proves visual quality.
-
-A skill supplies guidance only. The connection determines available operations and access. Confirm the tool and document identity before acting; preserve the open document's effective design system. Never infer live layer editing from this manifest.
+- Pass slides in `spec` as **Markdown** (`---` or headings split slides; pipe
+  tables and `![](url)` images render natively) or as **JSON** (`{ "slides": [...] }`).
+- Pick `size`: `wide` (16:9 default), `classic` (4:3), `square`, or `story`.
+- Set `brandLogo: true` to use the active design system's declared logo; read
+  `lolly://design-system/skills` before naming brand colours or rules.
+- Leave `footerText` concise so it never crowds `pageNumbers`.
+- Always check `warnings` and inspect slide 1, the densest slide and the final
+  slide for overflow or clipping before delivery.

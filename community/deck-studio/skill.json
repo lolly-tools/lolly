@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "toolId": "deck-studio",
+  "toolVersionRange": "^1.2.4",
+  "skillRevision": "1.0.0",
+  "references": ["skill/workflow.md"]
+}

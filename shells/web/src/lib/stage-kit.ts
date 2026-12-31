@@ -135,6 +135,11 @@ export interface StageKit extends StageKitPort {
 }
 
 export interface StageKitOptions {
+  /**
+   * On a phone, stand the bar upright beside the picture when there is room there, so the
+   * picture keeps its height. Without room the bar goes to the foot as usual.
+   */
+  besideOnPhone?: () => boolean;
   /** The canvas whose fit the band changes. It receives `canvas-resize`. */
   canvas?: HTMLElement | null;
   /** The phone layout test. Defaults to the shell's own (lib/layout-posture.ts). */
@@ -454,7 +459,7 @@ export function mountStageKit(stage: HTMLElement, opts: StageKitOptions = {}): S
       else el.dataset.kitCollapse = String(group.collapse);
       // A floating group stands by the selection where there is room for one; on a
       // phone the group is one more group of the bar.
-      const floats = !!group.float && root.dataset.placement !== 'foot';
+      const floats = !!group.float && root.dataset.placement === 'top';
       el.toggleAttribute('data-float', floats);
       if (floats) {
         const host = floatHost(group.id);
@@ -528,6 +533,7 @@ export function mountStageKit(stage: HTMLElement, opts: StageKitOptions = {}): S
   /** Is the button's text on screen? The same rules stage-kit.css draws with. */
   function labelShown(b: HTMLButtonElement): boolean {
     const group = b.closest<HTMLElement>('.stage-kit-group');
+    if (root.dataset.placement === 'side') return false;
     if (root.dataset.placement === 'foot') return b.hasAttribute('data-kit-short') && !group?.hasAttribute('data-phone-icons');
     return !group?.hasAttribute('data-compact');
   }
@@ -549,7 +555,7 @@ export function mountStageKit(stage: HTMLElement, opts: StageKitOptions = {}): S
   function fitLabels(): void {
     // A floating group is always icons: there is no room for words by the selection.
     for (const el of groupEls.values()) el.toggleAttribute('data-compact', el.hasAttribute('data-float') || el.hasAttribute('data-kit-icons'));
-    if (root.dataset.placement === 'foot' || root.hidden) return;
+    if (root.dataset.placement !== 'top' || root.hidden) return;
     const shown = ([...bar.children] as HTMLElement[]).filter((el) => !el.hidden).reverse();
     const rank = (el: HTMLElement): number =>
       el.dataset.kitCollapse !== undefined ? Number(el.dataset.kitCollapse) : el.hasAttribute('data-segmented') ? 1000 : 500;
@@ -593,7 +599,7 @@ export function mountStageKit(stage: HTMLElement, opts: StageKitOptions = {}): S
     if (box && box.height > 0) {
       const sr = stage.getBoundingClientRect();
       if (root.dataset.placement === 'foot') bottom = `${Math.max(0, Math.round(sr.bottom - box.top))}px`;
-      else top = `${Math.max(0, Math.round(box.bottom - sr.top))}px`;
+      else if (root.dataset.placement === 'top') top = `${Math.max(0, Math.round(box.bottom - sr.top))}px`;
     }
     if (top === lastReserve.top && bottom === lastReserve.bottom) return;
     lastReserve = { top, bottom };
@@ -613,10 +619,41 @@ export function mountStageKit(stage: HTMLElement, opts: StageKitOptions = {}): S
   }
   bar.addEventListener('scroll', syncScrollEdges, { passive: true });
 
+  /** The stage where the upright bar had no room. Asked again only when the stage changes size, or the bar would swing to and fro. */
+  let cramped = '';
+  function standsBeside(): boolean {
+    if (!opts.besideOnPhone?.() || !opts.canvas) return false;
+    const sr = stage.getBoundingClientRect();
+    const size = `${Math.round(sr.width)}x${Math.round(sr.height)}`;
+    if (cramped === size) return false;
+    if (root.dataset.placement !== 'side') return true;
+    const picture = opts.canvas.getBoundingClientRect();
+    const own = bar.getBoundingClientRect();
+    if (!own.width || !picture.width) return true;
+    if (sr.right - picture.right >= own.width + 4 && picture.height + 72 >= bar.scrollHeight) return true;
+    cramped = size;
+    return false;
+  }
+  /** Beside the picture means level with the picture: a settings sheet may cover the rest of the stage. */
+  function level(): void {
+    let top = '';
+    if (root.dataset.placement === 'side' && opts.canvas) {
+      const sr = stage.getBoundingClientRect();
+      const picture = opts.canvas.getBoundingClientRect();
+      const height = bar.offsetHeight;
+      const mark = stage.querySelector<HTMLElement>(':scope > .stage-nav')?.getBoundingClientRect();
+      const from = mark && mark.width > 0 && mark.right > sr.right - 64 && mark.top < picture.top + picture.height / 2 ? mark.bottom - sr.top + 4 : 0;
+      top = `${Math.round(Math.max(from, Math.min(sr.height - height - 8, (picture.top + picture.bottom) / 2 - sr.top - height / 2)))}px`;
+    }
+    if (root.style.top !== top) root.style.top = top;
+  }
+  opts.canvas?.addEventListener('canvas-resize', () => { if (root.dataset.placement === 'side') schedule(); });
+
   function layout(): void {
     if (disposed) return;
-    const placement = phone() ? 'foot' : 'top';
+    const placement = !phone() ? 'top' : standsBeside() ? 'side' : 'foot';
     if (root.dataset.placement !== placement) root.dataset.placement = placement;
+    level();
     clearHud();
     fitLabels();
     syncTips();

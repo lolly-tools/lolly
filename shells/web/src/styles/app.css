@@ -62,6 +62,7 @@
 @import './parts/browse-layout.css' layer(chrome); /* Grid, Card and List, and the Comfortable | Compact density, for the views that browse items (components/browse-layout.ts). After the sheets whose tiles it lays out */
 @import './parts/components.css'   layer(chrome);
 @import './parts/dialogs.css'      layer(chrome);
+@import './parts/notice-stack.css' layer(chrome); /* Catalog status can precede the lazy toast styles. */
 @import './parts/fauna.css'        layer(chrome); /* Fauna line drawings in the blank rooms (components/fauna-art.ts) */
 @import './parts/lolly-spin.css'   layer(chrome); /* Lolly's spin at the register (components/lolly-spin.ts) */
 @import './parts/sequence.css'     layer(views);  /* `.seq-off` - the sequence applier's ONE visibility rule. In the views layer (where it lived inside timeline.css) but EAGER: the presenter and the still export both apply the class without ever mounting the timeline panel, so it cannot ride that panel's lazy chunk. See the file's own header. */

@@ -250,7 +250,7 @@ test('each visit says once that sync waits: for a choice, or for a sign-in', asy
   await saveSyncConfig({ conflict: null });
   setSyncRemoteForTests('dropbox', () => Object.assign(new MemoryRemote(), { canSyncSilently: async () => false }));
   await maybeApplyNewerAtBoot(deps);
-  assert.match(toast(), /Sync is paused\. Sign in to Dropbox to continue/);
+  assert.match(toast(), /Sign in to Dropbox to sync/);
   document.querySelector('.undo-toast')!.remove();
 });
 

@@ -20,8 +20,9 @@ export function showSyncConflictNotice(): void {
 /** Sync is on, but the service asks for a sign-in, which needs a press from the person. */
 export function showSyncSignInNotice(service: string): void {
   showUndoToast({
-    message: tRaw('Sync is paused. Sign in to {service} to continue.', { service }),
-    actionLabel: t('Open Settings'),
+    message: tRaw('Sign in to {service} to sync', { service }),
+    actionLabel: t('Settings'),
+    compact: true,
     undo: () => { navigateTo('#/settings?focus=sync-section'); },
     duration: 15_000,
   });

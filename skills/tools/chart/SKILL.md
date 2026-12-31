@@ -1,171 +1,34 @@
 ---
 name: lolly-chart
-description: "Operate the Lolly Chart tool (chart) using its declared inputs and supported output formats."
+description: Turn CSV or TSV tables into on-brand vector charts, statistical plots, 3D scenes and animated data stories using Chart (chart).
 ---
 
-# Chart
+# Chart (chart)
 
-Tool ID: `chart`. Tool version: `1.33.0`. Engine range: `^1.348.0`.
+Use `chart` instead of hand-coding SVG bars, axes, legends, or chart paths.
+Paste CSV or TSV directly into `data` (first row = column headers) and choose
+an honest visual encoding from the declared families.
 
-Charts from first paste to advanced visualisation - 35 vector families, 3-D scenes, flights, motion and styles from the design system.
+Read [the chart workflow](skill/workflow.md) for renderer modes, `urlKey`
+aliases, colliding CLI flags and verification checks. Read
+[the actual input definitions](reference/inputs.json) for all choices.
 
-Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
+## Choose a renderer (`renderMode` / alias `rm`)
 
-Declared output formats: png, md, svg, penpot, emf, pdf, pdf-cmyk, cmyk-tiff, tiff, pptx, webp, jpg, apng, webp-anim, gif, webm, mp4, avif, csv, json, svgz, wmf, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
+| Mode | Best for |
+| --- | --- |
+| `vector` | Publication-grade 2D SVG/PDF/PNG charts (bars, lines, dots, donuts, bullets) |
+| `statistical` | Distributions, intervals, candlesticks, difference areas |
+| `scene` | Extruded 3D bar/bubble/terrain scenes |
+| `cinematic` | Animated tours and reveal flights (`mp4`, `webm`, `gif`) |
 
-Required host APIs: none. Device capabilities: none.
+## Key rules
 
-## Inputs
-
-| ID | Type | URL alias |
-| --- | --- | --- |
-| data | longtext | d |
-| renderMode | select | rm |
-| chartType | select | ct |
-| plotType | select | pf |
-| sceneType | select | sct |
-| cinematicType | select | cft |
-| chartStyle | select | sty |
-| chartIntent | select | goal |
-| heading | text | t |
-| subheading | text | st |
-| paretoCumulative | boolean |  |
-| paretoThreshold | number |  |
-| bulletTarget | number |  |
-| bulletBands | boolean |  |
-| rangeMidpoint | boolean |  |
-| plotBins | number | pbn |
-| plotBinWidth | number | pbw |
-| plotBandwidth | number | pbnd |
-| plotShowRaw | boolean | praw |
-| plotConfidenceBand | boolean | pci |
-| plotFacetDirection | select | pfd |
-| flightSeries | text | cfs |
-| flightHeight | number | cfh |
-| flightLookAhead | number | cfla |
-| flightBank | number | cfb |
-| flightFov | number | cff |
-| sceneLayout | select | sly |
-| sceneHighlight | text | shl |
-| scenePose | select | spo |
-| cameraAzimuth | number | caz |
-| cameraElevation | number | cel |
-| cameraProjection | select | cpr |
-| sceneView | vector | svw |
-| sceneFraming | select | sfr |
-| sceneStage | select | sst |
-| sceneMaterial | select | mat |
-| sceneRoughness | number | rou |
-| sceneMetalness | number | met |
-| sceneShadows | boolean | s3s |
-| hasHeader | boolean | hh |
-| delimiter | select | dl |
-| transpose | boolean | tp |
-| labelColumn | text | lc |
-| seriesColumns | text | sc |
-| pivotColumn | text | pv |
-| zColumn | text | zc |
-| sizeColumn | text | szc |
-| annotations | longtext | an |
-| titleSize | number | tz |
-| titleWeight | number | tw |
-| titlePosition | select | tpo |
-| titleAlign | select | tal |
-| showValues | boolean | sv |
-| valueSize | number | vsz |
-| valueOffset | number | voff |
-| valueWeight | select | vw |
-| valueColor | color | vc |
-| labelSize | number | lz |
-| labelWeight | number | lb |
-| axisTitleSize | number | ats |
-| axisTitleWeight | select | atw |
-| axisTitleColor | color | atc |
-| showLegend | boolean | lg |
-| legendPosition | select | lp |
-| legendTextSize | number | lts |
-| legendSwatchSize | number | lss |
-| legendGap | number | lgp |
-| legendRadius | number | lrd |
-| legendMono | boolean | lmo |
-| legendBold | boolean | lbo |
-| legendItalic | boolean | lit |
-| legendColor | color | lgc |
-| palette | select | pl |
-| paletteSeed | color | pz |
-| paletteBlend | select | pb |
-| paletteBlendTo | color | p2 |
-| hueRoute | select | hr |
-| colorBy | select | cb |
-| barStyle | select | b3 |
-| pieStyle | select | p3 |
-| depth3d | number | dp |
-| shadow | select | sh |
-| differentiate | select | df |
-| colorOverrides | text | co |
-| transparentBg | boolean |  |
-| background | color | bg |
-| textColor | color | tc |
-| strokeWidth | number | ow |
-| strokeColor | color | oc |
-| palette1 | color | c1 |
-| palette2 | color | c2 |
-| palette3 | color | c3 |
-| palette4 | color | c4 |
-| palette5 | color | c5 |
-| palette6 | color | c6 |
-| stackMode | select | sm |
-| curve | select | cv |
-| showPoints | boolean | pt |
-| pointSize | number | ps |
-| sizeBy | select | sz |
-| lineWidth | number | lw |
-| fillOpacity | number | fo |
-| donutRadius | number | dr |
-| sliceGap | number | sg |
-| cornerRadius | number | cr |
-| barPadding | number | bp |
-| barGap | number | bpg |
-| barThickness | number | bt |
-| binCount | number | bc |
-| sort | select | so |
-| labelLayout | select | ll |
-| labelReserve | number | lr |
-| labelLines | number | ln |
-| yScaleType | select | ys |
-| yZero | boolean | yz |
-| yMax | number | ym |
-| showGrid | boolean | gd |
-| showAxes | boolean | ax |
-| tickCount | number | tk |
-| numberFormat | select | nf |
-| xTitle | text | xt |
-| yTitle | text | yt |
-| timeAxis | select | tax |
-| reference | longtext | rf |
-| trend | select | tr |
-| errorColumn | text | ec |
-| spotlight | boolean |  |
-| frameColumn | text | fc |
-| motionPreset | select | mp |
-| plotMotionPreset | select | psm |
-| animSpeed | number | as |
-| frameLabelShow | boolean | fl |
-| frameLabelSize | number | fls |
-| frameLabelWeight | select | flw |
-| frameLabelColor | color | flc |
-| frameLabelPos | select | flp |
-| animEase | select | ae |
-| animDirection | select | ad |
-| width | number |  |
-| height | number |  |
-
-Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
-
-Read [the declared examples](reference/examples.json) for reproducible starting inputs from this tool version.
-
-## Review
-
-Inspect the rendered result for clipping, readability and fidelity to the supplied content. Recheck the affected output after an edit. Return the editable source or link when the person will continue editing. Do not claim that validation proves visual quality.
-
-A skill supplies guidance only. The connection determines available operations and access. Confirm the tool and document identity before acting; preserve the open document's effective design system. Never infer live layer editing from this manifest.
+- Always set `data` (alias `d`) as clean CSV/TSV with a header row.
+- Set `heading` (alias `t`) and `subheading` (alias `st`) so every chart is
+  self-explanatory with units.
+- On the CLI, prefix colliding flags: `--input.width=` and `--input.height=`
+  (bare `--width=` / `--height=` control the export canvas).
+- Use `chartIntent` (alias `goal`: `compare`, `trend`, `composition`,
+  `distribution`, or `auto`) when unsure which chart form defends the data.
+- Keep `yZero: true` for bar charts so lengths encode magnitudes honestly.
