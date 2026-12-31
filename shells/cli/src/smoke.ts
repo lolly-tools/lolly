@@ -45,7 +45,7 @@ import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { createRuntime, loadTool, parseUrlState } from '@lolly/engine';
+import { createRuntime, UNATTENDED_INIT_WAIT_MS, loadTool, parseUrlState } from '@lolly/engine';
 import { NODE_FORMATS } from '@lolly-tools/node-shell/raster';
 import { needsBrowserTier } from '@lolly-tools/node-shell/browser-tier';
 import { isFileTransform } from '@lolly-tools/node-shell/transform-tool';
@@ -550,7 +550,7 @@ export async function renderHtmlHeadless(
   const executor = loose.sideloaded
     ? { hookExecutor: (await import('@lolly-tools/node-shell/hook-worker')).createNodeHookExecutor({ strict: true }) }
     : {};
-  const runtime = await createRuntime(tool, host, { ...(loose.values ?? {}), ...values } as typeof values, executor);
+  const runtime = await createRuntime(tool, host, { ...(loose.values ?? {}), ...values } as typeof values, { ...executor, initWaitMs: UNATTENDED_INIT_WAIT_MS });
 
   const canvas = dom.window.document.getElementById('canvas')!;
   await applyBrandVars(canvas, host);

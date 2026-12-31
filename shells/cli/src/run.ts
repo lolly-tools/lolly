@@ -23,7 +23,7 @@ import { checkPdfAccessibility } from '@lolly-tools/node-shell/pdf-a11y-node';
 import { isFileTransform } from '@lolly-tools/node-shell/transform-tool';
 import { withoutRecordedBrandPage } from '../../../engine/src/brand-page-address.ts';
 import { emfLiveTextRecords } from '../../../engine/src/emf.ts';
-import { colourRoleThemeAccents, assertMotionRequest, assertSampleRequest, sampleOutputFormat, buildExportMeta, designRecordWords, readFileDesignRecord, loadTool, createRuntime, canvasSizeOf, annotateTemplate, parseUrlState, parseSpots, parseArtworkFinish, serializeArtworkFinish, serializeUrlState, serializeHdr, expandQuery, frameFilterApplies, embedC2pa, extractC2paStore, pdfWithoutCredential, C2PA_FORMATS, c2paDefaultOn, imprintDefaultOn, isImprintFormat, IMPRINT_FORMATS, normalizeLang, parseDataRows, parseTableText, hasEncryptedState, unpackEncrypted, ENC_PARAM, RESERVED, parseRateCard, isRateCardError, validateRateCard, sfntKind, storeZip, readXlsx, listXlsxSheets, rowsToCsv } from '@lolly/engine';
+import { colourRoleThemeAccents, assertMotionRequest, assertSampleRequest, sampleOutputFormat, buildExportMeta, designRecordWords, readFileDesignRecord, loadTool, createRuntime, UNATTENDED_INIT_WAIT_MS, canvasSizeOf, annotateTemplate, parseUrlState, parseSpots, parseArtworkFinish, serializeArtworkFinish, serializeUrlState, serializeHdr, expandQuery, frameFilterApplies, embedC2pa, extractC2paStore, pdfWithoutCredential, C2PA_FORMATS, c2paDefaultOn, imprintDefaultOn, isImprintFormat, IMPRINT_FORMATS, normalizeLang, parseDataRows, parseTableText, hasEncryptedState, unpackEncrypted, ENC_PARAM, RESERVED, parseRateCard, isRateCardError, validateRateCard, sfntKind, storeZip, readXlsx, listXlsxSheets, rowsToCsv } from '@lolly/engine';
 import { createHash } from 'node:crypto';
 import type { Lang, PlacedPictures } from '@lolly/engine';
 import type { InputValue } from '../../../engine/src/inputs.ts';
@@ -1213,9 +1213,15 @@ async function runToolCliCandidate({ onTextReport, requestedSize, toolId, inputV
     const { sizeFrame } = await import('./size-sets.ts');
     slide = sizeFrame(tool.manifest, values as Record<string, unknown>, requestedSize, format ?? paramFormat ?? formatFromOutput(outputPath ?? '', tool.manifest.render.formats) ?? tool.manifest.render.formats[0]!, slide);
   }
+  // A tool that asks for more time to open gets it when this process draws the file. A picture
+  // or a PDF for the browser tier opens the tool again there, and that wait is the one that counts.
+  const formats = tool.manifest.render.formats;
+  const asked = resolveJpegSynonym(format ?? paramFormat ?? formatFromOutput(outputPath ?? '', formats) ?? formats[0]!, formats);
+  const drawnHere = NODE_FORMATS.includes(asked) || resvgTool.browserFree || isOn(params['allow-browser-free']);
   // Fixed artboards own their size. Other tools receive the requested canvas in CSS pixels.
   const runtime = await createRuntime(tool, host, values, {
     ...hookExecutorOpts(), tokenSelection: parsedUrl.tokenSelection, communication: parsedUrl.communication, member: parsedUrl.member, canvasSize: fixedArtboards ? null : canvasSizeOf(width, height, unit ?? 'px'),
+    ...(drawnHere ? { initWaitMs: UNATTENDED_INIT_WAIT_MS } : {}),
   });
   const reportedNotices = new Set<string>();
   reportInputNotices(runtime, reportedNotices);

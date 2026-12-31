@@ -259,6 +259,17 @@ export const HOOK_BUDGET_MS = {
   exportStill: 10000,
 };
 
+/**
+ * How long a render nobody is watching may wait for an onInit that asks for more time
+ * (v1.415): a command line, an agent, a link that exports, a batch. Shells pass it as
+ * `createRuntime`'s `initWaitMs`. A hook that never asks still gets
+ * `HOOK_BUDGET_MS.onInit`, so a stalled fetch holds a render no longer than before.
+ */
+export const UNATTENDED_INIT_WAIT_MS = 60000;
+/** The same for a tool composed into another one, which has `COMPOSE_TIMEOUT_MS` for
+ *  its whole render: what is left goes to drawing the file. */
+export const COMPOSED_INIT_WAIT_MS = 7000;
+
 /** Options for an intermediate patch (v1.228). */
 export interface HookReportOpts {
   /**
@@ -271,6 +282,10 @@ export interface HookReportOpts {
 }
 /** Publish an intermediate onInit/onInput patch. Ignored after a newer run. */
 export type HookReport = (patch: Record<string, unknown>, opts?: HookReportOpts) => void;
+
+/** Ask the host to wait up to `ms` for this onInit run, counted from its start.
+ *  Answers with the time it will wait. See `HookContext.extend`. */
+export type HookExtend = (ms: number) => number;
 
 /** The lifecycle context every hook receives. */
 export type RuntimeViewState = Readonly<Record<string, InputValue>>;
@@ -287,6 +302,10 @@ interface HookContext {
   host: HostV1;
   /** Publish an intermediate onInit/onInput patch. Ignored after a newer run. */
   report?: HookReport;
+  /** onInit only (v1.415): ask for more time than `HOOK_BUDGET_MS.onInit`. The answer is
+   *  what this host gives, never less than that default and never more than its own
+   *  `initWaitMs`. A hook with heavy work plans by the answer. Absent in a worker. */
+  extend?: HookExtend;
   /** onInit only (v1.228): this view shows reported patches as they arrive and opens on
    *  a `ready` one (createRuntime's `progressiveInit`). Without it nobody is watching,
    *  so a partial render is wasted work. */
@@ -702,6 +721,10 @@ export async function createRuntime(
      *  arrives. For an interactive view only. A render, an export or a script must
      *  leave it off, or it would deliver half a document. */
     progressiveInit?: boolean;
+    /** The longest this mount waits for an onInit that asks for more time, in ms (v1.415).
+     *  Absent, asking changes nothing. `UNATTENDED_INIT_WAIT_MS` for a render nobody is
+     *  watching, where giving up early only makes a poorer file. */
+    initWaitMs?: number;
     tokenSelection?: Record<string, string>;
     communication?: string | null;
     member?: string | null;
@@ -964,13 +987,19 @@ export async function createRuntime(
   };
   function invokeHook(
     name: keyof typeof HOOK_BUDGET_MS,
-    invoke: (report?: HookReport) => unknown,
+    invoke: (report?: HookReport, extend?: HookExtend) => unknown,
     onLate?: (patch: unknown) => void,
     // v1.228: a `ready` report ends the wait (see HookReportOpts). onInit only, and
     // only for a runtime created with `progressiveInit`.
     honourReady = false,
   ): { sync: true; value: unknown } | { sync: false; promise: Promise<unknown> } {
-    const budget = HOOK_BUDGET_MS[name];
+    let budget = HOOK_BUDGET_MS[name];
+    // v1.415: onInit may ask for more, up to what this mount allows.
+    const extend: HookExtend | undefined = name === 'onInit' ? (ms) => {
+      const most = Number.isFinite(opts.initWaitMs) ? opts.initWaitMs! : 0;
+      if (Number.isFinite(ms)) budget = Math.max(budget, Math.min(ms, most));
+      return budget;
+    } : undefined;
     const started = Date.now();
     // Every onInit/onInput invocation - sync or async - supersedes earlier
     // pending late patches; a sync run that skipped the bump would let a stale
@@ -987,7 +1016,7 @@ export async function createRuntime(
     if (onLate) outstandingSeq = seq;
     let out: unknown;
     try {
-      out = invoke(report);
+      out = invoke(report, extend);
     } catch (error) {
       if (onLate) noteLanded(seq);
       throw error;
@@ -1005,7 +1034,7 @@ export async function createRuntime(
       return onLate && seq !== hookRunSeq ? null : patch;
     }, error => { finished = true; throw error; });
     if (onLate) void p.then(() => noteLanded(seq), () => noteLanded(seq));
-    if (!onLate) return { sync: false, promise: withTimeout(p, budget, tool.manifest.id) };
+    if (!onLate) return { sync: false, promise: withTimeout(p, () => budget, tool.manifest.id) };
     // Keep listening for the real result once the caller has stopped waiting.
     const applyWhenDone = (): void => {
       p.then((patch) => {
@@ -1014,7 +1043,7 @@ export async function createRuntime(
         onLate(patch);
       }, () => { /* the timeout already told the story */ });
     };
-    const promise = Promise.race([withTimeout(p, budget, tool.manifest.id), ready]).then((patch) => {
+    const promise = Promise.race([withTimeout(p, () => budget, tool.manifest.id), ready]).then((patch) => {
       // Ready before done: what the hook reported is already merged, and the rest
       // arrives through the same late path a budget overrun takes, without the error.
       if (patch !== 'ready') return patch;
@@ -1030,7 +1059,7 @@ export async function createRuntime(
   }
   function runHook(
     name: keyof typeof HOOK_BUDGET_MS,
-    invoke: (report?: HookReport) => unknown,
+    invoke: (report?: HookReport, extend?: HookExtend) => unknown,
     onLate?: (patch: unknown) => void,
     honourReady = false,
   ): Promise<unknown> {
@@ -1087,7 +1116,7 @@ export async function createRuntime(
     if (onInit) {
       try {
         const progressive = opts.progressiveInit === true;
-        const patch = await runHook('onInit', report => onInit({ model: modelForHooks(model), view: viewState, lang: hookLang, canvasSize, host, report, ...(progressive ? { progressive } : {}) }), applyLatePatch, progressive);
+        const patch = await runHook('onInit', (report, extend) => onInit({ model: modelForHooks(model), view: viewState, lang: hookLang, canvasSize, host, report, extend, ...(progressive ? { progressive } : {}) }), applyLatePatch, progressive);
         if (patch) ({ model, extras } = mergePatch(model, extras, patch, inputIds));
       } catch (e) {
         // Record the failure (not just log it) so the shell can show a canvas-error
@@ -3471,9 +3500,20 @@ export const inRealmHookExecutor: HookExecutor = loadHooks;
 // parent's first paint. On timeout the resolve rejects → the slot is dropped.
 const COMPOSE_TIMEOUT_MS = 10000;
 
-function withTimeout<T>(promise: Promise<T> | T, ms: number, toolId: string): Promise<T> {
+function withTimeout<T>(promise: Promise<T> | T, ms: number | (() => number), toolId: string): Promise<T> {
+  const limit = typeof ms === 'function' ? ms : () => ms;
   return new Promise((resolve, reject) => {
-    const t = setTimeout(() => reject(new Error(`timed out after ${ms}ms (${toolId})`)), ms);
+    const from = Date.now();
+    let t: ReturnType<typeof setTimeout>;
+    // A limit that moved while the clock ran is waited out before giving up.
+    const arm = (left: number): void => {
+      t = setTimeout(() => {
+        const more = limit() - (Date.now() - from);
+        if (more > 0) arm(more);
+        else reject(new Error(`timed out after ${limit()}ms (${toolId})`));
+      }, left);
+    };
+    arm(limit());
     Promise.resolve(promise).then(
       v => { clearTimeout(t); resolve(v); },
       (e: unknown) => { clearTimeout(t); reject(e); },

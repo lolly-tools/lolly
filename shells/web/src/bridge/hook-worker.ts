@@ -284,7 +284,8 @@ function tokenFollower(runId: number, host: HostV1, initial: unknown): { follow:
 const FOLLOWS_TOKENS: ReadonlySet<WorkerHookName> = new Set(['onInit', 'onInput', 'exportFile']);
 
 /** Run one hook in the worker: strip the (non-serializable) host from ctx - the
- *  worker supplies its own proxy - and await the patch. */
+ *  worker supplies its own proxy - and await the patch. `extend` stays behind too: this
+ *  executor stops a hook at its own limit, so asking for longer would promise too much. */
 function invokeInWorker(runId: number, name: WorkerHookName, ctx: unknown): Promise<unknown> {
   if (!mounts.has(runId)) {
     return Promise.reject(new HookIsolationUnavailableError('hook Worker mount is no longer available'));
@@ -295,7 +296,7 @@ function invokeInWorker(runId: number, name: WorkerHookName, ctx: unknown): Prom
   }
   const callId = ++callSeq;
   const key = `${runId}:${callId}`;
-  const { host: _omit, report, ...rest } = (ctx ?? {}) as Record<string, unknown> & {
+  const { host: _omit, extend: _stay, report, ...rest } = (ctx ?? {}) as Record<string, unknown> & {
     host?: unknown; report?: (patch: Record<string, unknown>, opts?: { ready?: boolean }) => void;
   };
   // An onFrame ctx carries `frame.data` (a Uint8ClampedArray); it crosses by

@@ -32,7 +32,7 @@ export { validateManifest, validateRateCard } from './validate.ts';
 export { parseProviderRef, isProviderRef } from './asset-provider.ts';
 export { DOCUMENT_API_VERSION, compileDocument, validateDocument, documentSchema, inspectDocument, diffDocuments, diffDocumentSources, measureDocument, optimizeDocument, packageDocument, compile, validate, inspect, diff, measure, optimize, package, render } from './document-api.ts';
 export type { CompiledDocument, DocumentInspection, DocumentDiff, DocumentSourceInput, DocumentSourceDiff, BlocksSourceDiff, BlockRowFieldDiff, DocumentMeasurement } from './document-api.ts';
-export { createRuntime, HOOK_BUDGET_MS, inRealmHookExecutor } from './runtime.ts';
+export { createRuntime, HOOK_BUDGET_MS, UNATTENDED_INIT_WAIT_MS, COMPOSED_INIT_WAIT_MS, inRealmHookExecutor } from './runtime.ts';
 export { readToolDefaults } from './tool-defaults.ts';
 export type { ToolDefaultsReading } from './tool-defaults.ts';
 export {

@@ -20,7 +20,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { createRuntime, HOOK_BUDGET_MS } from '../engine/src/runtime.ts';
+import { createRuntime, HOOK_BUDGET_MS, UNATTENDED_INIT_WAIT_MS, COMPOSED_INIT_WAIT_MS } from '../engine/src/runtime.ts';
 
 const DEFAULT_BUDGETS = { ...HOOK_BUDGET_MS };
 function setBudgets(over: Partial<typeof HOOK_BUDGET_MS> = {}) {
@@ -542,4 +542,68 @@ test('non-text input change skips root.textContent scan in applyEmojiToDom', asy
   await rt.applyEmojiToDom(fakeNode);
   assert.equal(reads, 2, 'text input change re-scans textContent');
   rt.destroy();
+});
+
+// ─── ctx.extend (v1.415): a hook that asks for more time to open ────────────────
+
+const asking = (ms: number, body: string) => `function onInit({ extend }) { globalThis.__lollyGiven = extend(${ms}); ${body} }`;
+
+test('extend: a patient host waits for an onInit that asked, and the result is there when creation ends', async () => {
+  try {
+    setBudgets({ onInit: 20 });
+    const { host, logs } = logHost();
+    const tool = toolWith({ onInit: true }, asking(5000, "return new Promise((r) => setTimeout(() => r({ note: 'all of it' }), 90));"));
+    const rt = await createRuntime(tool, host, {}, { initWaitMs: 1000 });
+    assert.equal((globalThis as any).__lollyGiven, 1000, 'the answer is what this host gives, not what was asked');
+    assert.equal(rt.getHydrated(), '<b>hi</b><i>all of it</i>');
+    assert.deepEqual(rt.hookErrors, []);
+    assert.ok(!logs.some((l) => /timed out/.test(l)), logs.join(' | '));
+    rt.destroy();
+  } finally { setBudgets(); delete (globalThis as any).__lollyGiven; }
+});
+
+test('extend: without initWaitMs, and for less than the usual wait, asking changes nothing', async () => {
+  try {
+    setBudgets({ onInit: 20 });
+    const { host, logs } = logHost();
+    const slow = "return new Promise((r) => setTimeout(() => r({ note: 'late' }), 80));";
+    const rt = await createRuntime(toolWith({ onInit: true }, asking(5000, slow)), host);
+    assert.equal((globalThis as any).__lollyGiven, 20);
+    assert.equal(rt.getHydrated(), '<b>hi</b><i></i>', 'timed out as before');
+    assert.ok(logs.some((l) => /onInit timed out after 20ms/.test(l)), logs.join(' | '));
+    await rt.whenSettled();
+    assert.equal(rt.getHydrated(), '<b>hi</b><i>late</i>', 'and healed as before');
+    rt.destroy();
+    const less = await createRuntime(toolWith({ onInit: true }, asking(1, "return { note: 'quick' };")), host, {}, { initWaitMs: 1000 });
+    assert.equal((globalThis as any).__lollyGiven, 20, 'never less than the usual wait');
+    less.destroy();
+  } finally { setBudgets(); delete (globalThis as any).__lollyGiven; }
+});
+
+test('extend: the longer wait still ends, and a hook that never asks is timed as usual on a patient host', async () => {
+  try {
+    setBudgets({ onInit: 20 });
+    const { host, logs } = logHost();
+    const never = 'return new Promise(() => {});';
+    let from = Date.now();
+    const asked = await createRuntime(toolWith({ onInit: true }, asking(5000, never)), host, {}, { initWaitMs: 120 });
+    assert.ok(Date.now() - from >= 110, 'waited what it promised');
+    assert.ok(logs.some((l) => /onInit timed out after 120ms/.test(l)), logs.join(' | '));
+    asked.destroy();
+    from = Date.now();
+    const silent = await createRuntime(toolWith({ onInit: true }, `function onInit() { ${never} }`), host, {}, { initWaitMs: 5000 });
+    assert.ok(Date.now() - from < 1000, 'a stalled hook that did not ask holds nothing up');
+    assert.ok(logs.some((l) => /onInit timed out after 20ms/.test(l)), logs.join(' | '));
+    silent.destroy();
+  } finally { setBudgets(); delete (globalThis as any).__lollyGiven; }
+});
+
+test('extend: only onInit gets it, and a composed tool is given less than its render may take', async () => {
+  const { host } = logHost();
+  const rt = await createRuntime(toolWith({ onInit: true, onInput: true }, `function onInit() {} function onInput(ctx) { return { note: typeof ctx.extend }; }`), host, {}, { initWaitMs: 1000 });
+  await rt.setInput('msg', 'ho');
+  assert.equal(rt.getHydrated(), '<b>ho</b><i>undefined</i>');
+  rt.destroy();
+  assert.ok(COMPOSED_INIT_WAIT_MS < 10_000 && COMPOSED_INIT_WAIT_MS > DEFAULT_BUDGETS.onInit, 'under COMPOSE_TIMEOUT_MS');
+  assert.ok(UNATTENDED_INIT_WAIT_MS > COMPOSED_INIT_WAIT_MS);
 });

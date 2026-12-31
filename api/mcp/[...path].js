@@ -6782,7 +6782,7 @@ var ENGINE_VERSION;
 var init_version = __esm({
   "engine/src/version.ts"() {
     "use strict";
-    ENGINE_VERSION = "1.414.0";
+    ENGINE_VERSION = "1.415.0";
   }
 });
 
@@ -59303,7 +59303,12 @@ async function createRuntime(tool, host, initialState = {}, opts = {}) {
     }, 0);
   };
   function invokeHook(name, invoke, onLate, honourReady = false) {
-    const budget3 = HOOK_BUDGET_MS[name];
+    let budget3 = HOOK_BUDGET_MS[name];
+    const extend = name === "onInit" ? (ms) => {
+      const most = Number.isFinite(opts.initWaitMs) ? opts.initWaitMs : 0;
+      if (Number.isFinite(ms)) budget3 = Math.max(budget3, Math.min(ms, most));
+      return budget3;
+    } : void 0;
     const started = Date.now();
     const seq = onLate ? ++hookRunSeq : 0;
     let finished = false;
@@ -59319,7 +59324,7 @@ async function createRuntime(tool, host, initialState = {}, opts = {}) {
     if (onLate) outstandingSeq = seq;
     let out;
     try {
-      out = invoke(report4);
+      out = invoke(report4, extend);
     } catch (error2) {
       if (onLate) noteLanded(seq);
       throw error2;
@@ -59340,7 +59345,7 @@ async function createRuntime(tool, host, initialState = {}, opts = {}) {
       throw error2;
     });
     if (onLate) void p.then(() => noteLanded(seq), () => noteLanded(seq));
-    if (!onLate) return { sync: false, promise: withTimeout2(p, budget3, tool.manifest.id) };
+    if (!onLate) return { sync: false, promise: withTimeout2(p, () => budget3, tool.manifest.id) };
     const applyWhenDone = () => {
       p.then((patch) => {
         if (seq !== hookRunSeq || !patch) return;
@@ -59349,7 +59354,7 @@ async function createRuntime(tool, host, initialState = {}, opts = {}) {
       }, () => {
       });
     };
-    const promise = Promise.race([withTimeout2(p, budget3, tool.manifest.id), ready]).then((patch) => {
+    const promise = Promise.race([withTimeout2(p, () => budget3, tool.manifest.id), ready]).then((patch) => {
       if (patch !== "ready") return patch;
       applyWhenDone();
       return null;
@@ -59397,7 +59402,7 @@ async function createRuntime(tool, host, initialState = {}, opts = {}) {
     if (onInit) {
       try {
         const progressive = opts.progressiveInit === true;
-        const patch = await runHook("onInit", (report4) => onInit({ model: modelForHooks(model2), view: viewState, lang: hookLang, canvasSize, host, report: report4, ...progressive ? { progressive } : {} }), applyLatePatch, progressive);
+        const patch = await runHook("onInit", (report4, extend) => onInit({ model: modelForHooks(model2), view: viewState, lang: hookLang, canvasSize, host, report: report4, extend, ...progressive ? { progressive } : {} }), applyLatePatch, progressive);
         if (patch) ({ model: model2, extras } = mergePatch(model2, extras, patch, inputIds));
       } catch (e) {
         hookErrors.push({ hook: "onInit", message: e.message });
@@ -61253,8 +61258,18 @@ async function loadHooks(tool, host) {
   };
 }
 function withTimeout2(promise, ms, toolId) {
+  const limit3 = typeof ms === "function" ? ms : () => ms;
   return new Promise((resolve9, reject) => {
-    const t = setTimeout(() => reject(new Error(`timed out after ${ms}ms (${toolId})`)), ms);
+    const from = Date.now();
+    let t;
+    const arm = (left) => {
+      t = setTimeout(() => {
+        const more = limit3() - (Date.now() - from);
+        if (more > 0) arm(more);
+        else reject(new Error(`timed out after ${limit3()}ms (${toolId})`));
+      }, left);
+    };
+    arm(limit3());
     Promise.resolve(promise).then(
       (v) => {
         clearTimeout(t);
@@ -61303,7 +61318,7 @@ function mergePatchValues(model2, extras, patch, inputIds) {
   const newModel = hasModelPatch ? model2.map((input) => input.id in modelPatch ? { ...input, value: modelPatch[input.id] } : input) : model2;
   return { model: newModel, extras: newExtras };
 }
-var ExportHookError, HOOK_BUDGET_MS, TOKENS_CHANGED_INPUT_ID, CANVAS_SIZE_INPUT_ID, ALPHA_EXPORT_FORMATS, DATA_FORMATS, surfaceContexts, surfaceMembers, hookFactoryCache, inRealmHookExecutor, COMPOSE_TIMEOUT_MS2;
+var ExportHookError, HOOK_BUDGET_MS, UNATTENDED_INIT_WAIT_MS, COMPOSED_INIT_WAIT_MS, TOKENS_CHANGED_INPUT_ID, CANVAS_SIZE_INPUT_ID, ALPHA_EXPORT_FORMATS, DATA_FORMATS, surfaceContexts, surfaceMembers, hookFactoryCache, inRealmHookExecutor, COMPOSE_TIMEOUT_MS2;
 var init_runtime = __esm({
   "engine/src/runtime.ts"() {
     "use strict";
@@ -61355,6 +61370,8 @@ var init_runtime = __esm({
       exportFile: 1e4,
       exportStill: 1e4
     };
+    UNATTENDED_INIT_WAIT_MS = 6e4;
+    COMPOSED_INIT_WAIT_MS = 7e3;
     TOKENS_CHANGED_INPUT_ID = "__tokens";
     CANVAS_SIZE_INPUT_ID = "__canvasSize";
     ALPHA_EXPORT_FORMATS = /* @__PURE__ */ new Set(["jxl", "jxl-lossless", "png", "webp", "avif", "apng", "webp-anim", "gif"]);
@@ -181435,6 +181452,7 @@ __export(src_exports, {
   COLOUR_ROLE_ID: () => COLOUR_ROLE_ID,
   COLOUR_SLOTS: () => COLOUR_SLOTS,
   COLOUR_SLOT_READS: () => COLOUR_SLOT_READS,
+  COMPOSED_INIT_WAIT_MS: () => COMPOSED_INIT_WAIT_MS,
   COMPOSITE_SOURCE_TYPE: () => COMPOSITE_SOURCE_TYPE,
   CONNECTOR_ROUTE_STYLES: () => CONNECTOR_ROUTE_STYLES,
   CONTENTSEAL_DEFAULT_TAU: () => CONTENTSEAL_DEFAULT_TAU,
@@ -181901,6 +181919,7 @@ __export(src_exports, {
   TextMeasureError: () => TextMeasureError,
   TextSourceError: () => TextSourceError,
   ToolLoadError: () => ToolLoadError,
+  UNATTENDED_INIT_WAIT_MS: () => UNATTENDED_INIT_WAIT_MS,
   UNIQUE_CAP: () => UNIQUE_CAP,
   UNITS: () => UNITS,
   V2_BAND_SIZE: () => V2_BAND_SIZE,
@@ -213503,7 +213522,7 @@ function createNodeHookExecutor(opts = {}) {
     host.log("info", `hooks running in a worker thread (${init.declared.join(", ") || "none declared"})`, { toolId: tool.manifest.id });
     const invoke = (name, ctx) => {
       const callId = ++callSeq;
-      const { host: _omit, report: report4, ...rest2 } = ctx ?? {};
+      const { host: _omit, extend: _stay, report: report4, ...rest2 } = ctx ?? {};
       return new Promise((resolve9, reject) => {
         const budget3 = createHookBudget(NODE_WORKER_HOOK_BUDGET_MS[name], () => {
           if (!mount.invokes.has(callId)) return;
@@ -221251,7 +221270,8 @@ async function createCliBridge({ profile: profile2 = {}, dom, catalogAssets: cat
       const childTool = await loadTool(toolId, composeFetchFile);
       const childRuntime = await createRuntime(childTool, host, inputs, {
         composeStack: _stack,
-        canvasSize: canvasSizeOf(width, height, unit2 || "px")
+        canvasSize: canvasSizeOf(width, height, unit2 || "px"),
+        initWaitMs: COMPOSED_INIT_WAIT_MS
       });
       const el = w.document.createElement("div");
       el.innerHTML = childRuntime.getHydrated();
@@ -222016,13 +222036,15 @@ async function applyEmojiRequest(runtime, host, request3) {
   });
   return warnings;
 }
-async function mountAndDraw(dom, host, toolId, values, emoji, tokenSelection, canvasSize, communication, member) {
+var INIT_WAIT_MS = process.env.VERCEL ? 15e3 : UNATTENDED_INIT_WAIT_MS;
+async function mountAndDraw(dom, host, toolId, values, emoji, tokenSelection, canvasSize, communication, member, initWaitMs) {
   const tool = await loadToolCached(toolId);
   const runtime = await createRuntime(tool, host, values, {
     ...tokenSelection ? { tokenSelection } : {},
     ...canvasSize ? { canvasSize } : {},
     communication,
-    member
+    member,
+    ...initWaitMs ? { initWaitMs } : {}
   });
   const canvas = dom.window.document.getElementById("canvas");
   if (!canvas) throw new RenderError("render canvas missing");
@@ -222108,7 +222130,7 @@ function resolveEmojiSetName(named, sets) {
 }
 async function renderTierA(toolId, values, fmt6, opts, profile2, emoji, productionContract, tokenSelection, size = {}, communication, member) {
   return withHost(profile2, async (dom, host, run4) => {
-    const { runtime, canvas, warnings } = await mountAndDraw(dom, host, toolId, values, emoji, tokenSelection, size.canvas, communication, member);
+    const { runtime, canvas, warnings } = await mountAndDraw(dom, host, toolId, values, emoji, tokenSelection, size.canvas, communication, member, size.patient ? INIT_WAIT_MS : void 0);
     let resvg;
     if (size.admit) {
       const root3 = drawnRootSvg(canvas);
@@ -222622,7 +222644,7 @@ async function renderCandidate(toolId, query2, o = {}) {
     out = { ...await toBrowser(), mime: mimeForFormat2(deliveredFormat), tier: "B" };
   } else if (TIER_A.has(exportFmt) && !floatScene) {
     try {
-      const r5 = await renderTierA(toolId, values, exportFmt, exportOpts(merged), profile2, emoji, productionContract, st.tokenSelection, { canvas: canvasSize }, st.communication, st.member);
+      const r5 = await renderTierA(toolId, values, exportFmt, exportOpts(merged), profile2, emoji, productionContract, st.tokenSelection, { canvas: canvasSize, patient: true }, st.communication, st.member);
       placed2 = r5.ingredients;
       drawn3 = r5.drawn;
       evaluation = r5.rights;
@@ -222647,6 +222669,7 @@ async function renderCandidate(toolId, query2, o = {}) {
       const pxBoth = both ? targetPx(merged.height, merged.unit, merged.dpi) : void 0;
       const svg = await renderTierA(toolId, values, "svg", exportOpts({ ...merged, width: void 0, height: void 0, unit: "px" }), profile2, emoji, productionContract, st.tokenSelection, {
         canvas: canvasSize,
+        patient: toolAdmission(await loadToolCached(toolId)).browserFree,
         ...both ? { svg: { width: requested.width, height: requested.height } } : {},
         admit: { ...px3 ? { width: px3 } : {}, ...pxBoth ? { height: pxBoth } : {} }
       }, st.communication, st.member);

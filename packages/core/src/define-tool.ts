@@ -116,7 +116,15 @@ export interface ExportFileResult {
  * around export; `exportFile` is the on-device transform path (file in → bytes out).
  */
 export interface ToolHooks {
-  onInit?(ctx: HookContext): HookResult | Promise<HookResult>;
+  onInit?(ctx: HookContext & {
+    /**
+     * Ask the host to wait longer than five seconds for this run, up to `ms` counted
+     * from its start (engine 1.415). The answer is how long it will wait: a command
+     * line or an agent gives up to a minute, a view on screen keeps to five seconds.
+     * Absent on an older engine and in a worker, which also wait five seconds.
+     */
+    extend?(ms: number): number;
+  }): HookResult | Promise<HookResult>;
   onInput?(ctx: HookContext & { id: string; value: unknown }): HookResult | Promise<HookResult>;
   onFrame?(ctx: HookContext & { frame: MediaFrame }): void;
   onLevel?(ctx: HookContext & { level: AudioLevel }): void;
