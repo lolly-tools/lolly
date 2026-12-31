@@ -6,6 +6,10 @@ minors, never removed or signature-changed without a major bump.
 
 Moved verbatim from the comment block that used to live in `src/index.ts`.
 
+## 1.414.0
+
+- PowerPoint slides can arrive with Morph. A slide transition may be `morph`, and a rectangle may carry a `name`; PowerPoint moves shapes with the same `!!` name from one slide to the next. Readers without Morph get a fade. Files that use neither come out byte for byte as before.
+
 ## 1.413.0
 
 - Added `proposeEditChoices` for hosts that offer a fixed set of edits. It checks the document, tool, revision, field values and exact choices together. Multiple replacements can share a text input. The result needs review and normal validation before the host writes anything.

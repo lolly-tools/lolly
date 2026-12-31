@@ -1,0 +1,1515 @@
+{
+  "id": "deck-builder",
+  "name": "Deck",
+  "galleryArt": "render",
+  "description": "Make a slide deck in one of four designed looks, or place everything yourself. Edit on the slide, then export PowerPoint, PDF or a video with matching motion.",
+  "a11yLabel": "Slide deck with {{slideCount}} slides",
+  "version": "2.0.0",
+  "engineVersion": "^1.293.0",
+  "status": "community",
+  "category": "designer",
+  "tags": [
+    "deck",
+    "slides",
+    "presentation",
+    "editor",
+    "pptx",
+    "on-canvas"
+  ],
+  "render": {
+    "width": 1920,
+    "height": 1920,
+    "formats": [
+      "pptx",
+      "pdf",
+      "mp4",
+      "webm",
+      "gif",
+      "webp-anim"
+    ],
+    "actions": [
+      "download",
+      "save"
+    ],
+    "dims": true,
+    "printMarks": false,
+    "video": {
+      "wait": 0,
+      "duration": 6
+    },
+    "layout": "deck"
+  },
+  "hooks": {
+    "onInit": true,
+    "onInput": true,
+    "beforeExport": true,
+    "afterExport": true
+  },
+  "inputs": [
+    {
+      "id": "look",
+      "type": "select",
+      "label": "Look",
+      "default": "plain",
+      "options": [
+        {
+          "value": "plain",
+          "label": "Plain"
+        },
+        {
+          "value": "fields",
+          "label": "Fields"
+        },
+        {
+          "value": "editorial",
+          "label": "Editorial"
+        },
+        {
+          "value": "blocks",
+          "label": "Blocks"
+        },
+        {
+          "value": "spotlight",
+          "label": "Spotlight"
+        }
+      ],
+      "help": "Every slide is drawn as part of one set, in the colours of your design system. Plain keeps the simple layouts."
+    },
+    {
+      "id": "size",
+      "label": "Deck size",
+      "type": "select",
+      "default": "wide",
+      "help": "One size for the whole deck - PowerPoint gives every slide the same size. Override it in pixels in the export bar.",
+      "options": [
+        {
+          "value": "wide",
+          "label": "16:9 · 1920 × 1080",
+          "width": 1920,
+          "height": 1080,
+          "unit": "px"
+        },
+        {
+          "value": "classic",
+          "label": "4:3 · 1440 × 1080",
+          "width": 1440,
+          "height": 1080,
+          "unit": "px"
+        },
+        {
+          "value": "square",
+          "label": "1:1 · 1080 × 1080",
+          "width": 1080,
+          "height": 1080,
+          "unit": "px"
+        },
+        {
+          "value": "story",
+          "label": "9:16 · 1080 × 1920",
+          "width": 1080,
+          "height": 1920,
+          "unit": "px"
+        }
+      ]
+    },
+    {
+      "id": "transition",
+      "label": "Transition",
+      "type": "select",
+      "default": "none",
+      "section": "Animation",
+      "help": "With the look, colours travel from slide to slide and the words arrive in order. Video and GIF show all of the motion. PowerPoint gets fades and builds, and a PDF stays still.",
+      "options": [
+        {
+          "value": "none",
+          "label": "None (static)"
+        },
+        {
+          "value": "match",
+          "label": "With the look"
+        },
+        {
+          "value": "cut",
+          "label": "Cut"
+        },
+        {
+          "value": "fade",
+          "label": "Fade"
+        },
+        {
+          "value": "slide",
+          "label": "Slide"
+        },
+        {
+          "value": "zoom",
+          "label": "Zoom"
+        }
+      ]
+    },
+    {
+      "id": "transitionSpeed",
+      "label": "Transition length",
+      "type": "number",
+      "display": "slider",
+      "section": "Animation",
+      "min": 0.1,
+      "max": 1.5,
+      "step": 0.05,
+      "default": 0.5,
+      "help": "Seconds each slide takes to arrive. A fade takes the whole length; a slide or zoom glides over it while the opacity snaps in, which keeps GIF/MP4 exports crisp."
+    },
+    {
+      "id": "slideDuration",
+      "label": "Seconds per slide",
+      "type": "number",
+      "display": "slider",
+      "section": "Animation",
+      "min": 0.5,
+      "max": 20,
+      "step": 0.5,
+      "default": 3,
+      "help": "How long each slide holds before the next one arrives. This plus the transitions is the length of the exported clip."
+    },
+    {
+      "id": "loop",
+      "label": "Loop",
+      "type": "select",
+      "default": "loop",
+      "section": "Animation",
+      "help": "How many times the deck plays in the GIF/MP4.",
+      "options": [
+        {
+          "value": "loop",
+          "label": "Forever"
+        },
+        {
+          "value": "once",
+          "label": "Play once"
+        }
+      ]
+    },
+    {
+      "id": "focusSlide",
+      "section": "Animation",
+      "label": "Pause on slide",
+      "type": "number",
+      "display": "slider",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "default": 0,
+      "help": "0 plays the whole deck in the preview. Set a slide number to hold it there while you edit - exports still play."
+    },
+    {
+      "id": "theme",
+      "label": "Deck theme",
+      "type": "select",
+      "default": "auto",
+      "section": "Brand",
+      "help": "The deck's colour scheme, derived from the brand tokens. Each slide can override the colour scheme.",
+      "options": [
+        {
+          "value": "auto",
+          "label": "Brand (light)"
+        },
+        {
+          "value": "light",
+          "label": "Light"
+        },
+        {
+          "value": "dark",
+          "label": "Dark"
+        },
+        {
+          "value": "primary",
+          "label": "Primary"
+        },
+        {
+          "value": "accent",
+          "label": "Accent"
+        }
+      ]
+    },
+    {
+      "id": "pageNumbers",
+      "label": "Page numbers",
+      "type": "boolean",
+      "default": true,
+      "section": "Brand",
+      "help": "Show a slide number in the bottom-right of every slide."
+    },
+    {
+      "id": "brandLogo",
+      "label": "Brand logo",
+      "type": "boolean",
+      "default": true,
+      "section": "Brand",
+      "help": "Place the brand logo in the bottom-left of every slide, picking the light or dark variant to suit each background."
+    },
+    {
+      "id": "footerText",
+      "label": "Footer text",
+      "type": "text",
+      "default": "",
+      "section": "Brand",
+      "placeholder": "© 2026 Your Company · Confidential",
+      "help": "A small footer line (copyright, confidentiality) centred at the bottom of every slide, between the logo and the slide number."
+    },
+    {
+      "id": "fitText",
+      "label": "Shrink text to fit",
+      "type": "boolean",
+      "default": true,
+      "section": "Text and type",
+      "help": "When a slide's text outgrows the room it has, scale the whole text block down until it fits. Never grows text past its authored size, and any slide can override this setting."
+    },
+    {
+      "id": "typeControls",
+      "label": "Custom typography",
+      "type": "boolean",
+      "default": false,
+      "section": "Text and type",
+      "help": "Turn on per-element type controls. Pick an element chip to set its size, weight and brand font - applied across every slide (layout and freeform), on top of the automatic shrink-to-fit."
+    },
+    {
+      "id": "h1On",
+      "label": "H1",
+      "type": "boolean",
+      "display": "pill",
+      "default": false,
+      "section": "Text and type",
+      "showIf": {
+        "typeControls": true
+      },
+      "help": "Customise the slide title and any # heading."
+    },
+    {
+      "id": "h2On",
+      "label": "H2",
+      "type": "boolean",
+      "display": "pill",
+      "default": false,
+      "section": "Text and type",
+      "showIf": {
+        "typeControls": true
+      },
+      "help": "Customise ## subheadings."
+    },
+    {
+      "id": "h3On",
+      "label": "H3",
+      "type": "boolean",
+      "display": "pill",
+      "default": false,
+      "section": "Text and type",
+      "showIf": {
+        "typeControls": true
+      },
+      "help": "Customise ### subheadings."
+    },
+    {
+      "id": "ulOn",
+      "label": "Bullets",
+      "type": "boolean",
+      "display": "pill",
+      "default": false,
+      "section": "Text and type",
+      "showIf": {
+        "typeControls": true
+      },
+      "help": "Customise - bullet lists."
+    },
+    {
+      "id": "olOn",
+      "label": "Numbered",
+      "type": "boolean",
+      "display": "pill",
+      "default": false,
+      "section": "Text and type",
+      "showIf": {
+        "typeControls": true
+      },
+      "help": "Customise 1. numbered lists."
+    },
+    {
+      "id": "quoteOn",
+      "label": "Quote",
+      "type": "boolean",
+      "display": "pill",
+      "default": false,
+      "section": "Text and type",
+      "showIf": {
+        "typeControls": true
+      },
+      "help": "Customise > quoted blocks."
+    },
+    {
+      "id": "codeOn",
+      "label": "Code",
+      "type": "boolean",
+      "display": "pill",
+      "default": false,
+      "section": "Text and type",
+      "showIf": {
+        "typeControls": true
+      },
+      "help": "Customise fenced ``` code blocks and inline `code`."
+    },
+    {
+      "id": "tableOn",
+      "label": "Table",
+      "type": "boolean",
+      "display": "pill",
+      "default": false,
+      "section": "Text and type",
+      "showIf": {
+        "typeControls": true
+      },
+      "help": "Customise | pipe | tables |."
+    },
+    {
+      "id": "h1Size",
+      "label": "Heading 1 size",
+      "type": "number",
+      "display": "slider",
+      "section": "Text and type",
+      "min": 25,
+      "max": 300,
+      "step": 5,
+      "default": 100,
+      "showIf": {
+        "typeControls": true,
+        "h1On": true
+      },
+      "help": "Percent of the built-in size (100 = as authored). Applies to the slide title and any # heading."
+    },
+    {
+      "id": "h1Weight",
+      "label": "Heading 1 weight",
+      "type": "select",
+      "section": "Text and type",
+      "default": "",
+      "showIf": {
+        "typeControls": true,
+        "h1On": true
+      },
+      "help": "Font weight for the slide title and any # heading. Default keeps the built-in weight.",
+      "options": [
+        {
+          "value": "",
+          "label": "Default"
+        },
+        {
+          "value": "100",
+          "label": "Thin"
+        },
+        {
+          "value": "200",
+          "label": "Extra light"
+        },
+        {
+          "value": "300",
+          "label": "Light"
+        },
+        {
+          "value": "400",
+          "label": "Regular"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semibold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        },
+        {
+          "value": "800",
+          "label": "Extra bold"
+        },
+        {
+          "value": "900",
+          "label": "Black"
+        }
+      ]
+    },
+    {
+      "id": "h1Font",
+      "label": "Heading 1 font",
+      "type": "select",
+      "section": "Text and type",
+      "default": "",
+      "brandFonts": true,
+      "showIf": {
+        "typeControls": true,
+        "h1On": true
+      },
+      "help": "Brand font for the slide title and any # heading. Brand default keeps the deck's font. The list fills with the fonts in the brand's type kit.",
+      "options": [
+        {
+          "value": "",
+          "label": "Brand default"
+        }
+      ]
+    },
+    {
+      "id": "h2Size",
+      "label": "Heading 2 size",
+      "type": "number",
+      "display": "slider",
+      "section": "Text and type",
+      "min": 25,
+      "max": 300,
+      "step": 5,
+      "default": 100,
+      "showIf": {
+        "typeControls": true,
+        "h2On": true
+      },
+      "help": "Percent of the built-in size (100 = as authored). Applies to ## subheadings."
+    },
+    {
+      "id": "h2Weight",
+      "label": "Heading 2 weight",
+      "type": "select",
+      "section": "Text and type",
+      "default": "",
+      "showIf": {
+        "typeControls": true,
+        "h2On": true
+      },
+      "help": "Font weight for ## subheadings. Default keeps the built-in weight.",
+      "options": [
+        {
+          "value": "",
+          "label": "Default"
+        },
+        {
+          "value": "100",
+          "label": "Thin"
+        },
+        {
+          "value": "200",
+          "label": "Extra light"
+        },
+        {
+          "value": "300",
+          "label": "Light"
+        },
+        {
+          "value": "400",
+          "label": "Regular"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semibold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        },
+        {
+          "value": "800",
+          "label": "Extra bold"
+        },
+        {
+          "value": "900",
+          "label": "Black"
+        }
+      ]
+    },
+    {
+      "id": "h2Font",
+      "label": "Heading 2 font",
+      "type": "select",
+      "section": "Text and type",
+      "default": "",
+      "brandFonts": true,
+      "showIf": {
+        "typeControls": true,
+        "h2On": true
+      },
+      "help": "Brand font for ## subheadings. Brand default keeps the deck's font. The list fills with the fonts in the brand's type kit.",
+      "options": [
+        {
+          "value": "",
+          "label": "Brand default"
+        }
+      ]
+    },
+    {
+      "id": "h3Size",
+      "label": "Heading 3 size",
+      "type": "number",
+      "display": "slider",
+      "section": "Text and type",
+      "min": 25,
+      "max": 300,
+      "step": 5,
+      "default": 100,
+      "showIf": {
+        "typeControls": true,
+        "h3On": true
+      },
+      "help": "Percent of the built-in size (100 = as authored). Applies to ### subheadings."
+    },
+    {
+      "id": "h3Weight",
+      "label": "Heading 3 weight",
+      "type": "select",
+      "section": "Text and type",
+      "default": "",
+      "showIf": {
+        "typeControls": true,
+        "h3On": true
+      },
+      "help": "Font weight for ### subheadings. Default keeps the built-in weight.",
+      "options": [
+        {
+          "value": "",
+          "label": "Default"
+        },
+        {
+          "value": "100",
+          "label": "Thin"
+        },
+        {
+          "value": "200",
+          "label": "Extra light"
+        },
+        {
+          "value": "300",
+          "label": "Light"
+        },
+        {
+          "value": "400",
+          "label": "Regular"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semibold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        },
+        {
+          "value": "800",
+          "label": "Extra bold"
+        },
+        {
+          "value": "900",
+          "label": "Black"
+        }
+      ]
+    },
+    {
+      "id": "h3Font",
+      "label": "Heading 3 font",
+      "type": "select",
+      "section": "Text and type",
+      "default": "",
+      "brandFonts": true,
+      "showIf": {
+        "typeControls": true,
+        "h3On": true
+      },
+      "help": "Brand font for ### subheadings. Brand default keeps the deck's font. The list fills with the fonts in the brand's type kit.",
+      "options": [
+        {
+          "value": "",
+          "label": "Brand default"
+        }
+      ]
+    },
+    {
+      "id": "ulSize",
+      "label": "Bulleted list size",
+      "type": "number",
+      "display": "slider",
+      "section": "Text and type",
+      "min": 25,
+      "max": 300,
+      "step": 5,
+      "default": 100,
+      "showIf": {
+        "typeControls": true,
+        "ulOn": true
+      },
+      "help": "Percent of the built-in size (100 = as authored). Applies to - bullet lists."
+    },
+    {
+      "id": "ulWeight",
+      "label": "Bulleted list weight",
+      "type": "select",
+      "section": "Text and type",
+      "default": "",
+      "showIf": {
+        "typeControls": true,
+        "ulOn": true
+      },
+      "help": "Font weight for - bullet lists. Default keeps the built-in weight.",
+      "options": [
+        {
+          "value": "",
+          "label": "Default"
+        },
+        {
+          "value": "100",
+          "label": "Thin"
+        },
+        {
+          "value": "200",
+          "label": "Extra light"
+        },
+        {
+          "value": "300",
+          "label": "Light"
+        },
+        {
+          "value": "400",
+          "label": "Regular"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semibold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        },
+        {
+          "value": "800",
+          "label": "Extra bold"
+        },
+        {
+          "value": "900",
+          "label": "Black"
+        }
+      ]
+    },
+    {
+      "id": "ulFont",
+      "label": "Bulleted list font",
+      "type": "select",
+      "section": "Text and type",
+      "default": "",
+      "brandFonts": true,
+      "showIf": {
+        "typeControls": true,
+        "ulOn": true
+      },
+      "help": "Brand font for - bullet lists. Brand default keeps the deck's font. The list fills with the fonts in the brand's type kit.",
+      "options": [
+        {
+          "value": "",
+          "label": "Brand default"
+        }
+      ]
+    },
+    {
+      "id": "olSize",
+      "label": "Numbered list size",
+      "type": "number",
+      "display": "slider",
+      "section": "Text and type",
+      "min": 25,
+      "max": 300,
+      "step": 5,
+      "default": 100,
+      "showIf": {
+        "typeControls": true,
+        "olOn": true
+      },
+      "help": "Percent of the built-in size (100 = as authored). Applies to 1. numbered lists."
+    },
+    {
+      "id": "olWeight",
+      "label": "Numbered list weight",
+      "type": "select",
+      "section": "Text and type",
+      "default": "",
+      "showIf": {
+        "typeControls": true,
+        "olOn": true
+      },
+      "help": "Font weight for 1. numbered lists. Default keeps the built-in weight.",
+      "options": [
+        {
+          "value": "",
+          "label": "Default"
+        },
+        {
+          "value": "100",
+          "label": "Thin"
+        },
+        {
+          "value": "200",
+          "label": "Extra light"
+        },
+        {
+          "value": "300",
+          "label": "Light"
+        },
+        {
+          "value": "400",
+          "label": "Regular"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semibold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        },
+        {
+          "value": "800",
+          "label": "Extra bold"
+        },
+        {
+          "value": "900",
+          "label": "Black"
+        }
+      ]
+    },
+    {
+      "id": "olFont",
+      "label": "Numbered list font",
+      "type": "select",
+      "section": "Text and type",
+      "default": "",
+      "brandFonts": true,
+      "showIf": {
+        "typeControls": true,
+        "olOn": true
+      },
+      "help": "Brand font for 1. numbered lists. Brand default keeps the deck's font. The list fills with the fonts in the brand's type kit.",
+      "options": [
+        {
+          "value": "",
+          "label": "Brand default"
+        }
+      ]
+    },
+    {
+      "id": "quoteSize",
+      "label": "Blockquote size",
+      "type": "number",
+      "display": "slider",
+      "section": "Text and type",
+      "min": 25,
+      "max": 300,
+      "step": 5,
+      "default": 100,
+      "showIf": {
+        "typeControls": true,
+        "quoteOn": true
+      },
+      "help": "Percent of the built-in size (100 = as authored). Applies to > quoted blocks."
+    },
+    {
+      "id": "quoteWeight",
+      "label": "Blockquote weight",
+      "type": "select",
+      "section": "Text and type",
+      "default": "",
+      "showIf": {
+        "typeControls": true,
+        "quoteOn": true
+      },
+      "help": "Font weight for > quoted blocks. Default keeps the built-in weight.",
+      "options": [
+        {
+          "value": "",
+          "label": "Default"
+        },
+        {
+          "value": "100",
+          "label": "Thin"
+        },
+        {
+          "value": "200",
+          "label": "Extra light"
+        },
+        {
+          "value": "300",
+          "label": "Light"
+        },
+        {
+          "value": "400",
+          "label": "Regular"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semibold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        },
+        {
+          "value": "800",
+          "label": "Extra bold"
+        },
+        {
+          "value": "900",
+          "label": "Black"
+        }
+      ]
+    },
+    {
+      "id": "quoteFont",
+      "label": "Blockquote font",
+      "type": "select",
+      "section": "Text and type",
+      "default": "",
+      "brandFonts": true,
+      "showIf": {
+        "typeControls": true,
+        "quoteOn": true
+      },
+      "help": "Brand font for > quoted blocks. Brand default keeps the deck's font. The list fills with the fonts in the brand's type kit.",
+      "options": [
+        {
+          "value": "",
+          "label": "Brand default"
+        }
+      ]
+    },
+    {
+      "id": "codeSize",
+      "label": "Code size",
+      "type": "number",
+      "display": "slider",
+      "section": "Text and type",
+      "min": 25,
+      "max": 300,
+      "step": 5,
+      "default": 100,
+      "showIf": {
+        "typeControls": true,
+        "codeOn": true
+      },
+      "help": "Percent of the built-in size (100 = as authored). Applies to fenced ``` code blocks and inline `code`."
+    },
+    {
+      "id": "codeWeight",
+      "label": "Code weight",
+      "type": "select",
+      "section": "Text and type",
+      "default": "",
+      "showIf": {
+        "typeControls": true,
+        "codeOn": true
+      },
+      "help": "Font weight for fenced ``` code blocks and inline `code`. Default keeps the built-in weight.",
+      "options": [
+        {
+          "value": "",
+          "label": "Default"
+        },
+        {
+          "value": "100",
+          "label": "Thin"
+        },
+        {
+          "value": "200",
+          "label": "Extra light"
+        },
+        {
+          "value": "300",
+          "label": "Light"
+        },
+        {
+          "value": "400",
+          "label": "Regular"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semibold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        },
+        {
+          "value": "800",
+          "label": "Extra bold"
+        },
+        {
+          "value": "900",
+          "label": "Black"
+        }
+      ]
+    },
+    {
+      "id": "codeFont",
+      "label": "Code font",
+      "type": "select",
+      "section": "Text and type",
+      "default": "",
+      "brandFonts": true,
+      "showIf": {
+        "typeControls": true,
+        "codeOn": true
+      },
+      "help": "Brand font for fenced ``` code blocks and inline `code`. Brand default keeps the deck's font. The list fills with the fonts in the brand's type kit.",
+      "options": [
+        {
+          "value": "",
+          "label": "Brand default"
+        }
+      ]
+    },
+    {
+      "id": "tableSize",
+      "label": "Table size",
+      "type": "number",
+      "display": "slider",
+      "section": "Text and type",
+      "min": 25,
+      "max": 300,
+      "step": 5,
+      "default": 100,
+      "showIf": {
+        "typeControls": true,
+        "tableOn": true
+      },
+      "help": "Percent of the built-in size (100 = as authored). Applies to | pipe | tables |."
+    },
+    {
+      "id": "tableWeight",
+      "label": "Table weight",
+      "type": "select",
+      "section": "Text and type",
+      "default": "",
+      "showIf": {
+        "typeControls": true,
+        "tableOn": true
+      },
+      "help": "Font weight for | pipe | tables |. Default keeps the built-in weight.",
+      "options": [
+        {
+          "value": "",
+          "label": "Default"
+        },
+        {
+          "value": "100",
+          "label": "Thin"
+        },
+        {
+          "value": "200",
+          "label": "Extra light"
+        },
+        {
+          "value": "300",
+          "label": "Light"
+        },
+        {
+          "value": "400",
+          "label": "Regular"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semibold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        },
+        {
+          "value": "800",
+          "label": "Extra bold"
+        },
+        {
+          "value": "900",
+          "label": "Black"
+        }
+      ]
+    },
+    {
+      "id": "tableFont",
+      "label": "Table font",
+      "type": "select",
+      "section": "Text and type",
+      "default": "",
+      "brandFonts": true,
+      "showIf": {
+        "typeControls": true,
+        "tableOn": true
+      },
+      "help": "Brand font for | pipe | tables |. Brand default keeps the deck's font. The list fills with the fonts in the brand's type kit.",
+      "options": [
+        {
+          "value": "",
+          "label": "Brand default"
+        }
+      ]
+    },
+    {
+      "id": "customCss",
+      "label": "Custom CSS",
+      "type": "longtext",
+      "rows": 6,
+      "section": "Text and type",
+      "default": "",
+      "showIf": {
+        "typeControls": true
+      },
+      "placeholder": "h1 { letter-spacing: -0.02em; }\ntable td { border-color: #999; }\nblockquote { color: #30ba78; }",
+      "help": "Applied to the whole deck, in both slide modes. Selectors are scoped to this deck and beat the built-in styles, so a plain `h1 { … }` rule works. Target the markdown elements directly: h1, h2, h3, ul, ol, li, blockquote, pre, code, table, th, td, a, strong, em."
+    },
+    {
+      "id": "deck",
+      "label": "Slides",
+      "type": "blocks",
+      "help": "Paste Markdown to arrange text automatically. Choose layout offers alternatives for the current slide. Reorder slides by dragging.",
+      "addMenu": {
+        "field": "layout",
+        "label": "Add slide"
+      },
+      "fields": [
+        {
+          "id": "layout",
+          "label": "Layout",
+          "type": "select",
+          "default": "auto",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Automatic from text",
+              "repeatable": true
+            },
+            {
+              "value": "title",
+              "label": "Title only",
+              "repeatable": true
+            },
+            {
+              "value": "section",
+              "label": "Section",
+              "repeatable": true
+            },
+            {
+              "value": "full",
+              "label": "Full bleed (1)",
+              "repeatable": true
+            },
+            {
+              "value": "hero",
+              "label": "Hero + title (1)",
+              "repeatable": true
+            },
+            {
+              "value": "split",
+              "label": "Side by side (2)",
+              "repeatable": true
+            },
+            {
+              "value": "stack",
+              "label": "Stacked (2)",
+              "repeatable": true
+            },
+            {
+              "value": "golden",
+              "label": "Golden ratio (2)",
+              "repeatable": true
+            },
+            {
+              "value": "cols3",
+              "label": "Three columns (3)",
+              "repeatable": true
+            },
+            {
+              "value": "grid4",
+              "label": "Four grid (4)",
+              "repeatable": true
+            },
+            {
+              "value": "bignum",
+              "label": "Big number",
+              "repeatable": true
+            },
+            {
+              "value": "mainpoint",
+              "label": "Main point",
+              "repeatable": true
+            },
+            {
+              "value": "quote",
+              "label": "Quote",
+              "repeatable": true
+            }
+          ]
+        },
+        {
+          "id": "content",
+          "label": "Content",
+          "type": "text",
+          "default": "",
+          "rows": 4,
+          "placeholder": "# Slide title\n\nSupports ## headings, - bullets, **bold** and *italic*.",
+          "help": "Markdown. Use peer bullets or ## headings with their own bullets to create groups. Automatic layout keeps each group together.",
+          "multilineFor": [
+            "auto",
+            "title",
+            "full",
+            "hero",
+            "split",
+            "stack",
+            "golden",
+            "cols3",
+            "grid4"
+          ]
+        },
+        {
+          "id": "theme",
+          "label": "Slide theme",
+          "type": "select",
+          "default": "auto",
+          "help": "Colour scheme for this slide. Deck theme inherits the deck-level choice.",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Deck theme"
+            },
+            {
+              "value": "light",
+              "label": "Light"
+            },
+            {
+              "value": "dark",
+              "label": "Dark"
+            },
+            {
+              "value": "primary",
+              "label": "Primary"
+            },
+            {
+              "value": "accent",
+              "label": "Accent"
+            }
+          ]
+        },
+        {
+          "id": "fit",
+          "label": "Fit text",
+          "type": "select",
+          "default": "auto",
+          "showIf": {
+            "mode": "layout"
+          },
+          "help": "Shrink this slide's text until it fits. Deck default follows the deck-level setting. On a freeform slide each text box carries its own fit switch instead.",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Deck default"
+            },
+            {
+              "value": "on",
+              "label": "Shrink to fit"
+            },
+            {
+              "value": "off",
+              "label": "Off"
+            }
+          ]
+        },
+        {
+          "id": "valign",
+          "label": "Text position",
+          "type": "select",
+          "default": "middle",
+          "showFor": [
+            "title"
+          ],
+          "showIf": {
+            "mode": "layout"
+          },
+          "help": "Text position on the slide. Only the Title-only layout has free space to move the text into - every other layout pins the text above its images.",
+          "options": [
+            {
+              "value": "top",
+              "label": "Top"
+            },
+            {
+              "value": "middle",
+              "label": "Middle"
+            },
+            {
+              "value": "bottom",
+              "label": "Bottom"
+            }
+          ]
+        },
+        {
+          "id": "bg",
+          "label": "Background",
+          "type": "color",
+          "default": "",
+          "help": "Optional - overrides the theme background for this slide. Leave empty to use the theme."
+        },
+        {
+          "id": "logo",
+          "label": "Logo",
+          "type": "select",
+          "default": "auto",
+          "help": "Brand logo for this slide. Auto picks light/dark to suit the background; Mono uses the single-colour lockup; Off hides the logo.",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Auto"
+            },
+            {
+              "value": "mono",
+              "label": "Mono"
+            },
+            {
+              "value": "off",
+              "label": "Off"
+            }
+          ]
+        },
+        {
+          "id": "media1",
+          "label": "Slot 1",
+          "type": "asset",
+          "assetType": "any",
+          "allowUpload": true,
+          "help": "Paste a Lolly tool link, or pick a tool in the picker's Tools tab, and its render fills the slot.",
+          "showFor": [
+            "full",
+            "hero",
+            "split",
+            "stack",
+            "golden",
+            "cols3",
+            "grid4"
+          ]
+        },
+        {
+          "id": "text1",
+          "label": "Slot 1 text",
+          "type": "text",
+          "default": "",
+          "rows": 3,
+          "placeholder": "Markdown - ## heading, - bullets, **bold**",
+          "help": "Fills the slot with a text card when no image or tool is set. Media wins if both are set.",
+          "showFor": [
+            "full",
+            "hero",
+            "split",
+            "stack",
+            "golden",
+            "cols3",
+            "grid4"
+          ],
+          "multilineFor": [
+            "full",
+            "hero",
+            "split",
+            "stack",
+            "golden",
+            "cols3",
+            "grid4"
+          ]
+        },
+        {
+          "id": "media2",
+          "label": "Slot 2",
+          "type": "asset",
+          "assetType": "any",
+          "allowUpload": true,
+          "showFor": [
+            "split",
+            "stack",
+            "golden",
+            "cols3",
+            "grid4"
+          ]
+        },
+        {
+          "id": "text2",
+          "label": "Slot 2 text",
+          "type": "text",
+          "default": "",
+          "rows": 3,
+          "placeholder": "Markdown - ## heading, - bullets, **bold**",
+          "help": "Fills the slot with a text card when no image or tool is set. Media wins if both are set.",
+          "showFor": [
+            "split",
+            "stack",
+            "golden",
+            "cols3",
+            "grid4"
+          ],
+          "multilineFor": [
+            "split",
+            "stack",
+            "golden",
+            "cols3",
+            "grid4"
+          ]
+        },
+        {
+          "id": "media3",
+          "label": "Slot 3",
+          "type": "asset",
+          "assetType": "any",
+          "allowUpload": true,
+          "showFor": [
+            "cols3",
+            "grid4"
+          ]
+        },
+        {
+          "id": "text3",
+          "label": "Slot 3 text",
+          "type": "text",
+          "default": "",
+          "rows": 3,
+          "placeholder": "Markdown - ## heading, - bullets, **bold**",
+          "help": "Fills the slot with a text card when no image or tool is set. Media wins if both are set.",
+          "showFor": [
+            "cols3",
+            "grid4"
+          ],
+          "multilineFor": [
+            "cols3",
+            "grid4"
+          ]
+        },
+        {
+          "id": "media4",
+          "label": "Slot 4",
+          "type": "asset",
+          "assetType": "any",
+          "allowUpload": true,
+          "showFor": [
+            "grid4"
+          ]
+        },
+        {
+          "id": "text4",
+          "label": "Slot 4 text",
+          "type": "text",
+          "default": "",
+          "rows": 3,
+          "placeholder": "Markdown - ## heading, - bullets, **bold**",
+          "help": "Fills the slot with a text card when no image or tool is set. Media wins if both are set.",
+          "showFor": [
+            "grid4"
+          ],
+          "multilineFor": [
+            "grid4"
+          ]
+        },
+        {
+          "id": "notes",
+          "label": "Speaker notes",
+          "type": "text",
+          "default": "",
+          "rows": 3,
+          "placeholder": "Presenter notes - never shown on the slide.",
+          "help": "Travels into PowerPoint's notes pane. Never rendered on the slide, in any format.",
+          "multilineFor": [
+            "title",
+            "full",
+            "hero",
+            "split",
+            "stack",
+            "golden",
+            "cols3",
+            "grid4"
+          ]
+        },
+        {
+          "id": "mode",
+          "label": "Slide mode",
+          "type": "select",
+          "default": "layout",
+          "help": "Layout uses the structured templates above. Freeform turns the slide into a free canvas of hand-positioned text and image boxes you arrange directly on the slide.",
+          "options": [
+            {
+              "value": "layout",
+              "label": "Layout"
+            },
+            {
+              "value": "freeform",
+              "label": "Freeform"
+            }
+          ]
+        },
+        {
+          "id": "boxes",
+          "label": "Freeform boxes",
+          "type": "text",
+          "default": "",
+          "rows": 4,
+          "showIf": {
+            "mode": "freeform"
+          },
+          "placeholder": "[]",
+          "help": "The freeform canvas contents - a JSON array of positioned boxes, edited directly on the slide. Coordinates are pixels on the 1920 × 1920 native canvas.",
+          "multilineFor": [
+            "title",
+            "full",
+            "hero",
+            "split",
+            "stack",
+            "golden",
+            "cols3",
+            "grid4"
+          ]
+        },
+        {
+          "id": "arrangement",
+          "label": "Arrangement",
+          "type": "text",
+          "default": "",
+          "showFor": []
+        }
+      ],
+      "default": [
+        {
+          "layout": "auto",
+          "content": "# New deck\n\nType your text, or use **Load deck** to paste Markdown. Bullets and headings create groups automatically. Use **Choose layout** to see alternatives.",
+          "theme": "auto"
+        }
+      ]
+    }
+  ]
+}

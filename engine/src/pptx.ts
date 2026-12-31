@@ -78,7 +78,8 @@ export interface PptxPara {
 
 /** `geom: 'ellipse'` draws PowerPoint's own ellipse preset (a circle when cx equals cy);
  *  otherwise the rect is square-cornered, or a roundRect when it carries a `radius`. */
-export interface PptxRect { kind: 'rect'; x: number; y: number; cx: number; cy: number; rot?: number; fill?: PptxFill; line?: { color: string; w: number; alpha?: number }; radius?: number; geom?: 'ellipse'; anim?: PptxAnim; }
+/** `name` is the shape's object name. Morph matches shapes whose names start with `!!` from slide to slide. */
+export interface PptxRect { kind: 'rect'; x: number; y: number; cx: number; cy: number; rot?: number; fill?: PptxFill; line?: { color: string; w: number; alpha?: number }; radius?: number; geom?: 'ellipse'; anim?: PptxAnim; name?: string }
 /** A NATIVE custom-geometry vector shape (`p:sp` with `a:custGeom`). Its `paths` are
  *  SVG `d` strings whose coordinates already live in this shape's EMU box space
  *  (0..cx, 0..cy). The emitter parses each with parseSvgPath and lowers M/L/C/Z to
@@ -220,8 +221,10 @@ export interface PptxAudio {
  * How this slide ARRIVES on screen - PowerPoint's own slide transition, played as the
  * deck moves from the previous slide onto this one.
  *
- * Three kinds, because three is what maps honestly. `fade` and `push` are real OOXML
- * transitions (`<p:fade/>`, `<p:push dir="…"/>`); `cut` is the absence of one, and is
+ * `fade` and `push` are real OOXML transitions (`<p:fade/>`, `<p:push dir="…"/>`). `morph`
+ * is PowerPoint 2016's own extension: shapes with the same `!!` name travel from their
+ * place on one slide to their place on the next. It is written the way PowerPoint writes
+ * the element, with a fade for every reader that does not know Morph. `cut` is the absence of one, and is
  * spelled out rather than left to `undefined` so a caller can say "no transition here"
  * deliberately. Both produce no `<p:transition>` element at all, which is what keeps a
  * deck that never sets this byte-identical to the decks this builder wrote before the
@@ -233,7 +236,7 @@ export interface PptxAudio {
  * (a real duration needs the p14 extension namespace, which is not worth its cost here).
  */
 export interface PptxSlideTransition {
-  kind: 'fade' | 'push' | 'cut';
+  kind: 'fade' | 'push' | 'cut' | 'morph';
   dir?: 'l' | 'r' | 'u' | 'd';
   ms?: number;
 }
@@ -399,7 +402,7 @@ function geomXml(radius?: number, cx = 0, cy = 0, geom?: PptxRect['geom']): stri
 }
 
 function rectXml(r: PptxRect, id: number): string {
-  return `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="rect${id}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>` +
+  return `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="${xmlEsc(r.name ?? `rect${id}`)}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>` +
     `<p:spPr>${xfrmXml(r)}${geomXml(r.radius, r.cx, r.cy, r.geom)}${fillXml(r.fill)}${lineXml(r.line)}</p:spPr>` +
     `<p:txBody><a:bodyPr/><a:lstStyle/><a:p/></p:txBody></p:sp>`;
 }
@@ -975,6 +978,13 @@ function transitionXml(slide: PptxSlide): string {
     : kind === 'push'
       ? `<p:push dir="${tr!.dir === 'r' || tr!.dir === 'u' || tr!.dir === 'd' ? tr!.dir : 'l'}"/>`
       : '<p:fade/>';
+  if (kind === 'morph') {
+    const slow = ` spd="slow"${adv}`;
+    return '<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006">' +
+      '<mc:Choice xmlns:p159="http://schemas.microsoft.com/office/powerpoint/2015/09/main" Requires="p159">' +
+      `<p:transition${slow}><p159:morph option="byObject"/></p:transition></mc:Choice>` +
+      `<mc:Fallback><p:transition${slow}><p:fade/></p:transition></mc:Fallback></mc:AlternateContent>`;
+  }
   return inner ? `<p:transition${spd}${adv}>${inner}</p:transition>` : `<p:transition${adv}/>`;
 }
 

@@ -1092,6 +1092,8 @@ export function deckTransition(v: unknown, notes?: DeckNoteSink): PptxSlideTrans
   switch (typeof v === 'string' ? v : '') {
     case 'fade': return { kind: 'fade' };
     case 'slide': return { kind: 'push', dir: 'l' };
+    // The pages name the shapes that carry over (`data-pptx-name="!!…"`), which is all Morph needs.
+    case 'match': return { kind: 'morph' };
     case 'morph':
       drop('the Morph transition → a fade (a PowerPoint Morph needs matched shape ids the deck cannot declare)');
       return { kind: 'fade' };

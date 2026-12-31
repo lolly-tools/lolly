@@ -29,6 +29,7 @@ import {
   snapMove, snapAngle, normDragRect,
 } from './free-canvas-math.ts';
 import type { Box, BoxFieldConfig, HandleName, AlignEdge, Axis, ZOp, AABB, Rect } from './free-canvas-math.ts';
+import { designedThumbFace } from './deck-editor-thumb.ts';
 import { icon } from '../lib/icons.ts';
 import type { IconName } from '../lib/icons.ts';
 import { mountColorField } from '../components/color-field.ts';
@@ -115,7 +116,7 @@ const OVERLAY_CLASS = 'deck-editor';
 // Which media slots each layout shows, in order - mirrors SLOTS_FOR in the tool hook so a
 // thumbnail lays out the same cells the real slide does.
 const SLOTS_FOR: Record<string, string[]> = {
-  auto: [], title: [], bignum: [], mainpoint: [], full: ['media1'], hero: ['media1'],
+  auto: [], title: [], section: [], bignum: [], mainpoint: [], quote: [], full: ['media1'], hero: ['media1'],
   split: ['media1', 'media2'], stack: ['media1', 'media2'], golden: ['media1', 'media2'],
   cols3: ['media1', 'media2', 'media3'], grid4: ['media1', 'media2', 'media3', 'media4'],
 };
@@ -946,6 +947,9 @@ function editRegions(slideEl: HTMLElement): { regions: HTMLElement[]; injected: 
     (c): c is HTMLElement => c instanceof HTMLElement && (c.classList.contains('sl-head') || c.classList.contains('sl-body')),
   );
   if (found.length) return { regions: found, injected: null };
+  // A slide drawn by one of Deck's looks names its own title and body, wherever they sit.
+  const named = [...slideEl.querySelectorAll<HTMLElement>('[data-edit]')];
+  if (named.length) return { regions: named, injected: null };
   const body = document.createElement('div');
   body.className = 'sl-body';
   body.innerHTML = '<p><br></p>';
@@ -1264,7 +1268,7 @@ export function initDeckEditor(opts: InitDeckEditorOpts): DeckEditorHandle {
   // repaints the editable out from under the caret. The edit lands (and the sidebar's own
   // `content` field updates with it) on blur / Escape / navigating away - one commit, one
   // repaint, at the end.
-  interface LayoutEdit { slideIdx: number; regions: HTMLElement[]; toolbar: HTMLElement; injected: HTMLElement | null }
+  interface LayoutEdit { slideIdx: number; regions: HTMLElement[]; toolbar: HTMLElement; injected: HTMLElement | null; before: string }
   let layoutEdit: LayoutEdit | null = null;
   const isEditingLayout = (): boolean => layoutEdit !== null;
 
@@ -1286,12 +1290,13 @@ export function initDeckEditor(opts: InitDeckEditorOpts): DeckEditorHandle {
   }
   function commitLayoutEdit(): void {
     if (!layoutEdit) return;
-    const { slideIdx, regions } = layoutEdit;
+    const { slideIdx, regions, before } = layoutEdit;
     const md = serializeLayout(regions);
     teardownLayoutEdit();
     // Commit to the slide the edit OPENED on (blur can fire after navigation), and only when
-    // it actually changed - a no-op edit shouldn't churn a repaint or an undo entry.
-    if (md !== asText(readDeck()[slideIdx]?.content)) commitSlideAt(slideIdx, { content: md });
+    // it actually changed - a no-op edit shouldn't churn a repaint or an undo entry. What was
+    // on the slide when it opened counts too: a quote reads back as a heading, unedited.
+    if (md !== before && md !== asText(readDeck()[slideIdx]?.content)) commitSlideAt(slideIdx, { content: md });
   }
 
   function positionFormatBar(): void {
@@ -1318,7 +1323,7 @@ export function initDeckEditor(opts: InitDeckEditorOpts): DeckEditorHandle {
     for (const r of regions) {
       r.setAttribute('contenteditable', 'true');   // setAttribute (not .contentEditable) so it reflects everywhere
       r.setAttribute('role', 'textbox');
-      r.setAttribute('aria-label', r.classList.contains('sl-head') ? 'Slide title' : 'Slide body');
+      r.setAttribute('aria-label', r.classList.contains('sl-head') || r.dataset.edit === 'title' ? 'Slide title' : 'Slide body');
       r.classList.add('is-editing');
     }
 
@@ -1332,7 +1337,7 @@ export function initDeckEditor(opts: InitDeckEditorOpts): DeckEditorHandle {
     };
     const toolbar = buildTextFormatBar(exec);
     overlay.appendChild(toolbar);
-    layoutEdit = { slideIdx: idx, regions, toolbar, injected };
+    layoutEdit = { slideIdx: idx, regions, toolbar, injected, before: serializeLayout(regions) };
     positionFormatBar();
     document.addEventListener('keydown', onEditorKey, true);
 
@@ -2056,6 +2061,7 @@ export function initDeckEditor(opts: InitDeckEditorOpts): DeckEditorHandle {
   // Layout-mode counterpart of pickBoxImage: click a slot on the canvas → the picker → set the
   // slide's matching media field. The clicked slot's position among its `.sl-slot` siblings maps
   // to SLOTS_FOR[layout][i] (the same order the hook renders them), so it works for any layout.
+  // A slide of a look names the field on the picture itself (`data-slot`).
   async function pickSlot(slotEl: HTMLElement): Promise<void> {
     const pick = opts.host?.assets?.pick;
     if (typeof pick !== 'function') return;
@@ -2064,8 +2070,8 @@ export function initDeckEditor(opts: InitDeckEditorOpts): DeckEditorHandle {
     const fields = SLOTS_FOR[clampLayout(slide.layout)] ?? [];
     const grid = slotEl.parentElement;
     const i = grid ? Array.prototype.indexOf.call(grid.children, slotEl) : -1;
-    const field = fields[i];
-    if (!field) return;
+    const field = slotEl.dataset.slot ?? fields[i];
+    if (!field || !fields.includes(field)) return;
     const cur = refUrl((slide as Record<string, unknown>)[field]);
     try {
       const ref = await pick({ title: 'Choose an image', allowUpload: true, current: cur, editTool: opts.editTool }) as (Record<string, unknown> & { url?: string }) | null;
@@ -2387,7 +2393,8 @@ export function initDeckEditor(opts: InitDeckEditorOpts): DeckEditorHandle {
 
       // A faithful mini-render of the slide (layout + theme colour + text + images), tinted with
       // the ACTUAL rendered slide colours where we can read them off the live canvas.
-      const face = buildThumbFace(slide, deckTheme, readRenderedColors(i));
+      const face = designedThumbFace(opts.canvasEl.querySelector<HTMLElement>('.sl-slide--' + i), clampLayout(slide.layout))
+        ?? buildThumbFace(slide, deckTheme, readRenderedColors(i));
 
       const num = document.createElement('span');
       num.className = 'deck-thumb__num';
@@ -2604,10 +2611,10 @@ export function initDeckEditor(opts: InitDeckEditorOpts): DeckEditorHandle {
     if (!t?.closest) return;
     // A slot (filled or empty) is an image target: clicking it opens the picker straight away - 
     // the primary way to fill a layout slide's media without hunting for the sidebar field.
-    const slotEl = t.closest<HTMLElement>('.sl-slot');
+    const slotEl = t.closest<HTMLElement>('.sl-slot, [data-slot]');
     if (slotEl) { void pickSlot(slotEl); return; }
     // The brand logo or the page number is furniture, not a text click.
-    if (t.closest('.sl-logo, .sl-pageno')) return;
+    if (t.closest('.sl-logo, .sl-pageno, .sl-low')) return;
     // The text bands, or the bare slide - the latter so a slide with no text yet can still
     // be clicked into, rather than being the one slide you can't start typing on.
     if (!t.closest('.sl-head, .sl-body, .sl-slide')) return;
@@ -2630,9 +2637,9 @@ export function initDeckEditor(opts: InitDeckEditorOpts): DeckEditorHandle {
   // so this never thrashes mid-gesture.
   const sigOf = (): string => {
     const deck = readDeck();
-    const deckTheme = String(runtime.getModel().find(i => i.id === 'theme')?.value ?? '');
+    const deckTheme = ['theme', 'look', 'size'].map(id => String(runtime.getModel().find(i => i.id === id)?.value ?? '')).join(':');
     return activeIndex() + '|' + deckTheme + '|' + deck.map(s =>
-      `${s.layout}:${s.bg}:${s.theme}:${s.logo}:${s.mode}:${s.content || ''}:${refUrl(s.media1)}:${refUrl(s.media2)}:${refUrl(s.media3)}:${refUrl(s.media4)}:${JSON.stringify(s.boxes || [])}`
+      `${s.layout}:${s.arrangement ?? ''}:${s.bg}:${s.theme}:${s.logo}:${s.mode}:${s.content || ''}:${refUrl(s.media1)}:${refUrl(s.media2)}:${refUrl(s.media3)}:${refUrl(s.media4)}:${JSON.stringify(s.boxes || [])}`
     ).join('~');
   };
   lastSig = sigOf();

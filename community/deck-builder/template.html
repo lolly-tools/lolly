@@ -1,0 +1,301 @@
+<div class="slides {{rootClass}}{{#if deckLook}} slides--{{deckLook}}{{/if}}" data-active-slide="{{activeSlide}}" style="--dur: {{durSec}}s;{{barVars}}{{{styleVars}}}">
+  {{#each pages}}
+  <section class="sl-slide sl-slide--{{idx}} sl-l-{{layout}}{{#if design}} sl-look{{/if}}"
+           data-pdf-page
+           data-pptx-layout="{{pptxLayout}}"
+           {{#if arrives}}data-frame-id="slide{{idx}}" data-frame-transition="{{arrives}}"{{/if}}
+           {{#if fit}}data-fit="slide"{{/if}}
+           {{#if valign}}data-valign="{{valign}}"{{/if}}
+           style="--bg: {{bg}}; --ink: {{ink}}; --accent: {{accent}}; z-index: {{idx}};">
+
+    {{#if isFreeform}}
+    {{!-- Freeform: a free canvas of hand-positioned boxes. Each box is absolutely
+          placed as a % of the slide (px on the 1920² native canvas ÷ native W/H in
+          the hook). Text boxes render markdown through the same inline renderer as
+          layout slides; image boxes draw the resolved media. --}}
+    <div class="sl-canvas">
+      {{#each boxes}}
+      <div class="sl-box sl-box--{{kind}}"
+           style="left: {{left}}; top: {{top}}; width: {{width}}; height: {{height}};{{#if transform}} transform: {{transform}};{{/if}}">
+        {{#if isBox}}
+        {{!-- A plain filled shape - background/border/radius already sanitised in the
+              hook. Fills the .sl-box wrapper (position/size/transform); no text or img
+              of its own. On PPTX export this lowers to a NATIVE roundRect. --}}
+        <div class="sl-box-shape" style="{{#if fill}}background:{{fill}};{{/if}} border-radius:{{radiusCss}};{{#if borderCss}}{{borderCss}};{{/if}}"></div>
+        {{else}}
+        {{#if isImage}}
+        {{#if url}}<img class="sl-box-img" src="{{url}}" alt="">{{/if}}
+        {{else}}
+        {{!-- A text box. `--fs` (not font-size) carries the authored size so the fit pass can
+              scale it via --fit without losing the size it scales from. The inner .sl-box-fit
+              is the MEASURED element: it is content-sized even when it overflows, which is
+              what lets the pass compare "text height" against "box height" - the box itself
+              can't tell you, it is always exactly as tall as it was drawn. --}}
+        <div class="sl-box-text" data-valign="{{valign}}"{{#if fit}} data-fit="box"{{/if}}
+             style="text-align: {{align}};{{#if color}} color: {{color}};{{/if}}{{#if fontSize}} --fs: {{fontSize}};{{/if}}"><div class="sl-box-fit">{{{html}}}</div></div>
+        {{/if}}
+        {{/if}}
+      </div>
+      {{/each}}
+    </div>
+    {{else}}
+
+    {{#if design}}
+    {{!-- A slide of a look: every part has its own place. They are written in the order they are painted,
+          because a vector file has no other way to say what lies on top. --}}
+    {{#if design.under}}{{#each design.pics}}<div class="sl-pic sl-pic--{{i}}{{#if round}} is-round{{/if}}" data-slot="{{field}}" style="{{style}}">{{#if url}}<img src="{{url}}" alt="">{{/if}}</div>{{/each}}{{/if}}
+    {{#each design.fields}}<div class="sl-field sl-field--{{i}}" data-pptx-name="!!field-{{i}}" style="{{style}}"></div>{{/each}}
+    {{#unless design.under}}{{#each design.pics}}<div class="sl-pic sl-pic--{{i}}{{#if round}} is-round{{/if}}" data-slot="{{field}}" style="{{style}}">{{#if url}}<img src="{{url}}" alt="">{{/if}}</div>{{/each}}{{/unless}}
+    {{#each design.lines}}<div class="sl-line" style="{{style}}"></div>{{/each}}
+    {{#each design.texts}}
+    <div class="sl-words sl-words--{{i}} sl-words-{{role}}" data-fit="box" data-valign="{{va}}"{{#if field}} data-slot="{{field}}"{{/if}} style="{{style}}"{{#if anim}} data-pptx-anim="{{anim}}"{{/if}}>{{#if (eq role "head")}}<div class="sl-box-fit" data-edit="title"><h1>{{{html}}}</h1></div>{{else}}{{#if (eq role "number")}}<div class="sl-box-fit" data-edit="title"><h1>{{{html}}}</h1></div>{{else}}<div class="sl-box-fit"{{#if (eq role "body")}} data-edit="body"{{/if}}>{{{html}}}</div>{{/if}}{{/if}}</div>
+    {{/each}}
+    {{#if design.foot.logo}}<div class="sl-low" style="{{design.foot.logo.style}}"><img src="{{design.foot.logo.url}}" alt=""></div>{{/if}}
+    {{#if design.foot.text}}<div class="sl-low sl-low-text" style="{{design.foot.text.style}}">{{design.foot.text.html}}</div>{{/if}}
+    {{#if design.foot.page}}<div class="sl-low sl-low-page" style="{{design.foot.page.style}}">{{design.foot.page.n}}</div>{{/if}}
+    {{/if}}
+    {{#if composition}}
+    <div class="sl-composition sl-composition--{{composition.kind}}" data-recipe="{{composition.recipe}}" style="{{composition.style}}">
+      {{#if composition.title}}<div class="sl-flow-title" data-fit="box" data-fit-floor="0.8" style="{{composition.titleStyle}}"><div class="sl-box-fit"><h1>{{{composition.title}}}</h1></div></div>{{/if}}
+      {{#if composition.intro}}<div class="sl-flow-intro" data-fit="box" data-fit-floor="0.8" style="{{composition.introStyle}}"><div class="sl-box-fit">{{{composition.intro}}}</div></div>{{/if}}
+      {{#each composition.cells}}
+      <div class="sl-flow-cell" style="{{style}}"><div class="sl-flow-text" data-fit="box" data-fit-floor="0.8"><div class="sl-box-fit">{{#if ordinal}}<div class="sl-flow-ordinal">{{ordinal}}</div>{{/if}}{{{html}}}</div></div></div>
+      {{/each}}
+    </div>
+    <script type="application/json" data-slide-composition>{{{composition.json}}}</script>
+    {{/if}}
+    {{#unless composition}}{{#unless design}}
+    {{#if hasHead}}
+    <header class="sl-head">
+      {{!-- Markdown rendered to safe HTML in the hook (esc + fixed tags); the first
+            heading is the title. --}}
+      <h1 class="sl-title">{{{titleHtml}}}</h1>
+    </header>
+    {{/if}}
+
+    {{#if hasBody}}
+    <div class="sl-body">{{{bodyHtml}}}</div>
+    {{/if}}
+
+    {{#if slotCount}}
+    <div class="sl-grid">
+      {{#each slots}}
+      <div class="sl-slot sl-slot--{{n}}{{#if url}} is-filled{{/if}}{{#if html}} is-text{{/if}}">
+        {{#if url}}<img class="sl-fill" src="{{url}}" alt="">{{/if}}
+        {{!-- A TEXT slot: the brand card well. Same measured-child shape as a freeform
+              text box so the fit pass can shrink overflowing copy (data-fit="box"). --}}
+        {{#if html}}<div class="sl-slot-text"{{#if ../fit}} data-fit="box"{{/if}}><div class="sl-box-fit">{{{html}}}</div></div>{{/if}}
+      </div>
+      {{/each}}
+    </div>
+    {{/if}}
+    {{/unless}}{{/unless}}
+    {{/if}}
+
+    {{!-- Bottom-corner furniture. All REAL slide content and MUST export, so
+          none are [data-export-hide]. --}}
+    {{#if logo}}
+    <div class="sl-logo" style="width: {{logo.w}}; height: {{logo.h}};"><img src="{{logo.url}}" alt=""></div>
+    {{/if}}
+    {{#if footerText}}<div class="sl-footer">{{footerText}}</div>{{/if}}
+    {{#if showBar}}<div class="sl-brandbar"></div>{{/if}}
+    {{#if showPageNo}}<div class="sl-pageno">{{pageNo}}</div>{{/if}}
+
+    {{!-- Speaker notes: never rendered, in any format. The paged walkers skip a
+          display:none node, so the note can't become a shape; the pptx bridge reads
+          its textContent out of [data-slide-notes] and carries it to the notes pane
+          instead. NOT [data-export-hide] - detachExportHidden pulls those nodes out
+          of the tree for the whole capture, which would take the note with them. --}}
+    {{#if notes}}<div class="sl-notes" data-slide-notes hidden>{{notes}}</div>{{/if}}
+  </section>
+  {{/each}}
+
+  {{!-- The branded layout gallery + brand theme for the .pptx export (export-pptx.ts
+        reads [data-pptx-layouts] and each page's data-pptx-layout binding). Authored
+        in a fixed 1280×720 ref space; the bridge rescales it to the real page box. --}}
+  {{#if pptxLayouts}}<script type="application/json" data-pptx-layouts>{{{pptxLayouts}}}</script>{{/if}}
+
+  {{!-- The export frame clock - hooks.js registers __lollyFrameRender on it for the
+        motion formats. See .sl-clock in styles.css for why it is 0 × 0 and absolutely
+        positioned rather than display:none. --}}
+  <canvas class="sl-clock" data-slide-clock width="0" height="0" aria-hidden="true"></canvas>
+
+  {{!-- The per-slide @keyframes + play bindings: the timeline depends on the slide
+        count, so it can't be static CSS. Never move these into styles.css. --}}
+  <style>{{{animCss}}}</style>
+
+  {{!-- The "Style" section's raw-CSS box. The hook already wrapped it in `.slides { … }`
+        (scoped to THIS deck + specificity over the tool's own rules via CSS nesting) and
+        neutralised the only <style> breakout; the web shell then scopes this whole block
+        to the tool canvas. Emitted only when the box is non-empty. --}}
+  {{#if userCss}}<style>{{{userCss}}}</style>{{/if}}
+
+  {{!-- ── the text-fit pass ────────────────────────────────────────────────────────
+        The ONE job CSS cannot do: shrink text until it fits the box it was given. It
+        needs the LAID-OUT height of the text, and only the DOM knows that. Everything
+        else in this deck stays declarative - the animation is pure CSS (see hooks.js).
+
+        Two properties make this safe to run in a tool that exports:
+
+        1. SCALE-INVARIANT. Every fittable size is authored as
+           `calc(<authored size> * var(--fit, 1))`, so this pass writes exactly ONE
+           unitless number per fit root. A ratio holds at any canvas size - which
+           matters because the stage previews the canvas at up to the native size and
+           the export bridge then scales that same DOM up. A px size measured here
+           would be wrong at export; a ratio is right at both.
+        2. SHRINK-ONLY. --fit starts at 1 and the search only looks below it. The
+           authored size is the intent; fit is the safety net when the copy outgrows
+           it - PowerPoint's "shrink text on overflow", not "fill the box".
+
+        It re-runs on every paint because the shell rebuilds the canvas and re-executes
+        this script each time (so there is no stale state to clear), and again once the
+        webfonts land, since the first pass may have measured fallback metrics.
+
+        IIFE + `var` throughout: template scripts share the page's global scope and run
+        again on every paint and every soft revisit - a top-level const/let throws
+        "already declared" on the second run and silently kills the whole script. --}}
+  <script>
+  (function () {
+    var script = document.currentScript;
+    // Scope to THIS deck, never document-wide: /multi mounts several tool canvases in one
+    // document and each runs its own copy of this script.
+    var root = (script && script.closest) ? script.closest('.slides') : null;
+    if (!root) return;
+
+    var MAX_STEPS = 9;      // bisection steps after the guess - ~0.2% of the authored size
+    var MIN_FIT = 0.08;     // the floor; below this the copy is hopeless and gets clipped
+    function f3(x) { return Math.round(x * 1000) / 1000; }
+
+    // A fit root's measurement, as { have, need, scales } in px:
+    //   have   - the room there is.
+    //   need   - what the content wants at the current --fit.
+    //   scales - the part of `need` that shrinks WITH --fit (text). The rest (a slot grid's
+    //            floor) doesn't, so the guess has to solve around it.
+    //
+    // A text BOX measures its inner .sl-box-fit - content-sized even when it overflows -
+    // against the box, which is fixed at the size the user drew.
+    //
+    // A layout SLIDE measures the NATURAL height of its in-flow column against the slide's
+    // content box. It has to be done this way round: a band is auto-height, so it is always
+    // exactly as tall as its own text and can never report an overflow against ITSELF. (It
+    // can't be squeezed into reporting one either - flex shrink makes clientHeight track the
+    // squeeze, leaving only sub-pixel rounding, which reads as a permanent ~1px overflow
+    // that shrinking never cures. That drove the search to the floor and shrank every slide
+    // to nothing.) styles.css therefore takes flex-shrink OFF the bands under [data-fit]:
+    // the column simply overruns the slide, and the overrun is the honest signal.
+    function measure(el) {
+      if (el.getAttribute('data-fit') === 'box') {
+        var inner = el.firstElementChild;
+        if (!inner || !el.clientHeight) return null;
+        // Width counts too: an unbreakable run can overflow sideways with height to spare.
+        var overW = inner.scrollWidth - el.clientWidth;
+        var need = inner.scrollHeight + (overW > 0.5 ? el.clientHeight : 0);
+        return { have: el.clientHeight, need: need, scales: need };
+      }
+      var cs = getComputedStyle(el);
+      var have = el.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
+      if (have <= 0) return null;
+      var gap = parseFloat(cs.rowGap) || 0;
+      var text = 0, other = 0, n = 0, kids = el.children;
+      for (var i = 0; i < kids.length; i++) {
+        var k = kids[i], ks = getComputedStyle(k);
+        if (ks.display === 'none') continue;
+        var isText = k.classList.contains('sl-head') || k.classList.contains('sl-body');
+        if (ks.position === 'absolute') {
+          // Out of the column - the full-bleed caption band, and the logo / page number.
+          // The caption is capped by its own max-height under [data-fit], so THERE a clip is
+          // the signal; the furniture is never a fit target.
+          if (isText && k.scrollHeight > k.clientHeight + 0.5) return { have: have, need: have + 1, scales: k.scrollHeight };
+          continue;
+        }
+        if (isText) text += k.offsetHeight; else other += k.offsetHeight;
+        n++;
+      }
+      if (n > 1) other += gap * (n - 1);
+      return { have: have, need: text + other, scales: text };
+    }
+    function fits(el) {
+      var m = measure(el);
+      return !m || m.need <= m.have + 0.5;
+    }
+    // Text height grows roughly with the SQUARE of the size (taller lines, and more of them
+    // once it wraps), so solving `scales · f² + fixed = have` lands close. Worth doing:
+    // every probe forces a synchronous reflow, and this pass re-runs on every keystroke.
+    function guess(el) {
+      var m = measure(el);
+      if (!m || m.scales <= 0) return 1;
+      var room = m.have - (m.need - m.scales);    // what's left for the text once the rest has its share
+      if (room <= 0) return MIN_FIT;
+      return Math.sqrt(room / m.scales);
+    }
+    function fitOne(el) {
+      el.style.removeProperty('--fit');
+      el.removeAttribute('data-overflow');
+      if (fits(el)) return;                 // fits as authored - shrink-only, so leave it alone
+      var lo = Number(el.getAttribute('data-fit-floor')) || MIN_FIT, hi = 1;
+      var g = guess(el);
+      if (g > lo && g < hi) {
+        el.style.setProperty('--fit', String(f3(g)));
+        if (fits(el)) lo = g; else hi = g;
+      }
+      for (var i = 0; i < MAX_STEPS && hi - lo > 0.004; i++) {
+        var m = (lo + hi) / 2;
+        el.style.setProperty('--fit', String(f3(m)));
+        if (fits(el)) lo = m; else hi = m;
+      }
+      el.style.setProperty('--fit', String(f3(lo)));
+      if (!fits(el)) el.setAttribute('data-overflow', 'true');
+    }
+    function fitSlide(slide) {
+      var json = slide.querySelector('[data-slide-composition]');
+      var data = json ? JSON.parse(json.textContent) : null;
+      var composition = slide.querySelector('.sl-composition');
+      function fit() {
+        if (slide.hasAttribute('data-fit')) fitOne(slide);
+        var els = slide.querySelectorAll('[data-fit]');
+        for (var i = 0; i < els.length; i++) fitOne(els[i]);
+        return !slide.querySelector('[data-overflow="true"]');
+      }
+      function apply(plan) {
+        composition.className = 'sl-composition sl-composition--' + plan.kind;
+        composition.setAttribute('data-recipe', plan.id);
+        composition.style.setProperty('--flow-body', (plan.fontSize * 100) + 'cqh');
+        var cells = composition.querySelectorAll('.sl-flow-cell');
+        for (var k = 0; k < cells.length; k++) {
+          var box = plan.cells[k], style = cells[k].style;
+          style.left = (box.x * 100) + '%'; style.top = (box.y * 100) + '%';
+          style.width = (box.w * 100) + '%'; style.height = (box.h * 100) + '%';
+        }
+        data.plan = plan; json.textContent = JSON.stringify(data).replace(/</g, '\\u003c');
+      }
+      if (fit() || !data || data.manual) return;
+      var original = data.plan;
+      for (var k = 0; k < data.choices.length; k++) {
+        if (data.choices[k].id === original.id) continue;
+        apply(data.choices[k]);
+        if (fit()) return;
+      }
+      apply(original); fit();
+    }
+    function runAll(all) {
+      // No layout at all (the CLI's pure-jsdom svg/html path) → every measurement would read
+      // 0 and every box would "fit". Leave the authored sizes standing instead.
+      if (!root.isConnected || !root.clientWidth) return;
+      var active = Number(root.getAttribute('data-active-slide'));
+      var slides = all === true || active < 0 ? root.querySelectorAll('.sl-slide') : root.querySelectorAll('.sl-slide--' + active);
+      for (var i = 0; i < slides.length; i++) fitSlide(slides[i]);
+      root.dispatchEvent(new CustomEvent('lolly:deck-fit-done', { bubbles: true }));
+    }
+    root.addEventListener('lolly:deck-fit', function(e) { runAll(e.detail && e.detail.all); });
+    runAll();
+    try {
+      if (document.fonts && document.fonts.status !== 'loaded') {
+        // The first pass may have measured FALLBACK metrics - the wrong widths. The export
+        // path awaits document.fonts.ready and then mutation-silence, so this re-fit lands
+        // inside the capture's wait rather than after the frame is taken.
+        document.fonts.ready.then(runAll);
+      }
+    } catch (e) { /* no font-loading API - the first pass stands */ }
+  })();
+  </script>
+</div>

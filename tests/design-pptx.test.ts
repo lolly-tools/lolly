@@ -407,6 +407,23 @@ test('the transition shifts by one slide: slide 1 plays what slide 0 authored', 
   assert.match(xml(2), /<\/p:clrMapOvr><p:transition[\s\S]*<\/p:sld>$/);
 });
 
+test('Morph is written the way PowerPoint writes it, with a fade behind it and the names it matches on', () => {
+  assert.deepEqual(deckTransition('match'), { kind: 'morph' });
+  const rect = { kind: 'rect' as const, x: 0, y: 0, cx: 100, cy: 100, fill: { solid: '00aa55' } };
+  const slides: PptxSlide[] = [
+    { shapes: [{ ...rect, name: '!!field-0' }], media: [] },
+    { shapes: [{ ...rect, x: 50, name: '!!field-0' }, rect], media: [], transition: { kind: 'morph' } },
+  ];
+  const parts = buildPptxParts(slides, { emuW: emuOf(1280), emuH: emuOf(720) });
+  const xml = parts['ppt/slides/slide2.xml'] as string;
+  assert.match(xml, /<mc:Choice xmlns:p159="[^"]+" Requires="p159"><p:transition spd="slow"><p159:morph option="byObject"\/><\/p:transition><\/mc:Choice>/);
+  assert.match(xml, /<mc:Fallback><p:transition spd="slow"><p:fade\/><\/p:transition><\/mc:Fallback>/);
+  assert.match(xml, /<\/p:clrMapOvr><mc:AlternateContent/);
+  assert.match(xml, /name="!!field-0"/);
+  assert.match(xml, /name="rect\d+"/, 'a shape nobody named keeps its own');
+  assert.equal(new JSDOM(xml, { contentType: 'text/xml' }).window.document.querySelector('parsererror'), null);
+});
+
 test('a deck of cuts is byte-identical to a deck that never had transitions', async () => {
   const boxes = (extra: Record<string, unknown>) => ([
     { id: 'f1', kind: 'frame', x: 0, y: 0, w: 1280, h: 720, order: 0, bg: '#ffffff', ...extra },

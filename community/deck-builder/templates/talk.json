@@ -1,0 +1,63 @@
+{
+  "id": "talk",
+  "name": "Talk",
+  "category": "Brand",
+  "description": "One disc of colour that follows the talk, for a dark room.",
+  "values": {
+    "look": "spotlight",
+    "size": "wide",
+    "transition": "match",
+    "transitionSpeed": 0.9,
+    "slideDuration": 3.5,
+    "pageNumbers": true,
+    "brandLogo": true,
+    "deck": [
+      {
+        "layout": "title",
+        "content": "# The quiet side of good software\n\nTwenty minutes on things nobody notices",
+        "theme": "auto"
+      },
+      {
+        "layout": "mainpoint",
+        "content": "# Nobody thanks you for the error they never saw",
+        "theme": "auto"
+      },
+      {
+        "layout": "bignum",
+        "content": "# 400 ms\n\nThe pause before people wonder whether it worked.",
+        "theme": "auto"
+      },
+      {
+        "layout": "hero",
+        "content": "# Watch someone use it\n\nSit beside them. Say nothing. Write down where they stop.",
+        "theme": "auto",
+        "media1": {
+          "source": "library",
+          "id": "lolly/demo/sample-portrait"
+        }
+      },
+      {
+        "layout": "cols3",
+        "content": "# Three habits",
+        "theme": "auto",
+        "text1": "## Say what happened",
+        "text2": "## Keep their work",
+        "text3": "## Offer a way back"
+      },
+      {
+        "layout": "quote",
+        "content": "> It just did what I expected.\n\nThe best review we ever had",
+        "theme": "auto"
+      },
+      {
+        "layout": "title",
+        "content": "# Thank you",
+        "theme": "auto"
+      }
+    ]
+  },
+  "gallerySize": {
+    "width": 1920,
+    "height": 1080
+  }
+}

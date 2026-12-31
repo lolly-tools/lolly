@@ -521,7 +521,7 @@ async function pptxSlideFromPage(pageEl: Element, opts: ExportOpts): Promise<Ppt
       parseFloat(style.borderBottomLeftRadius) || 0,
     );
     if (fill || borders.outline || radiusPx > 0) {
-      shapes.push({ kind: 'rect', ...box, fill, line: borders.outline, radius: radiusPx > 0 ? Math.round(radiusPx * E) : undefined });
+      shapes.push({ kind: 'rect', ...box, fill, line: borders.outline, radius: radiusPx > 0 ? Math.round(radiusPx * E) : undefined, ...(el.getAttribute?.('data-pptx-name') ? { name: el.getAttribute('data-pptx-name')! } : {}) });
     }
     for (const e of borders.edges) shapes.push({ kind: 'rect', x: e.x, y: e.y, cx: e.cx, cy: e.cy, fill: e.fill });
     if (/url\(/.test(style.backgroundImage)) await bgImagePic(el, style, rect);

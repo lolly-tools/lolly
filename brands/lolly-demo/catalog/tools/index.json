@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2026-12-31T05:40:14.409Z",
+  "generatedAt": "2026-12-31T07:12:45.672Z",
   "tools": [
     {
       "id": "3d",
@@ -18292,7 +18292,314 @@
       "height": 1080,
       "exportable": true,
       "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" /><path d=\"M3 9h18\" /><path d=\"M9 21V9\" /></svg>",
-      "preview": "/catalog/previews/dynamic-layout.svg"
+      "preview": "/catalog/previews/dynamic-layout.svg",
+      "templates": [
+        {
+          "id": "banner",
+          "name": "Web banner",
+          "category": "Advertising",
+          "description": "One line of sight: the headline, then the action."
+        },
+        {
+          "id": "brand-starter",
+          "name": "Open for what’s next",
+          "category": "Announcement",
+          "description": "The headline in a panel of the lead colour and the message beside it."
+        },
+        {
+          "id": "colour-blocks",
+          "name": "Colour blocks",
+          "category": "Social",
+          "description": "Flat blocks of brand colour on a strict grid."
+        },
+        {
+          "id": "editorial",
+          "name": "Magazine page",
+          "category": "Editorial",
+          "description": "A running head, a calm headline and a picture that runs off the page."
+        },
+        {
+          "id": "event-poster",
+          "name": "Night market",
+          "category": "Event",
+          "description": "A tall poster with the type as the hero, a picture and the facts along the foot.",
+          "galleryCover": true
+        },
+        {
+          "id": "framed",
+          "name": "Framed print",
+          "category": "Exhibition",
+          "description": "A picture in a wide mount with a caption that keeps its distance."
+        },
+        {
+          "id": "layered",
+          "name": "Layered card",
+          "category": "Launch",
+          "description": "A card laid over the edge of a picture, so the two read as one object."
+        },
+        {
+          "id": "story",
+          "name": "Full picture story",
+          "category": "Social",
+          "description": "One picture edge to edge, with the words where a thumb never covers them."
+        },
+        {
+          "id": "title-card",
+          "name": "Title card",
+          "category": "Video",
+          "description": "A headline that fills the frame, then takes its place. For the start of a video."
+        }
+      ],
+      "i18n": {
+        "ar": {
+          "name": "تخطيط ديناميكي"
+        },
+        "bg": {
+          "name": "Динамично оформление"
+        },
+        "bn": {
+          "name": "ডাইনামিক লেআউট"
+        },
+        "cs": {
+          "name": "Dynamické rozvržení"
+        },
+        "de": {
+          "name": "Dynamisches Layout"
+        },
+        "es": {
+          "name": "Diseño dinámico"
+        },
+        "fr": {
+          "name": "Mise en page dynamique"
+        },
+        "hi": {
+          "name": "डायनैमिक लेआउट"
+        },
+        "id": {
+          "name": "Tata Letak Dinamis"
+        },
+        "it": {
+          "name": "Layout dinamico"
+        },
+        "ja": {
+          "name": "ダイナミックレイアウト"
+        },
+        "ko": {
+          "name": "다이나믹 레이아웃"
+        },
+        "ms": {
+          "name": "Reka letak dinamik"
+        },
+        "nl": {
+          "name": "Dynamische lay-out"
+        },
+        "no": {
+          "name": "Dynamisk layout"
+        },
+        "pl": {
+          "name": "Dynamiczny układ"
+        },
+        "pt": {
+          "name": "Layout dinâmico"
+        },
+        "ro": {
+          "name": "Layout dinamic"
+        },
+        "sv": {
+          "name": "Dynamisk layout"
+        },
+        "tl": {
+          "name": "Dynamic Layout"
+        },
+        "tr": {
+          "name": "Dinamik Düzen"
+        },
+        "uk": {
+          "name": "Dynamic Layout"
+        },
+        "ur": {
+          "name": "ڈائنامک لے آؤٹ"
+        },
+        "vi": {
+          "name": "Bố cục động"
+        },
+        "zh-hant": {
+          "name": "動態版面"
+        },
+        "zh": {
+          "name": "动态布局"
+        }
+      }
+    },
+    {
+      "id": "deck-builder",
+      "name": "Deck",
+      "description": "Build a slide deck in one of four designed looks, or lay out every slide yourself. Edit on the slide, then present it as PowerPoint, PDF or video with matching motion.",
+      "version": "2.0.0",
+      "status": "community",
+      "category": "designer",
+      "galleryArt": "render",
+      "tags": [
+        "deck",
+        "slides",
+        "presentation",
+        "editor",
+        "pptx",
+        "on-canvas"
+      ],
+      "added": "2026-08-28",
+      "formats": [
+        "pptx",
+        "pdf",
+        "mp4",
+        "webm",
+        "gif",
+        "webp-anim"
+      ],
+      "width": 1920,
+      "height": 1920,
+      "exportable": true,
+      "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2\" y=\"4\" width=\"16\" height=\"11\" rx=\"1.5\" /><path d=\"M7 19h6\" /><path d=\"M10 15v4\" /><path d=\"M21 7v9a2 2 0 0 1-2 2\" /></svg>",
+      "preview": "/catalog/previews/deck-builder.webp",
+      "templates": [
+        {
+          "id": "brand-starter",
+          "name": "Proposal",
+          "category": "Brand",
+          "description": "Fields of colour that slide into place as you move through the argument.",
+          "galleryCover": true
+        },
+        {
+          "id": "launch",
+          "name": "Launch",
+          "category": "Brand",
+          "description": "Four tiles that rearrange themselves on every slide."
+        },
+        {
+          "id": "report",
+          "name": "Report",
+          "category": "Brand",
+          "description": "Rules, large type and generous pictures, with a line that shows how far along you are."
+        },
+        {
+          "id": "story",
+          "name": "Story",
+          "category": "Brand",
+          "description": "A tall set for phones, one thought at a time."
+        },
+        {
+          "id": "talk",
+          "name": "Talk",
+          "category": "Brand",
+          "description": "One disc of colour that follows the talk, for a dark room."
+        }
+      ],
+      "i18n": {
+        "ar": {
+          "name": "الشرائح",
+          "description": "ابنِ عرض شرائح بمحرر مباشر على اللوحة - عدّل النص والألوان والصور مباشرة على كل شريحة."
+        },
+        "bg": {
+          "name": "Слайдове",
+          "description": "Изгради презентация с редактор на живо върху платното - редактирай текст, цветове и изображения директно на всеки слайд."
+        },
+        "bn": {
+          "name": "ডেক",
+          "description": "লাইভ অন-ক্যানভাস এডিটর দিয়ে একটি স্লাইড ডেক তৈরি করুন - প্রতিটি স্লাইডে সরাসরি টেক্সট, রঙ ও ছবি এডিট করুন।"
+        },
+        "cs": {
+          "name": "Prezentace",
+          "description": "Sestav prezentaci s živým editorem přímo na plátně - uprav text, barvy a obrázky přímo na každém snímku."
+        },
+        "de": {
+          "name": "Deck",
+          "description": "Erstellt eine Foliensammlung mit einem Live-Editor direkt auf der Fläche - Text, Farben und Bilder direkt auf jeder Folie bearbeiten."
+        },
+        "es": {
+          "name": "Deck",
+          "description": "Crea una presentación con un editor en vivo sobre el lienzo - edita texto, colores e imágenes directamente en cada diapositiva."
+        },
+        "fr": {
+          "name": "Deck",
+          "description": "Construisez un diaporama avec un éditeur en direct sur le canevas - modifiez texte, couleurs et images directement sur chaque diapositive."
+        },
+        "hi": {
+          "name": "Deck",
+          "description": "लाइव ऑन-कैनवस एडिटर के साथ स्लाइड डेक बनाएँ - हर स्लाइड पर सीधे टेक्स्ट, रंग और इमेज एडिट करें।"
+        },
+        "id": {
+          "name": "Deck",
+          "description": "Buat dek slide dengan editor langsung di kanvas - sunting teks, warna dan gambar langsung di tiap slide."
+        },
+        "it": {
+          "name": "Deck",
+          "description": "Crea una presentazione con un editor live sul canvas - modifica testo, colori e immagini direttamente su ogni slide."
+        },
+        "ja": {
+          "name": "デッキ",
+          "description": "ライブのキャンバスエディタでスライドデッキを作成 - 各スライドのテキスト、色、画像を直接編集できます。"
+        },
+        "ko": {
+          "name": "덱",
+          "description": "라이브 캔버스 편집기로 슬라이드 덱을 만드세요 - 각 슬라이드에서 텍스트, 색상, 이미지를 직접 편집합니다."
+        },
+        "ms": {
+          "name": "Deck",
+          "description": "Bina koleksi slaid dengan editor langsung di atas kanvas - sunting teks, warna dan imej terus pada setiap slaid."
+        },
+        "nl": {
+          "name": "Deck",
+          "description": "Bouw een presentatie met een live editor op het canvas - bewerk tekst, kleuren en afbeeldingen rechtstreeks op elke slide."
+        },
+        "no": {
+          "name": "Lysbildebygger",
+          "description": "Bygg en lysbildepresentasjon med en levende redigering på lerretet - rediger tekst, farger og bilder direkte på hvert lysbilde."
+        },
+        "pl": {
+          "name": "Kreator slajdów",
+          "description": "Zbuduj prezentację z edytorem na żywo na płótnie - edytuj tekst, kolory i obrazy bezpośrednio na każdym slajdzie."
+        },
+        "pt": {
+          "name": "Deck",
+          "description": "Monte uma apresentação de slides com um editor ao vivo na tela - edite texto, cores e imagens diretamente em cada slide."
+        },
+        "ro": {
+          "name": "Deck",
+          "description": "Construiește o prezentare cu un editor live pe canvas - editează text, culori și imagini direct pe fiecare diapozitiv."
+        },
+        "sv": {
+          "name": "Deck",
+          "description": "Bygg en bildspelspresentation med en live-redigerare på canvasen - redigera text, färger och bilder direkt på varje bild."
+        },
+        "tl": {
+          "name": "Deck",
+          "description": "Bumuo ng slide deck gamit ang live on-canvas editor - i-edit ang text, kulay at larawan nang direkta sa bawat slide."
+        },
+        "tr": {
+          "name": "Deste",
+          "description": "Canlı bir tuval üzeri düzenleyiciyle bir slayt destesi oluşturun - her slaytta metni, renkleri ve görselleri doğrudan düzenleyin."
+        },
+        "uk": {
+          "name": "Презентація",
+          "description": "Створіть презентацію з живим редактором прямо на полотні - редагуйте текст, кольори й зображення безпосередньо на кожному слайді."
+        },
+        "ur": {
+          "name": "ڈیک",
+          "description": "لائیو آن کینوس ایڈیٹر کے ساتھ سلائیڈ ڈیک بنائیں - ہر سلائیڈ پر متن، رنگ اور تصاویر براہ راست ایڈٹ کریں۔"
+        },
+        "vi": {
+          "name": "Bộ slide",
+          "description": "Tạo bộ slide với trình chỉnh sửa trực tiếp trên canvas - chỉnh văn bản, màu sắc và hình ảnh trực tiếp trên từng slide."
+        },
+        "zh-hant": {
+          "name": "投影片",
+          "description": "以即時畫布編輯器製作投影片 - 直接在每張投影片上編輯文字、色彩與圖片。"
+        },
+        "zh": {
+          "name": "幻灯片",
+          "description": "用实时画布编辑器制作幻灯片 - 直接在每张幻灯片上编辑文字、颜色和图片。"
+        }
+      }
     }
   ]
 }

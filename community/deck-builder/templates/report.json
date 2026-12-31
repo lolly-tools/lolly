@@ -1,0 +1,61 @@
+{
+  "id": "report",
+  "name": "Report",
+  "category": "Brand",
+  "description": "Rules, large type and generous pictures, with a line that shows how far along you are.",
+  "values": {
+    "look": "editorial",
+    "size": "wide",
+    "transition": "match",
+    "transitionSpeed": 0.9,
+    "slideDuration": 3.5,
+    "pageNumbers": true,
+    "brandLogo": true,
+    "footerText": "Annual report",
+    "deck": [
+      {
+        "layout": "title",
+        "content": "# The year in repairs\n\nWhat we fixed, what it cost and what we learned from the parts that failed",
+        "theme": "auto"
+      },
+      {
+        "layout": "bignum",
+        "content": "# 82%\n\nof the machines that came in went back out working.",
+        "theme": "auto"
+      },
+      {
+        "layout": "auto",
+        "content": "# Why things break\n\n## Wear\nSeals and bearings, on schedule.\n\n## Knocks\nMost happen in transit.\n\n## Heat\nFans clogged with dust.\n\n## Age\nParts nobody makes now.",
+        "theme": "auto"
+      },
+      {
+        "layout": "hero",
+        "content": "# The bench that never stops\n\nTwo people, one lathe and a wall of labelled drawers.",
+        "theme": "auto",
+        "media1": {
+          "source": "library",
+          "id": "lolly/demo/sample-photo"
+        }
+      },
+      {
+        "layout": "section",
+        "content": "# What we do next year\n\nThree changes, in the order we will make them.",
+        "theme": "auto"
+      },
+      {
+        "layout": "auto",
+        "content": "# The plan\n\n1. **Stock the ten parts** that fail most often\n2. **Ship in frames** and not in boxes\n3. **Publish every fix** so others can repeat it",
+        "theme": "auto"
+      },
+      {
+        "layout": "quote",
+        "content": "> The best repair is the one the next person can do without you.\n\nFrom the workshop wall",
+        "theme": "auto"
+      }
+    ]
+  },
+  "gallerySize": {
+    "width": 1920,
+    "height": 1080
+  }
+}
