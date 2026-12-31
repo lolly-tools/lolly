@@ -1974,7 +1974,7 @@ html[data-a11y-text="large"] .input-section--dense .input-section-body {
   background: var(--ui-color-surface-raised, hsl(var(--background)));
   color: hsl(var(--foreground));
   font-weight: 600;
-  box-shadow: 0 1px 2px hsl(0 0% 0% / 0.1);
+  box-shadow: var(--ui-elevation-control);
 }
 .dts-seg .dts-seg-btn:focus-visible {
   outline: 2px solid hsl(var(--ring));
@@ -2007,7 +2007,7 @@ html[data-a11y-text="large"] .input-section--dense .input-section-body {
   left: 0;
   z-index: 1;
   background: color-mix(in oklab, var(--ui-color-surface-canvas) 45%, var(--ui-color-surface-overlay));
-  box-shadow: 1px 0 0 hsl(var(--border) / 0.65);
+  border-right: 1px solid hsl(var(--border) / 0.65);
 }
 .dts-grid thead .dts-col-sticky {
   z-index: 3;
@@ -2021,8 +2021,8 @@ html[data-a11y-text="large"] .input-section--dense .input-section-body {
 }
 .dts-grid .table-cell:focus,
 .dts-grid .table-cell:focus-visible {
-  outline: none;
-  box-shadow: inset 0 0 0 1.5px hsl(var(--ring) / 0.55);
+  outline: 1.5px solid hsl(var(--ring) / 0.55);
+  outline-offset: -1.5px;
   background: hsl(var(--ring) / 0.08);
 }
 .dts-grid .table-cell--head {
@@ -2083,8 +2083,8 @@ html[data-a11y-text="large"] .input-section--dense .input-section-body {
   margin: 0;
   padding: var(--sp-2) var(--sp-3);
   border-radius: var(--radius);
-  border: 1px solid hsl(var(--warning, 38 92% 50%) / 0.45);
-  background: hsl(var(--warning, 38 92% 50%) / 0.08);
+  border: 1px solid color-mix(in oklab, var(--brand-warn, hsl(var(--ring))) 45%, transparent);
+  background: color-mix(in oklab, var(--brand-warn, hsl(var(--ring))) 10%, transparent);
   color: hsl(var(--foreground));
   font-size: var(--fs-xs);
 }

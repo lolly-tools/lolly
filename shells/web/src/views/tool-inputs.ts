@@ -44,7 +44,7 @@ import {
   dataTableModeToggleHtml,
   dataTableSwitcherHtml,
   isDataTableInput,
-  wireDataTableSwitchers,
+  wireDataTableAndSources,
 } from './data-table-switcher.ts';
 import { inputTableValue, inheritTableSources, tableInputValue, parseInputTable } from './block-table.ts';
 import { createToolRuntime as createRuntime } from '../lib/mount-runtime.ts';
@@ -1880,7 +1880,7 @@ export function renderInputs(
     });
   });
 
-  wireDataTableSwitchers({
+  wireDataTableAndSources({
     el,
     runtime,
     panelModel,
@@ -1888,44 +1888,6 @@ export function renderInputs(
     toolId,
     host,
     rerender: () => renderInputs(el, runtime.getModel(), runtime, host, onDirty, toolId),
-  });
-
-  // Unified "Add data" affordance (plan 87): a text/longtext input with `dataSource`
-  // fills its field from a picked file (csv/json/txt/md/xlsx) or a catalog text asset.
-  // The value is written through the control's own `input` event, so it syncs to the
-  // runtime exactly like typing (no direct model poke). Lazy chunk - the picker loads
-  // only on first use.
-  el.querySelectorAll<HTMLButtonElement>('[data-data-source]').forEach((btn) => {
-    const id = btn.dataset.dataSource!;
-    const inp = panelModel.find((i) => i.id === id);
-    if (!inp) return;
-    btn.addEventListener('click', async () => {
-      const { openDataSource } = await import('../lib/data-source.ts');
-      await openDataSource(host, {
-        tags: inp.dataSource?.tags,
-        accept: inp.dataSource?.accept,
-        announce: (m, o) => announce(m, o),
-        onText: (text) => {
-          const ctl = el.querySelector<HTMLElement>(`[data-input-id="${CSS.escape(id)}"]`);
-          if (!ctl) {
-            if (isDataTableInput(inp)) {
-              runtime.setInput(id, text);
-              onDirty?.(id);
-              renderInputs(el, runtime.getModel(), runtime, host, onDirty, toolId);
-            }
-            return;
-          }
-          (ctl as unknown as { value: string }).value = text;
-          // The runtime listener binds to the INNER shadow control for a jelly field
-          // (its `input` is composed:false and never bubbles to the host) and to the
-          // control itself for a native field - fire `input` where the listener is.
-          // Line 812 reads the HOST value, which we set above, so either target works.
-          const inner = ctl.shadowRoot?.querySelector<HTMLElement>('input, textarea');
-          (inner ?? ctl).dispatchEvent(new Event('input', { bubbles: true }));
-          onDirty?.(id);
-        },
-      });
-    });
   });
 
   // Drop-to-add: a blocks input that declares `dropToAdd` turns its list into a

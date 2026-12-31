@@ -13,7 +13,7 @@ import type { InputModelItem, TableValue } from '../../../../engine/src/inputs.t
 import type { Runtime } from '../../../../engine/src/runtime.ts';
 import { announce } from '../a11y.ts';
 import { t } from '../i18n.ts';
-import { closeButtonHtml } from '../lib/close-button.ts';
+import { closeButton, closeButtonHtml } from '../lib/close-button.ts';
 import { popOut, type FloatPanel } from '../lib/float-panel.ts';
 import { icon } from '../lib/icons.ts';
 import { htmlTableToTsv, installTablePaste } from '../lib/table-paste.ts';
@@ -351,27 +351,42 @@ export function wireDataTableSwitchers(opts: WireDataTableOpts): void {
           const rowIdx = table.rows.length - 1;
           const ctl = tr.querySelector('.table-rowctl');
           if (ctl) {
-            ctl.innerHTML = closeButtonHtml({
+            const delBtn = closeButton({
               size: 'sm',
               danger: true,
               className: 'table-del-row',
               label: `Remove row ${rowIdx + 1}`,
               attrs: { 'data-dts-del-row': rowIdx },
             });
-            ctl.querySelector('[data-dts-del-row]')?.addEventListener('click', () => {
+            delBtn.addEventListener('click', () => {
               const cur = readGridFromDom(wrap);
               cur.rows.splice(rowIdx, 1);
               commitTable(cur, true);
             });
+            ctl.replaceChildren(delBtn);
           }
           const tbody = tr.parentElement;
           if (tbody) {
             const nextGhostIdx = table.rows.length;
             const ghostTr = document.createElement('tr');
             ghostTr.setAttribute('data-table-ghost', '');
-            ghostTr.innerHTML = table.columns
-              .map((col, ci) => `<td class="${ci === 0 ? 'dts-col-sticky' : ''}"><textarea class="table-cell dts-cell" rows="1" spellcheck="false" data-field-id="${esc(id)}:d:${nextGhostIdx}:${ci}" data-dts-col="${ci}" placeholder="–" aria-label="${esc(`${col || `Column ${ci + 1}`}, row ${nextGhostIdx + 1}`)}"></textarea></td>`)
-              .join('') + `<td class="table-rowctl"></td>`;
+            table.columns.forEach((col, ci) => {
+              const td = document.createElement('td');
+              if (ci === 0) td.className = 'dts-col-sticky';
+              const cell = document.createElement('textarea');
+              cell.className = 'table-cell dts-cell';
+              cell.rows = 1;
+              cell.spellcheck = false;
+              cell.dataset.fieldId = `${id}:d:${nextGhostIdx}:${ci}`;
+              cell.dataset.dtsCol = String(ci);
+              cell.placeholder = '–';
+              cell.setAttribute('aria-label', `${col || `Column ${ci + 1}`}, row ${nextGhostIdx + 1}`);
+              td.appendChild(cell);
+              ghostTr.appendChild(td);
+            });
+            const ctlTd = document.createElement('td');
+            ctlTd.className = 'table-rowctl';
+            ghostTr.appendChild(ctlTd);
             tbody.appendChild(ghostTr);
             // Re-wire only if user moves into the new ghost row via rerender on blur/add.
             ghostTr.addEventListener('focusin', () => rerender(), { once: true });
@@ -491,6 +506,44 @@ export function wireDataTableSwitchers(opts: WireDataTableOpts): void {
       const existing = openPops.get(key);
       if (existing) { existing.close(); return; }
       openPanel();
+    });
+  });
+}
+
+/**
+ * Wire both the delimited Table / Text switchers and the "Add data" affordance
+ * (plan 87) so `tool-inputs.ts` delegates the whole data-entry seam cleanly.
+ */
+export function wireDataTableAndSources(opts: WireDataTableOpts & { host: HostV1 }): void {
+  const { el, runtime, panelModel, onDirty, host, rerender } = opts;
+  wireDataTableSwitchers(opts);
+
+  el.querySelectorAll<HTMLButtonElement>('[data-data-source]').forEach((btn) => {
+    const id = btn.dataset.dataSource!;
+    const inp = panelModel.find((i) => i.id === id);
+    if (!inp) return;
+    btn.addEventListener('click', async () => {
+      const { openDataSource } = await import('../lib/data-source.ts');
+      await openDataSource(host, {
+        tags: inp.dataSource?.tags,
+        accept: inp.dataSource?.accept,
+        announce: (m, o) => announce(m, o),
+        onText: (text) => {
+          const ctl = el.querySelector<HTMLElement>(`[data-input-id="${CSS.escape(id)}"]`);
+          if (!ctl) {
+            if (isDataTableInput(inp)) {
+              runtime.setInput(id, text);
+              onDirty?.(id);
+              rerender();
+            }
+            return;
+          }
+          if ('value' in ctl) (ctl as HTMLInputElement | HTMLTextAreaElement).value = text;
+          const inner = ctl.shadowRoot?.querySelector<HTMLElement>('input, textarea');
+          (inner ?? ctl).dispatchEvent(new Event('input', { bubbles: true }));
+          onDirty?.(id);
+        },
+      });
     });
   });
 }

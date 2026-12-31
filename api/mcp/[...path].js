@@ -1828,6 +1828,18 @@ var init_tool_schema = __esm({
                 accept: {
                   type: "string",
                   description: "Override the file-input accept filter (default covers csv/json/txt/md/xlsx)."
+                },
+                tableView: {
+                  type: "boolean",
+                  description: "Offer a Table / Text mode switcher on a delimited longtext input while keeping the stored value as plain text."
+                },
+                defaultView: {
+                  type: "string",
+                  enum: [
+                    "table",
+                    "text"
+                  ],
+                  description: 'Initial view when tableView is true. Defaults to "table".'
                 }
               }
             },
