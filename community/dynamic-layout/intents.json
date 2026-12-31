@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "intents": [
+    {
+      "purpose": "promote",
+      "needs": [
+        "heading"
+      ],
+      "set": {
+        "subheading": "",
+        "body": "",
+        "detail": "",
+        "cta": ""
+      }
+    },
+    {
+      "purpose": "announce",
+      "needs": [
+        "heading"
+      ],
+      "set": {
+        "subheading": "",
+        "body": "",
+        "detail": "",
+        "cta": ""
+      }
+    }
+  ]
+}

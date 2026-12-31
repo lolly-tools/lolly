@@ -1,0 +1,334 @@
+<div class="dl dl-{{dlName}} dl-{{dlShape}}{{#if (eq ctaTypography "mono")}} dl-mono{{/if}}" style="{{dlStyle}};--veil:{{bgOpacity}};--head-weight:{{headingFontWeight}};--sub-scale:{{subheadingFontSize}};--sub-weight:{{subheadingFontWeight}};--text-weight:{{bodyFontWeight}};--cta-weight:{{ctaFontWeight}}">
+  {{!-- Parts are written in the order they stack. The vector formats draw in this order and
+        do not read z-index, so a card that covers the picture has to come after it. --}}
+  {{#each dlUnder}}<div class="dl-field {{cls}}" data-from="{{from}}" style="{{style}}"></div>{{/each}}
+  {{#if dlPic}}<div class="dl-pic dl-flt-{{imageFilter}}" style="{{dlPic.style}}" data-canvas-input="bgImage"><img src="{{asset bgImage}}" alt="" {{framing "imageFraming"}}>{{#if dlPic.scrim}}<div class="dl-scrim dl-scrim-{{dlPic.scrim}}"></div>{{/if}}</div>{{/if}}
+  {{#each dlOver}}<div class="dl-field {{cls}}" data-from="{{from}}" style="{{style}}"></div>{{/each}}
+  {{#if dlShot}}<div class="dl-shot" style="{{dlShot.style}}"><img src="{{asset headshot}}" alt="" data-canvas-input="headshot" {{framing "headshotFraming"}}></div>{{/if}}
+  {{#if dlHead}}<div class="dl-part dl-headbox {{dlHead.cls}}" data-scale="{{dlHead.scale}}" style="{{dlHead.style}};--max:{{dlHead.max}}"><h1 class="dl-heading" dir="auto">{{arrow heading}}</h1></div>{{/if}}
+  {{#if dlCopy}}<div class="dl-part dl-copy {{dlCopy.cls}}" data-scale="{{dlCopy.scale}}" style="{{dlCopy.style}};--max:{{dlCopy.max}}">{{#if subheading}}<div class="dl-subheading" dir="auto">{{{markdown (arrow subheading)}}}</div>{{/if}}{{#if body}}<div class="dl-text" dir="auto">{{{markdown body}}}</div>{{/if}}</div>{{/if}}
+  {{#if dlDetail}}<div class="dl-part dl-facts {{dlDetail.cls}}" data-scale="1" style="{{dlDetail.style}};--max:{{dlDetail.max}}"><p class="dl-detail" dir="auto">{{detail}}</p></div>{{/if}}
+  {{#if dlCta}}<div class="dl-part dl-action {{dlCta.cls}}" data-scale="{{dlCta.scale}}" style="{{dlCta.style}};--max:{{dlCta.max}}"><span class="dl-cta" dir="auto">{{arrow cta}}</span></div>{{/if}}
+  {{#if dlLogo}}<div class="dl-logo {{dlLogo.cls}}" style="{{dlLogo.style}}"><img src="{{dlLogo.url}}" alt=""></div>{{/if}}
+  {{#if dlHasMotion}}
+  {{!-- The motion pipeline seeks through a clock it finds on a <canvas> descendant
+        (bridge/frame-clock.ts), so this 0 x 0 one carries __lollyFrameRender and paints nothing. --}}
+  <canvas class="dl-clock" width="0" height="0" aria-hidden="true"></canvas>
+  <button type="button" class="dl-play" data-export-hide>Play motion</button>
+  <script type="application/json" class="dl-motion-data">{{{dlMotionJson}}}</script>
+  {{/if}}
+  <script>
+  (function () {
+    /* Re-runs on every paint, so `var` only and nothing on window. */
+    var cs = document.currentScript;
+    var ROOT = cs && cs.parentNode && cs.parentNode.closest ? cs.parentNode.closest('.dl') : null;
+    if (!ROOT) return;
+    function alive() { return ROOT.isConnected; }
+    function all(sel) { return Array.prototype.slice.call(ROOT.querySelectorAll(sel)); }
+    var heading = ROOT.querySelector('.dl-heading');
+
+    /* Fit. A part starts at the largest type its arrangement allows and comes down until
+       the words fit. The size sliders move that ceiling, so they still count. */
+    function fits(box) {
+      var pill = box.querySelector('.dl-cta');
+      if (pill && pill.offsetWidth > box.clientWidth + 1) return false;
+      return box.scrollHeight <= box.clientHeight + 1 && box.scrollWidth <= box.clientWidth + 1;
+    }
+    function fitBox(box, ceiling) {
+      var hi = ceiling, lo = Math.min(5, hi);
+      box.style.fontSize = hi + 'px';
+      if (fits(box)) return hi;
+      while (hi - lo > 0.3) {
+        var mid = (lo + hi) / 2;
+        box.style.fontSize = mid + 'px';
+        if (fits(box)) lo = mid; else hi = mid;
+      }
+      box.style.fontSize = lo + 'px';
+      return lo;
+    }
+    function fit() {
+      if (!alive() || !ROOT.clientWidth) return;
+      var unit = Math.min(ROOT.clientWidth, ROOT.clientHeight) / 100;
+      var head = 0;
+      if (heading) heading.style.whiteSpace = '';
+      all('.dl-part').forEach(function (box) {
+        var max = (parseFloat(box.style.getPropertyValue('--max')) || 4) * unit * (parseFloat(box.getAttribute('data-scale')) || 1);
+        /* A flex column centred or set from the foot overflows upwards, where scrollHeight
+           does not look. Measure from the top, then put it back. */
+        var was = box.style.justifyContent;
+        box.style.justifyContent = 'flex-start';
+        var isHead = box.classList.contains('dl-headbox');
+        if (!isHead && head) max = Math.min(max, head * 0.5);
+        var size = fitBox(box, max);
+        /* Someone broke the headline into lines on purpose. Keep those lines unless breaking
+           them again makes the type much larger. */
+        if (isHead && heading && heading.textContent.indexOf('\n') > 0) {
+          heading.style.whiteSpace = 'pre';
+          var kept = fitBox(box, max);
+          var loud = /\bdl-(poster|panels)\b/.test(ROOT.className);
+          if (kept >= size * (loud ? 0.85 : 0.66)) size = kept;
+          else { heading.style.whiteSpace = ''; box.style.fontSize = size + 'px'; }
+        }
+        /* A fact keeps the lines it was written in, if that costs it little size. */
+        var fact = box.classList.contains('dl-facts') && box.firstElementChild;
+        if (fact) {
+          fact.style.whiteSpace = 'pre';
+          var whole = fitBox(box, max);
+          if (whole >= size * 0.72) size = whole;
+          else { fact.style.whiteSpace = ''; box.style.fontSize = size + 'px'; }
+        }
+        box.style.justifyContent = was;
+        if (isHead) head = size;
+      });
+    }
+
+    /* The headline's lines, so each can arrive by itself. Only in the page being played or
+       filmed: at rest the headline is plain text again. */
+    var kept = null;
+    function splitLines() {
+      if (!heading || kept || heading.children.length) return;
+      var nodes = Array.prototype.slice.call(heading.childNodes);
+      var texts = nodes.filter(function (n) { return n.nodeType === 3 && n.nodeValue.trim(); });
+      if (texts.length !== 1) return;
+      var walker = texts[0], text = walker.nodeValue;
+      var range = document.createRange(), lines = [], start = 0, last = null;
+      for (var i = 0; i < text.length; i++) {
+        if (/\s/.test(text[i])) continue;
+        range.setStart(walker, i); range.setEnd(walker, i + 1);
+        var r = range.getBoundingClientRect();
+        if (last !== null && r.top > last + r.height * 0.5) { lines.push(text.slice(start, i)); start = i; }
+        last = r.top;
+      }
+      lines.push(text.slice(start));
+      /* The live nodes go back exactly as they were, with the markers the editor reads. */
+      kept = nodes;
+      heading.replaceChildren();
+      lines.forEach(function (line) {
+        var outer = document.createElement('span'), inner = document.createElement('span');
+        outer.className = 'dl-line-box'; inner.className = 'dl-line-in';
+        inner.style.display = 'block'; inner.style.whiteSpace = 'nowrap';
+        inner.textContent = line.replace(/\s+$/, '');
+        outer.appendChild(inner); heading.appendChild(outer);
+      });
+    }
+
+    // dl-motion-start
+    /* When each part starts and how long it takes, in ms. The page arrives as you would
+       read it: the ground, the picture, the headline line by line, then the rest. */
+    function dlPlan(p, n) {
+      var s = {}, t = 0, first = p.motion === 'headline';
+      if (first && n.lines) { s.lines = { at: 0, ms: p.blockMs, gap: p.gapMs * 1.6 }; t = p.blockMs + p.gapMs * 1.6 * (n.lines - 1) + p.unitMs; s.travel = { at: 0, ms: t + p.blockMs * 1.5 }; t += p.blockMs * 0.35; }
+      if (n.fields) { s.fields = { at: t, ms: p.blockMs, gap: p.gapMs }; t += p.gapMs * (n.fields - 1) + p.blockMs * 0.45; }
+      if (n.pic) { s.pic = { at: t, ms: p.blockMs * 1.5 }; t += p.blockMs * 0.5; }
+      if (!first && n.lines) { s.lines = { at: t, ms: p.blockMs, gap: p.gapMs * 1.6 }; t += p.gapMs * 1.6 * (n.lines - 1) + p.blockMs * 0.7; }
+      if (n.rest) { s.rest = { at: t, ms: p.unitMs * 1.2, gap: p.gapMs }; t += p.gapMs * (n.rest - 1) + p.unitMs * 1.2; }
+      var ends = [t];
+      [['fields', n.fields], ['pic', 1], ['lines', n.lines], ['rest', n.rest], ['travel', 1]].forEach(function (p2) {
+        var q = s[p2[0]];
+        if (q) ends.push(q.at + q.ms + (q.gap || 0) * (p2[1] - 1));
+      });
+      s.end = Math.max.apply(null, ends);
+      return s;
+    }
+    // dl-motion-end
+
+    var data = null;
+    try {
+      var holder = ROOT.querySelector('.dl-motion-data');
+      if (holder) data = JSON.parse(holder.textContent || 'null');
+    } catch (e) { data = null; }
+    var clock = ROOT.querySelector('.dl-clock');
+    var play = ROOT.querySelector('.dl-play');
+
+    function spec(name, step, i) {
+      return name + ' ' + Math.round(step.ms) + 'ms ' + data.ease + ' ' + Math.round(step.at + (step.gap || 0) * (i || 0)) + 'ms';
+    }
+    function assign() {
+      if (!data) return;
+      all('[data-svg-motion]').forEach(function (el) { el.removeAttribute('data-svg-motion'); });
+      var fields = all('.dl-field'), pic = ROOT.querySelector('.dl-pic'), headbox = ROOT.querySelector('.dl-headbox');
+      var lines = all('.dl-line-in'), rest = all('.dl-shot, .dl-copy, .dl-facts, .dl-action, .dl-logo');
+      var plan = dlPlan(data, { fields: fields.length, pic: pic ? 1 : 0, lines: lines.length || (heading ? 1 : 0), rest: rest.length });
+      fields.forEach(function (el, i) { el.setAttribute('data-svg-motion', spec('dl-wipe-' + (el.getAttribute('data-from') || 'left'), plan.fields, i)); });
+      if (pic && plan.pic) pic.setAttribute('data-svg-motion', spec('dl-settle', plan.pic));
+      if (lines.length) lines.forEach(function (el, i) { el.setAttribute('data-svg-motion', spec('dl-lift', plan.lines, i)); });
+      else if (heading && plan.lines) heading.setAttribute('data-svg-motion', spec('dl-rise', plan.lines));
+      rest.forEach(function (el, i) { el.setAttribute('data-svg-motion', spec(el.classList.contains('dl-logo') ? 'dl-fade' : 'dl-rise', plan.rest, i)); });
+      if (plan.travel && headbox) {
+        /* Headline first: it opens large in the middle of the frame, then takes its place. */
+        var W = ROOT.clientWidth, H = ROOT.clientHeight;
+        var hw = 0; all('.dl-line-in, .dl-heading').forEach(function (el) { var r = document.createRange(); r.selectNodeContents(el); var b = r.getBoundingClientRect(); var k = ROOT.getBoundingClientRect().width / W || 1; hw = Math.max(hw, b.width / k); });
+        var hh = heading.offsetHeight, k2 = Math.min(W * 0.84 / Math.max(1, hw), H * 0.78 / Math.max(1, hh), 3.2);
+        var ox = headbox.offsetLeft, oy = headbox.offsetTop + heading.offsetTop;
+        var dx = headbox.classList.contains('dl-right') ? headbox.clientWidth - hw : headbox.classList.contains('dl-center') ? (headbox.clientWidth - hw) / 2 : 0;
+        headbox.style.transformOrigin = dx + 'px ' + heading.offsetTop + 'px';
+        headbox.style.setProperty('--from', 'translate(' + ((W - hw * k2) / 2 - ox - dx) + 'px,' + ((H - hh * k2) / 2 - oy) + 'px) scale(' + k2 + ')');
+        headbox.style.setProperty('--from-ink', getComputedStyle(ROOT).color);
+        headbox.setAttribute('data-svg-motion', spec('dl-travel', plan.travel));
+      }
+      ROOT.setAttribute('data-clip-ms', String(Math.round((data.stages ? flowTimes().end : plan.end) + data.holdMs)));
+    }
+
+    /* Rearrange. The piece opens in one arrangement, moves through a second and ends in
+       the one that was chosen. Blocks and the picture change their real size, so a picture
+       crops afresh as it goes; words keep their line breaks and only move and scale. */
+    var flown = [];
+    /* The words themselves, not the boxes that hold them. */
+    function inkBox(el) {
+      var walk = document.createTreeWalker(el, 4), span = document.createRange(), u = null, n;
+      while ((n = walk.nextNode())) {
+        if (!n.nodeValue.trim()) continue;
+        span.selectNodeContents(n);
+        var b = span.getBoundingClientRect();
+        if (!b.width) continue;
+        u = u ? { left: Math.min(u.left, b.left), top: Math.min(u.top, b.top), right: Math.max(u.right, b.right), bottom: Math.max(u.bottom, b.bottom) } : { left: b.left, top: b.top, right: b.right, bottom: b.bottom };
+      }
+      return u && { left: u.left, top: u.top, width: u.right - u.left, height: u.bottom - u.top };
+    }
+    function flowTimes() {
+      var enter = data.blockMs * 0.7, hold = 900, move = data.blockMs * 1.6, late = data.gapMs * 3;
+      return { enter: enter, hold: hold, move: move, late: late, end: enter + hold * 2 + move * 2 + late };
+    }
+    function flow() {
+      var T = flowTimes(), st = data.stages, W = ROOT.clientWidth, H = ROOT.clientHeight, unit = Math.min(W, H) / 100;
+      function at(ms) { return Math.min(1, ms / T.end); }
+      function run(el, pose, seen, shift, order) {
+        var a = T.enter + T.hold + shift, b = a + T.move, c = b + T.hold, d = c + T.move;
+        function key(i, ms, ease) { var k = pose(i); k.offset = at(ms); if (ease) k.easing = data.ease; return k; }
+        var opt = { duration: T.end, fill: 'both' };
+        flown.push(el.animate([key(0, 0), key(0, a, 1), key(1, b), key(1, c, 1), key(2, d), key(2, T.end)], opt));
+        var from = order * data.gapMs;
+        flown.push(el.animate([
+          { opacity: 0, offset: 0 }, { opacity: 0, offset: at(from), easing: data.ease }, { opacity: seen(0), offset: at(from + T.enter * 0.8) },
+          { opacity: seen(0), offset: at(a) }, { opacity: seen(1), offset: at((a + b) / 2) }, { opacity: seen(1), offset: at(c) },
+          { opacity: seen(2), offset: at((c + d) / 2) }, { opacity: seen(2), offset: 1 }], opt));
+      }
+      function box(q) { return { left: q.l + '%', top: q.t + '%', width: q.w + '%', height: q.h + '%' }; }
+      var fields = all('.dl-field'), most = Math.max(st[0].fields.length, st[1].fields.length, fields.length), host = fields[0] || ROOT.firstElementChild;
+      for (var n = fields.length; n < most; n++) {
+        var ghost = document.createElement('div');
+        ghost.className = 'dl-field dl-ghost';
+        ROOT.insertBefore(ghost, host || null);
+        fields.push(ghost);
+      }
+      fields.forEach(function (el, i) {
+        /* A block that an arrangement does not have closes against its own left edge. */
+        function q(s) { var f = st[s].fields[i]; if (f) return f; for (var k = 1; k < 3; k++) { var o = st[(s + k) % 3].fields[i]; if (o) return { l: o.l, t: o.t, w: 0, h: o.h, fill: o.fill, r: o.r, z: o.z }; } }
+        run(el, function (s) { var f = q(s), k = box(f); k.background = f.fill; k.borderRadius = f.r; k.zIndex = f.z; return k; }, function () { return 1; }, 0, i);
+      });
+      ['pic', 'shot'].forEach(function (id) {
+        var el = ROOT.querySelector('.dl-' + id);
+        if (el) run(el, function (s) { return box(st[s][id] || st[2][id]); }, function (s) { return st[s][id] ? 1 : 0; }, data.gapMs * 0.6, 1);
+      });
+      var veil = ROOT.querySelector('.dl-scrim');
+      if (veil) {
+        var full = Number(getComputedStyle(veil).opacity);
+        run(veil, function () { return {}; }, function (s) { return st[s].veil ? full : 0; }, 0, 0);
+      }
+      var logo = ROOT.querySelector('.dl-logo');
+      if (logo) run(logo, function (s) { return box(st[s].logo || st[2].logo); }, function (s) { return st[s].logo && st[s].logoShows !== false ? 1 : 0; }, T.late, 3);
+      [['head', '.dl-headbox'], ['copy', '.dl-copy'], ['detail', '.dl-facts'], ['cta', '.dl-action']].forEach(function (pair, i) {
+        var el = ROOT.querySelector(pair[1]);
+        if (!el) return;
+        /* The words as they are set at rest, measured without the page's own zoom. */
+        var end = st[2].text[pair[0]], size = parseFloat(getComputedStyle(el).fontSize), zoom = ROOT.getBoundingClientRect().width / W || 1;
+        var one = el.querySelector('.dl-cta'), c = one ? one.getBoundingClientRect() : inkBox(el), o = el.getBoundingClientRect();
+        if (!c) return;
+        var cw = c.width / zoom, ch = c.height / zoom, cx = (c.left - o.left) / zoom, cy = (c.top - o.top) / zoom;
+        function scale(q) { return Math.min(q.w / 100 * W / cw, q.h / 100 * H / ch, q.max * unit * (parseFloat(el.getAttribute('data-scale')) || 1) / size); }
+        el.style.transformOrigin = '0 0';
+        run(el, function (s) {
+          var q = st[s].text[pair[0]];
+          if (s === 2 || !q) return { transform: 'translate(0px,0px) scale(1)', color: end.ink };
+          var bw = q.w / 100 * W, bh = q.h / 100 * H, k = scale(q);
+          var x = q.l / 100 * W + (q.a === 'right' ? bw - cw * k : q.a === 'center' ? (bw - cw * k) / 2 : 0);
+          var y = q.t / 100 * H + (q.v === 'bottom' ? bh - ch * k : q.v === 'middle' ? (bh - ch * k) / 2 : 0);
+          return { transform: 'translate(' + (x - cx * k - el.offsetLeft) + 'px,' + (y - cy * k - el.offsetTop) + 'px) scale(' + k + ')', color: q.ink };
+        }, function (s) {
+          /* Words that would come out too small to read sit that arrangement out. */
+          var q = st[s].text[pair[0]];
+          return s === 2 || (q && scale(q) > 0.66) ? 1 : 0;
+        }, data.gapMs * (1 + i * 0.6), i + 1);
+      });
+    }
+
+    /* The page at rest is the finished layout, so a still only has to drop the animations. */
+    function settle() {
+      ROOT.classList.remove('dl-playing');
+      all('[data-svg-motion]').forEach(function (el) { el.style.animation = ''; });
+      flown.forEach(function (a) { a.cancel(); });
+      flown = [];
+      all('.dl-ghost').forEach(function (el) { el.remove(); });
+      if (kept) { heading.replaceChildren.apply(heading, kept); kept = null; }
+    }
+    function arm() {
+      if (ROOT.classList.contains('dl-playing')) return;
+      if (data.stages) { ROOT.classList.add('dl-playing'); flow(); return; }
+      splitLines();
+      assign();
+      ROOT.classList.add('dl-playing');
+      all('[data-svg-motion]').forEach(function (el) { el.style.animation = el.getAttribute('data-svg-motion') + ' both'; });
+    }
+    function layout() {
+      if (!alive()) return;
+      var playing = ROOT.classList.contains('dl-playing');
+      if (playing) return;
+      fit();
+      assign();
+    }
+    layout();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
+    if (typeof ResizeObserver === 'function') {
+      var seen = ROOT.clientWidth + 'x' + ROOT.clientHeight;
+      new ResizeObserver(function () {
+        var now = ROOT.clientWidth + 'x' + ROOT.clientHeight;
+        if (now !== seen) { seen = now; layout(); }
+      }).observe(ROOT);
+    }
+    if (!data || !clock) return;
+
+    /* The preview plays once when the motion or the arrangement changes, never on a
+       keystroke, and never by itself for someone who asked for less motion. */
+    function reduced() {
+      try {
+        return matchMedia('(prefers-reduced-motion: reduce)').matches ||
+          document.documentElement.getAttribute('data-a11y-motion') === 'reduce';
+      } catch (e) { return false; }
+    }
+    var timer = 0, release = 0;
+    function start() {
+      if (!alive()) return;
+      settle(); arm();
+      clearTimeout(timer);
+      timer = setTimeout(function () { if (alive() && !clock.__lollyFrameDriven) settle(); }, (parseFloat(ROOT.getAttribute('data-clip-ms')) || 4000) - data.holdMs + 60);
+    }
+    function watchRelease() {
+      clearTimeout(release);
+      release = setTimeout(function check() {
+        if (!alive()) return;
+        if (clock.__lollyFrameDriven) { release = setTimeout(check, 250); return; }
+        settle();
+      }, 250);
+    }
+    /* Export: t in [0, 1) of a clip `clipSec` long. A still gets the finished layout. */
+    clock.__lollyFrameRender = function (t, clipSec) {
+      if (!alive()) return;
+      clearTimeout(timer);
+      if (!(clipSec > 0)) { settle(); watchRelease(); return; }
+      arm();
+      var ms = Math.min(1, Math.max(0, t)) * clipSec * 1000;
+      ROOT.getAnimations({ subtree: true }).forEach(function (a) { a.pause(); a.currentTime = ms; });
+      watchRelease();
+    };
+    clock.__lollyFrameRender.stillPose = true;
+
+    var stage = ROOT.parentNode, key = data.motion + '|' + ROOT.className;
+    if (play) play.addEventListener('click', function () { if (stage) stage.__dlPlayed = key; start(); });
+    var inView = !!ROOT.closest('#tool-canvas, #tool-content');
+    if (inView && stage && stage.__dlPlayed !== key) {
+      stage.__dlPlayed = key;
+      if (!reduced()) start();
+    }
+  })();
+  </script>
+</div>

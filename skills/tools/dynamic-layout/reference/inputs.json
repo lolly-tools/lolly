@@ -1,0 +1,500 @@
+[
+  {
+    "id": "arrangement",
+    "label": "Arrangement",
+    "type": "select",
+    "default": "panels",
+    "help": "How the parts sit together. Each one is worked out again for the size you choose. Automatic picks from what you have added.",
+    "options": [
+      {
+        "value": "auto",
+        "label": "Automatic"
+      },
+      {
+        "value": "panels",
+        "label": "Panels"
+      },
+      {
+        "value": "poster",
+        "label": "Poster"
+      },
+      {
+        "value": "picture",
+        "label": "Full picture"
+      },
+      {
+        "value": "editorial",
+        "label": "Editorial"
+      },
+      {
+        "value": "blocks",
+        "label": "Colour blocks"
+      },
+      {
+        "value": "framed",
+        "label": "Framed"
+      },
+      {
+        "value": "layered",
+        "label": "Layered"
+      },
+      {
+        "value": "centred",
+        "label": "Centred"
+      }
+    ]
+  },
+  {
+    "id": "theme",
+    "label": "Background",
+    "urlKey": "ground",
+    "type": "select",
+    "default": "paper",
+    "options": [
+      {
+        "value": "paper",
+        "label": "Paper",
+        "aliases": [
+          "white"
+        ]
+      },
+      {
+        "value": "tint",
+        "label": "Tint"
+      },
+      {
+        "value": "lead",
+        "label": "Lead colour",
+        "aliases": [
+          "jungle"
+        ]
+      },
+      {
+        "value": "ink",
+        "label": "Dark",
+        "aliases": [
+          "pine"
+        ]
+      }
+    ],
+    "help": "Every colour comes from the active design system, and the text colour is measured against the background."
+  },
+  {
+    "id": "heading",
+    "label": "Heading",
+    "type": "text",
+    "default": "Open for\nwhat’s next.",
+    "help": "The line people read first. Start it with > for an arrow."
+  },
+  {
+    "id": "subheading",
+    "label": "Subheading",
+    "type": "text",
+    "default": "",
+    "help": "A supporting line. Markdown works: **bold**, *italic*, ~~strikethrough~~."
+  },
+  {
+    "id": "body",
+    "label": "Body text",
+    "type": "longtext",
+    "default": "",
+    "rows": 4,
+    "help": "Markdown works: **bold**, *italic*, ~~strikethrough~~ and lists (lines starting with - )."
+  },
+  {
+    "id": "detail",
+    "label": "Details",
+    "type": "text",
+    "default": "",
+    "help": "A short fact on its own line, such as a date, a place or a web address."
+  },
+  {
+    "id": "cta",
+    "label": "Call to action",
+    "type": "text",
+    "default": "> Learn more",
+    "maxLength": 28,
+    "help": "A short label for the button."
+  },
+  {
+    "id": "bgImage",
+    "label": "Picture",
+    "section": "Picture",
+    "type": "asset",
+    "assetType": "raster",
+    "allowUpload": true,
+    "help": "The arrangement decides where the picture goes: behind the words, beside them or in a frame."
+  },
+  {
+    "id": "imageFit",
+    "label": "Fit",
+    "section": "Picture",
+    "type": "select",
+    "attachTo": "bgImage",
+    "display": "icon-toggle",
+    "default": "cover",
+    "options": [
+      {
+        "value": "cover",
+        "label": "Fill",
+        "icon": "fitCover"
+      },
+      {
+        "value": "contain",
+        "label": "Fit",
+        "icon": "fitContain"
+      }
+    ]
+  },
+  {
+    "id": "imageFraming",
+    "label": "Position",
+    "section": "Picture",
+    "framingFor": "bgImage",
+    "help": "Drag the image on the canvas to move it, scroll to zoom, or set the numbers here. Hold Alt while dragging to straighten leaning verticals.",
+    "type": "vector",
+    "fields": [
+      {
+        "id": "zoom",
+        "label": "Zoom",
+        "symbol": "+",
+        "min": 100,
+        "max": 400,
+        "step": 1,
+        "default": 100
+      },
+      {
+        "id": "x",
+        "label": "X",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 50
+      },
+      {
+        "id": "y",
+        "label": "Y",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 50
+      },
+      {
+        "id": "rotate",
+        "label": "Rotate",
+        "min": -180,
+        "max": 180,
+        "step": 0.5,
+        "default": 0
+      },
+      {
+        "id": "pitch",
+        "label": "Vertical",
+        "min": -45,
+        "max": 45,
+        "step": 0.5,
+        "default": 0
+      },
+      {
+        "id": "yaw",
+        "label": "Horizontal",
+        "min": -45,
+        "max": 45,
+        "step": 0.5,
+        "default": 0
+      }
+    ]
+  },
+  {
+    "id": "imageFilter",
+    "label": "Filter",
+    "section": "Picture",
+    "type": "select",
+    "default": "none",
+    "options": [
+      {
+        "value": "none",
+        "label": "None"
+      },
+      {
+        "value": "mono",
+        "label": "Mono"
+      },
+      {
+        "value": "punch",
+        "label": "Punch"
+      },
+      {
+        "value": "warm",
+        "label": "Warm"
+      },
+      {
+        "value": "cool",
+        "label": "Cool"
+      },
+      {
+        "value": "fade",
+        "label": "Fade"
+      }
+    ]
+  },
+  {
+    "id": "bgOpacity",
+    "label": "Overlay",
+    "section": "Picture",
+    "type": "number",
+    "display": "slider",
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "default": 0.4,
+    "help": "How strongly the background colour covers a picture that sits behind words."
+  },
+  {
+    "id": "headshot",
+    "label": "Portrait",
+    "type": "asset",
+    "assetType": "raster",
+    "allowUpload": true,
+    "help": "A person, shown in a circle beside the headline.",
+    "section": "Picture"
+  },
+  {
+    "id": "headshotFraming",
+    "label": "Zoom & position",
+    "framingFor": "headshot",
+    "help": "Move and zoom the portrait inside its circle - drag it on the canvas, or set the numbers here.",
+    "type": "vector",
+    "fields": [
+      {
+        "id": "zoom",
+        "label": "Zoom",
+        "min": 100,
+        "max": 400,
+        "step": 1,
+        "default": 100
+      },
+      {
+        "id": "x",
+        "label": "X",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 50
+      },
+      {
+        "id": "y",
+        "label": "Y",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 50
+      },
+      {
+        "id": "rotate",
+        "label": "Rotate",
+        "min": -180,
+        "max": 180,
+        "step": 0.5,
+        "default": 0
+      }
+    ],
+    "section": "Picture"
+  },
+  {
+    "id": "motion",
+    "label": "Motion",
+    "type": "select",
+    "default": "none",
+    "section": "Motion",
+    "help": "Build in brings the parts on in reading order. Headline first opens on the words alone. Rearrange passes through two other arrangements on the way to yours; an SVG plays Build in instead. PNG, PDF and other stills always show the finished layout.",
+    "options": [
+      {
+        "value": "none",
+        "label": "None"
+      },
+      {
+        "value": "build",
+        "label": "Build in"
+      },
+      {
+        "value": "headline",
+        "label": "Headline first"
+      },
+      {
+        "value": "rearrange",
+        "label": "Rearrange"
+      }
+    ]
+  },
+  {
+    "id": "logo",
+    "label": "Logo",
+    "section": "Logo",
+    "type": "select",
+    "default": "top-right",
+    "options": [
+      {
+        "value": "auto",
+        "label": "Best corner"
+      },
+      {
+        "value": "none",
+        "label": "None"
+      },
+      {
+        "value": "top-left",
+        "label": "Top left"
+      },
+      {
+        "value": "top-right",
+        "label": "Top right"
+      },
+      {
+        "value": "bottom-left",
+        "label": "Bottom left"
+      },
+      {
+        "value": "bottom-right",
+        "label": "Bottom right"
+      }
+    ],
+    "help": "Places the design system's logo. The version that reads on the background is chosen for you."
+  },
+  {
+    "id": "logoStyle",
+    "label": "Logo style",
+    "section": "Logo",
+    "type": "select",
+    "default": "mono",
+    "options": [
+      {
+        "value": "mono",
+        "label": "One colour"
+      },
+      {
+        "value": "brand",
+        "label": "Full colour"
+      }
+    ],
+    "help": "One colour reads on any background. Full colour uses the design system’s main logo."
+  },
+  {
+    "id": "headingFontSize",
+    "label": "Heading size",
+    "section": "Type",
+    "type": "number",
+    "display": "slider",
+    "min": 0.5,
+    "max": 2,
+    "step": 0.05,
+    "default": 1.15,
+    "help": "Relative. The words still fit their space."
+  },
+  {
+    "id": "headingFontWeight",
+    "label": "Heading weight",
+    "section": "Type",
+    "type": "number",
+    "display": "slider",
+    "min": 100,
+    "max": 900,
+    "step": 100,
+    "default": 600
+  },
+  {
+    "id": "subheadingFontSize",
+    "label": "Subheading size",
+    "section": "Type",
+    "type": "number",
+    "display": "slider",
+    "min": 0.5,
+    "max": 2,
+    "step": 0.05,
+    "default": 1,
+    "help": "Relative size - the layout still auto-fits to the canvas."
+  },
+  {
+    "id": "subheadingFontWeight",
+    "label": "Subheading weight",
+    "section": "Type",
+    "type": "number",
+    "display": "slider",
+    "min": 100,
+    "max": 900,
+    "step": 100,
+    "default": 400
+  },
+  {
+    "id": "bodyFontSize",
+    "label": "Body size",
+    "section": "Type",
+    "type": "number",
+    "display": "slider",
+    "min": 0.5,
+    "max": 2,
+    "step": 0.05,
+    "default": 0.9,
+    "help": "Relative size - the layout still auto-fits to the canvas."
+  },
+  {
+    "id": "bodyFontWeight",
+    "label": "Body weight",
+    "section": "Type",
+    "type": "number",
+    "display": "slider",
+    "min": 100,
+    "max": 900,
+    "step": 100,
+    "default": 400
+  },
+  {
+    "id": "ctaFontSize",
+    "label": "Button size",
+    "section": "Type",
+    "type": "number",
+    "display": "slider",
+    "min": 0.5,
+    "max": 2,
+    "step": 0.05,
+    "default": 0.65,
+    "help": "Relative size - the layout still auto-fits to the canvas."
+  },
+  {
+    "id": "ctaFontWeight",
+    "label": "Button weight",
+    "section": "Type",
+    "type": "number",
+    "display": "slider",
+    "min": 100,
+    "max": 900,
+    "step": 100,
+    "default": 500
+  },
+  {
+    "id": "ctaTypography",
+    "label": "Details and button",
+    "section": "Type",
+    "type": "select",
+    "default": "sans",
+    "options": [
+      {
+        "value": "sans",
+        "label": "Text font"
+      },
+      {
+        "value": "mono",
+        "label": "Mono font"
+      }
+    ],
+    "help": "Mono sets facts and buttons in the design system's code font."
+  },
+  {
+    "id": "fgColor",
+    "label": "Text colour",
+    "type": "color",
+    "default": "",
+    "help": "Replaces the measured text colour. Leave it empty to follow the background.",
+    "section": "Type"
+  }
+]

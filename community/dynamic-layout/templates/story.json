@@ -1,0 +1,29 @@
+{
+  "id": "story",
+  "name": "Full picture story",
+  "category": "Social",
+  "description": "One picture edge to edge, with the words where a thumb never covers them.",
+  "gallerySize": {
+    "width": 1080,
+    "height": 1920
+  },
+  "values": {
+    "arrangement": "picture",
+    "theme": "ink",
+    "heading": "Made to be\npassed around",
+    "subheading": "A closer look at the people behind the work.",
+    "body": "",
+    "detail": "",
+    "cta": "Watch the film",
+    "logo": "auto",
+    "bgImage": {
+      "source": "library",
+      "id": "lolly/demo/sample-photo"
+    },
+    "bgOpacity": 0.42,
+    "motion": "headline",
+    "__export_width": "1080",
+    "__export_height": "1920",
+    "__export_unit": "px"
+  }
+}

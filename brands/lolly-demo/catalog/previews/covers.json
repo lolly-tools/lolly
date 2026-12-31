@@ -162,6 +162,17 @@
     "file": "/catalog/previews/covers/doc-studio.dark.webp"
    }
   },
+  "dynamic-layout": {
+   "version": "2.0.0",
+   "light": {
+    "templateId": "event-poster",
+    "file": "/catalog/previews/covers/dynamic-layout.light.webp"
+   },
+   "dark": {
+    "templateId": "event-poster",
+    "file": "/catalog/previews/covers/dynamic-layout.dark.webp"
+   }
+  },
   "fauna-mascots": {
    "version": "1.3.0",
    "light": {
