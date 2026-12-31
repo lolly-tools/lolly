@@ -263,7 +263,7 @@ Lolly's `/openapi.json` describes the [render URLs](#hot-link-render-urls), whic
 From a checkout, `pnpm run mcp` starts the server over stdio, with no token.
 
 ::: details Fewer tools for a small model, and HTTP
-The local server has 45 tools. `LOLLY_MCP_PROFILE=core` gives 25, and `LOLLY_MCP_PROFILE=draft` gives one, `lolly_chat_edit`. The larger two sets include six `files_*` tools and nine for [an open document](/info/open-document-agents.html).
+The local server exposes 45 tools when both file and open-document bridges are active (30 base tools, 6 `files_*` tools and 9 for [an open document](/info/open-document-agents.html)). `LOLLY_MCP_PROFILE=core` limits the base set to 10 (giving 10 over HTTP without bridges, 19 on local stdio without `fileScope`, and 25 when both bridges are active). `LOLLY_MCP_PROFILE=draft` exposes one tool, `lolly_chat_edit`.
 
 `pnpm run mcp:http` starts an HTTP server ([Run the server yourself](#run-the-server-yourself)).
 :::
