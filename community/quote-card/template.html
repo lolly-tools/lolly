@@ -1,5 +1,9 @@
+{{#if qcScene}}<div class="qc-scene">
+  <div class="qc-behind"{{#if hasMotion}} data-qc-drift{{/if}}><img src="{{asset backdrop}}" alt="" {{framing "backdropFraming"}}></div>
+  {{#if qcScene.wash}}<div class="qc-wash" style="{{qcScene.wash}}"></div>{{/if}}
+  {{#if qcScene.panel}}<div class="qc-panel" style="{{qcScene.panel}}" data-qc-gfx></div>{{/if}}{{/if}}
 <div class="qc qc-{{ground}} qc-{{layout}}{{#if headshot}} qc-has-photo{{/if}}{{#if qcClass}} {{qcClass}}{{/if}}"{{#if qcStyle}} style="{{qcStyle}}"{{/if}}{{#if qcClipMs}} data-clip-ms="{{qcClipMs}}"{{/if}}{{#if qcGrow}} data-qc-grow="{{qcGrow}}"{{/if}}>
-  {{#if headshot}}<div class="qc-photo" data-qc-gfx><img src="{{asset headshot}}" alt=""></div>{{/if}}
+  {{#if headshot}}<div class="qc-photo" data-qc-gfx><img src="{{asset headshot}}" alt=""{{#if qcHeadFramed}} {{framing "headshotFraming"}}{{else}} data-framing="headshotFraming"{{/if}}></div>{{/if}}
   <div class="qc-words">
     {{#if qcGlyph}}<span class="qc-bigmark" aria-hidden="true" data-qc-gfx>{{qcGlyph}}</span>{{/if}}
     {{#unless qcHideMark}}<svg class="qc-mark" viewBox="0 0 48 36" aria-hidden="true"><path d="M0 36V20C0 9 7 2 19 0l2 6c-7 2-10 6-10 11h9v19H0Zm27 0V20C27 9 34 2 46 0l2 6c-7 2-10 6-10 11h9v19H27Z"/></svg>{{/unless}}
@@ -27,6 +31,8 @@
     var cs = document.currentScript;
     var ROOT = cs && cs.parentNode && cs.parentNode.closest ? cs.parentNode.closest('.qc') : null;
     if (!ROOT) return;
+    /* With a picture behind the words, the card is one part of a scene that moves with it. */
+    var SCENE = ROOT.closest('.qc-scene') || ROOT;
     function alive() { return ROOT.isConnected; }
     var words = ROOT.querySelector('.qc-words');
     var quote = ROOT.querySelector('.qc-quote');
@@ -139,7 +145,8 @@
       var rtl = getComputedStyle(quote).direction === 'rtl';
       var units = ROOT.querySelectorAll('.qc-w');
       var marks = ROOT.querySelectorAll('.qc-hlbg');
-      var gfx = ROOT.querySelectorAll('[data-qc-gfx], .qc-mark');
+      var gfx = SCENE.querySelectorAll('[data-qc-gfx], .qc-mark');
+      var drift = SCENE.querySelector('[data-qc-drift]');
       var meta = ROOT.querySelectorAll('[data-qc-meta]');
       var lines = [];
       if (data.motion === 'line') {
@@ -150,7 +157,7 @@
           lines[lines.length - 1].push(u);
         });
       }
-      ROOT.querySelectorAll('[data-svg-motion]').forEach(function (el) { el.removeAttribute('data-svg-motion'); });
+      SCENE.querySelectorAll('[data-svg-motion]').forEach(function (el) { el.removeAttribute('data-svg-motion'); });
       var plan = qcPlan(data, { gfx: gfx.length, units: units.length, lines: lines.length, marks: marks.length, meta: meta.length });
       var mark = function (el, step, i) {
         el.setAttribute('data-svg-motion', qcSpec(step.kind, rtl, step.ms, data.ease, step.at + (step.gap || 0) * i));
@@ -161,6 +168,8 @@
       if (plan.mark) marks.forEach(function (el, i) { mark(el, plan.mark, i); });
       if (plan.block) mark(quote, plan.block, 0);
       if (plan.meta) meta.forEach(function (el, i) { mark(el, plan.meta, i); });
+      /* The picture settles through the whole clip, so the hold is never a frozen frame. */
+      if (drift) drift.setAttribute('data-svg-motion', 'qc-drift ' + Math.round(plan.end + data.holdMs) + 'ms cubic-bezier(0.2,0.6,0.3,1) 0ms');
       ROOT.setAttribute('data-clip-ms', String(Math.round(plan.end + data.holdMs)));
     }
 
@@ -168,25 +177,25 @@
        anything but taking the animations away. */
     function settle() {
       ROOT.classList.remove('qc-playing');
-      ROOT.querySelectorAll('[data-svg-motion]').forEach(function (el) { el.style.animation = ''; });
+      SCENE.querySelectorAll('[data-svg-motion]').forEach(function (el) { el.style.animation = ''; });
     }
     function arm() {
       if (ROOT.classList.contains('qc-playing')) return false;
       ROOT.classList.add('qc-playing');
-      ROOT.querySelectorAll('[data-svg-motion]').forEach(function (el) {
+      SCENE.querySelectorAll('[data-svg-motion]').forEach(function (el) {
         el.style.animation = el.getAttribute('data-svg-motion') + ' both';
       });
       return true;
     }
     function seek(ms) {
-      ROOT.getAnimations({ subtree: true }).forEach(function (a) { a.pause(); a.currentTime = ms; });
+      SCENE.getAnimations({ subtree: true }).forEach(function (a) { a.pause(); a.currentTime = ms; });
     }
 
     function layout() {
       if (!alive()) return;
       /* A late font or an emoji pass can arrive while the preview plays. Measure at rest,
          then carry on from the same moment. */
-      var running = ROOT.classList.contains('qc-playing') ? ROOT.getAnimations({ subtree: true })[0] : null;
+      var running = ROOT.classList.contains('qc-playing') ? SCENE.getAnimations({ subtree: true })[0] : null;
       var at = running ? running.currentTime : 0;
       var held = running ? running.playState === 'paused' : false;
       settle();
@@ -194,7 +203,7 @@
       assign();
       if (!running) return;
       arm();
-      ROOT.getAnimations({ subtree: true }).forEach(function (a) { if (held) a.pause(); a.currentTime = at; });
+      SCENE.getAnimations({ subtree: true }).forEach(function (a) { if (held) a.pause(); a.currentTime = at; });
     }
     layout();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
@@ -229,7 +238,7 @@
       arm();
       clearTimeout(timer);
       timer = setTimeout(function () { if (alive() && !clock.__lollyFrameDriven) settle(); },
-        (parseFloat(ROOT.getAttribute('data-clip-ms')) || 4000) - data.holdMs + 50);
+        (parseFloat(ROOT.getAttribute('data-clip-ms')) || 4000) - (SCENE === ROOT ? data.holdMs : 0) + 50);
     }
 
     /* Export: t in [0, 1) of a clip `clipSec` long. A still (no clip length) always
@@ -256,7 +265,7 @@
     clock.__lollyFrameRender.stillPose = true;
 
     if (play) play.addEventListener('click', function () { if (stage) stage.__qcPlayed = key; start(); });
-    var stage = ROOT.parentNode;
+    var stage = SCENE.parentNode;
     var key = data.motion + '|' + ROOT.className;
     var inView = !!ROOT.closest('#tool-canvas, #tool-content');
     if (inView && stage && stage.__qcPlayed !== key && !reduced()) {
@@ -268,3 +277,4 @@
   })();
   </script>
 </div>
+{{#if qcScene}}</div>{{/if}}

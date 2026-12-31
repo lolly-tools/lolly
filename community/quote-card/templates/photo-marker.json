@@ -1,0 +1,22 @@
+{
+  "id": "photo-marker",
+  "name": "Marker over a photo",
+  "category": "Editorial",
+  "description": "A pale wash over the whole picture and a marker on the words that matter.",
+  "values": {
+    "quote": "Start before the map is finished.",
+    "phrase": "Start",
+    "name": "Lena Park",
+    "role": "Expedition Lead, Fieldwork",
+    "backdrop": {
+      "id": "lolly/photos/snowy-alpine-peaks"
+    },
+    "behind": "wash",
+    "ground": "paper",
+    "layout": "marker"
+  },
+  "gallerySize": {
+    "width": 1600,
+    "height": 900
+  }
+}
