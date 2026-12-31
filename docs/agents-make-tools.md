@@ -241,6 +241,8 @@ Branch on `code`, never on `message`. A code keeps its meaning; new codes may be
 | `hooks.module` | error | the manifest asks for module hooks |
 | `hooks.realm` | error | a hook uses a page global |
 | `hooks.ambient` | error | a hook reaches the network, storage or dynamic code directly |
+| `hooks.effect.clock` | warning | a hook reads wall-clock time (`Date.now`, `new Date`, `Date()`, `performance.now`), which can drift between runs |
+| `hooks.effect.random` | warning | a hook calls ambient randomness (`Math.random`, `crypto.randomUUID`, `crypto.getRandomValues`), which varies between runs |
 | `hooks.model` | warning | a hook reads `model.<input id>` |
 | `requires.missing` | error | a hook calls an optional `host` API unguarded and `requires` does not list it |
 | `requires.unused` | warning | `requires` lists an API the hooks do not need |
