@@ -157,6 +157,31 @@ test('a pupil stays clear of a heavy lid, whichever way the camera goes', () => 
   assert.ok(held > 0, 'some of these looks would have gone under the lid');
 });
 
+test('clear of one lid is still clear of the other, and still inside the socket', () => {
+  const dot = (a: V, b: V): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], open: PoseGaze = { axis: [0, 0, 1], up: [0, 1, 0], aside: [0, 0], share: 1, tip: 1, most: 56 };
+  const cases: Array<[string, number, number, NonNullable<PoseGaze['lids']>]> = [
+    ['two lids that lean on each other', -45, 30, [[0, 1, 0, 80], [Math.SQRT1_2, -Math.SQRT1_2, 0, 80]]],
+    ['a lid that would push the pupil out of the socket', 25, -50, [[0, -Math.sin(62 * RAD), Math.cos(62 * RAD), 42]]],
+    ['a lid right in front of the pupil', 0, 0, [[0, 0, 1, 20]]],
+    ['a lid right in front of a pupil that looks up', 0, 40, [[0, Math.sin(40 * RAD), Math.cos(40 * RAD), 25]]],
+  ];
+  for (const [what, orbit, elevation, lids] of cases) {
+    const g = poseGaze(poseCamera({ at: [0, 0, 0], flip: false }, { orbit, elevation }), false, { ...open, lids });
+    near([Math.hypot(...g)], [1], 1e-9, what);
+    assert.ok(dot(g, open.axis) >= Math.cos(56.1 * RAD), `${what}: in the socket`);
+    for (const [x, y, z, least] of lids) assert.ok(dot(g, [x, y, z]) <= Math.cos((least - 0.1) * RAD), `${what}: clear of the lid`);
+  }
+  // Turned past a smiling lid the pupil slides along its edge and never jumps from one side of the lid to the other.
+  for (let elevation = -60; elevation <= 60; elevation += 10) {
+    let was: V | null = null;
+    for (let orbit = -70; orbit <= 70; orbit++) {
+      const g = poseGaze(poseCamera({ at: [0, 0, 0], flip: false }, { orbit, elevation }), false, { ...open, lids: cases[1]![3] });
+      if (was) assert.ok(dot(g, was) > Math.cos(6 * RAD), `orbit ${orbit}, elevation ${elevation}: no jump`);
+      was = g;
+    }
+  }
+});
+
 const moved = (t: Float32Array, i: number, p: V): V => [0, 1, 2].map((r) => t[i * 12 + r * 4]! * p[0] + t[i * 12 + r * 4 + 1]! * p[1] + t[i * 12 + r * 4 + 2]! * p[2] + t[i * 12 + r * 4 + 3]!) as V;
 
 test('a board keeps its place in the picture and an eye keeps its middle, whatever the camera does', () => {

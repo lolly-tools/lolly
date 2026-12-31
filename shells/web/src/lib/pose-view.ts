@@ -287,16 +287,25 @@ export function poseGaze(cam: Pick<PoseCamera, 'right' | 'back'>, flip: boolean,
   const flat = Math.hypot(cam.back[0], cam.back[2]) || 1, p = Math.asin(Math.max(-1, Math.min(1, cam.back[1]))) * eye.tip;
   const to: Vec3 = [cam.back[0] / flat * Math.cos(p), Math.sin(p), cam.back[2] / flat * Math.cos(p)], down = cross(to, cam.right).map((v) => (flip ? v : -v));
   const seen = unit([0, 1, 2].map((k) => to[k]! + cam.right[k]! * gx + down[k]! * gy) as Vec3);
-  const g = unit([0, 1, 2].map((k) => seen[k]! * eye.share + (axis[k]! + right[k]! * gx - up[k]! * gy) * (1 - eye.share)) as Vec3);
-  // Never out of sight: held at the edge of what the socket leaves open, then clear of the lids.
-  const open = dot(g, axis) >= Math.cos(eye.most * rad) ? g : leaning(axis, g, eye.most * rad);
-  return (eye.lids ?? []).reduce<Vec3>((way, [x, y, z, least]) => (dot(way, [x, y, z]) > Math.cos(least * rad) ? leaning([x, y, z], way, least * rad) : way), open);
+  let g = unit([0, 1, 2].map((k) => seen[k]! * eye.share + (axis[k]! + right[k]! * gx - up[k]! * gy) * (1 - eye.share)) as Vec3);
+  // Never out of sight: inside what the socket leaves open and clear of the lids. Meeting one of these can break another, so
+  // they take turns. Each step is a small lean, which keeps the pupil from jumping while the camera moves.
+  for (let turn = 0; turn < 12; turn++) {
+    const was = g;
+    if (dot(g, axis) < Math.cos(eye.most * rad) - 1e-9) g = leaning(axis, g, eye.most * rad, up);
+    for (const [x, y, z, least] of eye.lids ?? []) if (dot(g, [x, y, z]) > Math.cos(least * rad) + 1e-9) g = leaning([x, y, z], g, least * rad, axis, up);
+    if (g === was) break;
+  }
+  return g;
 }
 
-/** The direction that leans away from `from` by an angle, on the side where `to` lies. */
-function leaning(from: Vec3, to: Vec3, angle: number): Vec3 {
-  const along = dot(to, from), side = unit([0, 1, 2].map((k) => to[k]! - along * from[k]!) as Vec3), c = Math.cos(angle), s = Math.sin(angle);
-  return unit([0, 1, 2].map((k) => from[k]! * c + side[k]! * s) as Vec3);
+/** The direction that leans away from `from` by an angle, on the side where `to` lies. With `to` right on `from` the first of `spare` that lies to a side says which way. */
+function leaning(from: Vec3, to: Vec3, angle: number, ...spare: Vec3[]): Vec3 {
+  for (const way of [to, ...spare]) {
+    const along = dot(way, from), out = [0, 1, 2].map((k) => way[k]! - along * from[k]!) as Vec3, l = Math.hypot(...out);
+    if (l > 1e-6) return unit([0, 1, 2].map((k) => from[k]! * Math.cos(angle) + out[k]! * Math.sin(angle) / l) as Vec3);
+  }
+  return from;
 }
 
 /**
