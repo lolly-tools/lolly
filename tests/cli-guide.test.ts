@@ -12,7 +12,9 @@ test('guide index lists every declared topic concisely', () => {
 test('readGuideTopic returns real cards strictly bounded to GUIDE_MAX_BYTES', () => {
   for (const topic of GUIDE_TOPICS) {
     const card = readGuideTopic(topic.id);
-    assert.ok(card?.startsWith(`# ${topic.title}`), topic.id);
+    assert.notEqual(card, null, topic.id);
+    if (card === null) continue;
+    assert.ok(card.startsWith(`# ${topic.title}`), topic.id);
     assert.ok(Buffer.byteLength(card, 'utf8') <= GUIDE_MAX_BYTES, `${topic.id} exceeded ${GUIDE_MAX_BYTES} bytes`);
   }
   assert.equal(readGuideTopic('does-not-exist'), null);
