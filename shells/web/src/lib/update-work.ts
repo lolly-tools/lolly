@@ -3,7 +3,7 @@ import { tRaw } from '../i18n.ts';
 import { resourceJobs } from './jobs.ts';
 import { publishNotification } from './notifications.ts';
 
-import { documents, lockUpdateWrites, hasActiveUpdateWork, settleUpdateWork, drainUpdateWrites, type UpdateDocument } from './update-work-state.ts';
+import { documents, lockUpdateWrites, hasActiveUpdateWork, settleUpdateWork, drainUpdateWrites, failedUpdateWrites, type UpdateDocument } from './update-work-state.ts';
 export { registerUpdateDocument, trackUpdateWrite } from './update-work-state.ts';
 let protecting: Promise<boolean> | undefined;
 
@@ -19,6 +19,8 @@ export function protectUpdateWork(): Promise<boolean> {
     try {
       const outcome = await settleUpdateWork({ documents: () => [...documents], busy: () => hasActiveUpdateWork() || resourceJobs().length > 0,
         drain: drainUpdateWrites, choose });
+      const failed = failedUpdateWrites();
+      if (failed.length) console.warn('[updates] Writes that did not finish:', failed);
       if (outcome === 'busy') return report(tRaw('Finish recording or exporting before updating.'));
       if (outcome === 'save') return report(tRaw('Save could not finish. Save a recovery copy before updating.'), true);
       if (outcome !== 'ready') return false;

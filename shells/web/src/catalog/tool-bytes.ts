@@ -4,6 +4,9 @@ import { getToolIntegrity, catalogVerificationRequired, getCatalogSnapshot } fro
 import { instancePath, instanceFetch } from '../lib/instance.ts';
 
 const MAX_BYTES = 32 * 1024 * 1024;
+/** Reads in progress at once, and how many more may wait for a turn. */
+const MAX_READS = 8;
+const MAX_WAITING_READS = 1024;
 export interface ToolByteIO {
   fetch: typeof fetch;
   envelope: () => Promise<CatalogSignatureEnvelope | null>;
@@ -61,8 +64,30 @@ async function boundedBytes(response: Response): Promise<Uint8Array> {
   for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.length; }
   return bytes;
 }
-export function createVerifiedToolFetch(io: ToolByteIO): typeof fetch {
+/** Turns for a limited number of reads. A read past the limit waits: a gallery that draws
+ *  several tools at once asks for more than that, and refusing one of its files lost the
+ *  whole picture. A read whose caller gives up leaves the line. */
+function readTurns(limit: number, maxWaiting: number): { take(signal?: AbortSignal | null): Promise<void>; give(): void } {
   let active = 0;
+  const waiting: Array<() => void> = [];
+  return {
+    take(signal) {
+      if (signal?.aborted) return Promise.reject(signal.reason);
+      if (active < limit) { active++; return Promise.resolve(); }
+      if (waiting.length >= maxWaiting) return Promise.reject(new Error('Signed resource reads are busy. Try again shortly.'));
+      return new Promise((resolve, reject) => {
+        const turn = (): void => { signal?.removeEventListener('abort', leave); resolve(); };
+        const leave = (): void => { waiting.splice(waiting.indexOf(turn), 1); reject(signal!.reason); };
+        waiting.push(turn);
+        signal?.addEventListener('abort', leave, { once: true });
+      });
+    },
+    // The place passes straight to the next read, so the count stays as it is.
+    give() { const next = waiting.shift(); if (next) next(); else active--; },
+  };
+}
+export function createVerifiedToolFetch(io: ToolByteIO): typeof fetch {
+  const turns = readTurns(MAX_READS, MAX_WAITING_READS);
   return async (source, init) => {
     const raw = source instanceof Request ? source.url : String(source);
     const root = new URL(io.root(), io.base());
@@ -79,10 +104,9 @@ export function createVerifiedToolFetch(io: ToolByteIO): typeof fetch {
     if (!leaf && !resourceHash) throw new Error('The resource has no accepted byte identity.');
     const method = (init?.method ?? (source instanceof Request ? source.method : 'GET')).toUpperCase();
     if (method !== 'GET' && method !== 'HEAD') throw new Error('Signed tool resources support reads only.');
-    if (active >= 8) throw new Error('Signed resource reads are busy. Try again shortly.');
-    active++;
+    const requestSignal = init?.signal ?? (source instanceof Request ? source.signal : undefined);
+    await turns.take(requestSignal);
     try {
-      const requestSignal = init?.signal ?? (source instanceof Request ? source.signal : undefined);
       const signal = requestSignal ? AbortSignal.any([requestSignal, AbortSignal.timeout(15000)]) : AbortSignal.timeout(15000);
       const response = await io.fetch(source instanceof Request ? new Request(new Request(url, source), { method: 'GET', redirect: 'error' }) : url.href, { ...init, method: 'GET', redirect: 'error', signal });
       if (signal.aborted) { await response.body?.cancel(); throw new Error('The signed resource read timed out.'); }
@@ -96,7 +120,7 @@ export function createVerifiedToolFetch(io: ToolByteIO): typeof fetch {
       const checked = new Response(method === 'HEAD' ? null : bytes.slice().buffer, { status: response.status, statusText: response.statusText, headers });
       Object.defineProperty(checked, 'url', { value: response.url || url.href });
       return checked;
-    } finally { active--; }
+    } finally { turns.give(); }
   };
 }
 let resourceFallback: typeof fetch | undefined;
