@@ -361,7 +361,6 @@ export function buildAgentShareSection(ctx: ShareSectionContext): HTMLDetailsEle
   const revoke = action(t('End agent invitations'), 'unlink');
   const downloadSkill = document.createElement('a');
   downloadSkill.className = 'btn btn--ghost btn--sm share-agent-download';
-  downloadSkill.download = 'SKILL.md';
   downloadSkill.href = '#';
   const dlGlyph = iconNode('download'); if (dlGlyph) { dlGlyph.setAttribute('width', '16'); dlGlyph.setAttribute('height', '16'); downloadSkill.appendChild(dlGlyph); }
   const dlCaption = document.createElement('span'); dlCaption.textContent = t('Download SKILL.md'); downloadSkill.appendChild(dlCaption);
@@ -459,12 +458,8 @@ export function buildAgentShareSection(ctx: ShareSectionContext): HTMLDetailsEle
       ensureCurrent();
       const content = agentSkillBundleInstructions({ ...guidance, skill, brandSkills }, ctx.baseParts, cleanNote(name.value, AGENT_NAME_MAX) || undefined);
       if (!section.isConnected || current !== request) return;
-      const url = URL.createObjectURL(new Blob([content], { type: 'text/markdown;charset=utf-8' }));
-      const anchor = document.createElement('a');
-      anchor.href = url;
-      anchor.download = `${guidance.toolId}-SKILL.md`;
-      anchor.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      const { anchorSave } = await import('../bridge/export.ts');
+      anchorSave(new Blob([content], { type: 'text/markdown;charset=utf-8' }), `${guidance.toolId}-SKILL.md`);
       status.textContent = t('Skill file downloaded.');
     }).catch(error => {
       if (section.isConnected && current === request) status.textContent = error instanceof Error ? t(error.message) : t('Could not prepare the skill file.');
