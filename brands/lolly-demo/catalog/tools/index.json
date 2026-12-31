@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2026-12-30T20:49:50.056Z",
+  "generatedAt": "2026-12-31T02:37:47.356Z",
   "tools": [
     {
       "id": "3d",
@@ -18136,27 +18136,34 @@
     {
       "id": "fauna-mascots",
       "name": "Fauna Mascots",
-      "description": "Pose a koala, spotted quoll or Tako the octopus. Make a vector sticker, a looping animation or a shaded 3D still in your colours.",
-      "version": "1.1.1",
+      "description": "Pose a koala, quokka, wallaby, spotted quoll, black cat, cavoodle or Tako the octopus. Draw a vector sticker, loop an animation or turn the same animal in 3D, in your colours.",
+      "version": "1.2.0",
       "status": "official",
       "category": "designer",
       "new": true,
       "tags": [
         "mascot",
-        "koala",
-        "quoll",
-        "animals",
         "character",
+        "animals",
+        "koala",
+        "quokka",
+        "wallaby",
+        "quoll",
+        "cat",
+        "black cat",
+        "dog",
+        "cavoodle",
+        "octopus",
+        "tako",
         "pose",
+        "expression",
         "sticker",
         "illustration",
         "animation",
+        "3d",
         "koality",
         "koalified",
-        "quoll-tea",
-        "octopus",
-        "tako",
-        "3d"
+        "quoll-tea"
       ],
       "formats": [
         "svg",
@@ -18176,7 +18183,7 @@
       "preview": "/catalog/previews/fauna-mascots.svg",
       "featured": {
         "order": 2,
-        "blurb": "Pose a koala, a quoll or Tako the octopus in 2D or 3D.",
+        "blurb": "Pose seven animals in 2D or 3D, from a quokka to Tako the octopus.",
         "variants": [
           {
             "label": "Koality assured",
@@ -18187,30 +18194,46 @@
             }
           },
           {
+            "label": "Quokka selfie",
+            "values": {
+              "animal": "quokka",
+              "pose": "selfie",
+              "backdropStyle": "surface"
+            }
+          },
+          {
+            "label": "Black cat to the rescue",
+            "values": {
+              "animal": "cat",
+              "pose": "superhero",
+              "backdropStyle": "tint"
+            }
+          },
+          {
+            "label": "Cavoodle for joy",
+            "values": {
+              "animal": "cavoodle",
+              "medium": "clay",
+              "pose": "jumping",
+              "backdropStyle": "brand"
+            }
+          },
+          {
+            "label": "Wallaby on the go",
+            "values": {
+              "animal": "wallaby",
+              "pose": "running",
+              "motion": "act",
+              "backdropStyle": "surface"
+            }
+          },
+          {
             "label": "Quoll-tea time",
             "values": {
               "animal": "quoll",
               "pose": "tea",
               "expression": "wink",
               "backdropStyle": "surface"
-            }
-          },
-          {
-            "label": "Fully koalified",
-            "values": {
-              "pose": "laptop",
-              "wear": "glasses",
-              "backdropStyle": "brand"
-            }
-          },
-          {
-            "label": "Quoll on the go",
-            "values": {
-              "animal": "quoll",
-              "pose": "jumping",
-              "wear": "sunglasses",
-              "motion": "bounce",
-              "backdropStyle": "tint"
             }
           },
           {
