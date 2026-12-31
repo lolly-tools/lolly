@@ -64,6 +64,9 @@
     padding-inline: var(--sp-1) var(--sp-2);
   }
 
+  /* The starter controls temporarily occupy the floating quick bar's slot.
+     Dismissal restores the user's bar or its launcher without changing preferences. */
+  .tool-stage:has(> .first-piece-cue:not([hidden])) :is(.ctx-bar, .ctx-restore):not([data-ctx-dock="inline"]),
   .tool-stage:has(.fc-composed-bar:not([hidden])) .ctx-bar:not([data-ctx-dock="inline"]),
   .tool-stage:has(.fc-composed-bar:not([hidden])) .ctx-restore {
     display: none;
