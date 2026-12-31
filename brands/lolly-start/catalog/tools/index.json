@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2026-12-31T10:37:55.789Z",
+  "generatedAt": "2026-12-31T13:46:35.102Z",
   "tools": [
     {
       "id": "compress-pdf",
@@ -18166,7 +18166,7 @@
       "id": "deck-builder",
       "name": "Deck",
       "description": "Make a slide deck in one of four designed looks, or place everything yourself. Edit on the slide, then export PowerPoint, PDF or a video with matching motion.",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "status": "community",
       "category": "designer",
       "galleryArt": "render",

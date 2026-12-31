@@ -146,3 +146,26 @@ test('a quote gets its marks only when the author wrote none', async () => {
   assert.match(slides[1]!.textContent!, /«Ça marche»/);
   assert.doesNotMatch(slides[1]!.textContent!, /\u201c/);
 });
+
+test('every moving format plays the deck, and a long deck is cut to the frames that format can hold', async () => {
+  const source = await readFile(new URL('../community/deck-builder/hooks.js', import.meta.url), 'utf8');
+  const formats = (tool.manifest.render.formats as string[]).filter((f) => !['pptx', 'pdf'].includes(f));
+  assert.deepEqual(formats, ['mp4', 'webm', 'gif', 'webp-anim']);
+  const host = hostFor('deep');
+  const hooks = new Function('host', `${source}\nreturn { onInit, beforeExport, afterExport };`)(host);
+  for (const [slides, lengths] of [[2, { mp4: 6.5, webm: 6.5, gif: 6.5, 'webp-anim': 6.5 }], [30, { mp4: 24, webm: 24, gif: 39, 'webp-anim': 39 }]] as Array<[number, Record<string, number>]>) {
+    const deck = Array.from({ length: slides }, () => ({ layout: 'title', content: '# A' }));
+    const rt = await createRuntime(tool, host, { deck, brandLogo: false, transition: 'fade', transitionSpeed: 0.5, slideDuration: 3 } as never);
+    await hooks.onInit({ model: rt.getModel() });
+    rt.destroy();
+    for (const format of formats) {
+      const node = new JSDOM('<div id="n"><div class="slides sl-frozen"></div></div>').window.document.getElementById('n')!, root = node.firstElementChild!;
+      const ctx = { node, format, opts: {} as { duration?: number } };
+      hooks.beforeExport(ctx);
+      assert.ok(root.classList.contains('sl-anim') && !root.classList.contains('sl-frozen'), `${format} plays`);
+      assert.equal(ctx.opts.duration, lengths[format], `${format}, ${slides} slides`);
+      hooks.afterExport(ctx);
+      assert.ok(root.classList.contains('sl-frozen'), `${format} gives the preview back`);
+    }
+  }
+});
