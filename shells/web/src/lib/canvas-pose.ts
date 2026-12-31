@@ -33,8 +33,10 @@ interface Host {
   vectorControl?(id: string): VectorControl | null;
   commit(patch: Record<string, InputValue>): void;
   /** For a rig marked `data-pose-live`: write values while the pointer is down, as one undo step. */
-  live?: { begin(): void; write(patch: Record<string, InputValue>): void; end(): void };
+  live?: PoseLive;
 }
+/** Writes values while a pointer is down; everything from `begin` to `end` is one undo step. */
+export interface PoseLive { begin(): void; write(patch: Record<string, InputValue>): void; end(): void }
 function limit(start: Slider, delta: number) {
   const { value, min, max, step } = start;
   const rounded = min + Math.round((value + delta - min) / step) * step;
@@ -79,7 +81,7 @@ const LIVE_WAIT = 240;
  * Feed a drag to a rig that redraws itself: one value at a time, the next one when the
  * canvas has painted the last, so a slow picture never builds up a queue behind the hand.
  */
-function liveWriter(canvas: HTMLElement, live: NonNullable<Host['live']>, start: Record<string, InputValue>) {
+export function liveWriter(canvas: HTMLElement, live: PoseLive, start: Record<string, InputValue>) {
   const view = canvas.ownerDocument.defaultView!;
   const same = (a: Record<string, InputValue>, b: Record<string, InputValue>) => JSON.stringify(a) === JSON.stringify(b);
   let sent = start;
@@ -124,8 +126,8 @@ function liveWriter(canvas: HTMLElement, live: NonNullable<Host['live']>, start:
 }
 
 /** Nearby eye wins over the much larger head. Distances are in screen pixels. */
-function pick(rig: SVGSVGElement, event: PointerEvent) {
-  let best = event.pointerType === 'mouse' ? 6 : 12;
+export function pick(rig: SVGSVGElement, event: PointerEvent | MouseEvent) {
+  let best = 'pointerType' in event && event.pointerType !== 'mouse' ? 12 : 6;
   let eye: SVGGElement | undefined;
   for (const item of rig.querySelectorAll<SVGGElement>('g[data-pose-gaze]')) {
     const r = item.getBoundingClientRect();
@@ -182,7 +184,8 @@ export function wirePose(canvas: HTMLElement, host: Host) {
         return;
       }
     }
-    const target = pick(rig, e);
+    // In 3D a drag turns the figure, unless the person asked to pose the figure.
+    const target = rig.hasAttribute('data-pose-view') && !canvas.hasAttribute('data-pose-parts') ? null : pick(rig, e);
     if (target) {
       const gaze = target.hasAttribute('data-pose-gaze');
       const id = (target.dataset.poseGaze ?? target.dataset.poseJoint ?? '').trim().split(/\s+/)[0];

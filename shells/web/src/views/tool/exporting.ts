@@ -44,7 +44,14 @@ export function exportUnscaled<T>(tview: ToolViewCtx,
   opts: ExportUnscaledOpts = {}
 ): Promise<T> {
   const release = holdUpdateWork();
-  const run = tview.exportChain.catch(() => {}).then(() => exportUnscaledRaw(tview, fn, opts)).finally(release);
+  const run = tview.exportChain.catch(() => {}).then(async () => {
+    // A figure that is being turned is saved first, and the export waits for its finished picture.
+    const giveBack = tview.poseTurn?.suspend();
+    try {
+      if (giveBack) await tview.runtime.whenSettled?.();
+      return await exportUnscaledRaw(tview, fn, opts);
+    } finally { giveBack?.(); }
+  }).finally(release);
   tview.exportChain = run.catch(() => {});
   return run;
 }

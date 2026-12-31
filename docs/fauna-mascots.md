@@ -23,7 +23,9 @@ An animal and a pose are enough. Change anything else you like:
 - **Motion** makes the 2D drawing wave, dance or run. Export a GIF, a video or a moving SVG.
 - **Framing** shows the full body, a portrait or an animal peeking over the edge.
 
-Drag an eye to look around. Drag the head, an arm or the tail to turn that part. In 3D, drag the rest of the picture to turn the whole animal. **Undo** takes back one change.
+In 2D, drag an eye to look around, or drag the head, an arm or the tail to turn that part. **Undo** takes back one change.
+
+In 3D, turn the animal with one finger or the mouse, all the way round. Pinch or scroll to zoom. Move the animal with two fingers, or hold Shift and drag. A double tap goes back to the start. **View** has six ready angles, and **Pose** shows a dot on each part you can drag.
 
 ## Try a handoff
 
@@ -57,7 +59,7 @@ The two Spearmint examples use **Spearmint, Dark BG** for a bright green Tako. C
 - <!--g:light--> ![Tako wearing a headset and holding a phone, 3D in Spearmint](/examples/fauna-mascots/tako-clay-spearmint.png) **[3D in Spearmint](https://lolly.tools/t/fauna-mascots?animal=tako&pose=phone&expression=happy&medium=clay&orbit=-14&_themes=%7B%22%22%3A%22dark%22%2C%22colourway%22%3A%22spearmint%22%7D)**
 - <!--g:light--> ![Tako wearing a headset and holding a phone, 3D in Spring](/examples/fauna-mascots/tako-clay-spring.png) **[3D in Spring](https://lolly.tools/t/fauna-mascots?animal=tako&pose=phone&expression=happy&medium=clay&orbit=-14&_themes=%7B%22%22%3A%22dark%22%2C%22colourway%22%3A%22spring%22%7D)**
 
-A **2D drawing** is made of vector shapes, so the sticker stays sharp at any size and can move. An exported SVG keeps its parts as named layers, such as head, tail and left arm, so an artist can finish the drawing in Penpot, Illustrator or another vector editor. **3D** is a still picture that you can turn. Drag the picture, or set **Turn** and **Camera height** under **3D camera**. Save the editable design to change the pose later.
+A **2D drawing** is made of vector shapes, so the sticker stays sharp at any size and can move. An exported SVG keeps its parts as named layers, such as head, tail and left arm, so an artist can finish the drawing in Penpot, Illustrator or another vector editor. **3D** is a still picture that you can turn. Drag the picture, choose an angle from **View**, or set **Turn** and **Camera height** under **3D camera**. Save the editable design to change the pose later.
 
 ::: details What to check when a drawing becomes a model
 Start with the silhouette. Turn the model until you can see where the arms meet the body. Can you still tell who is holding the phone? Check that the eyes point together, the microphone clears the smile and the hands stay visible against the body. Shrink the picture to the size people will see on a phone.
@@ -76,7 +78,7 @@ In one local test, **all six SVGs matched byte for byte** when we compared a ser
 [Download the example tool, pictures, print proof, measurements and replay script](https://lolly.tools/examples/fauna-mascots/fauna-mascots.zip)
 
 ::: details How we tested the six exports
-We used Fauna Mascots 1.2.1 with Lolly Demo, Spearmint and an 800 × 800 canvas. We passed saved inputs between steps, rendered each state through Lolly's local MCP server and compared the SVG bytes and decoded pixels with a fresh render. Each step differed from the one before. `results.json` in the download lists the inputs and the time for each render.
+We used Fauna Mascots 1.3.0 with Lolly Demo, Spearmint and an 800 × 800 canvas. We passed saved inputs between steps, rendered each state through Lolly's local MCP server and compared the SVG bytes and decoded pixels with a fresh render. Each step differed from the one before. `results.json` in the download lists the inputs and the time for each render.
 
 The script replays recorded choices. It makes no model calls and measures neither staff time nor tokens saved. The archive includes the inputs and instructions for repeating the test in a Lolly checkout. Different versions, fonts or design systems can change the output.
 :::

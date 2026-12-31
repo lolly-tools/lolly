@@ -206,6 +206,60 @@
 }
 .stage-kit[data-placement="foot"] .stage-kit-status[data-empty] { display: none; }
 
+/* A phone with room beside the picture: the same buttons, upright at the edge a thumb
+   reaches, so the picture keeps its height. */
+.stage-kit[data-placement="side"] {
+  padding-inline: var(--sp-1);
+  align-items: flex-end;
+}
+.stage-kit[data-placement="side"] .stage-kit-bar { flex-direction: column; overflow: visible; padding: 2px; touch-action: none; }
+.stage-kit[data-placement="side"] :is(.stage-kit-group, .stage-kit-items) { flex-direction: column; }
+.stage-kit[data-placement="side"] .stage-kit-group:not([data-kit-lead])::before { width: calc(20px * var(--a11y-fs)); height: 1px; }
+.stage-kit[data-placement="side"] .stage-kit-label { display: none; }
+.stage-kit[data-placement="side"] .stage-kit-btn { padding: 0; }
+.stage-kit[data-placement="side"] .stage-kit-status {
+  position: fixed;
+  bottom: calc(64px + var(--safe-bottom) + var(--vv-bottom, 0px));
+  left: var(--sp-4);
+  right: var(--sp-4);
+  margin-inline: auto;
+  width: fit-content;
+  min-height: 0;
+  white-space: normal;
+  padding: var(--sp-2) var(--sp-4);
+  border-radius: var(--radius);
+  background: var(--ui-color-surface-raised);
+  box-shadow: var(--ui-elevation-floating);
+}
+.stage-kit[data-placement="side"] .stage-kit-status[data-empty] { display: none; }
+
+/* ─── A figure turned by hand (lib/pose-screen.ts) ─────────────────────────────
+   A second picture laid exactly over the artboard while a hand is on the figure. When the
+   finished picture is back this one fades, which reads as the figure becoming sharper. */
+.pose-screen { position: absolute; left: 0; top: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.pose-screen > * { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; visibility: hidden; transition: opacity var(--dur-2) linear, visibility 0s var(--dur-2); }
+.pose-screen[data-on] > * { opacity: 1; visibility: visible; transition: none; }
+.pose-screen[data-cut] > * { transition: none; }
+@media (prefers-reduced-motion: reduce) { .pose-screen > * { transition: none; } }
+html[data-a11y-motion="reduce"] .pose-screen > * { transition: none; }
+.pose-screen:focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: -2px; }
+.tool-stage[data-pose-turning] { cursor: grabbing; }
+/* Where the head, the arms and a tail may be taken hold of. The drawing takes the press,
+   on a part much larger than the dot. */
+.pose-dot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  box-sizing: border-box;
+  border: 2px solid var(--ui-color-selection-handle);
+  border-radius: var(--radius-round);
+  background: var(--ui-color-action-primary);
+  box-shadow: var(--ui-elevation-control);
+}
+
 /* The menu and the panel the kit opens: the profile menu's surface (topbar.css), a
    tick on the current choice, and a readable column for text. */
 .stage-kit-menu { min-width: 180px; }

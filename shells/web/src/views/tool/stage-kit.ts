@@ -22,7 +22,7 @@ import { bindOp, type ToolViewCtx } from './context.ts';
 export function stageKit(tview: ToolViewCtx): StageKit | null {
   if (tview.stageKitHandle) return tview.stageKitHandle;
   if (!tview.canvasStage || !tview.stageEl || !tview.canvasEl || tview.mountLifecycle.disposed) return null;
-  const kit = mountStageKit(tview.stageEl, { canvas: tview.canvasEl, label: t('Canvas controls') });
+  const kit = mountStageKit(tview.stageEl, { canvas: tview.canvasEl, label: t('Canvas controls'), besideOnPhone: () => tview.poseTurn !== null });
   tview.stageKitHandle = kit;
   // The bar and the band it holds stay until the stage has left the screen, so the
   // picture that fades out is the one the person saw (lib/markup-leave.ts).

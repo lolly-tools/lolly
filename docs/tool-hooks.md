@@ -150,6 +150,26 @@ return {
 `value` is the colour the tool draws while that input is empty. Work it out as if the input were empty even when the person has set a colour, so the picker's "Follow the design system" choice shows the colour the input returns to. `source: 'design-system'` makes the field read "Design system" and announce "Ink: follows the design system (Liquorice)". Without the key the field reads "Automatic". Leave `value` out when the template sets the colour later, as Lolly Chart's palette slots do. The field then keeps the neutral pattern. `autoColors` is an ordinary extra: the template never needs to read the value, and other shells ignore the key. [Lolly Certificate](/#/tool/certificate) is the reference tool.
 
 <!--i:eti-camera-->
+### Let a hand turn the figure
+
+A tool that draws a posed figure can let people turn, move and size that figure on the canvas. The tool describes the figure on the root `<svg>` of its drawing. The web shell does the rest: the gestures, a small bar with views and zoom, the keyboard and one step to undo for each gesture.
+
+| Attribute | What it says |
+| --- | --- |
+| `data-pose-rig` | This drawing holds a posed figure |
+| `data-pose-orbit` | `turn height 1 1`: the ids of the two number inputs for the camera. A minus on a rate turns that way round |
+| `data-pose-move` | The id of a `vector` input with the fields `scale`, `x` and `y` |
+| `data-pose-view` | Ten numbers: turn, height, pixels to one unit of the figure, where its middle is in the picture, the point that stays put when the size changes, then scale, x and y as drawn |
+| `data-pose-rest` | Turn, height, scale, x and y to go back to on a double tap |
+| `data-pose-views` | The views on offer, such as `front 0 8 side 90 8` |
+| `data-pose-draft` | Present while a better picture is on the way |
+
+Put `data-pose-figure` on the group that holds the figure, so the shell can move that group while a hand is down.
+
+A slow 3D picture cannot follow a finger. A tool can also hand over its figure as triangles in an extra named `poseMesh`, with a key for them in `data-pose-model`. The shell then draws those until the finished picture arrives. It reports what it can do through the view state: `poseView` is true when this device can draw triangles and `turning` is true while a hand is on the figure. The format is described in `shells/web/src/lib/pose-model.ts`, and Fauna Mascots in the Lolly Demo design system is the worked example.
+
+A drag on a hand, a head or an eye works in the same way. `data-pose-joint` holds the id of an angle input and the point the part turns about.
+
 ## Live input
 
 ### Motion-reactive tools (`onFrame`)

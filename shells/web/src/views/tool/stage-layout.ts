@@ -591,6 +591,8 @@ export async function wireSidebar(tview: ToolViewCtx): Promise<void> {
 [data-pose-rig] [data-pose-joint] { touch-action: none; cursor: grab; }
 [data-pose-rig] [data-pose-gaze] { touch-action: none; cursor: move; }
 [data-pose-orbit] { touch-action: none; }
+[data-pose-view] { cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+[data-pose-held] :is(image, [data-pose-words], [data-pose-plane]) { visibility: hidden; }
 [data-canvas-input]:not([data-canvas-fixed]) { cursor: pointer; }
 [data-canvas-input]:not([data-canvas-fixed]):hover { outline: 2px dashed rgba(128,128,128,0.35); outline-offset: 3px; border-radius: 2px; }`; tview.focusHint = focusHint;
   const styleEl = mountScopedStyle(`${tview.tool.styles ?? ''}${focusHint}`, canvasScope); tview.styleEl = styleEl;
@@ -853,6 +855,7 @@ export function wireStageZoom(tview: ToolViewCtx): void {
   // (see setupStageNav below). Reset whenever the stage is resized by a
   // sidebar toggle so the preview returns to a clean fit.
   tview.stageZoom = null;
+  tview.poseTurn = null;
   // The Design mark menu lives on the free-canvas handle, which mounts after the stage
   // nav; the docked HUD's swirl reaches it through this late-bound slot.
   tview.onFocusRect = null;
