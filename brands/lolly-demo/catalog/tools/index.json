@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2026-12-31T08:58:25.102Z",
+  "generatedAt": "2026-12-31T09:03:44.336Z",
   "tools": [
     {
       "id": "3d",
@@ -15329,6 +15329,7 @@
         "citation",
         "motion"
       ],
+      "added": "2026-11-04",
       "formats": [
         "png",
         "jpg",
@@ -15838,6 +15839,7 @@
         "pdf"
       ],
       "listed": false,
+      "added": "2026-11-02",
       "formats": [
         "pdf",
         "png",
@@ -16157,6 +16159,7 @@
         "outreach"
       ],
       "listed": false,
+      "added": "2026-11-02",
       "formats": [
         "png",
         "svg",
@@ -17273,6 +17276,7 @@
         "table"
       ],
       "listed": false,
+      "added": "2026-11-02",
       "formats": [
         "png",
         "svg",
@@ -17568,6 +17572,7 @@
         "planner"
       ],
       "listed": false,
+      "added": "2026-11-02",
       "formats": [
         "png",
         "svg",
@@ -18189,6 +18194,7 @@
         "koalified",
         "quoll-tea"
       ],
+      "added": "2026-12-30",
       "formats": [
         "svg",
         "png",
@@ -18270,6 +18276,176 @@
             }
           }
         ]
+      }
+    },
+    {
+      "id": "deck-builder",
+      "name": "Deck",
+      "description": "Make a slide deck in one of four designed looks, or place everything yourself. Edit on the slide, then export PowerPoint, PDF or a video with matching motion.",
+      "version": "2.0.0",
+      "status": "community",
+      "category": "designer",
+      "galleryArt": "render",
+      "tags": [
+        "deck",
+        "slides",
+        "presentation",
+        "editor",
+        "pptx",
+        "on-canvas"
+      ],
+      "added": "2026-08-28",
+      "formats": [
+        "pptx",
+        "pdf",
+        "mp4",
+        "webm",
+        "gif",
+        "webp-anim"
+      ],
+      "width": 1920,
+      "height": 1920,
+      "exportable": true,
+      "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2\" y=\"4\" width=\"16\" height=\"11\" rx=\"1.5\" /><path d=\"M7 19h6\" /><path d=\"M10 15v4\" /><path d=\"M21 7v9a2 2 0 0 1-2 2\" /></svg>",
+      "preview": "/catalog/previews/deck-builder.webp",
+      "templates": [
+        {
+          "id": "brand-starter",
+          "name": "Proposal",
+          "category": "Brand",
+          "description": "Fields of colour that slide into place as you move through the argument.",
+          "galleryCover": true
+        },
+        {
+          "id": "launch",
+          "name": "Launch",
+          "category": "Brand",
+          "description": "Four tiles that rearrange themselves on every slide."
+        },
+        {
+          "id": "report",
+          "name": "Report",
+          "category": "Brand",
+          "description": "Rules, large type and generous pictures, with a line that shows how far along you are."
+        },
+        {
+          "id": "story",
+          "name": "Story",
+          "category": "Brand",
+          "description": "A tall set for phones, one thought at a time."
+        },
+        {
+          "id": "talk",
+          "name": "Talk",
+          "category": "Brand",
+          "description": "One disc of colour that follows the talk, for a dark room."
+        }
+      ],
+      "i18n": {
+        "ar": {
+          "name": "الشرائح",
+          "description": "أنشئ عرض شرائح بأحد أربعة مظاهر مصممة، أو ضع كل شيء بنفسك. حرّر على الشريحة، ثم صدّر PowerPoint أو PDF أو فيديو بحركة متناسقة."
+        },
+        "bg": {
+          "name": "Слайдове",
+          "description": "Направете презентация в един от четири готови облика или подредете всичко сами. Редактирайте върху слайда и експортирайте PowerPoint, PDF или видео със съответстващо движение."
+        },
+        "bn": {
+          "name": "ডেক",
+          "description": "চারটি নকশা করা রূপের একটিতে স্লাইড ডেক বানান, অথবা সবকিছু নিজে সাজান। স্লাইডের ওপরেই সম্পাদনা করুন, তারপর PowerPoint, PDF বা মানানসই গতির ভিডিও এক্সপোর্ট করুন।"
+        },
+        "cs": {
+          "name": "Prezentace",
+          "description": "Vytvořte prezentaci v jednom ze čtyř připravených vzhledů, nebo si vše rozmístěte sami. Upravujte přímo na snímku a exportujte PowerPoint, PDF nebo video s odpovídajícím pohybem."
+        },
+        "de": {
+          "name": "Deck",
+          "description": "Erstellen Sie eine Präsentation in einem von vier gestalteten Stilen oder ordnen Sie alles selbst an. Bearbeiten Sie direkt auf der Folie und exportieren Sie PowerPoint, PDF oder ein Video mit passender Bewegung."
+        },
+        "es": {
+          "name": "Deck",
+          "description": "Crea una presentación en uno de cuatro estilos diseñados o coloca todo a tu manera. Edita sobre la diapositiva y exporta PowerPoint, PDF o un vídeo con movimiento a juego."
+        },
+        "fr": {
+          "name": "Deck",
+          "description": "Créez un diaporama dans l'un des quatre styles dessinés, ou placez tout vous-même. Modifiez sur la diapositive, puis exportez en PowerPoint, PDF ou vidéo avec un mouvement assorti."
+        },
+        "hi": {
+          "name": "Deck",
+          "description": "चार डिज़ाइन किए गए रूपों में से एक में स्लाइड डेक बनाएँ, या सब कुछ खुद रखें। स्लाइड पर ही संपादित करें, फिर PowerPoint, PDF या मेल खाती गति वाला वीडियो एक्सपोर्ट करें।"
+        },
+        "id": {
+          "name": "Deck",
+          "description": "Buat dek slide dengan salah satu dari empat gaya yang sudah dirancang, atau atur semuanya sendiri. Edit langsung di slide, lalu ekspor PowerPoint, PDF, atau video dengan gerakan yang serasi."
+        },
+        "it": {
+          "name": "Deck",
+          "description": "Crea una presentazione in uno di quattro stili già disegnati oppure disponi tutto da te. Modifica sulla diapositiva, poi esporta PowerPoint, PDF o un video con movimento coordinato."
+        },
+        "ja": {
+          "name": "デッキ",
+          "description": "4 種類のデザイン済みルックからスライドを作るか、すべてを自分で配置できます。スライド上で編集し、PowerPoint、PDF、または動きのそろった動画に書き出します。"
+        },
+        "ko": {
+          "name": "덱",
+          "description": "네 가지 디자인된 룩 중 하나로 슬라이드를 만들거나 모든 것을 직접 배치하세요. 슬라이드에서 바로 편집한 다음 PowerPoint, PDF 또는 어울리는 움직임의 동영상으로 내보내세요."
+        },
+        "ms": {
+          "name": "Deck",
+          "description": "Buat dek slaid dalam salah satu daripada empat gaya yang direka, atau letakkan semuanya sendiri. Sunting pada slaid, kemudian eksport PowerPoint, PDF atau video dengan gerakan yang sepadan."
+        },
+        "nl": {
+          "name": "Deck",
+          "description": "Maak een presentatie in een van vier ontworpen stijlen, of plaats alles zelf. Bewerk op de dia en exporteer PowerPoint, PDF of een video met bijpassende beweging."
+        },
+        "no": {
+          "name": "Lysbildebygger",
+          "description": "Lag en presentasjon i en av fire ferdig utformede stiler, eller plasser alt selv. Rediger på lysbildet, og eksporter PowerPoint, PDF eller en video med matchende bevegelse."
+        },
+        "pl": {
+          "name": "Kreator slajdów",
+          "description": "Utwórz prezentację w jednym z czterech gotowych stylów albo rozmieść wszystko samodzielnie. Edytuj na slajdzie, a potem wyeksportuj PowerPoint, PDF lub wideo z pasującym ruchem."
+        },
+        "pt": {
+          "name": "Deck",
+          "description": "Crie uma apresentação em um de quatro estilos prontos ou posicione tudo do seu jeito. Edite no slide e exporte PowerPoint, PDF ou um vídeo com movimento combinando."
+        },
+        "ro": {
+          "name": "Deck",
+          "description": "Creează o prezentare într-unul dintre cele patru stiluri gata desenate sau așază totul singur. Editează pe diapozitiv, apoi exportă PowerPoint, PDF sau un videoclip cu mișcare potrivită."
+        },
+        "sv": {
+          "name": "Deck",
+          "description": "Gör en presentation i en av fyra formgivna stilar, eller placera allt själv. Redigera på bilden och exportera PowerPoint, PDF eller en video med matchande rörelse."
+        },
+        "tl": {
+          "name": "Deck",
+          "description": "Gumawa ng slide deck sa isa sa apat na disenyong itsura, o ikaw mismo ang maglagay ng lahat. Mag-edit sa slide, saka i-export bilang PowerPoint, PDF o video na may katugmang galaw."
+        },
+        "tr": {
+          "name": "Deste",
+          "description": "Dört tasarlanmış görünümden biriyle sunum hazırlayın ya da her şeyi kendiniz yerleştirin. Slaytın üzerinde düzenleyin, ardından PowerPoint, PDF veya uyumlu hareketli bir video olarak dışa aktarın."
+        },
+        "uk": {
+          "name": "Презентація",
+          "description": "Створіть презентацію в одному з чотирьох готових виглядів або розмістіть усе самостійно. Редагуйте на слайді, а потім експортуйте PowerPoint, PDF чи відео з відповідним рухом."
+        },
+        "ur": {
+          "name": "ڈیک",
+          "description": "چار ڈیزائن شدہ اندازوں میں سے ایک میں سلائیڈ ڈیک بنائیں، یا سب کچھ خود رکھیں۔ سلائیڈ پر ہی ترمیم کریں، پھر PowerPoint، PDF یا ہم آہنگ حرکت والی ویڈیو برآمد کریں۔"
+        },
+        "vi": {
+          "name": "Bộ slide",
+          "description": "Tạo bản trình chiếu theo một trong bốn phong cách thiết kế sẵn, hoặc tự sắp đặt mọi thứ. Chỉnh sửa ngay trên trang chiếu rồi xuất PowerPoint, PDF hoặc video có chuyển động đồng bộ."
+        },
+        "zh-hant": {
+          "name": "投影片",
+          "description": "用四種設計好的風格之一製作投影片，或自行擺放所有內容。直接在投影片上編輯，然後匯出 PowerPoint、PDF 或動態一致的影片。"
+        },
+        "zh": {
+          "name": "幻灯片",
+          "description": "用四种设计好的风格之一制作幻灯片，或自行摆放所有内容。直接在幻灯片上编辑，然后导出 PowerPoint、PDF 或动效一致的视频。"
+        }
       }
     },
     {
@@ -18456,176 +18632,6 @@
       }
     },
     {
-      "id": "deck-builder",
-      "name": "Deck",
-      "description": "Make a slide deck in one of four designed looks, or place everything yourself. Edit on the slide, then export PowerPoint, PDF or a video with matching motion.",
-      "version": "2.0.0",
-      "status": "community",
-      "category": "designer",
-      "galleryArt": "render",
-      "tags": [
-        "deck",
-        "slides",
-        "presentation",
-        "editor",
-        "pptx",
-        "on-canvas"
-      ],
-      "added": "2026-08-28",
-      "formats": [
-        "pptx",
-        "pdf",
-        "mp4",
-        "webm",
-        "gif",
-        "webp-anim"
-      ],
-      "width": 1920,
-      "height": 1920,
-      "exportable": true,
-      "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2\" y=\"4\" width=\"16\" height=\"11\" rx=\"1.5\" /><path d=\"M7 19h6\" /><path d=\"M10 15v4\" /><path d=\"M21 7v9a2 2 0 0 1-2 2\" /></svg>",
-      "preview": "/catalog/previews/deck-builder.webp",
-      "templates": [
-        {
-          "id": "brand-starter",
-          "name": "Proposal",
-          "category": "Brand",
-          "description": "Fields of colour that slide into place as you move through the argument.",
-          "galleryCover": true
-        },
-        {
-          "id": "launch",
-          "name": "Launch",
-          "category": "Brand",
-          "description": "Four tiles that rearrange themselves on every slide."
-        },
-        {
-          "id": "report",
-          "name": "Report",
-          "category": "Brand",
-          "description": "Rules, large type and generous pictures, with a line that shows how far along you are."
-        },
-        {
-          "id": "story",
-          "name": "Story",
-          "category": "Brand",
-          "description": "A tall set for phones, one thought at a time."
-        },
-        {
-          "id": "talk",
-          "name": "Talk",
-          "category": "Brand",
-          "description": "One disc of colour that follows the talk, for a dark room."
-        }
-      ],
-      "i18n": {
-        "ar": {
-          "name": "الشرائح",
-          "description": "أنشئ عرض شرائح بأحد أربعة مظاهر مصممة، أو ضع كل شيء بنفسك. حرّر على الشريحة، ثم صدّر PowerPoint أو PDF أو فيديو بحركة متناسقة."
-        },
-        "bg": {
-          "name": "Слайдове",
-          "description": "Направете презентация в един от четири готови облика или подредете всичко сами. Редактирайте върху слайда и експортирайте PowerPoint, PDF или видео със съответстващо движение."
-        },
-        "bn": {
-          "name": "ডেক",
-          "description": "চারটি নকশা করা রূপের একটিতে স্লাইড ডেক বানান, অথবা সবকিছু নিজে সাজান। স্লাইডের ওপরেই সম্পাদনা করুন, তারপর PowerPoint, PDF বা মানানসই গতির ভিডিও এক্সপোর্ট করুন।"
-        },
-        "cs": {
-          "name": "Prezentace",
-          "description": "Vytvořte prezentaci v jednom ze čtyř připravených vzhledů, nebo si vše rozmístěte sami. Upravujte přímo na snímku a exportujte PowerPoint, PDF nebo video s odpovídajícím pohybem."
-        },
-        "de": {
-          "name": "Deck",
-          "description": "Erstellen Sie eine Präsentation in einem von vier gestalteten Stilen oder ordnen Sie alles selbst an. Bearbeiten Sie direkt auf der Folie und exportieren Sie PowerPoint, PDF oder ein Video mit passender Bewegung."
-        },
-        "es": {
-          "name": "Deck",
-          "description": "Crea una presentación en uno de cuatro estilos diseñados o coloca todo a tu manera. Edita sobre la diapositiva y exporta PowerPoint, PDF o un vídeo con movimiento a juego."
-        },
-        "fr": {
-          "name": "Deck",
-          "description": "Créez un diaporama dans l'un des quatre styles dessinés, ou placez tout vous-même. Modifiez sur la diapositive, puis exportez en PowerPoint, PDF ou vidéo avec un mouvement assorti."
-        },
-        "hi": {
-          "name": "Deck",
-          "description": "चार डिज़ाइन किए गए रूपों में से एक में स्लाइड डेक बनाएँ, या सब कुछ खुद रखें। स्लाइड पर ही संपादित करें, फिर PowerPoint, PDF या मेल खाती गति वाला वीडियो एक्सपोर्ट करें।"
-        },
-        "id": {
-          "name": "Deck",
-          "description": "Buat dek slide dengan salah satu dari empat gaya yang sudah dirancang, atau atur semuanya sendiri. Edit langsung di slide, lalu ekspor PowerPoint, PDF, atau video dengan gerakan yang serasi."
-        },
-        "it": {
-          "name": "Deck",
-          "description": "Crea una presentazione in uno di quattro stili già disegnati oppure disponi tutto da te. Modifica sulla diapositiva, poi esporta PowerPoint, PDF o un video con movimento coordinato."
-        },
-        "ja": {
-          "name": "デッキ",
-          "description": "4 種類のデザイン済みルックからスライドを作るか、すべてを自分で配置できます。スライド上で編集し、PowerPoint、PDF、または動きのそろった動画に書き出します。"
-        },
-        "ko": {
-          "name": "덱",
-          "description": "네 가지 디자인된 룩 중 하나로 슬라이드를 만들거나 모든 것을 직접 배치하세요. 슬라이드에서 바로 편집한 다음 PowerPoint, PDF 또는 어울리는 움직임의 동영상으로 내보내세요."
-        },
-        "ms": {
-          "name": "Deck",
-          "description": "Buat dek slaid dalam salah satu daripada empat gaya yang direka, atau letakkan semuanya sendiri. Sunting pada slaid, kemudian eksport PowerPoint, PDF atau video dengan gerakan yang sepadan."
-        },
-        "nl": {
-          "name": "Deck",
-          "description": "Maak een presentatie in een van vier ontworpen stijlen, of plaats alles zelf. Bewerk op de dia en exporteer PowerPoint, PDF of een video met bijpassende beweging."
-        },
-        "no": {
-          "name": "Lysbildebygger",
-          "description": "Lag en presentasjon i en av fire ferdig utformede stiler, eller plasser alt selv. Rediger på lysbildet, og eksporter PowerPoint, PDF eller en video med matchende bevegelse."
-        },
-        "pl": {
-          "name": "Kreator slajdów",
-          "description": "Utwórz prezentację w jednym z czterech gotowych stylów albo rozmieść wszystko samodzielnie. Edytuj na slajdzie, a potem wyeksportuj PowerPoint, PDF lub wideo z pasującym ruchem."
-        },
-        "pt": {
-          "name": "Deck",
-          "description": "Crie uma apresentação em um de quatro estilos prontos ou posicione tudo do seu jeito. Edite no slide e exporte PowerPoint, PDF ou um vídeo com movimento combinando."
-        },
-        "ro": {
-          "name": "Deck",
-          "description": "Creează o prezentare într-unul dintre cele patru stiluri gata desenate sau așază totul singur. Editează pe diapozitiv, apoi exportă PowerPoint, PDF sau un videoclip cu mișcare potrivită."
-        },
-        "sv": {
-          "name": "Deck",
-          "description": "Gör en presentation i en av fyra formgivna stilar, eller placera allt själv. Redigera på bilden och exportera PowerPoint, PDF eller en video med matchande rörelse."
-        },
-        "tl": {
-          "name": "Deck",
-          "description": "Gumawa ng slide deck sa isa sa apat na disenyong itsura, o ikaw mismo ang maglagay ng lahat. Mag-edit sa slide, saka i-export bilang PowerPoint, PDF o video na may katugmang galaw."
-        },
-        "tr": {
-          "name": "Deste",
-          "description": "Dört tasarlanmış görünümden biriyle sunum hazırlayın ya da her şeyi kendiniz yerleştirin. Slaytın üzerinde düzenleyin, ardından PowerPoint, PDF veya uyumlu hareketli bir video olarak dışa aktarın."
-        },
-        "uk": {
-          "name": "Презентація",
-          "description": "Створіть презентацію в одному з чотирьох готових виглядів або розмістіть усе самостійно. Редагуйте на слайді, а потім експортуйте PowerPoint, PDF чи відео з відповідним рухом."
-        },
-        "ur": {
-          "name": "ڈیک",
-          "description": "چار ڈیزائن شدہ اندازوں میں سے ایک میں سلائیڈ ڈیک بنائیں، یا سب کچھ خود رکھیں۔ سلائیڈ پر ہی ترمیم کریں، پھر PowerPoint، PDF یا ہم آہنگ حرکت والی ویڈیو برآمد کریں۔"
-        },
-        "vi": {
-          "name": "Bộ slide",
-          "description": "Tạo bản trình chiếu theo một trong bốn phong cách thiết kế sẵn, hoặc tự sắp đặt mọi thứ. Chỉnh sửa ngay trên trang chiếu rồi xuất PowerPoint, PDF hoặc video có chuyển động đồng bộ."
-        },
-        "zh-hant": {
-          "name": "投影片",
-          "description": "用四種設計好的風格之一製作投影片，或自行擺放所有內容。直接在投影片上編輯，然後匯出 PowerPoint、PDF 或動態一致的影片。"
-        },
-        "zh": {
-          "name": "幻灯片",
-          "description": "用四种设计好的风格之一制作幻灯片，或自行摆放所有内容。直接在幻灯片上编辑，然后导出 PowerPoint、PDF 或动效一致的视频。"
-        }
-      }
-    },
-    {
       "id": "logo-motion",
       "name": "Logo in Motion",
       "description": "The design system's logo as an opening, an end card, a partnership or an app icon, still or moving. The artwork itself is never changed.",
@@ -18644,6 +18650,7 @@
         "motion",
         "video"
       ],
+      "added": "2026-12-31",
       "formats": [
         "png",
         "jpg",
