@@ -1,6 +1,6 @@
 # AI Design MCPs Compared
 
-Choose IMG.LY CoDesign if you need to open Photoshop or InDesign files in an agent workflow. Choose Lolly Tools if you want a public MCP endpoint for supported tools, a local renderer you can modify, or shared templates with partner access managed by Lolly Work. Both can take layout work out of the model.
+Choose IMG.LY CoDesign to import PSD or IDML directly through MCP. For a manual import, [Lolly Design](/info/design-import.html) also opens both formats. Choose Lolly Tools if you want a public MCP endpoint for supported tools, a local renderer you can modify, or shared templates with partner access managed by Lolly Work. Both can take layout work out of the model.
 
 ## Which design MCP server fits your workflow?
 
@@ -41,6 +41,12 @@ These are text counts for [fixed samples](https://github.com/lolly-tools/lolly/t
 [Download the measured counts and reproduction command](/info/mcp-tokens.json). Run the command at the linked source revision and compare `tasks` and `mcpToolsList`. The default repository report uses a faster approximation.
 
 For a [production quality comparison](/info/create/collaborating-with-agents.html#how-many-tokens-does-a-finished-file-take), count every attempt and divide by the number of files that pass the same delivery checks.
+
+::: details Test a handoff between two agents
+Have one agent make a card from approved copy. Save the editable document and the first export. In a fresh conversation, give another agent access to the saved document and ask for one date change without sharing the first conversation.
+
+Compare the text and layout outside the edited area, then ask a colleague to change the date by hand. Record the time, calls, retries and data sent to each service. Include the time spent restoring any unintended changes. For sensitive material, start with invented names and figures.
+:::
 
 ## Questions
 

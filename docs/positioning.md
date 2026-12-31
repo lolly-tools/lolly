@@ -7,7 +7,9 @@ Most teams keep the tools they have. A design app supplies the designs, a DAM st
 <!--i:eti-gauge-->
 ## Today's tools
 
-Each ring shows how completely a class of product meets one need. Press a **?** beside a row to see the evidence, and the **?** beside the legend to see how the scores work.
+The rings show the Lolly team's assessment of each product category. A score describes one capability. A high score for file automation tells you little about the quality of a printed page. Press **?** beside a row for evidence or beside the legend for the scoring method.
+
+Pick the two rows that could rule a product out for your team. Then [try the same job twice](/info/compare.html#try-the-same-job-twice) with a typical file and a late correction.
 
 ::: figure positioning-comparison
 Capability comparison. Competitor research from vendor documents, August to 21 November 2026. Lolly and Lolly Work reviewed 21 November 2026. Scoring: 0 absent, 25 workaround, 50 real but gated or partial, 75 strong with caveats, 100 core competency.

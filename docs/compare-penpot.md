@@ -1,29 +1,45 @@
 # Lolly and Penpot
 
-Penpot is for designing interfaces and prototypes, and Lolly is for making finished files from a design. Both are open source and read the same design tokens, so a team can use the two together.
+Use Penpot for shared design, components and prototypes. Use **Lolly Export** inside Penpot to set the physical size and inks for a board. Open a copy in **Lolly Design** when you want to make repeatable versions from data.
 
-_Last checked: 28 September 2026._
+_Last checked: 31 December 2026._
 
 <!--i:eti-award-->
-## What Penpot does better
+## When to keep the Penpot file
 
-[Penpot](https://penpot.app/) provides interface design, components, flexible layouts, interactive prototypes and developer inspection, with real-time editing and live cursors. It offers hosted and self-hosted deployments, with [Docker and Kubernetes installation options](https://help.penpot.app/technical-guide/getting-started/). For designing an application, Penpot is the tool.
+Keep [components](https://help.penpot.app/user-guide/design-systems/components/), [prototypes](https://help.penpot.app/user-guide/prototyping-testing/prototyping/) and developer handoff in the shared Penpot file. Both projects read [DTCG design tokens](https://help.penpot.app/user-guide/design-systems/design-tokens/). Check aliases, typefaces and modes after an import.
 
-<!--i:eti-blend-->
-## Where they overlap
+[Import a design](/info/design-import.html) opens a `.penpot` copy in Lolly. Check a nested layout at two widths before turning the approved fields into a [reusable tool](/info/create-a-tool.html). **Send to Penpot** creates another file. Later edits to the original stay in Penpot.
 
-[Penpot's design tokens](https://help.penpot.app/user-guide/design-systems/design-tokens/) use the DTCG format, which Lolly also reads, so colours, type and other token values move between the two. Lolly's [Import a design](/info/design-import.html) opens a `.penpot` export as an editable layout, and **Send to Penpot** in Lolly sends a design back as a `.penpot` archive. Lolly also maintains the [Lolly Export plugin for Penpot](https://github.com/lolly-tools/lolly-plugins-penpot-export), which uses Lolly's engine to add opt-in Content Credentials on the device.
+<!--i:eti-stamp-->
+## Can I print a Penpot board?
 
-<!--i:eti-lolly-->
-## How Lolly does the overlapping job
+Ask the printer for the trim size, bleed, colour space, output profile and treatment of black text. In a [36-page Penpot project](https://community.penpot.app/t/dossier-designed-and-laid-out-in-penpot-with-mcp-on-paper/11339/4), the printer requested RGB PDF/X-4. The designer supplied sRGB with live text and embedded fonts. The printer's raster image processor (RIP) recognised the type and put black letters on the black plate alone. A [second contributor](https://community.penpot.app/t/dossier-designed-and-laid-out-in-penpot-with-mcp-on-paper/11339/5) recommended Lolly's ink controls for specifying CMYK values.
 
-The Lolly Design canvas makes editable assets and can turn a layout into a [tool with rules](/info/create-a-tool.html). The same tool renders in the browser, the desktop app or the CLI and makes variants from data. Standalone Lolly renders and signs on the device, without an account or a server. A [private collab](/info/collaborate.html) pairs two devices directly.
+| Printer asks for | How to approach the job |
+|---|---|
+| Exact CMYK for a brand colour | In [Lolly Export for Penpot](https://penpot.app/penpothub/plugins/lolly-export), enter all four percentages for that swatch. Inspect the exported plates. |
+| Live type with embedded fonts | The plugin outlines text. Keep a workflow that preserves visible text objects and embeds the fonts. Ask the printer to check a sample page. |
+| Colour to the cut edge | The plugin adds space for bleed. Inspect the area outside the trim line. Artwork must reach the bleed edge. |
+| A named spot ink | Check the plate by name, then toggle the process plates off. Confirm that the intended artwork remains. |
 
-<!--i:eti-building-->
-## With an organisation
+## What we tested
 
-Lolly Work adds single sign-on, SCIM provisioning, shared catalogues and projects, roles, approvals, audit records, work collabs and server rendering. Both repositories are MPL-2.0 and an organisation can run both. [What runs where](/info/compare.html#what-runs-where) sets the two parts side by side.
+We exported the same square SVG through the plugin converter and Lolly's web exporter. Both produced a **210 mm trim** with a **3 mm bleed box** on each side. The plugin left that extra area white. Lolly extended the solid background in this example.
 
-You can use both: Penpot for interface design and prototyping, Lolly for repeatable files.
+::: details Repeat the print check
+1. Draw a square with a solid background reaching each edge. Add black text, a black rectangle and a green swatch. Keep a reference image.
+2. Set both dimensions to 210 mm, bleed to 3 mm and enable crop marks. Export RGB and CMYK copies. For the CMYK copy, lock one colour and name one spot ink.
+3. Check for a 210 × 210 mm TrimBox inside a 216 × 216 mm BleedBox. The full page can be larger to accommodate marks. Look for actual colour in the bleed.
+4. In [Output Preview](https://helpx.adobe.com/acrobat/using/previewing-output-acrobat-pro.html), isolate each plate. Check the small text, swatch and picture edges. Inspect the visible glyphs as objects. A searchable text layer can sit over outlined letters.
 
-Penpot is a trademark of its owner. This page describes where the two products overlap and is not affiliated with Penpot.
+We used the [plugin 2.0.0 source](https://github.com/lolly-tools/lolly-plugins-penpot-export/commit/c040cbde78b9e3e622c17a4495b79161b04de51a) and [Lolly's web exporter](https://github.com/lolly-tools/lolly/commit/f3af855ca4679c5972852f62784fc34abc2b4d54). The test started from SVG, after Penpot's board export. Both CMYK files kept the requested 0/88/55/0 process values and put solid black type on the black plate alone. Only the web exporter set black to overprint in this test.
+
+Poppler rejected the plugin's spot name on that revision. With the [proposed correction](https://github.com/lolly-tools/lolly-plugins-penpot-export/pull/7), Ghostscript produced a separate ProofGreen plate. Check your installed version with a sample before delivering spot work.
+
+In this plugin version, embedding a press profile declares the intended printing condition. The plugin uses a simple conversion for unlocked colours without applying that profile to the values. Without a destination profile, neither CMYK sample declared PDF/X conformance.
+:::
+
+[Print settings in Lolly](/info/exporting.html#print) cover profiles, marks and spot colours. For PDF/X, request a preflight report against the printer's specification.
+
+Lolly is independent of Penpot.
