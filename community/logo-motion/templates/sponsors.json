@@ -1,0 +1,31 @@
+{
+  "id": "sponsors",
+  "name": "Partner row",
+  "category": "Partners",
+  "description": "Your logo and up to six partners in one line.",
+  "gallerySize": {
+    "width": 1920,
+    "height": 1080
+  },
+  "values": {
+    "piece": "partner",
+    "arrangement": "centre",
+    "ground": "paper",
+    "joiner": "rule",
+    "partners": [
+      {
+        "logo": null,
+        "name": "Harbour Trust"
+      },
+      {
+        "logo": null,
+        "name": "Northfield"
+      }
+    ],
+    "arrive": "fade",
+    "hold": 3,
+    "__export_width": "1920",
+    "__export_height": "1080",
+    "__export_unit": "px"
+  }
+}

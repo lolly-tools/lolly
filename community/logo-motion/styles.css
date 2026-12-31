@@ -1,0 +1,98 @@
+/* The frame. Every part is placed by the hooks in percent of the canvas. */
+.lg {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  font-family: var(--font-brand, ui-sans-serif, system-ui, sans-serif);
+}
+.lg-block,
+.lg-tile,
+.lg-pic,
+.lg-group,
+.lg-words,
+.lg-pass { position: absolute; }
+.lg-pic { overflow: hidden; }
+.lg-pic-in,
+.lg-wash { position: absolute; inset: 0; }
+.lg-pic img { display: block; width: 100%; height: 100%; }
+
+/* Logos. The box has the artwork's own proportions, so nothing is stretched, and it is the
+   edge a logo rises from. */
+.lg-group { display: flex; }
+.lg-mark { flex: none; overflow: hidden; }
+.lg-mark-in { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+.lg-mark img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.lg-name {
+  font-family: var(--font-display, var(--font-brand, ui-sans-serif, system-ui, sans-serif));
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.lg-joint { flex: none; display: flex; align-items: center; justify-content: center; line-height: 1; }
+.lg-rule { display: block; background: currentColor; opacity: 0.45; }
+
+.lg-words { display: flex; flex-direction: column; }
+.lg-words p { margin: 0; overflow-wrap: anywhere; }
+.lg-line {
+  font-family: var(--font-display, var(--font-brand, ui-sans-serif, system-ui, sans-serif));
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  white-space: pre-line;
+}
+.lg-link { font-weight: 500; line-height: 1.25; }
+.lg-empty { position: absolute; inset: auto 8% 8%; margin: 0; font-size: 3cqmin; text-align: center; }
+
+/* The block that crosses the frame is only there while it crosses. */
+.lg-pass { inset: 0; opacity: 0; }
+
+/* The clock paints nothing, and the replay button belongs to the preview, never the file. */
+.lg-clock { position: absolute; width: 0; height: 0; }
+.lg-play {
+  position: absolute;
+  right: 1.6cqmin;
+  bottom: 1.6cqmin;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9cqmin;
+  padding: 1cqmin 1.8cqmin;
+  border: 1px solid rgb(0 0 0 / 0.14);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.94);
+  color: #14181f;
+  font: 500 max(12px, 1.7cqmin) / 1 var(--font-brand, ui-sans-serif, system-ui, sans-serif);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.16);
+  cursor: pointer;
+}
+.lg-play::before {
+  content: '';
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0.6em 0 0.6em 0.95em;
+  border-color: transparent transparent transparent currentColor;
+}
+.lg-play:hover { background: #ffffff; }
+.lg-play:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+
+@keyframes lg-fade { from { opacity: 0; } }
+@keyframes lg-appear { from { opacity: 0; transform: scale(0.94); } }
+@keyframes lg-grow { from { opacity: 0; transform: scale(0.72); } }
+@keyframes lg-settle { from { opacity: 0; transform: scale(1.07); } }
+@keyframes lg-rise { from { opacity: 0; transform: translateY(0.5em); } }
+@keyframes lg-lift { from { transform: translateY(106%); } }
+@keyframes lg-cut { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lg-wipe-left { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes lg-wipe-right { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
+@keyframes lg-wipe-up { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes lg-wipe-down { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes lg-pass {
+  0% { opacity: 1; clip-path: inset(0 100% 0 0); animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1); }
+  46%, 54% { opacity: 1; clip-path: inset(0 0 0 0); animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1); }
+  100% { opacity: 1; clip-path: inset(0 0 0 100%); }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "brand-starter",
+  "name": "Opening",
+  "category": "Film",
+  "description": "Blocks of colour build the frame, then the logo rises into it.",
+  "gallerySize": {
+    "width": 1920,
+    "height": 1080
+  },
+  "values": {
+    "piece": "logo",
+    "arrangement": "fields",
+    "ground": "paper",
+    "arrive": "rise",
+    "hold": 2,
+    "__export_width": "1920",
+    "__export_height": "1080",
+    "__export_unit": "px"
+  }
+}

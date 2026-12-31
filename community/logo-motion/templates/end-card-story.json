@@ -1,0 +1,22 @@
+{
+  "id": "end-card-story",
+  "name": "Story end card",
+  "category": "Film",
+  "description": "The same ending, worked out for a phone.",
+  "gallerySize": {
+    "width": 1080,
+    "height": 1920
+  },
+  "values": {
+    "piece": "endcard",
+    "arrangement": "corner",
+    "ground": "ink",
+    "line": "Made to be mended",
+    "link": "yourname.org/repair",
+    "arrive": "uncover",
+    "hold": 3,
+    "__export_width": "1080",
+    "__export_height": "1920",
+    "__export_unit": "px"
+  }
+}

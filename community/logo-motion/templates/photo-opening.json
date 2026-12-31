@@ -1,0 +1,24 @@
+{
+  "id": "photo-opening",
+  "name": "Picture opening",
+  "category": "Film",
+  "description": "A photograph takes one block, the logo takes the space beside it.",
+  "gallerySize": {
+    "width": 1920,
+    "height": 1080
+  },
+  "values": {
+    "piece": "logo",
+    "arrangement": "corner",
+    "ground": "paper",
+    "picture": {
+      "source": "library",
+      "id": "lolly/photos/curved-wall-red-rail"
+    },
+    "arrive": "uncover",
+    "hold": 2,
+    "__export_width": "1920",
+    "__export_height": "1080",
+    "__export_unit": "px"
+  }
+}

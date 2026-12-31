@@ -265,6 +265,10 @@
       "distance",
       "height"
     ],
+    "logo-motion:partners": [
+      "logo",
+      "name"
+    ],
     "logo-wall:logos": [
       "logo",
       "presence",

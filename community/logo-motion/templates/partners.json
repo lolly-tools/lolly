@@ -1,0 +1,28 @@
+{
+  "id": "partners",
+  "name": "Partnership",
+  "category": "Partners",
+  "description": "Two logos with the same weight, and what they are doing together.",
+  "gallerySize": {
+    "width": 1920,
+    "height": 1080
+  },
+  "values": {
+    "piece": "partner",
+    "arrangement": "split",
+    "ground": "paper",
+    "line": "Repairing 10,000 laptops for schools",
+    "link": "Starts in March",
+    "partners": [
+      {
+        "logo": null,
+        "name": "Harbour Trust"
+      }
+    ],
+    "arrive": "uncover",
+    "hold": 3,
+    "__export_width": "1920",
+    "__export_height": "1080",
+    "__export_unit": "px"
+  }
+}
