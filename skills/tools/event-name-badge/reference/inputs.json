@@ -1,0 +1,683 @@
+[
+  {
+    "id": "piece",
+    "label": "Piece",
+    "type": "select",
+    "default": "badge",
+    "options": [
+      {
+        "value": "badge",
+        "label": "Badge or pass"
+      },
+      {
+        "value": "door",
+        "label": "Door sign"
+      },
+      {
+        "value": "speaker",
+        "label": "Speaker card"
+      }
+    ],
+    "help": "A badge to wear, a sign for a door or a desk, or a card for social media that says someone is speaking."
+  },
+  {
+    "id": "side",
+    "label": "Side",
+    "type": "select",
+    "display": "segmented",
+    "default": "front",
+    "showIf": {
+      "piece": "badge"
+    },
+    "options": [
+      {
+        "value": "front",
+        "label": "Front"
+      },
+      {
+        "value": "back",
+        "label": "Back"
+      }
+    ],
+    "help": "Print both sides from the same badge. The back holds the programme, the Wi-Fi or who to call."
+  },
+  {
+    "id": "firstname",
+    "label": "First name",
+    "type": "text",
+    "default": "",
+    "maxLength": 40,
+    "bindToProfile": "firstname"
+  },
+  {
+    "id": "lastname",
+    "label": "Last name",
+    "type": "text",
+    "default": "",
+    "maxLength": 40,
+    "bindToProfile": "lastname"
+  },
+  {
+    "id": "pronouns",
+    "label": "Pronouns",
+    "type": "text",
+    "default": "",
+    "maxLength": 24,
+    "help": "Shown under the name."
+  },
+  {
+    "id": "jobTitle",
+    "label": "Job title",
+    "type": "text",
+    "default": "",
+    "maxLength": 60
+  },
+  {
+    "id": "company",
+    "label": "Company",
+    "type": "text",
+    "default": "",
+    "maxLength": 60
+  },
+  {
+    "id": "intro",
+    "label": "Opening line",
+    "type": "text",
+    "default": "I'm speaking at",
+    "maxLength": 60,
+    "showIf": {
+      "piece": "speaker"
+    }
+  },
+  {
+    "id": "talk",
+    "label": "Talk",
+    "type": "longtext",
+    "rows": 2,
+    "default": "",
+    "maxLength": 140,
+    "showIf": {
+      "piece": "speaker"
+    },
+    "help": "The title of the session. Leave it empty and the name takes its place."
+  },
+  {
+    "id": "place",
+    "label": "Room or place",
+    "type": "text",
+    "default": "",
+    "maxLength": 60,
+    "showIf": {
+      "piece": "door"
+    }
+  },
+  {
+    "id": "backText",
+    "label": "Words on the back",
+    "type": "longtext",
+    "rows": 6,
+    "default": "",
+    "maxLength": 600,
+    "showIf": {
+      "piece": "badge",
+      "side": "back"
+    },
+    "help": "The first line is the heading."
+  },
+  {
+    "id": "details",
+    "label": "Details",
+    "type": "blocks",
+    "labelledFields": true,
+    "max": 8,
+    "default": [],
+    "showIf": {
+      "piece": [
+        "badge",
+        "door"
+      ]
+    },
+    "help": "Short facts, such as Host, Valid until or Badge number.",
+    "fields": [
+      {
+        "id": "label",
+        "label": "Label",
+        "type": "text",
+        "placeholder": "Host"
+      },
+      {
+        "id": "value",
+        "label": "Detail",
+        "type": "text",
+        "placeholder": "Sam Rivera"
+      }
+    ]
+  },
+  {
+    "id": "tracks",
+    "label": "Tracks",
+    "type": "blocks",
+    "max": 8,
+    "default": [],
+    "showIf": {
+      "piece": [
+        "badge",
+        "door"
+      ]
+    },
+    "help": "Session tracks, shown as chips. Give a chip its own colour, or leave it empty for an outline.",
+    "fields": [
+      {
+        "id": "label",
+        "label": "Track",
+        "type": "text",
+        "placeholder": "Platform Engineering"
+      },
+      {
+        "id": "color",
+        "label": "Chip colour",
+        "type": "color",
+        "default": ""
+      }
+    ]
+  },
+  {
+    "id": "headshot",
+    "label": "Photo",
+    "section": "Photo",
+    "type": "asset",
+    "assetType": "raster",
+    "allowUpload": true,
+    "help": "The person on the front of the badge, the sign or the card."
+  },
+  {
+    "id": "headshotFraming",
+    "label": "Position",
+    "section": "Photo",
+    "framingFor": "headshot",
+    "help": "Drag the image on the canvas to move it, scroll to zoom, or set the numbers here.",
+    "type": "vector",
+    "fields": [
+      {
+        "id": "zoom",
+        "label": "Zoom",
+        "symbol": "+",
+        "min": 100,
+        "max": 400,
+        "step": 1,
+        "default": 100
+      },
+      {
+        "id": "x",
+        "label": "X",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 50
+      },
+      {
+        "id": "y",
+        "label": "Y",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 30
+      },
+      {
+        "id": "rotate",
+        "label": "Rotate",
+        "min": -180,
+        "max": 180,
+        "step": 0.5,
+        "default": 0
+      },
+      {
+        "id": "pitch",
+        "label": "Vertical",
+        "min": -45,
+        "max": 45,
+        "step": 0.5,
+        "default": 0
+      },
+      {
+        "id": "yaw",
+        "label": "Horizontal",
+        "min": -45,
+        "max": 45,
+        "step": 0.5,
+        "default": 0
+      }
+    ]
+  },
+  {
+    "id": "size",
+    "section": "Badge",
+    "label": "Size",
+    "type": "select",
+    "default": "4x6in",
+    "help": "Sets the layout and the export size. Change the exact dimensions in the export bar.",
+    "options": [
+      {
+        "value": "a7",
+        "label": "A7 · 74 × 105 mm",
+        "width": 74,
+        "height": 105,
+        "unit": "mm",
+        "showIf": {
+          "piece": "badge"
+        }
+      },
+      {
+        "value": "3x4in",
+        "label": "3 × 4 in · 76 × 102 mm",
+        "width": 76.2,
+        "height": 101.6,
+        "unit": "mm",
+        "showIf": {
+          "piece": "badge"
+        }
+      },
+      {
+        "value": "a6",
+        "label": "A6 · 105 × 148 mm",
+        "width": 105,
+        "height": 148,
+        "unit": "mm",
+        "showIf": {
+          "piece": "badge"
+        }
+      },
+      {
+        "value": "4x6in",
+        "label": "4 × 6 in · 102 × 152 mm",
+        "width": 101.6,
+        "height": 152.4,
+        "unit": "mm",
+        "showIf": {
+          "piece": "badge"
+        }
+      },
+      {
+        "value": "4x3in",
+        "label": "4 × 3 in landscape · 102 × 76 mm",
+        "width": 101.6,
+        "height": 76.2,
+        "unit": "mm",
+        "showIf": {
+          "piece": "badge"
+        }
+      },
+      {
+        "value": "a6land",
+        "label": "A6 landscape · 148 × 105 mm",
+        "width": 148,
+        "height": 105,
+        "unit": "mm",
+        "showIf": {
+          "piece": "badge"
+        }
+      },
+      {
+        "value": "6x4in",
+        "label": "6 × 4 in landscape · 152 × 102 mm",
+        "width": 152.4,
+        "height": 101.6,
+        "unit": "mm",
+        "showIf": {
+          "piece": "badge"
+        }
+      },
+      {
+        "value": "card",
+        "label": "Card, upright · 54 × 86 mm",
+        "width": 53.98,
+        "height": 85.6,
+        "unit": "mm",
+        "showIf": {
+          "piece": "badge"
+        }
+      },
+      {
+        "value": "cardland",
+        "label": "Card · 86 × 54 mm",
+        "width": 85.6,
+        "height": 53.98,
+        "unit": "mm",
+        "showIf": {
+          "piece": "badge"
+        }
+      },
+      {
+        "value": "a5land",
+        "label": "A5 landscape · 210 × 148 mm",
+        "width": 210,
+        "height": 148,
+        "unit": "mm",
+        "showIf": {
+          "piece": "door"
+        }
+      },
+      {
+        "value": "a4land",
+        "label": "A4 landscape · 297 × 210 mm",
+        "width": 297,
+        "height": 210,
+        "unit": "mm",
+        "showIf": {
+          "piece": "door"
+        }
+      },
+      {
+        "value": "a5",
+        "label": "A5 · 148 × 210 mm",
+        "width": 148,
+        "height": 210,
+        "unit": "mm",
+        "showIf": {
+          "piece": "door"
+        }
+      },
+      {
+        "value": "strip",
+        "label": "Strip · 200 × 80 mm",
+        "width": 200,
+        "height": 80,
+        "unit": "mm",
+        "showIf": {
+          "piece": "door"
+        }
+      },
+      {
+        "value": "s45",
+        "label": "Feed · 1080 × 1350",
+        "width": 1080,
+        "height": 1350,
+        "unit": "px",
+        "showIf": {
+          "piece": "speaker"
+        }
+      },
+      {
+        "value": "s11",
+        "label": "Square · 1080 × 1080",
+        "width": 1080,
+        "height": 1080,
+        "unit": "px",
+        "showIf": {
+          "piece": "speaker"
+        }
+      },
+      {
+        "value": "s169",
+        "label": "Wide · 1920 × 1080",
+        "width": 1920,
+        "height": 1080,
+        "unit": "px",
+        "showIf": {
+          "piece": "speaker"
+        }
+      },
+      {
+        "value": "s916",
+        "label": "Story · 1080 × 1920",
+        "width": 1080,
+        "height": 1920,
+        "unit": "px",
+        "showIf": {
+          "piece": "speaker"
+        }
+      }
+    ]
+  },
+  {
+    "id": "eventLook",
+    "label": "Style",
+    "type": "select",
+    "default": "classic",
+    "section": "Badge",
+    "options": [
+      {
+        "value": "classic",
+        "label": "Classic"
+      },
+      {
+        "value": "panels",
+        "label": "Panels"
+      },
+      {
+        "value": "signal",
+        "label": "Signal"
+      },
+      {
+        "value": "orbit",
+        "label": "Orbit"
+      }
+    ]
+  },
+  {
+    "id": "status",
+    "section": "Badge",
+    "label": "Role",
+    "type": "select",
+    "default": "attendee",
+    "showIf": {
+      "piece": "badge"
+    },
+    "help": "Sets the word in the band and its colour. Roles that share a colour carry a different number of marks.",
+    "options": [
+      {
+        "value": "attendee",
+        "label": "Attendee"
+      },
+      {
+        "value": "speaker",
+        "label": "Speaker"
+      },
+      {
+        "value": "presenter",
+        "label": "Presenter"
+      },
+      {
+        "value": "partner",
+        "label": "Partner"
+      },
+      {
+        "value": "sponsor",
+        "label": "Sponsor"
+      },
+      {
+        "value": "exhibitor",
+        "label": "Exhibitor"
+      },
+      {
+        "value": "organizer",
+        "label": "Organizer"
+      },
+      {
+        "value": "staff",
+        "label": "Staff"
+      },
+      {
+        "value": "press",
+        "label": "Press"
+      },
+      {
+        "value": "vip",
+        "label": "VIP"
+      },
+      {
+        "value": "volunteer",
+        "label": "Volunteer"
+      },
+      {
+        "value": "visitor",
+        "label": "Visitor"
+      },
+      {
+        "value": "contractor",
+        "label": "Contractor"
+      },
+      {
+        "value": "none",
+        "label": "No role"
+      }
+    ]
+  },
+  {
+    "id": "roleColor",
+    "section": "Badge",
+    "label": "Role colour",
+    "type": "color",
+    "default": "",
+    "help": "Replaces the colour that comes with the role. Leave it empty to keep that colour."
+  },
+  {
+    "id": "background",
+    "section": "Badge",
+    "label": "Card colour",
+    "type": "color",
+    "default": "{color.semantic.text}"
+  },
+  {
+    "id": "hole",
+    "section": "Badge",
+    "label": "Lanyard slot",
+    "type": "select",
+    "display": "segmented",
+    "default": "none",
+    "showIf": {
+      "piece": "badge"
+    },
+    "options": [
+      {
+        "value": "none",
+        "label": "None"
+      },
+      {
+        "value": "one",
+        "label": "One"
+      },
+      {
+        "value": "two",
+        "label": "Two"
+      }
+    ],
+    "help": "Keeps the top clear and marks where to punch."
+  },
+  {
+    "id": "nameWeight",
+    "section": "Badge",
+    "label": "Name weight",
+    "type": "number",
+    "display": "slider",
+    "min": 100,
+    "max": 800,
+    "step": 100,
+    "default": 600,
+    "help": "From 100, thin, to 800, extra bold."
+  },
+  {
+    "id": "eventLogo",
+    "section": "Event",
+    "label": "Event logo",
+    "type": "asset",
+    "assetType": "any",
+    "allowUpload": true,
+    "help": "Leave empty to use the logo of the design system, in the version that reads on the colour behind."
+  },
+  {
+    "id": "eventName",
+    "section": "Event",
+    "label": "Event name",
+    "type": "text",
+    "default": "",
+    "maxLength": 60,
+    "help": "Clear it to show the logo alone."
+  },
+  {
+    "id": "when",
+    "section": "Event",
+    "label": "Date and place",
+    "type": "text",
+    "default": "",
+    "maxLength": 80
+  },
+  {
+    "id": "eventWeight",
+    "section": "Event",
+    "label": "Event weight",
+    "type": "number",
+    "display": "slider",
+    "min": 100,
+    "max": 800,
+    "step": 100,
+    "default": 600,
+    "help": "From 100, thin, to 800, extra bold."
+  },
+  {
+    "id": "showQr",
+    "section": "QR code",
+    "label": "Show QR code",
+    "type": "boolean",
+    "default": true,
+    "showIf": {
+      "piece": [
+        "badge",
+        "door"
+      ]
+    }
+  },
+  {
+    "id": "url",
+    "section": "QR code",
+    "label": "QR links to",
+    "type": "url",
+    "default": "",
+    "showIf": {
+      "piece": [
+        "badge",
+        "door"
+      ]
+    },
+    "help": "A profile, a schedule or a contact page. There is no code while this is empty."
+  },
+  {
+    "id": "arrive",
+    "section": "Motion",
+    "label": "Motion",
+    "type": "select",
+    "display": "segmented",
+    "default": "none",
+    "showIf": {
+      "piece": "speaker"
+    },
+    "options": [
+      {
+        "value": "none",
+        "label": "None"
+      },
+      {
+        "value": "build",
+        "label": "Build"
+      }
+    ],
+    "help": "The blocks, the photo and the words arrive in turn. Timing comes from the design system. PNG, PDF and other stills show the finished card."
+  },
+  {
+    "id": "hold",
+    "section": "Motion",
+    "label": "Hold",
+    "type": "number",
+    "display": "slider",
+    "default": 3,
+    "min": 0.5,
+    "max": 8,
+    "step": 0.5,
+    "unit": "s",
+    "showIf": {
+      "piece": "speaker",
+      "arrive": "build"
+    },
+    "help": "How long the finished card stays."
+  }
+]

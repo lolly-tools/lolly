@@ -11,7 +11,7 @@ The SUSE catalog ships **87 tools** today - 68 listed in the gallery, plus 19 un
 | Agenda | Turn one programme into branded screens, interactive web pages, animated overviews, PowerPoint slides and calendars. |
 | Annotate | Mark up your own screenshot on your device - arrows, boxes, numbered steps, callouts, highlighter and a spotlight dim. |
 | Audiogram | Turn a voice clip or song into a video in your design system's colours that moves with the sound. |
-| Badges | Conference name badges with a colour-coded role and optional QR. |
+| Badges | Badges, visitor passes and door signs with the name first, and a moving card that says who is speaking. |
 | Battlecards | Turn any table into battlecards, tickets, coupons or tiles - one card per row or n-up on a print sheet with trim and crop marks. |
 | Booklet | Build a multi-page PDF - a cover, flowing content blocks, and a back page. Use Doc Studio for rich document editing. |
 | Booth | Dress a 3D event booth with sponsor artwork. Pick a booth design and render a still or a turntable for a sponsor pitch. |

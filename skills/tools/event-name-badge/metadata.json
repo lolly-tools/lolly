@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "toolId": "event-name-badge",
+  "toolVersion": "2.0.0",
+  "toolVersionRange": "2.0.0",
+  "skillRevision": "2",
+  "origin": "generated",
+  "references": [
+    "reference/inputs.json"
+  ],
+  "files": {
+    "SKILL.md": {
+      "sha256": "82ea5f8d858fac3d9f33a43f9623d873ee27753b6268ac72c5cad7dce6b16014",
+      "bytes": 2313
+    },
+    "reference/inputs.json": {
+      "sha256": "00116e6025972256781edf42bb3572797254a6cb6c923a49fca4ee5d79a5a4ce",
+      "bytes": 13833
+    }
+  }
+}
