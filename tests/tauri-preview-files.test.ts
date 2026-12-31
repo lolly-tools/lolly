@@ -17,7 +17,13 @@ import { previewRefFor, decodePictureDataUrl } from '../engine/src/session-previ
 const PNG_HEAD = atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==');
 const png = (tag: string): string => `data:image/png;base64,${btoa(PNG_HEAD + tag)}`;
 
+/** The paths the native save command accepts: `resolve_document_path` in
+ *  shells/tauri-shared/native/atomic_write.rs, whose own test holds the same names. */
+const nativeAccepts = (path: string): boolean =>
+  /^saved-state\/(?:[^/\\:]+(?<!\.tmp)|previews\/(?:orphans\.txt|w-[0-9a-f]{32}\.ref))$/.test(path);
+
 function memoryFs(options: { binary?: boolean } = {}) {
+  const refused: string[] = [];
   const text = new Map<string, string>();
   const bytes = new Map<string, Uint8Array>();
   const dirs = new Set<string>();
@@ -26,6 +32,11 @@ function memoryFs(options: { binary?: boolean } = {}) {
     mkdirRecursive: async (path) => { dirs.add(path); },
     readTextFile: async (path) => { const v = text.get(path); if (v === undefined) throw new Error(`missing ${path}`); return v; },
     writeTextFile: async (path, value) => { text.set(path, value); },
+    // As the apps save: through the native command, which refuses any other path.
+    writeDocumentAtomic: async (path, value) => {
+      if (!nativeAccepts(path)) { refused.push(path); throw new Error('Documents are saved only in the saved-state folder.'); }
+      text.set(path, value);
+    },
     readDirNames: async (path) => [...text.keys(), ...bytes.keys()].filter(k => k.startsWith(`${path}/`)).map(k => k.slice(path.length + 1)).filter(k => !k.includes('/'))
       .concat(path === 'saved-state' && [...bytes.keys()].some(k => k.startsWith('saved-state/previews/')) ? ['previews'] : []),
     remove: async (path) => { text.delete(path); bytes.delete(path); },
@@ -34,7 +45,7 @@ function memoryFs(options: { binary?: boolean } = {}) {
       writeFile: async (path: string, value: Uint8Array) => { bytes.set(path, value.slice()); },
     }),
   };
-  return { fs, text, bytes };
+  return { fs, text, bytes, refused };
 }
 async function prepared(url: string) {
   const decoded = decodePictureDataUrl(url)!;
@@ -65,6 +76,21 @@ test('a saved picture is written as one file, read back, and named by the record
   // A torn or altered file never shows as a picture.
   bytes.set(file, new Uint8Array([1, 2, 3]));
   assert.equal(await state.picture!(row!.preview!), null);
+});
+
+test('every file a session and its picture need is one the native save command accepts', async (context) => {
+  context.mock.timers.enable({ apis: ['setTimeout'] });
+  const { fs, bytes, text, refused } = memoryFs();
+  const state = createFsStateAPI(fs);
+  await state.save('poster:1', { __toolId: 'poster', title: 'a' }, await prepared(png('first')));
+  assert.ok([...text.keys()].some(k => /^saved-state\/previews\/w-[0-9a-f]{32}\.ref$/.test(k)), 'the link beside the picture is written');
+  // A picture from an earlier run that no record names: its first sighting is noted.
+  bytes.set(`saved-state/previews/${'ab'.repeat(16)}.png`, new Uint8Array([1]));
+  await state.list();
+  context.mock.timers.tick(3000);
+  await whenFsStateIdle(fs);
+  assert.ok(text.has('saved-state/previews/orphans.txt'), 'the list of unused pictures is written');
+  assert.deepEqual(refused, []);
 });
 
 test('an adapter without binary file calls keeps the picture on the record as a data URL, as before', async () => {

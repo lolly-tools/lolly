@@ -25,7 +25,9 @@ export function installVerifiedToolElements(read: (url: string) => Promise<strin
     const path = prefix && address.pathname.startsWith(prefix + '/') ? address.pathname.slice(prefix.length) : address.pathname;
     if (address.origin !== instance.origin || !protectedPath(path)) { original(value); return; }
     void read(address.href).then(url => {
-      if (revisions.get(element) === revision && element.isConnected) original(url);
+      // A script or a frame that has left the page must not load. A picture may: pages
+      // read one ahead with an image that is never in the page.
+      if (revisions.get(element) === revision && (element.isConnected || element.tagName === 'IMG')) original(url);
     }).catch(() => {
       if (revisions.get(element) === revision) element.dispatchEvent(new Event('error'));
     });
