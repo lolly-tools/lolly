@@ -134,6 +134,43 @@ describe('Quote in the web shell', { skip }, () => {
     assert.deepEqual(bad, []);
   });
 
+  test('with a picture behind them the words stay inside the part of the frame they were given', { timeout: 300_000 }, async () => {
+    const seen = await page.evaluate(async () => {
+      const paths = ['/src/pro/render-export.ts', '/src/lib/host-ref.ts', '/src/lib/mount-runtime.ts', '/src/bridge/tool-loader.ts'];
+      const [exports, hosts, runtimes, loader] = await Promise.all(paths.map(path => import(path)));
+      const base = hosts.getHostRef();
+      const tool = await loader.getTool('quote-card');
+      const swatch = document.createElement('canvas');
+      swatch.width = 60; swatch.height = 40;
+      swatch.getContext('2d')!.fillRect(0, 0, 60, 40);
+      const picture = { id: 'fixture/picture', type: 'raster', format: 'png', url: swatch.toDataURL('image/png'), width: 60, height: 40 };
+      const host = { ...base, assets: { ...base.assets, get: async (id: string) => id === picture.id ? picture : base.assets.get(id) } };
+      const LONG = 'A long quotation has to keep its dignity when it fills the card, so the type comes down until every word sits inside. '.repeat(4);
+      const bad: string[] = [];
+      let drawn = 0;
+      for (const quote of ['Ship today.', LONG]) for (const behind of ['block', 'fade', 'wash']) for (const layout of ['beside', 'centred', 'type', 'glyph', 'pull', 'citation', 'portrait', 'marker']) {
+        for (const [width, height] of [[1080, 1080], [1080, 1920], [1920, 1080], [1500, 500]]) {
+          const source = await runtimes.createToolRuntime(tool, host, { quote, layout, behind, backdrop: picture.id, headshot: picture.id, name: 'Maya Lindqvist', role: 'Head of Product' });
+          const mounted = await exports.mountDocumentExport(tool, host, source, { width, height });
+          try {
+            await new Promise(r => setTimeout(r, 20));
+            const card = mounted.canvas.querySelector('.qc-scene > .qc');
+            const frame = card.getBoundingClientRect();
+            drawn++;
+            for (const el of card.querySelectorAll('.qc-quote, .qc-name, .qc-role, .qc-ref')) {
+              const r = el.getBoundingClientRect();
+              const off = Math.max(frame.left - r.left, r.right - frame.right, frame.top - r.top, r.bottom - frame.bottom);
+              if (off > 1) bad.push(`${behind} ${layout} ${width}x${height} ${el.className} ${Math.round(off)}px, ${quote.slice(0, 8)}`);
+            }
+          } finally { mounted.destroy(); source.destroy(); }
+        }
+      }
+      return { bad, drawn };
+    });
+    assert.equal(seen.drawn, 192);
+    assert.deepEqual(seen.bad, []);
+  });
+
   test('tall cards stack pictures, preserve paragraphs and reserve room for an optional logo', { timeout: 180_000 }, async () => {
     const bad = await page.evaluate(async () => {
       const paths = ['/src/pro/render-export.ts', '/src/lib/host-ref.ts', '/src/lib/mount-runtime.ts', '/src/bridge/tool-loader.ts'];

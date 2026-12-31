@@ -1,0 +1,19 @@
+{
+  "id": "app-icon",
+  "name": "App icon",
+  "category": "Icons",
+  "description": "A square icon with the upright logo, ready for a store or a favicon.",
+  "gallerySize": {
+    "width": 1024,
+    "height": 1024
+  },
+  "values": {
+    "piece": "icon",
+    "ground": "lead",
+    "iconShape": "full",
+    "arrive": "none",
+    "__export_width": "1024",
+    "__export_height": "1024",
+    "__export_unit": "px"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "colour-block",
+  "name": "Colour block on a photo",
+  "category": "Social",
+  "description": "The words on a block of your colour, with the picture running past two sides.",
+  "values": {
+    "quote": "We planned for the storm. The storm had other plans.",
+    "phrase": "other plans.",
+    "name": "Ingrid Solheim",
+    "role": "Harbour Master, Vestvik",
+    "backdrop": {
+      "id": "lolly/photos/turquoise-rolling-waves"
+    },
+    "behind": "block",
+    "ground": "lead",
+    "layout": "type"
+  },
+  "gallerySize": {
+    "width": 1080,
+    "height": 1080
+  }
+}

@@ -49,8 +49,8 @@ function hostFor(doc: unknown, selection: Record<string, string>) {
   });
 }
 
-test('quote-card manifest bumps to 1.3.0 with style preset and progressive sections', async () => {
-  assert.equal(manifest.version, '1.3.0');
+test('quote-card manifest has the style preset and progressive sections', async () => {
+  assert.equal(manifest.version, '1.4.0');
   assert.equal(manifest.engineVersion, '^1.293.0');
 
   const styleInput = manifest.inputs.find((i: { id: string }) => i.id === 'style');
@@ -69,7 +69,7 @@ test('quote-card manifest bumps to 1.3.0 with style preset and progressive secti
   const sectionsUsed = new Set<string>(
     manifest.inputs.map((i: { section?: string }) => i.section).filter(Boolean),
   );
-  for (const expected of ['Attribution', 'Source', 'Look', 'Treatment', 'Motion']) {
+  for (const expected of ['Attribution', 'Source', 'Look', 'Picture behind', 'Treatment', 'Motion']) {
     assert.ok(sectionsUsed.has(expected), `section ${expected} is used`);
     const icon = manifest.render.sectionIcons?.[expected];
     assert.ok(typeof icon === 'string' && iconNames.has(icon), `section ${expected} has valid icon ${icon}`);

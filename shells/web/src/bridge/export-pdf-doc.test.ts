@@ -136,6 +136,27 @@ test('a base-14 run writes BT/Tf/Tm/Tj with the text flip, and declares its font
   assert.equal(fonts.keys().length, 1, 'one face, declared once');
 });
 
+test('letter spacing is written once, widens an aligned run, and is let go after a clip', async () => {
+  const plain = await createPdfDoc({ format: [200, 100] });
+  plain.setFont('helvetica', 'normal'); plain.setFontSize(20);
+  plain.text('Hello', 100, 50, { spacing: 0 });
+  assert.doesNotMatch((await readBack(plain)).content, / Tc/, 'a run with no spacing is written as it always was');
+
+  const doc = await createPdfDoc({ format: [200, 100] });
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(20);
+  const width = doc.getTextWidth('Hello');
+  doc.text('Hello', 100, 50, { spacing: -0.5, align: 'right' });
+  const { content } = await readBack(doc);
+  assert.match(content, / 20 Tf -0\.5 Tc\n/);
+  const x = Number(/1 0 0 -1 ([\d.]+) 50 Tm/.exec(content)![1]);
+  assert.ok(Math.abs(x - (100 - width + 2.5)) < 0.01, `${x} accounts for five characters of spacing`);
+
+  const clip = await createPdfDoc({ format: [200, 100] });
+  clip.setFont('helvetica', 'normal'); clip.setFontSize(20);
+  clip.saveGraphicsState(); clip.text('Hi', 10, 50, { spacing: 1, render: 'clip' }); clip.restoreGraphicsState();
+  assert.match((await readBack(clip)).content, /0 Tr 0 Tc/);
+});
+
 test('align centre and right shift by the measured width, not by a guess', async () => {
   const doc = await createPdfDoc({ format: [200, 100] });
   doc.setFont('helvetica', 'normal');

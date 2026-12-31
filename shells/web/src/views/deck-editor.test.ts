@@ -21,6 +21,7 @@ import {
   coerceRadius, radiusCorners, pptxDeckToSlides, pptxMediaDataUrl, makeMediaResolver,
   duplicateBoxes,
 } from './deck-editor.ts';
+import { designedThumbFace } from './deck-editor-thumb.ts';
 import type { PptxDeckRead } from '@lolly/engine';
 
 // ── jsdom bootstrap (functions touch `document` only at call time) ────────────
@@ -31,7 +32,7 @@ dom.window.HTMLDialogElement.prototype.showModal = function () { this.open = tru
 dom.window.HTMLDialogElement.prototype.close = function () { this.open = false; this.dispatchEvent(new W.Event('close')); };
 // `window` + getComputedStyle are needed because the inspector mounts the app's real colour
 // picker (color-field.ts), which wires window listeners and reads computed styles on mount.
-for (const k of ['window', 'document', 'Element', 'HTMLElement', 'HTMLDialogElement', 'KeyboardEvent', 'Event', 'MouseEvent', 'Node', 'getComputedStyle']) {
+for (const k of ['window', 'document', 'Element', 'HTMLElement', 'HTMLDialogElement', 'KeyboardEvent', 'Event', 'MouseEvent', 'MutationObserver', 'Node', 'getComputedStyle']) {
   (globalThis as Record<string, unknown>)[k] = (dom.window as unknown as Record<string, unknown>)[k];
 }
 const click = (el: Element): void => { el.dispatchEvent(new W.Event('click', { bubbles: true })); };
@@ -404,6 +405,56 @@ test('inline text edit: title + body recombine into one content string', () => {
   body.innerHTML = '<p>line one</p><ul><li>a</li></ul>';
   document.dispatchEvent(new W.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   assert.equal((val('deck') as Array<{ content?: string }>)[0]!.content, '# Title\n\nline one\n- a');
+});
+
+/** A slide drawn by one of Deck's looks: the parts place themselves and name what they hold. */
+function injectDesigned(canvasEl: HTMLElement): void {
+  canvasEl.innerHTML = '<div class="slides sl-frozen"><section class="sl-slide sl-slide--0 sl-look" style="--bg:#0c322c;--ink:#fff" data-pdf-page>' +
+    '<div class="sl-field sl-field--0" style="left:0%;top:0%;width:40%;height:100%;background-color:#30ba78"></div>' +
+    '<div class="sl-pic" data-slot="media1" style="left:40%;top:0%;width:60%;height:100%"></div>' +
+    '<div class="sl-words" data-fit="box" style="left:4%;top:6%;width:30%;height:60%"><div class="sl-box-fit">' +
+    '<div data-edit="title"><h1>\u201cIt works\u201d</h1></div><div class="sl-under" data-edit="body"><p>A planner</p></div></div></div></section></div>';
+}
+
+test('a designed slide is edited where its words are, and an untouched edit changes nothing', () => {
+  const { stageEl, val } = mountFixture([{ content: '> It works\n\nA planner', layout: 'quote' }]);
+  const canvasEl = document.getElementById('tool-canvas')!;
+  injectDesigned(canvasEl);
+  const open = () => click(stageEl.querySelector('[aria-label="Edit slide text"]')!);
+  const close = () => document.dispatchEvent(new W.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  const content = () => (val('deck') as Array<{ content?: string }>)[0]!.content;
+  open();
+  assert.deepEqual([...canvasEl.querySelectorAll('[contenteditable]')].map(e => e.getAttribute('aria-label')), ['Slide title', 'Slide body']);
+  close();
+  assert.equal(content(), '> It works\n\nA planner', 'opening and closing the editor leaves the text alone');
+  open();
+  canvasEl.querySelector('[data-edit="body"]')!.innerHTML = '<p>Two planners</p>';
+  close();
+  assert.equal(content(), '# \u201cIt works\u201d\n\nTwo planners');
+});
+
+test('the filmstrip copies a designed slide and leaves the editing marks behind', () => {
+  const host = document.createElement('div');
+  injectDesigned(host);
+  const face = designedThumbFace(host.querySelector<HTMLElement>('.sl-slide'), 'quote')!;
+  assert.equal(face.children.length, 3);
+  assert.equal(face.querySelector('[data-edit], [data-slot], [data-fit]'), null);
+  assert.match(face.textContent!, /It works/);
+  injectSlide(host, 0, 'Plain');
+  assert.equal(designedThumbFace(host.querySelector<HTMLElement>('.sl-slide'), 'title'), null);
+});
+
+test('the filmstrip takes its pictures again once the canvas has painted, and keeps its buttons', async () => {
+  const { stageEl, handle } = mountFixture([{ content: '# One', layout: 'quote' }, { content: '# Two' }]);
+  const button = stageEl.querySelector<HTMLElement>('.deck-thumb')!;
+  assert.equal(button.querySelector('.deck-thumb__slide--drawn'), null, 'nothing has been painted yet');
+  const host = document.createElement('div');
+  injectDesigned(host);
+  document.getElementById('tool-canvas')!.appendChild(host);
+  await new Promise(r => setTimeout(r, 350));
+  assert.match(button.querySelector('.deck-thumb__slide--drawn')?.textContent ?? '', /It works/);
+  assert.equal(stageEl.querySelector('.deck-thumb'), button, 'the button is the same one');
+  handle.destroy();
 });
 
 // ── step 6: per-slide free-canvas ───────────────────────────────────────────────

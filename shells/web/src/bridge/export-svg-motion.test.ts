@@ -84,6 +84,14 @@ function piece(times: Array<[number, string]>, clip = '3000') {
   return { animations, node: { querySelectorAll: () => [svg] } as unknown as Element };
 }
 
+test('a part that is only seen while it moves is kept, and an ordinary invisible one is not', () => {
+  const part = (motion: string | null): Element => ({ getAttribute: () => motion }) as unknown as Element;
+  const carrier = createMotionCarrier({} as Document);
+  assert.equal(carrier.carries(part('lg-pass 1200ms linear 0ms')), true);
+  assert.equal(carrier.carries(part(null)), false);
+  assert.equal(carrier.carries(part('lg-pass 1200ms url(x) 0ms')), false, 'the same exact form as every other motion');
+});
+
 test('a still draws an entrance finished unless the person chose the moment', () => {
   const copy = piece([[12, 'running'], [12, 'running']]);
   const undoCopy = holdEntrancesFinished(copy.node);

@@ -4,7 +4,7 @@
  *
  * Both deck tools already answer this, separately:
  * `community/deck-studio/hooks.js` (`bgIsDark` near 183, `pickLogo` near 167) and
- * `brands/suse/tools/deck-builder/hooks.js` (near 603 and 678). A Design frame
+ * `community/deck-builder/hooks.js` (near 603 and 678). A Design frame
  * seeded from a slide master needs the same answer per frame, so the pair moves
  * here once and the tools can adopt it later.
  *

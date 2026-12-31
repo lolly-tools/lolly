@@ -79,6 +79,48 @@
     "help": "A portrait or a character. Leave it empty for a words-only card."
   },
   {
+    "id": "headshotFraming",
+    "label": "Zoom & position",
+    "framingFor": "headshot",
+    "help": "Move and zoom the picture in its place. Drag it on the canvas, or set the numbers here.",
+    "type": "vector",
+    "fields": [
+      {
+        "id": "zoom",
+        "label": "Zoom",
+        "min": 100,
+        "max": 400,
+        "step": 1,
+        "default": 100
+      },
+      {
+        "id": "x",
+        "label": "X",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 50
+      },
+      {
+        "id": "y",
+        "label": "Y",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 50
+      },
+      {
+        "id": "rotate",
+        "label": "Rotate",
+        "min": -180,
+        "max": 180,
+        "step": 0.5,
+        "default": 0
+      }
+    ],
+    "section": "Attribution"
+  },
+  {
     "id": "source",
     "label": "Source",
     "type": "text",
@@ -163,6 +205,97 @@
         "label": "Paper"
       }
     ]
+  },
+  {
+    "id": "backdrop",
+    "label": "Picture behind the words",
+    "type": "asset",
+    "assetType": "raster",
+    "allowUpload": true,
+    "section": "Picture behind",
+    "help": "A photo or a pattern that fills the frame. The words keep their contrast on any picture."
+  },
+  {
+    "id": "backdropFraming",
+    "label": "Position",
+    "section": "Picture behind",
+    "framingFor": "backdrop",
+    "help": "Drag the image on the canvas to move it, scroll to zoom, or set the numbers here. Hold Alt while dragging to straighten leaning verticals.",
+    "type": "vector",
+    "fields": [
+      {
+        "id": "zoom",
+        "label": "Zoom",
+        "symbol": "+",
+        "min": 100,
+        "max": 400,
+        "step": 1,
+        "default": 100
+      },
+      {
+        "id": "x",
+        "label": "X",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 50
+      },
+      {
+        "id": "y",
+        "label": "Y",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "default": 50
+      },
+      {
+        "id": "rotate",
+        "label": "Rotate",
+        "min": -180,
+        "max": 180,
+        "step": 0.5,
+        "default": 0
+      },
+      {
+        "id": "pitch",
+        "label": "Vertical",
+        "min": -45,
+        "max": 45,
+        "step": 0.5,
+        "default": 0
+      },
+      {
+        "id": "yaw",
+        "label": "Horizontal",
+        "min": -45,
+        "max": 45,
+        "step": 0.5,
+        "default": 0
+      }
+    ]
+  },
+  {
+    "id": "behind",
+    "label": "Words over the picture",
+    "type": "select",
+    "default": "block",
+    "section": "Picture behind",
+    "display": "segmented",
+    "options": [
+      {
+        "value": "block",
+        "label": "Colour block"
+      },
+      {
+        "value": "fade",
+        "label": "Fade"
+      },
+      {
+        "value": "wash",
+        "label": "Wash"
+      }
+    ],
+    "help": "A block of the ground colour in one corner, a fade from solid to clear, or the ground colour over the whole picture."
   },
   {
     "id": "ornament",

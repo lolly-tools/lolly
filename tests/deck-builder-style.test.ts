@@ -18,24 +18,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { readToolText, toolFile } from '@lolly-tools/node-shell/content-roots';
+import { readFile } from 'node:fs/promises';
 
 import { loadTool } from '../engine/src/loader.ts';
 import { createRuntime } from '../engine/src/runtime.ts';
 
-// The tool comes from the active profile's packs through the resolver, which is
-// the same `fetchFile` shape loadTool takes. A profile that does not carry
-// deck-builder skips rather than fails.
-const fetchFile = (path: string) => readToolText(path);
+const fetchFile = (path: string) => readFile(new URL('../community/' + path, import.meta.url), 'utf8');
 
-function present(id: string): boolean {
-  try { return toolFile(id, 'tool.json') !== null; } catch { return false; }
-}
-
-const SKIP = !present('deck-builder')
-  && 'deck-builder is not in the active content profile';
-
-const tool: any = SKIP ? null : await loadTool('deck-builder', fetchFile);
+const tool: any = await loadTool('deck-builder', fetchFile);
 
 function makeHost() {
   return {
@@ -55,7 +45,7 @@ async function mount(state: Record<string, unknown>) {
 
 // ── extended markdown: fenced code + blockquote ────────────────────────────────
 
-test('layout body: fenced code block → <pre class="sl-pre"><code>, content literal', { skip: SKIP }, async () => {
+test('layout body: fenced code block → <pre class="sl-pre"><code>, content literal', async () => {
   const content = [
     '# T',
     '',
@@ -75,21 +65,21 @@ test('layout body: fenced code block → <pre class="sl-pre"><code>, content lit
   assert.match(html, /<p class="sl-p">after<\/p>/);
 });
 
-test('SECURITY: html inside a fenced code block is escaped, never a live tag', { skip: SKIP }, async () => {
+test('SECURITY: html inside a fenced code block is escaped, never a live tag', async () => {
   const content = ['# T', '', '```', '<img src=x onerror=alert(1)>', '```'].join('\n');
   const { html } = await mount({ deck: [{ content }] });
   assert.match(html, /&lt;img src=x onerror=alert\(1\)&gt;/, 'escaped in the code block');
   assert.doesNotMatch(html, /<img src=x onerror/, 'no executable <img>');
 });
 
-test('layout body: blockquote → <blockquote class="sl-quote"> with inline md', { skip: SKIP }, async () => {
+test('layout body: blockquote → <blockquote class="sl-quote"> with inline md', async () => {
   const content = ['# T', '', '> a **bold** quote', '> second line', '', 'body'].join('\n');
   const { rt, html } = await mount({ deck: [{ content }] });
   assert.deepEqual(rt.hookErrors, []);
   assert.match(html, /<blockquote class="sl-quote">a <strong>bold<\/strong> quote<br>second line<\/blockquote>/);
 });
 
-test('freeform box: same parser emits bare <pre>/<code> and <blockquote>', { skip: SKIP }, async () => {
+test('freeform box: same parser emits bare <pre>/<code> and <blockquote>', async () => {
   const boxes = [{
     kind: 'text', x: 100, y: 100, w: 900, h: 700,
     text: ['```', 'code line', '```', '', '> quoted'].join('\n'),
@@ -100,7 +90,7 @@ test('freeform box: same parser emits bare <pre>/<code> and <blockquote>', { ski
   assert.match(html, /<blockquote>quoted<\/blockquote>/, 'bare-tag blockquote');
 });
 
-test('an unterminated code fence still renders (consumes to EOF, no throw)', { skip: SKIP }, async () => {
+test('an unterminated code fence still renders (consumes to EOF, no throw)', async () => {
   const content = ['# T', '', '```', 'runaway', 'more'].join('\n');
   const { rt, html } = await mount({ deck: [{ content }] });
   assert.deepEqual(rt.hookErrors, []);
@@ -109,12 +99,12 @@ test('an unterminated code fence still renders (consumes to EOF, no throw)', { s
 
 // ── per-element size / weight / font overrides → --ds-* custom properties ───────
 
-test('an untouched deck emits NO --ds-* custom properties', { skip: SKIP }, async () => {
+test('an untouched deck emits NO --ds-* custom properties', async () => {
   const { html } = await mount({ deck: [{ content: '# T' }] });
   assert.doesNotMatch(html, /--ds-/, 'defaults stay unset so the deck computes as before');
 });
 
-test('an element is only emitted when its chip (<el>On) is on', { skip: SKIP }, async () => {
+test('an element is only emitted when its chip (<el>On) is on', async () => {
   // Values set but the chip is OFF → nothing applies (the chip is the on/off switch).
   const off = await mount({ deck: [{ content: '# T' }], h1Size: 130, h1Weight: '700' });
   assert.doesNotMatch(off.html, /--ds-h1-/, 'chip off → no h1 override, even with values set');
@@ -124,7 +114,7 @@ test('an element is only emitted when its chip (<el>On) is on', { skip: SKIP }, 
   assert.match(on.html, /--ds-h1-weight:700;/);
 });
 
-test('size % becomes a ratio scale var; weight becomes a weight var', { skip: SKIP }, async () => {
+test('size % becomes a ratio scale var; weight becomes a weight var', async () => {
   const { rt, html } = await mount({
     deck: [{ content: '# T' }],
     h2On: true, h1On: true, tableOn: true, codeOn: true,
@@ -140,7 +130,7 @@ test('size % becomes a ratio scale var; weight becomes a weight var', { skip: SK
   assert.doesNotMatch(html, /--ds-h1-scale/, 'untouched h1 size stays unset');
 });
 
-test('the full 100–900 weight scale is accepted (Thin … Black)', { skip: SKIP }, async () => {
+test('the full 100–900 weight scale is accepted (Thin … Black)', async () => {
   const { rt, html } = await mount({
     deck: [{ content: '# T' }],
     h1On: true, h2On: true, h3On: true,
@@ -152,7 +142,7 @@ test('the full 100–900 weight scale is accepted (Thin … Black)', { skip: SKI
   assert.match(html, /--ds-h3-weight:900;/, 'Black');
 });
 
-test('size is clamped to 25–300%; a bogus weight is ignored', { skip: SKIP }, async () => {
+test('size is clamped to 25–300%; a bogus weight is ignored', async () => {
   const { html } = await mount({
     deck: [{ content: '# T' }],
     ulOn: true, olOn: true, quoteOn: true,
@@ -163,7 +153,7 @@ test('size is clamped to 25–300%; a bogus weight is ignored', { skip: SKIP }, 
   assert.doesNotMatch(html, /--ds-quote-weight/, 'an out-of-range weight is dropped, not emitted');
 });
 
-test('a brand font → a quoted --ds-*-family with a sensible fallback baked in', { skip: SKIP }, async () => {
+test('a brand font → a quoted --ds-*-family with a sensible fallback baked in', async () => {
   const { rt, html } = await mount({
     deck: [{ content: '# T' }],
     h1On: true, codeOn: true,
@@ -175,7 +165,7 @@ test('a brand font → a quoted --ds-*-family with a sensible fallback baked in'
   assert.match(html, /--ds-code-family:'JetBrains Mono', ui-monospace[^;]*;/);
 });
 
-test('SECURITY: a hostile font name is stripped of style-breakout characters', { skip: SKIP }, async () => {
+test('SECURITY: a hostile font name is stripped of style-breakout characters', async () => {
   const { html } = await mount({
     deck: [{ content: '# T' }],
     h1On: true, h1Font: "Evil'; } body { color:red } .x{",
@@ -190,7 +180,7 @@ test('SECURITY: a hostile font name is stripped of style-breakout characters', {
 
 // ── raw custom CSS ─────────────────────────────────────────────────────────────
 
-test('custom CSS is wrapped in .slides { … } and emitted as a <style>', { skip: SKIP }, async () => {
+test('custom CSS is wrapped in .slides { … } and emitted as a <style>', async () => {
   const { rt, html } = await mount({
     deck: [{ content: '# T' }],
     customCss: 'h1 { color: red; }',
@@ -199,13 +189,13 @@ test('custom CSS is wrapped in .slides { … } and emitted as a <style>', { skip
   assert.match(html, /<style>\.slides \{\nh1 \{ color: red; \}\n\}<\/style>/);
 });
 
-test('an empty custom CSS box emits no extra <style>', { skip: SKIP }, async () => {
+test('an empty custom CSS box emits no extra <style>', async () => {
   const { html } = await mount({ deck: [{ content: '# T' }], customCss: '   ' });
   // Only the animation <style> (+ nothing else) - the .slides wrapper never appears.
   assert.doesNotMatch(html, /<style>\.slides \{/);
 });
 
-test('SECURITY: custom CSS cannot close the <style> element or @import', { skip: SKIP }, async () => {
+test('SECURITY: custom CSS cannot close the <style> element or @import', async () => {
   const { html } = await mount({
     deck: [{ content: '# T' }],
     customCss: '</style><script>alert(1)</script> @import url(evil.css); h1{color:blue}',

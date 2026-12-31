@@ -32,6 +32,16 @@ test('single-slide deck has the full required part tree', () => {
   assert.ok(parts['ppt/media/image1_1.png'] instanceof Uint8Array, 'media is raw bytes');
 });
 
+test('letter spacing and one-line text are written when asked for, and leave other text alone', () => {
+  const text = (run: object, more: object = {}): PptxSlide => ({ shapes: [{ kind: 'text', x: 0, y: 0, cx: 100, cy: 100, paras: [{ runs: [{ text: '6 hours', sizePt: 40, ...run }] }], ...more }], media: [] });
+  const xml = (slide: PptxSlide): string => buildPptxParts([slide], {})['ppt/slides/slide1.xml'] as string;
+  assert.match(xml(text({ spacingPt: -1.8, baseline: 'sup' })), /i="0" spc="-180" baseline="30000"/);
+  assert.match(xml(text({}, { nowrap: true })), /<a:bodyPr wrap="none"/);
+  assert.equal(xml(text({ spacingPt: 0 }, { nowrap: false })), xml(text({})));
+  assert.match(xml(text({})), /<a:bodyPr wrap="square"/);
+  assert.doesNotMatch(xml(text({})), /spc=/);
+});
+
 test('N slides produce N slide/rels parts and N sldId entries; media names are per-slide', () => {
   const parts = buildPptxParts([picSlide(), picSlide(), picSlide()], {});
   for (const i of [1, 2, 3]) {

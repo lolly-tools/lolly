@@ -39,13 +39,13 @@ test('a spec reports tools and inputs the active profile does not declare', () =
     name: 'p',
     sessions: [
       { key: 'a', toolId: 'chart', values: { chartTyp: 'bar', __export_format: 'svg' } },
-      { key: 'b', toolId: 'deck-builder', values: {} },
+      { key: 'b', toolId: 'no-such-tool', values: {} },
       { key: 'c', toolId: 'chart', values: {}, thumb: 'missing.png' },
     ],
   }, lookup, () => null);
   assert.equal(warnings.length, 3);
   assert.match(warnings[0]!, /no input named "chartTyp"/);
-  assert.match(warnings[1]!, /no tool "deck-builder"/);
+  assert.match(warnings[1]!, /no tool "no-such-tool"/);
   assert.match(warnings[2]!, /thumbnail "missing.png"/);
 });
 

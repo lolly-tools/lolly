@@ -1,0 +1,62 @@
+{
+  "id": "launch",
+  "name": "Launch",
+  "category": "Brand",
+  "description": "Four tiles that rearrange themselves on every slide.",
+  "values": {
+    "look": "blocks",
+    "size": "wide",
+    "transition": "match",
+    "transitionSpeed": 0.9,
+    "slideDuration": 3.5,
+    "pageNumbers": true,
+    "brandLogo": true,
+    "deck": [
+      {
+        "layout": "title",
+        "content": "# Meet the new range\n\nFive colours, two sizes, one idea",
+        "theme": "auto"
+      },
+      {
+        "layout": "mainpoint",
+        "content": "# Made to be used every day\n\nNot kept for best.",
+        "theme": "auto"
+      },
+      {
+        "layout": "hero",
+        "content": "# Built around the hand\n\nWe drew forty handles and kept the one people reached for.",
+        "theme": "auto",
+        "media1": {
+          "source": "library",
+          "id": "lolly/demo/sample-photo"
+        }
+      },
+      {
+        "layout": "cols3",
+        "content": "# Three things to try",
+        "theme": "auto",
+        "text1": "## Stack\n\nEvery piece sits on every other piece.",
+        "text2": "## Pour\n\nThe lip was cut for slow pours.",
+        "text3": "## Wash\n\nAny cycle, any temperature."
+      },
+      {
+        "layout": "bignum",
+        "content": "# 5\n\ncolours, each named after a street near the studio.",
+        "theme": "auto"
+      },
+      {
+        "layout": "full",
+        "content": "# In shops from Monday",
+        "theme": "auto",
+        "media1": {
+          "source": "library",
+          "id": "lolly/demo/sample-landscape"
+        }
+      }
+    ]
+  },
+  "gallerySize": {
+    "width": 1920,
+    "height": 1080
+  }
+}
