@@ -129,7 +129,7 @@ https://lolly.tools/t/quote-card?quote=Six+voices,+one+room,+no+amplification.&n
 
 Ubah sebuah parameter dan Anda mendapatkan file yang berbeda. Palet ini terdiri dari satu warna awal, harmoni dan jumlah langkah:
 
-![Sembilan langkah pada empat hue, semuanya dibuat dari satu warna awal](/t/url-shot?url=%2F%23%2Ftool%2Fcolor-palette%3Fseed%3De0521a%26harmony%3Dtetrad-4%26steps%3D9%26full&width=1440&height=900&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=%23tool-canvas&dark=1&filename=ov2-url-palette)
+![Sembilan langkah pada empat hue, semuanya dibuat dari satu warna awal](/t/url-shot?url=%2F%23%2Flab%3Fc%3D%2523e0521a&width=1600&height=900&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=.lab-ramp&dark=1&filename=ov2-url-palette)
 
 CLI membangun status URL yang sama dari argumennya dan menjalankan jalur pemrosesan yang sama, sehingga CLI tidak dapat menyimpang dari aplikasi. `engine/src/url-mode.ts` mengurai dan menserialisasi status URL. Nama yang dicadangkan (`format`, `width`, `dpi`, `c2pa`, `z` dan lainnya) tidak pernah diteruskan ke alat. [Parameter URL yang dicadangkan](/info/url-parameters.html) mencantumkan semuanya. Input aset dikirim berdasarkan `id` dan diselesaikan lewat `host.assets.get()` sebelum templat diisi.
 

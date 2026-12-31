@@ -127,9 +127,9 @@ https://lolly.tools/t/quote-card?quote=Six+voices,+one+room,+no+amplification.&n
 
 ![A quote card in large type: Six voices, one room, no amplification, credited to Phase](/t/url-shot?url=%2F%23%2Ftool%2Fquote-card%3Fquote%3DSix%2520voices%252C%2520one%2520room%252C%2520no%2520amplification.%26name%3DPhase%26layout%3Dtype%26full&width=1000&height=760&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=%23tool-canvas&filename=aud-url-mode-qr)
 
-Change a parameter and you get a different file. This palette is one seed colour, a harmony and a step count:
+Change a parameter and you get a different file. This tonal ramp in Colour Lab is built from one seed colour:
 
-![Nine steps across four hues, all made from one seed colour](/t/url-shot?url=%2F%23%2Flab%3Fc%3D%2523e0521a&width=1440&height=900&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=%23tool-canvas&dark=1&filename=ov2-url-palette)
+![A nine-step tonal ramp generated from one seed colour in Colour Lab](/t/url-shot?url=%2F%23%2Flab%3Fc%3D%2523e0521a&width=1600&height=900&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=.lab-ramp&dark=1&filename=ov2-url-palette)
 
 The CLI builds the same URL state from its arguments and runs the same pipeline, so the CLI cannot drift from the app. `engine/src/url-mode.ts` parses and serialises the URL state. Reserved names (`format`, `width`, `dpi`, `c2pa`, `z` and others) are never passed to a tool. [Reserved URL parameters](/info/url-parameters.html) lists them all. Asset inputs are passed by `id` and resolve through `host.assets.get()` before the template fills.
 

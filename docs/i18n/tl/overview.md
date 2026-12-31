@@ -129,7 +129,7 @@ https://lolly.tools/t/quote-card?quote=Six+voices,+one+room,+no+amplification.&n
 
 Baguhin ang parameter at makakakuha ka ng ibang file. Ang palette na ito ay isang seed colour, isang harmony at bilang ng hakbang:
 
-![Siyam na hakbang sa apat na hue, lahat ay gawa mula sa iisang seed colour](/t/url-shot?url=%2F%23%2Ftool%2Fcolor-palette%3Fseed%3De0521a%26harmony%3Dtetrad-4%26steps%3D9%26full&width=1440&height=900&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=%23tool-canvas&dark=1&filename=ov2-url-palette)
+![Siyam na hakbang sa apat na hue, lahat ay gawa mula sa iisang seed colour](/t/url-shot?url=%2F%23%2Flab%3Fc%3D%2523e0521a&width=1600&height=900&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=.lab-ramp&dark=1&filename=ov2-url-palette)
 
 Binubuo ng CLI ang parehong URL state mula sa mga argument nito at pinapatakbo ang parehong pipeline, kaya hindi naiiba ang CLI sa app. Ang `engine/src/url-mode.ts` ang nagpa-parse at nagse-serialise ng URL state. Hindi kailanman ipinapasa sa tool ang mga nakareserbang pangalan (`format`, `width`, `dpi`, `c2pa`, `z` at iba pa). Nakalista ang lahat sa [Mga nakareserbang URL parameter](/info/url-parameters.html). Ipinapasa ang mga asset input ayon sa `id` at kinukuha gamit ang `host.assets.get()` bago mapunan ang template.
 

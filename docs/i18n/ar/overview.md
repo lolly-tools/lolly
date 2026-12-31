@@ -129,7 +129,7 @@ https://lolly.tools/t/quote-card?quote=Six+voices,+one+room,+no+amplification.&n
 
 غير معاملا فتحصل على ملف مختلف. تتكون لوحة الألوان هذه من لون أساس واحد وتناغم وعدد خطوات:
 
-![تسع درجات في أربعة ألوان، كلها مشتقة من لون أساس واحد](/t/url-shot?url=%2F%23%2Ftool%2Fcolor-palette%3Fseed%3De0521a%26harmony%3Dtetrad-4%26steps%3D9%26full&width=1440&height=900&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=%23tool-canvas&dark=1&filename=ov2-url-palette)
+![تسع درجات في أربعة ألوان، كلها مشتقة من لون أساس واحد](/t/url-shot?url=%2F%23%2Flab%3Fc%3D%2523e0521a&width=1600&height=900&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=.lab-ramp&dark=1&filename=ov2-url-palette)
 
 يبني CLI حالة URL نفسها من معاملاته ويشغل المسار نفسه، لذا لا يمكن أن يختلف عن التطبيق. يحلل `engine/src/url-mode.ts` حالة URL ويكتبها. ولا تمرر الأسماء المحجوزة (`format` و`width` و`dpi` و`c2pa` و`z` وغيرها) إلى أداة أبدا. تسردها [معاملات URL المحجوزة](/info/url-parameters.html) كلها. تمرر مدخلات الأصول بمعرفها `id` وتحل عبر `host.assets.get()` قبل ملء القالب.
 

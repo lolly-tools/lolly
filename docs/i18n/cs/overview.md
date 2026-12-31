@@ -129,7 +129,7 @@ https://lolly.tools/t/quote-card?quote=Six+voices,+one+room,+no+amplification.&n
 
 Změň parametr a dostaneš jiný soubor. Tuto paletu tvoří jedna výchozí barva, harmonie a počet kroků:
 
-![Devět kroků ve čtyřech odstínech, všechny vytvořené z jedné výchozí barvy](/t/url-shot?url=%2F%23%2Ftool%2Fcolor-palette%3Fseed%3De0521a%26harmony%3Dtetrad-4%26steps%3D9%26full&width=1440&height=900&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=%23tool-canvas&dark=1&filename=ov2-url-palette)
+![Devět kroků ve čtyřech odstínech, všechny vytvořené z jedné výchozí barvy](/t/url-shot?url=%2F%23%2Flab%3Fc%3D%2523e0521a&width=1600&height=900&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=.lab-ramp&dark=1&filename=ov2-url-palette)
 
 CLI ze svých argumentů sestaví stejný stav URL a spustí stejný postup zpracování, takže se nemůže odchýlit od aplikace. `engine/src/url-mode.ts` parsuje a serializuje stav URL. Rezervované názvy (`format`, `width`, `dpi`, `c2pa`, `z` a další) se nástroji nikdy nepředávají. Všechny uvádějí [Rezervované URL parametry](/info/url-parameters.html). Vstupy assetů se předávají pomocí `id` a před vyplněním šablony se dohledají přes `host.assets.get()`.
 
