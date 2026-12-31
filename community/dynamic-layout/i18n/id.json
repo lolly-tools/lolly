@@ -2,7 +2,6 @@
   "name": "Tata Letak Dinamis",
   "inputs.logo.label": "Logo",
   "inputs.logo.section": "Logo",
-  "inputs.logo.help": "Letakkan logo SUSE di salah satu sudut. Varian yang tepat untuk tema akan dipilih secara otomatis.",
   "inputs.logo.options.none": "Tidak ada",
   "inputs.logo.options.top-left": "Kiri atas",
   "inputs.logo.options.top-right": "Kanan atas",

@@ -1,7 +1,6 @@
 {
   "name": "Dynamic Layout",
   "inputs.logo.label": "Логотип",
-  "inputs.logo.help": "Розмістіть логотип SUSE в кутку. Потрібний варіант для теми обирається автоматично.",
   "inputs.logo.section": "Логотип",
   "inputs.logo.options.none": "Немає",
   "inputs.logo.options.top-left": "Зверху зліва",

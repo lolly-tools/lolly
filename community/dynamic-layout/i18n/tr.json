@@ -2,7 +2,6 @@
   "name": "Dinamik Düzen",
   "inputs.logo.label": "Logo",
   "inputs.logo.section": "Logo",
-  "inputs.logo.help": "SUSE logosunu bir köşeye bırak. Tema için doğru varyant otomatik olarak seçilir.",
   "inputs.logo.options.none": "Yok",
   "inputs.logo.options.top-left": "Sol üst",
   "inputs.logo.options.top-right": "Sağ üst",

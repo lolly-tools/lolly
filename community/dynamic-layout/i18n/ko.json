@@ -2,7 +2,6 @@
   "name": "다이나믹 레이아웃",
   "inputs.logo.label": "로고",
   "inputs.logo.section": "로고",
-  "inputs.logo.help": "코너에 SUSE 로고를 배치해요. 테마에 맞는 버전이 자동으로 선택돼요.",
   "inputs.logo.options.none": "없음",
   "inputs.logo.options.top-left": "왼쪽 위",
   "inputs.logo.options.top-right": "오른쪽 위",

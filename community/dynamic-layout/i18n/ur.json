@@ -2,7 +2,6 @@
   "name": "ڈائنامک لے آؤٹ",
   "inputs.logo.label": "لوگو",
   "inputs.logo.section": "لوگو",
-  "inputs.logo.help": "SUSE لوگو کو کسی کونے میں رکھیں۔ تھیم کے لیے موزوں ورژن خود بخود منتخب ہو جاتا ہے۔",
   "inputs.logo.options.none": "کوئی نہیں",
   "inputs.logo.options.top-left": "اوپر بائیں",
   "inputs.logo.options.top-right": "اوپر دائیں",

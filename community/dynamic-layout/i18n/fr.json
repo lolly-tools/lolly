@@ -2,7 +2,6 @@
   "name": "Mise en page dynamique",
   "inputs.logo.label": "Logo",
   "inputs.logo.section": "Logo",
-  "inputs.logo.help": "Place le logo SUSE dans un coin. La variante adaptée au thème est choisie automatiquement.",
   "inputs.logo.options.none": "Aucun",
   "inputs.logo.options.top-left": "Haut gauche",
   "inputs.logo.options.top-right": "Haut droite",

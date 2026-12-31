@@ -2,7 +2,6 @@
   "name": "Dynamické rozvržení",
   "inputs.logo.label": "Logo",
   "inputs.logo.section": "Logo",
-  "inputs.logo.help": "Umísti logo SUSE do rohu. Správná varianta pro dané téma se zvolí automaticky.",
   "inputs.logo.options.none": "Žádné",
   "inputs.logo.options.top-left": "Vlevo nahoře",
   "inputs.logo.options.top-right": "Vpravo nahoře",

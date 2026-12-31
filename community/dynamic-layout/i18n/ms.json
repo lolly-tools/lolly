@@ -2,7 +2,6 @@
   "name": "Reka letak dinamik",
   "inputs.logo.label": "Logo",
   "inputs.logo.section": "Logo",
-  "inputs.logo.help": "Letakkan logo SUSE di satu penjuru. Varian yang sesuai untuk tema dipilih secara automatik.",
   "inputs.logo.options.none": "Tiada",
   "inputs.logo.options.top-left": "Kiri atas",
   "inputs.logo.options.top-right": "Kanan atas",

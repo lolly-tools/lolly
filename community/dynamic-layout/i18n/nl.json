@@ -2,7 +2,6 @@
   "name": "Dynamische lay-out",
   "inputs.logo.label": "Logo",
   "inputs.logo.section": "Logo",
-  "inputs.logo.help": "Plaats het SUSE-logo in een hoek. De juiste variant voor het thema wordt automatisch gekozen.",
   "inputs.logo.options.none": "Geen",
   "inputs.logo.options.top-left": "Linksboven",
   "inputs.logo.options.top-right": "Rechtsboven",

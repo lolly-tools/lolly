@@ -2,7 +2,6 @@
   "name": "डायनैमिक लेआउट",
   "inputs.logo.label": "लोगो",
   "inputs.logo.section": "लोगो",
-  "inputs.logo.help": "SUSE लोगो को किसी कोने में रखें। थीम के हिसाब से सही वैरिएंट अपने-आप चुन लिया जाता है।",
   "inputs.logo.options.none": "कोई नहीं",
   "inputs.logo.options.top-left": "ऊपर बाएँ",
   "inputs.logo.options.top-right": "ऊपर दाएँ",

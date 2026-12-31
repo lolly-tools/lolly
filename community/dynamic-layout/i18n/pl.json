@@ -1,7 +1,6 @@
 {
   "name": "Dynamiczny układ",
   "inputs.logo.label": "Logo",
-  "inputs.logo.help": "Umieść logo SUSE w rogu. Właściwy wariant dla motywu jest wybierany automatycznie.",
   "inputs.logo.section": "Logo",
   "inputs.logo.options.none": "Brak",
   "inputs.logo.options.top-left": "Góra po lewej",

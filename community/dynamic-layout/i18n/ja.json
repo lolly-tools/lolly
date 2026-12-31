@@ -2,7 +2,6 @@
   "name": "ダイナミックレイアウト",
   "inputs.logo.label": "ロゴ",
   "inputs.logo.section": "ロゴ",
-  "inputs.logo.help": "SUSE のロゴを角に配置します。テーマに合わせて適切なバリエーションが自動的に選ばれます。",
   "inputs.logo.options.none": "なし",
   "inputs.logo.options.top-left": "左上",
   "inputs.logo.options.top-right": "右上",

@@ -2,7 +2,6 @@
   "name": "تخطيط ديناميكي",
   "inputs.logo.label": "الشعار",
   "inputs.logo.section": "الشعار",
-  "inputs.logo.help": "ضع شعار SUSE في إحدى الزوايا. يتم اختيار النسخة المناسبة للسمة تلقائيًا.",
   "inputs.logo.options.none": "بلا",
   "inputs.logo.options.top-left": "أعلى اليسار",
   "inputs.logo.options.top-right": "أعلى اليمين",

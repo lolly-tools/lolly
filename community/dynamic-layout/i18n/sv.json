@@ -2,7 +2,6 @@
   "name": "Dynamisk layout",
   "inputs.logo.label": "Logotyp",
   "inputs.logo.section": "Logotyp",
-  "inputs.logo.help": "Placera SUSE-logotypen i ett hörn. Rätt variant för temat väljs automatiskt.",
   "inputs.logo.options.none": "Ingen",
   "inputs.logo.options.top-left": "Uppe till vänster",
   "inputs.logo.options.top-right": "Uppe till höger",

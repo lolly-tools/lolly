@@ -2,7 +2,6 @@
   "name": "Dynamic Layout",
   "inputs.logo.label": "Logo",
   "inputs.logo.section": "Logo",
-  "inputs.logo.help": "I-drop ang SUSE logo sa isang sulok. Awtomatikong pipiliin ang tamang variant para sa theme.",
   "inputs.logo.options.none": "Wala",
   "inputs.logo.options.top-left": "Kaliwang itaas",
   "inputs.logo.options.top-right": "Kanang itaas",

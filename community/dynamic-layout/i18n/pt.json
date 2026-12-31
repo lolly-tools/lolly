@@ -2,7 +2,6 @@
   "name": "Layout dinâmico",
   "inputs.logo.label": "Logo",
   "inputs.logo.section": "Logo",
-  "inputs.logo.help": "Coloque o logo da SUSE em um canto. A variante certa para o tema é escolhida automaticamente.",
   "inputs.logo.options.none": "Nenhum",
   "inputs.logo.options.top-left": "Superior esquerdo",
   "inputs.logo.options.top-right": "Superior direito",

@@ -2,7 +2,6 @@
   "name": "Bố cục động",
   "inputs.logo.label": "Logo",
   "inputs.logo.section": "Logo",
-  "inputs.logo.help": "Đặt logo SUSE vào một góc. Biến thể phù hợp với giao diện được chọn tự động.",
   "inputs.logo.options.none": "Không có",
   "inputs.logo.options.top-left": "Trên cùng bên trái",
   "inputs.logo.options.top-right": "Trên cùng bên phải",
