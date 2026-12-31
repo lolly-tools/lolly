@@ -42,7 +42,7 @@
 /* An optional list under the message (choiceDialog `items`), e.g. what an import changes. */
 .modal-items { margin: -8px 0 18px; padding-inline-start: 1.2em; max-height: min(40vh, 320px); overflow-y: auto; font-size: var(--fs-sm); line-height: 1.45; color: var(--ui-color-text-muted); }
 .modal-items li + li { margin-top: 4px; }
-.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top:1rem; }
+.modal-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top:1rem; }
 /* Scoped (two-class) so it beats the generic .btn base by specificity. Fill
    (background/color) + hover are aliased in parts/buttons.css's .btn--danger list. */
 .modal .modal-danger {
@@ -56,7 +56,6 @@
 }
 /* Let desktop choosers grow, then wrap the actions at the width cap so every
    choice stays inside the dialog and remains reachable by pointer. */
-.modal-actions--choices { flex-wrap: wrap; }
 @media (min-width: 641px) {
   .modal:has(.modal-actions--choices) { width: auto; max-width: min(760px, var(--side-clear-w) * .92); }
 }

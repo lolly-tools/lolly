@@ -187,7 +187,7 @@ const BOTTOM_SURFACES: Array<{
   safeVia?: 'padding-bottom' | '--stu-sheet-h';
 }> = [
   { cls: 'job-toast',        file: 'styles/parts/job-toast.css',    keyboard: true },
-  { cls: 'undo-toasts',      file: 'styles/parts/job-toast.css',    keyboard: true },
+  { cls: 'undo-toasts',      file: 'styles/parts/notice-stack.css', keyboard: true },
   { cls: 'render-pill',      file: 'styles/parts/tool.css',         keyboard: true },
   { cls: 'projects-bulkbar', file: 'styles/parts/projects.css',     keyboard: true },
   { cls: 'cat-bulkbar',      file: 'styles/parts/asset-shared.css', keyboard: true },

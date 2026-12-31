@@ -14,7 +14,7 @@
  * data in place: the fail-safe direction.
  */
 import '../styles/parts/job-toast.css';
-import { getFloatCluster } from './float-cluster.ts';
+import { getNoticeStack } from './float-cluster.ts';
 import { t } from '../i18n.ts';
 
 export interface UndoToastOpts {
@@ -40,6 +40,8 @@ export interface UndoToastOpts {
   onAccept?: () => void | Promise<void>;
   /** Let a sentence-long message wrap onto more lines instead of being cut short. */
   wrap?: boolean;
+  /** A short status with one action, sized to the available width. */
+  compact?: boolean;
 }
 
 export interface UndoToastHandle {
@@ -50,21 +52,13 @@ export interface UndoToastHandle {
   withdraw(): void;
 }
 
-let wrap: HTMLElement | null = null;
 const pending = new Set<() => void>();
-
-function ensureWrap(): HTMLElement {
-  if (wrap && wrap.isConnected) return wrap;
-  wrap = document.createElement('div');
-  wrap.className = 'undo-toasts';
-  getFloatCluster().appendChild(wrap);
-  return wrap;
-}
 
 export function showUndoToast(opts: UndoToastOpts): UndoToastHandle {
   const duration = opts.duration ?? 10_000;
   const el = document.createElement('div');
   el.className = opts.wrap ? 'undo-toast undo-toast--wrap' : 'undo-toast';
+  if (opts.compact) el.classList.add('notice-row');
   el.setAttribute('role', 'status');
   const msg = document.createElement('span');
   msg.className = 'undo-toast-msg';
@@ -93,7 +87,7 @@ export function showUndoToast(opts: UndoToastOpts): UndoToastHandle {
   } else {
     el.append(msg, btn, bar);
   }
-  ensureWrap().appendChild(el);
+  getNoticeStack().appendChild(el);
 
   let settled = false;
   const remove = (): void => {
