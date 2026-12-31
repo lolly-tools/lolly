@@ -22,3 +22,13 @@ test('failed, replaced and detached child reads never attach their returned byte
   script.src = '/tools/demo/lib/old.js'; script.src = 'blob:current-script'; pending.get('https://catalog.example.test/tools/demo/lib/old.js')!.resolve('blob:old-script'); await tick(); assert.equal(script.getAttribute('src'), 'blob:current-script');
   script.src = '/tools/demo/lib/detached.js'; script.remove(); pending.get('https://catalog.example.test/tools/demo/lib/detached.js')!.resolve('blob:detached-script'); await tick(); assert.equal(script.getAttribute('src'), 'blob:current-script');
 });
+
+test('a picture read ahead outside the page gets its checked address; a script there does not', async () => {
+  const picture = dom.window.document.createElement('img'); picture.src = '/catalog/previews/covers/design.svg';
+  const script = dom.window.document.createElement('script'); script.src = '/tools/demo/lib/never-placed.js';
+  pending.get('https://catalog.example.test/catalog/previews/covers/design.svg')!.resolve('blob:checked-picture');
+  pending.get('https://catalog.example.test/tools/demo/lib/never-placed.js')!.resolve('blob:never-placed');
+  await tick();
+  assert.equal(picture.getAttribute('src'), 'blob:checked-picture');
+  assert.equal(script.hasAttribute('src'), false);
+});

@@ -21,6 +21,9 @@ use std::time::Duration;
 /// Folder, under the app data directory, that holds documents, slots and the
 /// migration marker. Nothing outside it can be written through the command.
 const DOCUMENT_DIR: &str = "saved-state";
+/// Folder inside `DOCUMENT_DIR` for session pictures. The command writes only the
+/// two small text files kept there (`is_picture_list_name`), never a picture.
+const PICTURE_DIR: &str = "previews";
 const MAX_DOCUMENT_BYTES: usize = 256 * 1024 * 1024;
 /// Windows sharing violations (a virus scanner or indexer briefly holding the
 /// file) are retried with a doubling wait, each wait capped at this.
@@ -158,14 +161,24 @@ pub(crate) fn write_atomic(path: &Path, bytes: &[u8]) -> io::Result<()> {
 /// sweep never touches it.
 const STALE_TEMP_AGE: Duration = Duration::from_secs(60);
 
-/// True only for the exact names `temp_path_for` makes: a `.json` or `.marker`
-/// file name, then `.<pid>-<counter>.tmp`.
+/// The text files state-fs.ts keeps beside the pictures: `orphans.txt`, and
+/// `w-<32 hex digits>.ref` for the picture a piece of work was saved with.
+fn is_picture_list_name(name: &str) -> bool {
+    let key = name.strip_prefix("w-").and_then(|n| n.strip_suffix(".ref"));
+    name == "orphans.txt"
+        || key.is_some_and(|k| k.len() == 32 && k.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f')))
+}
+
+/// True only for the exact names `temp_path_for` makes: a `.json`, `.marker` or
+/// picture list file name, then `.<pid>-<counter>.tmp`.
 fn is_writer_temp_name(name: &str) -> bool {
     let Some(stem) = name.strip_suffix(".tmp") else { return false };
     let Some((target, tag)) = stem.rsplit_once('.') else { return false };
     let Some((pid, count)) = tag.split_once('-') else { return false };
     let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
-    digits(pid) && digits(count) && (target.ends_with(".json") || target.ends_with(".marker"))
+    digits(pid)
+        && digits(count)
+        && (target.ends_with(".json") || target.ends_with(".marker") || is_picture_list_name(target))
 }
 
 /// Remove temp files a hard kill left in `dir`, if older than `grace`.
@@ -192,16 +205,20 @@ pub(crate) fn sweep_stale_temps_in(dir: &Path, grace: Duration) -> usize {
     removed
 }
 
-/// Startup sweep of `<app data>/saved-state`, run before the page's first read.
+/// Startup sweep of `<app data>/saved-state` and its picture folder, run before the
+/// page's first read.
 pub(crate) fn sweep_stale_temps<R: tauri::Runtime>(app: &tauri::AppHandle<R>) {
     use tauri::Manager;
     if let Ok(base) = app.path().app_data_dir() {
-        sweep_stale_temps_in(&base.join(DOCUMENT_DIR), STALE_TEMP_AGE);
+        let documents = base.join(DOCUMENT_DIR);
+        sweep_stale_temps_in(&documents, STALE_TEMP_AGE);
+        sweep_stale_temps_in(&documents.join(PICTURE_DIR), STALE_TEMP_AGE);
     }
 }
 
 /// Resolve a path the page sent (relative to the app data folder) to a file
-/// inside `saved-state/`, refusing anything that could land elsewhere.
+/// inside `saved-state/`, or to a list file in its picture folder, refusing
+/// anything that could land elsewhere.
 pub(crate) fn resolve_document_path(base: &Path, relative: &str) -> Result<PathBuf, String> {
     let mut parts = Vec::new();
     for component in Path::new(relative).components() {
@@ -210,14 +227,20 @@ pub(crate) fn resolve_document_path(base: &Path, relative: &str) -> Result<PathB
             _ => return Err("Documents are saved by a path inside the app folder.".into()),
         }
     }
-    if parts.len() != 2 || parts[0] != DOCUMENT_DIR {
-        return Err("Documents are saved only in the saved-state folder.".into());
+    let folder = base.join(DOCUMENT_DIR);
+    match parts.as_slice() {
+        [dir, name] if *dir == DOCUMENT_DIR => {
+            let text = name.to_string_lossy();
+            if text == PICTURE_DIR || text.ends_with(".tmp") || text.contains(['\\', '/', ':']) {
+                return Err("That document name is not allowed.".into());
+            }
+            Ok(folder.join(name))
+        }
+        [dir, sub, name] if *dir == DOCUMENT_DIR && *sub == PICTURE_DIR && name.to_str().is_some_and(is_picture_list_name) => {
+            Ok(folder.join(PICTURE_DIR).join(name))
+        }
+        _ => Err("Documents are saved only in the saved-state folder.".into()),
     }
-    let name = parts[1].to_string_lossy();
-    if name.ends_with(".tmp") || name.contains(['\\', '/', ':']) {
-        return Err("That document name is not allowed.".into());
-    }
-    Ok(base.join(DOCUMENT_DIR).join(parts[1]))
 }
 
 /// Save one document, slot or migration file atomically. `path` is relative to
@@ -421,11 +444,12 @@ mod tests {
         }
         fs::write(dir.path().join("a.json.12-3.tmp"), b"x").unwrap();
         fs::write(dir.path().join("slotname-v1.marker.4-5.tmp"), b"x").unwrap();
+        fs::write(dir.path().join("orphans.txt.6-7.tmp"), b"x").unwrap();
         // Fresh temps are kept: a save may be in flight.
         assert_eq!(sweep_stale_temps_in(dir.path(), Duration::from_secs(3600)), 0);
         assert!(dir.path().join("a.json.12-3.tmp").exists());
         // With no grace period the matching temps go and nothing else does.
-        assert_eq!(sweep_stale_temps_in(dir.path(), Duration::ZERO), 2);
+        assert_eq!(sweep_stale_temps_in(dir.path(), Duration::ZERO), 3);
         assert_eq!(names(dir.path()).len(), keep.len());
         for name in keep {
             assert!(dir.path().join(name).exists(), "{name}");
@@ -440,6 +464,9 @@ mod tests {
             base.join("saved-state").join("Q3%20Report.json")
         );
         assert!(resolve_document_path(base, "saved-state/slotname-v1.marker").is_ok());
+        let link = "saved-state/previews/w-0123456789abcdef0123456789abcdef.ref";
+        assert_eq!(resolve_document_path(base, link).unwrap(), base.join(link));
+        assert!(resolve_document_path(base, "saved-state/previews/orphans.txt").is_ok());
         for bad in [
             "",
             "saved-state",
@@ -448,6 +475,15 @@ mod tests {
             "../x.json",
             "saved-state/../x.json",
             "saved-state/sub/x.json",
+            "saved-state/sub/orphans.txt",
+            "saved-state/previews",
+            "saved-state/previews/x.json",
+            "saved-state/previews/0123456789abcdef0123456789abcdef.png",
+            "saved-state/previews/w-0123456789abcdef0123456789abcdeG.ref",
+            "saved-state/previews/../orphans.txt",
+            "saved-state/previews/orphans.txt.1-2.tmp",
+            "saved-state/previews/sub/orphans.txt",
+            "previews/orphans.txt",
             "pack-store/x.json",
             "saved-state/x.json.tmp",
             "other/x.json",

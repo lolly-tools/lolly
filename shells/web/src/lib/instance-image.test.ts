@@ -143,6 +143,16 @@ test('an element outside the page is read and ready to paint, or says that the p
   assert.match(plain.src, /^data:/);
 });
 
+test('on a signed build a catalog picture is decoded from its checked address', async () => {
+  const img = document.createElement('img');
+  const decoded: string[] = [];
+  img.decode = async () => { decoded.push(img.src); };
+  await decodeInstanceImage(img, '/catalog/previews/covers/design.light.svg', async () => 'blob:https://tauri.localhost/checked');
+  assert.deepEqual(decoded, ['blob:https://tauri.localhost/checked'], 'the address is on the element before decode() asks for it');
+  await assert.rejects(decodeInstanceImage(document.createElement('img'), '/catalog/previews/covers/changed.svg',
+    async () => { throw new Error('does not match the accepted catalog'); }), /does not match/);
+});
+
 test('a file the signed catalog checks is left to that check', () => {
   const url = `${WORK}/catalog/previews/covers/design.light.svg`;
   assert.equal(readsForPage(url), true);
