@@ -1810,7 +1810,7 @@
     },
     {
       "file": "tests/history-round-trip.test.ts",
-      "fullName": "census: the SUSE pack adds 12 document tools and 1 recording tool",
+      "fullName": "census: the SUSE pack adds 10 document tools and 1 recording tool",
       "reason": "brands/suse is not checked out, so the SUSE pack cannot be counted here",
       "capability": "brand:suse",
       "owner": "tests"
