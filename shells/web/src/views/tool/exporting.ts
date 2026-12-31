@@ -24,6 +24,7 @@ import { waitForInitialViewport } from '../tool-initial-viewport.ts';
 import { c2paDefaultOn, exportTargetNode, extFor, isCmykFmt, isPrintFmt } from '../tool-actions.ts';
 import { exportPixelSize } from '../export-dimension-fields.ts';
 import { linkExportSize, type LinkExportSize } from '../export-size.ts';
+import { imprintDefaultOn } from '../../lib/c2pa-policy.ts';
 import { marksFromCsv } from './shared.ts';
 import type { ExportDefaults, ExportReport, PrintMarks, RunExportOpts } from './shared.ts';
 import { bindOp, type ToolViewCtx } from './context.ts';
@@ -198,10 +199,11 @@ export function resolveExportFormat(tview: ToolViewCtx): void {
       // Content Credentials from ?c2pa= ({ on, days } or undefined) - an explicit
       // link setting beats the tool's render.c2pa default in the popup.
       c2pa: urlC2pa || undefined,
-      // Pixel watermark from ?imprint= - on by default (like c2pa). Preserve an
-      // explicit `imprint=0`/`off` as false rather than collapsing it to
-      // undefined (`false || undefined` would silently re-default it to on).
-      imprint: urlImprint === false ? false : urlImprint === true ? true : undefined,
+      // Pixel watermark from ?imprint=, kept as given: an explicit `imprint=0`/`off`
+      // is false, never undefined, which would silently re-default it to on. With no
+      // param, a tool that starts without the mark (render.imprint:false) is false too,
+      // and every other tool stays undefined, which the panel reads as on.
+      imprint: urlImprint ?? (imprintDefaultOn(tview.tool.manifest) ? undefined : false),
       // Generator-metadata strip from ?meta=off - on by default; preserve an explicit
       // opt-out as false (the vector writers drop their source field when false).
       metadata: urlMetadata === false ? false : undefined,
@@ -386,14 +388,13 @@ export async function linkExport(tview: ToolViewCtx): Promise<void> {
     expOpts.c2pa = true;
     if (urlC2pa?.days) expOpts.c2paDays = urlC2pa.days;
   }
-  // Pixel watermark (?imprint=): on by default for imprint-capable formats,
-  // like C2PA - independent of the C2PA credential itself. Covers still rasters
-  // AND the container formats (pdf/pdf-cmyk/pptx), whose Lolly-rendered rasters
-  // are imprinted as they're composited in (a pure-vector page marks nothing).
-  // Only an explicit `imprint=0`/`off` link suppresses it (see url-mode.ts
-  // parseImprint; list mirrors tool-actions.ts's isImprintFmt).
+  // Pixel watermark: ?imprint= wins (on or off); absent it falls back to the
+  // tool's own default, which is on unless the tool says otherwise. Covers still
+  // rasters AND the container formats (pdf/pdf-cmyk/pptx), whose Lolly-rendered
+  // rasters are imprinted as they're composited in (a pure-vector page marks
+  // nothing). See url-mode.ts parseImprint; list mirrors tool-actions.ts's isImprintFmt.
   if (
-    urlImprint !== false &&
+    (urlImprint ?? imprintDefaultOn(tview.tool.manifest)) &&
     [
       'png',
       'jpg',

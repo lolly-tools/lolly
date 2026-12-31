@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, writeFile, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, writeFile, rm } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -57,6 +57,27 @@ test('project JSON reopens with private saved values and export controls', async
     assert.equal(imported.data?.label, 'Saved text');
     assert.notEqual(imported.slot, 'original');
     assert.equal(new URLSearchParams(imported.query).get('w'), '812');
+  } finally {
+    dom.window.close();
+  }
+});
+
+test('a saved document that asked for the Imprint keeps asking, for a tool that starts without the mark', async () => {
+  const id = 'unmarked-fixture';
+  await mkdir(join(root, 'tools', id), { recursive: true });
+  await writeFile(join(root, 'tools', id, 'tool.json'), JSON.stringify({
+    id, name: 'Unmarked fixture', version: '1.0.0', engineVersion: '^1.416.0', status: 'community',
+    inputs: [], render: { width: 100, height: 40, formats: ['png'], imprint: false },
+  }));
+  await writeFile(join(root, 'tools', id, 'template.html'), '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="40"/>');
+  const path = join(root, 'unmarked.json');
+  const { host, dom } = await createTuiBridge();
+  try {
+    for (const [saved, kept] of [['format=png&imprint=1', '1'], ['format=png', null]] as const) {
+      await writeFile(path, JSON.stringify({ toolId: id, data: { __toolId: id, __tui_query: saved } }));
+      const imported = await importDesignFile(path, host);
+      assert.equal(new URLSearchParams(imported.query).get('imprint'), kept, saved);
+    }
   } finally {
     dom.window.close();
   }

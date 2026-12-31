@@ -16,7 +16,7 @@ import { parsePdfBytes } from './import/pdf.ts';
 import { mountTool, currentQuery, modelValues, type Manifest } from './engine-render.ts';
 import type { SavedSession } from './store.ts';
 import { saveSession } from './store.ts';
-import type { DesignMapOptions } from '@lolly/engine';
+import { imprintDefaultOn, type DesignMapOptions } from '@lolly/engine';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
 
 const expandHome = (p: string): string => (p.startsWith('~') && (p.length === 1 || p[1] === '/') ? homedir() + p.slice(1) : p);
@@ -97,7 +97,7 @@ export async function importDesignFile(path: string, host: HostV1, options: Impo
     const label = String(values.__label ?? record.label ?? basename(path));
     const slot = `${toolId}-${randomUUID()}`;
     const data = modelValues(runtime);
-    const savedQuery = currentQuery(runtime, { width: reserved.width, height: reserved.height, unit: reserved.unit, dpi: reserved.dpi, format: reserved.format, c2pa: reserved.c2pa?.on, c2paDays: reserved.c2pa?.days, bleed: reserved.bleed, marks: new URLSearchParams(query).get('marks'), profile: reserved.profile, filename: reserved.filename ?? undefined, madeWith: reserved.madeWith ?? undefined, imprint: reserved.imprint ?? undefined, durable: reserved.durable ?? undefined });
+    const savedQuery = currentQuery(runtime, { width: reserved.width, height: reserved.height, unit: reserved.unit, dpi: reserved.dpi, format: reserved.format, c2pa: reserved.c2pa?.on, c2paDays: reserved.c2pa?.days, bleed: reserved.bleed, marks: new URLSearchParams(query).get('marks'), profile: reserved.profile, filename: reserved.filename ?? undefined, madeWith: reserved.madeWith ?? undefined, imprint: reserved.imprint ?? undefined, imprintDefault: imprintDefaultOn(runtime.manifest), durable: reserved.durable ?? undefined });
     const updatedAt = await saveSession({ slot, toolId, label, query: savedQuery, values: data, rightsDecisions: runtime.rightsDecisions(), updatedAt: new Date().toISOString(), expectedUpdatedAt: null });
     return { slot, toolId, label, query: savedQuery, data, updatedAt, boxes: 0 };
   }
