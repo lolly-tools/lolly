@@ -80,6 +80,9 @@ test('a model that does not add up is refused', () => {
     ['parts and no look to start from', model({ parts: [{ at: [0, 9, 0] }] })],
     ['a part without a place', model({ from: [0, 0], parts: [{}] })],
     ['an eye that faces nowhere', model({ from: [0, 0], parts: [{ at: [0, 9, 0], look: { axis: [0, 0, 0], aside: [0, 0], share: 0.6, tip: 0.5, most: 40 } }] })],
+    ['a lid with half a place', model({ from: [0, 0], parts: [{ at: [0, 9, 0], look: { axis: [0, 0, 1], aside: [0, 0], share: 1, tip: 1, most: 40, lids: [[0, 1, 0]] } }] })],
+    ['a lid that faces nowhere', model({ from: [0, 0], parts: [{ at: [0, 9, 0], look: { axis: [0, 0, 1], aside: [0, 0], share: 1, tip: 1, most: 40, lids: [[0, 0, 0, 70]] } }] })],
+    ['too many lids', model({ from: [0, 0], parts: [{ at: [0, 9, 0], look: { axis: [0, 0, 1], aside: [0, 0], share: 1, tip: 1, most: 40, lids: Array.from({ length: 5 }, () => [0, 1, 0, 70]) } }] })],
     ['too many parts', model({ from: [0, 0], parts: Array.from({ length: 65 }, () => ({ at: [0, 9, 0] })) })],
   ];
   for (const [what, value] of bad) assert.equal(poseModelOf(value), null, what);
@@ -137,6 +140,21 @@ test('an eye looks where the tool makes it look', () => {
     const cam = poseCamera({ at: [0, 6, 0], flip }, { orbit, elevation }), eye: PoseGaze = { axis: f[2], up: f[1], aside: [gx, gy], share: 0.62, tip: 0.55, most: 40 };
     near(poseGaze(cam, flip, eye), toolGaze(camera({ yaw: orbit, pitch: elevation, at: [0, 6, 0], flip }), f, gx, gy), 1e-9, `orbit ${orbit}, elevation ${elevation}, aside ${gx} ${gy}`);
   }
+});
+
+test('a pupil stays clear of a heavy lid, whichever way the camera goes', () => {
+  const f = socket(8, 4, 12), dot = (a: V, b: V): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], plain: PoseGaze = { axis: f[2], up: f[1], aside: [0.1, -0.4], share: 1, tip: 1, most: 56 };
+  // The upper lid hangs down to the middle of the eye and the lower one stands a little below that.
+  const lids: PoseGaze['lids'] = [[...f[1].map((v) => -v) as V, 50], [...f[1], 82]], heavy: PoseGaze = { ...plain, lids };
+  assert.deepEqual(poseModelOf(model({ from: [0, 0], parts: [{ at: [0, 9, 0], look: { ...plain, lids: [[0, 3, 0, 70]] } }] }))?.parts?.[0]?.look?.lids, [[0, 1, 0, 70]], 'a lid comes back with a direction of length one');
+  let held = 0;
+  for (const flip of [false, true]) for (const [orbit, elevation] of LOOKS) {
+    const cam = poseCamera({ at: [0, 6, 0], flip }, { orbit, elevation }), was = poseGaze(cam, flip, plain), now = poseGaze(cam, flip, heavy), what = `orbit ${orbit}, elevation ${elevation}`;
+    near([Math.hypot(...now)], [1], 1e-9, what);
+    assert.ok(dot(now, f[1]) <= Math.cos(82 * RAD) + 1e-9, `${what}: under the upper lid`);
+    if (dot(was, f[1]) <= Math.cos(82 * RAD) && -dot(was, f[1]) <= Math.cos(50 * RAD)) near(now, was, 1e-12, `${what}: a free pupil is left alone`); else held++;
+  }
+  assert.ok(held > 0, 'some of these looks would have gone under the lid');
 });
 
 const moved = (t: Float32Array, i: number, p: V): V => [0, 1, 2].map((r) => t[i * 12 + r * 4]! * p[0] + t[i * 12 + r * 4 + 1]! * p[1] + t[i * 12 + r * 4 + 2]! * p[2] + t[i * 12 + r * 4 + 3]!) as V;

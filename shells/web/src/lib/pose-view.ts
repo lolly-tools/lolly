@@ -73,6 +73,8 @@ export interface PoseGaze {
   tip: number;
   /** The most degrees the gaze leaves `axis` by. */
   most: number;
+  /** Lids that lie over the eye. For each the way it faces (x, y, z) and the least number of degrees the gaze keeps from there, so no pupil slides out of sight under a heavy lid. */
+  lids?: Array<[number, number, number, number]>;
 }
 
 /** The tool's lamp: the way to the lamp (right, up, front) and how strong each kind of light is. */
@@ -124,6 +126,7 @@ type Vec3 = [number, number, number];
 const MAX_VERTICES = 200_000;
 const MAX_TRIANGLES = 400_000;
 const MAX_PARTS = 64;
+const MAX_LIDS = 4;
 /** The part number of whatever turns with the body. */
 const BODY = 255;
 /** The lamp's view of the figure, in pixels a side, and the coarser one that holds how much of the lamp a spot sees. */
@@ -171,6 +174,12 @@ export function poseModelOf(value: unknown): PoseModel | null {
   };
 }
 
+function lidsOf(value: unknown): NonNullable<PoseGaze['lids']> | null {
+  if (!Array.isArray(value) || value.length > MAX_LIDS) return null;
+  const good = (value as unknown[]).every((lid) => numbers(lid, 4) && Math.hypot(lid[0]!, lid[1]!, lid[2]!) > 1e-6);
+  return good ? (value as Array<[number, number, number, number]>).map(([x, y, z, least]) => [...unit([x, y, z]), least]) : null;
+}
+
 function partsOf(value: unknown): PosePart[] | null {
   if (!Array.isArray(value) || value.length > MAX_PARTS) return null;
   const out: PosePart[] = [];
@@ -182,10 +191,12 @@ function partsOf(value: unknown): PosePart[] | null {
     const part: PosePart = { at: [at[0]!, at[1]!, at[2]!], ...(still === true ? { still } : {}), ...(typeof edge === 'string' ? { edge } : {}) };
     if (look != null) {
       if (typeof look !== 'object') return null;
-      const { axis, up, aside, share, tip, most } = look as Partial<Record<keyof PoseGaze, unknown>>;
+      const { axis, up, aside, share, tip, most, lids } = look as Partial<Record<keyof PoseGaze, unknown>>;
       if (!numbers(axis, 3) || !numbers(aside, 2) || !finite(share) || !finite(tip) || !finite(most) || !(Math.hypot(...axis) > 1e-6)) return null;
       if (up != null && !numbers(up, 3)) return null;
-      part.look = { axis: [axis[0]!, axis[1]!, axis[2]!], aside: [aside[0]!, aside[1]!], share, tip, most, ...(numbers(up, 3) ? { up: [up[0]!, up[1]!, up[2]!] as Vec3 } : {}) };
+      const over = lids == null ? [] : lidsOf(lids);
+      if (!over) return null;
+      part.look = { axis: [axis[0]!, axis[1]!, axis[2]!], aside: [aside[0]!, aside[1]!], share, tip, most, ...(numbers(up, 3) ? { up: [up[0]!, up[1]!, up[2]!] as Vec3 } : {}), ...(over.length ? { lids: over } : {}) };
     }
     out.push(part);
   }
@@ -277,11 +288,15 @@ export function poseGaze(cam: Pick<PoseCamera, 'right' | 'back'>, flip: boolean,
   const to: Vec3 = [cam.back[0] / flat * Math.cos(p), Math.sin(p), cam.back[2] / flat * Math.cos(p)], down = cross(to, cam.right).map((v) => (flip ? v : -v));
   const seen = unit([0, 1, 2].map((k) => to[k]! + cam.right[k]! * gx + down[k]! * gy) as Vec3);
   const g = unit([0, 1, 2].map((k) => seen[k]! * eye.share + (axis[k]! + right[k]! * gx - up[k]! * gy) * (1 - eye.share)) as Vec3);
-  const along = dot(g, axis), most = Math.cos(eye.most * rad);
-  if (along >= most) return g;
-  // Never out of sight: held at the edge of what the socket leaves open.
-  const side = unit([0, 1, 2].map((k) => g[k]! - along * axis[k]!) as Vec3), far = Math.sin(eye.most * rad);
-  return unit([0, 1, 2].map((k) => axis[k]! * most + side[k]! * far) as Vec3);
+  // Never out of sight: held at the edge of what the socket leaves open, then clear of the lids.
+  const open = dot(g, axis) >= Math.cos(eye.most * rad) ? g : leaning(axis, g, eye.most * rad);
+  return (eye.lids ?? []).reduce<Vec3>((way, [x, y, z, least]) => (dot(way, [x, y, z]) > Math.cos(least * rad) ? leaning([x, y, z], way, least * rad) : way), open);
+}
+
+/** The direction that leans away from `from` by an angle, on the side where `to` lies. */
+function leaning(from: Vec3, to: Vec3, angle: number): Vec3 {
+  const along = dot(to, from), side = unit([0, 1, 2].map((k) => to[k]! - along * from[k]!) as Vec3), c = Math.cos(angle), s = Math.sin(angle);
+  return unit([0, 1, 2].map((k) => from[k]! * c + side[k]! * s) as Vec3);
 }
 
 /**
