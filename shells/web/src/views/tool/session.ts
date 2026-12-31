@@ -75,11 +75,11 @@ function resolveStarterDeepLink(tview: ToolViewCtx) {
 
 function maybeMountStarterPosterCue(tview: ToolViewCtx): void {
   if (!isStarterPosterMount(tview)) return;
-  const { viewEl, actionsEl, runtime, renderFab, mountLifecycle } = tview;
+  const { stageEl, actionsEl, runtime, renderFab, mountLifecycle } = tview;
   void import('../../components/first-piece-cue.ts').then(({ mountFirstPieceCue }) => {
-    if (!viewEl.isConnected) return;
+    if (!stageEl.isConnected || mountLifecycle.disposed) return;
     const cue = mountFirstPieceCue({
-      root: viewEl,
+      root: stageEl,
       eventsEl: actionsEl,
       onAdjustColour: (hex) => {
         const current = runtime.getModel().find((i) => i.id === 'boxes')?.value;
@@ -1750,7 +1750,8 @@ function wireDocumentAgents(tview: ToolViewCtx, ports: DocumentAgentsPorts): {
           pageController.bind(fc);
           fc.design.pages = pageController.port;
           mountLifecycle.add('design pages', () => pageController.destroy());
-        } maybeMountStarterPosterCue(tview);
+        }
+        maybeMountStarterPosterCue(tview);
         // The Design chrome: top bar, navigator, inspector and slide workspace (plan 179).
         const chromeReady = Promise.all([
           import('../design-topbar.ts'),
