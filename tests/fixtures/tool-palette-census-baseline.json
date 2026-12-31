@@ -111,6 +111,10 @@
     "demo": 5,
     "northwind": 4
   },
+  "dynamic-layout": {
+    "demo": 0,
+    "northwind": 0
+  },
   "email": {
     "demo": 5,
     "northwind": 5

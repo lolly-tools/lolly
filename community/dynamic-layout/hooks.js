@@ -721,4 +721,8 @@ async function render(ctx) {
 }
 
 async function onInit(ctx) { _theme = null; return render(ctx); }
-async function onInput(ctx) { return render(ctx); }
+async function onInput(ctx) {
+  // A theme, colourway or design system change arrives as '__tokens': read the colours again.
+  if (ctx.id === '__tokens') _theme = null;
+  return render(ctx);
+}
