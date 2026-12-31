@@ -9,7 +9,7 @@ _Last checked: 5 November 2026._
 
 [Bannerbear](https://www.bannerbear.com/) and [Placid](https://placid.app/) are managed services: you send a request and someone else runs the servers.
 
-- **Nothing to operate.** No server, database, storage, updates or capacity planning.
+- **Managed rendering.** The provider runs the rendering infrastructure. Your application still handles access, retries and delivery.
 - **A hosted template editor** with templates ready to adapt.
 - **More output kinds from one API.** Both publish video and PDF endpoints, and Bannerbear also documents animated output, WebP and AVIF, screenshots and AI background removal.
 - **Their own integrations and support.**
@@ -23,7 +23,7 @@ If that is the arrangement you want, those services are a sound choice.
 - **The rules are in the tool.** Colours, type, logos and locked inputs come from your [design system](/info/brand-studio.html), so a caller can only change what you allow. [Lolly Work](/info/compare.html#what-runs-where) applies tool visibility and input policies to every request.
 - **The same tool everywhere.** A tool renders from the same inputs on a laptop, in a CI job or on a server. People can edit the same tool in the app.
 - **Records you keep.** [Render receipts](/info/work-renders.html#evidence-and-identity), an audit trail and Content Credentials where you configure a signing identity.
-- **Open source and no meter.** You run the code and pay only for your own infrastructure.
+- **Open-source software.** Budget for hosting, browser workers, storage, monitoring and the people who operate the service.
 
 You take on the work those services do for you. A durable server needs a persistent database and output storage. Tools that need a browser need the Chromium worker. [Install Lolly Work](/info/work-install.html) describes both.
 
@@ -59,6 +59,12 @@ This was built from each vendor's public documentation and has not been run agai
 :::
 
 You can move one template and keep the rest where they are. [Leaving Lolly](/info/work-move-from-render-api.html#leave-lolly-too) is as open: tools are plain files and the CLI renders them with no server.
+
+::: details Compare the cost of a successful delivery
+Use the same fonts, images, dimensions and input rows. Include one missing picture, a long headline and a repeated request. Record how each system reports failure, what it retries and whether the repeated request creates another delivery.
+
+Divide the cost of the run by the files that passed review. Include setup time separately. Compare the first request after an idle period with later requests and time the whole job through delivery.
+:::
 
 <!--i:eti-building-->
 ## Who runs the service

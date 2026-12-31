@@ -1,29 +1,32 @@
 # Lolly and Adobe
 
-Lolly can convert, export and sign files, and make everyday brand graphics, without a Creative Cloud account. Detailed photo editing and complex artwork stay with Photoshop, Illustrator and InDesign.
+Use Photoshop for detailed retouching, Illustrator for precision drawing and InDesign for publication layout. Lolly can reuse approved artwork, make variants and convert files locally without a Creative Cloud account.
 
-_Last checked: 28 September 2026._
+_Last checked: 31 December 2026._
 
 <!--i:eti-award-->
 ## What Adobe does better
 
-Adobe's specialist applications cover deep creative work. [Photoshop](https://www.adobe.com/products/photoshop.html) provides detailed photo editing, selection, masking and compositing. A complex retouch and a recurring brand asset have different needs. Before you move work, compare the editing operations the work requires.
+Keep the original where the next specialist edit will happen. A layered [Photoshop](https://www.adobe.com/products/photoshop.html) retouch may depend on masks and effects. A long [InDesign](https://www.adobe.com/products/indesign.html) document may depend on linked pictures and text flowing between pages.
 
 <!--i:eti-blend-->
-## Where they overlap
+## What stays editable after import?
 
-Both resize images, compose layouts and export professional formats. Lolly supports PDF/X, CMYK and high-bit-depth raster output, with [format-specific capabilities](/info/formats.html). Its on-device utilities convert and clean files without uploading them. [Import a design](/info/design-import.html) opens Photoshop, Illustrator and InDesign files on the device as layouts you can edit.
+| Source | Bring into Lolly | Check before reusing |
+|---|---|---|
+| Photoshop | PSD or PSB | Text, shapes and paths can remain editable. Check which layers became pictures. |
+| Illustrator | A PDF-compatible AI file or PDF | Compare clipped artwork, strokes and the fonts used for text. |
+| InDesign | Prefer IDML. INDD and INDT imports are previews. | Compare page breaks, linked pictures and spacing on a busy spread. |
 
-<!--i:eti-lolly-->
-## How Lolly does the overlapping job
+[Import a design](/info/design-import.html) lists the limits by format. Keep a reference PDF beside the source. Change one line in the imported copy and compare a fresh export before making a [batch](/info/batch.html).
 
-Standalone Lolly needs no Adobe account and no Lolly account. It runs the same engine in the browser, the desktop app and the CLI. Templates and design tokens keep each file consistent. [Share with rules](/info/create-a-tool.html) turns a design into a tool other people fill in.
+<!--i:eti-stamp-->
+## Which PDF should go to the printer?
 
-Lolly signs supported exports with Content Credentials on the device. Signing is on by default and can be turned off. A device key proves the file has not changed since it was signed. An organisation can use its own certificate authority so that its verifiers trust the signer. [Content Credentials Identity](/info/content-credentials-identity.html) explains the difference. On-device transform utilities add no Lolly watermark or Content Credentials.
+Start with the printer's brief. [Lolly's print settings](/info/exporting.html#print) cover physical page size, bleed, CMYK and spot inks. A PDF that looks right on screen can still put black type on several plates.
 
-<!--i:eti-building-->
-## With an organisation
+Use [Acrobat Pro's print production tools](https://helpx.adobe.com/acrobat/using/print-production-tools-overview-acrobat.html) or the printer's preflight service to inspect separations, overprint and the requested PDF/X standard. For an example, see the [Penpot print comparison](/info/compare-penpot.html#what-we-tested).
 
-Lolly Work adds organisation sign-in, shared assets, approvals and server production, with [server signing](/info/work-c2pa.html) under an organisation certificate. [What runs where](/info/compare.html#what-runs-where) sets the two parts side by side.
+[Content Credentials](/info/content-credentials-identity.html) help establish who signed a file. The print shop still needs to check whether the file suits the press.
 
-Adobe, Photoshop and Creative Cloud are trademarks of Adobe. This page describes where the products overlap and is not affiliated with Adobe.
+Lolly is independent of Adobe.

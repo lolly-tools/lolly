@@ -1,31 +1,30 @@
 # Lolly and Figma
 
-Lolly makes the repeat files that follow a design, such as the same post, badge or slide with new words. Figma is the better fit for designing and prototyping an application.
+Keep product components, prototypes and developer handoff in Figma. For campaign assets, compare Figma Buzz with Lolly. Both can fill a design from a spreadsheet. Lolly also lets you run the same approved tool locally from a script.
 
-_Last checked: 28 September 2026._
+_Last checked: 31 December 2026._
 
 <!--i:eti-award-->
 ## What Figma does better
 
-[Figma Design](https://www.figma.com/design/) combines interface design, components, interactive prototypes and developer handoff. Its established product-design practice and ecosystem matter when a team designs and specifies a whole application. Its live editing runs at a scale Lolly's work collabs have not reached.
+[Figma Design](https://www.figma.com/design/) keeps the working file, shared components and team feedback together. When a designer changes a component, review its instances in the source file. An imported copy is a snapshot.
 
 <!--i:eti-blend-->
-## Where they overlap
+## Figma Buzz or Lolly Batch?
 
-Both let you arrange type, shapes and images on a canvas and work with other people. Figma also covers template-based brand production: [Figma Buzz](https://help.figma.com/hc/en-us/articles/31271566667543-Guide-to-Figma-Buzz) makes assets from templates and fills them from CSV or XLSX files. Lolly's [Import a design](/info/design-import.html) opens Figma files as editable layouts, so the two can share work.
+[Figma Buzz bulk creation](https://help.figma.com/hc/en-us/articles/31271824185623-Bulk-create-assets-in-Figma-Buzz) fills text and image fields from CSV or XLSX. If the team already approves templates in Buzz, try that route first.
 
-<!--i:eti-lolly-->
-## How Lolly does the overlapping job
-
-Lolly turns a design into a [reusable tool with rules](/info/create-a-tool.html). The tool runs in the browser or the CLI. It takes inputs from a link, a script or a batch grid. One template serves a person editing one file and a team making many.
+[Lolly Batch](/info/batch.html) accepts CSV or pasted cells. A designer can [turn a layout into a tool](/info/create-a-tool.html) and expose just the inputs a colleague needs. The same tool can take values from a [link](/info/url-mode.html) or a [command line](/info/cli.html).
 
 ![A festival poster open in Lolly Design](/info/shots/design.svg)
 
-A [private collab](/info/collaborate.html) pairs two devices directly, with no account and no internet needed on a shared network. Standalone Lolly renders offline. Content Credentials are on by default for supported exports, and you can turn them off.
+<!--i:eti-checklist-->
+## Check a Figma import
 
-<!--i:eti-building-->
-## With an organisation
+1. Save a local copy from Figma. Open the `.fig` file with [Import a design](/info/design-import.html).
+2. Compare a representative frame with a reference export. Check fonts, masks, image crops and nested instances.
+3. Change one headline and resize the layout. Check what remains editable and where the text wraps. Keep the Figma original for component and prototype changes.
 
-Lolly Work adds authenticated work collabs with shared edits, live cursors and saved team sessions, plus single sign-on, shared catalogues, project permissions, approvals and server rendering. [What runs where](/info/compare.html#what-runs-where) sets the two parts side by side.
+A team can try a [private collab](/info/collaborate.html) between two devices. For shared projects, approvals and managed access, compare [Lolly Work](/info/compare.html#what-runs-where) with the service your team already runs.
 
-Figma is a trademark of its owner. This page describes where the two products overlap and is not affiliated with Figma.
+Lolly is independent of Figma.

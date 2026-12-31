@@ -95,12 +95,21 @@ A tool with no size fields exports at its own pixel size.
 <!--i:eti-stamp-->
 ## Print
 
-An office printer needs a **PDF**. A print shop needs a **Print PDF**, which is CMYK. Tick **Marks & bleed** to add bleed, crop marks and a colour bar, and set the bleed in millimetres.
+Ask the printer which file they accept. Choose **PDF** for an RGB workflow or **Print PDF** when the shop requests CMYK. Confirm the physical size, output profile and whether they want marks. **Marks & bleed** lets you set bleed in millimetres and add crop marks and a colour bar.
+
+::: details Check a file before sending
+- **Page size.** Check the final cut size in the TrimBox. For a 210 mm square with 3 mm bleed on every side, the BleedBox should measure 216 mm square. Check that the picture continues past the cut line.
+- **Pictures.** Divide the image width in pixels by its placed width in inches. A 1200 px photo printed 4 inches wide has 300 pixels per inch. Increasing the export DPI cannot restore missing detail.
+- **Text and ink.** Ask whether the printer needs live type with embedded fonts. Searchable text can accompany visible outlines. Check the small black type on each separation and ask whether it should overprint.
+- **PDF/X.** The output intent identifies the intended printing condition. Check the actual colour spaces and profile, then run the printer's preflight preset. A PDF/X label alone cannot certify the file.
+
+See the [Penpot board test](/info/compare-penpot.html#what-we-tested) and the [PDF Association's requirements](https://pdfa.org/technical-side-and-requirements-of-pdfx/).
+:::
 
 ::: details Press profiles, black ink and marks
 **Profile** sets the press standard. The default is **Coated FOGRA39**, and FOGRA51, SWOP and GRACoL are in the same menu. A design system colour with its own ink values keeps those values. Other colours are converted through Lolly's FOGRA39 profile, or through your own profile when you choose its **Embed** row. FOGRA51, SWOP and GRACoL use a standard conversion.
 
-Greys and black print on the black plate alone, so small type prints cleanly. Black type overprints the colour below, so a small shift on the press leaves no white edge.
+Lolly targets the black plate alone for neutral greys in the managed conversion. Check the result for locked colours, outlined text and pictures. Black overprint leaves the colour underneath in place. Confirm the setting with your printer.
 
 **Print TIFF** is CMYK pixels for a print shop that asks for a TIFF. Print TIFF and **EPS (CMYK)** use the same press profile.
 

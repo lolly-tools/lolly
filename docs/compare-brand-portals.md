@@ -47,4 +47,10 @@ Both cover approved assets, locked templates, access control, review and distrib
 
 Use [the event-card production sequence](/info/dam-production.html) to test source access, permitted edits, output review and delivery with your own library. [What runs where](/info/compare.html#what-runs-where) lists the limits every comparison shares. A source connection alone does not establish a vendor partnership or qualification for every tenant.
 
+::: details Test an expired asset
+Choose a test campaign with a photo that expires tomorrow. Have a creator make a draft, a reviewer approve the output and a publisher deliver a copy. Then withdraw the photo at the source and repeat the task with the same roles.
+
+Record what each person can still find, render and download. Check the time until the change takes effect and who can see the audit record. A file already downloaded can remain outside the portal's control. Agree who will recall or replace those copies.
+:::
+
 [How Lolly compares](/info/positioning.html) has the capability comparison. Vendor names identify the products compared. Lolly is not affiliated with them.
