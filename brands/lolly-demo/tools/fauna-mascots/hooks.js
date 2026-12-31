@@ -5878,8 +5878,9 @@ const Figure = (() => {
       const q = b[i],
         o = b[i - 1],
         v = add(q, o, -1),
-        l = hyp(v[0], v[1], v[2]) || 1e-6,
-        r = Math.min(0.2, q[3] * share);
+        l = hyp(v[0], v[1], v[2]);
+      if (l < 1e-6) continue;
+      const r = Math.min(0.2, q[3] * share);
       gap -= l;
       if (gap > 0) continue;
       const way = add(q.slice(4, 7), lean),

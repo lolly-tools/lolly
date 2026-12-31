@@ -131,7 +131,7 @@ test('the buttons turn to a view, size and go back to rest', async () => {
     assert.equal(s.turn.state()!.view, 'side');
     s.turn.zoom(1.25);
     await s.wait(480);
-    assert.equal((s.commits[1]!.figure as { scale: number }).scale, 1.25);
+    assert.equal(((s.commits[1] as Record<string, unknown>).figure as { scale: number }).scale, 1.25);
     s.turn.reset();
     await s.wait(480);
     assert.deepEqual([s.now.orbit, s.now.elevation, s.now.scale], [11, 8, 1]);
