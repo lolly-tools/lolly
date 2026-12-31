@@ -59,6 +59,13 @@ test('catalog review and cloud sign-in stack clear of bottom and side tabs', {
   const dialog = page.locator('dialog.modal[open]');
   await dialog.waitFor();
   assert.equal(await signIn.isVisible(), false);
+  await page.evaluate(async () => {
+    const path = '/src/lib/undo-toast.ts';
+    const { showUndoToast } = await import(path);
+    showUndoToast({ message: 'Moved to trash', undo: () => {} });
+  });
+  const undo = page.locator('.undo-toast:not(.notice-row) .undo-toast-btn');
+  await undo.tap();
   assert.equal(await dialog.evaluate(el => el.scrollWidth > el.clientWidth), false);
   await dialog.locator('[data-act="cancel"]').tap();
   await review.tap({ trial: true });

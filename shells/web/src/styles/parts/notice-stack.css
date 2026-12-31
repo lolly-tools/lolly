@@ -38,8 +38,10 @@ html[data-native-view-tabs="ios"] .undo-toasts {
   font-size: var(--fs-md);
   line-height: 1.35;
 }
-/* A modal adopts the stack. Leave the trust decision and Cancel unobstructed. */
-.undo-toasts:has(> #lolly-catalog-refused[hidden]) { display: none; }
+/* A modal adopts the stack. Keep startup notices out of the way of its
+   controls while leaving time-sensitive actions like Undo available. */
+dialog[open] .undo-toasts > .notice-row,
+.undo-toasts > .notice-row[hidden] { display: none; }
 .undo-toasts > .notice-row:has(button) { padding: 2px 4px 2px 14px; }
 .notice-row > span:first-child {
   min-width: 0;
