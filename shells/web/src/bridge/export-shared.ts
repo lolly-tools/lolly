@@ -403,15 +403,14 @@ export interface DtoRenderOpts {
 
 // This is the slice of dom-to-image-more's surface the export path uses;
 // typing it catches option-key typos at the inline-literal call sites and locks
-// the three method names. toJpeg additionally takes a `quality`.
+// the method names. The library's toJpeg is left out on purpose: it paints clear
+// pixels black, so a JPEG is encoded from toCanvas once it has a ground (renderRaster).
 type DtoOpts = Partial<DtoRenderOpts> & {
-  quality?: number;
   filterUrls?: (url: string) => boolean;
   filterStyles?: (node: Element, property: string) => boolean;
 };
 interface DomToImage {
   toPng(node: Node, opts?: DtoOpts): Promise<string>;
-  toJpeg(node: Node, opts?: DtoOpts): Promise<string>;
   toCanvas(node: Node, opts?: DtoOpts): Promise<HTMLCanvasElement>;
 }
 
@@ -474,7 +473,6 @@ export async function getDomToImage(): Promise<DomToImage> {
     };
     domToImageMore = {
       toPng: (node, opts) => lib.toPng(node, options(opts)),
-      toJpeg: (node, opts) => lib.toJpeg(node, options(opts)),
       toCanvas: (node, opts) => lib.toCanvas(node, options(opts)),
     };
   }

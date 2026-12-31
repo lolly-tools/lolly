@@ -15,6 +15,7 @@ import type { DeepFrame } from '@lolly/engine';
 import { packExr, type ExrPixelType } from '../../../engine/src/exr.ts';
 import { packRadiance } from '../../../engine/src/radiance.ts';
 import { catalogFile } from './content-roots.ts';
+import { onPaper } from './paper-ground.ts';
 import { placeSvg, type SvgPlacement } from './resvg-admission.ts';
 import type { ExportMeta } from '@lolly-tools/core/host-v1';
 
@@ -373,8 +374,9 @@ export async function rasterizeSvgToImprintedPng(
 /**
  * BMP counterpart to {@link rasterizeSvgToImprintedPng}: the same browser-free
  * resvg→straight-RGBA pass, encoded as an uncompressed Windows Bitmap by the
- * engine's `encodeBmp` (24-bit BGR, or 32-bit BGRA the moment a pixel is
- * translucent). BMP is lossless like TIFF, so the gentle `LOSSLESS_STRENGTH`
+ * engine's `encodeBmp`. As in the web shell it goes out on white, in 24 bits: most
+ * readers pass over the alpha of a BMP and show a clear pixel black.
+ * BMP is lossless like TIFF, so the gentle `LOSSLESS_STRENGTH`
  * imprint is enough. It applies by default (`imprint !== false`) unless the
  * frame is below the watermark's detection floor, matching the PNG path. BMP has
  * no metadata box, so it carries no C2PA manifest. The pixel Imprint is the only
@@ -385,9 +387,10 @@ export async function rasterizeSvgToBmp(
 ): Promise<Uint8Array> {
   const { embedWatermark, canCarryWatermark, LOSSLESS_STRENGTH, encodeBmp } = await import('@lolly/engine');
   const frame = await rasterizeSvgToRgba(svg, width, height, { placement: opts.placement });
+  const picture = onPaper(frame.data);
   const rgba = (opts.imprint !== false && canCarryWatermark(frame.width, frame.height))
-    ? embedWatermark(frame.data, { width: frame.width, height: frame.height, strength: LOSSLESS_STRENGTH })
-    : frame.data;
+    ? embedWatermark(picture, { width: frame.width, height: frame.height, strength: LOSSLESS_STRENGTH })
+    : picture;
   return encodeBmp(rgba, frame.width, frame.height);
 }
 
