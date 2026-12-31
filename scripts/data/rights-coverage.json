@@ -563,6 +563,7 @@
         "shells/web/src/components/instance-sheet.ts",
         "shells/web/src/components/rate-cards-manager.ts",
         "shells/web/src/lib/agent-copy.ts",
+        "shells/web/src/views/agent-share.ts",
         "shells/web/src/pro/index.ts",
         "shells/web/src/pro/factory-lenses.ts",
         "shells/web/src/pro/social-calendar.ts",
@@ -571,7 +572,7 @@
         "shells/web/src/components/history-comparison.ts",
         "shells/web/src/views/timeline-panel/marks.ts"
       ],
-      "note": "Evidence and production reports, Compare's comparison reports, design context, recovery copies, rate card templates, the AI instructions text, the batch CSV and a timeline's chapter markers as WebVTT. None is a creative delivery."
+      "note": "Evidence and production reports, Compare's comparison reports, design context, recovery copies, rate card templates, the AI instructions text and downloaded tool skill markdown, the batch CSV and a timeline's chapter markers as WebVTT. None is a creative delivery."
     },
     {
       "id": "delivery.catalog-renditions",
