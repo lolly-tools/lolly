@@ -35,6 +35,9 @@ function fakeCanvas(width: number, height: number) {
       drawImage: () => {},
       fillRect: () => {},
       clearRect: () => {},
+      save: () => {},
+      restore: () => {},
+      setTransform: () => {},
       fillStyle: '',
     }),
     toBlob: (cb: (b: Blob) => void, type?: string) => cb(new Blob([new Uint8Array([1, 2, 3])], { type: type || 'image/png' })),
@@ -56,7 +59,6 @@ function fakeDomToImage() {
     lib: {
       toCanvas: capture,
       toPng: (_n: unknown, o: { width: number; height: number }) => { sizes.push({ width: o.width, height: o.height }); return ONE_PX_PNG; },
-      toJpeg: (_n: unknown, o: { width: number; height: number }) => { sizes.push({ width: o.width, height: o.height }); return ONE_PX_PNG; },
     },
   };
 }

@@ -8,7 +8,7 @@
  * by default, and the raster path cleared the root's own background to get it, so the
  * page's fill went with it: the PNG came out transparent and the JPG black, while the
  * same frame in a whole-deck export kept its colour. A document with no artboards still
- * exports with alpha, as before.
+ * exports with alpha, as before, and its JPG, which cannot be clear, comes out on white.
  *
  * Gated on LOLLY_EXPORT_TEST_URL, a running web shell (for example the Vite dev server):
  *
@@ -87,11 +87,14 @@ test('one artboard exported as PNG and JPG paints its own bg', { skip, timeout: 
   }
 });
 
-test('a design with no artboards still exports its PNG with a transparent backdrop', { skip, timeout: 300_000 }, async () => {
+test('a design with no artboards still exports its PNG with a transparent backdrop, and its JPG on white', { skip, timeout: 600_000 }, async () => {
   const bytes = await session(false);
   try {
     const png = await cornerPixel('png', bytes);
     assert.equal(png.rgba[3], 0, `the corner of an unframed export should stay transparent, got rgba(${png.rgba.join(', ')})`);
+
+    const jpg = await cornerPixel('jpeg', bytes);
+    near(jpg.rgba, [255, 255, 255, 255], 'JPG of an unframed design');
   } finally {
     await closeWebShell();
     await closeBrowser();

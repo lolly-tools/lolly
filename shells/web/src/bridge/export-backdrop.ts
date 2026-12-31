@@ -14,6 +14,10 @@
  *
  * A page root therefore keeps its own paint, and the request still adds no colour behind
  * the page. Any other root behaves as before.
+ *
+ * A format with no transparency needs the opposite. Its encoder paints a clear pixel
+ * black, so a figure on a clear stage came out of a JPG in a black box. What is clear
+ * shows white paper there, under whatever the tool painted itself.
  */
 
 /** The page marker every per-page export path selects on (bridge/export.ts, lib/export-target.ts). */
@@ -40,4 +44,31 @@ export function applyRasterBackdrop(result: { bgcolor?: string; style: { backgro
   const backdrop = rasterBackdrop(background, exportRootIsPage(root));
   if (backdrop.clearRoot) result.style.background = 'transparent';
   if (backdrop.bgcolor != null) result.bgcolor = backdrop.bgcolor;
+}
+
+/** The ground of a picture in a format with no transparency, where nobody asked for a colour. */
+export const PAPER = '#ffffff';
+
+/** The same paper once the pixels are PQ code values: SDR white, 203 nits, so it does not glow. */
+export const PQ_PAPER = '#949494';
+
+/** The ground of a format with no transparency: the colour that was asked for, else paper. */
+export function opaqueGround(background: string | null | undefined): string {
+  return background && background !== 'transparent' ? background : PAPER;
+}
+
+/**
+ * Lay a ground under a finished capture. It goes in behind the pixels already there, so
+ * an opaque picture keeps every one of them exactly. dom-to-image's `bgcolor` would not
+ * do: it also replaces the background the captured root paints for itself.
+ */
+export function layGround(canvas: HTMLCanvasElement, color: string): void {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalCompositeOperation = 'destination-over';
+  ctx.fillStyle = color;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.restore();
 }

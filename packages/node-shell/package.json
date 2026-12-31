@@ -60,6 +60,7 @@
     "./resvg-admission": "./src/resvg-admission.ts",
     "./browser-free-record": "./src/browser-free-record.ts",
     "./hdr": "./src/hdr.ts",
+    "./paper-ground": "./src/paper-ground.ts",
     "./format-sniff": "./src/format-sniff.ts",
     "./images": "./src/images.ts",
     "./scan": "./src/scan.ts",
