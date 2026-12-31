@@ -60,7 +60,7 @@ test('community: 60 document tools, 3 with a side file, 13 file utilities and 3 
 });
 
 test('SUSE: the pack adds 9 document tools and 1 recording tool', { skip: suseMounted ? false : 'brands/suse is not checked out, so the SUSE pack cannot be counted here' }, () => {
-  // 3d, 3d-studio, Dynamic Layout, Deck and Badges are shared; the SUSE copies are overlays, not new tools.
+  // 3d, 3d-studio, Dynamic Layout, Deck, Badges and Logo in Motion are shared; the SUSE copies are overlays, not new tools.
   const added = [...suse.values()].filter(tool => !community.has(tool.id));
   const ids = classes(added);
   assert.deepEqual(counts(ids), { A: 9, B: 0, C: 0, D: 1 }, JSON.stringify(ids));
