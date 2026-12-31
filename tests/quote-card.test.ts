@@ -38,7 +38,7 @@ function normal(html: string): string {
   return html
     .replace(/<script[\s\S]*?<\/script>/g, '')
     .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/\s*data-canvas-input="[^"]*"/g, '')
+    .replace(/\s*data-(?:canvas-input|framing)="[^"]*"/g, '')
     .replace(/<span>([^<]*)<\/span>/g, '$1')
     .replace(/\s+/g, ' ')
     .replace(/> </g, '><')
@@ -322,6 +322,81 @@ test('every colour comes from the design system and is measured against its own 
       assert.ok(contrast(vars['--qc-hl-ink']!, vars['--qc-hl-bg']!) >= 4.4, `${label}: words on the marker read, ${contrast(vars['--qc-hl-ink']!, vars['--qc-hl-bg']!).toFixed(2)}:1`);
     }
   }
+});
+
+// ── A picture behind the words ──────────────────────────────────────────────
+
+const PICTURE = { id: 'user/photo', url: 'data:image/png;base64,iVBORw0KGgo=', type: 'raster', format: 'png' } as unknown as InputValue;
+const styleOf = (html: string, cls: string): string => new RegExp(`class="${cls}[^"]*"(?:[^>]*?) style="([^"]+)"`).exec(html)?.[1] ?? '';
+const over = (g: number[], a: number, pixel: number): string => '#' + g.map(c => Math.round(pixel + (c - pixel) * a).toString(16).padStart(2, '0')).join('');
+
+test('without a picture behind the words nothing about the card changes', async () => {
+  for (const behind of ['block', 'fade', 'wash']) {
+    const html = await hydrate({ quote: 'Say less.', behind });
+    assert.equal(html, await hydrate({ quote: 'Say less.' }), behind);
+    assert.doesNotMatch(html, /class="qc-(?:scene|behind|panel|wash)/);
+  }
+});
+
+test('words read over the lightest and the darkest picture, in every design system and style', async () => {
+  for (const [name, doc, selection] of SYSTEMS) {
+    const set = createTokenSet(doc, { selection } as never);
+    const slot = (s: string): string => String(set.resolve(`{color.semantic.${s}}`));
+    const host = hostFor(doc, selection);
+    const inks: Record<string, string> = { lead: slot('on-primary'), ink: slot('surface'), paper: slot('text') };
+    for (const ground of ['lead', 'ink', 'paper']) for (const style of ['classic', 'tinted', 'sanctuary', 'contrast']) for (const behind of ['fade', 'wash']) {
+      const label = `${name}: ${style} ${behind} on ${ground}`;
+      const html = await hydrate({ quote: 'Say less now', phrase: 'less', layout: 'type', ground, style, behind, backdrop: PICTURE }, host);
+      const vars = Object.fromEntries(styleOf(html, 'qc ').split(';').map(p => p.split(':')) as [string, string][]);
+      const stops = [...styleOf(html, 'qc-wash').matchAll(/rgba\((\d+),(\d+),(\d+),([\d.]+)\)/g)].map(m => ({ rgb: [1, 2, 3].map(i => Number(m[i])), a: Number(m[4]) }));
+      // The words end where the second stop of a fade sits, so that is the weakest colour under them.
+      const weakest = behind === 'fade' ? stops[1]! : stops[0]!;
+      if (weakest.a >= 0.94) continue; // The pair has no more contrast to give than the ground itself.
+      for (const pixel of [0, 255]) {
+        const ground2 = over(weakest.rgb, weakest.a, pixel);
+        assert.ok(contrast(vars['--qc-ink'] ?? inks[ground]!, ground2) >= 4.3, `${label}: the words over a ${pixel ? 'white' : 'black'} picture`);
+        assert.ok(contrast(vars['--qc-em']!, ground2) >= 4.3, `${label}: an emphasised word over a ${pixel ? 'white' : 'black'} picture`);
+        assert.ok(contrast(vars['--qc-deco']!, ground2) >= 2.9, `${label}: a decoration over a ${pixel ? 'white' : 'black'} picture`);
+      }
+    }
+  }
+});
+
+test('a colour block takes the corner the words start from, in every shape', async () => {
+  const place = async (quote: string, width: number, height: number, behind = 'block'): Promise<Record<string, number>> => {
+    const runtime = await createRuntime(tool, baseHost(), { quote, behind, backdrop: PICTURE });
+    await runtime.setCanvasSize({ width, height });
+    const html = runtime.getHydrated();
+    runtime.destroy();
+    return Object.fromEntries([...styleOf(html, 'qc ').matchAll(/(left|top|width|height):(-?[\d.]+)%/g)].map(m => [m[1]!, Number(m[2])]));
+  };
+  for (const [w, h] of [[1920, 1080], [1080, 1080], [1080, 1920], [1500, 500]] as const) {
+    const ltr = await place('Say less.', w, h);
+    assert.equal(ltr.left, 0, `${w}x${h}: it starts at the left edge`);
+    assert.equal(ltr.top! + ltr.height!, 100, `${w}x${h}: and sits on the bottom edge`);
+    assert.ok(ltr.width! * ltr.height! <= 6000, `${w}x${h}: the picture keeps at least two fifths of the frame`);
+    const rtl = await place('قل القليل', w, h);
+    assert.equal(rtl.left! + rtl.width!, 100, `${w}x${h}: an Arabic quote has it on the right`);
+  }
+  assert.deepEqual(await place('Say less.', 1920, 1080, 'wash'), { left: 0, top: 0, width: 100, height: 100 });
+  assert.equal((await place('Say less.', 1920, 1080, 'fade')).height, 100, 'a wide fade runs across');
+  assert.equal((await place('Say less.', 1080, 1920, 'fade')).width, 100, 'a tall fade runs up');
+});
+
+test('a portrait keeps the place its layout gives it until someone moves it', async () => {
+  const still = await hydrate({ quote: 'Say less.', headshot: PICTURE });
+  assert.match(still, /<img src="[^"]+" alt="" data-framing="headshotFraming">/, 'no style of its own, and the canvas can still pick it up');
+  const moved = await hydrate({ quote: 'Say less.', headshot: PICTURE, headshotFraming: { zoom: 160, x: 40, y: 10, rotate: 0 } as unknown as InputValue });
+  assert.match(moved, /<img src="[^"]+" alt="" style="object-fit:contain;[^"]*" data-framing="headshotFraming">/);
+});
+
+test('Markdown carries the quote, the emphasis and the source, and escapes what was typed', async () => {
+  let md = '';
+  const host = baseHost({ export: { render: async (_node: unknown, _format: string, opts: { dataText?: string }) => { md = opts.dataText ?? ''; return new Blob([md]); } } } as never);
+  const runtime = await createRuntime(tool, host, { quote: 'Say *less*.\nShow more.', phrase: 'Show more.', name: 'Ada', role: 'Editor', source: 'Notes', date: '1843', url: 'https://example.org/a?b=1' });
+  await runtime.export(null as never, 'md');
+  runtime.destroy();
+  assert.equal(md, '> Say \\*less\\*.\n> **Show more.**\n\n**Ada**, Editor  \n*Notes*, 1843\n\n<https://example.org/a?b=1>\n');
 });
 
 test('the words themselves never use the lead colour on the surface', async () => {

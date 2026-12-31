@@ -523,6 +523,45 @@ export function linkCardToCard(values: Values): Values {
   return { ...out, ...fields('imageFraming', framingFields) };
 }
 
+/** An asset travels as its id. Bytes in memory have none that a link can carry. */
+function assetId(value: unknown): string {
+  const id = typeof value === 'string' ? value.trim() : text(record(value).id);
+  return /^(blob|data):/i.test(id) ? '' : id;
+}
+
+/**
+ * Quotes into Quote. The words, the speaker, both pictures and where each was placed
+ * travel. Quotes took bold, italic and struck text as Markdown; Quote has one phrase to
+ * emphasise, so the first bold words become that phrase and the other marks come off.
+ * The theme becomes the ground of the same colour, and a background picture opens under a
+ * wash, as Quotes drew it. An uploaded picture is chosen again. Pure, exported for tests.
+ */
+export function quotesToQuote(values: Values): Values {
+  const plain = (s: string): string => s.replace(/~~(.+?)~~/g, '$1').replace(/\*\*(.+?)\*\*/g, '$1').replace(/\*(.+?)\*/g, '$1');
+  const typed = text(values.quote);
+  const bold = /\*\*(.+?)\*\*/.exec(typed)?.[1];
+  const marks = text(values.quoteStyle);
+  const layout = text(values.layout);
+  const out: Values = {};
+  if (typed) out.quote = marks === 'wrapping' ? `\u201c${plain(typed)}\u201d` : plain(typed);
+  if (bold) out.phrase = plain(bold);
+  if (text(values.name)) out.name = text(values.name);
+  if (text(values.company)) out.role = text(values.company);
+  if (layout || marks) out.layout = layout === 'side-by-side' ? 'beside' : !marks || marks === 'big' ? 'glyph' : 'type';
+  const ground = { light: 'paper', dark: 'ink', main: 'lead' }[text(values.theme)];
+  if (ground) out.ground = ground;
+  const place = (value: unknown): Values => Object.fromEntries(
+    ['zoom', 'x', 'y', 'rotate'].filter((field) => Number.isFinite(num(record(value)[field], NaN))).map((field) => [field, num(record(value)[field], 0)]),
+  );
+  const person = assetId(values.headshot);
+  const behind = assetId(values.bgImage);
+  return {
+    ...out,
+    ...(person ? { headshot: person, ...fields('headshotFraming', place(values.headshotFraming)) } : {}),
+    ...(behind ? { backdrop: behind, behind: 'wash', ...fields('backdropFraming', place(values.imageFraming)) } : {}),
+  };
+}
+
 const CARRY: Record<string, Carry> = {
   'meeting-planner': meetingPlannerToTimezone,
   'org-chart': flowChartToDesign,
@@ -533,6 +572,7 @@ const CARRY: Record<string, Carry> = {
   'compress-pdf': compressToPages,
   sign: signToPages,
   'link-card': linkCardToCard,
+  quotes: quotesToQuote,
 };
 
 /** The successor's address for a document open in the retired tool `from`. Lists and

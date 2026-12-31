@@ -239,6 +239,16 @@
   background: var(--qc-hl-bg, var(--brand-primary, #1e293b));
 }
 
+/* A picture behind the words: the frame holds the picture, its wash or its block of colour,
+   and the card, which keeps every layout and fits itself to the part it was given. */
+.qc-scene { position: relative; width: 100%; height: 100%; overflow: hidden; }
+.qc-behind,
+.qc-wash { position: absolute; inset: 0; }
+.qc-behind { overflow: hidden; }
+.qc-behind img { display: block; width: 100%; height: 100%; }
+.qc-panel { position: absolute; }
+.qc-over { position: absolute; background: none; }
+
 /* The clock paints nothing, and the replay button belongs to the preview, never the file. */
 .qc-clock { position: absolute; width: 0; height: 0; }
 .qc-play {
@@ -270,6 +280,7 @@
 .qc-play:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
 
 @keyframes qc-rise { from { opacity: 0; transform: translateY(0.42em); } }
+@keyframes qc-drift { from { transform: scale(1.08); } }
 @keyframes qc-fade { from { opacity: 0; } }
 @keyframes qc-wipe { from { clip-path: inset(-10% 100% -10% 0); } to { clip-path: inset(-10% -10% -10% -10%); } }
 @keyframes qc-wipe-rtl { from { clip-path: inset(-10% 0 -10% 100%); } to { clip-path: inset(-10% -10% -10% -10%); } }

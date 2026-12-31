@@ -1,0 +1,22 @@
+{
+  "id": "photo-fade",
+  "name": "Fade over a photo",
+  "category": "Social",
+  "description": "One side solid for the words, the other left clear for the picture. Plays line by line.",
+  "values": {
+    "quote": "Plant the tree you will never sit under.",
+    "name": "Joseph Adeyemi",
+    "role": "Ranger, Northfield Woods",
+    "backdrop": {
+      "id": "lolly/photos/mossy-forest-trunks"
+    },
+    "behind": "fade",
+    "ground": "ink",
+    "layout": "pull",
+    "motion": "line"
+  },
+  "gallerySize": {
+    "width": 1080,
+    "height": 1920
+  }
+}
