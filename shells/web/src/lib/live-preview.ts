@@ -71,3 +71,32 @@ export function patchLivePreview(container: HTMLElement, previous: string | null
   } else apply();
   return true;
 }
+
+/** The longest a drawing waits for its picture, in milliseconds. */
+const HOLD = 300;
+const holds = new WeakMap<HTMLElement, { next: string; image: HTMLImageElement; since: number }>();
+
+/**
+ * Whether the next drawing of a posed figure can go up without a gap. Its picture travels
+ * inside the drawing, and WebKit shows nothing at all while it decodes one it has not met
+ * before, so the figure would blink with every frame of a drag. Asked once a frame: the
+ * last picture stays up until the new one is decoded, or until the wait has been long enough.
+ */
+export function pictureReady(container: HTMLElement, next: string): boolean {
+  if (!next.includes('data-pose-live') || !container.querySelector('svg[data-pose-live] image')) return true;
+  const view = container.ownerDocument.defaultView;
+  if (!view) return true;
+  const now = view.performance.now();
+  let hold = holds.get(container);
+  if (hold?.next !== next) {
+    const href = /<image\b[^>]*\shref="(data:image\/(?:png|webp|jpeg);base64,[^"]+)"/.exec(next)?.[1];
+    if (!href) return true;
+    // Frames that overtake each other share one wait, so a busy drawing still moves.
+    const since = hold && !hold.image.complete ? hold.since : now;
+    const image = new view.Image();
+    image.src = href;
+    hold = { next, image, since };
+    holds.set(container, hold);
+  }
+  return hold.image.complete || now - hold.since > HOLD;
+}

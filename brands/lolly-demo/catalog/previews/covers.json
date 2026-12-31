@@ -152,7 +152,7 @@
    }
   },
   "doc-studio": {
-   "version": "1.6.0",
+   "version": "1.7.0",
    "light": {
     "templateId": "field-report",
     "file": "/catalog/previews/covers/doc-studio.light.webp"
@@ -163,7 +163,7 @@
    }
   },
   "fauna-mascots": {
-   "version": "1.1.1",
+   "version": "1.2.0",
    "light": {
     "file": "/catalog/previews/covers/fauna-mascots.light.svg"
    },

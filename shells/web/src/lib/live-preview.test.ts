@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { JSDOM } from 'jsdom';
-import { patchLivePreview } from './live-preview.ts';
+import { patchLivePreview, pictureReady } from './live-preview.ts';
 
 const source = (frame: number, width = 8) => `<div><svg data-live-preview viewBox="0 0 ${width} 8"><image href="data:image/jpeg;base64,${frame}" width="${width}" height="8"/><polygon points="${frame},1 7,7"/></svg><button>Copy</button><a href="https://example.com">Open</a><p></p><script>/* handlers */</script></div>`;
 
@@ -77,5 +77,37 @@ test('a late frame cannot update a preview replaced by a new scan result', () =>
   loads[0]!.onload!();
   assert.equal(oldImage.getAttribute('href'), 'data:image/jpeg;base64,1');
   assert.equal(container.querySelector('image')!.getAttribute('href'), 'data:image/jpeg;base64,3');
+  dom.window.close();
+});
+
+test('a posed figure keeps its last picture until the next one is decoded, but never for long', () => {
+  const dom = new JSDOM('<main></main>');
+  const container = dom.window.document.querySelector('main')!;
+  const figure = (n: number) => `<svg data-pose-rig data-pose-live="" viewBox="0 0 8 8"><image width="8" href="data:image/png;base64,${n}"/></svg>`;
+  const images: Array<{ src: string; complete: boolean }> = [];
+  Object.defineProperty(dom.window, 'Image', { value: class { src = ''; complete = false; constructor() { images.push(this); } } });
+  let now = 0;
+  Object.defineProperty(dom.window, 'performance', { value: { now: () => now } });
+
+  assert.equal(pictureReady(container, figure(1)), true, 'an empty canvas shows whatever comes first');
+  container.innerHTML = figure(1);
+  assert.equal(pictureReady(container, '<p>data:image/png;base64,2</p>'), true, 'other drawings are not held');
+  assert.equal(pictureReady(container, '<svg data-pose-live=""></svg>'), true, 'a drawing with no picture is not held');
+  assert.equal(images.length, 0);
+
+  assert.equal(pictureReady(container, figure(2)), false);
+  assert.equal(pictureReady(container, figure(2)), false);
+  assert.equal(images.length, 1, 'one decode for one picture');
+  assert.equal(images[0]!.src, 'data:image/png;base64,2');
+  images[0]!.complete = true;
+  assert.equal(pictureReady(container, figure(2)), true);
+
+  // Newer frames that arrive during the wait do not start it again.
+  now = 1000;
+  assert.equal(pictureReady(container, figure(3)), false);
+  now = 1200;
+  assert.equal(pictureReady(container, figure(4)), false);
+  now = 1301;
+  assert.equal(pictureReady(container, figure(4)), true, 'a picture that will not decode is shown anyway');
   dom.window.close();
 });

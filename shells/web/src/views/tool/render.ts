@@ -20,7 +20,7 @@ import { projectCanvasLayoutBoxes } from '../canvas-layout-projection.ts';
 import { contentPatchPlan } from '../canvas-content-plan.ts';
 import { patchCanvasContent } from '../canvas-content.ts';
 import { patchTextEditingCanvas } from '../../lib/text-edit-paint.ts';
-import { patchLivePreview } from '../../lib/live-preview.ts';
+import { patchLivePreview, pictureReady } from '../../lib/live-preview.ts';
 import { addressSetsInputs } from '../../lib/tool-url-state.ts';
 import { finishCanvasFeedback } from '../../lib/canvas-feedback.ts';
 import { scopeTemplateStyles } from '../../lib/scope-css.ts';
@@ -116,6 +116,16 @@ export function clearCanvasError(tview: ToolViewCtx): void {
   const { contentEl, stageEl } = tview;
   (stageEl || contentEl?.parentElement)?.querySelector(':scope > .canvas-error')?.remove();
 } // baseline for the geometry fast-skip diff (plans/98 section 9)
+
+/** The scheduled paint: a frame whose picture is still decoding keeps its place for the next one. */
+export function paintWhenReady(tview: ToolViewCtx): void {
+  const next = tview.pendingFrame?.hydrated;
+  if (next && next !== tview.lastPainted && !pictureReady(tview.contentEl, next)) {
+    tview.rafId = requestAnimationFrame(tview.render.paintWhenReady);
+    return;
+  }
+  paint(tview);
+}
 
 export function paint(tview: ToolViewCtx): void {
   const { actionsApi, brandVarsReady, canvasEditInput, canvasEl, canvasScope, contentEl, fastCfgPaint, fastPathOn, filmstripSide, formatDriver, hideSidebar, inputsEl, outerEl, pagedDoc, sizeDriver, tableEditOpts } = tview;
@@ -739,6 +749,7 @@ export function renderOps(tview: ToolViewCtx) {
     showCanvasError: bindOp(tview, showCanvasError),
     clearCanvasError: bindOp(tview, clearCanvasError),
     paint: bindOp(tview, paint),
+    paintWhenReady: bindOp(tview, paintWhenReady),
     flushRender: bindOp(tview, flushRender),
     wirePreview: bindOp(tview, wirePreview),
     wireRenderLoop: bindOp(tview, wireRenderLoop),

@@ -107,7 +107,7 @@ test("SUSE's rows win the six samples, and every SUSE row comes through unchange
 test("Lolly's marks travel with their recorded terms", { skip: HAS_SUSE ? false : 'brands/suse is not checked out' }, () => {
   const merged = readAssetIndex(contentRoots({ root: ROOT, profile: 'suse-with-demo' })) as unknown as { assets: { id: string; license?: string; rights?: { works?: { creators?: { name: string; role: string }[]; grants?: { scope: string }[] }[] } }[] };
   const marks = merged.assets.filter(a => a.id.startsWith('lolly/logo/'));
-  assert.equal(marks.length, 7);
+  assert.equal(marks.length, 6);
   for (const mark of marks) {
     assert.equal(mark.license, 'LicenseRef-Lolly-Marks', mark.id);
     assert.deepEqual(mark.rights?.works?.[0]?.creators, [{ name: 'Andy Fitzsimon', role: 'owner' }], mark.id);

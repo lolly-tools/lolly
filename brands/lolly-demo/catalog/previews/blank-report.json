@@ -550,6 +550,26 @@
       "sparse": false
     },
     {
+      "file": "fauna-mascots.svg",
+      "bytes": 30127,
+      "sha": "e30938881aacc1d0",
+      "stddev": 59.235,
+      "inkRatio": 0.42838,
+      "ground": "white",
+      "grounds": {
+        "white": {
+          "stddev": 59.235,
+          "inkRatio": 0.42838
+        },
+        "black": {
+          "stddev": 91.432,
+          "inkRatio": 0.41957
+        }
+      },
+      "blank": false,
+      "sparse": false
+    },
+    {
       "file": "filter.webp",
       "bytes": 294614,
       "sha": "b81e34c86d0ba073",
