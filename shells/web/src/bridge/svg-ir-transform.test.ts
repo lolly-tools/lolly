@@ -111,3 +111,21 @@ test('decomposeAffine: a mirror stays a negative scale, not a 180° rotation', (
   const z = decomposeAffine({ a: 0, b: 0, c: 0, d: 0, e: 1, f: 2 });
   assert.deepEqual(z, { tx: 1, ty: 2, sx: 0, sy: 0, rotDeg: 0 });
 });
+
+test('a nested <svg> keeps its place, its size and its own viewBox', async () => {
+  // A 20x10 artwork in a 40x40 frame at (30,20): it doubles, and centres on the free axis.
+  const art = (more: string) => `<svg x="30" y="20" width="40" height="40" viewBox="5 5 20 10"${more}><rect x="5" y="5" width="20" height="10" fill="#000"/></svg>`;
+  const meet = await irFromSvg(art(''));
+  assert.ok(near(meet.minX, 30) && near(meet.maxX, 70) && near(meet.minY, 30) && near(meet.maxY, 50), `meet ${JSON.stringify(meet)} should be ~[30,30,70,50]`);
+  const top = await irFromSvg(art(' preserveAspectRatio="xMinYMin meet"'));
+  assert.ok(near(top.minY, 20) && near(top.maxY, 40), `top ${JSON.stringify(top)} should sit at the top of its frame`);
+  const none = await irFromSvg(art(' preserveAspectRatio="none"'));
+  assert.ok(near(none.minX, 30) && near(none.maxX, 70) && near(none.minY, 20) && near(none.maxY, 60), `none ${JSON.stringify(none)} should fill its frame`);
+});
+
+test('a nested <svg> with no viewBox only moves its artwork, and frames compose', async () => {
+  const plain = await irFromSvg('<svg x="10" y="20"><rect width="10" height="10" fill="#000"/></svg>');
+  assert.ok(near(plain.minX, 10) && near(plain.maxX, 20) && near(plain.minY, 20) && near(plain.maxY, 30), JSON.stringify(plain));
+  const deep = await irFromSvg('<g transform="translate(10 0)"><svg x="10" y="10" width="40" height="40" viewBox="0 0 10 10"><svg x="5" y="5" width="5" height="5" viewBox="0 0 1 1"><rect width="1" height="1" fill="#000"/></svg></svg></g>');
+  assert.ok(near(deep.minX, 40) && near(deep.maxX, 60) && near(deep.minY, 30) && near(deep.maxY, 50), JSON.stringify(deep));
+});

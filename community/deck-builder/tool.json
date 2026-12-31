@@ -17,6 +17,11 @@
     "on-canvas"
   ],
   "render": {
+    "sectionIcons": {
+      "Animation": "animate",
+      "Brand": "palette",
+      "Text and type": "font"
+    },
     "width": 1920,
     "height": 1920,
     "formats": [
