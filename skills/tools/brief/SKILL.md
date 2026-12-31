@@ -1,44 +1,27 @@
 ---
 name: lolly-brief
-description: "Operate the Lolly Brief tool (brief) using its declared inputs and supported output formats."
+description: Turn a short Markdown note into a branded one-page PDF, PNG, SVG or HTML brief using Lolly Brief (brief).
 ---
 
-# Brief
+# Brief (brief)
 
-Tool ID: `brief`. Tool version: `1.3.0`. Engine range: `^1.358.0`.
+Use `brief` for **one-page** executive memos, release summaries, and meeting
+handouts authored straight from Markdown. If content needs multiple pages,
+code blocks, tables, task lists, or a cover page, route to `doc-studio` instead.
 
-A one-page brief from Markdown: a title line, labelled points and notes. Paste what an assistant wrote, or write your own.
+Read [the brief workflow](skill/workflow.md) for Markdown structure,
+MCP/CLI/URL examples and style pairings. Read
+[the actual input definitions](reference/inputs.json) for choices and defaults.
 
-Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
+## Key rules
 
-Declared output formats: pdf, png, svg, jpeg, webp, mp4, webm, gif, html, svgz, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
-
-Required host APIs: none. Device capabilities: none.
-
-## Inputs
-
-| ID | Type | URL alias |
-| --- | --- | --- |
-| body | longtext |  |
-| subheading | text |  |
-| style | select |  |
-| orientation | select |  |
-| accent | color |  |
-| background | color |  |
-| ink | color |  |
-| ground | select |  |
-| density | select |  |
-| layout | select |  |
-| ruleStyle | select |  |
-| ornament | select |  |
-| motion | select |  |
-
-Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
-
-Read [the declared examples](reference/examples.json) for reproducible starting inputs from this tool version.
-
-## Review
-
-Inspect the rendered result for clipping, readability and fidelity to the supplied content. Recheck the affected output after an edit. Return the editable source or link when the person will continue editing. Do not claim that validation proves visual quality.
-
-A skill supplies guidance only. The connection determines available operations and access. Confirm the tool and document identity before acting; preserve the open document's effective design system. Never infer live layer editing from this manifest.
+- Put Markdown in `body`: a first line in `**bold**` or a `# Heading` becomes
+  the title; parts separated by `·` become metadata below the title; each
+  `- **Label:** text` point or `## Heading` + paragraph becomes a section.
+- Pick `style` (`classic`, `executive`, `sanctuary`, `technical`, `poster`,
+  `editorial`), `layout` (`auto`, `columns`, `stack`, `cards`), and
+  `orientation` (`landscape`, `portrait`, `wide`).
+- Keep `body` concise so one page breathes cleanly; adjust `density`
+  (`auto`, `compact`, `comfortable`, `spacious`) instead of trimming meaning.
+- Use `ground` (`tint`, `lead`, `ink`, `surface`) to stay aligned with the
+  active design system colourway.
