@@ -13,7 +13,7 @@
  * is the user's and is left as it stands.
  */
 import type { InputModelItem } from '../../../../engine/src/inputs.ts';
-import { escape } from '../utils.ts';
+import { escapeHtml } from '../lib/util/escape.ts';
 import { announce } from '../a11y.ts';
 import { t } from '../i18n.ts';
 
@@ -27,9 +27,9 @@ export function inputNoticeHtml(input: NoticeInput, policyNote = ''): string {
     ? input.fields?.find(f => f.id === 'zoom') : undefined;
   const hint = zoom?.min === 100 && zoom.max !== undefined && zoom.max > 100
     ? t('100% fits the frame. Zoom up to {max}%.', { max: zoom.max }) : '';
-  const text = [input.notice ? escape(input.notice) : hint, policyNote].filter(Boolean).join(' ');
+  const text = [input.notice ? escapeHtml(input.notice) : hint, policyNote].filter(Boolean).join(' ');
   return text
-    ? `<span class="input-notice" id="inotice-${escape(input.id)}" aria-hidden="true">${text}</span>`
+    ? `<span class="input-notice" id="inotice-${escapeHtml(input.id)}" aria-hidden="true">${text}</span>`
     : '';
 }
 
