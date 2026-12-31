@@ -2195,14 +2195,14 @@
     },
     {
       "file": "tests/history-round-trip.test.ts",
-      "fullName": "census: the SUSE pack adds 12 document tools and 1 recording tool",
+      "fullName": "census: the SUSE pack adds 11 document tools and 1 recording tool",
       "reason": "brands/suse is not checked out, so the SUSE pack cannot be counted here",
       "capability": "brand:suse",
       "owner": "tests"
     },
     {
       "file": "shells/web/src/views/tool-history-adapters.test.ts",
-      "fullName": "SUSE: the pack adds 12 document tools and 1 recording tool",
+      "fullName": "SUSE: the pack adds 11 document tools and 1 recording tool",
       "reason": "brands/suse is not checked out, so the SUSE pack cannot be counted here",
       "capability": "brand:suse",
       "owner": "shells/web"
@@ -3674,6 +3674,13 @@
       "file": "tests/design-pptx-brand-fonts.test.ts",
       "fullName": "CLI Tier A under suse: a mono-slot run names font.mono, never the sans face",
       "reason": "brands/suse is not checked out",
+      "capability": "brand:suse",
+      "owner": "tests"
+    },
+    {
+      "file": "tests/dynamic-layout.test.ts",
+      "fullName": "the SUSE pack changes the type weights and nothing else",
+      "reason": "brands/suse is not checked out, so its overlay cannot be read here",
       "capability": "brand:suse",
       "owner": "tests"
     },

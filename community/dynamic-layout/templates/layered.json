@@ -1,0 +1,28 @@
+{
+  "id": "layered",
+  "name": "Layered card",
+  "category": "Launch",
+  "description": "A card laid over the edge of a picture, so the two read as one object.",
+  "gallerySize": {
+    "width": 1920,
+    "height": 1080
+  },
+  "values": {
+    "arrangement": "layered",
+    "theme": "paper",
+    "heading": "Quieter by design",
+    "subheading": "A new fan, a new housing and half the noise.",
+    "body": "",
+    "detail": "Ships 2 June",
+    "cta": "See the numbers",
+    "logo": "auto",
+    "bgImage": {
+      "source": "library",
+      "id": "lolly/demo/sample-photo"
+    },
+    "motion": "rearrange",
+    "__export_width": "1920",
+    "__export_height": "1080",
+    "__export_unit": "px"
+  }
+}

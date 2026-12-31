@@ -739,6 +739,28 @@
     },
     {
       "version": 1,
+      "toolId": "dynamic-layout",
+      "toolVersion": "2.0.0",
+      "toolVersionRange": "2.0.0",
+      "skillRevision": "2",
+      "origin": "generated",
+      "references": [
+        "reference/inputs.json"
+      ],
+      "files": {
+        "SKILL.md": {
+          "sha256": "457f935647fc0967388c9464dbab5b5a9e365e50b5a6892f5b0f9f9a47fe4b91",
+          "bytes": 2408
+        },
+        "reference/inputs.json": {
+          "sha256": "f97d7b70916d79ab99bc9f74c93be4d75d078567376bc76877538b843ff4e8e4",
+          "bytes": 10629
+        }
+      },
+      "path": "dynamic-layout/SKILL.md"
+    },
+    {
+      "version": 1,
       "toolId": "email",
       "toolVersion": "1.4.0",
       "toolVersionRange": "1.4.0",

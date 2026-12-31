@@ -1,0 +1,24 @@
+{
+  "id": "title-card",
+  "name": "Title card",
+  "category": "Video",
+  "description": "A headline that fills the frame, then takes its place. For the start of a video.",
+  "gallerySize": {
+    "width": 1920,
+    "height": 1080
+  },
+  "values": {
+    "arrangement": "centred",
+    "theme": "lead",
+    "heading": "The long table",
+    "subheading": "A short film about lunch",
+    "body": "",
+    "detail": "",
+    "cta": "",
+    "logo": "auto",
+    "motion": "headline",
+    "__export_width": "1920",
+    "__export_height": "1080",
+    "__export_unit": "px"
+  }
+}
