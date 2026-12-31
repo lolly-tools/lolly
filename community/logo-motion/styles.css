@@ -20,10 +20,18 @@
 
 /* Logos. The box has the artwork's own proportions, so nothing is stretched, and it is the
    edge a logo rises from. */
-.lg-group { display: flex; }
+.lg-group { display: flex; align-items: center; justify-content: center; }
 .lg-mark { flex: none; overflow: hidden; }
 .lg-mark-in { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+/* A name written out may be narrower than its box, so it starts at the joiner. */
+.lg-after { justify-content: flex-start; }
 .lg-mark img { display: block; width: 100%; height: 100%; object-fit: contain; }
+/* The shapes of a logo that arrives piece by piece. Each turns and grows about itself, and
+   may pass the edge of the box on the way in. */
+.lg-by-pop .lg-mark,
+.lg-by-build .lg-mark { overflow: visible; }
+.lg-art { display: block; width: 100%; height: 100%; overflow: visible; }
+.lg-art g { transform-box: fill-box; transform-origin: center; }
 .lg-name {
   font-family: var(--font-display, var(--font-brand, ui-sans-serif, system-ui, sans-serif));
   font-weight: 500;
@@ -86,6 +94,20 @@
 @keyframes lg-settle { from { opacity: 0; transform: scale(1.07); } }
 @keyframes lg-rise { from { opacity: 0; transform: translateY(0.5em); } }
 @keyframes lg-lift { from { transform: translateY(106%); } }
+@keyframes lg-part { from { opacity: 0; transform: translateY(32%); } }
+/* Up from nothing, a little too large, then settled. */
+@keyframes lg-pop {
+  0% { transform: scale(0); animation-timing-function: cubic-bezier(0.69, 0, 0.31, 1); }
+  47% { transform: scale(1.06); animation-timing-function: cubic-bezier(0.69, 0, 0.31, 1); }
+  100% { transform: scale(1); }
+}
+/* The same for a letter, which stands on its own baseline and rights itself as it lands. */
+@keyframes lg-tip {
+  0% { transform: translateY(50%) rotate(-20deg) scale(0) translateY(-50%); animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1); }
+  44% { transform: translateY(50%) rotate(-15deg) scale(1.14) translateY(-50%); animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1); }
+  84% { transform: translateY(50%) rotate(0deg) scale(1.02) translateY(-50%); animation-timing-function: ease-out; }
+  100% { transform: translateY(50%) rotate(0deg) scale(1) translateY(-50%); }
+}
 @keyframes lg-cut { from { opacity: 0; } to { opacity: 1; } }
 @keyframes lg-wipe-left { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes lg-wipe-right { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }

@@ -3,7 +3,7 @@
   "name": "Logo in Motion",
   "description": "The design system's logo as an opening, an end card, a partnership or an app icon, still or moving. The artwork itself is never changed.",
   "a11yLabel": "{{default heading piece}}",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "engineVersion": "^1.293.0",
   "isolate": true,
   "category": "everyone",
@@ -429,11 +429,19 @@
           "label": "Uncover"
         },
         {
+          "value": "build",
+          "label": "Piece by piece"
+        },
+        {
+          "value": "pop",
+          "label": "Pop, piece by piece"
+        },
+        {
           "value": "pass",
           "label": "Colour passes"
         }
       ],
-      "help": "The logo always moves as one piece. Timing comes from the design system. PNG, PDF and other stills show the finished frame."
+      "help": "Piece by piece and Pop bring in the symbol, then each letter. The others move the logo whole. Timing comes from the design system. PNG, PDF and other stills show the finished frame."
     },
     {
       "id": "hold",
@@ -451,6 +459,8 @@
           "fade",
           "rise",
           "uncover",
+          "build",
+          "pop",
           "pass"
         ]
       },
@@ -467,6 +477,8 @@
           "fade",
           "rise",
           "uncover",
+          "build",
+          "pop",
           "pass"
         ]
       },

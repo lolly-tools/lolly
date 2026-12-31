@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 /**
  * Logo in Motion (community/logo-motion): where the logo goes, which version it is, and
- * that nothing ever changes the artwork.
+ * that nothing ever changes the artwork, whole or piece by piece.
  *
  * The hook works the frame out as plain rectangles, so it can be checked without a browser.
  * How the words fit their place needs a real browser and is not covered here.
@@ -11,6 +11,7 @@
 import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 import { test } from 'node:test';
+import { makeGeomApi } from '../engine/src/geom-api.ts';
 import type { InputValue } from '../engine/src/inputs.ts';
 import { loadTool } from '../engine/src/loader.ts';
 import { createRuntime } from '../engine/src/runtime.ts';
@@ -28,14 +29,16 @@ interface Frame { blocks: Box[]; pic: Box | null; wash: boolean; logos: Box; oth
 interface Theme { lead: string; onLead: string; partner: string; surface: string; text: string }
 interface Has { line: boolean; link: boolean; pic: boolean; paper: string }
 type Palette = { ground: string; one: string; two: string; three: string };
+interface Piece { symbol: boolean; paths: { d: string; fill: string; rule: string; opacity: number }[] }
 interface Sizes { side: number; heights: number[]; widths: number[]; gap: number }
-const kit = new Function('host', `${source}\n;return { frame, palette, contrast, inkOn, groupSizes, washStrength };`)(undefined) as {
+const kit = new Function('host', `${source}\n;return { frame, palette, contrast, inkOn, groupSizes, washStrength, piecesOf };`)({ geom: makeGeomApi() }) as {
   frame(piece: string, arrangement: string, w: number, h: number, p: Palette, has: Has): Frame;
   palette(ground: string, t: Theme): Palette;
   contrast(a: string, b: string): number;
   inkOn(ground: string, t: Theme): string;
   groupSizes(items: { aspect: number }[], cell: { w: number; h: number }, stacked: boolean, clear: number, minPx: number): Sizes;
   washStrength(ground: string, ink: string): number;
+  piecesOf(svg: string): { viewBox: string; pieces: Piece[] } | null;
 };
 
 const BRANDS: Record<string, Theme> = {
@@ -122,7 +125,7 @@ function boxes(html: string, W = 1920, H = 1080): { w: number; h: number }[] {
 }
 
 /** A design system that declares every logo version, so the test can read which one was used. */
-const themed = (marks?: object): ReturnType<typeof baseHost> => {
+const themed = (marks?: object, art = SVG): ReturnType<typeof baseHost> => {
   const host = baseHost();
   const logo: Record<string, unknown> = {};
   for (const shape of ['horizontal', 'vertical']) for (const ink of ['primary', 'mono']) for (const side of ['', '-reverse']) logo[`${shape}-${ink}${side}`] = { $type: 'asset', $value: `logo/${shape}-${ink}${side}` };
@@ -134,13 +137,14 @@ const themed = (marks?: object): ReturnType<typeof baseHost> => {
   const set = createTokenSet(document);
   return {
     ...host,
+    geom: makeGeomApi(),
     tokens: { ...host.tokens, resolve: async (ref: string) => set.resolve(ref), snapshot: async () => ({ document }) },
-    assets: { ...host.assets, get: async (id: string) => (id.startsWith('logo/') ? { id, type: 'vector', format: 'svg', url: `${SVG(id.includes('vertical') ? 100 : 400, 100)}#${id.slice(5)}` } : null), bytes: async (url: string) => new Uint8Array(Buffer.from(url.split(',')[1]!.split('#')[0]!, 'base64')) },
+    assets: { ...host.assets, get: async (id: string) => (id.startsWith('logo/') ? { id, type: 'vector', format: 'svg', url: `${art(id.includes('vertical') ? 100 : 400, 100)}#${id.slice(5)}` } : null), bytes: async (url: string) => new Uint8Array(Buffer.from(url.split(',')[1]!.split('#')[0]!, 'base64')) },
   } as unknown as ReturnType<typeof baseHost>;
 };
 
-async function hydrate(values: Record<string, unknown>, marks?: object): Promise<string> {
-  const runtime = await createRuntime(tool, themed(marks), values as Record<string, InputValue>);
+async function hydrate(values: Record<string, unknown>, marks?: object, art = SVG): Promise<string> {
+  const runtime = await createRuntime(tool, themed(marks, art), values as Record<string, InputValue>);
   const html = runtime.getHydrated();
   runtime.destroy();
   return html;
@@ -156,17 +160,90 @@ test('the version of the logo follows the colour under it', async () => {
   assert.equal(used(await hydrate({ piece: 'icon', ground: 'lead' })), 'vertical-mono-reverse', 'an icon takes the upright logo');
 });
 
-test('the artwork is only ever placed whole, moving or still', async () => {
+test('the artwork keeps its proportions and its colours, moving or still', async () => {
   const css = await read('logo-motion/styles.css');
-  for (const arrive of ['none', 'fade', 'rise', 'uncover', 'pass']) for (const arrangement of ['fields', 'centre', 'corner', 'split']) {
+  for (const arrive of ['none', 'fade', 'rise', 'uncover', 'pass', 'build', 'pop']) for (const arrangement of ['fields', 'centre', 'corner', 'split']) {
     const html = await hydrate({ arrive, arrangement, ground: 'tint' });
     const [box] = boxes(html);
     assert.ok(box, `${arrive} ${arrangement}`);
     const aspect = box.w / box.h;
     assert.ok(Math.abs(aspect - (used(html).startsWith('vertical') ? 1 : 4)) < 0.02, `${arrive} ${arrangement}: ${aspect}`);
   }
-  // No recolouring, turning, skewing or one-sided stretch anywhere in the tool.
-  assert.doesNotMatch(css, /filter:|mix-blend|rotate\(|skew|scale[XY]\(|scale\([^)]*,/);
+  // No recolouring, skewing or one-sided stretch anywhere in the tool. Only a letter that
+  // pops up turns, and it lands upright at its own size.
+  assert.doesNotMatch(css, /filter:|mix-blend|skew|scale[XY]\(|scale\([^)]*,/);
+  const tip = /@keyframes lg-tip \{[\s\S]*?\n\}/.exec(css)![0];
+  assert.doesNotMatch(css.replace(tip, ''), /rotate\(/);
+  assert.match(tip, /100% \{ transform: translateY\(50%\) rotate\(0deg\) scale\(1\) translateY\(-50%\); \}/);
+  assert.match(css, /@keyframes lg-pop \{[\s\S]*?100% \{ transform: scale\(1\); \}/);
+});
+
+const svg = (body: string, viewBox = '0 0 400 100'): string => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">${body}</svg>`;
+/** Every curve of a path as absolute numbers, one string for each outline, in a fixed order. */
+const outlines = (d: string): string[] => {
+  const read = makeGeomApi().parse(d);
+  assert.ok(read.ok, d);
+  return read.value.map((c) => JSON.stringify(c, (_, v) => (typeof v === 'number' ? Math.round(v * 1e3) / 1e3 + 0 : v))).sort();
+};
+
+test('the shapes of a logo are cut apart without moving a curve', async () => {
+  const demo = await readFile(new URL('../brands/lolly-demo/catalog/assets/lolly/logo/horizontal.svg', import.meta.url), 'utf8');
+  const cases: Record<string, string> = {
+    'the Lolly wordmark': /\sd="([^"]+)"/.exec(demo)![1]!,
+    'relative starts, one after a close': 'm10 10h20v20h-20zm40 0h20v20h-20zm40 5l10 0 0 10z',
+    'more points after a move': 'M10 10 30 10 30 30Zm60 0 20 0 0 20z',
+    'arcs with packed flags': 'M10 50a20 20 0 1140 0 20 20 0 01-40 0zM100 50a20 20 0 10 40 0a20 20 0 10-40 0z',
+    'short curves and exponents': 'M10 10c5-5 10 0 15 5s5 1.5e1 0 15q-5 5-10 0t-5-20zM80 10C85 5 90 10 95 15S100 30 95 30Q90 35 85 30T80 10z',
+    'a shape that goes on after a close': 'M10 10h20v20zM90 10h20v20zl-30 5v9z',
+  };
+  for (const [label, d] of Object.entries(cases)) {
+    const cut = kit.piecesOf(svg(`<path fill="#123456" d="${d}"/>`));
+    assert.ok(cut && cut.pieces.length > 1, `${label} has pieces`);
+    assert.deepEqual(cut.pieces.flatMap((p) => p.paths.flatMap((x) => outlines(x.d))).sort(), outlines(d), label);
+    assert.ok(cut.pieces.every((p) => p.paths.every((x) => x.fill === '#123456')), label);
+  }
+  assert.equal(kit.piecesOf(demo)!.pieces.length, 5, 'one for each letter, the o with its counter');
+});
+
+test('what belongs together moves together, the symbol first and then as it reads', () => {
+  const box = (x: number, y: number, w: number, h: number): string => `M${x} ${y}h${w}v${h}h${-w}z`;
+  const starts = (body: string): string[] => kit.piecesOf(svg(body))!.pieces.map((p) => (p.symbol ? 'symbol ' : '') + p.paths.map((x) => x.d.split('h')[0]).join('+'));
+  // An i with its dot, an o with its counter, and a symbol with an eye drawn on top.
+  assert.deepEqual(starts(`<path d="${box(200, 40, 10, 50)}${box(200, 25, 10, 10)}${box(240, 40, 40, 50)}${box(250, 50, 20, 30)}"/><path fill="#30ba78" d="${box(0, 0, 120, 90)}"/><path fill="#fff" d="${box(80, 20, 10, 10)}"/>`),
+    ['symbol M0 0+M80 20', 'M200 40', 'M240 40']);
+  // Two lines under a symbol, all in one path, listed out of order in the file.
+  assert.deepEqual(starts(`<path d="${box(60, 80, 20, 8)}${box(100, 60, 20, 12)}${box(60, 60, 20, 12)}${box(100, 80, 20, 8)}${box(50, 0, 80, 54)}"/>`),
+    ['symbol M50 0', 'M60 60', 'M100 60', 'M60 80', 'M100 80']);
+  // Inherited paint, class and style rules, and the plain shapes.
+  const plain = kit.piecesOf(svg('<style>.a{fill:#ff0000}</style><g fill="#00f"><rect x="0" y="0" width="10" height="20"/><circle class="a" cx="40" cy="10" r="10"/></g><polygon style="fill:lime" points="80,0 100,0 90,20"/>'));
+  assert.deepEqual(plain!.pieces.map((p) => p.paths[0]!.fill), ['#00f', '#ff0000', 'lime']);
+});
+
+test('a logo that cannot be cut apart moves whole, and says so', async () => {
+  const two = '<path d="M0 0h50v50H0z"/><path d="M90 0h50v50H90z"/>';
+  assert.equal(kit.piecesOf(svg(two))!.pieces.length, 2);
+  const refused: Record<string, string> = {
+    'one shape': '<path d="M0 0h50v50H0z"/>',
+    'overlapping shapes': '<path d="M0 0h50v50H0z"/><path fill="#fff" d="M40 0h50v50H40z"/>',
+    'a gradient': `<defs><linearGradient id="g"><stop/></linearGradient></defs>${two}`,
+    'a gradient fill': two.replace('<path', '<path fill="url(#g)"'),
+    'a stroke': two.replace('<path', '<path stroke="#000"'),
+    'a transform': `<g transform="translate(5)">${two}</g>`,
+    'a mask': two.replace('<path', '<path mask="url(#m)"'),
+    'live text': `${two}<text>Name</text>`,
+    'a script': `${two}<script>alert(1)</script>`,
+    'a colour that is not one': two.replace('<path', '<path fill="red;x:url(//example.org)"'),
+    'broken path data': two.replace('h50v50', 'h50 v'),
+    'too many letters': Array.from({ length: 40 }, (_, i) => `<path d="M${i * 10} 0h5v5h-5z"/>`).join(''),
+  };
+  for (const [label, body] of Object.entries(refused)) assert.equal(kit.piecesOf(svg(body)), null, label);
+
+  const runtime = await createRuntime(tool, themed(), { arrive: 'pop' });
+  assert.match(runtime.getHydrated(), /<div class="lg-mark-in" data-m="logos0">/);
+  assert.match(runtime.getNotices().arrive?.text ?? '', /moves whole/);
+  await runtime.setInput('arrive', 'fade');
+  assert.equal(runtime.getNotices().arrive, undefined, 'the others move every logo whole');
+  runtime.destroy();
 });
 
 test('a partner gets the weight of the logo it stands beside', async () => {
@@ -177,6 +254,17 @@ test('a partner gets the weight of the logo it stands beside', async () => {
   assert.match(html, /<span class="lg-name"[^>]*>Harbour Trust<\/span>/, 'a partner with no file is written out');
 });
 
+test('a joiner lines up with the logos on both sides', async () => {
+  for (const arrangement of ['centre', 'corner']) for (const heading of ['', 'Better together']) {
+    const html = await hydrate({ piece: 'partner', arrangement, heading, partners: [{ logo: null, name: 'Northfield' }] });
+    const group = /class="lg-group" style="[^"]*height:([\d.]+)%[^"]*flex-direction:row/.exec(html);
+    assert.ok(group, `${arrangement} is a row`);
+    // The joiner fills the group's height and is centred there, so the group is as tall as its tallest logo.
+    const tallest = Math.max(...[...html.matchAll(/class="lg-mark" style="width:[\d.]+%;height:([\d.]+)%"/g)].map((m) => Number(m[1])));
+    assert.ok(Math.abs(tallest - 100) < 0.01, `${arrangement}: ${tallest}`);
+  }
+});
+
 test('a design system\'s smallest size and clear space are kept', async () => {
   const small = await hydrate({ piece: 'partner', arrangement: 'centre', partners: Array.from({ length: 6 }, (_, i) => ({ logo: null, name: `Partner ${i}` })) });
   const wide = await hydrate({ piece: 'partner', arrangement: 'centre', partners: Array.from({ length: 6 }, (_, i) => ({ logo: null, name: `Partner ${i}` })) }, { clearSpace: { value: 1, unit: 'mark-height' } });
@@ -185,6 +273,9 @@ test('a design system\'s smallest size and clear space are kept', async () => {
   assert.ok(gap(wide) > gap(small));
 });
 
+/** A symbol and twelve letters. */
+const LETTERS = (w: number, h: number): string => `data:image/svg+xml;base64,${Buffer.from(svg(`<path fill="#04372f" d="M0 0h${w * 0.25}v${h}H0z"/><path d="${Array.from({ length: 12 }, (_, i) => `M${w * (0.3 + i * 0.058)} ${h * 0.3}h${w * 0.04}v${h * 0.5}h${-w * 0.04}z`).join('')}"/>`, `0 0 ${w} ${h}`)).toString('base64')}`;
+
 interface Motion { steps: Record<string, string>; end: number; holdMs: number; outMs: number; clip: number }
 const motionOf = (html: string): Motion => JSON.parse(/class="lg-motion-data">([\s\S]*?)<\/script>/.exec(html)![1]!) as Motion;
 
@@ -192,9 +283,10 @@ test('motion is left out until it is asked for, ends on the finished frame and f
   assert.doesNotMatch(await hydrate({}), /class="lg-clock"|type="application\/json"|data-clip-ms/);
   const css = await read('logo-motion/styles.css');
   const grammar = /^([a-z][a-z0-9-]*) (\d+)ms (?:linear|cubic-bezier\([\d.,-]+\)) (\d+)ms$/;
-  for (const piece of ['logo', 'endcard', 'partner', 'icon']) for (const arrive of ['fade', 'rise', 'uncover', 'pass']) for (const arrangement of ['fields', 'centre', 'corner', 'split']) for (const leave of [false, true]) {
-    const html = await hydrate({ piece, arrive, arrangement, leave, hold: 2, heading: 'Made to be mended </script>', link: 'yourname.org', partners: [{ logo: null, name: 'Northfield' }] });
+  for (const piece of ['logo', 'endcard', 'partner', 'icon']) for (const arrive of ['fade', 'rise', 'uncover', 'pass', 'build', 'pop']) for (const arrangement of ['fields', 'centre', 'corner', 'split']) for (const leave of [false, true]) {
+    const html = await hydrate({ piece, arrive, arrangement, leave, hold: 2, heading: 'Made to be mended </script>', link: 'yourname.org', partners: [{ logo: null, name: 'Northfield' }] }, undefined, LETTERS);
     const m = motionOf(html), label = `${piece} ${arrive} ${arrangement}`;
+    assert.equal(Object.keys(m.steps).filter((k) => /^logos0p\d+$/.test(k)).length, arrive === 'build' || arrive === 'pop' ? 13 : 0, label);
     for (const [part, step] of Object.entries(m.steps)) {
       const read = grammar.exec(step);
       assert.ok(read, `${label}: ${part} is ${step}`);
