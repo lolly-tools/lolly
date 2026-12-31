@@ -163,6 +163,10 @@
     "demo": 7,
     "northwind": 8
   },
+  "logo-motion": {
+    "demo": 0,
+    "northwind": 1
+  },
   "logo-wall": {
     "demo": 0,
     "northwind": 0

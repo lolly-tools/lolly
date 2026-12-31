@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2026-12-31T08:55:01.413Z",
+  "generatedAt": "2026-12-31T08:58:25.102Z",
   "tools": [
     {
       "id": "3d",
@@ -15316,7 +15316,7 @@
       "id": "quote-card",
       "name": "Quote",
       "description": "A quotation in the active design system: a speaker card, a pull quote, a citation with its source, big type, a marker on the key phrase, with optional motion that carries into Design.",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "community",
       "category": "everyone",
       "tags": [
@@ -15336,6 +15336,12 @@
         "svg",
         "penpot",
         "pdf",
+        "pdf-cmyk",
+        "cmyk-tiff",
+        "pptx",
+        "html",
+        "md",
+        "txt",
         "avif",
         "tiff",
         "mp4",
@@ -15442,10 +15448,28 @@
           "description": "A passage with its full reference: author, work, publication and date."
         },
         {
+          "id": "colour-block",
+          "name": "Colour block on a photo",
+          "category": "Social",
+          "description": "The words on a block of your colour, with the picture running past two sides."
+        },
+        {
           "id": "marker",
           "name": "Marker",
           "category": "Social",
           "description": "A marker across the phrase that matters most."
+        },
+        {
+          "id": "photo-fade",
+          "name": "Fade over a photo",
+          "category": "Social",
+          "description": "One side solid for the words, the other left clear for the picture. Plays line by line."
+        },
+        {
+          "id": "photo-marker",
+          "name": "Marker over a photo",
+          "category": "Editorial",
+          "description": "A pale wash over the whole picture and a marker on the words that matter."
         },
         {
           "id": "portrait",
@@ -18600,6 +18624,102 @@
           "description": "用四种设计好的风格之一制作幻灯片，或自行摆放所有内容。直接在幻灯片上编辑，然后导出 PowerPoint、PDF 或动效一致的视频。"
         }
       }
+    },
+    {
+      "id": "logo-motion",
+      "name": "Logo in Motion",
+      "description": "The design system's logo as an opening, an end card, a partnership or an app icon, still or moving. The artwork itself is never changed.",
+      "version": "1.0.0",
+      "status": "community",
+      "category": "everyone",
+      "tags": [
+        "logo",
+        "reveal",
+        "end card",
+        "intro",
+        "outro",
+        "partner",
+        "lockup",
+        "app icon",
+        "motion",
+        "video"
+      ],
+      "formats": [
+        "png",
+        "jpg",
+        "webp",
+        "svg",
+        "penpot",
+        "pdf",
+        "pdf-cmyk",
+        "cmyk-tiff",
+        "pptx",
+        "html",
+        "avif",
+        "tiff",
+        "eps",
+        "ico",
+        "mp4",
+        "webm",
+        "gif",
+        "apng",
+        "webp-anim"
+      ],
+      "width": 1920,
+      "height": 1080,
+      "exportable": true,
+      "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"15\" cy=\"12\" r=\"6\"/><path d=\"M2 9h4\"/><path d=\"M3 12h3\"/><path d=\"M2 15h4\"/><path d=\"M13 9.6v4.8l4-2.4z\"/></svg>",
+      "preview": "/catalog/previews/logo-motion.svg",
+      "templates": [
+        {
+          "id": "app-icon",
+          "name": "App icon",
+          "category": "Icons",
+          "description": "A square icon with the upright logo, ready for a store or a favicon."
+        },
+        {
+          "id": "brand-starter",
+          "name": "Opening",
+          "category": "Film",
+          "description": "Blocks of colour build the frame, then the logo rises into it."
+        },
+        {
+          "id": "end-card-story",
+          "name": "Story end card",
+          "category": "Film",
+          "description": "The same ending, worked out for a phone."
+        },
+        {
+          "id": "end-card",
+          "name": "End card",
+          "category": "Film",
+          "description": "The last frame of a film: logo, line and link."
+        },
+        {
+          "id": "partners",
+          "name": "Partnership",
+          "category": "Partners",
+          "description": "Two logos with the same weight, and what they are doing together."
+        },
+        {
+          "id": "photo-opening",
+          "name": "Picture opening",
+          "category": "Film",
+          "description": "A photograph takes one block, the logo takes the space beside it."
+        },
+        {
+          "id": "social-square",
+          "name": "Square sting",
+          "category": "Social",
+          "description": "One block of colour crosses the frame and leaves the logo behind."
+        },
+        {
+          "id": "sponsors",
+          "name": "Partner row",
+          "category": "Partners",
+          "description": "Your logo and up to six partners in one line."
+        }
+      ]
     }
   ]
 }

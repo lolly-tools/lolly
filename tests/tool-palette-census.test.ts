@@ -63,6 +63,7 @@ const WARNING_ALLOWLIST: Record<string, { message: string; reason: string }[]> =
   'deck-studio': [{ message: MISSING_LOGO, reason: 'The census supplies colour tokens and no catalog logo files.' }],
   'dynamic-layout': [{ message: MISSING_LOGO, reason: 'The census supplies colour tokens and no catalog logo files.' }],
   'link-card': [{ message: MISSING_LOGO, reason: 'The census supplies colour tokens and no catalog logo files.' }],
+  'logo-motion': [{ message: MISSING_LOGO.replace('turn off the logo', 'choose another ground'), reason: 'The census supplies colour tokens and no catalog logo files.' }],
   'multi-page-pdf': [{ message: MISSING_LOGO, reason: 'The census supplies colour tokens and no catalog logo files.' }],
   stationery: [{ message: MISSING_LOGO, reason: 'The census supplies colour tokens and no catalog logo files.' }],
   filter: [{ message: 'filter-halftone: default image unavailable', reason: 'No catalog bitmap is supplied; only the returned placeholder colours are measured.' }],

@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2026-12-31T08:48:51.641Z",
+  "generatedAt": "2026-12-31T08:58:23.112Z",
   "tools": [
     {
       "id": "compress-pdf",
@@ -15316,7 +15316,7 @@
       "id": "quote-card",
       "name": "Quote",
       "description": "A quotation in the active design system: a speaker card, a pull quote, a citation with its source, big type, a marker on the key phrase, with optional motion that carries into Design.",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "status": "community",
       "category": "everyone",
       "tags": [
@@ -15336,6 +15336,12 @@
         "svg",
         "penpot",
         "pdf",
+        "pdf-cmyk",
+        "cmyk-tiff",
+        "pptx",
+        "html",
+        "md",
+        "txt",
         "avif",
         "tiff",
         "mp4",
@@ -15442,10 +15448,28 @@
           "description": "A passage with its full reference: author, work, publication and date."
         },
         {
+          "id": "colour-block",
+          "name": "Colour block on a photo",
+          "category": "Social",
+          "description": "The words on a block of your colour, with the picture running past two sides."
+        },
+        {
           "id": "marker",
           "name": "Marker",
           "category": "Social",
           "description": "A marker across the phrase that matters most."
+        },
+        {
+          "id": "photo-fade",
+          "name": "Fade over a photo",
+          "category": "Social",
+          "description": "One side solid for the words, the other left clear for the picture. Plays line by line."
+        },
+        {
+          "id": "photo-marker",
+          "name": "Marker over a photo",
+          "category": "Editorial",
+          "description": "A pale wash over the whole picture and a marker on the words that matter."
         },
         {
           "id": "portrait",

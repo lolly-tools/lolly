@@ -3,7 +3,7 @@
 Every tool in the gallery, in alphabetical order. [Open Lolly](https://lolly.tools) to use one, or go back to the [README](README.md).
 
 <!-- tools-table:start -->
-The SUSE catalog ships **87 tools** today - 69 listed in the gallery, plus 18 unlisted tools (3D, Animated Ad, Asset Export, Backdrop, Claim, Compress, Convert Font, Convert Image, Flow Chart, Link Card, Meeting Planner, Palette Lab, Scan, Sign, Strip Hidden Data, Synth, Top & Tail Video, Voice Recorder). Generated from `catalog/tools/index.json` by `pnpm run build:readme-tools`:
+The SUSE catalog ships **87 tools** today - 68 listed in the gallery, plus 19 unlisted tools (3D, Animated Ad, Asset Export, Backdrop, Claim, Compress, Convert Font, Convert Image, Flow Chart, Link Card, Meeting Planner, Palette Lab, Quotes, Scan, Sign, Strip Hidden Data, Synth, Top & Tail Video, Voice Recorder). Generated from `catalog/tools/index.json` by `pnpm run build:readme-tools`:
 
 | Tool | What it makes |
 |---|---|
@@ -27,11 +27,11 @@ The SUSE catalog ships **87 tools** today - 69 listed in the gallery, plus 18 un
 | Contrast | Check a text and background pair, or every pairing in the palette, against WCAG 2.1 and APCA, and see how it reads to colour-blind viewers. |
 | Countdown | Run a live timer or make a branded countdown video for an event. |
 | Darkroom | Grade photos and video with film looks, Adobe XMP presets, .cube LUTs and your design system colours. Opens Photoshop and GIMP layers. |
-| Deck | Build a slide deck with a live on-canvas editor - edit text, colours and images directly on each slide. |
+| Deck | Make a slide deck in one of four designed looks, or place everything yourself. Edit on the slide, then export PowerPoint, PDF or a video with matching motion. |
 | Design | An open canvas for free arrangement - text, images, shapes and live renders from your other Lolly tools, all held to your design system. |
 | Diagrams | Org charts, flowcharts, timelines and more - from cards, text, Mermaid, DOT or CSV. |
 | Doc Studio | Write a multi-page document from rich text or Markdown - layouts, cover pages, brand icons for bullets, image placeholders, tables, code and Lolly renders exported as PDF, DOCX or Markdown. |
-| Dynamic Layout | A do-anything layout that recomposes around whatever you add, at any size. |
+| Dynamic Layout | One message in eight arrangements, from poster to magazine page, worked out again for every size and coloured by the active design system, with motion. |
 | Email | A mail window mock-up for slides and walkthroughs, or a sendable newsletter, offer or announcement exported as table-based HTML, plain text and a ZIP bundle. |
 | Email Signature | An on-brand SUSE email signature, ready to paste into any client. |
 | Filter | Photo effects: halftone, scanline, posterize, voronoi, dither or ASCII art (vector) or duotone, pixel-stretch, misprint or glitch (raster). |
@@ -50,13 +50,12 @@ The SUSE catalog ships **87 tools** today - 69 listed in the gallery, plus 18 un
 | Markdown Slides | Turn Markdown or a JSON spec into a native, editable PowerPoint deck. Exports .pptx (editable), plus PDF and PNG. |
 | Pages | Reorder, rotate, extract, delete, merge or split PDF pages, compress or sign a PDF, or turn images into a PDF, on your device. |
 | Partner Lockup | The SUSE logo beside a partner's, with a divider between - light or dark. |
-| Pose Geeko | SUSE's Geeko in 41 poses with 27 expressions, props, speech bubbles and 13 looping motions. Pick a pose and a mood for a print-ready vector still or a looping animation. Try 3D still for a shaded view of the most common poses. |
+| Pose Geeko | SUSE's Geeko in 41 poses with 27 expressions, props, speech bubbles and 13 looping motions. Pick a pose and a mood for a vector still, a looping animation or a sculpted 3D still you can turn to any angle. |
 | Pricing | Plans as columns, features as rows, ticks and crosses, and one plan picked out as the recommended one. |
 | Print Sheet | Lay one design - or a whole pile of them - out n-up on A4, Letter or A3, across as many pages as it takes, with crop marks in the margin. |
 | Prompt Card | Typeset a long prompt into one image for a multimodal model - image input is often cheaper than the same words as text tokens. |
 | QR Code | Scannable codes of every kind: QR, Micro QR, Data Matrix, Aztec and PDF417 - plus retail and logistics barcodes from EAN-13 to MaxiCode. |
 | Quote | A quotation in the active design system: a speaker card, a pull quote, a citation with its source, big type, a marker on the key phrase, with optional motion that carries into Design. |
-| Quotes | On-brand quote cards for social posts and slides. |
 | Record | Design your own top and tail cards, then record a clip and Lolly wraps them around it automatically. |
 | Redact | Black out sensitive content by rebuilding the file, then verify the output before it downloads, all on your device. |
 | Sales Quote | A sales quote from a table of line items: each line's total, the subtotal, a discount, tax and the amount due, worked out as you type. |
