@@ -143,3 +143,21 @@ export function buildCmykPaletteMap(
 export function paletteHasFinish(palette: readonly BrandPaletteEntry[] | undefined): boolean {
   return (palette ?? []).some(p => typeof p?.spot?.finish === 'string' && p.spot.finish !== '');
 }
+
+/**
+ * A PDF Separation names its plate with a name object. Encode the UTF-8 bytes
+ * before passing the token to a writer that interprets #xx escapes. A literal
+ * "#20" must stay three characters. All and None have special meanings in PDF.
+ */
+export function pdfSpotName(name: string): string {
+  if (!name.trim() || name === 'All' || name === 'None' || name.includes('\0')) {
+    throw new Error('Choose a spot ink name other than All or None, without null characters.');
+  }
+  let token = '';
+  for (const byte of new TextEncoder().encode(name)) {
+    const ch = String.fromCharCode(byte);
+    token += byte >= 33 && byte <= 126 && !'()<>[]{}/%#'.includes(ch)
+      ? ch : '#' + byte.toString(16).toUpperCase().padStart(2, '0');
+  }
+  return token;
+}

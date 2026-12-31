@@ -99,7 +99,7 @@ export interface PdfXXmpOptions {
   instanceId?: string;
   /** pdf:Trapped, default 'False' (X-4 forbids unset) */
   trapped?: string;
-  /** pdfxid:GTS_PDFXVersion, default PDFX_VERSION */
+  /** pdfxid:GTS_PDFXVersion, default PDFX_VERSION. Pass an empty string to omit the claim. */
   pdfxVersion?: string;
 }
 
@@ -142,7 +142,7 @@ export function buildPdfXXmp(opts: PdfXXmpOptions = {}): string {
     '   <xmp:CreatorTool>' + esc(creatorTool) + '</xmp:CreatorTool>\n' +
     '   <pdf:Producer>' + esc(producer) + '</pdf:Producer>\n' +
     '   <pdf:Trapped>' + esc(trapped) + '</pdf:Trapped>\n' +
-    '   <pdfxid:GTS_PDFXVersion>' + esc(pdfxVersion) + '</pdfxid:GTS_PDFXVersion>\n' +
+    (pdfxVersion ? '   <pdfxid:GTS_PDFXVersion>' + esc(pdfxVersion) + '</pdfxid:GTS_PDFXVersion>\n' : '') +
     '   <xmpMM:DocumentID>' + esc(documentId) + '</xmpMM:DocumentID>\n' +
     '   <xmpMM:InstanceID>' + esc(instanceId) + '</xmpMM:InstanceID>\n' +
     '  </rdf:Description>\n' +

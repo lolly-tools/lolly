@@ -24,8 +24,8 @@
  * whole document, and this module withholds it unless everything it can actually
  * check holds:
  *
- *  1. an output intent exists, and it EMBEDS its destination profile. sRGB always
- *     does. A CMYK press condition embeds only when the caller resolved a profile
+ *  1. an output intent embeds an eligible output profile. The built-in sRGB
+ *     profile is a display profile. A CMYK press condition needs a profile
  *     from the user's own device (`resolveEmbeddedProfile`); a registry NAME alone
  *     is a true statement of the press condition but it is not X-4 (referencing an
  *     external profile is the X-4p variant, which needs a DestOutputProfileRef
@@ -58,7 +58,7 @@
  * identity is derived from the embedded profile rather than from a picker.
  */
 import {
-  buildPdfXXmp, formatPdfDate, makeDocumentId, pdfxOutputIntentSpec, PDFX_VERSION,
+  buildPdfXXmp, formatPdfDate, makeDocumentId, pdfxOutputIntentSpec, pdfxProfileEligibility, parseIccProfile, PDFX_VERSION,
 } from '@lolly/engine';
 import type { PdfXOutputIntentSpec } from '@lolly/engine';
 export interface EmbedResolution {
@@ -138,6 +138,16 @@ export async function applyPdfX(
     claim = false;
     log?.('info', 'PDF/X metadata written without conformance claim: the press condition is named, not embedded (no profile on this device)');
   }
+  // Keep the colour description even when the embedded profile is for a display.
+  if (spec?.iccBytes) {
+    const profile = parseIccProfile(spec.iccBytes);
+    const check = profile && pdfxProfileEligibility(profile, intentSpace);
+    if (!check?.ok || profile?.nChannels !== spec.components) {
+      claim = false;
+      const reason = check && !check.ok ? check.reason : 'invalid profile or channel count';
+      log?.('info', 'PDF/X conformance claim dropped: ' + reason);
+    }
+  }
   // The standard's colour-consistency rule, and it applies WITH bytes embedded:
   // unmanaged RGB under a CMYK intent is a violation an embedded profile cannot cure.
   if (spec && claim && intentSpace === 'CMYK'
@@ -165,7 +175,8 @@ export async function applyPdfX(
   const now = new Date();
   const producer = opts.meta?.software || 'Lolly';
   const documentId = makeDocumentId();
-  let xmp = buildPdfXXmp({
+  const xmp = buildPdfXXmp({
+    pdfxVersion: claim ? PDFX_VERSION : '',
     createDate: now.toISOString(),
     title: opts.meta?.tool || '',
     creatorTool: producer,
@@ -173,9 +184,6 @@ export async function applyPdfX(
     documentId,
     instanceId: makeDocumentId(),
   });
-  // Withholding the claim means no GTS_PDFXVersion anywhere - Info or XMP (the
-  // packet builder always writes the property, so strip its one known line).
-  if (!claim) xmp = xmp.replace(/[ \t]*<pdfxid:GTS_PDFXVersion>[^<]*<\/pdfxid:GTS_PDFXVersion>\n/, '');
   // The XMP stream stays uncompressed so non-PDF-aware scanners can find the
   // xpacket markers (the point of the packet's writable padding).
   const meta = pdfDoc.context.stream(new TextEncoder().encode(xmp), { Type: 'Metadata', Subtype: 'XML' });
