@@ -9,7 +9,7 @@
   "inputs.size.options.square": "1:1 · 1080 × 1080",
   "inputs.size.options.story": "9:16 · 1080 × 1920",
   "inputs.transition.label": "Перехід",
-  "inputs.transition.help": "За виглядом кольори переходять зі слайда на слайд, а слова з'являються по черзі. Відео та GIF показують увесь рух. PowerPoint отримує згасання й послідовну появу, а PDF лишається нерухомим.",
+  "inputs.transition.help": "За виглядом кольори переходять зі слайда на слайд, а слова з'являються по черзі. Відео та GIF показують увесь рух. PowerPoint отримує Morph і послідовну появу, а PDF лишається нерухомим.",
   "inputs.transition.section": "Анімація",
   "inputs.transition.options.none": "Немає (статичний)",
   "inputs.transition.options.cut": "Різкий перехід",

@@ -9,7 +9,7 @@
   "inputs.size.options.square": "1:1 · 1080 × 1080",
   "inputs.size.options.story": "9:16 · 1080 × 1920",
   "inputs.transition.label": "انتقال",
-  "inputs.transition.help": "مع المظهر، تنتقل الألوان من شريحة إلى أخرى وتصل الكلمات بالترتيب. يعرض الفيديو وGIF الحركة كلها. يحصل PowerPoint على تلاشٍ وظهور متتابع، ويبقى ملف PDF ثابتًا.",
+  "inputs.transition.help": "مع المظهر، تنتقل الألوان من شريحة إلى أخرى وتصل الكلمات بالترتيب. يعرض الفيديو وGIF الحركة كلها. يحصل PowerPoint على Morph وظهور متتابع، ويبقى ملف PDF ثابتًا.",
   "inputs.transition.section": "الحركة",
   "inputs.transition.options.none": "بلا (ثابت)",
   "inputs.transition.options.cut": "قطع",

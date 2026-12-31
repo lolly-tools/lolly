@@ -95,6 +95,10 @@
     "demo": 0,
     "northwind": 0
   },
+  "deck-builder": {
+    "demo": 6,
+    "northwind": 4
+  },
   "deck-studio": {
     "demo": 0,
     "northwind": 0

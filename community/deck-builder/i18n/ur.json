@@ -9,7 +9,7 @@
   "inputs.size.options.square": "1:1 · 1080 × 1080",
   "inputs.size.options.story": "9:16 · 1080 × 1920",
   "inputs.transition.label": "ٹرانزیشن",
-  "inputs.transition.help": "انداز کے ساتھ رنگ ایک سلائیڈ سے دوسری پر جاتے ہیں اور الفاظ ترتیب سے آتے ہیں۔ ویڈیو اور GIF پوری حرکت دکھاتے ہیں۔ PowerPoint کو فیڈ اور ترتیب وار ظہور ملتا ہے، اور PDF ساکن رہتی ہے۔",
+  "inputs.transition.help": "انداز کے ساتھ رنگ ایک سلائیڈ سے دوسری پر جاتے ہیں اور الفاظ ترتیب سے آتے ہیں۔ ویڈیو اور GIF پوری حرکت دکھاتے ہیں۔ PowerPoint کو Morph اور ترتیب وار ظہور ملتا ہے، اور PDF ساکن رہتی ہے۔",
   "inputs.transition.section": "اینیمیشن",
   "inputs.transition.options.none": "کوئی نہیں (جامد)",
   "inputs.transition.options.cut": "کٹ",

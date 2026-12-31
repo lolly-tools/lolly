@@ -45,9 +45,9 @@ function classes(tools: Iterable<ToolManifest>): Record<'A' | 'B' | 'C' | 'D', s
 }
 const counts = (ids: Record<'A' | 'B' | 'C' | 'D', string[]>) => ({ A: ids.A.length, B: ids.B.length, C: ids.C.length, D: ids.D.length });
 
-test('community: 57 document tools, 3 with a side file, 13 file utilities and 3 recording tools', () => {
+test('community: 58 document tools, 3 with a side file, 13 file utilities and 3 recording tools', () => {
   const ids = classes(community.values());
-  assert.deepEqual(counts(ids), { A: 57, B: 3, C: 13, D: 3 }, JSON.stringify(ids));
+  assert.deepEqual(counts(ids), { A: 58, B: 3, C: 13, D: 3 }, JSON.stringify(ids));
   assert.deepEqual(ids.B, ['3d', 'darkroom', 'qr-code']);
   assert.deepEqual(ids.C, ['annotate', 'claim', 'clean', 'compress-pdf', 'convert-image', 'font-convert', 'pages', 'rebrand-deck', 'redact', 'scan-code', 'sign', 'strip-data', 'trim']);
   assert.deepEqual(ids.D, ['record', 'screencap', 'voice-recorder']);
@@ -59,11 +59,11 @@ test('community: 57 document tools, 3 with a side file, 13 file utilities and 3 
   }
 });
 
-test('SUSE: the pack adds 11 document tools and 1 recording tool', { skip: suseMounted ? false : 'brands/suse is not checked out, so the SUSE pack cannot be counted here' }, () => {
-  // 3d, 3d-studio and Dynamic Layout ship in both packs; the SUSE copies are overlays, not new tools.
+test('SUSE: the pack adds 10 document tools and 1 recording tool', { skip: suseMounted ? false : 'brands/suse is not checked out, so the SUSE pack cannot be counted here' }, () => {
+  // 3d, 3d-studio, Dynamic Layout and Deck are shared; the SUSE copies are overlays, not new tools.
   const added = [...suse.values()].filter(tool => !community.has(tool.id));
   const ids = classes(added);
-  assert.deepEqual(counts(ids), { A: 11, B: 0, C: 0, D: 1 }, JSON.stringify(ids));
+  assert.deepEqual(counts(ids), { A: 10, B: 0, C: 0, D: 1 }, JSON.stringify(ids));
   assert.ok(ids.A.includes('email-signature'), 'untyped blocks fields are text, so email-signature is a document tool');
   assert.ok(ids.A.includes('susecon-background'), 'background scenes keep their authored document history');
   assert.deepEqual(ids.D, ['top-tail-recorder']);

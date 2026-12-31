@@ -9,7 +9,7 @@
   "inputs.size.options.square": "1:1 · 1080 × 1080",
   "inputs.size.options.story": "9:16 · 1080 × 1920",
   "inputs.transition.label": "Przejście",
-  "inputs.transition.help": "Zgodnie ze stylem kolory przechodzą ze slajdu na slajd, a słowa pojawiają się po kolei. Wideo i GIF pokazują cały ruch. PowerPoint dostaje przenikania i kolejne pojawianie, a PDF pozostaje nieruchomy.",
+  "inputs.transition.help": "Zgodnie ze stylem kolory przechodzą ze slajdu na slajd, a słowa pojawiają się po kolei. Wideo i GIF pokazują cały ruch. PowerPoint dostaje Morph i kolejne pojawianie, a PDF pozostaje nieruchomy.",
   "inputs.transition.section": "Animacja",
   "inputs.transition.options.none": "Brak (statyczny)",
   "inputs.transition.options.cut": "Cięcie",

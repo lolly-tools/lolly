@@ -9,6 +9,7 @@ Moved verbatim from the comment block that used to live in `src/index.ts`.
 ## 1.414.0
 
 - PowerPoint slides can arrive with Morph. A slide transition may be `morph`, and a rectangle may carry a `name`; PowerPoint moves shapes with the same `!!` name from one slide to the next. Readers without Morph get a fade. Files that use neither come out byte for byte as before.
+- A PowerPoint text run may carry `spacingPt`, the space added after each character, and a text box may ask for `nowrap`.
 
 ## 1.413.0
 

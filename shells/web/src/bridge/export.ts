@@ -3349,7 +3349,7 @@ async function renderInlineContent(
                   const prev = pdf.getTextColor?.();
                   pdf.setTextColor(scol[0], scol[1], scol[2]);
                   withPdfAlpha(pdf, scol[3], () => {
-                    pdf.text(shown, x + tsh.x * cssToPt, baselinePt + tsh.y * cssToPt, { baseline: 'alphabetic' });
+                    pdf.text(shown, x + tsh.x * cssToPt, baselinePt + tsh.y * cssToPt, { baseline: 'alphabetic', ...(letterSpacing ? { spacing: letterSpacing * cssToPt } : {}) });
                   });
                   if (prev) pdf.setTextColor(prev);
                 }
@@ -3368,7 +3368,7 @@ async function renderInlineContent(
               }
             }
             if (!drawn) {
-              paintLiveRun(pdf, shown, x, baselinePt, paint);
+              paintLiveRun(pdf, shown, x, baselinePt, paint, letterSpacing * cssToPt);
               recordTextEmission(pdfTextReport(pdf), nodeStyle.fontFamily, pdf.textFontIsEmbedded() ? 'embedded' : 'live', { face: { family: liveFamily } });
             }
 

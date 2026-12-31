@@ -9,7 +9,7 @@
   "inputs.size.options.square": "1:1 · 1080 × 1080",
   "inputs.size.options.story": "9:16 · 1080 × 1920",
   "inputs.transition.label": "Übergang",
-  "inputs.transition.help": "Passend zum Stil wandern die Farben von Folie zu Folie und die Wörter erscheinen der Reihe nach. Video und GIF zeigen die ganze Bewegung. PowerPoint erhält Überblendungen und Einblendungen, ein PDF bleibt still.",
+  "inputs.transition.help": "Passend zum Stil wandern die Farben von Folie zu Folie und die Wörter erscheinen der Reihe nach. Video und GIF zeigen die ganze Bewegung. PowerPoint erhält Morph und Einblendungen, ein PDF bleibt still.",
   "inputs.transition.section": "Animation",
   "inputs.transition.options.none": "Keine (statisch)",
   "inputs.transition.options.cut": "Schnitt",

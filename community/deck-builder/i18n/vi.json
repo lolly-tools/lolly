@@ -9,7 +9,7 @@
   "inputs.size.options.square": "1:1 · 1080 × 1080",
   "inputs.size.options.story": "9:16 · 1080 × 1920",
   "inputs.transition.label": "Chuyển cảnh",
-  "inputs.transition.help": "Theo phong cách, màu sắc di chuyển từ trang này sang trang khác và chữ xuất hiện lần lượt. Video và GIF hiển thị toàn bộ chuyển động. PowerPoint có hiệu ứng mờ dần và xuất hiện lần lượt, còn PDF đứng yên.",
+  "inputs.transition.help": "Theo phong cách, màu sắc di chuyển từ trang này sang trang khác và chữ xuất hiện lần lượt. Video và GIF hiển thị toàn bộ chuyển động. PowerPoint có Morph và xuất hiện lần lượt, còn PDF đứng yên.",
   "inputs.transition.section": "Hoạt ảnh",
   "inputs.transition.options.none": "Không (tĩnh)",
   "inputs.transition.options.cut": "Cắt thẳng",

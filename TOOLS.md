@@ -27,11 +27,11 @@ The SUSE catalog ships **86 tools** today - 68 listed in the gallery, plus 18 un
 | Contrast | Check a text and background pair, or every pairing in the palette, against WCAG 2.1 and APCA, and see how it reads to colour-blind viewers. |
 | Countdown | Run a live timer or make a branded countdown video for an event. |
 | Darkroom | Grade photos and video with film looks, Adobe XMP presets, .cube LUTs and your design system colours. Opens Photoshop and GIMP layers. |
-| Deck | Build a slide deck with a live on-canvas editor - edit text, colours and images directly on each slide. |
+| Deck | Make a slide deck in one of four designed looks, or place everything yourself. Edit on the slide, then export PowerPoint, PDF or a video with matching motion. |
 | Design | An open canvas for free arrangement - text, images, shapes and live renders from your other Lolly tools, all held to your design system. |
 | Diagrams | Org charts, flowcharts, timelines and more - from cards, text, Mermaid, DOT or CSV. |
 | Doc Studio | Write a multi-page document from rich text or Markdown - layouts, cover pages, brand icons for bullets, image placeholders, tables, code and Lolly renders exported as PDF, DOCX or Markdown. |
-| Dynamic Layout | One message in eight arrangements, from poster to magazine page, worked out again for every size and coloured by the active design system, with motion. |
+| Dynamic Layout | A do-anything layout that recomposes around whatever you add, at any size. |
 | Email | A mail window mock-up for slides and walkthroughs, or a sendable newsletter, offer or announcement exported as table-based HTML, plain text and a ZIP bundle. |
 | Email Signature | An on-brand SUSE email signature, ready to paste into any client. |
 | Filter | Photo effects: halftone, scanline, posterize, voronoi, dither or ASCII art (vector) or duotone, pixel-stretch, misprint or glitch (raster). |

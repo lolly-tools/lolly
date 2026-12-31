@@ -9,7 +9,7 @@
   "inputs.size.options.square": "1:1 · 1080 × 1080",
   "inputs.size.options.story": "9:16 · 1080 × 1920",
   "inputs.transition.label": "Transição",
-  "inputs.transition.help": "Com o estilo, as cores passam de um slide a outro e as palavras chegam em ordem. Vídeo e GIF mostram todo o movimento. O PowerPoint recebe esmaecimentos e entradas em sequência, e um PDF fica parado.",
+  "inputs.transition.help": "Com o estilo, as cores passam de um slide a outro e as palavras chegam em ordem. Vídeo e GIF mostram todo o movimento. O PowerPoint recebe Morph e entradas em sequência, e um PDF fica parado.",
   "inputs.transition.section": "Animação",
   "inputs.transition.options.none": "Nenhum (estático)",
   "inputs.transition.options.cut": "Corte",

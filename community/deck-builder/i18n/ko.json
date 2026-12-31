@@ -9,7 +9,7 @@
   "inputs.size.options.square": "1:1 · 1080 × 1080",
   "inputs.size.options.story": "9:16 · 1080 × 1920",
   "inputs.transition.label": "전환",
-  "inputs.transition.help": "룩에 맞추면 색이 슬라이드에서 슬라이드로 이동하고 글자가 차례로 나타납니다. 동영상과 GIF는 모든 움직임을 보여 줍니다. PowerPoint에는 페이드와 순차 표시가 들어가고 PDF는 정지 상태입니다.",
+  "inputs.transition.help": "룩에 맞추면 색이 슬라이드에서 슬라이드로 이동하고 글자가 차례로 나타납니다. 동영상과 GIF는 모든 움직임을 보여 줍니다. PowerPoint에는 Morph와 순차 표시가 들어가고 PDF는 정지 상태입니다.",
   "inputs.transition.section": "애니메이션",
   "inputs.transition.options.none": "없음 (정적)",
   "inputs.transition.options.cut": "컷",

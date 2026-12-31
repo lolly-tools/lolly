@@ -9,7 +9,7 @@
   "inputs.size.options.square": "1:1 · 1080 × 1080",
   "inputs.size.options.story": "9:16 · 1080 × 1920",
   "inputs.transition.label": "过渡",
-  "inputs.transition.help": "随风格时，颜色会从一张幻灯片移动到下一张，文字依次出现。视频和 GIF 呈现全部动效。PowerPoint 带有淡入和逐项出现，PDF 保持静止。",
+  "inputs.transition.help": "随风格时，颜色会从一张幻灯片移动到下一张，文字依次出现。视频和 GIF 呈现全部动效。PowerPoint 带有 Morph 和逐项出现，PDF 保持静止。",
   "inputs.transition.section": "动画",
   "inputs.transition.options.none": "无（静态）",
   "inputs.transition.options.cut": "直接切换",

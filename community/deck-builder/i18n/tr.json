@@ -9,7 +9,7 @@
   "inputs.size.options.square": "1:1 · 1080 × 1080",
   "inputs.size.options.story": "9:16 · 1080 × 1920",
   "inputs.transition.label": "Geçiş",
-  "inputs.transition.help": "Görünüme uygun seçildiğinde renkler slayttan slayta geçer ve sözcükler sırayla gelir. Video ve GIF tüm hareketi gösterir. PowerPoint geçiş ve sıralı giriş alır, PDF ise durağan kalır.",
+  "inputs.transition.help": "Görünüme uygun seçildiğinde renkler slayttan slayta geçer ve sözcükler sırayla gelir. Video ve GIF tüm hareketi gösterir. PowerPoint Morph ve sıralı giriş alır, PDF ise durağan kalır.",
   "inputs.transition.section": "Animasyon",
   "inputs.transition.options.none": "Yok (statik)",
   "inputs.transition.options.cut": "Kesme",

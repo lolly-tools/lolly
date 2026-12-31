@@ -9,7 +9,7 @@
   "inputs.size.options.square": "1:1 · 1080 × 1080",
   "inputs.size.options.story": "9:16 · 1080 × 1920",
   "inputs.transition.label": "Paglipat",
-  "inputs.transition.help": "Ayon sa itsura, lumilipat ang mga kulay sa bawat slide at sunod-sunod na dumarating ang mga salita. Ipinapakita ng video at GIF ang buong galaw. May fade at sunod-sunod na paglabas ang PowerPoint, at hindi gumagalaw ang PDF.",
+  "inputs.transition.help": "Ayon sa itsura, lumilipat ang mga kulay sa bawat slide at sunod-sunod na dumarating ang mga salita. Ipinapakita ng video at GIF ang buong galaw. May Morph at sunod-sunod na paglabas ang PowerPoint, at hindi gumagalaw ang PDF.",
   "inputs.transition.section": "Animasyon",
   "inputs.transition.options.none": "Wala (static)",
   "inputs.transition.options.cut": "I-cut",

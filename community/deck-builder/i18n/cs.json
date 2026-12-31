@@ -9,7 +9,7 @@
   "inputs.size.options.square": "1:1 · 1080 × 1080",
   "inputs.size.options.story": "9:16 · 1080 × 1920",
   "inputs.transition.label": "Přechod",
-  "inputs.transition.help": "Podle vzhledu barvy přecházejí ze snímku na snímek a slova přicházejí postupně. Video a GIF ukážou celý pohyb. PowerPoint dostane prolínání a postupné objevování, PDF zůstane bez pohybu.",
+  "inputs.transition.help": "Podle vzhledu barvy přecházejí ze snímku na snímek a slova přicházejí postupně. Video a GIF ukážou celý pohyb. PowerPoint dostane Morph a postupné objevování, PDF zůstane bez pohybu.",
   "inputs.transition.section": "Animace",
   "inputs.transition.options.none": "Žádné (statické)",
   "inputs.transition.options.cut": "Střih",

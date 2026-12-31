@@ -612,7 +612,7 @@ async function readBrandTheme() {
     T.mint = mint || mixHex(T.green, '#ffffff', 0.6);
     T.blue = blue || T.primary;
     T.orange = orange || mixHex(T.green, T.ink, 0.45);
-    T.card = pick(['color.brand.fog']) || '#efefef';
+    T.card = pick(['color.brand.fog']) || mixHex(T.surface, T.ink, 0.06);
     T.pine2 = pick(['color.ramp.pine.2']) || mixHex(T.ink, T.green, 0.28);
     T.paleA = pick(['color.ramp.pine.8']) || mixHex(T.green, '#ffffff', 0.92);
     T.paleB = pick(['color.ramp.jungle.7']) || mixHex(T.green, '#ffffff', 0.72);
@@ -1424,18 +1424,18 @@ function galleryLayout(name, dark, T, logos, W, H, footerText, pageNumbers, bran
   var bg, ink, titleInk;
   if (name === 'TITLE') {
     bg = { grad: { stops: [{ pos: 0, color: T.ink }, { pos: 1, color: T.pine2 }], angle: 90 } };
-    ink = '#ffffff'; titleInk = T.green;
+    ink = T.surface; titleInk = T.green;
   } else if (name === 'SECTION_HEADER') {
     bg = dark ? pineGrad : T.green;
-    ink = dark ? '#ffffff' : T.ink; titleInk = ink;
+    ink = dark ? T.surface : T.ink; titleInk = ink;
   } else if (name === 'MAIN_POINT') {
     bg = dark ? pineGrad : { grad: { stops: [{ pos: 0, color: T.paleA }, { pos: 1, color: T.paleB }], angle: 180 } };
-    ink = dark ? '#ffffff' : T.ink; titleInk = ink;
+    ink = dark ? T.surface : T.ink; titleInk = ink;
   } else if (name === 'CAPTION_ONLY') {
-    bg = T.ink; ink = '#ffffff'; titleInk = '#ffffff';
+    bg = T.ink; ink = T.surface; titleInk = T.surface;
   } else {
     bg = dark ? T.ink : T.surface;
-    ink = dark ? '#ffffff' : T.ink; titleInk = ink;
+    ink = dark ? T.surface : T.ink; titleInk = ink;
   }
   var els = [], phs = [];
   var barDark = typeof bg !== 'string' || bgIsDark(bg);
@@ -1480,7 +1480,7 @@ function galleryLayout(name, dark, T, logos, W, H, footerText, pageNumbers, bran
   var bodyStyle = { font: T.font, sizePt: 18, color: ink, bullet: true };
   if (name === 'TITLE') {
     ph('ctrTitle', null, M, 0.22, 0.723, 0.399, { font: T.font, sizePt: 52, color: T.green }, 'Presentation title', 'b');
-    ph('subTitle', 1, M, 0.646, 0.932, 0.154, { font: T.font, sizePt: 20, color: '#ffffff' }, 'Subtitle');
+    ph('subTitle', 1, M, 0.646, 0.932, 0.154, { font: T.font, sizePt: 20, color: T.surface }, 'Subtitle');
   } else if (name === 'SECTION_HEADER' || name === 'MAIN_POINT') {
     if (name === 'SECTION_HEADER') stripes(STRIPES, 1);
     ph('title', null, 0.0533, 0.2537, 0.62, 0.6, { font: T.font, sizePt: 44, color: titleInk }, name === 'MAIN_POINT' ? 'One big statement' : 'Section header', 'ctr');
@@ -1502,13 +1502,13 @@ function galleryLayout(name, dark, T, logos, W, H, footerText, pageNumbers, bran
     ph('body', 1, 0.22, 0.1455, 0.56, 0.7011, { font: T.font, sizePt: 18, color: ink }, 'A narrow, readable measure');
   } else if (name === 'SECTION_TITLE_AND_DESCRIPTION') {
     els.push({ t: 'rect', x: 0, y: 0, w: px(0.3314), h: H, fill: T.ink });
-    ph('title', null, M, 0.0342, 0.267, 0.3144, { font: T.font, sizePt: 28, color: '#ffffff' }, 'Section title', 'b');
-    ph('body', 1, M, 0.3768, 0.2792, 0.4632, { font: T.font, sizePt: 15, color: '#ffffff' }, 'Description');
+    ph('title', null, M, 0.0342, 0.267, 0.3144, { font: T.font, sizePt: 28, color: T.surface }, 'Section title', 'b');
+    ph('body', 1, M, 0.3768, 0.2792, 0.4632, { font: T.font, sizePt: 15, color: T.surface }, 'Description');
   } else if (name === 'CAPTION_ONLY') {
-    ph('title', null, M, 0.8, 0.9318, 0.14, { font: T.font, sizePt: 26, color: '#ffffff' }, 'Caption');
+    ph('title', null, M, 0.8, 0.9318, 0.14, { font: T.font, sizePt: 26, color: T.surface }, 'Caption');
   } else if (name === 'BIG_NUMBER') {
     stripes(NUM_STRIPES, 1); stripes(NUM_STRIPES, -1);
-    ph('title', null, 0.225, 0.255, 0.563, 0.382, { font: T.font, sizePt: 84, color: dark ? '#ffffff' : T.green, align: 'ctr' }, 'xx%', 'ctr');
+    ph('title', null, 0.225, 0.255, 0.563, 0.382, { font: T.font, sizePt: 84, color: dark ? T.surface : T.green, align: 'ctr' }, 'xx%', 'ctr');
     ph('body', 1, 0.225, 0.618, 0.563, 0.131, { font: T.font, sizePt: 18, color: ink, align: 'ctr' }, 'What the number means');
   }
   return { name: dark ? name + '_DARK' : name, bg: bg, elements: els, placeholders: phs };

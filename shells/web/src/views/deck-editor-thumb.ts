@@ -27,3 +27,41 @@ export function designedThumbFace(live: HTMLElement | null, layout: string): HTM
   }
   return face;
 }
+
+/**
+ * The colours slide `i` was painted with, read from the `--bg` and `--ink` on its live node,
+ * so a drawn thumbnail matches the scheme the design system gave. Null when nothing has been
+ * painted yet, or where custom properties are not computed.
+ */
+export function renderedColors(canvasEl: HTMLElement, i: number): { bg: string; ink: string } | null {
+  try {
+    const view = document.defaultView;
+    const el = canvasEl.querySelector<HTMLElement>('.sl-slide--' + i);
+    if (!el || !view?.getComputedStyle) return null;
+    const cs = view.getComputedStyle(el);
+    const bg = cs.getPropertyValue('--bg').trim();
+    const ink = cs.getPropertyValue('--ink').trim();
+    return bg ? { bg, ink: ink || '#ffffff' } : null;
+  } catch { return null; }
+}
+
+/**
+ * Take the strip's pictures again when the canvas has new content: the tool paints after the
+ * strip is built. Only a picture that changed is swapped, which leaves the buttons, the
+ * scroll position and the focus alone. Returns the way to stop.
+ */
+export function keepFacesCurrent(canvasEl: HTMLElement, strip: HTMLElement, draw: () => HTMLElement[]): () => void {
+  let due: ReturnType<typeof setTimeout> | undefined;
+  let stopped = false;
+  const refresh = (): void => {
+    if (stopped || !strip.isConnected) return;
+    const shown = strip.querySelectorAll<HTMLElement>('.deck-thumb__slide');
+    draw().forEach((face, i) => { if (shown[i] && shown[i].outerHTML !== face.outerHTML) shown[i].replaceWith(face); });
+  };
+  const soon = (): void => { clearTimeout(due); due = setTimeout(refresh, 200); };
+  const observer = typeof MutationObserver === 'undefined' ? null : new MutationObserver(soon);
+  observer?.observe(canvasEl, { childList: true, subtree: true });
+  // A font that arrives late refits the words without adding or removing anything.
+  void document.fonts?.ready?.then(() => { if (!stopped) soon(); });
+  return () => { stopped = true; observer?.disconnect(); clearTimeout(due); };
+}

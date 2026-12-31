@@ -9,7 +9,7 @@
   "inputs.size.options.square": "1:1 · 1080 × 1080",
   "inputs.size.options.story": "9:16 · 1080 × 1920",
   "inputs.transition.label": "トランジション",
-  "inputs.transition.help": "ルックに合わせると、色がスライドからスライドへ移動し、文字が順番に現れます。動画と GIF はすべての動きを再生します。PowerPoint にはフェードと順次表示が入り、PDF は静止したままです。",
+  "inputs.transition.help": "ルックに合わせると、色がスライドからスライドへ移動し、文字が順番に現れます。動画と GIF はすべての動きを再生します。PowerPoint には Morph と順次表示が入り、PDF は静止したままです。",
   "inputs.transition.section": "アニメーション",
   "inputs.transition.options.none": "なし(静止画)",
   "inputs.transition.options.cut": "カット",

@@ -29,7 +29,7 @@ import {
   snapMove, snapAngle, normDragRect,
 } from './free-canvas-math.ts';
 import type { Box, BoxFieldConfig, HandleName, AlignEdge, Axis, ZOp, AABB, Rect } from './free-canvas-math.ts';
-import { designedThumbFace } from './deck-editor-thumb.ts';
+import { designedThumbFace, keepFacesCurrent, renderedColors } from './deck-editor-thumb.ts';
 import { icon } from '../lib/icons.ts';
 import type { IconName } from '../lib/icons.ts';
 import { mountColorField } from '../components/color-field.ts';
@@ -947,7 +947,7 @@ function editRegions(slideEl: HTMLElement): { regions: HTMLElement[]; injected: 
     (c): c is HTMLElement => c instanceof HTMLElement && (c.classList.contains('sl-head') || c.classList.contains('sl-body')),
   );
   if (found.length) return { regions: found, injected: null };
-  // A slide drawn by one of Deck's looks names its own title and body, wherever they sit.
+  // A slide drawn by one of Deck's looks marks its title and body with data-edit.
   const named = [...slideEl.querySelectorAll<HTMLElement>('[data-edit]')];
   if (named.length) return { regions: named, injected: null };
   const body = document.createElement('div');
@@ -2061,7 +2061,7 @@ export function initDeckEditor(opts: InitDeckEditorOpts): DeckEditorHandle {
   // Layout-mode counterpart of pickBoxImage: click a slot on the canvas → the picker → set the
   // slide's matching media field. The clicked slot's position among its `.sl-slot` siblings maps
   // to SLOTS_FOR[layout][i] (the same order the hook renders them), so it works for any layout.
-  // A slide of a look names the field on the picture itself (`data-slot`).
+  // In a designed slide the picture carries its field in `data-slot`.
   async function pickSlot(slotEl: HTMLElement): Promise<void> {
     const pick = opts.host?.assets?.pick;
     if (typeof pick !== 'function') return;
@@ -2351,26 +2351,16 @@ export function initDeckEditor(opts: InitDeckEditorOpts): DeckEditorHandle {
     return Math.round(Math.max(44, Math.min(150, 66 * aspect)));
   };
 
-  // The exact colours the hook rendered slide `i` with - its inlined `--bg`/`--ink` custom
-  // props on the live `.sl-slide--i` node - so a thumbnail matches the brand-derived scheme
-  // (e.g. SUSE green accent) instead of the static approximation. Null when unavailable
-  // (not yet painted, or a headless/jsdom env where custom props don't compute).
-  const readRenderedColors = (i: number): { bg: string; ink: string } | null => {
-    try {
-      const view = document.defaultView;
-      const el = opts.canvasEl.querySelector<HTMLElement>('.sl-slide--' + i);
-      if (!el || !view?.getComputedStyle) return null;
-      const cs = view.getComputedStyle(el);
-      const bg = cs.getPropertyValue('--bg').trim();
-      const ink = cs.getPropertyValue('--ink').trim();
-      return bg ? { bg, ink: ink || '#ffffff' } : null;
-    } catch { return null; }
-  };
+  // The picture of slide `i`: a copy of the designed slide on the canvas, or a small drawing
+  // of its layout, theme colour, text and images in the colours the canvas painted.
+  const thumbFace = (slide: ReturnType<typeof readDeck>[number], i: number): HTMLElement =>
+    designedThumbFace(opts.canvasEl.querySelector<HTMLElement>('.sl-slide--' + i), clampLayout(slide.layout))
+      ?? buildThumbFace(slide, String(runtime.getModel().find(m => m.id === 'theme')?.value ?? 'auto') || 'auto', renderedColors(opts.canvasEl, i));
+  const stopFaces = keepFacesCurrent(opts.canvasEl, stripScroll, () => readDeck().map(thumbFace));
 
   function renderStrip(): void {
     const deck = readDeck();
     const active = activeIndex();
-    const deckTheme = String(runtime.getModel().find(i => i.id === 'theme')?.value ?? 'auto') || 'auto';
     const prevScroll = stripScroll.scrollLeft;
     const w = thumbWidth();
     stripScroll.textContent = '';
@@ -2391,10 +2381,7 @@ export function initDeckEditor(opts: InitDeckEditorOpts): DeckEditorHandle {
       thumb.tabIndex = i === active ? 0 : -1;
       thumb.style.width = w + 'px';
 
-      // A faithful mini-render of the slide (layout + theme colour + text + images), tinted with
-      // the ACTUAL rendered slide colours where we can read them off the live canvas.
-      const face = designedThumbFace(opts.canvasEl.querySelector<HTMLElement>('.sl-slide--' + i), clampLayout(slide.layout))
-        ?? buildThumbFace(slide, deckTheme, readRenderedColors(i));
+      const face = thumbFace(slide, i);
 
       const num = document.createElement('span');
       num.className = 'deck-thumb__num';
@@ -2676,6 +2663,7 @@ export function initDeckEditor(opts: InitDeckEditorOpts): DeckEditorHandle {
       clearInspFields();
       try { unsubscribe(); } catch { /* already gone */ }
       try { stageRO?.disconnect(); } catch { /* already gone */ }
+      stopFaces();
       // Release the reserved stage bands so a non-deck tool mounted next fits the whole stage.
       stageEl.style.removeProperty('--stage-reserve-top');
       stageEl.style.removeProperty('--stage-reserve-bottom');

@@ -9,7 +9,7 @@
   "inputs.size.options.square": "1:1 · 1080 × 1080",
   "inputs.size.options.story": "9:16 · 1080 × 1920",
   "inputs.transition.label": "Peralihan",
-  "inputs.transition.help": "Ikut gaya, warna bergerak dari slaid ke slaid dan perkataan muncul mengikut urutan. Video dan GIF menunjukkan semua gerakan. PowerPoint mendapat pudaran dan kemunculan berperingkat, manakala PDF kekal pegun.",
+  "inputs.transition.help": "Ikut gaya, warna bergerak dari slaid ke slaid dan perkataan muncul mengikut urutan. Video dan GIF menunjukkan semua gerakan. PowerPoint mendapat Morph dan kemunculan berperingkat, manakala PDF kekal pegun.",
   "inputs.transition.section": "Animasi",
   "inputs.transition.options.none": "Tiada (statik)",
   "inputs.transition.options.cut": "Potong",

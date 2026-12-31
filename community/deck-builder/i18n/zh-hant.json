@@ -9,7 +9,7 @@
   "inputs.size.options.square": "1:1 · 1080 × 1080",
   "inputs.size.options.story": "9:16 · 1080 × 1920",
   "inputs.transition.label": "轉場",
-  "inputs.transition.help": "隨風格時，顏色會從一張投影片移動到下一張，文字依序出現。影片和 GIF 呈現全部動態。PowerPoint 帶有淡入和逐項出現，PDF 保持靜止。",
+  "inputs.transition.help": "隨風格時，顏色會從一張投影片移動到下一張，文字依序出現。影片和 GIF 呈現全部動態。PowerPoint 帶有 Morph 和逐項出現，PDF 保持靜止。",
   "inputs.transition.section": "動畫",
   "inputs.transition.options.none": "無(靜態)",
   "inputs.transition.options.cut": "直接切換",

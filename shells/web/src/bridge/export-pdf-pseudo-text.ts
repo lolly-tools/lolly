@@ -18,7 +18,7 @@ import { drawSvgPathToPdf, pdfRoundedRect } from './export-pdf-vector.ts';
 import { _host, fontMetricsPx } from './export-shared.ts';
 import { pseudoDescriptor } from './export-svg-walker.ts';
 import { resolveExportFont, extendsChain } from './font-fill.ts';
-import { canVectoriseText, textBaselineY } from './text-svg.ts';
+import { canVectoriseText, letterSpacingPx, textBaselineY } from './text-svg.ts';
 import { originNow, type Origin } from './export-origin.ts';
 import { isUnregisteredAskedFace, shouldUsePageFaceForNoFile } from './export-page-face.ts';
 
@@ -117,7 +117,8 @@ export async function pdfPseudoContent(pdf: PdfDoc, el: Element, rootRect: Origi
         if (!pageFacePicture) notePicturedText(pdf, ds.text);
         recordTextEmission(pdfTextReport(pdf), ds.ps.fontFamily, 'pictured', pageFacePicture ? { reportWhy: 'no-file' } : undefined);
       } else {
-        pdf.text(ds.text, x, baselinePt, { baseline: 'alphabetic' });
+        const spacing = letterSpacingPx(ds.ps.letterSpacing) * cssToPt;
+        pdf.text(ds.text, x, baselinePt, { baseline: 'alphabetic', ...(spacing ? { spacing } : {}) });
         recordTextEmission(pdfTextReport(pdf), ds.ps.fontFamily, pdf.textFontIsEmbedded() ? 'embedded' : 'live', { face: { family: liveFamily } });
       }
     }

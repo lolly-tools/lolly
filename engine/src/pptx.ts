@@ -50,6 +50,8 @@ export interface PptxRun {
   /** Baseline shift: `'sup'` (`30000`), `'sub'` (`-25000`), or a DrawingML percentage
    *  in 1/1000ths of a percent (`-100000` to `100000`). Omitted = normal baseline. */
   baseline?: number | 'sup' | 'sub';
+  /** Space added after every character, in points. Negative tightens. Omitted = none. */
+  spacingPt?: number;
 }
 /** A paragraph. `align`/`runs` are the original contract; the rest are additive rich-text
  *  controls (bullets, indent level, spacing) and are all optional. A bare
@@ -96,6 +98,8 @@ export interface PptxText {
   ph?: { type: PptxPhType; idx?: number };
   /** Native animation (plans/175 WP-E) - see PptxAnim below. */
   anim?: PptxAnim;
+  /** The words stay on the lines they were given, however wide the reader's font draws them. */
+  nowrap?: boolean;
 }
 /** A picture. `media` is the index (into the slide's media[]) of the raster blip;
  *  `svg`, when set, is the index of an .svg part embedded via svgBlip (media is then
@@ -468,7 +472,8 @@ function runXml(run: PptxRun): string {
         ? clampInt(run.baseline, -100000, 100000)
         : undefined;
   const baseline = baselineVal !== undefined ? ` baseline="${baselineVal}"` : '';
-  const attrs = `lang="en-US" sz="${clampInt(run.sizePt * 100, 100, 400000)}" b="${run.bold ? 1 : 0}" i="${run.italic ? 1 : 0}"${u}${strike}${baseline} dirty="0"`;
+  const spc = run.spacingPt && Number.isFinite(run.spacingPt) ? ` spc="${clampInt(run.spacingPt * 100, -400000, 400000)}"` : '';
+  const attrs = `lang="en-US" sz="${clampInt(run.sizePt * 100, 100, 400000)}" b="${run.bold ? 1 : 0}" i="${run.italic ? 1 : 0}"${u}${strike}${spc}${baseline} dirty="0"`;
   const fill = run.color ? `<a:solidFill>${clr(run.color, run.alpha)}</a:solidFill>` : '';
   const font = faceXml(run.font);
   // hlinkClick sits after latin/ea/cs in CT_TextCharacterProperties; the ppaction marks it an
@@ -534,7 +539,7 @@ function phXml(ph: { type: string; idx?: number } | undefined): string {
 function textXml(t: PptxText, id: number): string {
   // noAutofit keeps the box at its authored geometry (matches the DOM box) so text
   // sits where the layout put it. spAutoFit grew boxes and overlapped neighbours.
-  const body = `<a:bodyPr wrap="square" anchor="${t.anchor ?? 't'}" lIns="0" tIns="0" rIns="0" bIns="0"><a:noAutofit/></a:bodyPr>`;
+  const body = `<a:bodyPr wrap="${t.nowrap ? 'none' : 'square'}" anchor="${t.anchor ?? 't'}" lIns="0" tIns="0" rIns="0" bIns="0"><a:noAutofit/></a:bodyPr>`;
   const paras = t.paras.length ? t.paras.map(paraXml).join('') : '<a:p/>';
   // A ph-bound shape is a real placeholder, not a text box: spLocks noGrp + the ph in
   // nvPr (template convention), while keeping its own xfrm (see PptxText.ph).

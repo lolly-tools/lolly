@@ -9,7 +9,7 @@
   "inputs.size.options.square": "1:1 · 1080 × 1080",
   "inputs.size.options.story": "9:16 · 1080 × 1920",
   "inputs.transition.label": "Overgang",
-  "inputs.transition.help": "Med stilen flytter fargene seg fra lysbilde til lysbilde, og ordene kommer i rekkefølge. Video og GIF viser hele bevegelsen. PowerPoint får overtoninger og trinnvis visning, og en PDF står stille.",
+  "inputs.transition.help": "Med stilen flytter fargene seg fra lysbilde til lysbilde, og ordene kommer i rekkefølge. Video og GIF viser hele bevegelsen. PowerPoint får Morph og trinnvis visning, og en PDF står stille.",
   "inputs.transition.section": "Animasjon",
   "inputs.transition.options.none": "Ingen (statisk)",
   "inputs.transition.options.cut": "Kutt",

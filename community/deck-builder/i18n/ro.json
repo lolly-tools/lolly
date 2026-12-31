@@ -9,7 +9,7 @@
   "inputs.size.options.square": "1:1 · 1080 × 1080",
   "inputs.size.options.story": "9:16 · 1080 × 1920",
   "inputs.transition.label": "Tranziție",
-  "inputs.transition.help": "Cu stilul, culorile trec de la un diapozitiv la altul, iar cuvintele apar pe rând. Video și GIF arată toată mișcarea. PowerPoint primește estompări și apariții succesive, iar un PDF rămâne nemișcat.",
+  "inputs.transition.help": "Cu stilul, culorile trec de la un diapozitiv la altul, iar cuvintele apar pe rând. Video și GIF arată toată mișcarea. PowerPoint primește Morph și apariții succesive, iar un PDF rămâne nemișcat.",
   "inputs.transition.section": "Animație",
   "inputs.transition.options.none": "Niciunul (static)",
   "inputs.transition.options.cut": "Tăiere",

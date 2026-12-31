@@ -9,7 +9,7 @@
   "inputs.size.options.square": "1:1 · 1080 × 1080",
   "inputs.size.options.story": "9:16 · 1080 × 1920",
   "inputs.transition.label": "ट्रांज़िशन",
-  "inputs.transition.help": "रूप के साथ रंग एक स्लाइड से दूसरी पर जाते हैं और शब्द क्रम से आते हैं। वीडियो और GIF पूरी गति दिखाते हैं। PowerPoint को फ़ेड और क्रम से आना मिलता है, और PDF स्थिर रहता है।",
+  "inputs.transition.help": "रूप के साथ रंग एक स्लाइड से दूसरी पर जाते हैं और शब्द क्रम से आते हैं। वीडियो और GIF पूरी गति दिखाते हैं। PowerPoint को Morph और क्रम से आना मिलता है, और PDF स्थिर रहता है।",
   "inputs.transition.section": "एनिमेशन",
   "inputs.transition.options.none": "कोई नहीं (स्थिर)",
   "inputs.transition.options.cut": "कट",

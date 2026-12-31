@@ -118,7 +118,7 @@
       "type": "select",
       "default": "none",
       "section": "Animation",
-      "help": "With the look, colours travel from slide to slide and the words arrive in order. Video and GIF show all of the motion. PowerPoint gets fades and builds, and a PDF stays still.",
+      "help": "With the look, colours travel from slide to slide and the words arrive in order. Video and GIF show all of the motion. PowerPoint gets Morph and builds, and a PDF stays still.",
       "options": [
         {
           "value": "none",

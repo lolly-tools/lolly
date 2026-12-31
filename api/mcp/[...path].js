@@ -6782,7 +6782,7 @@ var ENGINE_VERSION;
 var init_version = __esm({
   "engine/src/version.ts"() {
     "use strict";
-    ENGINE_VERSION = "1.413.0";
+    ENGINE_VERSION = "1.414.0";
   }
 });
 
@@ -106724,7 +106724,7 @@ function geomXml(radius, cx2 = 0, cy3 = 0, geom2) {
   return `<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>`;
 }
 function rectXml(r5, id5) {
-  return `<p:sp><p:nvSpPr><p:cNvPr id="${id5}" name="rect${id5}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr>${xfrmXml(r5)}${geomXml(r5.radius, r5.cx, r5.cy, r5.geom)}${fillXml(r5.fill)}${lineXml(r5.line)}</p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p/></p:txBody></p:sp>`;
+  return `<p:sp><p:nvSpPr><p:cNvPr id="${id5}" name="${xmlEsc3(r5.name ?? `rect${id5}`)}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr>${xfrmXml(r5)}${geomXml(r5.radius, r5.cx, r5.cy, r5.geom)}${fillXml(r5.fill)}${lineXml(r5.line)}</p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p/></p:txBody></p:sp>`;
 }
 function custGeomXml(shape) {
   const w = Math.max(1, Math.round(shape.cx));
@@ -106758,7 +106758,8 @@ function runXml(run4) {
   const strike = run4.strike ? ' strike="sngStrike"' : "";
   const baselineVal = run4.baseline === "sup" ? 3e4 : run4.baseline === "sub" ? -25e3 : typeof run4.baseline === "number" && Number.isFinite(run4.baseline) && run4.baseline !== 0 ? clampInt3(run4.baseline, -1e5, 1e5) : void 0;
   const baseline = baselineVal !== void 0 ? ` baseline="${baselineVal}"` : "";
-  const attrs = `lang="en-US" sz="${clampInt3(run4.sizePt * 100, 100, 4e5)}" b="${run4.bold ? 1 : 0}" i="${run4.italic ? 1 : 0}"${u}${strike}${baseline} dirty="0"`;
+  const spc = run4.spacingPt && Number.isFinite(run4.spacingPt) ? ` spc="${clampInt3(run4.spacingPt * 100, -4e5, 4e5)}"` : "";
+  const attrs = `lang="en-US" sz="${clampInt3(run4.sizePt * 100, 100, 4e5)}" b="${run4.bold ? 1 : 0}" i="${run4.italic ? 1 : 0}"${u}${strike}${spc}${baseline} dirty="0"`;
   const fill2 = run4.color ? `<a:solidFill>${clr(run4.color, run4.alpha)}</a:solidFill>` : "";
   const font = faceXml(run4.font);
   const rid = run4.linkSlide != null && slideLinkRid ? slideLinkRid(run4.linkSlide) : void 0;
@@ -106800,7 +106801,7 @@ function phXml(ph) {
   return `<p:ph type="${ph.type}"${idx}/>`;
 }
 function textXml(t, id5) {
-  const body = `<a:bodyPr wrap="square" anchor="${t.anchor ?? "t"}" lIns="0" tIns="0" rIns="0" bIns="0"><a:noAutofit/></a:bodyPr>`;
+  const body = `<a:bodyPr wrap="${t.nowrap ? "none" : "square"}" anchor="${t.anchor ?? "t"}" lIns="0" tIns="0" rIns="0" bIns="0"><a:noAutofit/></a:bodyPr>`;
   const paras = t.paras.length ? t.paras.map(paraXml).join("") : "<a:p/>";
   const ph = phXml(t.ph);
   const nv = ph ? `<p:nvSpPr><p:cNvPr id="${id5}" name="text${id5}"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr>${ph}</p:nvPr></p:nvSpPr>` : `<p:nvSpPr><p:cNvPr id="${id5}" name="text${id5}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr>`;
@@ -107030,6 +107031,10 @@ function transitionXml(slide) {
   const spd = kind ? ` spd="${ms > 0 && ms < 500 ? "fast" : ms > 1e3 ? "slow" : "med"}"` : "";
   const adv = advTm != null ? ` advTm="${advTm}"` : "";
   const inner = !kind ? "" : kind === "push" ? `<p:push dir="${tr.dir === "r" || tr.dir === "u" || tr.dir === "d" ? tr.dir : "l"}"/>` : "<p:fade/>";
+  if (kind === "morph") {
+    const slow = ` spd="slow"${adv}`;
+    return `<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><mc:Choice xmlns:p159="http://schemas.microsoft.com/office/powerpoint/2015/09/main" Requires="p159"><p:transition${slow}><p159:morph option="byObject"/></p:transition></mc:Choice><mc:Fallback><p:transition${slow}><p:fade/></p:transition></mc:Fallback></mc:AlternateContent>`;
+  }
   return inner ? `<p:transition${spd}${adv}>${inner}</p:transition>` : `<p:transition${adv}/>`;
 }
 function slideXml(slide, emuW, emuH) {
@@ -186137,6 +186142,9 @@ function deckTransition(v, notes) {
       return { kind: "fade" };
     case "slide":
       return { kind: "push", dir: "l" };
+    // The pages name the shapes that carry over (`data-pptx-name="!!…"`), which is all Morph needs.
+    case "match":
+      return { kind: "morph" };
     case "morph":
       drop("the Morph transition \u2192 a fade (a PowerPoint Morph needs matched shape ids the deck cannot declare)");
       return { kind: "fade" };

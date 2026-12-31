@@ -32,7 +32,7 @@ dom.window.HTMLDialogElement.prototype.showModal = function () { this.open = tru
 dom.window.HTMLDialogElement.prototype.close = function () { this.open = false; this.dispatchEvent(new W.Event('close')); };
 // `window` + getComputedStyle are needed because the inspector mounts the app's real colour
 // picker (color-field.ts), which wires window listeners and reads computed styles on mount.
-for (const k of ['window', 'document', 'Element', 'HTMLElement', 'HTMLDialogElement', 'KeyboardEvent', 'Event', 'MouseEvent', 'Node', 'getComputedStyle']) {
+for (const k of ['window', 'document', 'Element', 'HTMLElement', 'HTMLDialogElement', 'KeyboardEvent', 'Event', 'MouseEvent', 'MutationObserver', 'Node', 'getComputedStyle']) {
   (globalThis as Record<string, unknown>)[k] = (dom.window as unknown as Record<string, unknown>)[k];
 }
 const click = (el: Element): void => { el.dispatchEvent(new W.Event('click', { bubbles: true })); };
@@ -442,6 +442,19 @@ test('the filmstrip copies a designed slide and leaves the editing marks behind'
   assert.match(face.textContent!, /It works/);
   injectSlide(host, 0, 'Plain');
   assert.equal(designedThumbFace(host.querySelector<HTMLElement>('.sl-slide'), 'title'), null);
+});
+
+test('the filmstrip takes its pictures again once the canvas has painted, and keeps its buttons', async () => {
+  const { stageEl, handle } = mountFixture([{ content: '# One', layout: 'quote' }, { content: '# Two' }]);
+  const button = stageEl.querySelector<HTMLElement>('.deck-thumb')!;
+  assert.equal(button.querySelector('.deck-thumb__slide--drawn'), null, 'nothing has been painted yet');
+  const host = document.createElement('div');
+  injectDesigned(host);
+  document.getElementById('tool-canvas')!.appendChild(host);
+  await new Promise(r => setTimeout(r, 350));
+  assert.match(button.querySelector('.deck-thumb__slide--drawn')?.textContent ?? '', /It works/);
+  assert.equal(stageEl.querySelector('.deck-thumb'), button, 'the button is the same one');
+  handle.destroy();
 });
 
 // ── step 6: per-slide free-canvas ───────────────────────────────────────────────

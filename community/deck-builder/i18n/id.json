@@ -9,7 +9,7 @@
   "inputs.size.options.square": "1:1 · 1080 × 1080",
   "inputs.size.options.story": "9:16 · 1080 × 1920",
   "inputs.transition.label": "Transisi",
-  "inputs.transition.help": "Sesuai gaya, warna berpindah dari slide ke slide dan kata-kata muncul berurutan. Video dan GIF menampilkan seluruh gerakan. PowerPoint mendapat efek pudar dan kemunculan bertahap, sedangkan PDF tetap diam.",
+  "inputs.transition.help": "Sesuai gaya, warna berpindah dari slide ke slide dan kata-kata muncul berurutan. Video dan GIF menampilkan seluruh gerakan. PowerPoint mendapat Morph dan kemunculan bertahap, sedangkan PDF tetap diam.",
   "inputs.transition.section": "Animasi",
   "inputs.transition.options.none": "Tidak ada (statis)",
   "inputs.transition.options.cut": "Potong",

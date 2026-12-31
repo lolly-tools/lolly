@@ -9,7 +9,7 @@
   "inputs.size.options.square": "1:1 · 1080 × 1080",
   "inputs.size.options.story": "9:16 · 1080 × 1920",
   "inputs.transition.label": "ট্রানজিশন",
-  "inputs.transition.help": "রূপের সঙ্গে রং এক স্লাইড থেকে পরের স্লাইডে যায় এবং শব্দগুলো ক্রমে আসে। ভিডিও ও GIF পুরো গতি দেখায়। PowerPoint পায় ফেড ও ধাপে ধাপে আসা, আর PDF স্থির থাকে।",
+  "inputs.transition.help": "রূপের সঙ্গে রং এক স্লাইড থেকে পরের স্লাইডে যায় এবং শব্দগুলো ক্রমে আসে। ভিডিও ও GIF পুরো গতি দেখায়। PowerPoint পায় Morph ও ধাপে ধাপে আসা, আর PDF স্থির থাকে।",
   "inputs.transition.section": "অ্যানিমেশন",
   "inputs.transition.options.none": "কোনোটি না (স্ট্যাটিক)",
   "inputs.transition.options.cut": "কাট",
