@@ -19,8 +19,8 @@
  *
  *   PNG   rgba8 -> fromU8Srgb -> hdrViewTransform -> pqEncodeFrame -> pqToU16
  *               -> packPng(depth 16, cICP 9/16/0/1, pHYs) -> iTXt -> iCCP
- *   JPEG  rgba8 -> (marks, in the delivered SDR space) -> encodeJpeg  == base
- *               -> fromU8Srgb -> hdrViewTransform -> computeGainMap
+ *   JPEG  rgba8 -> onPaper -> (marks, in the delivered SDR space) -> encodeJpeg == base
+ *               -> fromU8Srgb -> hdrViewTransform -> dimPaper -> computeGainMap
  *               -> encodeJpeg(grey)                                  == map
  *               -> assembleGainMapJpeg (MPF + XMP + ISO 21496-1)
  *
@@ -63,6 +63,7 @@ import type { GainMapOptions, GainMapStats } from '../../../engine/src/gainmap.t
 import { assembleGainMapJpeg } from '../../../engine/src/gainmap-jpeg.ts';
 import { scanJpegSegments } from '../../../engine/src/jpeg-segments.ts';
 import { isImagesAvailable } from './images.ts';
+import { dimPaper, onPaper } from './paper-ground.ts';
 import { hdrTune } from './raster.ts';
 import type { DeepHdrRequest } from './raster.ts';
 
@@ -314,8 +315,10 @@ export async function encodeGainMapJpeg(frame: Rgba8Frame, o: GainMapJpegOpts): 
   }
   const encodeJpeg = o.encodeJpeg ?? sharpJpegEncoder(o.quality ?? JPEG_QUALITY);
 
-  // The delivered SDR pixels: marks first, so base and map agree.
-  let sdrPixels: Uint8ClampedArray = rgba;
+  // The delivered SDR pixels: paper under what is clear, because JPEG has no
+  // transparency, then the marks, so base and map agree.
+  let sdrPixels = onPaper(rgba);
+  const paperShows = sdrPixels !== rgba;
   if (o.imprint) {
     const marked = embedWatermark(sdrPixels, {
       width, height,
@@ -340,6 +343,7 @@ export async function encodeGainMapJpeg(frame: Rgba8Frame, o: GainMapJpegOpts): 
   // The gain map: log2(HDR / SDR), computed in the engine's float pipeline.
   const sdrFrame = fromU8Srgb(sdrPixels, width, height);
   const hdrFrame = hdrViewTransform(sdrFrame, o.hdr);
+  if (paperShows) dimPaper(hdrFrame, sdrFrame, rgba, own => hdrViewTransform(own, o.hdr));
   const gm = computeGainMap(sdrFrame, hdrFrame, o.gainMap ?? {});
   // NO USABLE BOOST means NO GAIN MAP. A fitted max of about zero would serialise
   // hdrCapacityMin == hdrCapacityMax, a range the Adobe spec forbids and that

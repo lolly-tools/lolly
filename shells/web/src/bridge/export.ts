@@ -92,6 +92,7 @@ import { renderSvgFromHtml, withEntrancesHeld, stripCommentNodes, inlineBlobUrls
 import { designOpsSvg, renderDesignOpsPdf } from './export-design-ops.ts';
 import { finishPng, durableEmbedCanvas } from './export-raster-finish.ts';
 import { rasterStyle, coverRasterStyle } from './export-raster-style.ts';
+import { PAPER, PQ_PAPER, layGround, opaqueGround } from './export-backdrop.ts';
 import { DESIGN_STILL_RASTER_FORMATS, designExportRouteFields } from '../../../../engine/src/design-export-route.ts';
 import { outlineSvgTextRuns } from './export-svg-text-runs.ts';
 import { buildLinearGradientEl, buildRadialGradientEl } from './export-gradients.ts';
@@ -913,8 +914,10 @@ async function renderRaster(node: Element, format: string, opts: ExportOpts): Pr
     // HDR (opt-in, ?hdr=): PQ-encode the pixels + tag the container Rec.2100-PQ.
     // Needs canvas pixels, so it forces the canvas path (like imprint/durable).
     const hdrOn = !!opts.hdr && (format === 'png' || format === 'jpeg');
+    // Every JPEG needs them too: it is given a ground before it is encoded (below).
+    const needsPixels = format === 'jpeg' || opts.imprint || opts.durable || hdrOn;
     let blob: Blob;
-    if (opts.imprint || opts.durable || hdrOn) {
+    if (needsPixels) {
       // Pixel-watermark path: rasterise to a canvas so we can perturb the pixels
       // before encoding, then encode with the same quality the dataURL path uses.
       // Also the durable-embed path, which likewise needs canvas pixels.
@@ -946,15 +949,18 @@ async function renderRaster(node: Element, format: string, opts: ExportOpts): Pr
       // HDR first: the PQ transform is the base encoding, so any provenance mark
       // below arrives in the final (PQ) pixel space and embed/detect stay consistent.
       if (hdrOn) hdrCanvas(canvas, opts);
+      // JPEG has no transparency and its encoder paints a clear pixel black, so what the
+      // tool left clear gets white paper. A colour that was asked for is in the capture
+      // already. After the HDR step, which would light the paper up like a lamp; the gain
+      // map above lays the same paper on its own copy (node-shell's paper-ground.ts).
+      if (format === 'jpeg') layGround(canvas, hdrOn ? PQ_PAPER : PAPER);
       // png is lossless → the gentler LOSSLESS_STRENGTH; jpeg keeps the
       // quantization-calibrated DEFAULT_STRENGTH (undefined ⇒ engine default).
       if (opts.imprint) imprintCanvas(canvas, format === 'png' ? LOSSLESS_STRENGTH : undefined);
       await durableEmbedCanvas(canvas, opts);
       blob = await canvasToBlob(canvas, format === 'jpeg' ? 'image/jpeg' : 'image/png', format === 'jpeg' ? (opts.quality ?? JPEG_QUALITY) : undefined);
     } else {
-      const dataUrl = await (format === 'jpeg'
-        ? lib.toJpeg(node, { quality: opts.quality ?? JPEG_QUALITY, ...dtoOpts })
-        : lib.toPng(node, dtoOpts));
+      const dataUrl = await lib.toPng(node, dtoOpts);
       const res = await fetch(dataUrl);
       blob = await res.blob();
     }
@@ -1066,9 +1072,9 @@ async function renderTiff(node: Element, opts: ExportOpts): Promise<Blob> {
 
 // BMP is the raster escape hatch - the uncompressed Windows Bitmap a legacy
 // Windows / embedded / clipboard consumer accepts when it can't read a PNG. Same
-// dom-to-image → imprint → getImageData path as renderTiff, but encodeBmp takes the
-// straight RGBA directly and auto-picks 24-bit BGR (opaque) or 32-bit BGRA (any
-// translucency), so alpha is preserved rather than flattened. Uncompressed BI_RGB is
+// dom-to-image → imprint → getImageData path as renderTiff, and white under what is
+// clear, as there: a BMP has room for alpha, but browsers and macOS pass over that byte
+// and show a clear pixel black, so the picture goes out opaque. Uncompressed BI_RGB is
 // lossless, so the Imprint is a straight round-trip of what embedWatermark wrote (the
 // gentle LOSSLESS_STRENGTH, as with TIFF). BMP has no wide-gamut profile and no
 // metadata box, so HDR is not offered and C2PA cannot ride it - the in-pixel Imprint
@@ -1086,11 +1092,11 @@ async function renderBmp(node: Element, opts: ExportOpts): Promise<Blob> {
   } finally {
     restore(); endFrameClock(fc);
   }
+  layGround(canvas, PAPER);
   if (opts.imprint) imprintCanvas(canvas, LOSSLESS_STRENGTH);
   await durableEmbedCanvas(canvas, opts);
   const W = canvas.width, H = canvas.height;
-  const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
-  const rgba = ctx.getImageData(0, 0, W, H).data;       // sRGB, straight (un-premultiplied)
+  const rgba = canvas.getContext('2d', { willReadFrequently: true })!.getImageData(0, 0, W, H).data;   // sRGB, opaque
   const bmp = encodeBmp(new Uint8Array(rgba.buffer, rgba.byteOffset, rgba.byteLength), W, H);
   return new Blob([bmp as BlobPart], { type: 'image/bmp' });
 }
@@ -4582,8 +4588,7 @@ export const renderVideo = holdingPage(async (page: PageHold, node: Element, opt
   // background if it's a real colour, else white. transparentBg stays the tool default;
   // it just means "transparent where the container supports it" - a tool that paints its
   // own opaque background still wins, since that colour sits on top of this fill.
-  const videoBg = (typeof opts.background === 'string' && opts.background !== 'transparent')
-    ? opts.background : '#ffffff';
+  const videoBg = opaqueGround(opts.background);
   const source  = await (async () => {
     try { return await createFrameSource(node, { ...opts, frameBg: videoBg }); }
     catch (err) { audio?.stop(); throw err; }

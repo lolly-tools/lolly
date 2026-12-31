@@ -15,6 +15,7 @@ import { mp4BeforeWebm, packageFormatChoice } from '../export-package-options.ts
 import { MAX_TIME_S } from '../timeline-math.ts';
 import { canExportLolly } from '../export-share.ts';
 import { jellyActive } from '../../lib/jelly.ts';
+import { statedClipSeconds } from '../../lib/stated-length.ts';
 import { isC2paFmt, isImprintFmt, isPressFmt, isPrintFmt, keepFormat } from './shared.ts';
 import { bindOp, type ActionsCtx } from './context.ts';
 import { SHARE_METER_HTML } from '../../lib/url-budget-gauge.ts';
@@ -83,16 +84,9 @@ export const seqDurationS = (ta: ActionsCtx): number | null => {
  *  so what the panel shows is what the export hook will run to. Before this the
  *  audiogram's hook lengthened the clip to the analysed audio at export time while
  *  the field still read the manifest's 8 s (Andy, 2026-09-03: the duration may
- *  grow, but it has to be seen and settable at export). */
-export const clipDurationS = (ta: ActionsCtx): number | null => {
-  const { canvasEl } = ta;
-  const el = canvasEl?.matches?.('[data-clip-ms]')
-    ? canvasEl
-    : canvasEl?.querySelector<HTMLElement>('[data-clip-ms]');
-  const ms = parseFloat(el?.getAttribute('data-clip-ms') ?? '');
-  if (!Number.isFinite(ms) || ms <= 0) return null;
-  return Math.min(MAX_TIME_S, Math.max(0.1, Math.round(ms / 10) / 100));
-};
+ *  grow, but it has to be seen and settable at export). An export that carries no
+ *  duration, from a link or the command line, reads the same number. */
+export const clipDurationS = (ta: ActionsCtx): number | null => statedClipSeconds(ta.canvasEl);
 /** The bed in-point in seconds a tool stamps on its stage as data-audio-start
  *  (0 when it doesn't, or the value is unusable) - see the export handler. */
 export const stageAudioStart = (ta: ActionsCtx): number => {
