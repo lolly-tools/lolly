@@ -2,17 +2,18 @@
   "version": 1,
   "toolId": "jump",
   "toolVersion": "1.2.2",
-  "toolVersionRange": "1.2.2",
-  "skillRevision": "2",
-  "origin": "generated",
+  "toolVersionRange": "^1.2.2",
+  "skillRevision": "1.0.0",
+  "origin": "authored",
   "references": [
     "reference/inputs.json",
-    "reference/examples.json"
+    "reference/examples.json",
+    "skill/workflow.md"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "e593c72313eaf25f6646b24180ac31f59b2063f4fee966ee01e3819bc95ad508",
-      "bytes": 1858
+      "sha256": "03e04bcb8dafa91c1cf81a335f6461a9c8f83583a3fb15bb0fd502c718c40fa0",
+      "bytes": 2123
     },
     "reference/inputs.json": {
       "sha256": "457476c948dbe329dd744a441094a5cdcdb8c41de160b9a35c98778c8b20b7bd",
@@ -21,6 +22,10 @@
     "reference/examples.json": {
       "sha256": "d963a478e8d5d17a23f0445d2c0b4cf70cc9826828a57f5fdd2a0d02df6f39d6",
       "bytes": 3686
+    },
+    "skill/workflow.md": {
+      "sha256": "0c27f9b03c6679a668a5380768e900d1833d7be2a3cf1308f7da0783086a4304",
+      "bytes": 4379
     }
   }
 }

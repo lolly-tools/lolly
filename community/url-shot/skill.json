@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "toolId": "url-shot",
+  "toolVersionRange": "^0.2.6",
+  "skillRevision": "1.0.0",
+  "references": ["skill/workflow.md"]
+}

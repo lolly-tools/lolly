@@ -1,45 +1,46 @@
 ---
 name: lolly-url-shot
-description: "Operate the Lolly URL Screenshot tool (url-shot) using its declared inputs and supported output formats."
+description: Capture a live web page as a raster image, true vector SVG/PDF, scroll-pan video, or desktop-and-phone comparison using URL Screenshot (url-shot).
 ---
 
-# URL Screenshot
+# URL Screenshot (url-shot)
 
-Tool ID: `url-shot`. Tool version: `0.2.6`. Engine range: `^1.0.0`.
+Use `url-shot` to capture a real rendered web page at a chosen scroll depth,
+zoom, crop, recolor, and custom CSS override. Requires `capabilities:
+["capture"]` and a real browser engine.
 
-Any web page, at any scroll depth, with custom CSS.
+Read [the url-shot workflow](skill/workflow.md) for capture/network limits,
+CLI vs desktop format differences, CSS restrictions, and verification checks.
+Read [the actual input definitions](reference/inputs.json) for all choices and
+defaults.
 
-Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
+## When to use vs siblings
 
-Declared output formats: png, jpg, webp, svg, penpot, pdf, webm, mp4, avif, tiff, gif, svgz, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
+| Need | Tool to choose |
+| --- | --- |
+| Screenshot, vector print, or scroll-pan video of a live URL | `url-shot` |
+| Static social link preview tile (never fetches the URL) | `card` (`kind: "link"`) |
+| Clickable one-link landing page or forwarder | `jump` |
+| Wrap an existing screenshot in a browser, phone, or laptop frame | `frame` |
+| Mark up an existing screenshot with arrows, boxes, or callouts | `annotate` |
 
-Required host APIs: none. Device capabilities: capture.
+Legacy `link-card` is deprecated; prefer `card` with `kind: "link"`.
 
-## Inputs
+## Key rules
 
-| ID | Type | URL alias |
-| --- | --- | --- |
-| url | url |  |
-| scrollDepth | number |  |
-| scrollTo | number |  |
-| zoom | number |  |
-| waitMs | number |  |
-| css | longtext |  |
-| cropTop | number |  |
-| cropRight | number |  |
-| cropBottom | number |  |
-| cropLeft | number |  |
-| recolor | select |  |
-| hue | number |  |
-| tintColor | color |  |
-| compare | select |  |
-| mobileWidth | number |  |
-| mobileHeight | number |  |
-
-Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
-
-## Review
-
-Inspect the rendered result for clipping, readability and fidelity to the supplied content. Recheck the affected output after an edit. Return the editable source or link when the person will continue editing. Do not claim that validation proves visual quality.
-
-A skill supplies guidance only. The connection determines available operations and access. Confirm the tool and document identity before acting; preserve the open document's effective design system. Never infer live layer editing from this manifest.
+- **Browser/capture requirement**: the plain browser web app cannot capture
+  external URLs on its own. Use the desktop app, the browser extension, or the
+  CLI/TUI with scoped Chromium (`lolly install-browser`).
+- Always pass `url` explicitly; the default points to `https://lolly.tools`.
+- **Hosted MCP (`capturePublicOnly`)** blocks non-`http(s)` schemes, embedded
+  credentials, `localhost`, `.local`, `.internal`, and private/loopback/
+  link-local/CGNAT/multicast IP literals. Local CLI permits `localhost`.
+- **CLI (`captureUrl`) supports only `png`, `jpg`, `pdf`, and `svg`.** `webp`,
+  `webm`, `mp4`, `penpot`, `avif`, `tiff`, `gif`, viewport `compare`
+  (`side`/`overlap`), and `scrollTo` video pans require the desktop/extension
+  `beforeExport` path.
+- Custom `css` cannot load external resources (`@import`, `url(...)`, `src(...)`,
+  `image(...)`, `image-set(...)` are refused unless `url()` uses `data:` or
+  `#`).
+- Capture runs only at explicit preview/export time (`beforeExport`), never on
+  input edits or thumbnail generation, with no caching between runs.

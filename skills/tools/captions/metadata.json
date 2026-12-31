@@ -2,17 +2,18 @@
   "version": 1,
   "toolId": "captions",
   "toolVersion": "1.1.1",
-  "toolVersionRange": "1.1.1",
-  "skillRevision": "2",
-  "origin": "generated",
+  "toolVersionRange": "^1.1.1",
+  "skillRevision": "1.0.0",
+  "origin": "authored",
   "references": [
     "reference/inputs.json",
-    "reference/examples.json"
+    "reference/examples.json",
+    "skill/workflow.md"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "bebc84da7c99a09d22282d373e8f2de2fff361ca56babbf10c95a255b819137d",
-      "bytes": 1955
+      "sha256": "d991bd060c56cba65781a5bcdae6cc690a0147b14dda9485f8b5406586a6fffa",
+      "bytes": 1980
     },
     "reference/inputs.json": {
       "sha256": "f7382e5efd4b5553a01f27f27074fe2ba446a4fb47ca7affe8033798c1596627",
@@ -21,6 +22,10 @@
     "reference/examples.json": {
       "sha256": "4c08760b40644bf5523ae05f29e43fb45c11cfce2e9e2ca798d7c1d85be9a39e",
       "bytes": 1164
+    },
+    "skill/workflow.md": {
+      "sha256": "b126f666b78901856206f4beaf0482020f0645a94c37811f8d82648c1bd3974a",
+      "bytes": 3790
     }
   }
 }

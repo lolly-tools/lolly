@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "toolId": "darkroom",
+  "toolVersionRange": "^2.7.0",
+  "skillRevision": "1.0.0",
+  "references": ["skill/workflow.md"]
+}

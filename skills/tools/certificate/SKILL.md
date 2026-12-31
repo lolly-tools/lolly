@@ -18,8 +18,8 @@ language limits, motion rules and roster CSV headers. Read
 ## Key rules
 
 - Set `certKind` (`k`): `completion`, `achievement`, `award`, `appreciation`,
-  or `participation`. Note that `participation` keeps its title and citation in
-  English even when `language` is non-English.
+  or `participation`. All five kinds translate across all 26 non-English
+  languages in `CT_TEXT`.
 - Fill `firstname`, `lastname`, `awardtopic`, and `awarddate` (`YYYY-MM-DD`
   formats in full for the print language; plain strings such as `"Spring 2026"`
   pass through verbatim).

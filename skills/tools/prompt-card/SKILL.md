@@ -1,44 +1,42 @@
 ---
 name: lolly-prompt-card
-description: "Operate the Lolly Prompt Card tool (prompt-card) using its declared inputs and supported output formats."
+description: Typeset dense text or long LLM prompts into one compact, on-device image with auto-fitted columns and token-cost estimates using Prompt Card (prompt-card).
 ---
 
-# Prompt Card
+# Prompt Card (prompt-card)
 
-Tool ID: `prompt-card`. Tool version: `1.2.0`. Engine range: `^1.0.0`.
+Use `prompt-card` to pack a long prompt, checklist, or structured brief into a
+single legible image for multimodal vision models or OCR. Everything runs
+on-device (`privacy: "on-device"`) with zero network calls and no experimental
+watermark.
 
-Typeset a long prompt into one image for a multimodal model - image input is often cheaper than the same words as text tokens.
+Read [the prompt-card workflow](skill/workflow.md) for colliding CLI flags,
+browser vs DOM-less column fitting, token-cost math, and overflow limits. Read
+[the actual input definitions](reference/inputs.json) for all choices and
+defaults.
 
-Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
+## When to use vs siblings
 
-Declared output formats: png, webp, jpg, avif, svg, penpot, pdf, svgz, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
+| Need | Tool to choose |
+| --- | --- |
+| Dense prompt or structured text packed into one image for vision/OCR | `prompt-card` |
+| Syntax-highlighted code inside window chrome, callouts, or typing video | `snippet` |
+| Live offline execution of HTML, CSS, JS, JSX, TS, or TSX | `sandbox` |
+| Polished multi-section one-page memo for human readers | `brief` |
 
-Required host APIs: none. Device capabilities: none.
+## Key rules
 
-This is an on-device utility. File bytes require a separately permitted file route; a share link does not include local uploads.
-
-## Inputs
-
-| ID | Type | URL alias |
-| --- | --- | --- |
-| text | longtext |  |
-| cardStyle | select |  |
-| columns | select |  |
-| fontFamily | select |  |
-| keepLines | boolean |  |
-| lineHeight | number |  |
-| paraGap | number |  |
-| cardTitle | text |  |
-| padding | number |  |
-| width | number |  |
-| height | number |  |
-
-Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
-
-Read [the declared examples](reference/examples.json) for reproducible starting inputs from this tool version.
-
-## Review
-
-Inspect the rendered result for clipping, readability and fidelity to the supplied content. Recheck the affected output after an edit. Return the editable source or link when the person will continue editing. Do not claim that validation proves visual quality.
-
-A skill supplies guidance only. The connection determines available operations and access. Confirm the tool and document identity before acting; preserve the open document's effective design system. Never infer live layer editing from this manifest.
+- **Always set `text` explicitly.** Leaving `text` empty or omitted renders
+  the default sample release-notes editor prompt.
+- On the CLI, **prefix `--input.width=` and `--input.height=`** when setting
+  the tool's `width`/`height` inputs (bare `--width=` / `--height=` collide
+  with reserved export dimensions). Keep both pairs aligned.
+- Pick `cardStyle`: `clean`, `paper`, `terminal`, `editorial` (follow active
+  design-system tokens), or `high-contrast` (fixed `#000000` on `#ffffff` for
+  OCR and vision legibility).
+- `columns: "auto"` refines across 1-4 columns only in a real browser layout;
+  DOM-less SVG renders keep `1` column and an arithmetic size estimate.
+- Font size clamps between **`6 px` and `44 px`** (export pixels). Excess text
+  clips rather than shrinking below `6 px`; verify nothing spills off-page.
+- `keepLines: true` preserves line breaks (`pre-wrap`); set `false` to reflow
+  prose and fit more words.

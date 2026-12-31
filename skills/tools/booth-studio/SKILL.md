@@ -1,78 +1,41 @@
 ---
 name: lolly-booth-studio
-description: "Operate the Lolly Booth tool (booth-studio) using its declared inputs and supported output formats."
+description: Dress a procedural 3D event booth (inline, corner, island or kiosk) with sponsor panel artwork and render stills or turntable clips using Booth (booth-studio).
 ---
 
-# Booth
+# Booth (booth-studio)
 
-Tool ID: `booth-studio`. Tool version: `0.5.0`. Engine range: `^1.0.0`.
+`booth-studio` renders a procedural WebGL 3D exhibition stand dressed with
+role-based sponsor artwork (`backWall`, `leftWing`, `rightWing`, `header`,
+`counter`, `tower`, `screen`, `floor`) that persists across design switches.
 
-Dress a 3D event booth with sponsor artwork. Pick a booth design and render a still or a turntable for a sponsor pitch.
+Read [the Booth workflow](skill/workflow.md) for panel dimensions in metres,
+transparency rules, WebGL requirements and verification checks. Read
+[the actual input definitions](reference/inputs.json) for all 49 inputs.
 
-Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
+## Choose the right 3D tool
 
-Declared output formats: png, jpg, webp, webm, mp4, gif, avif, tiff, webp-anim, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
+| Need | Tool |
+| --- | --- |
+| 3D event/sponsor booth mockup (`inline`, `corner`, `island`, `kiosk`) | `booth-studio` |
+| 3D landscape or staging SVG artwork, type and 3D models | `3d-studio` |
+| 3D camera flythrough of a screenshot or layered SVG | `flythrough` |
 
-Required host APIs: none. Device capabilities: none.
+## Key rules
 
-## Inputs
-
-| ID | Type | URL alias |
-| --- | --- | --- |
-| design | select |  |
-| eventLook | select |  |
-| eventName | text |  |
-| standLabel | text |  |
-| structure | color |  |
-| panelBase | color |  |
-| backWall | asset |  |
-| backWallFit | select |  |
-| backWallFraming | vector |  |
-| leftWing | asset |  |
-| leftWingFit | select |  |
-| leftWingFraming | vector |  |
-| rightWing | asset |  |
-| rightWingFit | select |  |
-| rightWingFraming | vector |  |
-| header | asset |  |
-| headerFit | select |  |
-| headerFraming | vector |  |
-| counter | asset |  |
-| counterFit | select |  |
-| counterFraming | vector |  |
-| tower | asset |  |
-| towerFit | select |  |
-| towerFraming | vector |  |
-| screen | asset |  |
-| screenFit | select |  |
-| screenFraming | vector |  |
-| floor | asset |  |
-| floorFit | select |  |
-| floorFraming | vector |  |
-| padding | number |  |
-| bgImage | asset |  |
-| bgImageFit | select |  |
-| bgBlur | number |  |
-| bgOpacity | number |  |
-| bgBlend | select |  |
-| bgPosition | vector |  |
-| gradientBg | boolean |  |
-| bgColor2 | color |  |
-| background | color |  |
-| transparentBg | boolean |  |
-| scene | select |  |
-| exposure | number |  |
-| shadows | boolean |  |
-| people | boolean |  |
-| camera | vector |  |
-| cameraMove | select |  |
-| duration | number |  |
-| easing | select |  |
-
-Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
-
-## Review
-
-Inspect the rendered result for clipping, readability and fidelity to the supplied content. Recheck the affected output after an edit. Return the editable source or link when the person will continue editing. Do not claim that validation proves visual quality.
-
-A skill supplies guidance only. The connection determines available operations and access. Confirm the tool and document identity before acting; preserve the open document's effective design system. Never infer live layer editing from this manifest.
+- **Experimental watermark default:** `booth-studio` has
+  `status: "experimental"` and no `privacy: "on-device"` field, so exports are
+  watermarked by default unless a caller explicitly passes `watermark: false`.
+- **Browser / WebGL tier required:** borrows
+  `/tools/flythrough/lib/three.min.js` from `flythrough` and sets
+  `singleInstance: true` (browsers cap ~16 WebGL contexts).
+- **No `RESERVED` collisions:** none of the 49 input ids collide with reserved
+  flags (no `urlKey` aliases are declared).
+- **Raster and video formats only:** `png`, `jpg`, `webp`, `webm`, `mp4`,
+  `gif`, `avif`, `tiff`, `webp-anim` (default `1600 x 1000`, output spelling
+  `jpg`, not `jpeg`). No SVG, PDF or CMYK export.
+- **`transparentBg` defaults to `true`:** while enabled, `background`,
+  `bgColor2`, `gradientBg` and `bgImage` are all ignored/overridden. Set
+  `transparentBg: false` to display a studio gradient or hall backdrop.
+- **`cameraMove` applies to motion only:** stills always render the base
+  `camera` pose (`fov`, `rotation`, `tilt`, `zoom`, `pan`).

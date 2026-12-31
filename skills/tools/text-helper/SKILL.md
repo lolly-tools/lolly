@@ -1,38 +1,41 @@
 ---
 name: lolly-text-helper
-description: "Operate the Lolly Text tool (text-helper) using its declared inputs and supported output formats."
+description: Transform, inspect, format, decode, diff, validate and generate text or developer data on-device using Text (text-helper).
 ---
 
-# Text
+# Text (text-helper)
 
-Tool ID: `text-helper`. Tool version: `2.0.0`. Engine range: `^1.242.0`.
+`text-helper` is an on-device text workbench (`privacy: "on-device"`,
+`requires: ["textTools"]`, `exportFile: true`) covering 47 operations across
+Edit, Inspect, Convert and Generate, plus `identity`. Its web UI adds a
+character/emoji browser, syntax highlighting and searchable log inspection.
 
-Find, edit, understand and transform text. Browse brand characters and emoji, work with code and logs, or create ASCII lettering.
+Read [the Text workflow](skill/workflow.md) for exact operation IDs, JSON
+`settings` syntax, MCP/CLI limits and verification checks. Read
+[the actual input definitions](reference/inputs.json) for all fields and
+defaults.
 
-Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
+## When to use vs siblings
 
-Declared output formats: html. The connected surface may support a subset; check its capabilities.
+| Need | Tool |
+| --- | --- |
+| Transform, inspect, validate, decode, diff or convert text, logs, code, JSON/YAML/TOML/XML, Helm or JWT | `text-helper` |
+| Write and edit plain text or Markdown documents in a simpler focused view | `write` |
+| Permanently black out sensitive regions in images, SVG or PDF | `redact` |
 
-Required host APIs: textTools. Device capabilities: none.
+## Key rules
 
-This is an on-device utility. File bytes require a separately permitted file route; a share link does not include local uploads.
-
-## Inputs
-
-| ID | Type | URL alias |
-| --- | --- | --- |
-| body | longtext |  |
-| operation | text |  |
-| settings | longtext |  |
-| source | longtext |  |
-| language | text |  |
-| characterRecents | longtext |  |
-| workspaceMode | text |  |
-
-Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
-
-## Review
-
-Inspect the rendered result for clipping, readability and fidelity to the supplied content. Recheck the affected output after an edit. Return the editable source or link when the person will continue editing. Do not claim that validation proves visual quality.
-
-A skill supplies guidance only. The connection determines available operations and access. Confirm the tool and document identity before acting; preserve the open document's effective design system. Never infer live layer editing from this manifest.
+- **All input text is capped at `4` MiB UTF-8.** Binary files and non-UTF-8
+  encodings are refused. Highlighting covers the first `80,000` characters.
+- **`source` is JSON metadata, NOT a file input:** pass text in `body` and
+  per-operation options as a JSON string in `settings` (default `"{}"`). Invalid
+  JSON throws in `hooks.js`.
+- **Canvas-only web layout:** `urlSync: false` and `sidebar: false`. Share URLs
+  do not persist `body` or workspace state.
+- **No automatic security guarantees:** `jwt` decodes header/payload **without**
+  verifying signatures or claims; `helm` is static only; `schema` uses Ajv
+  draft-07 without remote refs or format validation; `emoji-cipher` is a novelty
+  cipher, not encryption.
+- **De-identify (`operation: "redact"`) keeps original values:** `details.aliases`
+  maps `[PRIVATE_n]` back to the original private strings, so handle the alias
+  map carefully.

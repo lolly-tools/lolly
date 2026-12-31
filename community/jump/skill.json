@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "toolId": "jump",
+  "toolVersionRange": "^1.2.2",
+  "skillRevision": "1.0.0",
+  "references": ["skill/workflow.md"]
+}

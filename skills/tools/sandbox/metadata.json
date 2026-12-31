@@ -2,20 +2,25 @@
   "version": 1,
   "toolId": "sandbox",
   "toolVersion": "1.9.0",
-  "toolVersionRange": "1.9.0",
-  "skillRevision": "2",
-  "origin": "generated",
+  "toolVersionRange": "^1.9.0",
+  "skillRevision": "1.0.0",
+  "origin": "authored",
   "references": [
-    "reference/inputs.json"
+    "reference/inputs.json",
+    "skill/workflow.md"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "42770e8cf0c52c4e0ab1633d602c56977bcb992701d761d502a9471eff4a1011",
-      "bytes": 1612
+      "sha256": "2686c59541e7fe76451446d37af9b8892e470e8eb539639644063fee67f94303",
+      "bytes": 2231
     },
     "reference/inputs.json": {
       "sha256": "2be0a7989236736683dca64d5fb8beebd4934851fb08757b6ff5fced3fdbd6cc",
       "bytes": 1103
+    },
+    "skill/workflow.md": {
+      "sha256": "210eae7f033fb739cb230a930b9820dcc5905c48643f2fdcf69a9871fc730475",
+      "bytes": 4035
     }
   }
 }

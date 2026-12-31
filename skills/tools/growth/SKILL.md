@@ -1,45 +1,42 @@
 ---
 name: lolly-growth
-description: "Operate the Lolly Growth tool (growth) using its declared inputs and supported output formats."
+description: Generate deterministic, plotter-ready differential growth coral patterns from rings, lines, bursts, text, or logos using Growth (growth).
 ---
 
-# Growth
+# Growth (growth)
 
-Tool ID: `growth`. Tool version: `1.1.4`. Engine range: `^1.214.0`.
+Use `growth` to fold closed curves into organic coral-like vector paths ready
+for pen plotters (`svg`, `dxf`, `eps`, `emf`), print PDFs, stills, or growth
+animations. Every render is deterministic for the same inputs and `seed`.
 
-Differential growth: a line that folds into coral. Seed it from a ring, a burst, letterforms or a logo, and export plotter-ready SVG paths.
+Read [the growth workflow](skill/workflow.md) for simulation ceilings, logo
+and text tracing caveats, motion export rules, and CLI/MCP recipes. Read
+[the actual input definitions](reference/inputs.json) for all choices and
+defaults.
 
-Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
+## When to use vs siblings
 
-Declared output formats: svg, penpot, pdf, png, jpg, webp, gif, webm, mp4, avif, tiff, emf, eps, dxf, webp-anim, svgz, wmf, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
+| Need | Tool to choose |
+| --- | --- |
+| Organic, plotter-ready differential growth vector paths or animations | `growth` |
+| Smooth multi-color mesh gradients and soft backdrops | `gradient` |
+| Clean typographic logo lockups without outline distortion | `wordmark` |
+| Plotter-ready road and water vector maps of a city | `street-map` |
 
-Required host APIs: none. Device capabilities: none.
+## Key rules
 
-## Inputs
-
-| ID | Type | URL alias |
-| --- | --- | --- |
-| seedShape | select |  |
-| text | text |  |
-| logo | asset |  |
-| color1 | color |  |
-| color2 | color |  |
-| color3 | color |  |
-| background | color |  |
-| density | number |  |
-| steps | number |  |
-| symmetry | select |  |
-| weight | number |  |
-| taper | boolean |  |
-| seed | number |  |
-| grown | boolean |  |
-
-Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
-
-Read [the declared examples](reference/examples.json) for reproducible starting inputs from this tool version.
-
-## Review
-
-Inspect the rendered result for clipping, readability and fidelity to the supplied content. Recheck the affected output after an edit. Return the editable source or link when the person will continue editing. Do not claim that validation proves visual quality.
-
-A skill supplies guidance only. The connection determines available operations and access. Confirm the tool and document identity before acting; preserve the open document's effective design system. Never infer live layer editing from this manifest.
+- `seedShape` defaults to `burst` (`burst`, `ring`, `line`, `text`, `logo`).
+  Text and logo seeds trace every contour and counter into separate loops.
+- `growth` outputs pure `<path>` attributes (`fill="none"`, `stroke`,
+  `stroke-width`) with zero embedded rasters. Mirror symmetry flips path
+  coordinates directly instead of `scale(-1)` so PDF stroke weights stay true.
+- Keep `grown: true` (default) for finished stills; set `grown: false` only
+  when exporting motion (`gif`, `webm`, `mp4`, `webp-anim`) so the frame clock
+  grows from the seed.
+- Colours (`color1`, `color2`, `color3`) cycle per loop and rotate per
+  symmetry stamp. A plain `ring` or `line` with `symmetry: "none"` draws only
+  one loop, so only `color1` appears.
+- `taper: true` takes effect only on multi-loop shapes (`burst`, `text`,
+  `logo`).
+- `seedShape: "logo"` traces dark opaque pixels (`alpha > 0.5`, `luma < 0.5`)
+  on a canvas; light logos or DOM-less hosts fall back to a ring with a note.
