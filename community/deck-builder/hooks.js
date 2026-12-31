@@ -15,7 +15,7 @@
  *       walkers measure a page against its OWN rect and descend only its OWN
  *       subtree, so overlapping siblings can't contaminate a page; but a slide left
  *       hidden is DROPPED, and pptx still emits it - blank. So: all of them, shown.
- *   gif / mp4 / webm  →  .sl-anim - the deck plays, and the clip is timed off the
+ *   gif / mp4 / webm / webp-anim  →  .sl-anim - the deck plays, and the clip is timed off the
  *       authored timeline (see beforeExport).
  *
  * All motion is the parent's own CSS: the export bridge freezes every <video> to a
@@ -134,7 +134,7 @@ var SLOTS_FOR = {
 };
 
 var PAGED = { pdf: 1, pptx: 1, png: 1 };    // one slide per [data-pdf-page], all shown. png is the gallery cover's first slide; no export offers it.
-var CLIP  = { mp4: 1, webm: 1, gif: 1 };    // the deck plays and is captured frame by frame
+var CLIP  = { mp4: 1, webm: 1, gif: 1, 'webp-anim': 1 };    // the deck plays and is captured frame by frame
 
 // Entrance TRANSFORMS (opacity is decoupled - always a brief fade). Each value is
 // the starting transform that eases to none over the transition length.
@@ -1800,8 +1800,9 @@ function beforeExport(ctx) {
   ctx.opts.wait = 0;                  // the animation is already running
   // The timeline IS the clip length - but the bridge truncates past 600 frames with
   // only a warning, so clamp the seconds ourselves and say so. gif encodes at its
-  // own fixed rate; video honours the export bar's fps.
-  var fps = (fmt === 'gif') ? GIF_FPS : ((ctx.opts.fps > 0) ? ctx.opts.fps : 24);
+  // own fixed rate; video honours the export bar's fps, and animated WebP does up to 30.
+  var asked = ctx.opts.fps > 0 ? ctx.opts.fps : 0;
+  var fps = (fmt === 'gif') ? GIF_FPS : (fmt === 'webp-anim') ? Math.min(30, Math.max(2, Math.round(asked || GIF_FPS))) : (asked || 24);
   var cap = Math.floor(MAX_FRAMES / fps);
   var clip = Math.min(_totalDuration, cap);
   ctx.opts.duration = clip;
