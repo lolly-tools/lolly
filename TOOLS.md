@@ -7,7 +7,7 @@ The Lolly Start (blank brand) catalog ships **75 tools** today - 50 listed in th
 
 | Tool | What it makes |
 |---|---|
-| 3D Studio | Turn SVG artwork and 3D models into images, alone or together in one scene. Shape materials, lighting, focus and shadows. |
+| 3D Studio | Build a landscape or stage SVG artwork, type and 3D models. Choose lighting and camera motion for a still or a looping clip. |
 | Agenda | Turn one programme into branded screens, interactive web pages, animated overviews, PowerPoint slides and calendars. |
 | Annotate | Mark up your own screenshot on your device - arrows, boxes, numbered steps, callouts, highlighter and a spotlight dim. |
 | Audiogram | Turn a voice clip or song into a video in your design system's colours that moves with the sound. |
@@ -16,7 +16,7 @@ The Lolly Start (blank brand) catalog ships **75 tools** today - 50 listed in th
 | Captions | Subtitles for a clip - turn its speech into text on device or drop in an SRT/VTT file, and export burned-in frames plus .srt and .vtt. |
 | Card | One card tool for social tiles, editorial highlights, links and video titles in your design system, responsive across portrait, square, wide and banner sizes. |
 | Card Deck | Design a 54-card playing deck from your design system - illustrations, catalog icons, emoji or display type across eight styles, ready as a Print PDF with colour bars and cut lines, or animated as shuffling and dealing loops. |
-| Certificate | Completion and award certificates: four styles, print and social sizes, and motion - one name at a time, or a roster from a CSV. |
+| Certificate | Completion and award certificates: eight styles, print and social sizes, and motion - one name at a time, or a roster from a CSV. |
 | Chart | Charts from first paste to advanced visualisation - 35 vector families, 3-D scenes, flights, motion and styles from the design system. |
 | Clean | Clean a voice recording, trim edge silence and set its loudness on your device. |
 | Contrast | Check a text and background pair, or every pairing in the palette, against WCAG 2.1 and APCA, and see how it reads to colour-blind viewers. |
@@ -24,7 +24,7 @@ The Lolly Start (blank brand) catalog ships **75 tools** today - 50 listed in th
 | Darkroom | Grade photos and video with film looks, Adobe XMP presets, .cube LUTs and your design system colours. Opens Photoshop and GIMP layers. |
 | Design | An open canvas for free arrangement - text, images, shapes and live renders from your other Lolly tools, all held to your design system. |
 | Diagrams | Org charts, flowcharts, timelines and more - from cards, text, Mermaid, DOT or CSV. |
-| Doc Studio | Write a multi-page document on the canvas - rich text, headings, tables and inserted Lolly renders that flow onto pages and export as a PDF. |
+| Doc Studio | Write a multi-page document from rich text or Markdown - layouts, cover pages, brand icons for bullets, image placeholders, tables, code and Lolly renders exported as PDF, DOCX or Markdown. |
 | Filter | Photo effects: halftone, scanline, posterize, voronoi, dither or ASCII art (vector) or duotone, pixel-stretch, misprint or glitch (raster). |
 | Finishes | Preview foil, spot UV, emboss and soft-touch finishes on your artwork, then export the spot plate. The on-screen sheen is presentation only. |
 | Flythrough | Fly a 3D camera through a screenshot. The picture lifts into layers at real depth; a timeline of poses animates the move. Export as video. |
@@ -46,10 +46,10 @@ The Lolly Start (blank brand) catalog ships **75 tools** today - 50 listed in th
 | Sandbox | Paste HTML, CSS, JS - or a JSX/TypeScript component - and watch it run in a private, offline sandbox. |
 | Screen Capture | Screenshot or record your screen, a window, or a browser tab. Drag on the canvas to crop - the export stays the exact pixels you captured. |
 | Signage | Directional, notice, hours, room, aisle, price, promotion, funded project and safety signs at any size. Print and screen ready. |
-| Signature | Sign with a finger, stylus or mouse and get a clean signature on transparency - SVG or PNG, no scanner, no photo of a bit of paper. |
+| Signature | Sign with a finger, stylus or mouse and get a clean signature on transparency - SVG or PNG, with nib styles and optional endorsement lockups. |
 | Snippet | Present text in a desktop window, as a still image or a directed interaction with typing, selections, autocomplete and motion. |
 | Stationery | Business cards, letterhead and compliments slips from the design system, each piece sized to its real print trim, ready as a print PDF. |
-| Street Map | Clean vector street-block maps of any city. Works offline. |
+| Street Map | Clean vector maps of any city, from a few streets to a whole region. Viewed areas stay saved for offline use. |
 | Text | Find, edit, understand and transform text. Browse brand characters and emoji, work with code and logs, or create ASCII lettering. |
 | Timezone | Turn places and timezones into artwork. Rotate a vector atlas or a WebGL globe, then export artwork, a camera tour or structured schedules. |
 | Trim | Cut, turn or shrink an audio or video clip, take a poster frame or contact sheet, mute it or extract its audio on your device. |

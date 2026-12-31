@@ -533,8 +533,8 @@ function assetId(value: unknown): string {
  * Quotes into Quote. The words, the speaker, both pictures and where each was placed
  * travel. Quotes took bold, italic and struck text as Markdown; Quote has one phrase to
  * emphasise, so the first bold words become that phrase and the other marks come off.
- * The theme becomes the ground of the same colour, and a background picture opens under a
- * wash, as Quotes drew it. An uploaded picture is chosen again. Pure, exported for tests.
+ * The theme becomes the ground of the same colour, and a background picture opens under the
+ * same kind of wash. An uploaded picture is chosen again. Pure, exported for tests.
  */
 export function quotesToQuote(values: Values): Values {
   const plain = (s: string): string => s.replace(/~~(.+?)~~/g, '$1').replace(/\*\*(.+?)\*\*/g, '$1').replace(/\*(.+?)\*/g, '$1');
@@ -550,7 +550,7 @@ export function quotesToQuote(values: Values): Values {
   if (layout || marks) out.layout = layout === 'side-by-side' ? 'beside' : !marks || marks === 'big' ? 'glyph' : 'type';
   const ground = { light: 'paper', dark: 'ink', main: 'lead' }[text(values.theme)];
   if (ground) out.ground = ground;
-  const place = (value: unknown): Values => Object.fromEntries(
+  const place = (value: unknown): Record<string, number> => Object.fromEntries(
     ['zoom', 'x', 'y', 'rotate'].filter((field) => Number.isFinite(num(record(value)[field], NaN))).map((field) => [field, num(record(value)[field], 0)]),
   );
   const person = assetId(values.headshot);
