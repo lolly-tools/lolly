@@ -2,7 +2,7 @@
 /** Content settings share one encoder; workspace navigation stays in the address. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { WORKSPACE_PARAMS } from '../lib/tool-url-state.ts';
@@ -80,14 +80,18 @@ test('buildShareParams returns the parts array alongside the fidelity report', (
   assert.match(body, /return \{ parts, fidelity \};/, 'buildShareParams must return { parts, fidelity }');
 });
 
-// Exercise the production content encoder against a real tool manifest.
-
-const PALETTE_JSON = join(HERE, '../../../../community/color-palette/tool.json');
-const PALETTE_MOUNTED = existsSync(PALETTE_JSON);
-const SKIP_PALETTE = !PALETTE_MOUNTED && 'community/color-palette not mounted';
-const paletteManifest: InputManifest = PALETTE_MOUNTED
-  ? (JSON.parse(readFileSync(PALETTE_JSON, 'utf8')) as InputManifest)
-  : { inputs: [] };
+// Exercise the production content encoder against a representative tool manifest
+// (the deprecated color-palette manifest was removed; keep its urlKey shape inline).
+const SKIP_PALETTE = false;
+const paletteManifest: InputManifest = {
+  inputs: [
+    { id: 'seed', type: 'color', urlKey: 'seed', default: '#30ba78' },
+    { id: 'mode', type: 'select', urlKey: 'm', default: 'mono', options: [{ value: 'mono', label: 'Mono' }, { value: 'contrast', label: 'Contrast' }] },
+    { id: 'bg', type: 'color', urlKey: 'b', default: '#ffffff' },
+    { id: 'contrastCurve', type: 'select', urlKey: 'cc', default: 'even', options: [{ value: 'even', label: 'Even' }, { value: 'text', label: 'Text' }] },
+    { id: 'lcTargets', type: 'text', urlKey: 'lc', default: '' },
+  ],
+};
 const inputById = (id: string): InputSpec =>
   (paletteManifest.inputs ?? []).find(i => i.id === id) as InputSpec;
 

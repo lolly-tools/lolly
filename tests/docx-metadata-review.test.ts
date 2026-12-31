@@ -3,9 +3,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
-import { createRuntime } from '../engine/src/runtime.ts';
-import type { LoadedTool } from '../engine/src/loader.ts';
-import type { InputFile } from '../packages/core/src/host-v1.ts';
 import { createMockHost } from '../packages/core/src/mock-host.ts';
 import { createPrepareAPI, inspectPreparation } from '../engine/src/prepare.ts';
 import { openDocxMetadata } from '../engine/src/docx-metadata.ts';
@@ -18,38 +15,6 @@ import { compareSources } from '../engine/src/compare.ts';
 
 const bytes = new Uint8Array(readFileSync(new URL('./fixtures/docx-metadata/metadata.docx', import.meta.url)));
 const extendedBytes = new Uint8Array(readFileSync(new URL('./fixtures/docx-metadata/extended-properties.docx', import.meta.url)));
-const fileRef = (name: string, data: Uint8Array = bytes): InputFile => ({ __file: true, name, bytes: data, size: data.length, mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', url: null });
-const tool: LoadedTool = {
-  trustClass: 'development-unsigned', styles: null, hooksUrl: null, textTemplates: {}, textTemplateErrors: {},
-  manifest: JSON.parse(readFileSync(new URL('../community/strip-data/tool.json', import.meta.url), 'utf8')),
-  hooksSource: readFileSync(new URL('../community/strip-data/hooks.js', import.meta.url), 'utf8'),
-  template: readFileSync(new URL('../community/strip-data/template.html', import.meta.url), 'utf8'),
-};
-
-test('Strip Data supports individual DOCX property choices and resets selection after a source change', async () => {
-  const host = createMockHost(); host.prepare = createPrepareAPI();
-  const runtime = await createRuntime(tool, host, { source: fileRef('private.docx') });
-  assert.match(runtime.getHydrated(), /Select a property to remove/); assert.doesNotMatch(runtime.getHydrated(), /data-export-file|already clean/);
-  assert.doesNotMatch(runtime.getHydrated(), /id="exif-show-details"[^>]*\bchecked\b/);
-  await assert.rejects(runtime.exportFile(), /Select document properties/);
-  const choices = runtime.getModel().find(item => item.id === 'properties')!.value as { id: string; remove: boolean }[];
-  const inspection = await host.prepare.inspect([{ id: 'office', name: 'private.docx', bytes }]);
-  const author = inspection.findings.find(f => f.action === 'remove-property' && f.label === 'Author')!;
-  await runtime.setInput('properties', choices.map(row => ({ ...row, remove: row.id.endsWith(`:${author.groupId}`) })));
-  assert.match(runtime.getHydrated(), /data-export-file/);
-  const output = await runtime.exportFile() as { bytes: Uint8Array; filename: string };
-  assert.equal(output.filename, 'private-prepared.docx');
-  assert(!openDocxMetadata(output.bytes, 'copy.docx').properties.some(p => p.id === 'core:creator'));
-  assert(openDocxMetadata(output.bytes, 'copy.docx').properties.some(p => p.value === 'Unselected custom value'));
-  await runtime.setInput('source', fileRef('another.docx', output.bytes));
-  assert.doesNotMatch(runtime.getHydrated(), /data-export-file/);
-  assert((runtime.getModel().find(item => item.id === 'properties')!.value as { remove: boolean }[]).every(row => !row.remove));
-  await runtime.setInput('properties', choices.map(row => ({ ...row, remove: true })));
-  await assert.rejects(runtime.exportFile(), /Select document properties/);
-  await runtime.setInput('source', null);
-  assert.deepEqual(runtime.getModel().find(item => item.id === 'properties')!.value, []);
-  assert.equal(host.inspect.logs.length, 0); assert.equal(host.inspect.state.size, 0);
-});
 
 test('Prepare offers removal controls without text replacement and retains value masking', async () => {
   const dom = new JSDOM('<main></main>'), previous = Object.getOwnPropertyDescriptor(globalThis, 'document');
@@ -87,25 +52,6 @@ test('operation comparison reviews only DOCX properties and explicitly limits ap
   const part = readZipMembers(storeZip([{ name: core.name, bytes: new TextEncoder().encode(changed) }]))[0]!;
   const guarded = storeZipMembers(readZipMembers(bytes).map(m => m.name === core.name ? part : m));
   await assert.rejects(operationComparisonPair(new File([Uint8Array.from(guarded).buffer], 'private.docx'), new File([Uint8Array.from(output).buffer], 'copy.docx'), host), /inspect-only/);
-});
-
-test('Strip Data extended choices remove one property and retire stale source selections', async () => {
-  const host = createMockHost(); host.prepare = createPrepareAPI();
-  const runtime = await createRuntime(tool, host, { source: fileRef('private-extended.docx', extendedBytes) });
-  const inspection = await host.prepare.inspect([{ id: 'office', name: 'private-extended.docx', bytes: extendedBytes }]);
-  const company = inspection.findings.find(f => f.propertyId === 'app:Company')!, manager = inspection.findings.find(f => f.propertyId === 'app:Manager')!;
-  assert(company && manager); assert.notEqual(company.groupId, manager.groupId);
-  const rows = runtime.getModel().find(item => item.id === 'properties')!.value as { id: string; remove: boolean }[];
-  await runtime.setInput('properties', rows.map(row => ({ ...row, remove: row.id.endsWith(`:${company.groupId}`) })));
-  const copy = await runtime.exportFile() as { bytes: Uint8Array; filename: string };
-  assert.equal(copy.filename, 'private-extended-prepared.docx');
-  const after = openDocxMetadata(copy.bytes, 'copy.docx'); assert(!after.properties.some(p => p.id === 'app:Company'));
-  assert.equal(after.properties.find(p => p.id === 'app:Manager')?.value, 'Private fixture manager');
-  await runtime.setInput('source', fileRef('another.docx', copy.bytes));
-  assert((runtime.getModel().find(item => item.id === 'properties')!.value as { remove: boolean }[]).every(row => !row.remove));
-  await runtime.setInput('properties', rows.map(row => ({ ...row, remove: row.id.endsWith(`:${manager.groupId}`) })));
-  await assert.rejects(runtime.exportFile(), /Select document properties/);
-  assert.deepEqual(host.inspect.logs, []); assert.equal(host.inspect.state.size, 0);
 });
 
 test('extended Prepare values stay concealed until reveal and operation comparison preserves identities', async () => {
@@ -153,23 +99,20 @@ test('property comparison discloses capped previews without claiming equality fo
   assert.ok(result.limitations.some(message => message.includes('2048 characters') && message.includes('unavailable')));
 });
 
-test('Strip Data offers Template and statistics choices and compares them without private values', async () => {
+test('Prepare offers Template and statistics choices and compares them without private values', async () => {
   const members = readZipMembers(extendedBytes), app = members.find(member => member.name === 'docProps/app.xml')!;
   const xml = new TextDecoder().decode(decodeZipMember(app)).replace('<Template></Template>', '<Template>Private fixture template.dotx</Template>').replace('</Properties>', '<Words>1234</Words></Properties>');
   const replacement = readZipMembers(storeZip([{ name: app.name, bytes: new TextEncoder().encode(xml) }]))[0]!;
   const input = storeZipMembers(members.map(member => member.name === app.name ? replacement : member));
   const host = createMockHost(); host.prepare = createPrepareAPI();
-  const runtime = await createRuntime(tool, host, { source: fileRef('private-app.docx', input) });
   const inspection = await host.prepare.inspect([{ id: 'office', name: 'private-app.docx', bytes: input }]);
   const template = inspection.findings.find(f => f.propertyId === 'app:Template')!, words = inspection.findings.find(f => f.propertyId === 'app:Words')!;
   assert.equal(template.label, 'Template'); assert.equal(words.label, 'Word count');
-  const rows = runtime.getModel().find(item => item.id === 'properties')!.value as { id: string; remove: boolean }[];
-  await runtime.setInput('properties', rows.map(row => ({ ...row, remove: row.id.endsWith(`:${template.groupId}`) || row.id.endsWith(`:${words.groupId}`) })));
-  const copy = await runtime.exportFile() as { bytes: Uint8Array; filename: string };
-  const after = openDocxMetadata(copy.bytes, 'copy.docx'); assert.equal(after.supported, true);
+  const copy = openDocxMetadata(input, 'file.docx').remove(['app:Template', 'app:Words']);
+  const after = openDocxMetadata(copy, 'copy.docx'); assert.equal(after.supported, true);
   assert(!after.properties.some(p => p.id === 'app:Template' || p.id === 'app:Words'));
   assert.equal(after.properties.find(p => p.id === 'app:Company')?.value, 'Private fixture company');
-  const pair = await operationComparisonPair(new File([Uint8Array.from(input).buffer], 'private-app.docx'), new File([Uint8Array.from(copy.bytes).buffer], 'copy.docx'), host);
+  const pair = await operationComparisonPair(new File([Uint8Array.from(input).buffer], 'private-app.docx'), new File([Uint8Array.from(copy).buffer], 'copy.docx'), host);
   assert.equal(pair.mode, 'json'); if (pair.mode !== 'json') throw new Error('Expected property review');
   assert(pair.request.before.fidelity!.limitations.some(l => l.includes('Template, hyperlink base, application and statistics fields')));
   const result = compareSources(pair.request);

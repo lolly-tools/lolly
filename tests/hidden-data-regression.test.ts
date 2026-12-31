@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 import { PDFDocument, PDFName, PDFStream, StandardFonts } from 'pdf-lib';
 import { stripMetadata, hasResidualMetadata } from '../engine/src/strip-metadata.ts';
@@ -19,12 +18,6 @@ const encoder = new TextEncoder();
 const png = new Uint8Array(Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),
   chunk('IHDR', new Uint8Array([0,0,0,1,0,0,0,1,8,2,0,0,0])),
   chunk('IDAT', deflateSync(new Uint8Array([0,255,0,0]))), chunk('IEND', new Uint8Array())]));
-interface UtilityHooks {
-  onInit(context: unknown): Promise<{ nothingFound: boolean; findings: { label: string }[] }>;
-  exportFile(context: unknown): Promise<{ bytes: Uint8Array }>;
-}
-const utility = new Function(readFileSync(new URL('../community/strip-data/hooks.js', import.meta.url), 'utf8') + '\nreturn {onInit, exportFile};')() as UtilityHooks;
-const context = (bytes: Uint8Array, name: string) => ({ model: [{ id: 'source', value: { bytes, name, size: bytes.length } }], host: {} });
 function chunk(type: string, data: Uint8Array): Uint8Array {
   const body = Buffer.concat([Buffer.from(type), data]); let crc = 0xffffffff;
   for (const byte of body) { crc ^= byte; for (let i = 0; i < 8; i++) crc = crc & 1 ? (crc >>> 1) ^ 0xedb88320 : crc >>> 1; }
@@ -33,35 +26,30 @@ function chunk(type: string, data: Uint8Array): Uint8Array {
 }
 const addChunk = (type: string, bytes: Uint8Array) => new Uint8Array(Buffer.concat([png.subarray(0, 33), chunk(type, bytes), png.subarray(33)]));
 
-test('engine and shipping utility remove real PNG credentials and preserve decoded pixels', async () => {
+test('engine removes real PNG credentials and preserves decoded pixels', async () => {
   const source = await embedC2pa(png, 'png', { title: 'Private fixture', claimGenerator: 'Regression fixture', author: { name: 'Private client' } });
   assert.equal((await verifyC2pa(source)).found, true);
   assert.match(hasResidualMetadata(source, 'png')!, /caBX/);
-  const report = await utility.onInit(context(source, 'credential.png'));
-  assert.equal(report.nothingFound, false); assert.ok(report.findings.some(f => f.label === 'Content credentials'));
   const clean = stripMetadata(source, 'png');
-  assert.deepEqual((await utility.exportFile(context(source, 'credential.png'))).bytes, clean);
   assert.deepEqual(clean, png); assert.equal((await verifyC2pa(clean)).found, false);
   const sharp = (await import('sharp')).default;
   assert.deepEqual(await sharp(clean).raw().toBuffer(), await sharp(png).raw().toBuffer());
 });
 
-test('SVG linked PNG and percent-encoded JPEG are cleaned inside artwork by both paths', async () => {
+test('SVG linked PNG and percent-encoded JPEG are cleaned inside artwork', async () => {
   const dirtyPng = await embedC2pa(addChunk('tEXt', encoder.encode('Author\0Private client')), 'png', { title: 'Private fixture', claimGenerator: 'Regression fixture' });
   const jpeg = new Uint8Array([255,216,255,254,0,9,...encoder.encode('Private'),255,218,0,8,1,1,0,0,63,0,42,255,217]);
   const encodedJpeg = Array.from(jpeg, byte => `%${byte.toString(16).padStart(2,'0')}`).join('');
   const source = encoder.encode(`<svg xmlns="http://www.w3.org/2000/svg"><rect width="20" height="10" fill="red"/><image href="data&#58;image/png;base64,${Buffer.from(dirtyPng).toString('base64')}"/><image href='data:image/jpeg,${encodedJpeg}'/></svg>`);
   assert.ok(hasResidualMetadata(source, 'svg'));
-  assert.ok((await utility.onInit(context(source, 'embedded.svg'))).findings.some(f => f.label === 'Embedded Content credentials'));
   const clean = stripMetadata(source, 'svg'); assert.equal(hasResidualMetadata(clean, 'svg'), null);
-  assert.deepEqual((await utility.exportFile(context(source, 'embedded.svg'))).bytes, clean);
   const text = new TextDecoder().decode(clean); assert.ok(text.includes('<rect width="20" height="10" fill="red"/>'));
   const images = [...text.matchAll(/data:image\/(png|jpeg);base64,([^"']+)/g)]; assert.equal(images.length, 2);
   assert.deepEqual(new Uint8Array(Buffer.from(images[0]![2]!, 'base64')), png);
   assert.deepEqual(new Uint8Array(Buffer.from(images[1]![2]!, 'base64')), stripMetadata(jpeg, 'jpeg'));
 });
 
-test('a picture named through any xlink prefix is found and cleaned by both paths', async () => {
+test('a picture named through any xlink prefix is found and cleaned', async () => {
   const dirty = addChunk('tEXt', encoder.encode('Author\0Private client'));
   for (const prefix of ['xlink:', 'a:', 'é:', '']) {
     const declared = prefix ? ` xmlns:${prefix.slice(0, -1)}="http://www.w3.org/1999/xlink"` : '';
@@ -70,15 +58,13 @@ test('a picture named through any xlink prefix is found and cleaned by both path
     const clean = stripMetadata(source, 'svg');
     assert.equal(hasResidualMetadata(clean, 'svg'), null, prefix);
     assert.ok(new TextDecoder().decode(clean).includes(`${prefix}href="data:image/png;base64,${Buffer.from(png).toString('base64')}"`), prefix);
-    assert.deepEqual((await utility.exportFile(context(source, 'prefixed.svg'))).bytes, clean, prefix);
   }
 });
 
-test('invalid embedded image and aggregate image budget fail without a clean download', async () => {
+test('invalid embedded image and aggregate image budget fail', async () => {
   for (const text of ['<svg><image href="data:image/png;base64,AA=="/></svg>', '<svg>' + ('<image href="data:image/png;base64,' + Buffer.from(png).toString('base64') + '"/>').repeat(129) + '</svg>']) {
     const source = encoder.encode(text);
     assert.throws(() => stripMetadata(source, 'svg'), /embedded|Embedded/);
-    await assert.rejects(utility.exportFile(context(source, 'invalid.svg')), /embedded|Embedded/);
   }
 });
 

@@ -1,7 +1,0 @@
-{
-  "name": "Elimină datele ascunse",
-  "description": "Elimină proprietăți DOCX alese sau metadatele imaginilor și PDF-urilor și inspectează alt conținut ascuns Office, pe dispozitivul tău.",
-  "a11yLabel": "Raport date ascunse pentru {{fileName}}",
-  "inputs.source.label": "Imagine sau PDF",
-  "inputs.source.help": "Un fișier JPEG, PNG, SVG sau PDF. Este citit în browser și nu îți părăsește niciodată dispozitivul."
-}

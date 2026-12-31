@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 /**
- * The live camera viewfinder (plans/162 section 2.3), in QR Code's scan mode and in
- * the retired scan-code tool, which keeps working under its own id. onFrame must SHOW each
+ * The live camera viewfinder (plans/162 section 2.3) in QR Code's scan mode. onFrame must SHOW each
  * frame (so the user can align a code) AND decode it, keeping the found-code quad
  * and the masked result. Driven directly (createRuntime does not drive onFrame -
  * that is the shell's startLive), with a synthetic frame + mock host, so the
@@ -18,14 +17,12 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const COMMUNITY = join(dirname(fileURLToPath(import.meta.url)), '..', 'community');
-const SKIP = !existsSync(join(COMMUNITY, 'scan-code', 'hooks.js')) && 'scan-code not mounted';
+const SKIP = !existsSync(join(COMMUNITY, 'qr-code', 'hooks.js')) && 'qr-code not mounted';
 
-/** The two readers, and the model that puts each one on the camera. */
+/** The reader and the model that puts it on the camera. */
 const READERS = [
   { name: 'qr-code scan mode', hooks: join(COMMUNITY, 'qr-code', 'hooks.js'),
     model: [{ id: 'mode', value: 'scan' }, { id: 'source', value: 'camera' }, { id: 'formats', value: '' }] },
-  { name: 'scan-code', hooks: join(COMMUNITY, 'scan-code', 'hooks.js'),
-    model: [{ id: 'mode', value: 'camera' }, { id: 'formats', value: '' }] },
 ];
 
 for (const reader of READERS) {

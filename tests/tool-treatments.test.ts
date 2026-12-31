@@ -14,7 +14,7 @@ import { analyseIsolation } from '../scripts/tool-isolation.ts';
 import { baseHost } from './helpers/host.ts';
 
 const ids = ['brief', 'scorecard', 'email', 'week', 'quote', 'pricing-table', 'battlecards',
-  'link-card', 'stationery', 'wayfinding-signage', 'calendar-ics', 'logo-wall', 'doc-studio', 'multi-page-pdf'];
+  'stationery', 'wayfinding-signage', 'calendar-ics', 'logo-wall', 'doc-studio', 'multi-page-pdf'];
 const fetchTool = (path: string) => readFile(new URL('../community/' + path, import.meta.url), 'utf8');
 const start = JSON.parse(await readFile(new URL('../brands/lolly-start/catalog/assets/lolly/tokens/brand.json', import.meta.url), 'utf8'));
 const lifted = liftToColourways(start, { id: 'main', name: 'Main' });
@@ -101,8 +101,8 @@ test('surface treatment keeps explicit colours and transparent exports', async (
   assert.equal(rt.getHydratedString('{{surfaceAccent}}'), '#ffff00');
   assert.ok(makeColorApi().contrast(rt.getHydratedString('{{surfaceInk}}'), lead) >= 4.5);
   rt.destroy();
-  const card = await loadTool('link-card', fetchTool);
-  const transparent = await createRuntime(card, host(), { ground: 'lead', transparentBg: true });
+  const sign = await loadTool('wayfinding-signage', fetchTool);
+  const transparent = await createRuntime(sign, host(), { ground: 'lead', transparentBg: true });
   assert.equal(transparent.getHydratedString('{{surfaceGround}}'), 'transparent');
   assert.equal(transparent.getHydratedString('{{surfacePaper}}'), createTokenSet(doc).resolve('{color.semantic.primary}'));
   transparent.destroy();

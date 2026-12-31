@@ -6,7 +6,7 @@
  * - every input is shown in exactly one mode, so a new input cannot leak into the other;
  * - a document, link or CLI call from before the mode existed is a make document;
  * - the render settings follow the mode (`render.when`), and make mode has no camera;
- * - the reader's safety model is the retired tool's, word for word;
+ * - the reader's safety classifier stays in place;
  * - the hooks stay free of the page, so the tool keeps running in a hook Worker;
  * - a browser with no OffscreenCanvas gets a message, not silence.
  *
@@ -30,7 +30,6 @@ import { baseHost } from './helpers/host.ts';
 const COMMUNITY = join(dirname(fileURLToPath(import.meta.url)), '..', 'community');
 const manifest = JSON.parse(readFileSync(join(COMMUNITY, 'qr-code', 'tool.json'), 'utf8'));
 const hooks = readFileSync(join(COMMUNITY, 'qr-code', 'hooks.js'), 'utf8');
-const retiredHooks = readFileSync(join(COMMUNITY, 'scan-code', 'hooks.js'), 'utf8');
 const tool: any = await loadTool('qr-code', (path: string) => readFile(join(COMMUNITY, path), 'utf8'));
 
 type Input = { id: string; type: string; default?: unknown; showIf?: Record<string, unknown>; options?: { value: string }[] };
@@ -180,18 +179,11 @@ test('the hooks reach for nothing a hook Worker lacks', () => {
   assert.equal(manifest.isolate, true);
 });
 
-test('the safety model is the retired tool\'s, word for word', () => {
-  // From the first helper the classifier calls to the end of `classify`. `_esc` sits
-  // above this span and is the one helper that took a prefix on the way across.
-  const span = (src: string): string => {
-    const from = src.indexOf('// Mask a secret completely');
-    const to = src.indexOf('// ─── View model for the template');
-    assert.ok(from > 0 && to > from, 'the classifier span was not found');
-    return src.slice(from, to);
-  };
-  // One comment in the span mentions the view model builder, which took the prefix too.
-  assert.equal(span(hooks).replace('_scViewModel escapes', '_viewModel escapes'), span(retiredHooks));
-  assert.match(span(hooks), /function classify\(rawValue, format\)/);
+test('the safety classifier span is present', () => {
+  const from = hooks.indexOf('// Mask a secret completely');
+  const to = hooks.indexOf('// ─── View model for the template');
+  assert.ok(from > 0 && to > from, 'the classifier span was not found');
+  assert.match(hooks.slice(from, to), /function classify\(rawValue, format\)/);
 });
 
 // ─── No OffscreenCanvas: a message, not silence ──────────────────────────────
@@ -290,17 +282,4 @@ test('a picture over the shell\'s pixel limit is closed and not read', async () 
   const vm = await onInput({ model: scanModel('image', [{ id: 'scanImage', value: { bytes: new Uint8Array([1, 2, 3]) } }]), host });
   assert.equal(closed, 1);
   assert.equal(vm.scanEmpty, true);
-});
-
-// ─── The retired tool ────────────────────────────────────────────────────────
-
-test('scan-code is retired into QR Code and keeps loading under its own id', async () => {
-  const retired = JSON.parse(readFileSync(join(COMMUNITY, 'scan-code', 'tool.json'), 'utf8'));
-  assert.equal(retired.deprecated, true);
-  assert.equal(retired.replacedBy, 'qr-code');
-  assert.equal(retired.listed, false);
-  assert.equal(retired.featured, undefined, 'a retired tool holds no featured tile');
-  const loaded: any = await loadTool('scan-code', (path: string) => readFile(join(COMMUNITY, path), 'utf8'));
-  const rt = await createRuntime(loaded, baseHost(), { mode: 'paste', paste: 'https://example.com' });
-  assert.equal(rt.getHydratedText('{{scanKind}}'), 'url');
 });

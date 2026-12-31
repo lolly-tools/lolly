@@ -224,12 +224,6 @@ const VENDORED_LIBS = [
     license: 'ISC',
     files: ['community/chart/lib/observable-plot.min.js'],
   },
-  {
-    name: 'topojson-client',
-    version: '3.1.0',
-    license: 'ISC',
-    files: ['community/meeting-planner/lib/topojson.min.js'],
-  },
   // three.js: versions from each bundle's banner (written by its build script
   // from the installed package). The Timezone renderer has no three.js banner;
   // it rebuilds byte for byte from three 0.186.1, the version the lockfile held
@@ -238,7 +232,7 @@ const VENDORED_LIBS = [
     name: 'three',
     version: '0.186.0',
     license: 'MIT',
-    files: ['community/3d/lib/three.min.js', 'community/flythrough/lib/three.min.js'],
+    files: ['community/flythrough/lib/three.min.js'],
   },
   {
     name: 'three',

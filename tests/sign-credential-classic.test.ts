@@ -3,11 +3,9 @@
  * Sign with a Content Credential in one step, and nothing else changed.
  *
  * `host.pdf.stamp` saves the compact form of a PDF, whose cross-reference is a stream,
- * and the C2PA embedder extends a classic table. Sign (in Pages, and the older Sign tool)
- * asks the stamp for the classic form when the credential is on (`classic: true`, engine
- * 1.360), so `host.c2pa.sign` attaches. `host.c2pa.sign` is the engine's embedder as on
- * main: Embed still hands back a PDF with a cross-reference stream unchanged. The last
- * tests pin that, so the scope of the change cannot widen by accident.
+ * and the C2PA embedder extends a classic table. Sign (in Pages) asks the stamp for the
+ * classic form when the credential is on (`classic: true`, engine 1.360), so
+ * `host.c2pa.sign` attaches. Neither shell saves a PDF again inside `host.c2pa.sign`.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -99,12 +97,12 @@ async function pageOne(bytes: Uint8Array): Promise<{ pictures: number; content: 
 }
 const hex = (text: string): string => Buffer.from(text, 'latin1').toString('hex').toUpperCase();
 
-for (const [id, values] of [['pages', { operation: 'sign', signatureDate: true }], ['sign', { date: true }]] as const) {
+for (const [id, values] of [['pages', { operation: 'sign', signatureDate: true }]] as const) {
   for (const useObjectStreams of [true, false]) {
     test(`${id}: one download signs a PDF ${useObjectStreams ? 'saved with object streams' : 'with a classic table'}, and the credential verifies`, async () => {
       const seen = { stampOpts: [] as any[], signed: 0 };
       const source = await aPdf(useObjectStreams);
-      const runtime = await createRuntime(await load(id), await realHost(seen), { ...values, source: id === 'pages' ? [fileRef(source, 'agreement.pdf')] : fileRef(source, 'agreement.pdf'), signatureInk: 'M10,10L100,80', seal: true } as never);
+      const runtime = await createRuntime(await load(id), await realHost(seen), { ...values, source: [fileRef(source, 'agreement.pdf')], signatureInk: 'M10,10L100,80', seal: true } as never);
       try {
         const result = await runtime.exportFile() as any;
         const signed = new Uint8Array(result.bytes);
@@ -156,28 +154,6 @@ test('the CLI signs an object-stream PDF with a credential in one run', async ()
     const run = cli(['pages', '--operation=sign', `--source=${source}`, '--signatureInk=M10,10L100,100', '--seal=true', `--output=${output}`], dir);
     assert.equal(run.status, 0, run.stderr);
     assert.equal((await verifyC2pa(new Uint8Array(await readFile(output)))).state, 'valid');
-  } finally { await rm(dir, { recursive: true, force: true }); }
-});
-
-test('Embed is as on main: a PDF with a cross-reference stream comes back unchanged, and one with a classic table takes the credential', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'lolly-embed-scope-'));
-  try {
-    // host.c2pa.sign refuses the cross-reference stream, and Embed delivers the file as it came.
-    const streamed = await aPdf(true);
-    const source = join(dir, 'streamed.pdf'), output = join(dir, 'streamed-out.pdf');
-    await writeFile(source, streamed);
-    const refused = cli(['claim', `--files=${source}`, '--creator=Sam Rivera', `--output=${output}`], dir);
-    assert.equal(refused.status, 0, refused.stderr);
-    assert.match(refused.stderr + refused.stdout, /Could not stamp "streamed\.pdf" - C2PA embed: PDF uses a cross-reference stream \(PDF 1\.5\+\); cannot attach; delivering it unchanged/);
-    assert.deepEqual(new Uint8Array(await readFile(output)), streamed, 'not one byte of the file changed');
-    // A classic table is extended in place: the original bytes stay as the start of the file.
-    const classic = await aPdf(false);
-    const source2 = join(dir, 'classic.pdf'), output2 = join(dir, 'classic-out.pdf');
-    await writeFile(source2, classic);
-    assert.equal(cli(['claim', `--files=${source2}`, '--creator=Sam Rivera', `--output=${output2}`], dir).status, 0);
-    const out = new Uint8Array(await readFile(output2));
-    assert.equal((await verifyC2pa(out)).state, 'valid');
-    assert.deepEqual(out.subarray(0, classic.length), classic);
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
 

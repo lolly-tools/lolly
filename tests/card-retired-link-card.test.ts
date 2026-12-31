@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MPL-2.0
 //
-// Link Card is retired into Card (plan 385 M6, D8a). Its id stays permanent so
-// saved links and sessions keep opening with the original template until the
-// person presses "Open in Card". Card covers every export format, size and
-// link-card capability under kind "link", while quote and quote-card stay listed.
+// Link Card is retired into Card (plan 385 M6, D8a) and its community tool
+// directory was removed. Card covers every Link Card size and capability under
+// kind "link", tool-successors.ts carries Link Card values over, and quote and
+// quote-card stay listed.
 //
 // Run with:
 //   node --import ./tests/css-stub.mjs --test tests/card-retired-link-card.test.ts
@@ -21,7 +21,7 @@ import { successorHref } from '../shells/web/src/lib/tool-successors.ts';
 import { baseHost } from './helpers/host.ts';
 
 const COMMUNITY = join(dirname(fileURLToPath(import.meta.url)), '..', 'community');
-const SKIP = !existsSync(join(COMMUNITY, 'link-card', 'tool.json')) && 'community pack not mounted';
+const SKIP = !existsSync(join(COMMUNITY, 'card', 'tool.json')) && 'community pack not mounted';
 const load = (id: string) => loadTool(id, (p) => readFile(join(COMMUNITY, p), 'utf8'));
 
 interface Manifest {
@@ -40,13 +40,7 @@ interface Manifest {
   }>;
 }
 
-test('Link Card is retired into Card, while Quote and Quote Card remain listed (D8a)', { skip: SKIP }, async () => {
-  const linkCard = (await load('link-card')).manifest as unknown as Manifest;
-  assert.equal(linkCard.deprecated, true);
-  assert.equal(linkCard.replacedBy, 'card');
-  assert.equal(linkCard.listed, false);
-  assert.equal(linkCard.featured, undefined, 'an unlisted tool holds no featured tile');
-
+test('Card, Quote and Quote Card remain active and listed (D8a)', { skip: SKIP }, async () => {
   const card = (await load('card')).manifest as unknown as Manifest;
   assert.notEqual(card.deprecated, true);
   assert.notEqual(card.listed, false);
@@ -59,41 +53,19 @@ test('Link Card is retired into Card, while Quote and Quote Card remain listed (
   }
 });
 
-test('Card covers every Link Card export format, size option and core input', { skip: SKIP }, async () => {
-  const old = (await load('link-card')).manifest as unknown as Manifest;
+test('Card covers Link Card sizes and core inputs', { skip: SKIP }, async () => {
   const next = (await load('card')).manifest as unknown as Manifest;
 
-  for (const fmt of old.render.formats) {
-    assert.ok(next.render.formats.includes(fmt), `Card exports ${fmt}`);
-  }
-
-  const oldSizes = old.inputs.find((i) => i.id === 'layout')?.options ?? [];
   const nextSizes = next.inputs.find((i) => i.id === 'size')?.options ?? [];
-  for (const opt of oldSizes) {
-    const match = nextSizes.find((o) => o.value === opt.value);
-    assert.ok(match, `Card size list includes ${opt.value}`);
-    assert.equal(match?.width, opt.width);
-    assert.equal(match?.height, opt.height);
+  for (const [value, width, height] of [['og-horizontal', 1200, 630], ['square', 1080, 1080], ['twitter-summary', 1200, 600]] as const) {
+    const match = nextSizes.find((o) => o.value === value);
+    assert.ok(match, `Card size list includes ${value}`);
+    assert.equal(match?.width, width);
+    assert.equal(match?.height, height);
   }
 
   for (const id of ['url', 'heading', 'body', 'siteName', 'image', 'imageFit', 'imageFraming', 'brandLogo', 'logoSize', 'ground', 'ornament', 'contentLayout', 'color', 'background', 'accent']) {
     assert.ok(next.inputs.some((i) => i.id === id), `Card declares ${id}`);
-  }
-});
-
-test('a saved Link Card link keeps rendering in the original template', { skip: SKIP }, async () => {
-  const tool = await load('link-card');
-  const { values } = parseUrlState('url=https://lollydemo.example/post&heading=Field+notes&layout=square', tool.manifest as never);
-  const rt = await createRuntime(tool as never, baseHost(), values as never);
-  try {
-    assert.deepEqual(rt.hookErrors, []);
-    const html = rt.getHydrated();
-    assert.match(html, /class="lc-card /);
-    assert.match(html, /lollydemo\.example/);
-    assert.match(html, /Field notes/);
-    assert.match(html, /data-card-w="1080"/);
-  } finally {
-    rt.destroy();
   }
 });
 

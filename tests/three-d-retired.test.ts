@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
 //
-// 3D is retired into 3D Studio. Its id is a permanent contract, so the tool still loads
-// and draws for an old link or a saved session, with its own template, until the person
-// presses "Open in 3D Studio". Its manifest points at 3D Studio, which holds what 3D was
-// for: a model in a lit scene, a camera that moves, and the model's own baked animation.
+// 3D is retired into 3D Studio and its community tool directory was removed.
+// tool-successors.ts still maps old 3D document values onto 3D Studio, which
+// holds a model in a lit scene, a camera that moves, and the model's baked animation.
 //
 // Run with:
 //   node --import ./tests/css-stub.mjs --test tests/three-d-retired.test.ts
@@ -15,65 +14,28 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 import { loadTool } from '../engine/src/loader.ts';
-import { createRuntime } from '../engine/src/runtime.ts';
 import { buildStudioScene } from '../engine/src/studio3d.ts';
 import { parseUrlState } from '../engine/src/url-mode.ts';
 import { successorHref, THREE_D_SAMPLE_HEIGHT } from '../shells/web/src/lib/tool-successors.ts';
-import { baseHost } from './helpers/host.ts';
 
 const COMMUNITY = join(dirname(fileURLToPath(import.meta.url)), '..', 'community');
-const SKIP = !existsSync(join(COMMUNITY, '3d', 'tool.json')) && 'community pack not mounted';
+const SKIP = !existsSync(join(COMMUNITY, '3d-studio', 'tool.json')) && 'community pack not mounted';
 const load = (id: string) => loadTool(id, (p) => readFile(join(COMMUNITY, p), 'utf8'));
 
 interface Manifest {
-  deprecated?: boolean; replacedBy?: string; listed?: boolean; featured?: unknown;
   render: { formats: string[] };
   inputs: Array<{ id: string; type: string; default?: unknown; fields?: Array<{ id: string; default?: unknown }> }>;
 }
 
-/** The values a 3D document holds when nothing was changed: every input at its default. */
-function defaults(manifest: Manifest): Record<string, unknown> {
-  return Object.fromEntries(
-    manifest.inputs.map((input) => [
-      input.id,
-      input.type === 'vector' ? Object.fromEntries(input.fields!.map((field) => [field.id, field.default])) : input.default,
-    ])
-  );
-}
-
-test('3D is retired into 3D Studio and no longer offered', { skip: SKIP }, async () => {
-  const manifest = (await load('3d')).manifest as unknown as Manifest;
-  assert.equal(manifest.deprecated, true);
-  assert.equal(manifest.replacedBy, '3d-studio');
-  assert.equal(manifest.listed, false);
-  assert.equal(manifest.featured, undefined, 'an unlisted tool holds no featured tile');
-});
-
-test('an old 3D sample link opens with an upload prompt in the original template', { skip: SKIP }, async () => {
-  const tool = await load('3d');
-  const { values } = parseUrlState('model=cat&scene=plain&cameraMove=arc&playClip=false&clipIndex=2', tool.manifest as never);
-  const runtime = await createRuntime(tool as never, baseHost(), values as never);
-  const html = runtime.getHydrated();
-  assert.match(html, /id="lolly3d-canvas"/, 'the older tool draws on its own canvas');
-  assert.doesNotMatch(html, /data-lolly-studio/, 'and not through 3D Studio');
-  const state = JSON.parse(/id="lolly3d-state">([\s\S]*?)<\/script>/.exec(html)![1]!) as Record<string, unknown>;
-  assert.equal(state.modelUrl, '');
-  assert.equal(state.modelError, 'Upload a .glb model to continue.');
-  assert.deepEqual([state.scene, state.cameraMove, state.playClip, state.clipIndex], ['plain', 'arc', false, 2]);
-});
-
-test('3D Studio covers what 3D exported and every input 3D had a place to go', { skip: SKIP }, async () => {
-  const old = (await load('3d')).manifest as unknown as Manifest;
+test('3D Studio has every input 3D mapped onto', { skip: SKIP }, async () => {
   const studio = (await load('3d-studio')).manifest as unknown as Manifest;
-  for (const format of old.render.formats) assert.ok(studio.render.formats.includes(format), `3D Studio exports ${format}`);
   for (const id of ['playClip', 'clipIndex', 'duration', 'exposure', 'camera', 'background'])
     assert.ok(studio.inputs.some((input) => input.id === id), `3D Studio has ${id}`);
 });
 
 test('the address a default 3D document opens at is one 3D Studio reads back whole', { skip: SKIP }, async () => {
-  const old = (await load('3d')).manifest as unknown as Manifest;
   const studio = await load('3d-studio');
-  const href = successorHref('3d', '3d-studio', { ...defaults(old), background: '#eef1f4', bgColor2: '#30ba78', tint: '#30ba78' });
+  const href = successorHref('3d', '3d-studio', { background: '#eef1f4', bgColor2: '#30ba78', tint: '#30ba78' });
   assert.ok(href.startsWith('#/tool/3d-studio?'));
   const { values } = parseUrlState(href.split('?')[1]!, studio.manifest as never);
   const read = values as Record<string, unknown>;
@@ -98,7 +60,7 @@ test('the address a default 3D document opens at is one 3D Studio reads back who
 test('the sample models stand as tall as the mapping says, so the camera aims at their middle', { skip: SKIP }, () => {
   for (const [name, ratio] of Object.entries(THREE_D_SAMPLE_HEIGHT)) {
     // A brand's samples are in its own pack, which a public clone does not hold.
-    const file = name.startsWith('geeko') ? join(COMMUNITY, '..', 'brands', 'suse', 'catalog', 'assets', 'suse', 'models', `${name}.glb`) : join(COMMUNITY, '3d', 'assets', `${name}.glb`);
+    const file = join(COMMUNITY, '..', 'brands', 'suse', 'catalog', 'assets', 'suse', 'models', `${name}.glb`);
     if (!existsSync(file)) continue;
     const bytes = new Uint8Array(readFileSync(file));
     // The texture needs an image decoder Node does not have; the size is in the manifest.

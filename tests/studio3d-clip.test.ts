@@ -128,15 +128,14 @@ test('a recipe made before clips could play builds exactly as it did', () => {
   assert.equal(studioWantsClip(playing()), true);
 });
 
-test('the manifest keeps the old tool input ids, and off is the default', () => {
+test('the manifest keeps the clip input ids and types, and off is the default', () => {
   const manifest = JSON.parse(readFileSync(new URL('../community/3d-studio/tool.json', import.meta.url), 'utf8')) as {
     inputs: { id: string; type: string; default?: unknown; showIf?: unknown }[];
   };
-  const old = JSON.parse(readFileSync(new URL('../community/3d/tool.json', import.meta.url), 'utf8')) as typeof manifest;
-  for (const id of ['playClip', 'clipIndex']) {
+  for (const [id, type] of [['playClip', 'boolean'], ['clipIndex', 'number']] as const) {
     const now = manifest.inputs.find((input) => input.id === id);
     assert.ok(now, `3D Studio has ${id}`);
-    assert.equal(now.type, old.inputs.find((input) => input.id === id)!.type);
+    assert.equal(now.type, type);
   }
   // A link or a session made before the input existed carries no value, so the default is
   // what an old document gets: off, the pose the file was imported in.

@@ -65,13 +65,11 @@ have no upstream.
 
 | Upstream | In the tree | Record | How to update |
 |---|---|---|---|
-| three.js | `community/3d/lib/`, `community/flythrough/lib/` | the bundle banner | `pnpm run build:three`, from the root `three` devDependency |
+| three.js | `community/flythrough/lib/` | the bundle banner | `pnpm run build:three`, from the root `three` devDependency |
 | three.js | `community/chart/lib/three-chart.min.js` | the bundle banner | `pnpm run build:chart-three` |
 | three.js, D3 Geo, D3 Array | `community/timezone/lib/renderer.min.js` and `hooks.js` | `community/timezone/THIRD_PARTY.md` | `pnpm run build:timezone`; `node scripts/build-timezone.ts --check` reports drift |
 | Observable Plot | `community/chart/lib/observable-plot.min.js` | the bundle banner | `pnpm run build:chart-plot` copies the devDependency's UMD build; it stops when Plot declares a D3 other than the vendored one |
-| D3 | `community/{chart,meeting-planner,street-map}/lib/d3.min.js` | the bundle banner | copy the official `d3.min.js` into all three tools |
-| topojson-client | `community/meeting-planner/lib/topojson.min.js` | the bundle banner | by hand |
-| Paper Shaders | `community/backdrop/lib/` | the bundle banner; `security/vendor-artifacts.json` | no build script is kept; the notice records what is known |
+| D3 | `community/{chart,street-map}/lib/d3.min.js` | the bundle banner | copy the official `d3.min.js` into both tools |
 | React, ReactDOM, Babel standalone | `community/sandbox/lib/` | `security/vendor-artifacts.json` | copy the unchanged npm files and update their hashes |
 | bwip-js with BWIPP, qrcode-svg | inlined in `community/qr-code/hooks.js` | the comment above the bundle | the rebuild steps in that comment |
 | webgl-noise | inlined in `community/gradient/template.html` | its notice | by hand |
@@ -94,7 +92,7 @@ have no upstream.
 | Coated FOGRA39 press profile | `packages/node-shell/icc/` | `README.md` there; `security/vendor-artifacts.json` | by hand, from storytold/craft-libs |
 | C2PA trust anchors | `engine/src/c2pa-trust.ts` | the file header | paste the PEM blocks from the published lists |
 | Timezone boundaries, places and cities | `community/timezone/data/` | `community/timezone/THIRD_PARTY.md` and `data/sources.json` | `node scripts/vendor-timezone-data.ts` |
-| world-atlas countries | `community/meeting-planner/lib/`, `community/timezone/data/` | its notice | by hand, or with the timezone data |
+| world-atlas countries | `community/timezone/data/` | its notice | by hand, or with the timezone data |
 | OpenStreetMap street clips | `community/street-map/lib/starters/` (packed and gzipped) | its notice | `node scripts/build-street-clips.ts --starters`, which queries the Overpass API |
 | Street Map city list | `community/street-map/lib/places.txt.gz` | its notice | `node scripts/build-street-clips.ts`, from the timezone data |
 

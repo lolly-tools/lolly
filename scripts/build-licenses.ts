@@ -394,9 +394,8 @@ The shipped file is the COLRv1 build from release v2.051 (the Unicode 17.0
 update), recompressed to WOFF2 for the web. No glyphs, metrics or name-table
 entries were changed.`;
 
-// world-atlas TopoJSON bundled for the meeting-planner map.
-const WORLD_ATLAS_TEXT = `tools/meeting-planner/lib/countries-110m.json and
-tools/timezone/data/countries-50m.json and countries-110m.json are world-atlas
+// world-atlas TopoJSON bundled for the timezone map.
+const WORLD_ATLAS_TEXT = `tools/timezone/data/countries-50m.json and countries-110m.json are world-atlas
 TopoJSON builds (https://github.com/topojson/world-atlas), under the ISC License,
 Copyright Mike Bostock. Its geometry is derived from Natural Earth
 (https://www.naturalearthdata.com), which is released into the public
@@ -766,15 +765,6 @@ const MANIFEST: {
       where: 'web',
     },
     {
-      name: 'topojson-client',
-      version: '3.1.0',
-      spdx: 'ISC',
-      copyright: 'Copyright 2019 Mike Bostock',
-      files: 'tools/meeting-planner/lib/topojson.min.js',
-      text: `Copyright 2019 Mike Bostock\n\n${ISC_BODY}`,
-      where: 'web',
-    },
-    {
       name: 'React and ReactDOM (UMD production builds)',
       version: '18.3.1',
       spdx: 'MIT',
@@ -960,7 +950,7 @@ const MANIFEST: {
       version: '(TopoJSON, Natural Earth-derived)',
       spdx: 'ISC AND public-domain',
       copyright: 'Copyright Mike Bostock; underlying data © Natural Earth (public domain)',
-      files: 'tools/meeting-planner/lib/countries-110m.json, tools/timezone/data/countries-50m.json, tools/timezone/data/countries-110m.json',
+      files: 'tools/timezone/data/countries-50m.json, tools/timezone/data/countries-110m.json',
       text: WORLD_ATLAS_TEXT,
       where: 'web',
     },

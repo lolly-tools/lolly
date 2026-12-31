@@ -413,7 +413,6 @@ async function run() {
     'skills/tools/card/SKILL.md',
     'skills/tools/chart/SKILL.md',
     'skills/tools/deck-studio/SKILL.md',
-    'skills/tools/rebrand-deck/SKILL.md',
     'community/design/SKILL.md',
     'community/diagram-builder/SKILL.md',
   ];

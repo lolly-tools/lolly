@@ -8,7 +8,6 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
 import {
   sniffAudioFormat, inspectAudioMetadata, stripAudioMetadata, audioMetadataResidual, AUDIO_STRIP_FORMATS,
   type AudioStripFormat,
@@ -414,8 +413,4 @@ test('a successful strip of a mutated file still keeps the audio bytes (the post
   const wav = buildWav();
   wav.set(utf8('Changed!'), indexOf(wav, utf8('Ska demo')));
   assert.deepEqual(stripAudioMetadata(wav, 'wav').subarray(-WAV_PCM.length), WAV_PCM);
-});
-
-test('the Strip Hidden Data hook region matches its engine source', () => {
-  execFileSync(process.execPath, ['scripts/build-strip-audio.ts', '--check'], { stdio: ['ignore', 'ignore', 'ignore'] });
 });

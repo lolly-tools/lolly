@@ -1,4 +1,0 @@
-{
-  "name": "Synth",
-  "description": "Um instrumento visual que você toca. A imagem se move com o ponteiro, com uma faixa de música e com um controlador MIDI. Exporte uma imagem estática ou um loop sem emendas."
-}

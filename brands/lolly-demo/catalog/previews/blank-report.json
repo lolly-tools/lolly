@@ -30,26 +30,6 @@
       "sparse": false
     },
     {
-      "file": "3d.svg",
-      "bytes": 136835,
-      "sha": "836132be7c7e4e76",
-      "stddev": 54.607,
-      "inkRatio": 0.27299,
-      "ground": "white",
-      "grounds": {
-        "white": {
-          "stddev": 54.607,
-          "inkRatio": 0.27299
-        },
-        "black": {
-          "stddev": 99.391,
-          "inkRatio": 0.24039
-        }
-      },
-      "blank": false,
-      "sparse": false
-    },
-    {
       "file": "agenda.svg",
       "bytes": 10343,
       "sha": "b2fb1249cae179d9",
@@ -124,26 +104,6 @@
         "black": {
           "stddev": 29.473,
           "inkRatio": 0.10013
-        }
-      },
-      "blank": false,
-      "sparse": false
-    },
-    {
-      "file": "backdrop.svg",
-      "bytes": 10081,
-      "sha": "188dd296a8c1eb5e",
-      "stddev": 23.036,
-      "inkRatio": 0.53871,
-      "ground": "white",
-      "grounds": {
-        "white": {
-          "stddev": 23.036,
-          "inkRatio": 0.53871
-        },
-        "black": {
-          "stddev": 23.036,
-          "inkRatio": 0.53871
         }
       },
       "blank": false,
@@ -290,26 +250,6 @@
       "sparse": false
     },
     {
-      "file": "claim.svg",
-      "bytes": 4940,
-      "sha": "df9d25a85b604f5e",
-      "stddev": 30.714,
-      "inkRatio": 0.06943,
-      "ground": "black",
-      "grounds": {
-        "white": {
-          "stddev": 30.695,
-          "inkRatio": 0.05986
-        },
-        "black": {
-          "stddev": 30.714,
-          "inkRatio": 0.06943
-        }
-      },
-      "blank": false,
-      "sparse": false
-    },
-    {
       "file": "clean.svg",
       "bytes": 40041,
       "sha": "6c4562e136722986",
@@ -330,46 +270,6 @@
       "sparse": false
     },
     {
-      "file": "color-palette.svg",
-      "bytes": 17596,
-      "sha": "11f8269bded71410",
-      "stddev": 86.407,
-      "inkRatio": 0.71079,
-      "ground": "white",
-      "grounds": {
-        "white": {
-          "stddev": 86.407,
-          "inkRatio": 0.71079
-        },
-        "black": {
-          "stddev": 86.407,
-          "inkRatio": 0.71079
-        }
-      },
-      "blank": false,
-      "sparse": false
-    },
-    {
-      "file": "compress-pdf.svg",
-      "bytes": 4574,
-      "sha": "2aab99c2f1508df0",
-      "stddev": 21.692,
-      "inkRatio": 0.03329,
-      "ground": "black",
-      "grounds": {
-        "white": {
-          "stddev": 20,
-          "inkRatio": 0.02548
-        },
-        "black": {
-          "stddev": 21.692,
-          "inkRatio": 0.03329
-        }
-      },
-      "blank": false,
-      "sparse": false
-    },
-    {
       "file": "contrast-check.svg",
       "bytes": 19438,
       "sha": "a8a2d37f39172e75",
@@ -384,26 +284,6 @@
         "black": {
           "stddev": 36.62,
           "inkRatio": 0.08633
-        }
-      },
-      "blank": false,
-      "sparse": false
-    },
-    {
-      "file": "convert-image.svg",
-      "bytes": 55171,
-      "sha": "3726339cdc522591",
-      "stddev": 22.805,
-      "inkRatio": 0.03829,
-      "ground": "black",
-      "grounds": {
-        "white": {
-          "stddev": 21.215,
-          "inkRatio": 0.03048
-        },
-        "black": {
-          "stddev": 22.805,
-          "inkRatio": 0.03829
         }
       },
       "blank": false,
@@ -630,26 +510,6 @@
       "sparse": false
     },
     {
-      "file": "font-convert.svg",
-      "bytes": 64126,
-      "sha": "508ce23aec8fe11f",
-      "stddev": 9.409,
-      "inkRatio": 0.03619,
-      "ground": "black",
-      "grounds": {
-        "white": {
-          "stddev": 18.139,
-          "inkRatio": 0.03243
-        },
-        "black": {
-          "stddev": 9.409,
-          "inkRatio": 0.03619
-        }
-      },
-      "blank": false,
-      "sparse": false
-    },
-    {
       "file": "frame.svg",
       "bytes": 6060,
       "sha": "3ebce9a2a22bcbeb",
@@ -750,26 +610,6 @@
       "sparse": false
     },
     {
-      "file": "link-card.svg",
-      "bytes": 4506,
-      "sha": "5b193395f86ee71d",
-      "stddev": 109.091,
-      "inkRatio": 0.46266,
-      "ground": "white",
-      "grounds": {
-        "white": {
-          "stddev": 109.091,
-          "inkRatio": 0.46266
-        },
-        "black": {
-          "stddev": 108.926,
-          "inkRatio": 0.46266
-        }
-      },
-      "blank": false,
-      "sparse": false
-    },
-    {
       "file": "logo-wall.svg",
       "bytes": 32309,
       "sha": "cc5167205e0a9f69",
@@ -810,26 +650,6 @@
       "sparse": false
     },
     {
-      "file": "meeting-planner.svg",
-      "bytes": 79676,
-      "sha": "ed7a9a76e1b570e4",
-      "stddev": 33.189,
-      "inkRatio": 0.3042,
-      "ground": "white",
-      "grounds": {
-        "white": {
-          "stddev": 33.189,
-          "inkRatio": 0.3042
-        },
-        "black": {
-          "stddev": 33.189,
-          "inkRatio": 0.3042
-        }
-      },
-      "blank": false,
-      "sparse": false
-    },
-    {
       "file": "multi-page-pdf.svg",
       "bytes": 4357,
       "sha": "b16b21eee4a2db86",
@@ -844,26 +664,6 @@
         "black": {
           "stddev": 29.096,
           "inkRatio": 0.04521
-        }
-      },
-      "blank": false,
-      "sparse": false
-    },
-    {
-      "file": "org-chart.svg",
-      "bytes": 11475,
-      "sha": "2a118d79a4bbfc3b",
-      "stddev": 70.423,
-      "inkRatio": 0.13696,
-      "ground": "black",
-      "grounds": {
-        "white": {
-          "stddev": 39.418,
-          "inkRatio": 0.06104
-        },
-        "black": {
-          "stddev": 70.423,
-          "inkRatio": 0.13696
         }
       },
       "blank": false,
@@ -1071,26 +871,6 @@
       "sparse": false
     },
     {
-      "file": "scan-code.svg",
-      "bytes": 27519,
-      "sha": "d9d0c82f5ab4e0dc",
-      "stddev": 94.127,
-      "inkRatio": 0.26792,
-      "ground": "white",
-      "grounds": {
-        "white": {
-          "stddev": 94.127,
-          "inkRatio": 0.26792
-        },
-        "black": {
-          "stddev": 71.253,
-          "inkRatio": 0.26278
-        }
-      },
-      "blank": false,
-      "sparse": false
-    },
-    {
       "file": "scorecard.svg",
       "bytes": 14489,
       "sha": "0364190b7c5ec56d",
@@ -1125,26 +905,6 @@
         "black": {
           "stddev": 48.038,
           "inkRatio": 0.47485
-        }
-      },
-      "blank": false,
-      "sparse": false
-    },
-    {
-      "file": "sign.svg",
-      "bytes": 5341,
-      "sha": "0202c87f4e22cc56",
-      "stddev": 35.835,
-      "inkRatio": 0.05279,
-      "ground": "black",
-      "grounds": {
-        "white": {
-          "stddev": 34.956,
-          "inkRatio": 0.04498
-        },
-        "black": {
-          "stddev": 35.835,
-          "inkRatio": 0.05279
         }
       },
       "blank": false,
@@ -1211,46 +971,6 @@
       "sparse": false
     },
     {
-      "file": "strip-data.svg",
-      "bytes": 4839,
-      "sha": "eaab46bae32fbf21",
-      "stddev": 17.531,
-      "inkRatio": 0.04264,
-      "ground": "black",
-      "grounds": {
-        "white": {
-          "stddev": 15.383,
-          "inkRatio": 0.03483
-        },
-        "black": {
-          "stddev": 17.531,
-          "inkRatio": 0.04264
-        }
-      },
-      "blank": false,
-      "sparse": false
-    },
-    {
-      "file": "synth.svg",
-      "bytes": 20793,
-      "sha": "4cedad84396f9699",
-      "stddev": 70.11,
-      "inkRatio": 0.88737,
-      "ground": "white",
-      "grounds": {
-        "white": {
-          "stddev": 70.11,
-          "inkRatio": 0.88737
-        },
-        "black": {
-          "stddev": 70.11,
-          "inkRatio": 0.88737
-        }
-      },
-      "blank": false,
-      "sparse": false
-    },
-    {
       "file": "text-helper.svg",
       "bytes": 90,
       "sha": "18b8c9fb7ac46c94",
@@ -1306,26 +1026,6 @@
         "black": {
           "stddev": 32.315,
           "inkRatio": 0.04522
-        }
-      },
-      "blank": false,
-      "sparse": false
-    },
-    {
-      "file": "voice-recorder.svg",
-      "bytes": 5079,
-      "sha": "afac1e9599d9b2be",
-      "stddev": 16.498,
-      "inkRatio": 0.1032,
-      "ground": "white",
-      "grounds": {
-        "white": {
-          "stddev": 16.498,
-          "inkRatio": 0.1032
-        },
-        "black": {
-          "stddev": 16.498,
-          "inkRatio": 0.1032
         }
       },
       "blank": false,

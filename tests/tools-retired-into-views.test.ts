@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: MPL-2.0
 /**
  * Tools whose work moved into a view built into the app (Convert Image and Convert
- * Font into Convert). The tool keeps its id and keeps opening with values; a bare
- * open goes to the view; the view has a card in the Utilities tab.
+ * Font into Convert). Their community manifests are removed; a bare open goes to
+ * the view; the view has a card in the Utilities tab.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { RETIRED_INTO_VIEW } from '../shells/web/src/lib/tool-retired-views.ts';
 
 const read = (path: string): string => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
@@ -16,14 +16,9 @@ test('Convert Image and Convert Font retire into the Convert view', () => {
   assert.deepEqual(RETIRED_INTO_VIEW['font-convert'], { route: '#/convert', name: 'Convert' });
 });
 
-test('each retired tool stays in the catalog, unlisted, with no tool successor', () => {
+test('each retired tool manifest has been removed from community/', () => {
   for (const id of Object.keys(RETIRED_INTO_VIEW)) {
-    const manifest = JSON.parse(read(`community/${id}/tool.json`)) as Record<string, unknown>;
-    assert.equal(manifest.id, id);
-    assert.equal(manifest.deprecated, true, `${id} is retired`);
-    assert.equal(manifest.listed, false, `${id} is not offered in the gallery`);
-    assert.equal(manifest.replacedBy, undefined, `${id} moved into a view, so no tool replaces it`);
-    assert.ok(manifest.hooks, `${id} still runs for links, saved projects and the CLI`);
+    assert.equal(existsSync(new URL(`../community/${id}/tool.json`, import.meta.url)), false, `${id} manifest is removed`);
   }
 });
 

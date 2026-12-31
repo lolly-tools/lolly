@@ -563,12 +563,6 @@ const diagram = join(SMOKE, 'diagram.svg');
 render('diagram-builder', ['diagram-builder', '--export=svg', `--output=${diagram}`]);
 if (!/<path\b/.test(readFileSync(diagram, 'utf8'))) throw new Error('diagram.svg holds no paths');
 
-// Skera, outside the checkout: subset a TrueType face to Basic Latin.
-const ttf = join(REPO, 'shells/web/public/fonts/Outfit[wght].ttf');
-const subset = join(SMOKE, 'subset.ttf');
-render('font-convert', ['font-convert', `--source=${ttf}`, '--target=ttf', '--subset=latin', `--output=${subset}`]);
-if (statSync(subset).size >= statSync(ttf).size) throw new Error('font-convert --subset=latin did not make a smaller font');
-
 // The local JXL worker and WASM must resolve outside the checkout, without sharp.
 if (binding) {
   const jxl = join(SMOKE, 'qr.jxl');
