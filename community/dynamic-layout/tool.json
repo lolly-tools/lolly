@@ -5,6 +5,7 @@
   "a11yLabel": "{{default heading cta}}",
   "version": "2.0.0",
   "engineVersion": "^1.293.0",
+  "isolate": true,
   "category": "everyone",
   "tags": [
     "layout",

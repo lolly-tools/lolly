@@ -172,7 +172,9 @@ test('the headline rises in order and nothing outlasts the clip', async () => {
 });
 
 test('the hook can run in a Worker, and every starting layout names a real arrangement', async () => {
-  assert.deepEqual(analyseIsolation(source).blockers ?? [], []);
+  const { clean, realmBound } = analyseIsolation(source);
+  assert.ok(clean, `reaches for ${realmBound.join(', ')}`);
+  assert.equal(tool.manifest.isolate, true);
   const inputs = new Map(tool.manifest.inputs.map((i) => [i.id, i]));
   const names = new Set((inputs.get('arrangement')!.options as { value: string }[]).map((o) => o.value));
   const files = (await readdir(new URL('dynamic-layout/templates/', root))).filter((f) => f.endsWith('.json'));

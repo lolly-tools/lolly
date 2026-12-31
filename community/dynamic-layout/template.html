@@ -30,6 +30,8 @@
     /* Fit. A part starts at the largest type its arrangement allows and comes down until
        the words fit. The size sliders move that ceiling, so they still count. */
     function fits(box) {
+      var pill = box.querySelector('.dl-cta');
+      if (pill && pill.offsetWidth > box.clientWidth + 1) return false;
       return box.scrollHeight <= box.clientHeight + 1 && box.scrollWidth <= box.clientWidth + 1;
     }
     function fitBox(box, ceiling) {

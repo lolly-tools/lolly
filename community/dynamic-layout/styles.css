@@ -72,7 +72,7 @@
 
 .dl-detail { font-size: 1em; font-weight: 500; line-height: 1.3; white-space: pre-line; }
 /* A block, not an inline box: the vector export draws the outline of block boxes only. */
-.dl-cta { display: block; width: fit-content; max-width: 100%; font-weight: var(--cta-weight, 500); font-size: 1em; line-height: 1; padding: 0.62em 1.15em; border: max(1px, 0.075em) solid currentColor; border-radius: 999px; white-space: nowrap; }
+.dl-cta { display: block; width: max-content; font-weight: var(--cta-weight, 500); font-size: 1em; line-height: 1; padding: 0.62em 1.15em; border: max(1px, 0.075em) solid currentColor; border-radius: 999px; white-space: nowrap; }
 .dl-right > .dl-cta { align-self: flex-end; }
 .dl-center > .dl-cta { align-self: center; }
 .dl-mono .dl-cta, .dl-mono .dl-detail { font-family: var(--font-mono, ui-monospace, monospace); }
