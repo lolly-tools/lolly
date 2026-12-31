@@ -270,6 +270,17 @@
     "file": "/catalog/previews/covers/icon.dark.svg"
    }
   },
+  "logo-motion": {
+   "version": "1.0.0",
+   "light": {
+    "templateId": "brand-starter",
+    "file": "/catalog/previews/covers/logo-motion.light.svg"
+   },
+   "dark": {
+    "templateId": "brand-starter",
+    "file": "/catalog/previews/covers/logo-motion.dark.svg"
+   }
+  },
   "logo-wall": {
    "version": "1.13.0",
    "light": {
@@ -326,7 +337,7 @@
    }
   },
   "quote-card": {
-   "version": "1.3.0",
+   "version": "1.4.0",
    "light": {
     "templateId": "speaker",
     "file": "/catalog/previews/covers/quote-card.light.webp"

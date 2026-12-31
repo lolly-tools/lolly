@@ -3,6 +3,7 @@
   "name": "Opening",
   "category": "Film",
   "description": "Blocks of colour build the frame, then the logo rises into it.",
+  "galleryCover": true,
   "gallerySize": {
     "width": 1920,
     "height": 1080

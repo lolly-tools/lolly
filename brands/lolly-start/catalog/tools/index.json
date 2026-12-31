@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2026-12-31T09:37:38.593Z",
+  "generatedAt": "2026-12-31T09:56:01.242Z",
   "tools": [
     {
       "id": "compress-pdf",
@@ -18572,7 +18572,8 @@
           "id": "brand-starter",
           "name": "Opening",
           "category": "Film",
-          "description": "Blocks of colour build the frame, then the logo rises into it."
+          "description": "Blocks of colour build the frame, then the logo rises into it.",
+          "galleryCover": true
         },
         {
           "id": "end-card-story",
