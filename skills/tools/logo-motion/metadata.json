@@ -1,8 +1,8 @@
 {
   "version": 1,
   "toolId": "logo-motion",
-  "toolVersion": "1.0.0",
-  "toolVersionRange": "1.0.0",
+  "toolVersion": "1.1.0",
+  "toolVersionRange": "1.1.0",
   "skillRevision": "2",
   "origin": "generated",
   "references": [
@@ -10,12 +10,12 @@
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "b60fa627c36a019516636bae56cb19b2bbc5bb5a02746bfd7148c2708eea8ac4",
+      "sha256": "732fcc6ec53a43db1c3a39483eeb6c71dccb5552d909eca0e22e8193cbcf283c",
       "bytes": 2062
     },
     "reference/inputs.json": {
-      "sha256": "1f5d839b215fc9dadd5893477275babecdc63fe23bb1ca45963e16dfec90e69e",
-      "bytes": 8051
+      "sha256": "530e2e1dff028d9ba210ea21ab3d307208ca0c7dad68a8c8e2a1585868ae7775",
+      "bytes": 8330
     }
   }
 }

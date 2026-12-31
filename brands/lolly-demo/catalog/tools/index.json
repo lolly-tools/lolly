@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2026-12-31T09:56:02.795Z",
+  "generatedAt": "2026-12-31T10:37:56.395Z",
   "tools": [
     {
       "id": "3d",
@@ -18635,7 +18635,7 @@
       "id": "logo-motion",
       "name": "Logo in Motion",
       "description": "The design system's logo as an opening, an end card, a partnership or an app icon, still or moving. The artwork itself is never changed.",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "community",
       "category": "everyone",
       "tags": [
@@ -18688,7 +18688,7 @@
           "id": "brand-starter",
           "name": "Opening",
           "category": "Film",
-          "description": "Blocks of colour build the frame, then the logo rises into it.",
+          "description": "Blocks of colour build the frame, then the logo arrives piece by piece.",
           "galleryCover": true
         },
         {
@@ -18702,6 +18702,12 @@
           "name": "End card",
           "category": "Film",
           "description": "The last frame of a film: logo, line and link."
+        },
+        {
+          "id": "logo-pop",
+          "name": "Logo pop",
+          "category": "Film",
+          "description": "The symbol pops up, then each letter lands beside it."
         },
         {
           "id": "partners",

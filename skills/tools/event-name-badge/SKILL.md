@@ -1,59 +1,39 @@
 ---
 name: lolly-event-name-badge
-description: "Operate the Lolly Badges tool (event-name-badge) using its declared inputs and supported output formats."
+description: Make conference badges and their backs, staff and visitor passes, door signs and moving speaker cards from one set of details, in the active design system.
 ---
 
 # Badges
 
-Tool ID: `event-name-badge`. Tool version: `2.0.0`. Engine range: `^1.293.0`.
+Use Badges (`event-name-badge`) when someone needs a name to read across a room:
+a conference badge, a visitor pass, a staff card, a sign for a door, or a social
+card that says who is speaking.
 
-Badges, visitor passes and door signs with the name first, and a moving card that says who is speaking.
+Read [the badge workflow](skill/workflow.md) for examples and checks. Read
+[the actual input definitions](reference/inputs.json) for choices and defaults.
 
-Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
+## Choose the piece
 
-Declared output formats: pdf, pdf-cmyk, svg, penpot, png, jpg, webp, avif, tiff, cmyk-tiff, pptx, html, mp4, webm, gif, apng, webp-anim, svgz, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
+| Need | Set |
+| --- | --- |
+| A badge, pass or staff card | `piece: "badge"` |
+| The back of a badge | `piece: "badge"`, `side: "back"`, with `backText` and `details` |
+| A sign for a room or a door | `piece: "door"` |
+| A card for social posts | `piece: "speaker"`, with `talk` and `place` |
 
-Required host APIs: none. Device capabilities: compose.
+## Rules
 
-## Inputs
+- Ask for the size of the badge holder before setting `size`. Several sizes look
+  alike on a screen and do not fit the same holder.
+- Set `status` for every person. The role shows as a word as well as a colour,
+  so leave `roleColor` empty unless the event has a colour of its own.
+- Set `hole` when the badge hangs from a lanyard, so nothing important is
+  punched out.
+- Set `showQr: true` only with a `url` that opens the right page.
+- `arrive: "build"` makes the speaker card move. Export `mp4`, `webm` or `gif`.
+- Export `pdf-cmyk` for a print shop and `pdf` for an office printer.
+- Keep names and other personal details out of public links. For a list of
+  people, use the CLI or MCP with a private file.
 
-| ID | Type | URL alias |
-| --- | --- | --- |
-| piece | select |  |
-| side | select |  |
-| firstname | text |  |
-| lastname | text |  |
-| pronouns | text |  |
-| jobTitle | text |  |
-| company | text |  |
-| intro | text |  |
-| talk | longtext |  |
-| place | text |  |
-| backText | longtext |  |
-| details | blocks |  |
-| tracks | blocks |  |
-| headshot | asset |  |
-| headshotFraming | vector |  |
-| size | select |  |
-| eventLook | select |  |
-| status | select |  |
-| roleColor | color |  |
-| background | color |  |
-| hole | select |  |
-| nameWeight | number |  |
-| eventLogo | asset |  |
-| eventName | text |  |
-| when | text |  |
-| eventWeight | number |  |
-| showQr | boolean |  |
-| url | url |  |
-| arrive | select |  |
-| hold | number |  |
-
-Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
-
-## Review
-
-Inspect the rendered result for clipping, readability and fidelity to the supplied content. Recheck the affected output after an edit. Return the editable source or link when the person will continue editing. Do not claim that validation proves visual quality.
-
-A skill supplies guidance only. The connection determines available operations and access. Confirm the tool and document identity before acting; preserve the open document's effective design system. Never infer live layer editing from this manifest.
+Describe the connected tool with `lolly_describe_tool` before sending inputs, and
+check `warnings` and `notices` before delivery.
