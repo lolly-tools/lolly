@@ -1,56 +1,39 @@
 ---
 name: lolly-dynamic-layout
-description: "Operate the Lolly Dynamic Layout tool (dynamic-layout) using its declared inputs and supported output formats."
+description: Turn one message into a poster, banner, story, title card or magazine page that is worked out again for every size, in the active design system, with motion, using Dynamic Layout (dynamic-layout).
 ---
 
 # Dynamic Layout
 
-Tool ID: `dynamic-layout`. Tool version: `2.0.0`. Engine range: `^1.293.0`.
+Use Dynamic Layout (`dynamic-layout`) when one message has to work in several
+shapes: a poster, a wide banner, a phone story, a title card.
 
-One message in eight arrangements, from poster to magazine page, worked out again for every size and coloured by the active design system, with motion.
+Read [the layout workflow](skill/workflow.md) for examples and checks. Read
+[the actual input definitions](reference/inputs.json) for choices and defaults.
 
-Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
+## Choose the right tool
 
-Declared output formats: png, jpg, webp, svg, penpot, pdf, pdf-cmyk, cmyk-tiff, pptx, html, avif, tiff, emf, mp4, webm, gif, apng, webp-anim, svgz, wmf, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
+| Need | Tool |
+| --- | --- |
+| One message, any size, still or moving | `dynamic-layout` |
+| A set of matching social tiles | `card` |
+| Somebody's words with a source | `quote-card` |
+| Several slides | `deck-builder` |
 
-Required host APIs: none. Device capabilities: none.
+## Rules
 
-## Inputs
+- Choose `arrangement` by what you have. `auto` picks one from the parts you
+  supply; `poster` and `centred` suit few words, `picture`, `framed` and
+  `layered` need a `bgImage`, and `editorial` carries longer text in `body`.
+- Keep `heading` short. It is the line people read first.
+- Leave out what you do not have. Empty parts take no space.
+- `cta` starts as "Learn more" and holds up to 28 characters. Send an empty value
+  when there is no button.
+- `theme` is the background: `paper`, `tint`, `lead` or `ink`. The text colour is
+  measured against it, so leave `fgColor` empty.
+- On the CLI write `--input.theme=`, because `--theme=` chooses a colourway.
+- To make a set, keep the inputs and change only the width and height.
+- `motion` is `build`, `headline` or `rearrange`. Stills show the finished frame.
 
-| ID | Type | URL alias |
-| --- | --- | --- |
-| arrangement | select |  |
-| theme | select | ground |
-| heading | text |  |
-| subheading | text |  |
-| body | longtext |  |
-| detail | text |  |
-| cta | text |  |
-| bgImage | asset |  |
-| imageFit | select |  |
-| imageFraming | vector |  |
-| imageFilter | select |  |
-| bgOpacity | number |  |
-| headshot | asset |  |
-| headshotFraming | vector |  |
-| motion | select |  |
-| logo | select |  |
-| logoStyle | select |  |
-| headingFontSize | number |  |
-| headingFontWeight | number |  |
-| subheadingFontSize | number |  |
-| subheadingFontWeight | number |  |
-| bodyFontSize | number |  |
-| bodyFontWeight | number |  |
-| ctaFontSize | number |  |
-| ctaFontWeight | number |  |
-| ctaTypography | select |  |
-| fgColor | color |  |
-
-Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
-
-## Review
-
-Inspect the rendered result for clipping, readability and fidelity to the supplied content. Recheck the affected output after an edit. Return the editable source or link when the person will continue editing. Do not claim that validation proves visual quality.
-
-A skill supplies guidance only. The connection determines available operations and access. Confirm the tool and document identity before acting; preserve the open document's effective design system. Never infer live layer editing from this manifest.
+Describe the connected tool with `lolly_describe_tool` before sending inputs, and
+check `warnings` and `notices` before delivery.

@@ -185,8 +185,8 @@ function withMovedBrand(bare: Rec): Rec {
 /** One case: a shipped community tool that reads brand colours, a query and a format. */
 interface Case { tool: string; query: string; format: 'svg' | 'png'; reads: string }
 const CASES: readonly Case[] = [
-  // Seeds its palette from the semantic primary and surface.
-  { tool: 'color-palette', query: '', format: 'svg', reads: 'the primary and the surface' },
+  // Seeds its gradient from the semantic primary, secondary and surface.
+  { tool: 'gradient', query: '', format: 'svg', reads: 'the primary and the surface' },
   // Draws modules in the semantic text on the semantic surface.
   { tool: 'qr-code', query: 'url=https://lolly.tools', format: 'svg', reads: 'the text and the surface' },
   // The same drawing through resvg, admitted by community/qr-code/browser-free.json.
@@ -247,7 +247,7 @@ for (const slug of SLUGS) {
   });
 }
 
-// color-palette has no browser-free PNG route (no browser-free.json admits it); its SVG is compared above.
+// gradient's SVG is compared above alongside qr-code's SVG and browser-free PNG.
 
 test('the tools read the brand: each fixture draws its own file, and each look its own', () => {
   for (const c of CASES) for (const look of ['light', 'dark']) {

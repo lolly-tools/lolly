@@ -63,7 +63,6 @@ const WARNING_ALLOWLIST: Record<string, { message: string; reason: string }[]> =
   'deck-studio': [{ message: MISSING_LOGO, reason: 'The census supplies colour tokens and no catalog logo files.' }],
   'dynamic-layout': [{ message: MISSING_LOGO, reason: 'The census supplies colour tokens and no catalog logo files.' }],
   'event-name-badge': [{ message: MISSING_LOGO.replace('turn off the logo', 'choose an event logo'), reason: 'The census supplies colour tokens and no catalog logo files.' }],
-  'link-card': [{ message: MISSING_LOGO, reason: 'The census supplies colour tokens and no catalog logo files.' }],
   'logo-motion': [{ message: MISSING_LOGO.replace('turn off the logo', 'choose another ground'), reason: 'The census supplies colour tokens and no catalog logo files.' }],
   'multi-page-pdf': [{ message: MISSING_LOGO, reason: 'The census supplies colour tokens and no catalog logo files.' }],
   stationery: [{ message: MISSING_LOGO, reason: 'The census supplies colour tokens and no catalog logo files.' }],
@@ -265,9 +264,9 @@ const STRICT_GROUNDS = ['surface', 'lead', 'ink'] as const;
 const ACCENT_NOTICE = 'This accent is hard to see on this background. Shapes keep the colour and text uses the ink.';
 const INK_NOTICE = 'No colour in this design system reads well as text on this background.';
 
-test('Brand tint hydrated bytes match the pre-change goldens for three tools', async () => {
+test('Brand tint hydrated bytes match the pre-change goldens for two tools', async () => {
   const goldens = JSON.parse(readFileSync(new URL('./fixtures/tool-surface-tint.json', import.meta.url), 'utf8')) as Record<string, string>;
-  assert.equal(Object.keys(goldens).length, 3);
+  assert.equal(Object.keys(goldens).length, 2);
   for (const [id, sha256] of Object.entries(goldens)) {
     const row = await censusTool(id, 'demo', false, { ground: 'tint' });
     assert.deepEqual(row.errors, []);
@@ -482,8 +481,8 @@ interface StrictAllowance {
 }
 const STRICT_ALLOWLIST = JSON.parse(readFileSync(new URL('./fixtures/tool-surface-allowlist.json', import.meta.url), 'utf8')) as StrictAllowance[];
 
-test('all 15 tools have zero unallowlisted hook colours on Surface, Lead and Ink', async () => {
-  assert.equal(SURFACE_IDS.length, 15);
+test('all 14 tools have zero unallowlisted hook colours on Surface, Lead and Ink', async () => {
+  assert.equal(SURFACE_IDS.length, 14);
   const used = new Set<StrictAllowance>();
   for (const id of SURFACE_IDS) for (const ground of STRICT_GROUNDS) for (const system of Object.keys(SYSTEMS) as SystemId[]) {
     const row = await censusTool(id, system, true, { ground });

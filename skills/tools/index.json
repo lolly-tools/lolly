@@ -560,21 +560,26 @@
     {
       "version": 1,
       "toolId": "deck-builder",
-      "toolVersion": "2.0.0",
-      "toolVersionRange": "2.0.0",
-      "skillRevision": "2",
-      "origin": "generated",
+      "toolVersion": "2.0.1",
+      "toolVersionRange": "^2.0.0",
+      "skillRevision": "1.0.0",
+      "origin": "authored",
       "references": [
-        "reference/inputs.json"
+        "reference/inputs.json",
+        "skill/workflow.md"
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "be2c818e9389ce36cd17952b90d37d3620b632312f445590d73255fbe0076a75",
-          "bytes": 2706
+          "sha256": "23e933ed63e0e906dcf0312ac666fc5c2f14e7480003a117a0bbb3952e7e5cab",
+          "bytes": 1886
         },
         "reference/inputs.json": {
           "sha256": "21e36a5ca7d84a9df41bd7950eb4de7a46effcfd945b761c0982f0fb65704f37",
           "bytes": 33605
+        },
+        "skill/workflow.md": {
+          "sha256": "b9565c9ca19303074150cf8fdfd294e2cb6a4ee1f9d957abea34e2e08804c5ed",
+          "bytes": 1693
         }
       },
       "path": "deck-builder/SKILL.md"
@@ -711,20 +716,25 @@
       "version": 1,
       "toolId": "dynamic-layout",
       "toolVersion": "2.0.0",
-      "toolVersionRange": "2.0.0",
-      "skillRevision": "2",
-      "origin": "generated",
+      "toolVersionRange": "^2.0.0",
+      "skillRevision": "1.0.0",
+      "origin": "authored",
       "references": [
-        "reference/inputs.json"
+        "reference/inputs.json",
+        "skill/workflow.md"
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "457f935647fc0967388c9464dbab5b5a9e365e50b5a6892f5b0f9f9a47fe4b91",
-          "bytes": 2408
+          "sha256": "57420dc7f7cc9eb212d77a285042945db383de7869a4015efd59b7444a5c80ce",
+          "bytes": 1768
         },
         "reference/inputs.json": {
           "sha256": "f97d7b70916d79ab99bc9f74c93be4d75d078567376bc76877538b843ff4e8e4",
           "bytes": 10629
+        },
+        "skill/workflow.md": {
+          "sha256": "dd1081b70df5d11208c205c06d4a85185efde6e956e6520892949b04baaa4843",
+          "bytes": 1354
         }
       },
       "path": "dynamic-layout/SKILL.md"

@@ -33,18 +33,16 @@ test('one look opens matching pieces from the mounted catalog and preserves punc
 });
 
 test('stage framing follows speaker placement, only in Field, and never copies arbitrary CSS', () => {
-  for (const tool of ['backdrop', 'gradient']) {
-    const render = run(tool);
-    const common = { mode: 'field', eventLook: 'orbit', background: '#203040', color1: '#abc' };
-    const left = render({ ...common, speakerSide: 'left' }).svgContent;
-    assert.match(left, /at 28% 54%,#203040/);
-    assert.match(left, /#aabbcc/);
-    assert.match(render({ ...common, speakerSide: 'right' }).svgContent, /at 72% 54%/);
-    assert.match(render({ ...common, eventLook: 'signal' }).svgContent, /104deg/);
-    assert.doesNotMatch(render({ ...common, eventLook: 'classic' }).svgContent, /stage-frame/);
-    assert.doesNotMatch(render({ ...common, background: 'url(attack)', speakerSide: 'attack' }).svgContent, /attack/);
-    if (tool === 'gradient') assert.doesNotMatch(render({ ...common, mode: 'blend' }).svgContent, /stage-frame/);
-  }
+  const render = run('gradient');
+  const common = { mode: 'field', eventLook: 'orbit', background: '#203040', color1: '#abc' };
+  const left = render({ ...common, speakerSide: 'left' }).svgContent;
+  assert.match(left, /at 28% 54%,#203040/);
+  assert.match(left, /#aabbcc/);
+  assert.match(render({ ...common, speakerSide: 'right' }).svgContent, /at 72% 54%/);
+  assert.match(render({ ...common, eventLook: 'signal' }).svgContent, /104deg/);
+  assert.doesNotMatch(render({ ...common, eventLook: 'classic' }).svgContent, /stage-frame/);
+  assert.doesNotMatch(render({ ...common, background: 'url(attack)', speakerSide: 'attack' }).svgContent, /attack/);
+  assert.doesNotMatch(render({ ...common, mode: 'blend' }).svgContent, /stage-frame/);
 });
 
 test('Booth keeps artwork, preserves the empty panel roles and escapes the event text', () => {

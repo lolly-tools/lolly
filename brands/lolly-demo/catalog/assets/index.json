@@ -810,7 +810,7 @@
           "depth": 8
         }
       ],
-      "attribution": "SUSE \u00b7 Peter Chamalian"
+      "attribution": "SUSE · Peter Chamalian"
     },
     {
       "id": "lolly/slides/masters",
@@ -3475,7 +3475,7 @@
     },
     {
       "id": "lolly/tunes/warm-250249288",
-      "name": "Lofi \u00b7 Warm \u00b7 E major \u00b7 82 bpm",
+      "name": "Lofi · Warm · E major · 82 bpm",
       "description": "A Warm Lofi tune: Rhodes and flute over a synth bass and a boom-bap groove. Composed on the device from its seed each time it plays (about 2:12). A focus track for Neurospicy Mode, also selectable as a video music bed. Public domain (CC0).",
       "type": "audio",
       "version": "1.0.0",
@@ -3506,7 +3506,7 @@
     },
     {
       "id": "lolly/tunes/sings-4111860815",
-      "name": "Lolly Sings \u00b7 F major \u00b7 98 bpm",
+      "name": "Lolly Sings · F major · 98 bpm",
       "description": "A Lolly Sings tune: Rhodes and kalimba over an upright bass and a shuffle. Composed on the device from its seed each time it plays (about 1:50). A focus track for Neurospicy Mode, also selectable as a video music bed. Public domain (CC0).",
       "type": "audio",
       "version": "1.0.0",
@@ -3537,7 +3537,7 @@
     },
     {
       "id": "lolly/tunes/sings-2971202674",
-      "name": "Lolly Sings \u00b7 E\u266d major \u00b7 88 bpm",
+      "name": "Lolly Sings · E♭ major · 88 bpm",
       "description": "A Lolly Sings tune: Rhodes and kalimba over a round bass, with sparse drums. Composed on the device from its seed each time it plays (about 2:25). A focus track for Neurospicy Mode, also selectable as a video music bed. Public domain (CC0).",
       "type": "audio",
       "version": "1.0.0",
@@ -3568,7 +3568,7 @@
     },
     {
       "id": "lolly/tunes/sings-3112281404",
-      "name": "Lolly Sings \u00b7 B\u266d major \u00b7 98 bpm",
+      "name": "Lolly Sings · B♭ major · 98 bpm",
       "description": "A Lolly Sings tune: Wurlitzer and kalimba over a round bass and a half-time groove. Composed on the device from its seed each time it plays (about 1:40). A focus track for Neurospicy Mode, also selectable as a video music bed. Public domain (CC0).",
       "type": "audio",
       "version": "1.0.0",
@@ -3599,7 +3599,7 @@
     },
     {
       "id": "lolly/tunes/sings-4228372535",
-      "name": "Lolly Sings \u00b7 D\u266d major \u00b7 86 bpm",
+      "name": "Lolly Sings · D♭ major · 86 bpm",
       "description": "A Lolly Sings tune: Plucked keys and a chip lead over a round bass, with sparse brushes. Composed on the device from its seed each time it plays (about 2:11). A focus track for Neurospicy Mode, also selectable as a video music bed. Public domain (CC0).",
       "type": "audio",
       "version": "1.0.0",
@@ -3630,7 +3630,7 @@
     },
     {
       "id": "lolly/tunes/sings-2439981767",
-      "name": "Lolly Sings \u00b7 E\u266d major \u00b7 94 bpm",
+      "name": "Lolly Sings · E♭ major · 94 bpm",
       "description": "A Lolly Sings tune: Rhodes and a chip lead over a round bass and a boom-bap groove. Composed on the device from its seed each time it plays (about 1:55). A focus track for Neurospicy Mode, also selectable as a video music bed. Public domain (CC0).",
       "type": "audio",
       "version": "1.0.0",

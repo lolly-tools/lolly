@@ -30,23 +30,24 @@ import { createCliBridge } from '../shells/cli/src/bridge.ts';
 
 const suse = PACKS.find(p => p.name === 'suse')!;
 
-test('census: the community pack holds 60 document, 3 side-file, 13 file-utility and 3 recording tools', () => {
+test('census: the community pack holds 54 document, 2 side-file, 5 file-utility and 2 recording tools', () => {
   const [community] = census();
   assert.equal(community?.pack, 'community');
-  assert.deepEqual(community?.counts, { A: 60, B: 3, C: 13, D: 3 }, JSON.stringify(community?.ids));
-  assert.deepEqual(community?.ids.B, ['3d', 'darkroom', 'qr-code']);
-  assert.deepEqual(community?.ids.C, ['annotate', 'claim', 'clean', 'compress-pdf', 'convert-image', 'font-convert', 'pages', 'rebrand-deck', 'redact', 'scan-code', 'sign', 'strip-data', 'trim']);
-  assert.deepEqual(community?.ids.D, ['record', 'screencap', 'voice-recorder']);
+  assert.deepEqual(community?.counts, { A: 54, B: 2, C: 5, D: 2 }, JSON.stringify(community?.ids));
+  assert.deepEqual(community?.ids.B, ['darkroom', 'qr-code']);
+  assert.deepEqual(community?.ids.C, ['annotate', 'clean', 'pages', 'redact', 'trim']);
+  assert.deepEqual(community?.ids.D, ['record', 'screencap']);
   // Sandbox took Save away, and is still a document tool (Andy, 27 September 2026).
-  for (const id of ['sandbox', 'jump', 'text-helper', 'write', 'countdown-timer', 'icon', 'url-shot', 'calendar-ics', 'diagram-builder', 'meeting-planner']) {
+  for (const id of ['sandbox', 'jump', 'text-helper', 'write', 'countdown-timer', 'icon', 'url-shot', 'calendar-ics', 'diagram-builder']) {
     assert.ok(community?.ids.A.includes(id), `${id} is a document tool`);
   }
 });
 
-test('census: the SUSE pack adds 9 document tools and 1 recording tool', { skip: packMounted(suse) ? false : 'brands/suse is not checked out, so the SUSE pack cannot be counted here' }, () => {
+test('census: the SUSE pack adds 9 document tools, 1 side-file tool and 1 recording tool', { skip: packMounted(suse) ? false : 'brands/suse is not checked out, so the SUSE pack cannot be counted here' }, () => {
   const line = census({ all: true }).find(p => p.pack === 'suse');
-  assert.deepEqual(line?.counts, { A: 9, B: 0, C: 0, D: 1 }, JSON.stringify(line?.ids));
-  assert.deepEqual(line?.overlays, ['3d', '3d-studio', 'dynamic-layout', 'logo-motion'], 'the four overlays of community tools are not counted again');
+  assert.deepEqual(line?.counts, { A: 9, B: 1, C: 0, D: 1 }, JSON.stringify(line?.ids));
+  assert.deepEqual(line?.ids.B, ['3d']);
+  assert.deepEqual(line?.overlays, ['3d-studio', 'dynamic-layout', 'logo-motion'], 'the three overlays of community tools are not counted again');
   assert.ok(line?.ids.A.includes('email-signature'), 'untyped blocks fields are text, so email-signature is a document tool');
   assert.ok(line?.ids.A.includes('susecon-background'), 'background scenes have document history');
 });
@@ -215,7 +216,7 @@ test('the exceptions map: every entry carries a reason and names a gated tool', 
 test('every community document and side-file tool round-trips through history, or is excepted with a reason', { timeout: 300_000 }, async () => {
   const exceptions = readExceptions();
   const verdicts = await auditTools();
-  assert.equal(verdicts.length, 63, 'the 60 document and 3 side-file tools');
+  assert.equal(verdicts.length, 56, 'the 54 document and 2 side-file tools');
   const { unlisted, stale } = compareWithExceptions(verdicts, exceptions);
   const why = (id: string): string => {
     const v = verdicts.find(x => x.id === id)!;

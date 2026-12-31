@@ -99,23 +99,23 @@ test('the route record carries the acceptance, and only when something was accep
 test('the CLI refuses by default with both ways forward; with the flag it draws, warns and records the acceptance', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'lolly-allow-browser-free-'));
   try {
-    // Colour Palette was measured outside the bands: a reason that only may differ.
-    const out = join(dir, 'palette.png');
-    const refused = cli(dir, ['color-palette', '--width=600', '--height=600', `--output=${out}`]);
+    // Gradient's default draw hits reasons that only may differ (feTurbulence, transparency gradient, blend inside filter).
+    const out = join(dir, 'gradient.png');
+    const refused = cli(dir, ['gradient', '--width=600', '--height=600', `--output=${out}`]);
     assert.equal(refused.status, 3, refused.stderr);
-    assert.match(refused.stderr, /has not been measured inside the fidelity bands/);
+    assert.match(refused.stderr, /a noise filter \(feTurbulence\), whose grain resvg draws differently/);
     assert.match(refused.stderr, /To go on, install a browser render tier \(`lolly install-browser`, or the Lolly desktop app\) for the app's own render, or pass --allow-browser-free to accept a browser-free render that may differ\./);
     assert.equal(existsSync(out), false, 'nothing written by default');
 
-    const accepted = cli(dir, ['color-palette', '--width=600', '--height=600', `--output=${out}`, '--allow-browser-free']);
+    const accepted = cli(dir, ['gradient', '--width=600', '--height=600', `--output=${out}`, '--allow-browser-free']);
     assert.equal(accepted.status, 0, accepted.stderr);
-    assert.match(accepted.stderr, /Warning: this PNG was drawn without a browser because --allow-browser-free was given, and it may differ from the app's: the color-palette tool has not been measured/);
+    assert.match(accepted.stderr, /Warning: this PNG was drawn without a browser because --allow-browser-free was given, and it may differ from the app's: the drawing with a noise filter \(feTurbulence\)/);
     const report = await verifyC2pa(new Uint8Array(readFileSync(out))) as { environment?: Record<string, unknown> };
     assert.equal(report.environment?.accepted, BROWSER_FREE_ACCEPTED, 'the credential records the acceptance');
     assert.match(String(report.environment?.renderer), /^resvg-js-\d/);
 
     // Under --strict the acceptance is a gate warning, so the run says no.
-    const strict = cli(dir, ['color-palette', '--width=600', '--height=600', `--output=${join(dir, 'strict.png')}`, '--allow-browser-free', '--strict']);
+    const strict = cli(dir, ['gradient', '--width=600', '--height=600', `--output=${join(dir, 'strict.png')}`, '--allow-browser-free', '--strict']);
     assert.equal(strict.status, 4, strict.stderr);
 
     // Print Sheet is a paged document: drawn here its pages would be the wrong size.

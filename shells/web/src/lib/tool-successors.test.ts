@@ -403,35 +403,41 @@ test('Backdrop into Gradient: an empty document still opens on the Field method,
   assert.deepEqual(backdropToGradient({ speed: 0, count: 1, color2: '' }), { mode: 'field', count: 1, fieldSpeed: 0 });
 });
 
-test('the Gradient address is one its own manifest reads back, and its hooks draw the same field Backdrop drew', async () => {
+test('the Gradient address is one its own manifest reads back, and its hooks draw the requested field', async () => {
   const { readFile } = await import('node:fs/promises');
   const { parseUrlState } = await import('../../../../engine/src/url-mode.ts');
   const { loadTool } = await import('../../../../engine/src/loader.ts');
   const { createRuntime } = await import('../../../../engine/src/runtime.ts');
   const { baseHost } = await import('../../../../tests/helpers/host.ts');
   const community = new URL('../../../../community/', import.meta.url);
-  const load = (id: string) => loadTool(id, (path: string) => readFile(new URL(path, community), 'utf8'));
-  // The field each tool hands its canvas script: one JSON record in a data attribute.
-  const field = (html: string, attr: string): unknown => JSON.parse(new RegExp(`${attr}='([^']*)'`).exec(html)![1]!);
-  const wash = (html: string): string => /class="(?:bd|mg-field)-wash" style="([^"]*)"/.exec(html)![1]!;
-  const backdrop = await load('backdrop');
-  const gradient = await load('gradient');
-  const documents = [
-    {},
-    { effect: 'silk-flow', brandInfluence: 'subtle', count: 3, intensity: 60, density: 45, speed: 70 },
-    { effect: 'warp', count: 1, color1: '#ff8800', background: '#101010', scale: 120, rotation: 45, speed: 0, phase: 80 },
-    { effect: 'god-rays', count: 6, color1: '#111111', color2: '#222222', color3: '#333333', color4: '#444444', color5: '#555555', color6: '#666666', intensity: 60, density: 45 },
+  const gradient = await loadTool('gradient', (path: string) => readFile(new URL(path, community), 'utf8'));
+  // The field Gradient hands its canvas script: one JSON record in a data attribute.
+  const field = (html: string): Record<string, unknown> => JSON.parse(/data-field='([^']*)'/.exec(html)![1]!);
+  const wash = (html: string): string => /class="mg-field-wash" style="([^"]*)"/.exec(html)![1]!;
+  const documents: Array<{ model: Record<string, unknown>; expected: Record<string, unknown> }> = [
+    { model: {}, expected: {} },
+    {
+      model: { effect: 'silk-flow', brandInfluence: 'subtle', count: 3, intensity: 60, density: 45, speed: 70 },
+      expected: { effect: 'silk-flow', brandInfluence: 'subtle', intensity: 60, density: 45, speed: 70 },
+    },
+    {
+      model: { effect: 'warp', count: 1, color1: '#ff8800', background: '#101010', scale: 120, rotation: 45, speed: 0, phase: 80 },
+      expected: { effect: 'warp', colors: ['#ff8800'], background: '#101010', scale: 120, rotation: 45, speed: 0, phase: 80 },
+    },
+    {
+      model: { effect: 'god-rays', count: 6, color1: '#111111', color2: '#222222', color3: '#333333', color4: '#444444', color5: '#555555', color6: '#666666', intensity: 60, density: 45 },
+      expected: { effect: 'god-rays', colors: ['#111111', '#222222', '#333333', '#444444', '#555555', '#666666'], intensity: 60, density: 45 },
+    },
   ];
-  for (const changed of documents) {
-    const query = new URLSearchParams(Object.entries(changed).map(([id, value]) => [id, String(value)])).toString();
-    const old = await createRuntime(backdrop as never, baseHost(), parseUrlState(query, backdrop.manifest as never).values as never);
-    const model = Object.fromEntries(old.getModel().map((input) => [input.id, input.value]));
+  for (const { model, expected } of documents) {
     const href = successorHref('backdrop', 'gradient', model);
-    assert.ok(href.startsWith('#/tool/gradient?mode=field&'));
+    assert.ok(href === '#/tool/gradient?mode=field' || href.startsWith('#/tool/gradient?mode=field&'));
     const { values } = parseUrlState(href.split('?')[1]!, gradient.manifest as never);
     const next = await createRuntime(gradient as never, baseHost(), values as never);
-    assert.deepEqual(field(next.getHydrated(), 'data-field'), field(old.getHydrated(), 'data-bd'), `the same field for ${query || 'the defaults'}`);
-    assert.equal(wash(next.getHydrated()), wash(old.getHydrated()), 'and the same wash where the shader cannot run');
+    const got = field(next.getHydrated());
+    for (const [key, value] of Object.entries(expected)) assert.deepEqual(got[key], value, `${key} for ${JSON.stringify(model)}`);
+    if (typeof model.count === 'number') assert.equal((got.colors as unknown[]).length, model.count);
+    assert.match(wash(next.getHydrated()), /^background:radial-gradient\(/, 'and draws a wash where the shader cannot run');
   }
 });
 

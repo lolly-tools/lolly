@@ -54,10 +54,5 @@ test('tool previews draw curved emoji, timed captions and geometry from selected
     await page.evaluate(()=> (window as unknown as {__lollySetInput:(id:string,value:string)=>void}).__lollySetInput('text','❤️'));
     await page.waitForFunction(first=>document.querySelector('.gr-loops')?.innerHTML!==first,first);
     assert.equal(await page.locator('.gr-note').count(),0);
-    await visit('synth',{scene:'swarm',text:'😀',particles:'300'});
-    await page.waitForFunction(()=>{
-      const raw=document.querySelector('#synth-state')?.textContent; if(!raw)return false;
-      return JSON.parse(raw).targets?.count>0;
-    });
   }finally{await context.close();await closeBrowser();}
 });

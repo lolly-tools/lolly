@@ -29,9 +29,9 @@ The type sets the control. `showIf` hides an input that does not apply. Here the
 
 The first four inputs of `color-palette` are a `color`, a `select`, a `number` and a `boolean`, so the sidebar shows four different controls. Its other seven sit in the folded **Contrast** and **Output** sections.
 
-![Colour Palette's sidebar - a swatch trigger, a harmony dropdown, a shades slider and a neutrals switch, one control per declared type](/t/url-shot?url=%2F%23%2Ftool%2Fcolor-palette%3Fseed%3D%25232563eb%26harmony%3Dtetrad-4%26steps%3D9&width=1440&height=900&dpi=192&waitMs=2000&format=svg&cropSelector=%23tool-inputs&walker=1&dark=1&filename=at2-input-types-palette)
+![Colour Palette's sidebar - a swatch trigger, a harmony dropdown, a shades slider and a neutrals switch, one control per declared type](/t/url-shot?url=%2F%23%2Ftool%2Fcontrast-check%3Fcolor%3D%25232563eb%26mode%3Dpalette&width=1440&height=900&dpi=192&waitMs=2000&format=svg&cropSelector=%23tool-inputs&walker=1&dark=1&filename=at2-input-types-palette)
 
-The three moment types (`date`, `time` and `datetime-local`) have their own controls. `certificate` uses a `date`, and `meeting-planner` and the calendar payload of `qr-code` use `datetime-local`.
+The three moment types (`date`, `time` and `datetime-local`) have their own controls. `certificate` uses a `date`, and `timezone` and the calendar payload of `qr-code` use `datetime-local`.
 
 ### Tables
 

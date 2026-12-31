@@ -275,7 +275,6 @@ For two PDFs from Assets, choose **Extracted document text** to compare the word
 
 - **[Colour Lab](/#/lab)** reports on one colour: every notation, a scale of tones, the screens that can show the colour and its contrast.
 - **[Contrast](/t/contrast-check)** checks one text and background pair, or every pair in your palette, against WCAG 2.1 and APCA.
-- **[Palette Lab](/t/color-palette)** makes a palette from one colour and exports design tokens and CSV.
 
 ![Lolly Colour Lab reporting on Display-P3 red: the Set a colour step with the picker, its notation card and the brand's swatches, then the start of Plotted on a colour space](/t/url-shot?url=%2F%23%2Flab%3Fc%3Dcolor%28display-p3%25201%25200%25200%29&width=1440&height=1100&dpi=192&waitMs=2600&css=.welcome-dialog%2C.personalize-nudge%7Bdisplay%3Anone!important%7D&walker=1&format=svg&dark=1&filename=util-colour-lab)
 
@@ -331,14 +330,15 @@ The others are tools. A tool saves sessions, opens from a link and runs from the
 :::
 
 ::: details Old links to retired tools
-Old links still open. A link with settings in it can still open the old tool. `lolly strip-data`, `convert-image`, `font-convert`, `compress-pdf` and `sign` still run on the command line.
+These tools were removed from the catalog, and bare old links open their replacement view or tool. On the command line, run `lolly prepare`, `lolly files convert`, `lolly pages` (`--operation=compress` or `--operation=sign`), `lolly audiogram`, `lolly qr-code` or `lolly rebrand`.
 
-- [Strip Hidden Data](/t/strip-data) and [Claim](/t/claim) are part of Verify.
-- [Convert Image](/t/convert-image) and [Convert Font](/t/font-convert) are part of Convert.
-- Compress and Sign are part of Pages.
-- Voice Recorder is part of Audiogram.
-- Scan is part of QR Code.
-- [Theme swap](/t/rebrand-deck) is part of Rebrand.
+- Strip Hidden Data and Claim are part of [Verify](/#/verify).
+- Convert Image and Convert Font are part of [Convert](/#/convert).
+- Palette Lab is part of [Colour Lab](/#/lab).
+- Compress and Sign are part of [Pages](/t/pages).
+- Voice Recorder is part of [Audiogram](/t/audiogram).
+- Scan is part of [QR Code](/t/qr-code?mode=scan).
+- Theme swap is part of [Rebrand](/#/rebrand).
 :::
 
 ---

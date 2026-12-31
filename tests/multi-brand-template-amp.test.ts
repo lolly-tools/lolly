@@ -46,7 +46,6 @@ function brandHost(palette: 'light' | 'dark') {
 test('flagship brand-templated tools balance display headings and wrap long copy safely', async () => {
   const sheets = [
     'quote/styles.css',
-    'link-card/styles.css',
     'agenda/styles.css',
     'certificate/styles.css',
     'stationery/styles.css',
@@ -57,9 +56,8 @@ test('flagship brand-templated tools balance display headings and wrap long copy
     assert.match(css, /text-wrap:\s*balance/, `${rel} should balance display headings`);
     assert.match(css, /overflow-wrap:\s*(anywhere|break-word)/, `${rel} should guard long words against overflow`);
   }
-  const linkCard = await readFile(join(COMMUNITY, 'link-card/styles.css'), 'utf8');
-  assert.match(linkCard, /var\(--brand-radius,/, 'link-card honors --brand-radius');
-  assert.match(linkCard, /@container\s*\(max-aspect-ratio:/, 'link-card stacks split layout on portrait ratios');
+  const card = await readFile(join(COMMUNITY, 'card/styles.css'), 'utf8');
+  assert.match(card, /overflow-wrap:\s*(anywhere|break-word)/, 'card should guard long words against overflow');
   const wayfinding = await readFile(join(COMMUNITY, 'wayfinding-signage/styles.css'), 'utf8');
   assert.match(wayfinding, /var\(--brand-radius,/, 'wayfinding-signage honors --brand-radius');
   const workAvatar = await readFile(join(COMMUNITY, 'work-avatar/styles.css'), 'utf8');
@@ -67,7 +65,7 @@ test('flagship brand-templated tools balance display headings and wrap long copy
 });
 
 test('flagship brand-templated tools render cleanly under both light-only and dark-first palettes', async () => {
-  const tools = ['quote', 'link-card', 'agenda', 'certificate', 'stationery', 'wayfinding-signage', 'work-avatar'];
+  const tools = ['quote', 'card', 'agenda', 'certificate', 'stationery', 'wayfinding-signage', 'work-avatar'];
   for (const id of tools) {
     const tool = await loadTool(id, fetchFile);
     for (const polarity of ['light', 'dark'] as const) {
@@ -80,15 +78,11 @@ test('flagship brand-templated tools render cleanly under both light-only and da
 });
 
 test('diagram tools expose focus-visible affordances and PDF/hygiene/media dropzones share stage-kit tokens', async () => {
-  for (const rel of ['diagram-builder/styles.css', 'org-chart/styles.css']) {
-    const css = await readFile(join(COMMUNITY, rel), 'utf8');
-    assert.match(css, /:focus-visible/, `${rel} exposes keyboard focus-visible affordance`);
-  }
+  const diagramCss = await readFile(join(COMMUNITY, 'diagram-builder/styles.css'), 'utf8');
+  assert.match(diagramCss, /:focus-visible/, 'diagram-builder/styles.css exposes keyboard focus-visible affordance');
   for (const rel of [
     'pages/styles.css',
     'redact/styles.css',
-    'convert-image/styles.css',
-    'claim/styles.css',
     'clean/styles.css',
     'trim/styles.css',
   ]) {
@@ -98,7 +92,4 @@ test('diagram tools expose focus-visible affordances and PDF/hygiene/media dropz
   }
   const booklet = JSON.parse(await readFile(join(COMMUNITY, 'multi-page-pdf/tool.json'), 'utf8')) as { description: string };
   assert.match(booklet.description, /Doc Studio/, 'Booklet guides rich document authoring to Doc Studio');
-  const legacy3d = JSON.parse(await readFile(join(COMMUNITY, '3d/tool.json'), 'utf8')) as { replacedBy?: string; listed?: boolean };
-  assert.equal(legacy3d.replacedBy, '3d-studio');
-  assert.equal(legacy3d.listed, false);
 });

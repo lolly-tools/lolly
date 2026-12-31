@@ -10,7 +10,7 @@
  *                  harness takes "Unpack" or "Add to your library" when offered
  *   picker         the asset picker's upload: PDFs and decks go to their page
  *                  importers, everything else to storeUserUpload
- *   utility-input  cappedFileRef against Strip Hidden Data's file input
+ *   utility-input  cappedFileRef against Redact's file input
  *   utility-convert  validateConvertFiles and convertSourceKind, the Convert view's intake
  *   pwa-launch     openLaunchedFiles, the installed app's launchQueue consumer
  *   pwa-share      initShareTargetFileIntake over a stubbed share inbox
@@ -90,7 +90,7 @@ const { readToolManifest } = await import('@lolly-tools/node-shell/content-roots
 
 const toolIndex = JSON.parse(fs.readFileSync(new URL('../brands/lolly-start/catalog/tools/index.json', import.meta.url), 'utf8')) as { tools: Array<{ id: string }> };
 (dom.window as unknown as { __toolIndex: unknown }).__toolIndex = { tools: toolIndex.tools.map((t) => ({ id: t.id })) };
-const stripInput = (readToolManifest('strip-data') as { inputs: Array<{ id: string; type: string; maxSize?: number }> }).inputs.find((i) => i.type === 'file')!;
+const utilityInput = (readToolManifest('redact') as { inputs: Array<{ id: string; type: string; maxSize?: number }> }).inputs.find((i) => i.type === 'file')!;
 
 const MiB = 1024 * 1024;
 const NATIVE_OPEN_MAX = 48 * MiB;     // MainActivity MAX_SHARE_BYTES and tauri-mobile MAX_OPEN_FILE_BYTES
@@ -312,7 +312,7 @@ const DOORS: Record<string, Door> = {
     return finish(refused ? { refused } : {}, records);
   },
   'utility-input': async (file) => {
-    const ref = await cappedFileRef(file, stripInput);
+    const ref = await cappedFileRef(file, utilityInput);
     return finish(ref ? { read: ref.bytes.length } : { refused: 'over the input limit' }, []);
   },
   'utility-convert': async (file) => {

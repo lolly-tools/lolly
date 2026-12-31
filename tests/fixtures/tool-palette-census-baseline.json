@@ -1,8 +1,4 @@
 {
-  "3d": {
-    "demo": 1,
-    "northwind": 1
-  },
   "3d-studio": {
     "demo": 2,
     "northwind": 3
@@ -22,10 +18,6 @@
   "audiogram": {
     "demo": 5,
     "northwind": 5
-  },
-  "backdrop": {
-    "demo": 0,
-    "northwind": 0
   },
   "battlecards": {
     "demo": 5,
@@ -63,29 +55,13 @@
     "demo": 29,
     "northwind": 18
   },
-  "claim": {
-    "demo": 0,
-    "northwind": 0
-  },
   "clean": {
-    "demo": 0,
-    "northwind": 0
-  },
-  "color-palette": {
-    "demo": 34,
-    "northwind": 35
-  },
-  "compress-pdf": {
     "demo": 0,
     "northwind": 0
   },
   "contrast-check": {
     "demo": 5,
     "northwind": 10
-  },
-  "convert-image": {
-    "demo": 0,
-    "northwind": 0
   },
   "countdown-timer": {
     "demo": 0,
@@ -139,10 +115,6 @@
     "demo": 1,
     "northwind": 1
   },
-  "font-convert": {
-    "demo": 0,
-    "northwind": 0
-  },
   "frame": {
     "demo": 2,
     "northwind": 2
@@ -163,10 +135,6 @@
     "demo": 13,
     "northwind": 14
   },
-  "link-card": {
-    "demo": 7,
-    "northwind": 8
-  },
   "logo-motion": {
     "demo": 0,
     "northwind": 1
@@ -179,17 +147,9 @@
     "demo": 1,
     "northwind": 2
   },
-  "meeting-planner": {
-    "demo": 0,
-    "northwind": 0
-  },
   "multi-page-pdf": {
     "demo": 3,
     "northwind": 2
-  },
-  "org-chart": {
-    "demo": 3,
-    "northwind": 4
   },
   "pages": {
     "demo": 0,
@@ -219,10 +179,6 @@
     "demo": 0,
     "northwind": 0
   },
-  "rebrand-deck": {
-    "demo": 0,
-    "northwind": 0
-  },
   "record": {
     "demo": 4,
     "northwind": 6
@@ -235,19 +191,11 @@
     "demo": 0,
     "northwind": 0
   },
-  "scan-code": {
-    "demo": 0,
-    "northwind": 0
-  },
   "scorecard": {
     "demo": 5,
     "northwind": 5
   },
   "screencap": {
-    "demo": 0,
-    "northwind": 0
-  },
-  "sign": {
     "demo": 0,
     "northwind": 0
   },
@@ -267,14 +215,6 @@
     "demo": 0,
     "northwind": 0
   },
-  "strip-data": {
-    "demo": 0,
-    "northwind": 0
-  },
-  "synth": {
-    "demo": 0,
-    "northwind": 0
-  },
   "text-helper": {
     "demo": 0,
     "northwind": 0
@@ -288,10 +228,6 @@
     "northwind": 0
   },
   "url-shot": {
-    "demo": 0,
-    "northwind": 0
-  },
-  "voice-recorder": {
     "demo": 0,
     "northwind": 0
   },

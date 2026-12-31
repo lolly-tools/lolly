@@ -17,11 +17,11 @@
  *     `t` must follow the engine's [start, end) rule. A sidecar is timed against
  *     the EXPORTED file, so the two bookend recorders shift their cues past the
  *     intro card their compositor plays first (INTRO_SEC below).
- *  3. The two recording tools that are deliberately NOT wired stay diagnosable.
- *     voice-recorder and screencap never write their take to an input (the
- *     recorder hands the bytes straight to a download bar), so there is no
- *     source to name. The assertions below fail the moment that changes, which
- *     is exactly when the declaration should be added.
+ *  3. The recording tool that is deliberately NOT wired stays diagnosable.
+ *     screencap never writes its take to an input (the recorder hands the bytes
+ *     straight to a download bar), so there is no source to name. The assertion
+ *     below fails the moment that changes, which is exactly when the
+ *     declaration should be added.
  *
  * Run with: node --test tests/recording-captions.test.ts
  */
@@ -299,23 +299,12 @@ test('every wired tool still mounts and renders - defaults and each example', {
   }
 });
 
-// ── 3. the two that are deliberately not wired ──────────────────────────────
+// ── 3. the one that is deliberately not wired ───────────────────────────────
 //
-// Both record their take straight to a download bar rather than into an input
-// (shells/web/src/views/record-control.ts's audio branch, and
-// screen-capture-control.ts's offerClip), so render.transcribe has no source to
-// name. These assertions are the reminder: when a take finally reaches an input,
-// wire the declaration in the same edit.
-
-test('voice-recorder has no asset input for its take, so it declares no transcribe', {
-  skip: HAS_COMMUNITY ? false : 'community pack not mounted',
-}, async () => {
-  const tool = await load('voice-recorder', COMMUNITY, communityFile);
-  assert.equal(tool.manifest.render.transcribe, undefined);
-  const assets = (tool.manifest.inputs ?? []).filter((i) => i.type === 'asset');
-  assert.deepEqual(assets, [],
-    'a take now reaches an input - declare render.transcribe against it (plans/147 E7)');
-});
+// screencap records its take straight to a download bar rather than into an
+// input (screen-capture-control.ts's offerClip), so render.transcribe has no
+// source to name. This assertion is the reminder: when a take finally reaches
+// an input, wire the declaration in the same edit.
 
 test('screencap holds a still, not the screen recording, so it declares no transcribe', {
   skip: HAS_COMMUNITY ? false : 'community pack not mounted',

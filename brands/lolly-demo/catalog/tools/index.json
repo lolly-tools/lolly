@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2026-12-31T19:51:21.632Z",
+  "generatedAt": "2026-12-31T20:56:12.053Z",
   "tools": [
     {
       "id": "3d-studio",
@@ -15583,7 +15583,7 @@
       "id": "deck-builder",
       "name": "Deck",
       "description": "Make a slide deck in one of four designed looks, or place everything yourself. Edit on the slide, then export PowerPoint, PDF or a video with matching motion.",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "status": "community",
       "category": "designer",
       "galleryArt": "render",

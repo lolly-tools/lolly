@@ -4,7 +4,7 @@
   "galleryArt": "render",
   "description": "Make a slide deck in one of four designed looks, or place everything yourself. Edit on the slide, then export PowerPoint, PDF or a video with matching motion.",
   "a11yLabel": "Slide deck with {{slideCount}} slides",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "engineVersion": "^1.293.0",
   "status": "community",
   "category": "designer",

@@ -436,7 +436,7 @@ test('--themes reads a stdin input once and hands it to every theme (exit 0, a f
   const dir = mkdtempSync(join(tmpdir(), 'lolly-themes-stdin-'));
   try {
     const env = { ...process.env, LOLLY_PROFILE: 'lolly-start', LOLLY_STATE_DIR: join(dir, 'state'), NO_COLOR: '1', LOLLY_WEB_BASE: 'http://127.0.0.1:9' };
-    const run = spawnSync(process.execPath, [join(root, 'shells/cli/bin/lolly.ts'), 'run', 'strip-data', '--source=-', '--themes=light,dark', `--output=${join(dir, 's.png')}`], { env, input: PNG, cwd: dir });
+    const run = spawnSync(process.execPath, [join(root, 'shells/cli/bin/lolly.ts'), 'run', 'redact', '--source=-', '--themes=light,dark', `--output=${join(dir, 's.png')}`], { env, input: PNG, cwd: dir });
     assert.equal(run.status, 0, String(run.stderr));
     assert.ok(readFileSync(join(dir, 's-light.png')).length > 0);
     assert.ok(readFileSync(join(dir, 's-dark.png')).length > 0, 'the second theme saw the same stdin');

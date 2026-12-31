@@ -1,76 +1,41 @@
 ---
 name: lolly-deck-builder
-description: "Operate the Lolly Deck tool (deck-builder) using its declared inputs and supported output formats."
+description: Make a slide deck whose slides belong together, in one of four designed looks or a layout of your own, and export PowerPoint, PDF or a moving deck with Deck (deck-builder).
 ---
 
 # Deck
 
-Tool ID: `deck-builder`. Tool version: `2.0.0`. Engine range: `^1.293.0`.
+Use Deck (`deck-builder`) for slides that should look designed as a set, that
+someone will finish by hand on the slide, or that need to move.
 
-Make a slide deck in one of four designed looks, or place everything yourself. Edit on the slide, then export PowerPoint, PDF or a video with matching motion.
+Read [the deck workflow](skill/workflow.md) for examples and checks. Read
+[the actual input definitions](reference/inputs.json) for choices and defaults.
 
-Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
+## Choose the right tool
 
-Declared output formats: pptx, pdf, mp4, webm, gif, webp-anim. The connected surface may support a subset; check its capabilities.
+| Need | Tool |
+| --- | --- |
+| Slides with a designed look, on-slide editing or motion | `deck-builder` |
+| Many slides from one Markdown file, or a deck made in a batch | `deck-studio` |
+| A document with pages, not slides | `doc-studio` |
 
-Required host APIs: none. Device capabilities: none.
+## Rules
 
-## Inputs
+- Set `look` to `fields`, `editorial`, `blocks` or `spotlight`. `plain`, the
+  default, keeps the simple layouts.
+- Give each slide a `layout` that fits what it says: `title` and `section` to
+  open, `mainpoint`, `bignum` or `quote` for one idea, `split`, `cols3` or
+  `grid4` to compare. `auto` arranges Markdown for you.
+- One idea on a slide. A slide on `auto` that still does not fit stops the
+  export with a message, so shorten the text or split the slide.
+- `transition: "match"` moves the look's colours from slide to slide. PowerPoint
+  receives it as Morph with builds, and a PDF stays still.
+- On the CLI write `--input.theme=`, because `--theme=` chooses a colourway.
+- Colours, fonts and the logo come from the active design system. Do not set
+  colours by hand unless the person asked for them.
+- Put what the speaker says in `notes`. It goes to the PowerPoint notes pane and
+  never appears on a slide.
+- A deck holds up to 40 slides.
 
-| ID | Type | URL alias |
-| --- | --- | --- |
-| look | select |  |
-| size | select |  |
-| transition | select |  |
-| transitionSpeed | number |  |
-| slideDuration | number |  |
-| loop | select |  |
-| focusSlide | number |  |
-| theme | select |  |
-| pageNumbers | boolean |  |
-| brandLogo | boolean |  |
-| footerText | text |  |
-| fitText | boolean |  |
-| typeControls | boolean |  |
-| h1On | boolean |  |
-| h2On | boolean |  |
-| h3On | boolean |  |
-| ulOn | boolean |  |
-| olOn | boolean |  |
-| quoteOn | boolean |  |
-| codeOn | boolean |  |
-| tableOn | boolean |  |
-| h1Size | number |  |
-| h1Weight | select |  |
-| h1Font | select |  |
-| h2Size | number |  |
-| h2Weight | select |  |
-| h2Font | select |  |
-| h3Size | number |  |
-| h3Weight | select |  |
-| h3Font | select |  |
-| ulSize | number |  |
-| ulWeight | select |  |
-| ulFont | select |  |
-| olSize | number |  |
-| olWeight | select |  |
-| olFont | select |  |
-| quoteSize | number |  |
-| quoteWeight | select |  |
-| quoteFont | select |  |
-| codeSize | number |  |
-| codeWeight | select |  |
-| codeFont | select |  |
-| tableSize | number |  |
-| tableWeight | select |  |
-| tableFont | select |  |
-| customCss | longtext |  |
-| deck | blocks |  |
-
-Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
-
-## Review
-
-Inspect the rendered result for clipping, readability and fidelity to the supplied content. Recheck the affected output after an edit. Return the editable source or link when the person will continue editing. Do not claim that validation proves visual quality.
-
-A skill supplies guidance only. The connection determines available operations and access. Confirm the tool and document identity before acting; preserve the open document's effective design system. Never infer live layer editing from this manifest.
+Describe the connected tool with `lolly_describe_tool` before sending inputs, and
+check `warnings` and `notices` before delivery.

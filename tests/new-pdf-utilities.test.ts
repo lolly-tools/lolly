@@ -224,8 +224,8 @@ test('Pages places an animated PNG as its still picture, through host.images', a
   try { assert.match(refused.getHydrated(), /wave\.png is an animated PNG; save it as a still image first\./); } finally { refused.destroy(); }
 });
 
-test('Sign renders direct drawing and asset controls on a mixed-size-aware page and exports drawn ink', async () => {
-  const tool = await communityTool('sign');
+test('Pages Sign mode renders direct drawing and asset controls on a mixed-size-aware page and exports drawn ink', async () => {
+  const tool = await communityTool('pages');
   const checked = validateManifest(tool.manifest);
   assert.equal(checked.valid, true, JSON.stringify(checked.errors));
   let stamped: any;
@@ -253,10 +253,11 @@ test('Sign renders direct drawing and asset controls on a mixed-size-aware page 
   };
   const source = file('landscape.pdf', 3);
   const runtime = await createRuntime(tool, host, {
-    source,
+    operation: 'sign',
+    source: [source],
     signatureInk: 'M10,10L100,80',
-    position: { x: 40, y: 50, width: 200 },
-    date: false,
+    signaturePosition: { x: 40, y: 50, width: 200 },
+    signatureDate: false,
     seal: false,
   } as never);
   const html = runtime.getHydrated();
