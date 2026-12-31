@@ -95,6 +95,15 @@ export function wireCanvasObjects(tview: ToolViewCtx): void {
         for (const id of Object.keys(patch)) tview.session.markUserDirty(id);
       }).catch(error => tview.host.log?.('warn', 'Pose edit failed: ' + String(error)));
     },
+    // A rig that redraws itself follows the pointer: every value until release is one undo step.
+    live: {
+      begin: () => tview.inputHistory.beginHold(),
+      write(patch) {
+        for (const id of Object.keys(patch)) tview.session.markUserDirty(id);
+        void tview.history.commitInputs(patch, t('Pose'), 'pose').catch(error => tview.host.log?.('warn', 'Pose edit failed: ' + String(error)));
+      },
+      end: () => tview.inputHistory.endHold(),
+    },
   }));
   const name = (target: ContextMenuTarget) => target.tile?.dataset.canvasName || resolve(target.ref)?.label || t('Settings');
   const menu = wireTileContextMenu({
