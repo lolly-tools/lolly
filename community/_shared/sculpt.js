@@ -1139,7 +1139,8 @@ const Studio = (() => {
       const eps = Math.min(0.012, foot * 0.4),
         brush = eps + foot;
       md = 0;
-      for (let s = 0; s < 260 && t < t1; s++) {
+      for (let s = 0; s < 1500 && t < t1; s++) {
+        // a ray that skims a long flat side needs very many
         const d = map(O[0] + dx * t, O[1] + dy * t, O[2] + dz * t);
         if (spread) {
           if (d < spread * 1.25) {
@@ -1345,7 +1346,8 @@ const Studio = (() => {
     const s0x = lo[0] - 3,
       s0z = lo[2] - 3,
       sw = Math.max(hi[0] - lo[0], hi[2] - lo[2]) + 6;
-    const wantFloor = o.shadow && cam.D[1] > -0.02;
+    const wantFloor = o.shadow && cam.D[1] > -0.02,
+      whole = o.whole || win;
     function floorSheet() {
       sn = o.draft ? 44 : 64;
       let a = new Float32Array(sn * sn);
@@ -1393,11 +1395,12 @@ const Studio = (() => {
       const x = ((O[0] + vx * t - s0x) / sw) * (sn - 1),
         z = ((O[2] + vz * t - s0z) / sw) * (sn - 1);
       if (x < 0 || z < 0 || x >= sn - 1 || z >= sn - 1) return 0;
-      // It always fades out before the rim of the picture, so the canvas never cuts a hard line through it.
+      // It fades out before the rim of the whole picture, so no edge cuts a hard line through it. Where the canvas shows a part
+      // of that picture, the shadow runs on to the edge as the figure does.
       const rim = step01(
         0,
         0.5,
-        Math.min(sx - win.x, win.x + win.w - sx, win.y - sy, sy - win.y + win.h)
+        Math.min(sx - whole.x, whole.x + whole.w - sx, whole.y - sy, sy - whole.y + whole.h)
       );
       const i = Math.floor(x),
         j = Math.floor(z),

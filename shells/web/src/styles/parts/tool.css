@@ -1480,6 +1480,7 @@ html[data-a11y-text="large"] .badge-select--compact {
 .badge-select--segmented .badge-select-opt {
   flex: 1 1 0;
   min-width: fit-content;   /* never narrower than its own word: wrap instead */
+  min-block-size: calc(var(--ui-size-control) + var(--sp-4));   /* as tall as the menus beside them */
   justify-content: center;
   padding: var(--sp-3) var(--sp-2);
   /* Slightly smaller than the 13px stacked pills so 2–4 full words (Saturation,
@@ -1490,6 +1491,9 @@ html[data-a11y-text="large"] .badge-select--compact {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+@media (any-pointer: coarse) {
+  .badge-select--segmented .badge-select-opt { min-block-size: var(--ui-size-target); }
 }
 
 /* (A `.input-row input[type="color"]:not(.color-popover-native)` box lived here.

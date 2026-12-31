@@ -1588,7 +1588,8 @@ const Studio = (() => {
       const eps = Math.min(0.012, foot * 0.4),
         brush = eps + foot;
       md = 0;
-      for (let s = 0; s < 260 && t < t1; s++) {
+      for (let s = 0; s < 1500 && t < t1; s++) {
+        // a ray that skims a long flat side needs very many
         const d = map(O[0] + dx * t, O[1] + dy * t, O[2] + dz * t);
         if (spread) {
           if (d < spread * 1.25) {
@@ -1794,7 +1795,8 @@ const Studio = (() => {
     const s0x = lo[0] - 3,
       s0z = lo[2] - 3,
       sw = Math.max(hi[0] - lo[0], hi[2] - lo[2]) + 6;
-    const wantFloor = o.shadow && cam.D[1] > -0.02;
+    const wantFloor = o.shadow && cam.D[1] > -0.02,
+      whole = o.whole || win;
     function floorSheet() {
       sn = o.draft ? 44 : 64;
       let a = new Float32Array(sn * sn);
@@ -1842,11 +1844,12 @@ const Studio = (() => {
       const x = ((O[0] + vx * t - s0x) / sw) * (sn - 1),
         z = ((O[2] + vz * t - s0z) / sw) * (sn - 1);
       if (x < 0 || z < 0 || x >= sn - 1 || z >= sn - 1) return 0;
-      // It always fades out before the rim of the picture, so the canvas never cuts a hard line through it.
+      // It fades out before the rim of the whole picture, so no edge cuts a hard line through it. Where the canvas shows a part
+      // of that picture, the shadow runs on to the edge as the figure does.
       const rim = step01(
         0,
         0.5,
-        Math.min(sx - win.x, win.x + win.w - sx, win.y - sy, sy - win.y + win.h)
+        Math.min(sx - whole.x, whole.x + whole.w - sx, whole.y - sy, sy - whole.y + whole.h)
       );
       const i = Math.floor(x),
         j = Math.floor(z),
@@ -2940,7 +2943,7 @@ const CAST = {
         [-0.62, -0.12],
       ]),
     ],
-    tail: { r: [0.42, 0.55, 0.72, 0.86, 0.8, 0.45], l: 4.0, tip: 0.2, kind: 'plume' },
+    tail: { r: [0.42, 0.56, 0.78, 0.94, 0.88, 0.5], l: 5.4, tip: 0.2, kind: 'plume' },
   },
   tako: {
     name: 'Tako',
@@ -3657,7 +3660,7 @@ const Rig = (() => {
       ears: 'fly',
     },
     dancing: {
-      a: ['hip', 'point-up'],
+      a: ['hip', 'high'],
       face: 'joyful',
       hips: [0.46, 0],
       pel: [-12, 0, 0],
@@ -3734,7 +3737,7 @@ const Rig = (() => {
     },
     giggling: {
       a: ['rest', 'mouth'],
-      face: 'joyful',
+      face: 'content',
       hips: [0.15, 0],
       pel: [-3, 0, 0],
       spine: [6, 0, 8],
@@ -3945,7 +3948,8 @@ const Rig = (() => {
         return sp.ears.kind === 'drop'
           ? at(H, d * (sp.a + 1.05), -0.35, 0.75)
           : at(H, d * (sp.a + 0.62), sp.ears.kind === 'round' ? 0.1 : 0.55, 0.1);
-      if (name === 'mouth') return at(H, d * 0.3, sp.mouth.y - 0.1, sp.c * 1.12 + 0.55 * hand);
+      if (name === 'mouth')
+        return at(H, d * 0.3, sp.mouth.y - 0.1, sp.c * 1.12 + 0.55 * hand + 0.64);
       if (name === 'chest') return at(C, d * 0.2, -0.75, sp.rc + 0.22);
       if (name === 'heart') return at(C, d * 0.34, -0.62, sp.rc + 0.3);
       if (name === 'fold')
@@ -4066,7 +4070,16 @@ const Rig = (() => {
       J.holds = a.d;
     }
     if (sp.tako) J.skirt = skirt(J, sp);
-    J.tail = sp.tail ? tail(J, sp, P.tail || 'rest', st.tail) : null;
+    // With an arm out or up on that side the tail sweeps out below it, so the tip never meets the arm.
+    const side = ARM[P.a[1]],
+      under =
+        ['rest', 'happy', undefined].includes(P.tail) &&
+        (side?.to
+          ? side.to[0] >= 0.3 && side.to[1] >= -0.25
+          : ['ear', 'horn', 'brow', 'mouth', 'cheek'].includes(side?.at));
+    J.tail = sp.tail
+      ? tail(J, sp, under && TAIL[sp.tail.kind].under ? 'under' : P.tail || 'rest', st.tail)
+      : null;
     return J;
   }
   /** Six resting arms round the base: out along the ground, then a curl. In the air they trail. */
@@ -4081,17 +4094,53 @@ const Rig = (() => {
         hip = at(J.pelvis, s * 0.85, -0.45, c * 0.85),
         front = Math.abs(a) < 40 ? 0.86 : 1,
         lift = J.P.air || 0;
-      if (air) {
-        const k = i % 2 ? 0.25 : -0.1;
+      if (air && lift < 1) {
+        // A run: every other arm reaches out ahead along the ground, and the ones between kick back and flick up.
+        const on = i % 2 ? 1 : -1,
+          go = (q, y, z) =>
+            at(J.root, J.sway[0] * 0.5 + s * q, y, J.sway[2] + c * q * 0.5 + on * z);
+        out.push({
+          a,
+          p:
+            on > 0
+              ? [
+                  [...hip, 0.98],
+                  [...go(1.35, 1.5, 0.75), 0.82],
+                  [...go(1.6, 0.9, 1.7), 0.62],
+                  [...go(1.65, 0.42, 2.6), 0.44],
+                  [...go(1.6, 0.36, 3.4), 0.3],
+                  [...go(1.5, 0.82, 3.85), 0.17],
+                ]
+              : [
+                  [...hip, 0.98],
+                  [...go(1.35, 1.35, 0.7), 0.82],
+                  [...go(1.6, 0.85, 1.7), 0.62],
+                  [...go(1.65, 0.85, 2.7), 0.44],
+                  [...go(1.6, 1.5, 3.4), 0.3],
+                  [...go(1.5, 2.1, 3.0), 0.17],
+                ],
+        });
+      } else if (air) {
+        // A leap: they stream out behind. A jump on the spot: they fly out all round.
+        const k = i % 2 ? 0.3 : -0.12,
+          back = J.P.yaw ? 1 : 0,
+          wide = back ? 0.62 : 1 + 0.42 * Math.abs(s),
+          go = (q, y, z) =>
+            at(
+              J.root,
+              J.sway[0] * 0.5 + s * q * wide,
+              Math.max(0.3, lift + y + k),
+              J.sway[2] + c * q * 0.92 * wide - back * z
+            );
         out.push({
           a,
           p: [
             [...hip, 0.98],
-            [...put(1.75, lift + 0.95 + k), 0.86],
-            [...put(2.2, lift - 0.15 + k), 0.6],
-            [...put(1.9, lift - 0.85 + k), 0.42],
-            [...put(2.35, lift - 1.2 + k), 0.26],
-            [...put(2.75, lift - 0.9 + k), 0.16],
+            [...go(1.7, 0.95, 0.7), 0.84],
+            [...go(2.2, 0.25, 1.75), 0.6],
+            [...go(2.4, -0.2, 2.8), 0.43],
+            [...go(2.85, -0.4 + back * 0.15, 3.7), 0.27],
+            [...go(3.3, 0.1 + back * 0.45, 4.2), 0.16],
           ],
         });
       } else
@@ -4209,12 +4258,12 @@ const Rig = (() => {
     },
     thin: {
       rest: [
-        [56, -22],
-        [64, -10],
-        [72, 2],
-        [80, 12],
-        [88, 26],
-        [96, 44],
+        [70, -40],
+        [78, -30],
+        [84, -10],
+        [88, 6],
+        [92, 24],
+        [96, 46],
       ],
       happy: [
         [60, -6],
@@ -4277,20 +4326,20 @@ const Rig = (() => {
     },
     cat: {
       rest: [
-        [76, -14],
-        [84, 14],
-        [90, 56],
-        [92, 88],
-        [80, 104],
-        [60, 74],
+        [80, -18],
+        [86, 2],
+        [90, 34],
+        [92, 74],
+        [90, 82],
+        [88, 34],
       ],
       happy: [
-        [74, 6],
-        [82, 40],
-        [88, 78],
-        [90, 104],
-        [84, 118],
-        [64, 66],
+        [80, -14],
+        [86, 6],
+        [90, 40],
+        [90, 80],
+        [90, 66],
+        [88, 8],
       ],
       low: [
         [64, -30],
@@ -4308,23 +4357,31 @@ const Rig = (() => {
         [88, 20],
         [96, 44],
       ],
+      under: [
+        [34, -28],
+        [42, -18],
+        [50, -6],
+        [58, 12],
+        [68, 40],
+        [78, 78],
+      ],
     },
     plume: {
       rest: [
-        [70, 26],
-        [78, 50],
-        [84, 78],
-        [90, 108],
-        [96, 140],
-        [100, 172],
+        [80, -8],
+        [86, 4],
+        [90, 24],
+        [92, 50],
+        [94, 74],
+        [96, 96],
       ],
       happy: [
-        [72, 36],
-        [80, 62],
-        [86, 92],
-        [92, 122],
-        [96, 152],
-        [100, 186],
+        [80, -4],
+        [86, 10],
+        [90, 30],
+        [92, 54],
+        [94, 80],
+        [96, 104],
       ],
       low: [
         [60, -20],
@@ -4335,12 +4392,20 @@ const Rig = (() => {
         [94, 52],
       ],
       fly: [
-        [56, 26],
-        [62, 38],
-        [70, 54],
-        [78, 72],
-        [86, 92],
-        [94, 116],
+        [58, 14],
+        [66, 24],
+        [74, 38],
+        [80, 54],
+        [88, 72],
+        [94, 92],
+      ],
+      under: [
+        [44, -14],
+        [52, -4],
+        [60, 10],
+        [68, 28],
+        [76, 46],
+        [84, 60],
       ],
     },
   };
@@ -4803,6 +4868,7 @@ const Figure = (() => {
             X = Sculpt.dir(J.head, 1, 0, 0);
           out.locks.push({
             ...e,
+            cheek: 1,
             p: e.p.map((q, k) => [
               ...add(q, X, d * (0.1 + 0.16 * k)),
               q[3] * (k === 2 ? 1.6 : 1.3),
@@ -6289,7 +6355,7 @@ const Motion = (() => {
     shrugging: 'shake',
     megaphone: 'talk',
   };
-  /** What moves for these inputs. `o` carries the loop in seconds, the energy and the still moment to show. */
+  /** What moves for these inputs. `o` carries the loop in seconds, the energy, the still moment to show and whether this tail wags. */
   function plan(kind, pose, o) {
     const mode = kind === 'act' ? AUTO[pose] || 'alive' : kind,
       D = o.loop,
@@ -6623,6 +6689,15 @@ const Motion = (() => {
         ]).map(([t, v]) => [t, 11 * e * v, 0])
       );
       m.head = (p) => run('rotate', D, about(p, swing(per(0.9), 2.5 * e)));
+    }
+    if (o.wag && mode !== 'run') {
+      // A dog says it with its tail: twice to a hop or a dance step, and quicker the happier it is.
+      const step =
+        { bounce: 0.46, celebrate: 0.39, dance: 0.55, wave: 0.44, welcome: 0.44, laugh: 0.42 }[
+          mode
+        ] || 0.66;
+      m.tail = (p) =>
+        run('rotate', D, about(p, swing(per(step), (step < 0.6 ? 11 : 7) * Math.min(1.5, e))));
     }
     if (mode === 'sleep') {
       m.breath = run(
@@ -7577,7 +7652,23 @@ const Draw = (() => {
       const q = keep(group(e.p, 12)),
         ec = colours(sp, e.p[0].m === 'ear' ? 'ear' : 'fur', dark),
         E = sp.ears,
-        put = (x, y, z) => see(at(e.f, x * e.d, y, z)).slice(0, 2);
+        put = (x, y, z) => see(at(e.f, x * e.d, y, z)).slice(0, 2),
+        // The inside of an ear stays inside its outline, however far the head turns.
+        inset = (pts, rim) =>
+          Trace.through(
+            pts.map(([x, y, sharp]) => {
+              for (let n = 0; n < 8; n++) {
+                const d = q.at(x, y) + rim;
+                if (d <= 0) break;
+                const u = q.at(x + 1, y) - q.at(x - 1, y),
+                  v = q.at(x, y + 1) - q.at(x, y - 1),
+                  l = Math.hypot(u, v) || 1;
+                x -= (u / l) * d;
+                y -= (v / l) * d;
+              }
+              return [x, y, sharp];
+            })
+          );
       earBox = Page.join(q.box, earBox);
       let a = solid(q, ec, {
         light: [6, 9],
@@ -7598,8 +7689,8 @@ const Draw = (() => {
               )
             );
         a +=
-          P(E.inner, Trace.through(ring(0.66, 0.7, -0.04, -0.06))) +
-          P(E.deep, Trace.through(ring(0.42, 0.5, -0.12, -0.14)));
+          P(E.inner, inset(ring(0.66, 0.7, -0.04, -0.06), 6)) +
+          P(E.deep, inset(ring(0.42, 0.5, -0.12, -0.14), 11));
         if (E.fluff) {
           // Pale fur grows across the opening from the inner edge.
           const f = (x, y, z) => [...put(x * rx, y * ry, 0.85 * rz), z];
@@ -7628,7 +7719,7 @@ const Draw = (() => {
         a +=
           P(
             E.inner,
-            Trace.through(
+            inset(
               [
                 [-0.02, -0.5],
                 [0.42, 0.4],
@@ -7636,25 +7727,27 @@ const Draw = (() => {
                 [0.06, 1.85, 1],
                 [-0.28, 1.1],
                 [-0.34, 0.4],
-              ].map(([x, y, z]) => [...put(x, y, 0.5), z])
+              ].map(([x, y, z]) => [...put(x, y, 0.5), z]),
+              6
             )
           ) +
           P(
             E.deep,
-            Trace.through(
+            inset(
               [
                 [0.0, -0.4],
                 [0.2, 0.4],
                 [0.05, 1.25, 1],
                 [-0.2, 0.4],
-              ].map(([x, y, z]) => [...put(x, y, 0.55), z])
+              ].map(([x, y, z]) => [...put(x, y, 0.55), z]),
+              11
             )
           );
       else if (E.kind === 'point')
         a +=
           P(
             E.inner,
-            Trace.through(
+            inset(
               [
                 [-0.55, -0.2],
                 [0.02, -0.4],
@@ -7662,17 +7755,19 @@ const Draw = (() => {
                 [0.4, 0.75],
                 [0.12, 1.42, 1],
                 [-0.26, 0.7],
-              ].map(([x, y, z]) => [...put(x, y, 0.8), z])
+              ].map(([x, y, z]) => [...put(x, y, 0.8), z]),
+              6
             )
           ) +
           P(
             E.deep,
-            Trace.through(
+            inset(
               [
                 [-0.3, -0.2],
                 [0.3, -0.2],
                 [0.08, 0.95, 1],
-              ].map(([x, y, z]) => [...put(x, y, 0.8), z])
+              ].map(([x, y, z]) => [...put(x, y, 0.8), z]),
+              11
             )
           );
       if (e.drop) {
@@ -8521,9 +8616,13 @@ const Clay = (() => {
               hyp(x - shoulder[0], (y - shoulder[1]) * 1.25, z - shoulder[2])
             ))
       );
+    // A dark foot runs softly up the leg and fades out where it meets the body. Both are painted from the one measure.
+    let sock = null;
+    const pawC = lin(sp.paw || sp.fur);
     const furBody = mat(sp.fur, {
       ...FUR,
       paint(x, y, z, nx, ny, nz, mt, foot) {
+        if (sock) tint(mt, pawC, sock(x, y, z));
         if (sp.spots) dotted(x, y, z, nx, ny, nz, mt, foot);
         if (warm) redden(x, y, z, mt);
         if (!sp.tako) tint(mt, belly, 1 - step01(-0.03 - foot, 0.03 + foot, onBelly(x, y, z)));
@@ -8539,8 +8638,7 @@ const Clay = (() => {
             }
           : null,
     });
-    const pawC = lin(sp.paw || sp.fur),
-      pad = mat(sp.pad, { soft: 0.42, spec: 0.7, skin: 1 });
+    const pad = mat(sp.pad, { soft: 0.42, spec: 0.7, skin: 1 });
     /** Fur that darkens towards a paw. */
     const sleeve = (p, reach) =>
       sp.paw
@@ -8582,28 +8680,53 @@ const Clay = (() => {
         const e = r * (0.92 + 0.16 * Math.abs(Math.sin(i * 12.9898)));
         m.ellipsoid(frame(WORLD, ...q), mt, [e, e, e], { k });
       });
-    const wool = (mt, p, from, to, gap = 0.42, r = 0.3, bare = null) => {
+    // Shuffled the same way every time, so the wool has no rows in it and a picture drawn twice is the same picture.
+    const mixedUp = (list) => {
+      let seed = 7;
+      for (let i = list.length - 1; i > 0; i--) {
+        seed = (Math.imul(seed, 1103515245) + 12345) >>> 0;
+        const j = (seed >>> 8) % (i + 1);
+        [list[i], list[j]] = [list[j], list[i]];
+      }
+      return list;
+    };
+    /** Where curls could go round a run of rounds, from one share of its length to another. */
+    const fleece = (p, from, to, gap = 0.42, r = 0.3, bare = null) => {
       const spots = [];
       let n = 0;
       for (let i = 0; i < p.length - 1; i++)
-        for (let u = 0; u < 1; u += 0.25) {
+        for (let u = 0; u < 1; u += 0.2) {
           const t = (i + u) / (p.length - 1);
           if (t < from || t > to) continue;
           const q = p[i].map((v, k) => v + (p[i + 1][k] - v) * u),
             v = unit(Rig.add(p[i + 1], p[i], -1)),
             s = unit(cross(v, [0.2, 0.3, 1])),
             w = cross(s, v),
-            many = Math.max(5, Math.round((q[3] * 6.28) / (gap * 0.52)));
+            many = Math.max(6, Math.round((q[3] * 6.28) / (gap * 0.36)));
           for (let j = 0; j < many; j++) {
-            const a = (j / many) * 6.2832 + n * 2.39996;
-            const o = [0, 1, 2].map(
-              (k) => q[k] + (s[k] * Math.cos(a) + w[k] * Math.sin(a)) * (q[3] - r * 0.5)
-            );
-            if (!bare || bare(...o) > r * 0.8) spots.push(o);
+            const a = (j / many) * 6.2832 + n * 2.39996,
+              out = [0, 1, 2].map((k) => s[k] * Math.cos(a) + w[k] * Math.sin(a));
+            spots.push({ q: [0, 1, 2].map((k) => q[k] + out[k] * q[3]), out, r, bare });
           }
           n++;
         }
-      curls(mt, spots, gap, r, 0.1);
+      return spots;
+    };
+    /** The coat goes on last, felt for on the finished skin, so no curl sinks where a limb grows out of the body. */
+    const wool = (mt, spots, gap, r, sink = r * 0.5, on = m) => {
+      const laid = Sculpt.probe(on, (away) =>
+        spots.flatMap(({ q, out, bare }) => {
+          let d = away(...q);
+          if (d < -0.4) return []; // well inside another part, which has curls of its own
+          for (let n = 0; n < 4 && Math.abs(d) > 0.02; n++) {
+            q = Rig.add(q, out, -d);
+            d = away(...q);
+          }
+          if (Math.abs(d) > 0.08 || (bare && bare(...q) < r * 0.8)) return [];
+          return [Rig.add(q, out, -sink)];
+        })
+      );
+      curls(mt, mixedUp(laid), gap, r, 0.1);
     };
     const beads3 = (e) => Flat.beads(e.p, 4).map((b) => b[5]);
     const paws = [];
@@ -8630,6 +8753,42 @@ const Clay = (() => {
       );
     return { m, mats, F, eyes: eyeList };
 
+    /** How far a foot steps forward so that its toes come out from under a round leg. */
+    function stride(g) {
+      const [a, b, c] = g.limb.p,
+        { l, w, h } = sp.foot,
+        leg = Array.from({ length: 13 }, (_, i) =>
+          a.map(
+            (v, j) =>
+              (1 - i / 12) ** 2 * v + 2 * (i / 12) * (1 - i / 12) * b[j] + (i / 12) ** 2 * c[j]
+          )
+        );
+      for (let step = 0; step < 1; step += 0.05) {
+        const clear = [-1, 0, 1].every((j) => {
+          const t = at(g.foot, j * w * 0.52, -h * 0.1, l * (0.56 - Math.abs(j) * 0.05) + step);
+          return leg.every((q) => hyp(t[0] - q[0], t[1] - q[1], t[2] - q[2]) - q[3] > w * 0.36);
+        });
+        if (clear) return step;
+      }
+      return 1;
+    }
+    /** A leg folded right up is a run of rounds, like the trunk: a fat tube bent that far has a crack along the fold. */
+    function bent(e, mt) {
+      const [a, b, c] = e.p,
+        u = Rig.add(a, b, -1),
+        w = Rig.add(c, b, -1);
+      if (u[0] * w[0] + u[1] * w[1] + u[2] * w[2] < 0.1 * hyp(...u) * hyp(...w)) return put(e, mt);
+      const N = 9;
+      for (let i = 0; i <= N; i++) {
+        const t = i / N,
+          [x, y, z, r] = a.map(
+            (v, j) => (1 - t) * (1 - t) * v + 2 * t * (1 - t) * b[j] + t * t * c[j]
+          ),
+          k = 0.5 - 0.34 * t,
+          q = r - k * 0.1;
+        m.ellipsoid(frame(WORLD, x, y, z), mt, [q, q, q], { k });
+      }
+    }
     /** Body, legs, arms and tail are one solid, so they grow out of each other. */
     function coat() {
       m.solid(0.5);
@@ -8641,6 +8800,8 @@ const Clay = (() => {
             k: i ? 0.45 : 0,
           });
       });
+      const onBody = [],
+        onLimbs = [];
       if (sp.curl) {
         const b = beads3(F.torso[0]),
           v = unit(Rig.add(b[0], b[1], -1)),
@@ -8648,7 +8809,7 @@ const Clay = (() => {
             ...Rig.add(b[0], v, b[0][3] * t),
             b[0][3] * Math.sqrt(1 - t * t),
           ]);
-        wool(furBody, [...under, ...b], 0.02, 0.98, 0.46, 0.34, onBelly);
+        onBody.push(...fleece([...under, ...b], 0.02, 0.98, 0.46, 0.34, onBelly));
       }
       const pads = [],
         // Where a heel is drawn up against the body or the tail, the two coats run together.
@@ -8658,57 +8819,85 @@ const Clay = (() => {
         ],
         beside = (x, y, z) =>
           trunk.reduce((d, b) => Math.min(d, hyp(x - b[0], y - b[1], z - b[2]) - b[3]), 9),
-        furC = lin(sp.fur),
-        shoe = !sp.paw
+        offTummy = (x, y, z) => (beside(x, y, z) > 0.3 ? 9 : onBelly(x, y, z)),
+        // Pads rise out of the skin as they turn to the viewer. Under a planted foot or on a hand seen edge on they
+        // would only be a pink rim.
+        cushion = (f, r, way) => {
+          const n = dir(f, 0, way < 0 ? -1 : 0, way < 0 ? 0 : 1),
+            sunk =
+              0.3 *
+              (1 - step01(0.04, 0.32, n[0] * toward[0] + n[1] * toward[1] + n[2] * toward[2]));
+          if (sunk < 0.3) pads.push([[...f.slice(0, 9), ...Rig.add(f.slice(9), n, -sunk)], r]);
+        },
+        { l, w, h } = sp.foot,
+        feet = F.legs.map((g) => {
+          const v = dir(g.foot, 0, 0, stride(g)),
+            f = [...g.foot.slice(0, 9), ...Rig.add(g.foot.slice(9), v)];
+          return { v, f, heel: at(f, 0, 0, -l * 0.22), way: dir(f, 0, 0, l * 0.8) };
+        }),
+        shank = !sp.paw
           ? fur
-          : mat(sp.paw, {
+          : mat(sp.fur, {
               ...FUR,
               paint(x, y, z, nx, ny, nz, mt) {
-                const d = beside(x, y, z);
-                if (d < 0.5) tint(mt, furC, 1 - step01(0.08, 0.5, d));
+                tint(mt, pawC, sock(x, y, z));
               },
             });
+      if (sp.paw)
+        sock = (x, y, z) => {
+          let d = 9;
+          for (const { heel: a, way: e } of feet) {
+            const t = clamp01(
+              ((x - a[0]) * e[0] + (y - a[1]) * e[1] + (z - a[2]) * e[2]) / (l * l * 0.64)
+            );
+            d = Math.min(d, hyp(x - a[0] - e[0] * t, y - a[1] - e[1] * t, z - a[2] - e[2] * t));
+          }
+          return d > w + 0.7
+            ? 0
+            : (1 - step01(w * 0.92, w + 0.7, d)) * step01(0.12, 0.6, beside(x, y, z));
+        };
       F.legs.forEach((g, i) => {
-        const s = sleeve(J.legs[i].ankle, 1.0);
-        put(g.limb, s);
-        if (sp.curl) wool(fur, beads3(g.limb), 0.4, 0.92);
-        for (const e of g.pad) put(e, shoe);
-        const f = g.foot,
-          { l, w, h } = sp.foot;
-        pads.push([frame(f, 0, -h * 0.82, 0.02 * l), [w * 0.52, 0.16, l * 0.24]]);
+        const { v, f } = feet[i];
+        bent(g.limb, shank);
+        if (sp.curl) onLimbs.push(...fleece(beads3(g.limb), 0.4, 0.92, 0.42, 0.3, offTummy));
+        for (const e of g.pad)
+          put({ ...e, f: [...e.f.slice(0, 9), ...Rig.add(e.f.slice(9), v)] }, shank);
+        cushion(frame(f, 0, -h * 0.82, 0.02 * l), [w * 0.52, 0.16, l * 0.24], -1);
         for (const j of [-1, 0, 1])
-          pads.push([
+          cushion(
             frame(f, j * w * 0.52, -h * 0.76, l * (0.54 - Math.abs(j) * 0.05)),
             [w * 0.19, 0.14, w * 0.22],
-          ]);
+            -1
+          );
       });
       F.arms.forEach((a, i) => {
         const J0 = J.arms[i],
           s = sleeve(J0.wrist, 1.45);
         paws[i] = s;
         put(a.limb, s);
-        if (sp.curl) wool(fur, beads3(a.limb), 0.2, 0.98);
+        if (sp.curl) onLimbs.push(...fleece(beads3(a.limb), 0.2, 0.98, 0.42, 0.3, offTummy));
         for (const e of a.hand) put(e, s);
         if (sp.tako) return;
         const f = J0.hand,
           z = 0.24 * sp.hand,
           h = sp.hand;
         if (J0.kind === 'open') {
-          pads.push([frame(f, 0.02 * h, 0.42 * h, z), [0.28 * h, 0.25 * h, 0.1]]);
+          cushion(frame(f, 0.02 * h, 0.42 * h, z), [0.28 * h, 0.25 * h, 0.1], 1);
           for (const [x, y] of [
             [-0.4, 1.12],
             [0.03, 1.27],
             [0.47, 1.1],
             [-J0.d * 0.77, 0.7],
           ])
-            pads.push([frame(f, x * h, y * h, 0.13 * h), [0.11 * h, 0.13 * h, 0.09]]);
+            cushion(frame(f, x * h, y * h, 0.13 * h), [0.11 * h, 0.13 * h, 0.09], 1);
         } else if (J0.kind === 'paw') {
-          pads.push([frame(f, 0, 0.4 * h, 0.36 * h), [0.25 * h, 0.23 * h, 0.1]]);
+          cushion(frame(f, 0, 0.4 * h, 0.36 * h), [0.25 * h, 0.23 * h, 0.1], 1);
           for (const x of [-0.27, 0, 0.27])
-            pads.push([
+            cushion(
               frame(f, x * h, (0.86 - Math.abs(x) * 0.28) * h, 0.22 * h),
               [0.1 * h, 0.11 * h, 0.1],
-            ]);
+              1
+            );
         }
       });
       // A cape covers the tail.
@@ -8729,7 +8918,11 @@ const Clay = (() => {
                 })
               : fur;
         put(F.tail, t);
-        if (sp.curl) wool(fur, J.tail, 0.25, 1.1);
+        if (sp.curl) onLimbs.push(...fleece(J.tail, 0.1, 1.1));
+      }
+      if (onBody.length) {
+        wool(furBody, onBody, 0.46, 0.34);
+        wool(fur, onLimbs, 0.42, 0.3);
       }
       for (const q of F.skirt || []) put(q.p, furBody, 0.42);
       if (F.skirt) {
@@ -8801,7 +8994,8 @@ const Clay = (() => {
       });
       m.solid(0.5);
       F.skull.forEach((e, i) => put(e, skinHead, i ? 0.55 : 0));
-      for (const e of F.locks) put(e, skinHead, e.lock ? 0.2 : sp.curl ? 0.12 : e.k);
+      for (const e of F.locks) if (!e.cheek) put(e, skinHead, e.lock ? 0.2 : sp.curl ? 0.12 : e.k);
+      if (sp.cheeks) ruff(skinHead);
       if (sp.curl) {
         // Small curls all over the crown and the back of the head.
         const top = [];
@@ -8819,16 +9013,22 @@ const Clay = (() => {
         ])
           top.push([x, y, z, s, s * 0.9, s * 0.92]);
         const all = [...top, ...sp.skull],
+          line = [...browLine(0), ...browLine(1)],
           spots = [];
         for (const [cx, cy, cz, a, b, d] of all) {
-          const many = Math.round(a * a * 60);
+          const many = Math.round(a * a * 190);
           for (let i = 0; i < many; i++) {
             const v = 1 - (2 * (i + 0.5)) / many,
               w = Math.sqrt(1 - v * v),
               g = i * 2.39996 + cx,
               q = [cx + a * w * Math.cos(g), cy + b * v, cz + d * w * Math.sin(g)];
-            // Leave the face smooth, and skip what lies inside another shape.
-            if (q[2] > 0.5 && q[1] < 1.3 - Math.max(0, Math.abs(q[0]) - 1.6) * 1.2) continue;
+            // Leave the face smooth and the brows in the clear, and skip what lies inside another shape.
+            if (
+              q[2] > 0.5 &&
+              (q[1] < 1.3 - Math.max(0, Math.abs(q[0]) - 1.6) * 1.2 ||
+                line.some(([u, v]) => Math.hypot(q[0] - u, q[1] - v) < 0.46))
+            )
+              continue;
             if (
               all.some(
                 ([ex, ey, ez, ea, eb, ed]) =>
@@ -8836,17 +9036,15 @@ const Clay = (() => {
               )
             )
               continue;
-            spots.push(
-              at(
-                H,
-                q[0] - (0.12 * (q[0] - cx)) / a,
-                q[1] - (0.12 * (q[1] - cy)) / b,
-                q[2] - (0.12 * (q[2] - cz)) / d
-              )
-            );
+            spots.push({
+              q: at(H, ...q),
+              out: unit(
+                dir(H, (q[0] - cx) / (a * a), (q[1] - cy) / (b * b), (q[2] - cz) / (d * d))
+              ),
+            });
           }
         }
-        curls(skinHead, spots, 0.46, 0.33, 0.1);
+        wool(skinHead, spots, 0.46, 0.33, 0.12);
       }
       // A smile pushes the cheek up under the eye.
       for (const i of [0, 1]) {
@@ -8870,8 +9068,11 @@ const Clay = (() => {
             { k: 0.42 }
           );
       }
+      // The mouth is carved from the last solid made, so ears that melt into the skull come first; ears that
+      // hang beside it are solids of their own and come after.
+      if (sp.ears.kind !== 'drop') ears(skinHead);
       mouth();
-      ears(skinHead);
+      if (sp.ears.kind === 'drop') ears(skinHead);
       const eyes = [-1, 1].map((d) => {
         const e = sp.eye,
           R = e.r * 1.27 * (st.mood.wide || 1),
@@ -8902,6 +9103,39 @@ const Clay = (() => {
             m.tube(H, w, pts);
           }
       }
+    }
+
+    /** Cheek fur: locks that lie along the side of the head and flare at the tips, so they read from the side and the back too. */
+    function ruff(skinHead) {
+      const c = sp.cheeks;
+      Sculpt.probe(m, (away) => {
+        // How far out the side of the head is, at a height and a depth.
+        const side = (d, y, z) => {
+          let x = 3.6;
+          for (let n = 0; n < 12; n++) x -= away(...at(H, d * x, y, z)) * 0.9;
+          return x;
+        };
+        for (const d of [-1, 1])
+          for (const [y, dy, len, r] of [
+            [0.46, -0.05, 0.78, 0.3],
+            [0, -0.2, 0.98, 0.34],
+            [-0.44, -0.4, 0.8, 0.31],
+          ]) {
+            const y0 = c.y + y * c.s,
+              x0 = side(d, y0, 0.62),
+              x1 = side(d, y0 + dy * 0.4, 0);
+            m.tube(
+              H,
+              skinHead,
+              [
+                [d * (x0 - 0.2), y0, 0.62, r * 0.8],
+                [d * (x1 + 0.1), y0 + dy * 0.45, -0.08, r],
+                [d * (x1 + len * 0.86 * c.s), y0 + dy, -0.08 - len * 0.62 * c.s, 0.035],
+              ],
+              { k: 0.16 }
+            );
+          }
+      });
     }
 
     // ── ears ──
@@ -9064,18 +9298,20 @@ const Clay = (() => {
             fwd = dir(H, 0, 0, 1);
           m.solid(0.16);
           // A flat, heavy ear: two tubes side by side, front and back, under one coat of curls.
-          for (const s of [-1, 1])
-            m.tube(
-              WORLD,
-              coat,
-              path.map((q, i) => [...Rig.add(q, fwd, s * [0.12, 0.26, 0.4, 0.26][i]), q[3]]),
-              { k: 0.3 }
-            );
+          const bare = Sculpt.model();
+          for (const on of [m, bare])
+            for (const s of [-1, 1])
+              on.tube(
+                WORLD,
+                coat,
+                path.map((q, i) => [...Rig.add(q, fwd, s * [0.12, 0.26, 0.4, 0.26][i]), q[3]]),
+                { k: 0.3 }
+              );
           const b = Flat.beads(
             path.map((q, i) => [q[0], q[1], q[2], q[3] + [0, 0.05, 0.1, 0.06][i]]),
             5
           ).map((q) => q[5]);
-          wool(coat, b, 0.1, 1.1, 0.46, 0.33);
+          wool(coat, fleece(b, 0.1, 1.1, 0.46, 0.33), 0.46, 0.33, undefined, bare);
         }
       }
     }
@@ -9140,7 +9376,8 @@ const Clay = (() => {
           low = pick(st.mood.low, i, 0),
           tilt = pick(st.mood.tilt, i, 0) * d;
         // Lids: a shell of fur over the ball, cut along the edge of the opening.
-        const cut = (u) => (0.86 - u * 1.72) * R;
+        // A resting lid sits high, so an open eye looks as round and awake as it does in the flat drawing.
+        const cut = (u) => (0.86 - u * 1.72 + 0.1 * Math.max(0, 1 - u / 0.2)) * R;
         let brim = null;
         if (up > 0.02) {
           // An open lid arches over the eye; it flattens as it comes down.
@@ -9269,22 +9506,25 @@ const Clay = (() => {
         }
       }
     }
+    /** One brow, as points along its line in the head's own space. */
+    function browLine(i) {
+      const d = i ? 1 : -1,
+        [lift, bt] = browOf(st.mood.brow, i),
+        y0 = sp.eye.y + sp.brow + 0.07 + lift * 0.62,
+        a = bt * d * RAD;
+      return [-1, -0.5, 0, 0.5, 1].map((t) => {
+        const x = t * 0.34,
+          y = 0.1 * (1 - t * t) - 0.04,
+          u = d * sp.eye.x + x * Math.cos(a) - y * Math.sin(a),
+          v = y0 + x * Math.sin(a) + y * Math.cos(a);
+        return [u, v, face.z(u, v) + 0.03, 0.04 + 0.046 * (1 - t * t)];
+      });
+    }
     function brows() {
       const b = mat(sp.whiskers ? '#a3a8cf' : sp.pale || sp.dark, { soft: 0.6, spec: 0.35 });
       for (const i of [0, 1]) {
-        const d = i ? 1 : -1,
-          [lift, bt] = browOf(st.mood.brow, i),
-          y0 = sp.eye.y + sp.brow + 0.07 + lift * 0.62,
-          a = bt * d * RAD,
-          pts = [-1, -0.5, 0, 0.5, 1].map((t) => {
-            const x = t * 0.34,
-              y = 0.1 * (1 - t * t) - 0.04,
-              u = d * sp.eye.x + x * Math.cos(a) - y * Math.sin(a),
-              v = y0 + x * Math.sin(a) + y * Math.cos(a);
-            return [u, v, face.z(u, v) + 0.03, 0.04 + 0.046 * (1 - t * t)];
-          });
         m.solid(0);
-        m.tube(H, b, pts);
+        m.tube(H, b, browLine(i));
       }
     }
     /** Two happy tears, squeezed out at the outer corners of the eyes. */
@@ -9357,7 +9597,7 @@ const Clay = (() => {
       const M = Draw.mouthOf(sp, st.mouth),
         w = sp.mouth.w / 33,
         my = sp.mouth.y,
-        lipC = sp.mouth.cat || sp.tako ? sp.pale || sp.light : '#3a2028';
+        lipC = sp.lip || (sp.mouth.cat ? sp.pale : '#3a2028');
       const inside = mat('#5a2032', {
           soft: 0.75,
           spec: 0.2,
@@ -9547,7 +9787,8 @@ const Kit = (() => {
         });
       },
       phone() {
-        const k = frame(f, 0, 0.8, 0.02, 0, 0, 0),
+        // Behind the hand, so that nothing of the hand comes through the case.
+        const k = frame(f, 0, 0.8, -0.58, 0, 0, 0),
           face = d < 0 ? 0.28 : -0.28;
         solid(0);
         m.box(k, gloss(c.brand, { soft: 0.28 }), [0.76, 1.4, 0.12], 0.11);
@@ -9926,7 +10167,7 @@ const Kit = (() => {
               },
             }),
             loop,
-            0.05,
+            0.24,
             0.03,
             { dome: 0.14 }
           );
@@ -10864,6 +11105,7 @@ const Page = (() => {
         loop,
         energy: num(v.energy, 60) / 60,
         from: (num(v.moment, 0) / 100) * loop,
+        wag: CAST[v.animal]?.tail?.kind === 'plume' && P.tail !== 'low',
       }),
       open = {
         smile: 'grin',
@@ -11588,19 +11830,21 @@ const Stage = (() => {
       w: spot.w / one,
       h: spot.h / one,
     };
-    const out = {
-      g,
-      m,
-      mats,
-      cam,
-      lay,
-      win,
-      spot,
-      one,
-      ink,
-      hold: handles(sp, st, J, F, eyes),
-      board: st.prop === 'sign' ? sign(J, cam, st) : null,
-    };
+    const whole = { x: a.x0, y: a.y1, w: a.x1 - a.x0, h: a.y1 - a.y0 },
+      out = {
+        g,
+        m,
+        mats,
+        cam,
+        lay,
+        win,
+        whole,
+        spot,
+        one,
+        ink,
+        hold: handles(sp, st, J, F, eyes),
+        board: st.prop === 'sign' ? sign(J, cam, st) : null,
+      };
     return out;
   }
 
@@ -11904,6 +12148,7 @@ async function shoot(now, q, sp, st, waits, limit) {
         shadow: st.shadow,
         light: 'studio',
         ink: '#1b2036',
+        whole: scene.whole,
         ...more,
       });
   let since = clock(),
