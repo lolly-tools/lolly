@@ -228,6 +228,7 @@ import {
   resetPanelCoalescer,
   wireCoalescedBlockField,
   wireCoalescedNativeControl,
+  wireVectorNumber,
   type InputCoalescer,
 } from './tool-inputs-coalescer.ts';
 
@@ -662,7 +663,11 @@ export function renderInputs(
     // aria-hidden keeps it out of the wrapping <label>'s accessible NAME;
     // linkHelpDescriptions points the control's aria-describedby at it, so
     // assistive tech reads it as a description instead.
-    const noticeText = [input.notice ? escape(input.notice) : '', policyNote]
+    const zoom = input.framingFor && input.control === 'vector'
+      ? input.fields?.find(f => f.id === 'zoom') : undefined;
+    const zoomHint = zoom?.min === 100 && zoom.max !== undefined && zoom.max > 100
+      ? t('100% fits the frame. Zoom up to {max}%.', { max: zoom.max }) : '';
+    const noticeText = [input.notice ? escape(input.notice) : zoomHint, policyNote]
       .filter(Boolean)
       .join(' ');
     const notice = noticeText
@@ -3362,9 +3367,11 @@ function controlHtml(
         // doubling as the drag handle. Field may set its own `symbol`; otherwise
         // the first letter of the label. Full label stays in title + aria-label.
         const sym = escape(f.symbol ?? (f.label ?? f.id).trim().charAt(0).toUpperCase());
+        // A phone's number pad may lack a minus key. Leave signed fields alone.
+        const keypad = f.min !== undefined && f.min >= 0 ? ' inputmode="decimal"' : '';
         return `<span class="vec-field">
           <span class="vec-scrub" data-vec-scrub="${escape(f.id)}" title="Drag to adjust ${lab}" aria-hidden="true">${sym}</span>
-          <input type="number" class="vec-num" data-vec-field="${escape(f.id)}"
+          <input type="number" class="vec-num" data-vec-field="${escape(f.id)}"${keypad}
             value="${escape(fv)}"${f.min !== undefined ? ` min="${f.min}"` : ''}${f.max !== undefined ? ` max="${f.max}"` : ''} step="${f.step ?? 1}"
             aria-label="${escape((input.label ? input.label + ' - ' : '') + (f.label ?? f.id))}">
         </span>`;
@@ -3639,27 +3646,23 @@ function setupVectorControl(
   container
     .querySelectorAll<HTMLInputElement>('.vec-num')
     .forEach((n) => nums.set(n.dataset.vecField!, n));
+  const notice = container.closest('.input-row')?.querySelector('.input-notice[id]');
+  if (input.framingFor && notice) nums.get('zoom')?.setAttribute('aria-describedby', notice.id);
 
   const commit = () => {
     const obj: Record<string, InputValue> = {};
-    for (const f of fields) {
-      const el = nums.get(f.id);
-      if (!el) continue;
-      const n = Number(el.value);
-      // The unparseable-field fallback reads the LIVE model, not this render's
-      // `input` snapshot - the same staleness rule as the block-row handlers.
-      obj[f.id] = Number.isNaN(n)
-        ? (asRow(runtime.getModel().find((i) => i.id === id)?.value)[f.id] ?? f.default ?? 0)
-        : n;
+    for (const [key, el] of nums) {
+      if (Number.isFinite(el.valueAsNumber)) obj[key] = el.valueAsNumber;
     }
     runtime.setInput(id, obj);
     onDirty?.(id);
   };
 
-  nums.forEach((el) => {
-    el.addEventListener('input', () => coalescer.schedule(id, commit));
-    bindCoalescedFlush(el, coalescer, id);
-  });
+  for (const f of fields) {
+    const el = nums.get(f.id);
+    if (el) wireVectorNumber(el, coalescer, id, commit, () =>
+      Number(asRow(runtime.getModel().find(i => i.id === id)?.value)[f.id] ?? f.default ?? f.min ?? 0));
+  }
 
   // The whole field is the scrub surface, not just the symbol - drag anywhere on
   // a value to change it (Figma-style); the symbol is only a visual cue. A plain

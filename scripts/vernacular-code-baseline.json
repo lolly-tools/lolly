@@ -1216,7 +1216,7 @@
   "shells/web/src/views/input-policy-attribution.test.ts": 2,
   "shells/web/src/views/input-section-fold.test.ts": 1,
   "shells/web/src/views/inputs-sync.test.ts": 1,
-  "shells/web/src/views/inputs-sync.ts": 3,
+  "shells/web/src/views/inputs-sync.ts": 2,
   "shells/web/src/views/live-controls.test.ts": 4,
   "shells/web/src/views/live-controls.ts": 4,
   "shells/web/src/views/lottie-mount.ts": 2,

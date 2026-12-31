@@ -88,6 +88,41 @@ export function bindCoalescedFlush(
   }
 }
 
+/** A prefix like "2" in "250" can fall outside a field's range. Leave it
+ * in the editor until the number is complete, keeping valid previews live. */
+export function wireVectorNumber(
+  field: HTMLInputElement,
+  coalescer: InputCoalescer,
+  id: string,
+  commit: () => void,
+  current: () => number,
+): void {
+  field.addEventListener('input', () => {
+    if (!Number.isFinite(field.valueAsNumber) || field.validity.rangeUnderflow || field.validity.rangeOverflow) {
+      coalescer.drop(id);
+    } else {
+      coalescer.schedule(id, commit);
+    }
+  });
+  const finish = () => {
+    if (!Number.isFinite(field.valueAsNumber)) {
+      field.value = String(current());
+    } else if (field.validity.rangeUnderflow || field.validity.rangeOverflow) {
+      field.value = field.validity.rangeUnderflow ? field.min : field.max;
+      if (field.valueAsNumber !== current()) coalescer.schedule(id, commit);
+    }
+    coalescer.flush(id);
+  };
+  field.addEventListener('change', finish);
+  field.addEventListener('blur', finish);
+  field.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.isComposing) {
+      e.preventDefault();
+      field.blur();
+    }
+  });
+}
+
 /** Wire a native input/select/textarea control through the panel coalescer. */
 export function wireCoalescedNativeControl(
   control: HTMLElement,
