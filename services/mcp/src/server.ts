@@ -50,15 +50,15 @@ export interface DispatchContext {
 }
 
 /** Return the advertised definition for a tool without mutating the source array. */
-export function projectToolSchema<T extends { outputSchema?: unknown }>(tool: T, mode: 'full' | 'compact'): T {
+export function projectToolSchema<T extends object>(tool: T, mode: 'full' | 'compact'): T {
   if (mode !== 'compact' || !('outputSchema' in tool)) return tool;
-  const { outputSchema: _omitted, ...rest } = tool;
+  const { outputSchema: _omitted, ...rest } = tool as T & { outputSchema?: unknown };
   return rest as T;
 }
 
 function toolsFor(context: DispatchContext) {
   const schemaMode = context.schemaMode ?? (process.env.LOLLY_MCP_SCHEMAS === 'compact' ? 'compact' : 'full');
-  const project = <T extends { outputSchema?: unknown }>(list: T[]): T[] => list.map(tool => projectToolSchema(tool, schemaMode));
+  const project = <T extends object>(list: readonly T[]): T[] => list.map(tool => projectToolSchema(tool, schemaMode));
   if (context.workChat) return project([chatTool]);
   if (context.invitedLive) return project(AGENT_TOOLS);
   if (context.liveOnly) return project(LIVE_TOOLS);
