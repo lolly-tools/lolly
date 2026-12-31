@@ -464,7 +464,7 @@ const Sculpt = (() => {
     EXTR = 6,
     LID = 7,
     HALF = 8;
-  const S = 36; // numbers per shape
+  const S = 37; // numbers per shape
   const BAND = 0.38; // how near a shape has to be for a cell to list it
   const RADDEG = Math.PI / 180;
   const FAR = new Map();
@@ -540,12 +540,14 @@ const Sculpt = (() => {
     let group = 0,
       skinK = 0,
       chain = 0,
-      fine = 0;
+      fine = 0,
+      part = 0;
     /** Everything after this belongs to a new solid that keeps a crisp edge against the rest. */
     const solid = (k = 0, o = {}) => {
       group++;
       skinK = k;
       fine = o.fine ? 1 : 0;
+      part = o.part == null ? 0 : o.part + 1;
       return group;
     };
     function add(type, f, mat, k, op, params, bound) {
@@ -563,6 +565,7 @@ const Sculpt = (() => {
       a[28] = bound || 0;
       a[29] = type === BEZ ? chain : 0;
       a[35] = fine;
+      a[36] = part;
       N.push(a);
       return N.length - 1;
     }
@@ -2418,15 +2421,24 @@ const Studio = (() => {
 
 // ── the cast ─────────────────────────────────────────────────────────────────
 // Each animal is a handful of measurements, a head and its markings. The flat drawing and the 3D figure are
-// both made from these, so they always agree. One unit is 56 px of the 800 px drawing; y runs up, z towards
+// both made from these, so they always agree. `air` is where a raised hand is clear of ears and cheek fur, from
+// the middle of the head: beside it and above it. `carry` holds a thing lower, further out and tipped, clear of a long muzzle. One unit is 56 px of the 800 px drawing; y runs up, z towards
 // the viewer. Colours come from the animal, never from the design system: a koala stays a koala.
 const CREAM = '#fff3d9',
   INK = '#202435',
   WHITE = '#fffdfa',
   PINK = '#f29389';
+// `feet`: `heel` is the radius of the heel and `back` how far it stands behind the ankle, `step` the instep (half width, half
+// height, half length, forward), each toe is [outwards, forwards, radius] and `ball` the big pad (outwards, forwards, half sizes).
 const CAST = {
   koala: {
     name: 'Koala',
+    build: 'koala',
+    snout: 0.5,
+    air: [
+      [4.75, -1.35],
+      [5.0, 1.0],
+    ],
     hat: 2.0,
     fur: '#98adbe',
     dark: '#50617a',
@@ -2436,20 +2448,20 @@ const CAST = {
     bellyShade: '#ead7bc',
     pad: '#f0a09a',
     line: '#50617a',
-    hip: 2.75,
-    rp: 2.42,
-    rb: 2.5,
-    rc: 1.95,
-    rn: 1.35,
-    spine: 2.45,
-    neck: 0.55,
+    hip: 2.98,
+    rp: 2.28,
+    rb: 2.26,
+    rc: 1.72,
+    rn: 1.32,
+    spine: 2.28,
+    neck: 0.52,
     up: 2.35,
-    sw: 1.62,
-    sh: -0.18,
-    hw: 1.12,
-    arm: { u: 1.62, f: 1.42, r: [0.86, 0.8, 0.7] },
+    sw: 1.5,
+    sh: -0.16,
+    hw: 1.14,
+    arm: { u: 1.72, f: 1.55, r: [0.84, 0.78, 0.68] },
     hand: 1.0,
-    leg: { t: 1.15, s: 1.15, r: [1.2, 1.0, 0.72] },
+    leg: { t: 1.28, s: 1.24, r: [1.2, 0.98, 0.72] },
     foot: { l: 1.75, w: 0.7, h: 0.5 },
     a: 3.15,
     b: 2.75,
@@ -2497,9 +2509,26 @@ const CAST = {
         [2.85, -1.05],
       ]),
     ],
+    feet: {
+      heel: 0.46,
+      back: 0.3,
+      step: [0.6, 0.6, 0.72, 0.12],
+      toes: [
+        [0.54, 1.04, 0.28],
+        [0.03, 1.32, 0.33],
+        [-0.52, 1.0, 0.31],
+      ],
+      ball: [0, 0.3, 0.46, 0.4],
+    },
   },
   quoll: {
     name: 'Spotted quoll',
+    build: 'quoll',
+    snout: 0.9,
+    air: [
+      [4.25, -0.75],
+      [4.1, 1.6],
+    ],
     hat: 1.45,
     fur: '#bf693f',
     dark: '#7d3a2d',
@@ -2510,20 +2539,20 @@ const CAST = {
     pad: '#f0958c',
     line: '#7d3a2d',
     pale: '#f4b98d',
-    hip: 2.7,
-    rp: 2.05,
-    rb: 2.12,
-    rc: 1.62,
-    rn: 1.15,
-    spine: 2.55,
-    neck: 0.55,
+    hip: 3.0,
+    rp: 1.82,
+    rb: 1.78,
+    rc: 1.44,
+    rn: 1.12,
+    spine: 2.38,
+    neck: 0.52,
     up: 2.3,
-    sw: 1.36,
+    sw: 1.26,
     sh: -0.12,
-    hw: 0.98,
-    arm: { u: 1.6, f: 1.42, r: [0.72, 0.66, 0.58] },
+    hw: 0.94,
+    arm: { u: 1.7, f: 1.55, r: [0.7, 0.62, 0.55] },
     hand: 0.92,
-    leg: { t: 1.2, s: 1.15, r: [1.05, 0.86, 0.6] },
+    leg: { t: 1.35, s: 1.3, r: [1.02, 0.8, 0.58] },
     foot: { l: 1.75, w: 0.6, h: 0.44 },
     a: 2.95,
     b: 2.55,
@@ -2538,22 +2567,22 @@ const CAST = {
     ears: {
       kind: 'oval',
       x: 1.72,
-      y: 2.3,
+      y: 2.22,
       z: -0.35,
-      r: [0.98, 1.45, 0.42],
-      roll: -14,
+      r: [0.9, 1.26, 0.42],
+      roll: -16,
       inner: '#ed9983',
       deep: '#c2675a',
     },
     tuft: { n: 4, x: 0, y: 2.5, z: 0.35, s: 0.85 },
     cheeks: { x: 2.55, y: -0.75, z: 0.25, s: 0.95 },
-    eye: { x: 1.42, y: 0.08, r: 0.68, iris: '#5b3420' },
+    eye: { x: 1.42, y: 0.08, r: 0.68, iris: '#5b3420', lid: '#97492f' },
     brow: 0.96,
-    nose: { y: -0.62, w: 0.62, h: 0.44, d: 0.42, kind: 'button', c: INK },
+    nose: { y: -0.62, w: 0.62, h: 0.44, d: 0.42, kind: 'button', c: '#cf7168', lit: '#ffc9bf' },
     mouth: { y: -1.32, w: 0.58 },
     blush: { x: 1.98, y: -0.98, c: '#f0a58f' },
     marks: (M) => [
-      ...M.both('mask', '#7d3a2d', [
+      ...M.both('mask', '#97492f', [
         [0.5, 0.1],
         [0.78, 0.95],
         [1.48, 1.34],
@@ -2593,28 +2622,121 @@ const CAST = {
         [2.62, -0.1, 0.14],
       ]),
     ],
+    // Blotches of several sizes, thrown on without a pattern: how far along the part, how far round it in degrees (on the trunk 0 is
+    // the front, on a limb 90 is) and the radius. On the head: round from the front, up, and the radius.
     spots: {
       c: CREAM,
       body: [
-        [-1.5, 0.3, 0.2],
-        [-1.72, 0.95, 0.15],
-        [-1.35, 1.5, 0.17],
-        [1.5, 0.3, 0.2],
-        [1.72, 0.95, 0.15],
-        [1.35, 1.5, 0.17],
+        [0.2, 60, 0.29],
+        [0.42, 68, 0.17],
+        [0.62, 62, 0.24],
+        [0.31, -64, 0.19],
+        [0.54, -66, 0.28],
+        [0.12, -80, 0.17],
+        [0.34, 102, 0.31],
+        [0.56, 98, 0.18],
+        [0.25, -106, 0.3],
+        [0.46, -100, 0.18],
+        [0.66, -102, 0.24],
+        [0.13, 146, 0.26],
+        [0.3, 178, 0.38],
+        [0.42, 138, 0.2],
+        [0.58, 156, 0.31],
+        [0.18, -150, 0.19],
+        [0.42, -142, 0.32],
+        [0.6, -162, 0.19],
+        [0.74, 124, 0.19],
+        [0.78, -138, 0.28],
+        [0.8, 172, 0.22],
       ],
-      arm: [
-        [0.3, 0.13],
-        [0.62, 0.2],
+      arms: [
+        [
+          [0.22, 66, 0.18],
+          [0.42, 112, 0.27],
+          [0.66, 66, 0.18],
+          [0.36, 2, 0.21],
+          [0.62, -26, 0.24],
+          [0.44, 232, 0.25],
+          [0.68, 262, 0.17],
+        ],
+        [
+          [0.26, 124, 0.24],
+          [0.5, 72, 0.18],
+          [0.68, 118, 0.25],
+          [0.4, 184, 0.19],
+          [0.6, 200, 0.22],
+          [0.46, 292, 0.25],
+          [0.7, 268, 0.16],
+        ],
       ],
-      leg: [[0.45, 0.18]],
-      tail: true,
-      back: true,
+      legs: [
+        [
+          [0.4, 48, 0.28],
+          [0.6, 76, 0.16],
+          [0.54, -10, 0.2],
+          [0.42, -78, 0.24],
+        ],
+        [
+          [0.38, 118, 0.19],
+          [0.56, 142, 0.27],
+          [0.5, 200, 0.18],
+          [0.42, 262, 0.26],
+        ],
+      ],
+      tail: [
+        [0.23, 84, 0.2],
+        [0.34, 142, 0.3],
+        [0.43, 66, 0.22],
+        [0.53, 112, 0.34],
+        [0.64, 62, 0.2],
+        [0.68, 142, 0.24],
+        [0.79, 96, 0.31],
+        [0.9, 74, 0.18],
+        [0.3, 252, 0.27],
+        [0.42, 302, 0.2],
+        [0.5, 236, 0.31],
+        [0.61, 290, 0.21],
+        [0.7, 240, 0.28],
+        [0.83, 290, 0.22],
+        [0.37, 10, 0.24],
+        [0.58, 190, 0.22],
+        [0.7, 352, 0.24],
+      ],
+      head: [
+        [118, 34, 0.29],
+        [150, 60, 0.21],
+        [-122, 28, 0.23],
+        [-150, 54, 0.31],
+        [178, 32, 0.38],
+        [150, 8, 0.23],
+        [-152, 8, 0.27],
+        [108, 4, 0.18],
+        [-108, 58, 0.2],
+        [124, -18, 0.28],
+        [-124, -20, 0.2],
+      ],
     },
-    tail: { r: [0.62, 0.78, 0.86, 0.84, 0.74, 0.5], l: 6.2, tip: 0.1, kind: 'brush' },
+    tail: { r: [0.46, 0.6, 0.76, 0.78, 0.6, 0.2], l: 6.4, tip: 0.1, kind: 'brush' },
+    feet: {
+      heel: 0.34,
+      back: 0.5,
+      step: [0.42, 0.52, 0.62, 0.02],
+      toes: [
+        [0.35, 1.12, 0.23],
+        [0, 1.36, 0.26],
+        [-0.35, 1.12, 0.23],
+      ],
+      ball: [0, 0.5, 0.34, 0.32],
+    },
   },
   quokka: {
     name: 'Quokka',
+    build: 'quokka',
+    snout: 1.0,
+    air: [
+      [4.05, -0.7],
+      [3.9, 1.5],
+    ],
     hat: 1.6,
     fur: '#ae8c6e',
     dark: '#584133',
@@ -2626,19 +2748,19 @@ const CAST = {
     line: '#5c402e',
     paw: '#745039',
     hip: 2.6,
-    rp: 2.5,
-    rb: 2.36,
-    rc: 1.5,
+    rp: 2.12,
+    rb: 2.12,
+    rc: 1.46,
     rn: 1.14,
-    spine: 2.35,
-    neck: 0.5,
+    spine: 2.15,
+    neck: 0.46,
     up: 2.3,
-    sw: 1.24,
+    sw: 1.18,
     sh: -0.1,
-    hw: 1.16,
-    arm: { u: 1.52, f: 1.5, r: [0.6, 0.52, 0.45] },
+    hw: 1.3,
+    arm: { u: 1.55, f: 1.5, r: [0.6, 0.52, 0.45] },
     hand: 0.84,
-    leg: { t: 1.18, s: 1.12, r: [1.4, 0.95, 0.56] },
+    leg: { t: 1.35, s: 1.25, r: [1.5, 0.98, 0.54] },
     foot: { l: 2.75, w: 0.62, h: 0.42 },
     a: 3.0,
     b: 2.6,
@@ -2648,7 +2770,7 @@ const CAST = {
       [0, 0.3, 0, 2.52, 2.36, 2.36],
       [-1.2, -0.84, 0.45, 1.72, 1.46, 1.66],
       [1.2, -0.84, 0.45, 1.72, 1.46, 1.66],
-      [0, -1.02, 1.6, 1.2, 1.16, 1.42],
+      [0, -1.0, 1.82, 1.16, 1.12, 1.46],
     ],
     ears: {
       kind: 'round',
@@ -2661,7 +2783,7 @@ const CAST = {
       deep: '#94614f',
     },
     tuft: { n: 5, x: 0, y: 2.44, z: 0.3, s: 0.8 },
-    eye: { x: 1.36, y: 0.16, r: 0.66, iris: '#3b241a', big: 0.86 },
+    eye: { x: 1.36, y: 0.16, r: 0.66, iris: '#3b241a', lid: '#d6bb9b', big: 0.86 },
     brow: 0.94,
     nose: { y: -0.44, w: 0.7, h: 0.5, d: 0.45, kind: 'button', c: '#2a2029' },
     mouth: { y: -1.04, w: 0.94, smile: 1 },
@@ -2709,10 +2831,28 @@ const CAST = {
         [-0.58, -0.24],
       ]),
     ],
-    tail: { r: [0.42, 0.36, 0.3, 0.25, 0.2, 0.14], l: 4.6, tip: 0.1, kind: 'thin' },
+    tail: { r: [0.74, 0.58, 0.44, 0.33, 0.24, 0.13], l: 4.8, tip: 0.1, kind: 'thin' },
+    feet: {
+      heel: 0.36,
+      back: 0.5,
+      step: [0.42, 0.54, 0.7, 0.04],
+      toes: [
+        [0.41, 1.42, 0.23],
+        [0.02, 1.76, 0.29, 0.8],
+        [-0.39, 1.34, 0.21],
+      ],
+      ball: [0, 0.56, 0.34, 0.56],
+    },
   },
   wallaby: {
     name: 'Wallaby',
+    build: 'wallaby',
+    snout: 2.6,
+    air: [
+      [3.7, -0.5],
+      [3.7, 1.6],
+    ],
+    carry: [0.7, 0.45, 10],
     hat: 1.1,
     fur: '#a58a7c',
     dark: '#54403d',
@@ -2724,20 +2864,20 @@ const CAST = {
     line: '#54403d',
     paw: '#4a3a3c',
     rufous: '#c4764a',
-    hip: 2.7,
-    rp: 2.16,
-    rb: 1.94,
-    rc: 1.4,
+    hip: 3.15,
+    rp: 1.92,
+    rb: 1.8,
+    rc: 1.34,
     rn: 0.96,
-    spine: 2.75,
+    spine: 2.45,
     neck: 0.55,
     up: 1.95,
-    sw: 1.14,
+    sw: 1.1,
     sh: -0.15,
-    hw: 1.08,
-    arm: { u: 1.42, f: 1.36, r: [0.58, 0.48, 0.42] },
+    hw: 1.14,
+    arm: { u: 1.5, f: 1.42, r: [0.58, 0.48, 0.42] },
     hand: 0.8,
-    leg: { t: 1.5, s: 1.4, r: [1.36, 0.9, 0.5] },
+    leg: { t: 1.75, s: 1.6, r: [1.34, 0.74, 0.38] },
     foot: { l: 2.95, w: 0.56, h: 0.4 },
     a: 2.35,
     b: 2.35,
@@ -2762,7 +2902,7 @@ const CAST = {
       rim: '#c4764a',
     },
     tuft: { n: 3, x: 0, y: 2.38, z: 0.3, s: 0.55 },
-    eye: { x: 1.2, y: 0.36, r: 0.6, iris: '#3d2620', big: 0.84 },
+    eye: { x: 1.2, y: 0.36, r: 0.6, iris: '#3d2620', lid: '#c4764a', big: 0.84 },
     brow: 0.9,
     nose: { y: -0.72, w: 0.6, h: 0.46, d: 0.42, kind: 'button', c: '#241f28' },
     mouth: { y: -1.38, w: 0.62 },
@@ -2809,9 +2949,26 @@ const CAST = {
       ]),
     ],
     tail: { r: [1.05, 0.92, 0.76, 0.6, 0.44, 0.24], l: 6.9, tip: 0.12, kind: 'prop' },
+    feet: {
+      heel: 0.32,
+      back: 0.56,
+      step: [0.36, 0.5, 0.7, 0],
+      toes: [
+        [0.37, 1.66, 0.21],
+        [0.02, 2.02, 0.27, 0.8],
+        [-0.35, 1.56, 0.19],
+      ],
+      ball: [0, 0.66, 0.3, 0.62],
+    },
   },
   cat: {
     name: 'Black cat',
+    build: 'cat',
+    snout: 0.6,
+    air: [
+      [4.3, -0.7],
+      [4.15, 1.6],
+    ],
     hat: 1.42,
     fur: '#363b54',
     dark: '#15172a',
@@ -2823,20 +2980,20 @@ const CAST = {
     line: '#0e1020',
     rim: '#8791b8',
     pale: '#c9cfe6',
-    hip: 2.85,
-    rp: 1.78,
-    rb: 1.76,
-    rc: 1.42,
-    rn: 1.0,
-    spine: 2.75,
+    hip: 3.2,
+    rp: 1.6,
+    rb: 1.5,
+    rc: 1.28,
+    rn: 0.98,
+    spine: 2.5,
     neck: 0.55,
     up: 2.2,
-    sw: 1.16,
+    sw: 1.08,
     sh: -0.1,
-    hw: 0.88,
-    arm: { u: 1.62, f: 1.5, r: [0.6, 0.54, 0.5] },
+    hw: 0.84,
+    arm: { u: 1.75, f: 1.62, r: [0.58, 0.51, 0.47] },
     hand: 0.84,
-    leg: { t: 1.4, s: 1.3, r: [0.98, 0.72, 0.52] },
+    leg: { t: 1.55, s: 1.45, r: [0.94, 0.68, 0.5] },
     foot: { l: 1.55, w: 0.55, h: 0.42 },
     a: 2.95,
     b: 2.35,
@@ -2880,10 +3037,28 @@ const CAST = {
         [-0.55, -0.62],
       ]),
     ],
-    tail: { r: [0.46, 0.44, 0.43, 0.42, 0.42, 0.4], l: 7.2, tip: 0.4, kind: 'cat' },
+    tail: { r: [0.48, 0.44, 0.4, 0.37, 0.34, 0.2], l: 7.4, tip: 0.4, kind: 'cat' },
+    feet: {
+      heel: 0.42,
+      back: 0.34,
+      step: [0.52, 0.56, 0.7, 0.06],
+      toes: [
+        [0.45, 1.18, 0.31],
+        [0, 1.32, 0.33],
+        [-0.45, 1.18, 0.31],
+      ],
+      ball: [0, 0.5, 0.42, 0.34],
+    },
   },
   cavoodle: {
     name: 'Cavoodle',
+    build: 'cavoodle',
+    snout: 0.9,
+    air: [
+      [5.0, -0.9],
+      [5.2, 1.6],
+      [5.6, -0.6],
+    ],
     hat: 1.75,
     fur: '#d99a5b',
     dark: '#8a5128',
@@ -2895,20 +3070,20 @@ const CAST = {
     line: '#8a5128',
     curl: 1,
     earFur: '#c17f41',
-    hip: 2.75,
-    rp: 1.98,
-    rb: 1.95,
-    rc: 1.72,
-    rn: 1.25,
-    spine: 2.45,
+    hip: 3.02,
+    rp: 1.82,
+    rb: 1.78,
+    rc: 1.58,
+    rn: 1.22,
+    spine: 2.26,
     neck: 0.55,
     up: 2.35,
-    sw: 1.38,
+    sw: 1.3,
     sh: -0.12,
-    hw: 0.98,
-    arm: { u: 1.5, f: 1.35, r: [0.8, 0.76, 0.78] },
+    hw: 0.96,
+    arm: { u: 1.62, f: 1.48, r: [0.78, 0.74, 0.74] },
     hand: 0.94,
-    leg: { t: 1.2, s: 1.15, r: [1.06, 0.92, 0.84] },
+    leg: { t: 1.34, s: 1.28, r: [1.04, 0.88, 0.8] },
     foot: { l: 1.55, w: 0.68, h: 0.5 },
     a: 2.95,
     b: 2.65,
@@ -2919,7 +3094,7 @@ const CAST = {
       [0, 1.65, 0.2, 2.05, 1.35, 1.75],
       [-1.15, -0.8, 0.5, 1.6, 1.45, 1.55],
       [1.15, -0.8, 0.5, 1.6, 1.45, 1.55],
-      [0, -1.05, 1.6, 1.48, 1.2, 1.3],
+      [0, -1.03, 1.86, 1.36, 1.14, 1.36],
     ],
     ears: { kind: 'drop', x: 2.32, y: 1.35, z: -0.1, l: 3.3 },
     eye: { x: 1.22, y: 0.18, r: 0.64, iris: '#4a2a18', big: 0.82 },
@@ -2944,9 +3119,25 @@ const CAST = {
       ]),
     ],
     tail: { r: [0.42, 0.56, 0.78, 0.94, 0.88, 0.5], l: 5.4, tip: 0.2, kind: 'plume' },
+    feet: {
+      heel: 0.48,
+      back: 0.24,
+      step: [0.6, 0.6, 0.72, 0.16],
+      toes: [
+        [0.5, 1.14, 0.35],
+        [0, 1.3, 0.37],
+        [-0.5, 1.14, 0.35],
+      ],
+      ball: [0, 0.3, 0.44, 0.4],
+    },
   },
   tako: {
     name: 'Tako',
+    build: 'tako',
+    air: [
+      [4.7, -0.5],
+      [4.3, 1.7],
+    ],
     hat: 2.1,
     tako: 1,
     fur: '#0c322c',
@@ -2957,18 +3148,18 @@ const CAST = {
     bellyShade: '#08241f',
     pad: '#8fb7ad',
     line: '#061a17',
-    hip: 1.95,
-    rp: 1.95,
-    rb: 1.75,
-    rc: 1.62,
+    hip: 2.5,
+    rp: 1.66,
+    rb: 1.6,
+    rc: 1.58,
     rn: 1.4,
-    spine: 2.1,
+    spine: 2.0,
     neck: 0.5,
     up: 2.55,
     sw: 1.42,
     sh: -0.05,
     hw: 0.9,
-    arm: { u: 1.75, f: 1.6, r: [0.74, 0.6, 0.46] },
+    arm: { u: 1.8, f: 1.7, r: [0.72, 0.57, 0.46] },
     hand: 0.86,
     leg: { t: 1.0, s: 0.9, r: [1, 0.8, 0.6] },
     foot: { l: 1.5, w: 0.6, h: 0.4 },
@@ -2997,6 +3188,18 @@ const CAST = {
       ]),
   },
 };
+// Hands: how thick the wrist is and how big the hand. A hand is always wider than its wrist, or every arm would end in a stump.
+for (const [k, wrist, hand] of [
+  ['koala', 0.54, 1.16],
+  ['quoll', 0.42, 1.02],
+  ['quokka', 0.36, 0.96],
+  ['wallaby', 0.32, 0.94],
+  ['cat', 0.41, 0.98],
+  ['cavoodle', 0.56, 1.06],
+]) {
+  CAST[k].arm.r[2] = wrist;
+  CAST[k].hand = hand;
+}
 
 // ── the skeleton ─────────────────────────────────────────────────────────────
 // A pose is where the hips, chest, head, hands and feet go. The same joints feed the flat drawing and the
@@ -3010,7 +3213,9 @@ const Rig = (() => {
       a[2] + (b[2] - a[2]) * t,
     ],
     dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-  const RAD = Math.PI / 180;
+  const RAD = Math.PI / 180,
+    // How high the ankle stands over a flat foot, as a share of the height in the cast list.
+    ANKLE = 0.95;
   /** Turn a point about the line towards the viewer through c. Positive is clockwise on the page. */
   const spin = (p, c, deg) => {
     const a = -deg * RAD,
@@ -3034,8 +3239,8 @@ const Rig = (() => {
   // the animal instead, with a nudge in units. `up` is the way the hand points and `palm` the way it faces.
   const ARM = {
     rest: {
-      to: [0.2, -0.84, 0.4],
-      pole: [1, -0.1, -0.5],
+      to: [0.3, -0.62, 0.44],
+      pole: [1, -0.1, -0.4],
       up: [-0.2, -1, 0.35],
       palm: [-0.5, 0, -1],
       hand: 'paw',
@@ -3047,64 +3252,93 @@ const Rig = (() => {
       palm: [-0.8, 0, -0.5],
       hand: 'paw',
     },
+    away: {
+      to: [0.5, -0.8, 0.02],
+      pole: [0.8, 0.5, -1],
+      up: [0.75, -0.75, 0.1],
+      palm: [-0.2, -0.8, -0.4],
+      hand: 'paw',
+    },
+    trail: {
+      to: [0.6, -0.62, -0.32],
+      pole: [0.8, 0.3, -1],
+      up: [0.75, -0.7, -0.2],
+      palm: [0, -0.8, -0.4],
+      hand: 'paw',
+    },
+    flick: {
+      to: [0.76, -0.3, 0.25],
+      pole: [0.5, 0.1, -1],
+      up: [0.95, 0.3, 0.1],
+      palm: [0, -1, 0.3],
+      hand: 'open',
+    },
+    paws: {
+      at: 'paws',
+      pole: [1, -0.5, -0.3],
+      up: [-0.3, -0.75, 0.6],
+      palm: [0, -0.5, -1],
+      hand: 'paw',
+    },
+    belly: {
+      at: 'belly',
+      pole: [1, -0.1, -0.1],
+      up: [-1, -0.1, 0.15],
+      palm: [0, 0, -1],
+      hand: 'paw',
+    },
     wave: {
-      to: [0.72, 0.52, 0.4],
+      at: 'beside',
       pole: [0.8, -1, -0.1],
-      up: [0.28, 1, 0.05],
+      up: [0.34, 1, 0.05],
       palm: [0, 0.05, 1],
       hand: 'open',
     },
     high: {
-      to: [0.62, 0.74, 0.22],
-      pole: [1, -0.5, -0.2],
-      up: [0.3, 1, 0.05],
+      at: 'above',
+      pole: [1, -0.4, -0.2],
+      up: [0.36, 1, 0.05],
       palm: [0, 0, 1],
       hand: 'open',
     },
-    cheer: {
-      to: [0.66, 0.7, 0.25],
-      pole: [1, -0.5, -0.2],
-      up: [0.2, 1, 0],
-      palm: [0, 0, 1],
-      hand: 'fist',
-    },
+    cheer: { at: 'above', pole: [1, -0.4, -0.2], up: [0.2, 1, 0], palm: [0, 0, 1], hand: 'fist' },
     out: {
-      to: [0.88, 0.06, 0.34],
+      to: [0.94, 0.02, 0.28],
       pole: [0.2, -1, -0.3],
       up: [0.92, 0.42, 0.2],
       palm: [-0.1, 0.35, 1],
       hand: 'open',
     },
     fling: {
-      to: [0.9, 0.28, 0.1],
+      to: [0.88, 0.4, 0.16],
       pole: [0.2, -1, -0.3],
-      up: [0.85, 0.7, 0],
+      up: [0.75, 0.8, 0],
       palm: [-0.1, 0.1, 1],
       hand: 'open',
     },
     shrug: {
-      to: [0.74, -0.12, 0.5],
-      pole: [0.7, -1, -0.2],
-      up: [0.95, 0.4, 0.25],
+      to: [0.76, -0.2, 0.46],
+      pole: [0.35, -1, -0.7],
+      up: [0.95, 0.32, 0.25],
       palm: [-0.15, 0.85, 0.6],
       hand: 'open',
     },
     offer: {
-      to: [0.78, -0.08, 0.52],
+      to: [0.92, -0.24, 0.36],
       pole: [0.4, -1, -0.2],
-      up: [0.85, 0.15, 0.5],
+      up: [0.92, 0.2, 0.35],
       palm: [-0.1, 1, 0.45],
       hand: 'open',
     },
     point: {
-      to: [0.86, 0.14, 0.42],
+      to: [0.8, 0.2, 0.68],
       pole: [0.3, -1, -0.2],
-      up: [0.94, 0.24, 0.25],
+      up: [0.96, 0.22, 0.15],
       palm: [0, -0.5, 1],
       hand: 'point',
     },
     'point-up': {
-      to: [0.74, 0.52, 0.36],
+      at: 'beside',
       pole: [0.9, -1, 0],
       up: [0.2, 1, 0.1],
       palm: [0, 0, 1],
@@ -3118,7 +3352,7 @@ const Rig = (() => {
       hand: 'point',
     },
     thumb: {
-      to: [0.84, -0.06, 0.46],
+      to: [0.88, -0.1, 0.5],
       pole: [0.7, -1, -0.1],
       up: [0.14, 1, 0.1],
       palm: [-0.25, 0, 1],
@@ -3140,14 +3374,14 @@ const Rig = (() => {
     },
     hip: {
       at: 'hip',
-      pole: [1, 0.3, -0.7],
+      pole: [1, 0, -0.25],
       up: [-0.8, -0.5, 0.45],
       palm: [-0.7, 0.3, -0.6],
       hand: 'paw',
     },
     chin: {
       at: 'chin',
-      pole: [0.9, -1, 0.1],
+      pole: [0.9, -1, 0.3],
       up: [-0.35, 1, 0.1],
       palm: [0.1, 0, -1],
       hand: 'paw',
@@ -3161,10 +3395,11 @@ const Rig = (() => {
     },
     brow: {
       at: 'brow',
-      pole: [1, 0.1, 0.4],
-      up: [-0.92, 0.35, -0.1],
-      palm: [0, -0.2, -1],
-      hand: 'paw',
+      pole: [1, -0.2, 0.4],
+      up: [-0.95, 0.3, 0],
+      palm: [0, -0.1, -1],
+      hand: 'open',
+      tip: 'slap',
     },
     ear: { at: 'ear', pole: [1, -0.6, 0], up: [-0.18, 1, 0], palm: [-0.35, 0, 1], hand: 'open' },
     mouth: {
@@ -3190,23 +3425,23 @@ const Rig = (() => {
     },
     fold: {
       at: 'fold',
-      pole: [1, -0.3, 0.1],
+      pole: [1, -0.35, 0.6],
       up: [-1, 0.16, -0.12],
       palm: [0, 0, -1],
       hand: 'paw',
     },
     guard: {
-      to: [0.26, 0.16, 0.86],
+      at: 'guard',
       pole: [0.8, -1, 0],
       up: [-0.1, 1, 0.1],
-      palm: [-0.4, 0, -1],
+      palm: [0.7, 0, 0.7],
       hand: 'fist',
     },
     punch: {
-      to: [0.62, 0.22, 0.72],
-      pole: [0.8, -0.6, 0],
-      up: [0.4, 0.3, 1],
-      palm: [0, 1, 0],
+      to: [1.04, 0.12, 0.52],
+      pole: [0.6, -0.8, 0],
+      up: [0.9, 0.2, 0.5],
+      palm: [-0.3, -0.5, 0.8],
       hand: 'fist',
     },
     hold: {
@@ -3266,40 +3501,35 @@ const Rig = (() => {
       hand: 'fist',
     },
     prop: {
-      to: [0.62, -0.72, 0.2],
-      pole: [1, 0.2, -0.6],
-      up: [0.8, -0.5, 0.4],
-      palm: [0, -1, 0],
+      at: 'ground',
+      pole: [0.6, 0.6, -1],
+      up: [0.8, -0.12, 0.45],
+      palm: [0, -1, -0.7],
       hand: 'paw',
     },
     lap: {
-      to: [0.16, -0.6, 0.7],
+      at: 'lap',
       pole: [1, -0.1, -0.4],
-      up: [-0.5, -0.45, 0.8],
+      up: [-0.35, -0.6, 0.7],
       palm: [0, -1, 0.1],
       hand: 'paw',
     },
     knees: {
-      to: [0.42, -0.62, 0.62],
+      at: 'knee',
       pole: [1, 0, -0.4],
-      up: [0.1, -0.6, 0.8],
+      up: [0.1, -0.5, 0.85],
       palm: [0, -1, 0.1],
       hand: 'paw',
     },
     floor: {
-      to: [0.25, -0.62, 0.72],
-      pole: [1, 0.4, -0.5],
-      up: [0.05, -0.1, 1],
+      at: 'floor',
+      pole: [1, 0.3, -0.5],
+      up: [0.0, -0.12, 1],
       palm: [0, -1, 0],
       hand: 'paw',
     },
-    cape: {
-      to: [0.74, 0.62, 0.28],
-      pole: [1, -0.6, -0.1],
-      up: [0.42, 1, 0.1],
-      palm: [0, 0, 1],
-      hand: 'fist',
-    },
+    ahead: { at: 'ahead', pole: [0.6, 0, 1], up: [0, 1, 0], palm: [0, 0, 1], hand: 'paw' },
+    cape: { at: 'sky', pole: [1, -0.5, -0.1], up: [0.42, 1, 0.1], palm: [0, 0, 1], hand: 'fist' },
     edge: {
       at: 'edge',
       pole: [1, -0.7, -0.1],
@@ -3315,7 +3545,7 @@ const Rig = (() => {
       hand: 'paw',
     },
     five: {
-      to: [0.92, 0.62, 0.66],
+      at: 'five',
       pole: [0.9, -1, -0.1],
       up: [0.16, 1, 0.12],
       palm: [0.25, 0.05, 1],
@@ -3329,17 +3559,60 @@ const Rig = (() => {
       hand: 'grip',
     },
     horn: { at: 'horn', pole: [1, -0.9, 0], up: [-0.1, 1, 0.1], palm: [-0.3, 0, 1], hand: 'grip' },
+    creep: {
+      at: 'creep',
+      pole: [0.9, -0.5, -0.4],
+      up: [-0.1, -0.8, 0.7],
+      palm: [0, -0.5, -1],
+      hand: 'paw',
+    },
     back: {
-      to: [0.5, -0.5, -0.6],
-      pole: [1, 0, -0.3],
-      up: [0.2, -0.6, -1],
-      palm: [0, 1, 0],
+      at: 'rear',
+      pole: [1, 0.2, -0.2],
+      up: [-0.8, -0.5, -0.2],
+      palm: [0, 0, 1],
+      hand: 'paw',
+    },
+    // Only an octopus has arms that do these.
+    sway: {
+      to: [0.68, -0.62, 0.14],
+      pole: [1, 0.3, -0.4],
+      up: [0.6, -0.8, 0.1],
+      palm: [0, 0, 1],
+      hand: 'paw',
+    },
+    lilt: {
+      to: [0.86, -0.3, 0.2],
+      pole: [0.3, 0.8, -0.3],
+      up: [0.98, -0.2, 0.1],
+      palm: [0, 0, 1],
+      hand: 'paw',
+    },
+    limp: {
+      to: [0.26, -0.96, 0.26],
+      pole: [1, 0.2, -0.2],
+      up: [0.22, -1, 0.16],
+      palm: [-1, 0, 0.2],
+      hand: 'point',
+    },
+    float: {
+      to: [0.84, -0.3, 0.46],
+      pole: [0.6, -1, -0.2],
+      up: [0.5, 0.86, 0.1],
+      palm: [0, 0, 1],
+      hand: 'paw',
+    },
+    ahoy: {
+      to: [0.34, 0.62, 0.72],
+      pole: [0.8, -0.8, 0.1],
+      up: [0.2, -0.1, 1],
+      palm: [0, -1, -0.1],
       hand: 'paw',
     },
     zen: {
-      to: [0.62, -0.5, 0.52],
+      at: 'knee',
       pole: [1, -0.1, -0.3],
-      up: [0.45, 0.25, 0.8],
+      up: [0.35, -0.1, 0.9],
       palm: [0, 1, 0.2],
       hand: 'open',
     },
@@ -3365,8 +3638,17 @@ const Rig = (() => {
     megaphone: 'horn',
   };
   const FREE = [
+    'sway',
+    'lilt',
+    'limp',
+    'float',
+    'ahoy',
     'rest',
     'loose',
+    'away',
+    'trail',
+    'paws',
+    'belly',
     'hip',
     'lap',
     'knees',
@@ -3381,13 +3663,24 @@ const Rig = (() => {
   function grab(pose, prop) {
     const a = [...pose.a],
       ready = a.findIndex((n) => n === 'hold' || n === 'selfie' || n === 'lift');
-    if (TWO[prop]) return { arms: [TWO[prop][0], TWO[prop][0]], holds: 2 };
+    // On the lap one hand steadies the screen and the other types. Standing, both hands carry the laptop by its edges.
+    if (TWO[prop])
+      return {
+        arms:
+          prop === 'laptop' ? ['edge', pose.sit ? 'keys' : 'edge'] : [TWO[prop][0], TWO[prop][0]],
+        holds: 2,
+      };
     if (!ONE[prop])
       return {
         arms: a.map((n) => (n === 'hold' ? 'loose' : n === 'selfie' ? 'wave' : n)),
         holds: -1,
       };
-    if (ready >= 0) return { arms: a, holds: ready };
+    // A megaphone goes to the mouth even where the pose would hold a thing out.
+    if (ready >= 0)
+      return {
+        arms: prop === 'megaphone' ? a.map((n, i) => (i === ready ? 'horn' : n)) : a,
+        holds: ready,
+      };
     const i = FREE.includes(a[0]) || !FREE.includes(a[1]) ? 0 : 1;
     a[i] = ONE[prop];
     return { arms: a, holds: i };
@@ -3403,161 +3696,174 @@ const Rig = (() => {
     { x: 0.86, y: 0.02, z: 0.86, toe: 26, tip: 78, knee: [0.9, 0.7, 0.3] },
     { x: 0.86, y: 0.02, z: 0.86, toe: 26, tip: 78, knee: [0.9, 0.7, 0.3] },
   ];
+  // `hips` moves the weight over one foot, `pel` and `spine` are [towards the left, turn, bend forward] and
+  // `head` is [turn, nod, tilt]. Each pose is one curve from the toes to the ears, pushed well past comfortable.
   const POSE = {
     idle: {
       a: ['loose', 'rest'],
       face: 'friendly',
-      hips: [0.24, 0],
-      pel: [-4, 0, 0],
-      spine: [6.5, 0, 0],
-      head: [2, 0, 5],
+      hips: [0.42, 0],
+      pel: [7, 4, 0],
+      spine: [-15, -4, 0],
+      head: [3, 0, 8],
       f: [
-        { x: 0.24, toe: 30, z: 0.1 },
-        { x: 0.08, toe: 12 },
+        { x: 0.3, toe: 34, z: 0.12 },
+        { x: -0.02, toe: 12 },
       ],
     },
     waving: {
-      a: ['hip', 'wave'],
+      a: ['away', 'wave'],
       face: 'happy',
-      hips: [-0.28, 0],
-      pel: [4, 0, 0],
-      spine: [-9, 0, 0],
-      head: [4, -2, 7],
+      hips: [-0.5, 0],
+      pel: [10, 6, 0],
+      spine: [-24, 0, -3],
+      head: [6, -2, 4],
       f: [
-        { x: 0.1, toe: 14 },
-        { x: 0.32, toe: 30, z: 0.12 },
+        { x: 0.0, toe: 14 },
+        { x: 0.5, toe: 36, z: 0.15 },
       ],
       tail: 'happy',
     },
     'thumbs-up': {
       a: ['hip', 'thumb'],
       face: 'wink',
-      hips: [-0.3, 0],
-      pel: [5, 8, 0],
-      spine: [-8, 6, -4],
-      head: [8, -2, 8],
+      hips: [-0.45, 0],
+      pel: [-7, 14, 0],
+      spine: [17, 8, -7],
+      head: [10, -4, 11],
       f: [
-        { x: 0.08, toe: 12 },
-        { x: 0.36, toe: 32, z: 0.15 },
+        { x: -0.02, toe: 10 },
+        { x: 0.46, toe: 38, z: 0.2 },
       ],
       tail: 'happy',
     },
     welcoming: {
-      a: ['out', 'out'],
+      a: ['fling', 'out'],
       face: 'happy',
-      spine: [0, 0, -8],
-      head: [0, -5, 4],
+      hips: [0.35, 0],
+      pel: [-7, 0, 0],
+      spine: [15, 0, -8],
+      head: [0, -6, -8],
       f: [
-        { x: 0.24, toe: 26 },
-        { x: 0.24, toe: 26 },
+        { x: 0.42, toe: 34, z: 0.2 },
+        { x: 0.06, toe: 20 },
       ],
       tail: 'happy',
     },
     pointing: {
-      a: ['hip', 'point'],
+      a: ['trail', 'point'],
       face: 'happy',
-      hips: [-0.32, 0],
-      pel: [4, 12, 0],
-      spine: [-10, 10, 0],
-      head: [20, 0, 5],
+      hips: [0.5, 0],
+      crouch: 0.93,
+      pel: [-5, 24, 2],
+      spine: [-13, 14, 3],
+      head: [22, -2, 2],
       look: 'right',
       f: [
-        { x: 0.05, toe: 8 },
-        { x: 0.42, toe: 40, z: 0.2 },
+        { x: 0.62, toe: 6, z: -0.06 },
+        { x: 0.4, toe: 42, z: 0.02 },
       ],
     },
     cheering: {
       a: ['cheer', 'cheer'],
       face: 'joyful',
-      spine: [0, 0, -10],
-      head: [0, -12, -5],
-      up: 0.05,
+      hips: [-0.3, 0],
+      pel: [6, 0, -4],
+      spine: [-13, 0, -12],
+      head: [0, -13, 6],
+      up: 0.06,
       f: [
-        { x: 0.36, toe: 34 },
-        { x: 0.36, toe: 34 },
+        { x: 0.34, toe: 30 },
+        { x: 0.52, toe: 38 },
       ],
       tail: 'happy',
     },
     thinking: {
       a: ['fold', 'chin'],
       face: 'curious',
-      hips: [0.18, 0],
-      pel: [-3, 0, 0],
-      spine: [5, 0, 2],
-      head: [-8, -4, 9],
+      hips: [0.45, 0],
+      pel: [8, -6, 0],
+      spine: [-15, -8, 4],
+      head: [-10, -4, 13],
       look: 'up',
       f: [
-        { x: 0.2, toe: 24 },
-        { x: 0.05, toe: 12 },
+        { x: 0.42, toe: 36, z: 0.22 },
+        { x: -0.04, toe: 12 },
       ],
     },
     shrugging: {
       a: ['shrug', 'shrug'],
       face: 'sceptical',
-      spine: [0, 0, 3],
-      head: [0, 2, 10],
-      up: 0.02,
-      raise: 0.28,
+      hips: [-0.25, 0],
+      crouch: 0.95,
+      pel: [5, 0, 0],
+      spine: [-9, 0, 5],
+      head: [0, 3, 17],
+      raise: 0.5,
       f: [
-        { x: 0.16, toe: 28 },
-        { x: 0.16, toe: 28 },
+        { x: 0.12, toe: 4 },
+        { x: 0.3, toe: 6 },
       ],
     },
     proud: {
       a: ['hip', 'hip'],
       face: 'proud',
-      spine: [0, 0, -14],
-      head: [10, -12, 4],
+      hips: [0.3, 0.1],
+      pel: [4, 12, -6],
+      spine: [-9, 4, -18],
+      head: [12, -14, -5],
       f: [
-        { x: 0.34, toe: 32 },
-        { x: 0.34, toe: 32 },
+        { x: 0.5, toe: 36, z: 0.1 },
+        { x: 0.2, toe: 30 },
       ],
       tail: 'happy',
     },
     bowing: {
-      a: ['back', 'chest'],
-      face: 'friendly',
-      yaw: 24,
-      pel: [0, 0, 22],
-      spine: [0, 0, 26],
-      head: [12, 22, 6],
+      a: ['belly', 'back'],
+      face: 'content',
+      yaw: 44,
+      pel: [0, 0, 24],
+      spine: [0, 0, 36],
+      hips: [0, -0.7],
+      head: [18, 26, 8],
       f: [
-        { x: 0.06, toe: 10 },
-        { x: 0.1, toe: 14 },
+        { x: 0.0, toe: 0, z: 0.36 },
+        { x: 0.1, toe: 24, z: -0.34 },
       ],
       look: 'down',
     },
     listening: {
-      a: ['hip', 'ear'],
+      a: ['away', 'ear'],
       face: 'attentive',
-      hips: [0.22, 0],
-      pel: [-4, 0, 0],
-      spine: [-12, -6, 6],
-      head: [-20, 0, 13],
+      hips: [-0.45, 0],
+      pel: [6, 0, 2],
+      spine: [-24, -4, 8],
+      head: [-18, 0, 15],
       look: 'right',
       f: [
-        { x: 0.3, toe: 26 },
-        { x: 0.04, toe: 10 },
+        { x: 0.0, toe: 12 },
+        { x: 0.52, toe: 34, z: 0.1 },
       ],
     },
     seated: {
       sit: 1,
-      a: ['lap', 'lap'],
+      a: ['knees', 'floor'],
       face: 'friendly',
-      spine: [0, 0, -4],
-      head: [0, 0, -4],
+      pel: [-4, 0, 0],
+      spine: [9, 0, -2],
+      head: [2, 0, 7],
       f: SIT,
     },
     jumping: {
-      a: ['out', 'high'],
+      a: ['fling', 'high'],
       face: 'laughing',
-      air: 1.5,
-      pel: [6, 0, 4],
-      spine: [-10, 6, -10],
-      head: [4, -8, 8],
+      air: 1.7,
+      pel: [10, 0, 6],
+      spine: [-18, 6, -12],
+      head: [4, -8, 10],
       f: [
-        { x: 0.42, y: 0.32, z: -0.62, tip: -52, toe: 22 },
-        { x: 0.62, y: 0.42, z: 0.3, tip: 34, toe: 34, knee: [0.8, 1, 0.8] },
+        { x: 0.52, y: 0.3, z: -0.62, tip: -52, toe: 22 },
+        { x: 0.74, y: 0.5, z: 0.35, tip: 34, toe: 34, knee: [0.8, 1, 0.8] },
       ],
       tail: 'fly',
       ears: 'fly',
@@ -3565,38 +3871,36 @@ const Rig = (() => {
     celebrating: {
       a: ['high', 'high'],
       face: 'starstruck',
-      hips: [0.25, 0],
-      pel: [-7, 0, 0],
-      spine: [12, 0, -12],
-      head: [-4, -10, -9],
+      hips: [0.5, 0],
+      pel: [-10, 0, 0],
+      spine: [20, 0, -12],
+      head: [-4, -10, -8],
+      up: 0.05,
       f: [
-        { x: 0.3, y: 0.42, z: 0.1, tip: 14, toe: 32, knee: [0.9, 0.8, 0.8] },
-        { x: -0.04, toe: 14 },
+        { x: 0.56, y: 0.5, z: 0.35, tip: 18, toe: 34, knee: [1, 1, 0.7] },
+        { x: -0.1, toe: 16 },
       ],
       tail: 'happy',
       ears: 'fly',
     },
     reading: {
+      sit: 1,
       a: ['sides', 'sides'],
       face: 'focused',
       prop: 'book',
-      hips: [0.16, 0],
-      pel: [-3, 0, 0],
-      spine: [5, 0, 4],
-      head: [0, 9, -5],
+      pel: [4, 0, 2],
+      spine: [-8, 0, 12],
+      head: [0, 12, 7],
       look: 'down',
-      f: [
-        { x: 0.26, toe: 28, z: 0.08 },
-        { x: 0.06, toe: 12 },
-      ],
+      f: SIT,
     },
     laptop: {
       sit: 1,
       a: ['type', 'type'],
       face: 'focused',
       prop: 'laptop',
-      spine: [0, 0, 8],
-      head: [0, 10, 3],
+      spine: [4, 0, 12],
+      head: [0, 10, -5],
       look: 'down',
       f: SIT,
     },
@@ -3604,13 +3908,13 @@ const Rig = (() => {
       a: ['hold', 'hip'],
       face: 'happy',
       prop: 'tea',
-      hips: [0.2, 0],
-      pel: [-4, 0, 0],
-      spine: [8, -6, 0],
-      head: [-8, 2, -7],
+      hips: [0.42, 0],
+      pel: [-7, 0, 0],
+      spine: [17, -6, -3],
+      head: [-8, 2, -10],
       f: [
-        { x: 0.32, toe: 28, z: 0.12 },
-        { x: 0.05, toe: 12 },
+        { x: 0.46, toe: 34, z: 0.2 },
+        { x: -0.04, toe: 12 },
       ],
       tail: 'happy',
     },
@@ -3618,12 +3922,14 @@ const Rig = (() => {
       a: ['hold', 'cheek'],
       face: 'surprised',
       prop: 'phone',
-      spine: [4, -10, 4],
-      head: [-12, 6, -5],
+      hips: [-0.3, 0],
+      pel: [6, -6, 0],
+      spine: [-12, -10, 8],
+      head: [-12, 6, -8],
       look: 'left',
       f: [
-        { x: 0.2, toe: 24 },
-        { x: 0.12, toe: 16 },
+        { x: 0.08, toe: 4 },
+        { x: 0.3, toe: 2 },
       ],
     },
     // Poses with the whole body in them.
@@ -3631,14 +3937,14 @@ const Rig = (() => {
       a: ['swing-b', 'stride'],
       face: 'happy',
       yaw: 58,
-      air: 0.45,
-      pel: [0, 0, 12],
-      spine: [0, 0, 14],
-      head: [28, 0, 4],
+      air: 0.5,
+      pel: [0, 0, 18],
+      spine: [0, 0, 16],
+      head: [28, 0, 5],
       look: 'right',
       f: [
-        { x: 0.02, y: 0.4, z: 1.05, tip: 28, toe: 0, knee: [0.1, 0.9, 1] },
-        { x: -0.1, y: 0.34, z: -1.5, tip: -62, toe: 0 },
+        { x: 0.02, y: 0.42, z: 1.15, tip: 28, toe: 0, knee: [0.1, 0.9, 1] },
+        { x: -0.1, y: 0.42, z: -1.55, tip: -66, toe: 0 },
       ],
       tail: 'fly',
       ears: 'fly',
@@ -3660,66 +3966,72 @@ const Rig = (() => {
       ears: 'fly',
     },
     dancing: {
-      a: ['hip', 'high'],
+      a: ['flick', 'high'],
       face: 'joyful',
-      hips: [0.46, 0],
-      pel: [-12, 0, 0],
-      spine: [20, 0, -4],
-      head: [-8, -4, -13],
+      hips: [-0.62, 0],
+      crouch: 0.95,
+      pel: [-15, -14, 0],
+      spine: [32, 10, -4],
+      head: [-6, -4, -12],
       f: [
-        { x: 0.62, y: 0.18, tip: -28, toe: 36 },
-        { x: -0.1, toe: 10 },
+        { x: 0.0, toe: 34 },
+        { x: 0.3, y: 0.14, z: 0.25, tip: -30, toe: -12 },
       ],
       tail: 'happy',
       ears: 'fly',
     },
     presenting: {
-      a: ['hip', 'offer'],
+      a: ['belly', 'offer'],
       face: 'happy',
-      hips: [-0.3, 0],
-      pel: [4, 8, 0],
-      spine: [-7, 8, 0],
-      head: [10, 0, 7],
+      hips: [0.4, 0],
+      pel: [8, 6, 0],
+      spine: [13, -4, 0],
+      head: [12, 2, 10],
       f: [
-        { x: 0.06, toe: 10 },
-        { x: 0.36, toe: 34, z: 0.15 },
+        { x: 0.0, toe: 16 },
+        { x: 0.46, toe: 44, z: 0.05 },
       ],
     },
     'high-five': {
-      a: ['hip', 'five'],
+      a: ['trail', 'five'],
       face: 'joyful',
-      hips: [-0.2, 0],
-      pel: [3, 14, 2],
-      spine: [-12, 14, 4],
-      head: [18, -4, 6],
+      hips: [0.25, 0],
+      pel: [-3, 22, 6],
+      spine: [-14, 16, 2],
+      head: [16, -4, 4],
       look: 'right',
+      up: 0.04,
       f: [
-        { x: 0.05, z: -0.3, toe: 12 },
-        { x: 0.3, z: 0.35, toe: 28 },
+        { x: 0.3, y: 0.08, z: -0.5, toe: 12, tip: -26 },
+        { x: 0.22, z: 0.4, toe: 24 },
       ],
       tail: 'happy',
     },
     'arms-folded': {
       a: ['fold', 'fold'],
       face: 'unimpressed',
-      hips: [0.22, 0],
-      pel: [-4, 0, 0],
-      spine: [6, 0, -5],
-      head: [-10, 2, -5],
+      hips: [0.42, 0],
+      pel: [7, -10, 0],
+      spine: [-13, -8, -9],
+      head: [-14, -3, -6],
+      raise: 0.24,
       f: [
-        { x: 0.34, toe: 32, z: 0.1 },
-        { x: 0.04, toe: 14 },
+        { x: 0.5, toe: 42, z: 0.3 },
+        { x: -0.04, toe: 12 },
       ],
     },
     facepalm: {
-      a: ['hip', 'brow'],
+      a: ['away', 'brow'],
       face: 'embarrassed',
-      spine: [-4, 0, 10],
-      head: [-4, 16, 7],
+      hips: [-0.3, 0],
+      crouch: 0.93,
+      pel: [7, 0, 8],
+      spine: [-13, 0, 22],
+      head: [-6, 14, 14],
       look: 'down',
       f: [
-        { x: 0.12, toe: 14 },
-        { x: 0.12, toe: 14 },
+        { x: 0.06, toe: -4 },
+        { x: 0.28, toe: -8 },
       ],
       tail: 'low',
       ears: 'back',
@@ -3727,40 +4039,45 @@ const Rig = (() => {
     grateful: {
       a: ['heart', 'heart'],
       face: 'content',
-      spine: [0, 0, 4],
-      head: [0, 6, 10],
+      hips: [-0.3, 0],
+      crouch: 0.94,
+      pel: [6, 0, 2],
+      spine: [-13, 0, 12],
+      head: [0, 8, 16],
+      raise: 0.12,
       f: [
-        { x: 0.06, toe: 8 },
-        { x: 0.06, toe: 8 },
+        { x: 0.0, toe: -6 },
+        { x: 0.2, toe: -12 },
       ],
       tail: 'happy',
     },
     giggling: {
-      a: ['rest', 'mouth'],
+      a: ['belly', 'mouth'],
       face: 'content',
-      hips: [0.15, 0],
-      pel: [-3, 0, 0],
-      spine: [6, 0, 8],
-      head: [-4, 6, -9],
-      up: 0,
-      raise: 0.2,
+      hips: [0.3, 0],
+      crouch: 0.95,
+      pel: [-6, 6, 6],
+      spine: [16, 0, 16],
+      head: [-4, 6, -14],
+      raise: 0.3,
       f: [
-        { x: 0.04, toe: -6 },
-        { x: 0.04, toe: -6 },
+        { x: 0.3, y: 0.34, z: -0.3, tip: -44, toe: -10 },
+        { x: -0.1, toe: -4 },
       ],
     },
     sneaking: {
-      a: ['guard', 'guard'],
+      a: ['creep', 'creep'],
       face: 'cheeky',
-      yaw: 32,
-      crouch: 0.86,
-      pel: [0, 0, 14],
-      spine: [0, 0, 20],
-      head: [8, 2, 6],
+      yaw: 48,
+      crouch: 0.84,
+      hips: [0, -0.4],
+      pel: [0, 0, 26],
+      spine: [0, 0, 24],
+      head: [16, 4, 4],
       look: 'right',
       f: [
-        { x: 0.24, y: 0.1, z: -0.14, tip: -14, toe: 12 },
-        { x: 0.05, y: 0.12, z: 0.72, tip: -14, toe: 6, knee: [0.2, 1, 0.8] },
+        { x: 0.1, y: 0.14, z: -0.75, tip: -34, toe: 8 },
+        { x: 0.02, y: 0.14, z: 0.8, tip: -26, toe: 4, knee: [0.2, 1, 0.8] },
       ],
       tail: 'low',
       ears: 'back',
@@ -3769,42 +4086,43 @@ const Rig = (() => {
       a: ['hip', 'cape'],
       face: 'determined',
       wear: 'cape',
-      spine: [-8, 8, -10],
-      hips: [-0.2, 0],
-      pel: [5, 0, 0],
-      head: [12, -14, 6],
+      hips: [-0.15, 0],
+      pel: [-3, 10, -4],
+      spine: [-9, 6, -12],
+      head: [14, -14, 2],
       look: 'right',
       f: [
-        { x: 0.3, toe: 30 },
-        { x: 0.42, toe: 38 },
+        { x: 0.66, toe: 40 },
+        { x: 0.24, toe: 30, z: 0.2 },
       ],
       ears: 'fly',
     },
     boxing: {
       a: ['guard', 'punch'],
       face: 'determined',
-      yaw: 14,
-      crouch: 0.94,
-      pel: [0, 10, 6],
-      spine: [-6, 14, 8],
-      head: [6, 5, 5],
+      yaw: 24,
+      crouch: 0.9,
+      hips: [0.3, 0],
+      pel: [-4, 10, 8],
+      spine: [-10, 14, 10],
+      head: [10, 5, 4],
       f: [
-        { x: 0.3, z: -0.4, toe: 40 },
-        { x: 0.2, z: 0.42, toe: 18 },
+        { x: 0.5, z: -0.6, toe: 36 },
+        { x: 0.3, z: 0.6, toe: 14 },
       ],
     },
     selfie: {
-      a: ['selfie', 'fist'],
+      a: ['selfie', 'hip'],
       face: 'happy',
       prop: 'phone',
-      hips: [0.22, 0],
-      pel: [-5, 0, 0],
-      spine: [-6, -10, -3],
-      head: [-10, -4, 12],
+      hips: [0.45, 0],
+      pel: [-8, 0, 0],
+      spine: [16, -10, -5],
+      head: [-10, -4, 10],
       look: 'left',
       f: [
-        { x: 0.28, toe: 28, z: 0.1 },
-        { x: 0.02, toe: 6 },
+        { x: 0.42, y: 0.1, z: -0.2, tip: -30, toe: 24 },
+        { x: -0.06, toe: 8 },
       ],
       tail: 'happy',
     },
@@ -3815,20 +4133,20 @@ const Rig = (() => {
       spine: [0, 0, -5],
       head: [0, 0, 0],
       f: [
-        { x: -0.02, y: 0.02, z: 0.98, toe: -78, tip: 6, knee: [1, 0.12, 0.3] },
-        { x: 0.1, y: 0.0, z: 0.66, toe: -78, tip: 6, knee: [1, 0.12, 0.3] },
+        { x: -0.14, y: 0.02, z: 1.0, toe: -74, tip: 8, knee: [1, 0.2, 0.2] },
+        { x: 0.02, y: 0.02, z: 0.72, toe: -80, tip: 8, knee: [1, 0.2, 0.2] },
       ],
     },
     relaxing: {
       sit: 1,
-      a: ['prop', 'lap'],
+      a: ['prop', 'prop'],
       face: 'content',
-      pel: [-6, 10, -14],
-      spine: [-8, 4, -8],
-      head: [8, -4, 9],
+      pel: [-4, 8, -24],
+      spine: [-6, 4, -6],
+      head: [6, -6, 12],
       f: [
-        { x: 0.78, y: 0.06, z: 0.9, toe: 22, tip: 72, knee: [0.8, 0.8, 0.3] },
-        { x: 0.72, y: 0.02, z: 0.5, toe: 34, tip: 0, knee: [0.9, 1, 0.1] },
+        { x: 0.3, y: 0.02, z: 1.0, toe: 16, tip: 74, knee: [0.6, 1, 0.2] },
+        { x: 0.3, y: 0.0, z: 0.5, toe: 20, tip: 0, knee: [0.5, 1, 0.1] },
       ],
     },
     sleeping: {
@@ -3837,8 +4155,8 @@ const Rig = (() => {
       face: 'asleep',
       accent: 'zzz',
       pel: [-3, 0, -4],
-      spine: [-10, 0, 14],
-      head: [6, 16, 18],
+      spine: [-14, 0, 18],
+      head: [6, 16, 22],
       f: SIT,
       tail: 'low',
       ears: 'back',
@@ -3846,16 +4164,146 @@ const Rig = (() => {
     sad: {
       a: ['loose', 'loose'],
       face: 'sad',
-      spine: [0, 0, 13],
-      head: [-6, 18, 5],
+      hips: [-0.2, 0],
+      pel: [5, 0, 2],
+      spine: [-8, 0, 22],
+      head: [-6, 18, 9],
       look: 'down',
       drop: 0.35,
       f: [
-        { x: 0.02, toe: -8 },
-        { x: 0.02, toe: -8 },
+        { x: 0.0, toe: -14 },
+        { x: 0.14, toe: -20 },
       ],
       tail: 'low',
       ears: 'back',
+    },
+  };
+  // What one animal does its own way.
+  const HOP = {
+    hop: 1,
+    a: ['paws', 'paws'],
+    yaw: 56,
+    pel: [0, 0, 44],
+    spine: [0, 0, -6],
+    f: [
+      { x: 0.0, y: 0.1, z: -1.0, tip: -64, toe: 2 },
+      { x: 0.0, y: 0.22, z: -0.86, tip: -58, toe: 2 },
+    ],
+  };
+  // A jump for joy with both knees up.
+  const TUCK = {
+    hop: 1,
+    f: [
+      { x: 0.3, y: 0.3, z: 0.5, tip: 26, toe: 24, knee: [0.8, 1, 0.6] },
+      { x: 0.36, y: 0.44, z: 0.5, tip: 34, toe: 28, knee: [0.8, 1, 0.6] },
+    ],
+  };
+  // Coming down, both feet reach ahead.
+  const LAND = {
+    ...HOP,
+    pel: [0, 0, 20],
+    spine: [0, 0, 6],
+    f: [
+      { x: 0, y: 0.5, z: 1.0, tip: 24, toe: 2, knee: [0.1, 1, 0.6] },
+      { x: 0, y: 0.62, z: 1.1, tip: 28, toe: 2, knee: [0.1, 1, 0.6] },
+    ],
+  };
+  // Both paws stay in front in a bow: arms this short reach the back only through the body.
+  // Creeping: a foot this long stays flat under the haunch, for on its toes the heel would come out of the rump.
+  const PROWL = {
+    f: [
+      { x: 0.3, z: -0.15, toe: 12 },
+      { x: 0.02, y: 0.1, z: 0.9, tip: -16, toe: 4, knee: [0.2, 1, 0.8] },
+    ],
+  };
+  const OWN = {
+    wallaby: {
+      jumping: TUCK,
+      sneaking: PROWL,
+      bowing: { a: ['chest', 'chest'] },
+      boxing: {
+        a: ['guard', 'punch'],
+        yaw: 40,
+        crouch: 0.92,
+        hips: [0.2, -0.3],
+        pel: [0, 6, -18],
+        spine: [-6, 8, 4],
+        f: [
+          { x: 0.36, z: -0.1, toe: 30 },
+          { x: 0.2, z: 0.62, toe: 10 },
+        ],
+      },
+      idle: { a: ['paws', 'paws'] },
+      running: { ...HOP, air: 0.9 },
+      leaping: { ...LAND, air: 2.2 },
+    },
+    quokka: {
+      jumping: TUCK,
+      sneaking: PROWL,
+      bowing: { a: ['chest', 'chest'] },
+      idle: {
+        a: ['paws', 'paws'],
+        crouch: 0.94,
+        hips: [0.34, -0.5],
+        pel: [6, 4, 14],
+        spine: [-12, -4, 12],
+        f: [
+          { x: 0.12, toe: 22, z: 0.12 },
+          { x: 0.0, toe: 12, z: 0.04 },
+        ],
+      },
+      running: { ...HOP, air: 0.7 },
+      leaping: { ...LAND, air: 2.0 },
+    },
+    // A dog bows with its chest on the ground and its tail in the air.
+    cavoodle: {
+      bowing: {
+        a: ['ahead', 'ahead'],
+        yaw: 58,
+        crouch: 0.98,
+        hips: [0, -1.5],
+        pel: [0, 0, 98],
+        spine: [0, 0, 26],
+        head: [22, -6, 12],
+        f: [
+          { x: 0.12, toe: 6, z: -0.42 },
+          { x: 0.1, toe: 10, z: -0.42 },
+        ],
+        tail: 'happy',
+      },
+    },
+    // Tako has a longer way to stretch, and arms that hang like tentacles.
+    tako: {
+      idle: { a: ['sway', 'lilt'] },
+      waving: { a: ['sway', 'wave'] },
+      cheering: { up: 0.5 },
+      celebrating: { up: 0.45 },
+      'high-five': { a: ['lilt', 'five'], up: 0.4 },
+      dancing: { a: ['lilt', 'high'], crouch: 1, up: 0.3 },
+      listening: { a: ['sway', 'ear'] },
+      seated: { a: ['sway', 'sway'] },
+      sleeping: { a: ['limp', 'fold'] },
+      sad: { a: ['limp', 'limp'], crouch: 0.74 },
+      facepalm: { a: ['limp', 'brow'], crouch: 0.84 },
+      sneaking: { a: ['ahoy', 'ahoy'], crouch: 0.96 },
+      meditating: { a: ['float', 'float'], sit: 0, air: 1.3, crouch: 0.8 },
+      proud: { up: 0.1 },
+      boxing: { crouch: 0.86 },
+    },
+    // A cat sleeps in a loaf, its cheek on its paws and its tail round it.
+    cat: {
+      sleeping: {
+        a: ['floor', 'floor'],
+        yaw: 48,
+        pel: [0, 0, 68],
+        spine: [0, 0, 34],
+        head: [10, 3, 36],
+        f: [
+          { x: 0.1, z: 0.45, toe: 6, knee: [0.6, 1, 0.3] },
+          { x: 0.1, z: 0.45, toe: 6, knee: [0.6, 1, 0.3] },
+        ],
+        tail: 'flat',
+      },
     },
   };
 
@@ -3876,7 +4324,16 @@ const Rig = (() => {
 
   /** Every joint of `sp` standing in pose P, in the figure's own space with the ground at y = 0. */
   function solve(sp, st) {
-    const P = st.P,
+    const own = OWN[sp.build]?.[st.pose],
+      // An animal may do a pose its own way: a wallaby hops where a cat runs. What the page asked of the arms wins.
+      P = own
+        ? {
+            ...st.P,
+            ...own,
+            yaw: (own.yaw ?? POSE[st.pose].yaw ?? 0) + (st.P.yaw || 0) - (POSE[st.pose].yaw || 0),
+          }
+        : st.P,
+      asked = own?.a ? st.arms.map((n, i) => (n === POSE[st.pose].a[i] ? own.a[i] : n)) : st.arms,
       leg = sp.leg.t + sp.leg.s,
       yaw = P.yaw || 0,
       foot = P.f || STAND,
@@ -3900,7 +4357,18 @@ const Rig = (() => {
     J.back = [p0, p1, p2];
     J.sway = sway;
     const nape = at(J.chest, 0, sp.neck + (P.raise ? -P.raise : 0), 0.12),
-      h = P.head || [0, 0, 0],
+      held = P.head || [0, 0, 0],
+      // A face that is not the pose's own brings its own way of holding the head.
+      bent = (st.face !== P.face && st.mood?.head) || [0, 0, 0],
+      lean = held[2] + bent[2],
+      // A tilt that would only undo the pose's own goes to the other side instead, or the head would stand upright.
+      h = [
+        held[0] + bent[0],
+        held[1] + bent[1],
+        Math.abs(lean) >= Math.abs(bent[2]) * 0.7
+          ? lean
+          : Math.max(-17, Math.min(17, held[2] - bent[2])),
+      ],
       tilt = (h[2] || 0) + st.headTilt + st.lean * 0.6;
     // A drawn face keeps both eyes in view. The 3D figure may turn further.
     const keep = (own, more, most) =>
@@ -3930,92 +4398,17 @@ const Rig = (() => {
       J.both =
         st.prop === 'laptop' && P.sit
           ? frame(root, sway[0] * 0.5, sp.rp * 0.95, sway[2] + sp.rp + 1.0, 0, 0, 0)
-          : frame(J.chest, 0, up - sp.rc * 0.62, sp.rc + out, 0, 0, nod);
+          : frame(
+              J.chest,
+              0,
+              up - sp.rc * 0.62 - (sp.carry?.[0] || 0),
+              sp.rc + out + (sp.carry?.[1] || 0),
+              0,
+              0,
+              nod - (sp.carry?.[2] || 0)
+            );
     }
 
-    // Named places a hand can go.
-    const place = (name, d) => {
-      const H = J.head,
-        C = J.chest,
-        hand = sp.hand;
-      if (name === 'hip')
-        return at(J.pelvis, d * (sp.rp * 0.93 + 0.12), sp.rp * 0.32, sp.rp * 0.34);
-      if (name === 'chin')
-        return at(H, d * 0.72, sp.chinY - 0.12 * hand, sp.c * 0.72 + 0.42 * hand);
-      if (name === 'cheek') return at(H, d * sp.a * 0.86, sp.chinY * 0.52, sp.c * 0.72);
-      if (name === 'brow') return at(H, d * 0.75, sp.eye.y + 0.55, sp.c + 0.42 * hand);
-      if (name === 'ear')
-        return sp.ears.kind === 'drop'
-          ? at(H, d * (sp.a + 1.05), -0.35, 0.75)
-          : at(H, d * (sp.a + 0.62), sp.ears.kind === 'round' ? 0.1 : 0.55, 0.1);
-      if (name === 'mouth')
-        return at(H, d * 0.3, sp.mouth.y - 0.1, sp.c * 1.12 + 0.55 * hand + 0.64);
-      if (name === 'chest') return at(C, d * 0.2, -0.75, sp.rc + 0.22);
-      if (name === 'heart') return at(C, d * 0.34, -0.62, sp.rc + 0.3);
-      if (name === 'fold')
-        return at(C, -d * 0.55, -0.85 - (d > 0 ? 0.32 : 0), sp.rc + (d > 0 ? 0.5 : 0.24));
-      if (name === 'horn')
-        return at(H, d * (sp.a * 0.62 + 0.25), sp.mouth.y - 0.75, sp.c * 0.92 + 0.5);
-      if (name === 'edge') return at(J.both, d * J.span, J.P.sit ? 0.1 : -0.1, -0.2);
-      if (name === 'keys') return at(J.both, d * 0.95, 0.35, -0.15);
-      return at(C, d, 0, 1);
-    };
-    const names = st.arms;
-    J.arms = [-1, 1].map((d, i) => {
-      const A = ARM[names[i]] || ARM.rest,
-        shoulder = at(J.chest, d * sp.sw, sp.sh + (P.raise || 0), 0.05),
-        L = sp.arm.u + sp.arm.f,
-        size = sp.hand,
-        local = (v) => dir(J.chest, v[0] * d, v[1], v[2]);
-      let up = unit(local(A.up)),
-        palm = local(A.palm);
-      const turnBy = i ? st.farAngle : st.nearAngle;
-      // Ears that hang are in the way of a raised hand, so it goes out round them.
-      const wide = sp.ears.kind === 'drop' && !A.at && A.to[1] > -0.1 && A.to[0] > 0.55 ? 1.2 : 1;
-      let to = A.at
-        ? add(place(A.at, d), up, -size * 0.72)
-        : add(shoulder, local(wide > 1 ? [A.to[0] * wide, A.to[1], A.to[2] + 0.22] : A.to), L);
-      let pole = local(A.pole);
-      if (turnBy) {
-        to = spin(to, shoulder, turnBy);
-        up = spin(up, [0, 0, 0], turnBy);
-        palm = spin(palm, [0, 0, 0], turnBy);
-        pole = spin(pole, [0, 0, 0], turnBy);
-      }
-      // A big head is a long way round: let the arm stretch a little to get to the face.
-      const far = add(to, shoulder, -1),
-        give =
-          wide > 1
-            ? 1.16
-            : ['brow', 'mouth', 'cheek', 'chin', 'ear', 'horn'].includes(A.at)
-              ? Math.max(
-                  1,
-                  Math.min(1.5, hyp(far[0], far[1], far[2]) / ((sp.arm.u + sp.arm.f) * 0.94))
-                )
-              : 1,
-        U = sp.arm.u * give,
-        V = sp.arm.f * give;
-      let r = reach(shoulder, to, U, V, pole);
-      // Ease the hand out of the head and the body, so nothing ends up inside anything.
-      for (let n = 0; n < 6; n++) {
-        const c = add(r.end, up, size * 0.55),
-          push = ['edge', 'keys'].includes(A.at) ? null : clear(J, sp, c, size * 0.42, A.at);
-        if (!push) break;
-        to = add(r.end, push);
-        r = reach(shoulder, to, U, V, pole);
-      }
-      const h = aim(r.end, up, palm);
-      return {
-        d,
-        shoulder,
-        elbow: r.joint,
-        wrist: r.end,
-        hand: h,
-        kind: A.hand,
-        name: names[i],
-        turned: turnBy,
-      };
-    });
     J.legs = [-1, 1].map((d, i) => {
       const F = foot[i],
         hip = at(
@@ -4024,10 +4417,12 @@ const Rig = (() => {
           sit ? -sp.rp * 0.4 : -sp.rp * 0.36,
           sit ? 0.25 : 0.1
         ),
-        base = at(root, sway[0] * (sit ? 1 : 0.15) + d * sp.hw, 0, sway[2]),
+        base = at(root, sway[0] * (sit ? 1 : 0.15) + d * sp.hw, 0, sway[2] * (sit ? 1 : 0.15)),
         ankle = sp.foot.h * 0.95;
+      // On tiptoe the heel stands as high as the foot is long, so the toes press on the ground and never go through.
+      const lift = !P.air && !sit && F.tip < 0 ? Math.sin(-F.tip * RAD) * sp.foot.l * 0.8 : 0;
       let end = add(
-        [base[0], ankle + (P.air || 0) + (F.y || 0) * leg, base[2]],
+        [base[0], ankle + (P.air || 0) + Math.max((F.y || 0) * leg, lift), base[2]],
         dir(root, d * F.x * leg, 0, (F.z || 0) * leg)
       );
       // Legs stretch a little in the air, or a round body would hide them.
@@ -4052,11 +4447,216 @@ const Rig = (() => {
         sole: (F.tip || 0) > 45,
       };
     });
+    // Named places a hand can go.
+    const front = (x, y) =>
+      Math.max(
+        ...sp.skull.map(
+          ([a, b, c, r, q, e]) =>
+            c + e * Math.sqrt(Math.max(0, 1 - ((x - a) / r) ** 2 - ((y - b) / q) ** 2))
+        )
+      );
+    const place = (name, d) => {
+      const H = J.head,
+        C = J.chest,
+        hand = sp.hand;
+      if (name === 'hip') return at(J.pelvis, d * (sp.rp * 0.9 + 0.16), sp.rp * 0.12, sp.rp * 0.4);
+      if (name === 'chin')
+        return at(H, d * 0.5, sp.chinY - 0.3 * hand, front(0, sp.chinY * 0.8) * 0.8 + 0.1 * hand);
+      if (name === 'cheek') return at(H, d * sp.a * 0.86, sp.chinY * 0.52, sp.c * 0.72);
+      if (name === 'brow' && sp.tako)
+        return at(H, d * 1.5, sp.eye.y - 0.1, front(1.5, sp.eye.y) + 0.46);
+      if (name === 'brow')
+        return at(H, d * 0.55, sp.eye.y + 0.34, front(0, sp.eye.y) + 0.36 * hand);
+      // The hand goes behind the ear it cups, wherever this animal wears its ears.
+      if (name === 'ear') {
+        const e = sp.ears;
+        return e.r
+          ? at(
+              H,
+              d * (e.x + e.r[0] * 0.9 + 0.3),
+              e.y + (e.kind === 'round' ? -0.3 : 0.1),
+              e.z + 0.1
+            )
+          : at(
+              H,
+              d * (sp.a + (e.kind === 'drop' ? 1.05 : 0.62)),
+              e.kind === 'drop' ? -0.35 : 0.55,
+              e.kind === 'drop' ? 0.75 : 0.1
+            );
+      }
+      if (name === 'mouth')
+        return at(H, d * 0.42, sp.mouth.y + 0.1, front(0, sp.mouth.y) + 0.5 * hand);
+      // Clear of the ears and the cheek fur: beside the head for a wave, over it for joy. It turns with the tilt of the head.
+      if (name === 'beside' || name === 'above' || name === 'sky' || name === 'five') {
+        const [x, y] =
+            sp.air[name === 'sky' && sp.air[2] ? 2 : name === 'above' || name === 'sky' ? 1 : 0],
+          far = name === 'sky' ? 1.1 : 0,
+          T = frame([1, 0, 0, 0, 1, 0, 0, 0, 1, H[9], H[10], H[11]], 0, 0, 0, -tilt * 0.8);
+        return at(T, d * (x + far), y + far + 0.72 * hand, name === 'five' ? 2.2 : 0.7);
+      }
+      if (name === 'paws') return at(C, d * 0.5, -1.0, sp.rc + 0.95);
+      if (name === 'rear') return at(J.pelvis, d * 0.4, sp.rp * 0.4, -sp.rp - 0.2);
+      if (name === 'belly') return at(C, d * 0.1, -sp.spine * 0.62, sp.rb + 0.35);
+      if (name === 'guard')
+        return at(
+          frame([1, 0, 0, 0, 1, 0, 0, 0, 1, H[9], H[10], H[11]]),
+          d * (sp.a * 0.62 + 0.2),
+          sp.chinY + 0.1,
+          sp.c + 0.35
+        );
+      if (name === 'creep') return at(C, d * 0.75, -0.55, sp.rc + 1.7);
+      if (name === 'ground') {
+        const g = at(root, sway[0] + d * (sp.rp + 1.5), 0.3 * hand, sway[2] - sp.rp * 0.4);
+        return g;
+      }
+      if (name === 'floor') return at(root, sway[0] + d * 0.5, 0.3 * hand, sway[2] + sp.rp + 0.9);
+      if (name === 'ahead') {
+        const f = into(root, J.chest.slice(9));
+        return at(root, f[0] + d * 0.8, 0.34 * hand, f[2] + 2.1);
+      }
+      if (name === 'lap') return at(root, sway[0] + d * 0.6, sp.rp * 0.75, sway[2] + sp.rp + 0.35);
+      if (name === 'knee') {
+        const g = J.legs[d < 0 ? 0 : 1];
+        return add(g.knee, dir(root, 0, 1, 0.25), sp.leg.r[1] * 0.85);
+      }
+      if (name === 'chest') return at(C, d * 0.2, -0.75, sp.rc + 0.22);
+      if (name === 'heart') return at(C, d * 0.34, -0.62, sp.rc + 0.3);
+      // In front of the tummy, however round that is, or the forearms would sink into the coat.
+      if (name === 'fold')
+        return at(
+          C,
+          d * -0.5,
+          d > 0 ? -0.95 : -1.3,
+          Math.max(sp.rc + 0.42, sp.rc + (sp.rb - sp.rc) * Math.min(1, 1.9 / sp.spine) + 0.2) +
+            (d > 0 ? 0.3 : 0)
+        );
+      // The mouthpiece goes to the mouth, and the hand is wherever that puts it.
+      if (name === 'horn' && !sp.tako)
+        return at(
+          H,
+          d * 1.32,
+          sp.mouth.y - 0.84 - Figure.lift('megaphone', hand) + 0.26 * hand,
+          Flat.faceOf(sp, J).z(0.42, sp.mouth.y) + 0.62
+        );
+      if (name === 'horn')
+        return at(H, d * (sp.a * 0.62 + 0.25), sp.mouth.y - 0.75, sp.c * 0.92 + 0.5);
+      if (name === 'edge') {
+        const r = Figure.rim(J, st.prop, d);
+        return at(r.f, d * (r.e + 0.36 * hand), r.y, r.z - 0.66 * hand);
+      }
+      if (name === 'keys') return at(J.both, d * 0.72, -0.3 + 0.36 * hand, -0.45);
+      return at(C, d, 0, 1);
+    };
+    const names = asked;
+    // A big head is a long way round and the ground is far down: these arms may stretch.
+    const STRETCH = [
+      'brow',
+      'mouth',
+      'cheek',
+      'chin',
+      'ear',
+      'horn',
+      'beside',
+      'above',
+      'sky',
+      'five',
+      'ground',
+      'floor',
+      'ahead',
+      'knee',
+      'lap',
+      'guard',
+    ];
+    J.arms = [-1, 1].map((d, i) => {
+      const A = ARM[names[i]] || ARM.rest,
+        // A shoulder goes up with the arm.
+        high = ['beside', 'five'].includes(A.at) ? 0.6 : A.at === 'above' || A.at === 'sky' ? 1 : 0,
+        shoulder = at(
+          J.chest,
+          d * (sp.sw + high * 0.12),
+          sp.sh + (P.raise || 0) + high * 0.34,
+          0.05
+        ),
+        L = sp.arm.u + sp.arm.f,
+        size = sp.hand,
+        local = (v) => dir(J.chest, v[0] * d, v[1], v[2]);
+      let up = unit(local(A.up)),
+        palm = local(A.palm);
+      // A phone shows its back to us, and so does the hand that has it.
+      if (st.holds === i && st.prop === 'phone') palm = palm.map((v) => -v);
+      // A hand that rests on the ground lies flat there, however far the back leans.
+      if (A.at === 'ground' || A.at === 'floor') {
+        up = unit([up[0], -0.12, up[2]]);
+        palm = [0, -1, 0];
+      }
+      const turnBy = i ? st.farAngle : st.nearAngle;
+      // Ears that hang are in the way of a raised hand, so it goes out round them.
+      const wide =
+        sp.ears.kind === 'drop' && !A.at && (A.to[1] > -0.1 || st.holds === i) && A.to[0] > 0.55
+          ? 1.2
+          : 1;
+      let to = A.at
+        ? add(place(A.at, d), up, -size * (A.at === 'edge' || A.at === 'keys' ? 0.42 : 0.72))
+        : add(shoulder, local(wide > 1 ? [A.to[0] * wide, A.to[1], A.to[2] + 0.22] : A.to), L);
+      let pole = local(A.pole);
+      if (turnBy) {
+        to = spin(to, shoulder, turnBy);
+        up = spin(up, [0, 0, 0], turnBy);
+        palm = spin(palm, [0, 0, 0], turnBy);
+        pole = spin(pole, [0, 0, 0], turnBy);
+      }
+      if (!P.air) to[1] = Math.max(to[1], size * (0.4 - Math.min(0, up[1]) * 1.1));
+      // A big head is a long way round: let the arm stretch a little to get to the face.
+      const far = add(to, shoulder, -1),
+        give =
+          wide > 1
+            ? 1.16
+            : A.at === 'fold'
+              ? 1.24
+              : STRETCH.includes(A.at)
+                ? Math.max(
+                    1,
+                    Math.min(
+                      high ? 1.42 : 1.5,
+                      hyp(far[0], far[1], far[2]) / ((sp.arm.u + sp.arm.f) * 0.94)
+                    )
+                  )
+                : 1,
+        U = sp.arm.u * give,
+        V = sp.arm.f * give;
+      let r = reach(shoulder, to, U, V, pole);
+      // Ease the hand out of the head and the body, so nothing ends up inside anything.
+      for (let n = 0; n < 6; n++) {
+        const c = add(r.end, up, size * 0.55),
+          push = ['edge', 'keys'].includes(A.at) ? null : clear(J, sp, c, size * 0.42, A.at);
+        if (!push) break;
+        to = add(r.end, push);
+        r = reach(shoulder, to, U, V, pole);
+      }
+      // An elbow never stays inside the body: it swings out until it shows.
+      for (let n = 0; n < 5; n++) {
+        const push = trunk(J, sp, r.joint, sp.arm.r[1] * 0.35);
+        if (!push) break;
+        pole = add(pole, push, 0.9);
+        r = reach(shoulder, to, U, V, pole);
+      }
+      const h = aim(r.end, up, palm);
+      return {
+        d,
+        shoulder,
+        elbow: r.joint,
+        wrist: r.end,
+        hand: h,
+        kind: (sp.tako && A.tip) || A.hand,
+        name: names[i],
+        turned: turnBy,
+      };
+    });
     J.root = root;
     if (st.holds === 0 || st.holds === 1) {
       // What a hand holds stands up in the picture, leaning away from the body a little.
       const a = J.arms[st.holds],
-        c = at(a.hand, 0, 0.46 * sp.hand, 0.3 * sp.hand),
+        c = at(a.hand, 0, 0.46 * sp.hand, (st.prop === 'phone' ? 0.42 : 0.3) * sp.hand),
         lean =
           { lollipop: 10, balloon: 7, magnifier: 14, 'gum-leaves': 16, trophy: 4, phone: 6 }[
             st.prop
@@ -4069,95 +4669,371 @@ const Rig = (() => {
       );
       J.holds = a.d;
     }
-    if (sp.tako) J.skirt = skirt(J, sp);
+    if (sp.tako) {
+      J.skirt = skirt(J, sp);
+      // The shadow is as wide as what stands on the ground.
+      const down = J.skirt.flatMap((q) => q.p.filter((v) => v[1] < v[3] * 1.5).map((v) => v[0]));
+      if (down.length)
+        J.legs = [Math.min(...down) + 0.7, Math.max(...down) - 0.7].map((x, i) => ({
+          ...J.legs[i],
+          ankle: [x, 0, 0],
+        }));
+    }
     // With an arm out or up on that side the tail sweeps out below it, so the tip never meets the arm.
     const side = ARM[P.a[1]],
       under =
         ['rest', 'happy', undefined].includes(P.tail) &&
         (side?.to
           ? side.to[0] >= 0.3 && side.to[1] >= -0.25
-          : ['ear', 'horn', 'brow', 'mouth', 'cheek'].includes(side?.at));
+          : ['ear', 'horn', 'brow', 'mouth', 'cheek', 'beside', 'five'].includes(side?.at));
     J.tail = sp.tail
       ? tail(J, sp, under && TAIL[sp.tail.kind].under ? 'under' : P.tail || 'rest', st.tail)
       : null;
     return J;
   }
-  /** Six resting arms round the base: out along the ground, then a curl. In the air they trail. */
+  // What a resting tentacle does: how steeply it runs at nine places from the root to the tip, in degrees. 0 is level, 90 is
+  // straight up and past 180 it has curled over towards the root again.
+  const REST = {
+    plant: [-56, -40, -10, 0, 30, 80, 132, 184, 226],
+    perk: [-50, -26, 4, 20, 50, 92, 138, 186, 226],
+    raise: [-30, 8, 40, 64, 78, 98, 142, 196, 246],
+    high: [-10, 26, 58, 76, 82, 84, 112, 170, 236],
+    tap: [-52, -26, 8, 34, 44, 12, -34, -30, 34],
+    flat: [-60, -48, -20, -4, 0, 0, 0, 4, 20],
+    reach: [-48, -32, -12, 0, 0, 2, 26, 78, 140],
+    tip: [-76, -86, -90, -88, -80, -64, -34, 10, 60],
+    step: [-10, 18, 8, -34, -74, -70, -24, 40, 110],
+    fling: [-30, -4, 16, 20, 4, -24, -44, -20, 50],
+    drop: [-60, -50, -34, -16, 6, 46, 96, 150, 205],
+    sole: [-36, -22, -6, 0, 20, 66, 92, 104, 128],
+    table: [-8, 20, 24, 0, -50, -78, -40, 20, 90],
+    lotus: [-44, -26, -6, 0, 6, 24, 64, 120, 190],
+    stream: [-26, -16, -4, 6, 4, -8, -14, 16, 80],
+    push: [-54, -56, -44, -22, 4, 26, 62, 106, 150],
+    kick: [-36, -10, 14, 36, 62, 98, 142, 190, 236],
+  };
+  // The six of them in every pose: front, side and back, left before right. Each is [what it does, further round to the side,
+  // turned as it runs, length], in degrees and as a share of the usual length. Two that only mirror each other are never both plain.
+  const EIGHT = {
+    idle: [
+      ['plant', 0],
+      ['plant', -6, 44],
+      ['perk', 0],
+      ['tap', 4, 0, 1.04],
+      ['perk', 0],
+      ['plant', 0],
+    ],
+    waving: [
+      ['plant', -4],
+      ['plant', 4],
+      ['raise', 4],
+      ['plant', 4],
+      ['perk', 0],
+      ['perk', 0],
+    ],
+    'thumbs-up': [
+      ['plant', 0],
+      ['plant', 0],
+      ['plant', 0],
+      ['raise', 0, 0, 1.05],
+      ['perk', 0],
+      ['plant', 0],
+    ],
+    welcoming: [
+      ['plant', 8],
+      ['plant', 8],
+      ['raise', 0, 0, 1.1],
+      ['raise', 0, 0, 1.02],
+      ['perk', 0],
+      ['perk', 0],
+    ],
+    pointing: [
+      ['plant', -10],
+      ['reach', 16, 26],
+      ['reach', -4, 0, 1.24],
+      ['plant', -6],
+      ['reach', -14, -10, 1.3],
+      ['perk', 0],
+    ],
+    cheering: [
+      ['tip', 0, 30, 1.12],
+      ['tip', 0, 30, 1.12],
+      ['fling', 0, 0, 1.05],
+      ['raise', 0],
+      ['tip', 0],
+      ['tip', 0],
+    ],
+    thinking: [
+      ['plant', 0],
+      ['tap', -44, -50, 1.02],
+      ['perk', 0],
+      ['plant', 0],
+      ['plant', 0],
+      ['perk', 0],
+    ],
+    shrugging: [
+      ['perk', -4, 40],
+      ['perk', -4, 40],
+      ['perk', 0, 0, 1.06],
+      ['perk', 0, 0, 1.06],
+      ['raise', 6],
+      ['raise', 6],
+    ],
+    proud: [
+      ['plant', 4, 60],
+      ['plant', 4, 60],
+      ['raise', 0, 0, 1.1],
+      ['raise', 0, 0, 1.1],
+      ['plant', 0],
+      ['plant', 0],
+    ],
+    bowing: [
+      ['plant', 10],
+      ['plant', 0],
+      ['plant', 0],
+      ['plant', 0],
+      ['reach', 24, 0, 1.2],
+      ['raise', 20, 0, 1.15],
+    ],
+    listening: [
+      ['plant', 0],
+      ['plant', 6],
+      ['raise', 0, 0, 1.08],
+      ['plant', 0],
+      ['perk', 0],
+      ['plant', 0],
+    ],
+    seated: [
+      ['sole', -2, 14, 1.12],
+      ['sole', 2, 18, 1.06],
+      ['plant', -6],
+      ['perk', -4],
+      ['plant', 0],
+      ['plant', 0],
+    ],
+    jumping: [
+      ['fling', 0, 30, 0.98],
+      ['drop', 0, 40, 1.05],
+      ['drop', 0, 0, 1.12],
+      ['raise', 0, 0, 1.1],
+      ['fling', 0],
+      ['drop', 0],
+    ],
+    celebrating: [
+      ['tip', 6, 30, 1.12],
+      ['tip', 0, 30, 1.12],
+      ['raise', 0, 0, 1.1],
+      ['fling', 0, 0, 1.12],
+      ['tip', 0],
+      ['tip', 0],
+    ],
+    reading: [
+      ['lotus', -4, -96, 1.1],
+      ['lotus', 6, -84, 1.1],
+      ['plant', -14],
+      ['plant', -14],
+      ['perk', 0],
+      ['perk', 0],
+    ],
+    laptop: [
+      ['table', 4, 10, 1.05],
+      ['table', 4, 10, 1.05],
+      ['plant', 0],
+      ['plant', 0],
+      ['perk', 0],
+      ['perk', 0],
+    ],
+    tea: [
+      ['plant', 0],
+      ['plant', 0],
+      ['plant', 0],
+      ['raise', 0],
+      ['perk', 0],
+      ['plant', 0],
+    ],
+    phone: [
+      ['perk', -10, 50],
+      ['plant', 0, 50],
+      ['raise', 0],
+      ['perk', 0],
+      ['plant', 0],
+      ['perk', 0],
+    ],
+    running: [
+      ['stream', -16, 0, 1.1],
+      ['step', -14, 0, 1.12],
+      ['push', 40, 20, 1.1],
+      ['step', -46, 0, 1.0],
+      ['kick', 26, 0, 1.12],
+      ['push', 30, 0, 1.22],
+    ],
+    leaping: [
+      ['drop', 134, 10, 1.1],
+      ['stream', 126, 0, 1.2],
+      ['stream', 66, 0, 1.24],
+      ['drop', 74, 0, 1.12],
+      ['fling', 24, 0, 1.2],
+      ['kick', 26, 0, 1.12],
+    ],
+    dancing: [
+      ['step', 10, 10, 1.05],
+      ['tip', -4, 20, 1.14],
+      ['fling', 0, 0, 1.15],
+      ['raise', 0, 0, 1.14],
+      ['tip', 0, 0, 1.1],
+      ['high', -20],
+    ],
+    presenting: [
+      ['plant', 0],
+      ['reach', 24, 20],
+      ['perk', 0],
+      ['raise', 0, 0, 1.12],
+      ['plant', 0],
+      ['perk', 0],
+    ],
+    'high-five': [
+      ['kick', 20, 0, 1.0],
+      ['tip', 0, 30, 1.12],
+      ['fling', 0, 0, 1.12],
+      ['tip', -10, 0, 1.1],
+      ['tip', 0],
+      ['tip', 0],
+    ],
+    'arms-folded': [
+      ['tap', 2, 24, 1.04],
+      ['plant', -8, 40],
+      ['plant', 0],
+      ['plant', 0],
+      ['perk', 0],
+      ['perk', 0],
+    ],
+    facepalm: [
+      ['flat', 0, 60],
+      ['plant', -10, 30],
+      ['flat', 0, 24],
+      ['plant', 0],
+      ['plant', 0],
+      ['flat', 0],
+    ],
+    grateful: [
+      ['plant', -14, -44, 0.86],
+      ['plant', -14, -44, 0.86],
+      ['plant', -10, 0, 0.9],
+      ['plant', -10, 0, 0.9],
+      ['perk', 0],
+      ['perk', 0],
+    ],
+    giggling: [
+      ['plant', -14, -30, 0.95],
+      ['tap', 0, 20],
+      ['raise', 0, 0, 1.05],
+      ['perk', 0],
+      ['perk', 0],
+      ['perk', 0],
+    ],
+    sneaking: [
+      ['step', -16, 0, 1.16],
+      ['tip', 0, 0, 1.06],
+      ['tip', 0, 0, 1.06],
+      ['step', -34, 0, 1.0],
+      ['kick', 20],
+      ['reach', 24, 0, 1.12],
+    ],
+    superhero: [
+      ['plant', 16, 34, 1.06],
+      ['plant', 16, 34, 1.06],
+      ['reach', 0, 0, 1.12],
+      ['reach', 0, 0, 1.12],
+      ['perk', 0],
+      ['perk', 0],
+    ],
+    boxing: [
+      ['plant', 14],
+      ['plant', 8],
+      ['reach', 0],
+      ['plant', 0],
+      ['reach', 10, 0, 1.12],
+      ['perk', 0],
+    ],
+    selfie: [
+      ['plant', 0],
+      ['plant', 0],
+      ['plant', 0],
+      ['high', 0, 0, 1.0],
+      ['perk', 0],
+      ['perk', 0],
+    ],
+    meditating: [
+      ['lotus', -4, -100, 1.12],
+      ['lotus', 6, -90, 1.12],
+      ['lotus', -10, -40, 1.0],
+      ['lotus', -10, -40, 1.0],
+      ['drop', 0, 0, 0.9],
+      ['drop', 0, 0, 0.9],
+    ],
+    relaxing: [
+      ['sole', 4, 10, 1.3],
+      ['sole', -18, -10, 1.22],
+      ['flat', 0, 0, 1.05],
+      ['plant', 0],
+      ['plant', 0],
+      ['perk', 0],
+    ],
+    sleeping: [
+      ['flat', -30, -130, 1.2],
+      ['flat', 10, -40, 1.15],
+      ['flat', -6, -90, 1.1],
+      ['plant', 0, 30],
+      ['plant', 0],
+      ['plant', 0],
+    ],
+    sad: [
+      ['flat', -2, 40, 1.06],
+      ['flat', 4, 66, 1.0],
+      ['flat', 0, 14, 1.1],
+      ['flat', 0, 40, 1.0],
+      ['plant', 0],
+      ['flat', 0],
+    ],
+  };
+  // How long and how thick a tentacle is, and where the six of them leave the trunk.
+  const ROOTS = [-14, 48, -78, 98, -140, 158],
+    LONG = 5.8,
+    THICK = [0.94, 0.88, 0.76, 0.62, 0.49, 0.385, 0.3, 0.225, 0.15];
+  /**
+   * The six resting tentacles; with the two working arms that makes eight. Each point carries, after its radius, the way the
+   * suckers face there: always the side a tentacle walks on, so the row never changes sides at a bend.
+   */
   function skirt(J, sp) {
-    const air = !!J.P.air,
-      out = [];
-    for (const [i, a] of [180, 122, -122, 74, -74, 26, -26].entries()) {
-      const s = Math.sin(a * RAD),
+    const list = EIGHT[J.st.pose] || EIGHT.idle,
+      n = THICK.length;
+    return ROOTS.map((a0, i) => {
+      const [style, wide = 0, turn, l = 1] = list[i],
+        d = Math.sign(a0),
+        a = a0 + d * wide,
+        // A front one swings outwards as it goes, so its curl is seen from the side.
+        swing = d * (turn ?? (i < 2 ? 44 : 0)),
+        rows = REST[style],
+        s = Math.sin(a * RAD),
         c = Math.cos(a * RAD),
-        put = (q, y) =>
-          at(J.root, J.sway[0] * 0.5 + s * q, Math.max(0.3, y), J.sway[2] + c * q * 0.92),
-        hip = at(J.pelvis, s * 0.85, -0.45, c * 0.85),
-        front = Math.abs(a) < 40 ? 0.86 : 1,
-        lift = J.P.air || 0;
-      if (air && lift < 1) {
-        // A run: every other arm reaches out ahead along the ground, and the ones between kick back and flick up.
-        const on = i % 2 ? 1 : -1,
-          go = (q, y, z) =>
-            at(J.root, J.sway[0] * 0.5 + s * q, y, J.sway[2] + c * q * 0.5 + on * z);
-        out.push({
-          a,
-          p:
-            on > 0
-              ? [
-                  [...hip, 0.98],
-                  [...go(1.35, 1.5, 0.75), 0.82],
-                  [...go(1.6, 0.9, 1.7), 0.62],
-                  [...go(1.65, 0.42, 2.6), 0.44],
-                  [...go(1.6, 0.36, 3.4), 0.3],
-                  [...go(1.5, 0.82, 3.85), 0.17],
-                ]
-              : [
-                  [...hip, 0.98],
-                  [...go(1.35, 1.35, 0.7), 0.82],
-                  [...go(1.6, 0.85, 1.7), 0.62],
-                  [...go(1.65, 0.85, 2.7), 0.44],
-                  [...go(1.6, 1.5, 3.4), 0.3],
-                  [...go(1.5, 2.1, 3.0), 0.17],
-                ],
-        });
-      } else if (air) {
-        // A leap: they stream out behind. A jump on the spot: they fly out all round.
-        const k = i % 2 ? 0.3 : -0.12,
-          back = J.P.yaw ? 1 : 0,
-          wide = back ? 0.62 : 1 + 0.42 * Math.abs(s),
-          go = (q, y, z) =>
-            at(
-              J.root,
-              J.sway[0] * 0.5 + s * q * wide,
-              Math.max(0.3, lift + y + k),
-              J.sway[2] + c * q * 0.92 * wide - back * z
-            );
-        out.push({
-          a,
-          p: [
-            [...hip, 0.98],
-            [...go(1.7, 0.95, 0.7), 0.84],
-            [...go(2.2, 0.25, 1.75), 0.6],
-            [...go(2.4, -0.2, 2.8), 0.43],
-            [...go(2.85, -0.4 + back * 0.15, 3.7), 0.27],
-            [...go(3.3, 0.1 + back * 0.45, 4.2), 0.16],
-          ],
-        });
-      } else
-        out.push({
-          a,
-          p: [
-            [...hip, 1.02],
-            [...put(1.75 * front, 1.0), 0.95],
-            [...put(2.65 * front, 0.52), 0.66],
-            [...put(3.4 * front, 0.42), 0.5],
-            [...put(3.75 * front, 0.95), 0.36],
-            [...put(3.35 * front, 1.3), 0.24],
-            [...put(3.12 * front, 1.06), 0.16],
-          ],
-        });
-    }
-    return out;
+        out = [];
+      let p = at(J.pelvis, s * 0.7, -sp.rp * 0.34, c * 0.7);
+      for (let k = 0; k < n; k++) {
+        const t = k / (n - 1),
+          az = (a + swing * Math.min(1, t * 1.25)) * RAD,
+          e = rows[k] * RAD,
+          r = THICK[k],
+          h = [Math.sin(az), 0, Math.cos(az)];
+        if (k) {
+          const e0 = ((rows[k - 1] + rows[k]) / 2) * RAD,
+            step = (l * LONG * (1.28 - 0.56 * t)) / (n - 1);
+          p = add(p, dir(J.root, h[0] * Math.cos(e0), Math.sin(e0), h[2] * Math.cos(e0)), step);
+        }
+        p = [p[0], Math.max(p[1], k ? r * 0.98 : 0), p[2]];
+        out.push([...p, r, ...dir(J.root, h[0] * Math.sin(e), -Math.cos(e), h[2] * Math.sin(e))]);
+      }
+      return { a, p: out };
+    });
   }
   /** How far a ball at c must move to be clear of the head and body, or null. */
   function clear(J, sp, c, r, near) {
@@ -4205,6 +5081,23 @@ const Rig = (() => {
         }
       }
     }
+    // The locks of a cheek stand out from the head, and a hand goes round them.
+    if (sp.cheeks && !['chin', 'mouth', 'brow'].includes(near)) {
+      const p = into(J.head, c),
+        q = sp.cheeks,
+        v = [p[0] - Math.sign(p[0]) * (q.x + 0.2 * q.s), p[1] - q.y + 0.15, p[2] - q.z],
+        l = hyp(v[0], v[1], v[2]),
+        R = 0.7 * q.s + r;
+      if (l < R && R - l > most) {
+        most = R - l;
+        push = dir(J.head, Math.sign(p[0]) * most, 0, 0);
+      }
+    }
+    return trunk(J, sp, c, r, most) || push;
+  }
+  /** How far a ball at c must move to leave the trunk, or null when it is out already. */
+  function trunk(J, sp, c, r, most = 0.02) {
+    let push = null;
     const [a, b, e] = J.back;
     for (let i = 0; i <= 4; i++) {
       const t = i / 4,
@@ -4224,28 +5117,36 @@ const Rig = (() => {
   const TAIL = {
     brush: {
       rest: [
-        [70, -8],
-        [80, 8],
-        [88, 40],
-        [95, 85],
-        [100, 135],
-        [100, 185],
+        [70, -16],
+        [80, 2],
+        [88, 34],
+        [92, 66],
+        [92, 58],
+        [90, 14],
       ],
       happy: [
-        [74, 10],
-        [80, 30],
-        [86, 62],
-        [92, 100],
-        [98, 150],
-        [100, 205],
+        [74, -6],
+        [82, 18],
+        [88, 52],
+        [92, 84],
+        [92, 66],
+        [88, 6],
       ],
       low: [
-        [62, -26],
-        [72, -6],
-        [82, 10],
-        [92, 34],
-        [100, 70],
-        [108, 110],
+        [56, -30],
+        [66, -12],
+        [76, -2],
+        [84, 2],
+        [90, 10],
+        [94, 30],
+      ],
+      under: [
+        [52, -26],
+        [62, -14],
+        [72, 2],
+        [80, 24],
+        [86, 44],
+        [88, 30],
       ],
       fly: [
         [60, 14],
@@ -4326,20 +5227,20 @@ const Rig = (() => {
     },
     cat: {
       rest: [
-        [80, -18],
-        [86, 2],
+        [76, -22],
+        [84, -4],
         [90, 34],
-        [92, 74],
-        [90, 82],
-        [88, 34],
+        [92, 84],
+        [90, 88],
+        [86, 10],
       ],
       happy: [
-        [80, -14],
-        [86, 6],
-        [90, 40],
-        [90, 80],
-        [90, 66],
-        [88, 8],
+        [78, -16],
+        [86, 4],
+        [90, 46],
+        [92, 96],
+        [90, 78],
+        [86, -34],
       ],
       low: [
         [64, -30],
@@ -4348,6 +5249,14 @@ const Rig = (() => {
         [100, 48],
         [108, 92],
         [112, 140],
+      ],
+      flat: [
+        [64, -58],
+        [110, -30],
+        [210, -2],
+        [340, 2],
+        [460, 6],
+        [560, 34],
       ],
       fly: [
         [56, 20],
@@ -4358,12 +5267,12 @@ const Rig = (() => {
         [96, 44],
       ],
       under: [
-        [34, -28],
-        [42, -18],
-        [50, -6],
-        [58, 12],
-        [68, 40],
-        [78, 78],
+        [44, -30],
+        [52, -20],
+        [62, -4],
+        [72, 24],
+        [80, 62],
+        [84, 96],
       ],
     },
     plume: {
@@ -4400,12 +5309,12 @@ const Rig = (() => {
         [94, 92],
       ],
       under: [
-        [44, -14],
-        [52, -4],
-        [60, 10],
-        [68, 28],
-        [76, 46],
-        [84, 60],
+        [46, -26],
+        [56, -16],
+        [66, -2],
+        [74, 16],
+        [82, 36],
+        [88, 54],
       ],
     },
   };
@@ -4416,7 +5325,9 @@ const Rig = (() => {
       step = T.l / (n - 1),
       yaw = J.P.yaw || 0,
       // A picture taken from the side swings the tail round, so its length still shows.
-      show = J.st.swing || 0;
+      // A tail that props the body up stays low and heavy behind it, or from the side it would stand like a chimney.
+      heavy = (T.kind === 'prop' || T.kind === 'thin') && J.st.swing ? 1 : 0,
+      show = heavy ? (T.kind === 'thin' ? -34 : -20) : J.st.swing || 0;
     // The tail leaves the back of the hips and shows on the right of the picture. Once the body has turned
     // well to the side it trails straight behind instead.
     const trail = yaw > 28;
@@ -4439,7 +5350,7 @@ const Rig = (() => {
             ? -yaw * 0.72 - 14 - (mixed(0) - rows[0][0]) * 0.3
             : Math.min(mixed(0) + show * Math.min(1, t * 3), Math.max(mixed(0), 90)) - yaw * 0.6) *
           RAD,
-        up = (mixed(1) - swing * Math.min(1, t * 2.4)) * RAD;
+        up = (mixed(1) * (heavy && mixed(1) > 0 ? 0.5 : 1) - swing * Math.min(1, t * 2.4)) * RAD;
       // `side` runs from straight back (0) to straight out to the right (90).
       const v = dir(
         base,
@@ -4452,7 +5363,25 @@ const Rig = (() => {
     }
     return out;
   }
-  return { ARM, POSE, TWO, ONE, grab, solve, reach, spin, add, mid, dot, STAND, TAIL };
+  return {
+    ANKLE,
+    ARM,
+    POSE,
+    REST,
+    EIGHT,
+    OWN,
+    TWO,
+    ONE,
+    grab,
+    solve,
+    reach,
+    spin,
+    add,
+    mid,
+    dot,
+    STAND,
+    TAIL,
+  };
 })();
 
 // ── the shapes ───────────────────────────────────────────────────────────────
@@ -4460,204 +5389,654 @@ const Rig = (() => {
 // [x, y, z, radius]. `m` names the colour. Both the drawing and the sculpture read this one list.
 const Figure = (() => {
   const { frame, at, dir } = Sculpt,
-    { add, mid } = Rig;
+    { add, mid } = Rig,
+    { ANKLE } = Rig;
   const E = (f, r, m = 'fur', o = {}) => ({ t: 'E', f, r, m, ...o }),
     T = (p, m = 'fur', o = {}) => ({ t: 'T', p, m, ...o });
   const on = (f, pts) => pts.map(([x, y, z, r]) => [...at(f, x, y, z), r]);
 
-  /** A hand in its own frame: y runs out along the fingers, z is the way the palm faces. */
-  function hand(sp, a, prop) {
-    if (sp.tako) return curl(sp, a, prop);
+  /** Where fingers go round the edge of a thing held in both hands: its frame, half width, front face, back face and the height of the hand. */
+  function rim(J, prop, d) {
+    const f = J.both;
+    if (prop === 'book')
+      return { f: frame(f, 0, 0.1, 0.12, 0, d * 17, 0), e: 1.98, z: 0.08, b: -0.33, y: -0.2 };
+    if (prop === 'laptop')
+      return { f: frame(f, 0, -0.34, 0.5, 0, 0, 13), e: 2.0, z: 0.09, b: -0.12, y: 0.62 };
+    if (prop === 'sign') return { f, e: 2.62, z: 0.17, b: -0.12, y: -0.1 };
+    if (prop === 'gift') return { f, e: 1.34, z: 1.1, y: -0.25 };
+    return { f, e: 1.4, z: 0.46, y: 0.02 };
+  }
+  // How thick a thing is where a hand closes round it.
+  const GRIP = {
+    lollipop: 0.09,
+    balloon: 0.04,
+    tea: 0.13,
+    magnifier: 0.18,
+    'gum-leaves': 0.09,
+    trophy: 0.18,
+    megaphone: 0.17,
+  };
+  /** How far the wide part of a thing has to rise to stand clear of the hand that has it, and how far its foot has to drop. */
+  const lift = (prop, s) =>
+      Math.max(
+        0,
+        {
+          lollipop: 0.8 * s - 0.76,
+          magnifier: 0.8 * s - 0.28,
+          'gum-leaves': 0.8 * s - 0.26,
+          trophy: 0.8 * s - 0.36,
+          megaphone: 0.8 * s - 0.4,
+        }[prop] || 0
+      ),
+    drop = (s) => Math.max(0, 0.7 * s - 0.5);
+  /**
+   * A hand in its own frame: y runs out along the fingers, z is the way the palm faces. The palm comes first, then
+   * three fingers and a thumb, each a digit of its own. `ridge` is what shows of a curled finger from the back of the hand.
+   */
+  function hand(sp, a, prop, J) {
+    if (sp.tako) return curl(sp, a, prop, J);
     const s = sp.hand,
       f = a.hand,
       t = -a.d,
       m = sp.paw ? 'paw' : 'fur',
-      p = [],
-      kind = a.kind === 'grip' && !prop ? 'fist' : a.kind;
+      kind = a.kind === 'grip' ? (!prop ? 'fist' : prop === 'phone' ? 'phone' : 'grip') : a.kind;
     const q = (pts) =>
-      on(
-        f,
-        pts.map(([x, y, z, r]) => [x * s, y * s, z * s, r * s])
-      );
-    if (kind === 'open') {
-      p.push(E(frame(f, 0, 0.46 * s, 0), [0.52 * s, 0.52 * s, 0.3 * s], m, { k: 0.2 }));
-      for (const [x, y, e] of [
-        [-0.3, 1.18, -0.16],
-        [0.02, 1.32, 0.02],
-        [0.33, 1.16, 0.19],
-      ])
-        p.push(
-          T(
-            q([
-              [x * 0.8, 0.6, 0, 0.23],
-              [x + e * 0.4, 0.92, 0, 0.2],
-              [x + e, y, 0.03, 0.185],
-            ]),
-            m,
-            { k: 0.06 }
-          )
-        );
-      p.push(
-        T(
-          q([
-            [t * 0.28, 0.3, 0.04, 0.22],
-            [t * 0.6, 0.5, 0.07, 0.19],
-            [t * 0.8, 0.74, 0.1, 0.17],
-          ]),
+        on(
+          f,
+          pts.map(([x, y, z, r]) => [x * s, y * s, z * s, r * s])
+        ),
+      digit = (p, o = {}) => T(p, m, { k: 0.05, digit: 1, ...o }),
+      palm = (x, y, z, r) =>
+        E(
+          frame(f, x * s, y * s, z * s),
+          r.map((v) => v * s),
           m,
-          { k: 0.1 }
-        )
-      );
-    } else if (kind === 'paw') {
-      p.push(E(frame(f, 0, 0.42 * s, 0), [0.5 * s, 0.58 * s, 0.42 * s], m, { k: 0.2 }));
-      for (const x of [-0.29, 0, 0.29])
-        p.push(
-          E(
-            frame(f, x * s, (0.84 - Math.abs(x) * 0.28) * s, 0.02 * s),
-            [0.2 * s, 0.24 * s, 0.27 * s],
-            m,
-            { k: 0.05 }
-          )
-        );
-    } else {
-      p.push(E(frame(f, 0, 0.44 * s, 0), [0.5 * s, 0.52 * s, 0.46 * s], m, { k: 0.18 }));
-      if (kind === 'thumb')
-        p.push(
-          T(
+          { k: 0.16 }
+        ),
+      three = [1, 0, -1];
+    if (kind === 'open') {
+      return [
+        palm(0, 0.44, 0, [0.52, 0.5, 0.28]),
+        ...[
+          [-0.33, 1.14, -0.17],
+          [0.01, 1.3, 0.01],
+          [0.34, 1.12, 0.19],
+        ].map(([x, y, e]) =>
+          digit(
             q([
-              [t * 0.12, 0.55, 0.1, 0.24],
-              [t * 0.2, 0.95, 0.08, 0.22],
-              [t * 0.14, 1.34, 0.06, 0.2],
-            ]),
-            m,
-            { k: 0.08 }
+              [x * 0.75, 0.5, 0, 0.23],
+              [x + e * 0.4, 0.86, 0.02, 0.22],
+              [x + e, y, 0.06, 0.2],
+            ])
           )
-        );
-      else if (kind === 'point')
-        p.push(
-          T(
-            q([
-              [0, 0.6, 0.02, 0.22],
-              [0, 1.05, 0.02, 0.19],
-              [0, 1.46, 0.02, 0.165],
-            ]),
-            m,
-            { k: 0.08 }
-          )
-        );
-      if (kind !== 'thumb')
-        p.push(
-          T(
-            q([
-              [t * 0.42, 0.3, 0.28, 0.19],
-              [t * 0.2, 0.44, 0.44, 0.18],
-              [t * -0.08, 0.5, 0.46, 0.16],
-            ]),
-            m,
-            { k: 0.05 }
-          )
-        );
+        ),
+        digit(
+          q([
+            [t * 0.26, 0.2, 0.03, 0.22],
+            [t * 0.62, 0.42, 0.07, 0.21],
+            [t * 0.86, 0.7, 0.12, 0.185],
+          ])
+        ),
+      ];
     }
-    return p;
+    if (kind === 'paw') {
+      return [
+        palm(0, 0.42, 0, [0.5, 0.5, 0.33]),
+        ...three.map((i) =>
+          digit(
+            q([
+              [i * 0.24, 0.42, 0, 0.21],
+              [i * 0.33, 0.76, 0.02, 0.22],
+              [i * 0.33, 1.08 - Math.abs(i) * 0.1, 0.12, 0.2],
+            ])
+          )
+        ),
+        // In folded arms the thumb stays close, or it would look like a thumbs up.
+        digit(
+          q(
+            a.name === 'fold'
+              ? [
+                  [t * 0.26, 0.12, 0.04, 0.19],
+                  [t * 0.46, 0.36, 0.1, 0.19],
+                  [t * 0.36, 0.7, 0.2, 0.165],
+                ]
+              : [
+                  [t * 0.26, 0.12, 0.04, 0.19],
+                  [t * 0.6, 0.34, 0.12, 0.19],
+                  [t * 0.56, 0.7, 0.2, 0.165],
+                ]
+          )
+        ),
+      ];
+    }
+    if (kind === 'clasp' && J.both) {
+      // The palm is beside the thing and the fingers close over its front edge.
+      const g = rim(J, prop, a.d),
+        c = Sculpt.into(g.f, at(f, 0, 0.42 * s, 0)),
+        d = a.d,
+        w = (pts) => pts.map(([x, y, z, r]) => [...at(g.f, x, y, z), r * s]),
+        deep = g.b == null,
+        round = deep ? 0.3 : 0.14;
+      return [
+        palm(0, 0.42, 0, [0.5, 0.5, 0.33]),
+        ...three.map((i) => {
+          const y = c[1] + i * 0.36 * s;
+          return digit(
+            w([
+              [c[0], c[1] + i * 0.26 * s, c[2], 0.22],
+              [d * (g.e + round * s), y, g.z - 0.12 * s, 0.22],
+              [d * (g.e + 0.16 * s), y, g.z + 0.26 * s, 0.21],
+              [d * (g.e - 0.2 * s), y, g.z + 0.16 * s, 0.2],
+              [d * (g.e - 0.5 * s), y - 0.02, g.z + 0.12 * s, 0.185],
+            ])
+          );
+        }),
+        digit(
+          w(
+            deep
+              ? [
+                  [c[0], c[1] + 0.2 * s, c[2] - 0.1 * s, 0.21],
+                  [d * (g.e + 0.26 * s), c[1] + 0.62 * s, c[2] + 0.05 * s, 0.21],
+                  [d * (g.e + 0.2 * s), c[1] + 0.98 * s, c[2] + 0.22 * s, 0.185],
+                ]
+              : [
+                  [c[0], c[1] + 0.2 * s, c[2], 0.21],
+                  [d * (g.e + 0.2 * s), c[1] + 0.5 * s, g.b - 0.2 * s, 0.2],
+                  [d * (g.e - 0.45 * s), c[1] + 0.55 * s, g.b - 0.16 * s, 0.18],
+                ]
+          ),
+          { hid: !deep }
+        ),
+      ];
+    }
+    if (kind === 'phone') {
+      // The back of the hand faces us. The phone lies in the palm, the fingers go round one long edge and the thumb lies along the other.
+      const h = J.held,
+        d = a.d,
+        w = (pts) => pts.map(([x, y, z, r]) => [...at(h, x, y, z), r * s]);
+      return [
+        palm(0, 0.4, 0, [0.52, 0.5, 0.3]),
+        ...three.map((i) => {
+          const y = i * 0.36 * s;
+          return digit(
+            w([
+              [d * 0.12, y - 0.16 * s, 0.36 * s, 0.22],
+              [-d * 0.42, y - 0.04 * s, 0.42 * s, 0.22],
+              [-d * 1.02, y + 0.08 * s, 0.34 * s, 0.2],
+              [-d * 1.0, y + 0.1 * s, -0.14, 0.18],
+              [-d * 0.62, y + 0.1 * s, -0.3, 0.16],
+            ]),
+            { back: 1 }
+          );
+        }),
+        digit(
+          w([
+            [d * 0.3, -0.34 * s, 0.36 * s, 0.22],
+            [d * (0.74 + 0.14 * s), -0.12 * s, 0.26 * s, 0.21],
+            [d * (0.78 + 0.1 * s), 0.46 * s, 0.1, 0.19],
+          ]),
+          { back: 1 }
+        ),
+      ];
+    }
+    if (kind === 'grip') {
+      // Palm behind, three fingers round the outside, the thumb over the top of them.
+      const h = J.held,
+        d = a.d,
+        R = GRIP[prop] || 0.1,
+        w = (pts) => pts.map(([x, y, z, r]) => [...at(h, x * s, y * s, z), r * s]);
+      return [
+        palm(0, 0.42, -0.06, [0.48, 0.52, 0.32]),
+        ...three.map((i) => {
+          const y = i * 0.35 - 0.1;
+          return digit(
+            w([
+              [d * 0.16, y, -0.3 * s, 0.21],
+              [d * 0.6, y, -0.3 * s, 0.21],
+              [d * 0.66, y, 0.3 * s, 0.21],
+              [d * 0.1, y, R + 0.26 * s, 0.2],
+              [-d * 0.24, y - 0.01, R + 0.1 * s, 0.18],
+            ]),
+            {
+              ridge: w([
+                [d * -0.12, y, -0.52 * s, 0.17],
+                [d * 0.24, y, -0.5 * s, 0.2],
+                [d * 0.6, y, -0.3 * s, 0.21],
+              ]),
+            }
+          );
+        }),
+        digit(
+          w([
+            [-d * 0.3, 0.02, -0.26 * s, 0.22],
+            [-d * 0.62, 0.28, 0.02, 0.21],
+            [-d * 0.36, 0.56, R + 0.2 * s, 0.2],
+            [d * 0.12, 0.6, R + 0.16 * s, 0.175],
+          ])
+        ),
+      ];
+    }
+    if (kind === 'thumb') {
+      const o = -t;
+      return [
+        palm(-o * 0.04, 0.46, -0.04, [0.52, 0.54, 0.34]),
+        ...three.map((i) => {
+          const y = i * 0.35 + 0.42;
+          return digit(
+            q([
+              [o * 0.14, y, -0.16, 0.21],
+              [o * 0.62, y, -0.18, 0.21],
+              [o * 0.66, y, 0.4, 0.21],
+              [o * 0.06, y, 0.52, 0.2],
+              [-o * 0.16, y, 0.32, 0.18],
+            ]),
+            {
+              ridge: q([
+                [-o * 0.12, y, -0.36, 0.17],
+                [o * 0.26, y, -0.34, 0.2],
+                [o * 0.62, y, -0.12, 0.21],
+              ]),
+            }
+          );
+        }),
+        digit(
+          q([
+            [t * 0.22, 0.4, 0.04, 0.26],
+            [t * 0.3, 0.98, 0.1, 0.235],
+            [t * 0.18, 1.22, 0.08, 0.22],
+            [t * 0.06, 1.56, 0.0, 0.205],
+          ])
+        ),
+      ];
+    }
+    // A fist, and a pointing hand with the finger on the thumb's side.
+    const bent = (x) =>
+      digit(
+        q([
+          [x * 0.9, 0.56, -0.12, 0.21],
+          [x, 1.0, -0.16, 0.21],
+          [x, 1.02, 0.38, 0.21],
+          [x, 0.64, 0.46, 0.2],
+          [x, 0.44, 0.26, 0.17],
+        ]),
+        {
+          ridge: q([
+            [x * 0.7, 0.26, -0.3, 0.17],
+            [x * 0.95, 0.6, -0.3, 0.2],
+            [x, 0.94, -0.1, 0.22],
+          ]),
+        }
+      );
+    return [
+      palm(0, 0.42, -0.06, [0.52, 0.46, 0.34]),
+      // What the fingers curl round, or a hole would show from the side.
+      { ...palm(0, 0.75, 0.12, [0.55, 0.27, 0.27]), hid: 1 },
+      ...(kind === 'point'
+        ? [
+            digit(
+              q([
+                [t * 0.28, 0.5, -0.04, 0.23],
+                [t * 0.34, 0.98, 0, 0.215],
+                [t * 0.33, 1.28, 0.02, 0.2],
+                [t * 0.3, 1.64, 0.02, 0.185],
+              ])
+            ),
+            bent(0),
+            bent(-t * 0.35),
+          ]
+        : [-0.35, 0, 0.35].map(bent)),
+      digit(
+        q(
+          kind === 'point'
+            ? [
+                [t * 0.3, 0.16, 0.1, 0.21],
+                [t * 0.5, 0.34, 0.4, 0.21],
+                [t * 0.2, 0.6, 0.6, 0.2],
+                [-t * 0.14, 0.7, 0.6, 0.18],
+              ]
+            : [
+                [t * 0.3, 0.04, 0.04, 0.21],
+                [t * 0.54, 0.18, 0.28, 0.21],
+                [t * 0.3, 0.36, 0.6, 0.2],
+                [-t * 0.14, 0.44, 0.64, 0.18],
+              ]
+        )
+      ),
+    ];
   }
-  /** Tako's working arms end in a tip that curls to suit. */
-  function curl(sp, a, prop) {
+  /**
+   * Tako's working arms end in a tip that curls to suit, never in fingers. `again` is the share of the tip from where it lies over
+   * itself, so the drawing can give that part a line of its own.
+   */
+  function curl(sp, a, prop, J) {
     const s = sp.hand,
       f = a.hand,
       t = -a.d,
       kind = a.kind === 'grip' && !prop ? 'fist' : a.kind,
-      R = sp.arm.r[2];
+      R = sp.arm.r[2],
+      // A tip that reaches the ground lies down on the ground.
+      tube = (pts, o = {}) => [
+        T(
+          J.P.air ? pts : pts.map((q) => [q[0], Math.max(q[1], q[3] * 0.98), ...q.slice(2)]),
+          'arm',
+          { k: 0.1, ...o }
+        ),
+      ];
+    if (kind === 'clasp' && J.both) {
+      // From behind, once round the edge, and the tip curls up on the front.
+      const g = rim(J, prop, a.d),
+        c = Sculpt.into(g.f, at(f, 0, 0.1, 0)),
+        d = a.d,
+        z = g.z,
+        deep = g.b == null ? 0.42 : 0.06;
+      return tube(
+        [
+          [...at(f, 0, -0.1, 0), R],
+          ...on(g.f, [
+            [c[0] + d * 0.12, c[1] + 0.12, c[2], 0.42],
+            [d * (g.e + 0.36), g.y + 0.02, z - 0.3 - deep, 0.38],
+            [d * (g.e + 0.28), g.y + 0.04, z + 0.26, 0.34],
+            [d * (g.e - 0.34), g.y - 0.02, z + 0.27, 0.29],
+            [d * (g.e - 0.86), g.y + 0.12, z + 0.24, 0.24],
+            [d * (g.e - 0.98), g.y + 0.58, z + 0.2, 0.19],
+            [d * (g.e - 0.62), g.y + 0.74, z + 0.17, 0.15],
+            [d * (g.e - 0.46), g.y + 0.46, z + 0.15, 0.11],
+          ]),
+        ],
+        { front: [g.f, z] }
+      );
+    }
+    if (kind === 'grip') {
+      const h = J.held,
+        d = a.d;
+      // A phone leans on the tentacle that crosses its back and goes round the far edge.
+      if (prop === 'phone')
+        return tube(
+          [
+            [...at(f, 0, -0.1, 0), R],
+            ...on(h, [
+              [-d * 0.1, -0.3, 0.5, 0.42],
+              [d * 0.28, 0.02, 0.46, 0.38],
+              [d * 0.78, 0.24, 0.42, 0.33],
+              [d * 1.08, 0.4, 0.06, 0.28],
+              [d * 0.8, 0.52, -0.3, 0.22],
+              [d * 0.3, 0.6, -0.34, 0.15],
+            ]),
+          ],
+          { front: [h, 0.1] }
+        );
+      // One turn and a half round a handle, rising as it goes, with the thin end across the front.
+      const q = GRIP[prop] || 0.1;
+      return tube(
+        [
+          [...at(f, 0, -0.1, 0), R],
+          ...on(
+            h,
+            [
+              [-d * 0.12, -0.34, -0.42, 0.4],
+              [150, -0.3, 0.36],
+              [90, -0.24, 0.34],
+              [30, -0.16, 0.31],
+              [-30, -0.06, 0.28],
+              [-90, 0.06, 0.25],
+              [-150, 0.18, 0.22],
+              [-210, 0.28, 0.19],
+              [-270, 0.36, 0.16],
+              [-318, 0.46, 0.12],
+            ].map((v, i) => {
+              if (!i) return v;
+              // The angle runs from the far side, 0, over the front, 90.
+              const w = ((180 - v[0]) * Math.PI) / 180,
+                m = q + v[2] * 0.96;
+              return [-d * Math.cos(w) * m, v[1], -Math.sin(w) * m, v[2]];
+            })
+          ),
+        ],
+        { front: [h, 0.04] }
+      );
+    }
     const path = {
+      // Unrolled like a fern, with the suckers to the viewer.
       open: [
         [0, 0, 0, R],
-        [t * -0.06, 0.6, 0, 0.4],
-        [t * -0.34, 1.1, 0.02, 0.32],
-        [t * -0.86, 1.22, 0.05, 0.25],
-        [t * -1.05, 0.86, 0.08, 0.18],
-        [t * -0.82, 0.72, 0.1, 0.13],
+        [t * 0.05, 0.72, 0, 0.42],
+        [t * 0.02, 1.36, 0, 0.36],
+        [t * -0.2, 1.92, 0.03, 0.3],
+        [t * -0.66, 2.2, 0.06, 0.24],
+        [t * -1.1, 1.98, 0.08, 0.19],
+        [t * -1.08, 1.56, 0.1, 0.15],
+        [t * -0.76, 1.5, 0.1, 0.11],
       ],
       point: [
         [0, 0, 0, R],
-        [0, 0.6, 0, 0.36],
-        [0, 1.2, 0, 0.27],
-        [t * -0.06, 1.7, 0, 0.17],
+        [0, 0.8, 0, 0.36],
+        [t * -0.04, 1.6, 0, 0.26],
+        [t * -0.02, 2.3, 0, 0.18],
+        [t * 0.06, 2.75, 0, 0.12],
       ],
+      // A loop for the fist and a fat tip that stands up out of it.
       thumb: [
         [0, -0.1, 0, R],
-        [t * 0.12, 0.5, 0.1, 0.42],
-        [t * 0.05, 1.0, 0.1, 0.31],
-        [t * -0.08, 1.5, 0.08, 0.2],
+        [t * -0.5, -0.12, 0, 0.43],
+        [t * -0.98, 0.16, 0, 0.42],
+        [t * -0.94, 0.66, 0.02, 0.4],
+        [t * -0.44, 0.72, 0.2, 0.37],
+        [t * -0.16, 0.42, 0.46, 0.35],
+        [t * -0.36, 0.72, 0.66, 0.34],
+        [t * -0.42, 1.24, 0.6, 0.31],
+        [t * -0.36, 1.72, 0.52, 0.23],
       ],
       paw: [
         [0, 0, 0, R],
-        [t * 0.05, 0.5, 0.05, 0.38],
-        [t * 0.34, 0.92, 0.12, 0.3],
-        [t * 0.72, 0.8, 0.18, 0.22],
-        [t * 0.68, 0.5, 0.2, 0.15],
+        [t * 0.0, 0.56, 0.02, 0.4],
+        [t * 0.12, 1.06, 0.06, 0.33],
+        [t * 0.5, 1.4, 0.1, 0.27],
+        [t * 0.94, 1.24, 0.14, 0.21],
+        [t * 0.98, 0.84, 0.16, 0.16],
+        [t * 0.68, 0.72, 0.18, 0.11],
       ],
-    }[
-      kind === 'open' || kind === 'point' || kind === 'thumb'
-        ? kind
-        : kind === 'paw'
-          ? 'paw'
-          : 'fist'
-    ] || [
+      // Laid over the face from one side to the other.
+      slap: [
+        [0, 0, 0, R],
+        [0, 0.8, -0.06, 0.44],
+        [t * 0.04, 1.6, 0.02, 0.4],
+        [t * 0.02, 2.36, 0.3, 0.34],
+        [t * 0.1, 2.96, 0.74, 0.27],
+        [t * 0.34, 3.3, 1.12, 0.19],
+      ],
+    }[kind] || [
       [0, 0, 0, R],
-      [t * -0.16, 0.5, 0.1, 0.42],
-      [t * 0.12, 0.95, 0.3, 0.34],
-      [t * 0.52, 0.66, 0.42, 0.27],
-      [t * 0.34, 0.28, 0.44, 0.2],
+      [t * -0.42, 0.34, 0, 0.45],
+      [t * -0.46, 0.94, 0, 0.44],
+      [t * 0.06, 1.22, 0.02, 0.42],
+      [t * 0.5, 0.9, 0.08, 0.39],
+      [t * 0.44, 0.42, 0.22, 0.35],
+      [t * 0.02, 0.3, 0.4, 0.3],
+      [t * -0.12, 0.62, 0.48, 0.25],
+      [t * 0.1, 0.8, 0.5, 0.19],
     ];
-    return [
-      T(
-        on(
-          f,
-          path.map(([x, y, z, r]) => [x * s, y * s, z * s, r])
-        ),
-        'arm',
-        { k: 0.1 }
+    return tube(
+      on(
+        f,
+        path.map(([x, y, z, r]) => [x * s, y * s, z * s, r])
       ),
-    ];
+      { again: { thumb: 0.52, fist: 0.5 }[path.length === 9 && kind !== 'thumb' ? 'fist' : kind] }
+    );
+  }
+  /**
+   * The suckers along a tentacle, one row on the side it walks on, each as big as the place it sits on and a gap apart: { p, v, n, r }.
+   * `b` are the points of the tentacle with the way that side faces after the radius. They lean a little towards `lean`, so the row is
+   * seen from the front too. Both mediums set these, so they are the same suckers.
+   */
+  function suckers(b, from, to, lean = [0, 0, 0.55], share = 0.34) {
+    const { unit, hyp } = Sculpt,
+      out = [],
+      first = Math.round(from * (b.length - 1)),
+      last = to * (b.length - 1);
+    let gap = 0;
+    for (let i = Math.max(1, first); i <= last; i++) {
+      const q = b[i],
+        o = b[i - 1],
+        v = add(q, o, -1),
+        l = hyp(v[0], v[1], v[2]) || 1e-6,
+        r = Math.min(0.2, q[3] * share);
+      gap -= l;
+      if (gap > 0) continue;
+      const way = add(q.slice(4, 7), lean),
+        k = (way[0] * v[0] + way[1] * v[1] + way[2] * v[2]) / (l * l),
+        n = unit(add(way, v, -k));
+      gap = r * 2.5;
+      out.push({ p: add(q, n, q[3] * 0.93), v: unit(v), n, r, i });
+    }
+    return out;
   }
   /** The end of a shin, short of the ankle by enough to stay inside the foot. */
   const shin = (sp, g) => {
     const v = Rig.add(g.knee, g.ankle, -1),
       l = Math.hypot(...v) || 1,
-      k = Math.min(l * 0.6, Math.max(0, sp.leg.r[2] - sp.foot.h * 0.72));
+      k = Math.min(l * 0.6, Math.max(0, sp.leg.r[2] - sp.foot.h * 0.6));
     return Rig.add(g.ankle, v, k / l);
   };
-  /** A foot: x across, y up from the sole, z towards the toes. */
+  /**
+   * A foot: x outwards, y up, z towards the toes. Each toe is the end of a ray that starts at the heel, and every ray lies
+   * on the ground, so the sole is flat, the toes grow out of the foot and the creases between them fade in from nothing.
+   */
   function foot(sp, g) {
-    const { l, w, h } = sp.foot,
+    const { heel, back, step, toes } = sp.feet,
+      lo = -ANKLE * sp.foot.h,
       f = g.foot,
       m = sp.paw ? 'paw' : 'fur',
-      p = [E(frame(f, 0, 0.02, l * 0.17), [w * 0.92, h * 0.96, l * 0.5], m, { k: 0.28 })];
-    for (const j of [-1, 0, 1])
-      p.push(
-        E(
-          frame(f, j * w * 0.52, -h * 0.1, l * (0.56 - Math.abs(j) * 0.05)),
-          [w * 0.4, h * 0.78, w * 0.46],
-          m,
-          { k: 0.06 }
-        )
-      );
+      [sw, sh, sl, sz] = step;
+    const p = toes.map(([x, z, r, k = 0.62]) =>
+      T(
+        on(f, [
+          [g.d * x * 0.3, lo + heel, -back, heel],
+          [g.d * x * 1.05, lo + heel * k + r * (1 - k), z * 0.45, heel * k + r * (1 - k)],
+          [g.d * x, lo + r, z, r],
+        ]),
+        m,
+        { k: 0.34, k1: 0.14, many: 1 }
+      )
+    );
+    p.push(E(frame(f, 0, lo + sh + 0.08, sz), [sw, sh, sl], m, { k: 0.3 }));
     return p;
   }
+  /** The bare skin under a foot, in the foot's own frame: [x, z, half width, half length]. The first is the big pad. */
+  function soles(sp, d) {
+    const { ball, toes } = sp.feet;
+    return [
+      [d * ball[0], ball[1], ball[2], ball[3]],
+      ...toes.map(([x, z, r]) => [d * x, z + r * 0.12, r * 0.56, r * 0.62]),
+    ];
+  }
+  /**
+   * The spots of a spotted coat, on the skin of the parts they belong to: { on, i, t, p, n, r }, with `n` the way the skin faces there.
+   * The drawing and the 3D figure both paint these, so it is the same animal in either.
+   */
+  function dapple(J, F) {
+    const C = J.sp.spots,
+      out = [];
+    if (!C) return out;
+    const { cross, unit } = Sculpt,
+      RAD = Math.PI / 180,
+      along = (p, t) => {
+        const u = t * (p.length - 1),
+          k = Math.min(p.length - 2, u | 0);
+        return {
+          q: p[k].map((v, j) => v + (p[k + 1][j] - v) * (u - k)),
+          v: unit(add(p[k + 1], p[k], -1)),
+        };
+      },
+      put = (on, i, t, q, n, r) =>
+        out.push({ on, i, t, p: add(q, n, q[3]), n, r, turn: out.length * 2.4 });
+    const limb = (on, i, p, list) => {
+      const b = Flat.beads(p, 6).map((e) => e[5]);
+      for (const [t, a, r] of list) {
+        const { q, v } = along(b, t),
+          s = unit(cross(v, [0.2, 0.3, 1])),
+          w = cross(s, v);
+        put(
+          on,
+          i,
+          t,
+          q,
+          [0, 1, 2].map((k) => s[k] * Math.cos(a * RAD) + w[k] * Math.sin(a * RAD)),
+          r
+        );
+      }
+    };
+    const trunk = Flat.beads(F.torso[0].p, 6).map((e) => e[5]);
+    for (const [t, a, r] of C.body) {
+      const { q, v } = along(trunk, t),
+        x = unit(add(J.pelvis.slice(0, 3), J.chest.slice(0, 3))),
+        z = unit(cross(x, v));
+      put(
+        'body',
+        0,
+        t,
+        q,
+        [0, 1, 2].map((k) => x[k] * Math.sin(a * RAD) + z[k] * Math.cos(a * RAD)),
+        r
+      );
+    }
+    F.arms.forEach((a, i) => limb('arm', i, a.limb.p, C.arms[i]));
+    F.legs.forEach((g, i) => limb('leg', i, g.limb.p, C.legs[i]));
+    if (F.tail) limb('tail', 0, F.tail.p, C.tail);
+    const [x, y, z, a, b, c] = J.sp.skull[0];
+    for (const [round, up, r] of C.head) {
+      const e = [
+        a * Math.sin(round * RAD) * Math.cos(up * RAD),
+        b * Math.sin(up * RAD),
+        c * Math.cos(round * RAD) * Math.cos(up * RAD),
+      ];
+      out.push({
+        on: 'head',
+        i: 0,
+        t: 0,
+        p: at(J.head, x + e[0], y + e[1], z + e[2]),
+        n: unit(dir(J.head, e[0] / (a * a), e[1] / (b * b), e[2] / (c * c))),
+        r,
+        turn: out.length * 2.4,
+      });
+    }
+    return out;
+  }
+  /** How far out the edge of a spot is in one direction: never quite round, and no two alike. */
+  const blot = (r, a, turn) =>
+    r * (1 + 0.12 * Math.sin(2 * a + turn) + 0.06 * Math.sin(3 * a + turn * 2.3));
   /** Where an ear is and how it is turned, for the mood it is in. */
   function earFrame(sp, J, d) {
     const e = sp.ears,
-      mood = J.P.ears,
-      back = mood === 'back' ? (e.kind === 'long' ? 46 : 26) : mood === 'fly' ? -6 : 0;
+      k = droop(J, d),
+      low = Math.max(0, k),
+      back = k > 0 ? k * (e.kind === 'long' ? 46 : 26) : k * 8,
+      open = e.kind === 'round' ? 14 : 20,
+      own = J.P.ears === 'fly' ? 0 : pick(J.st.mood?.fold, d > 0 ? 1 : 0, 0),
+      // In the drawing the far ear of a turned head always shows some of its opening.
+      fold = J.st.flat
+        ? Math.min(
+            own,
+            Math.max(
+              0,
+              60 - open - (d * Math.asin(Math.max(-1, Math.min(1, J.head[6]))) * 180) / Math.PI
+            )
+          )
+        : own;
     return frame(
       J.head,
-      d * (e.x + (e.kind === 'point' && back ? 0.25 : 0)),
-      e.y - (back > 0 ? 0.3 : 0),
+      d * (e.x + (e.kind === 'point' ? 0.25 * low : 0)),
+      e.y - 0.3 * low + 0.1 * Math.max(0, -k),
       e.z,
       d * (e.roll - back),
-      d * (e.kind === 'round' ? 14 : 20),
-      back > 0 ? -14 : 0
+      d * (open + fold),
+      -14 * low
     );
   }
+  /** How far one ear hangs, from 0 to 1, or pricks up, below 0. The pose and the face both have a say, and in flight the wind decides. */
+  const droop = (J, d) => {
+    const own = pick(J.st.mood?.ears, d > 0 ? 1 : 0, 0);
+    return J.P.ears === 'fly' ? -0.75 : J.P.ears === 'back' ? Math.max(1, own) : own;
+  };
   function ear(sp, J, d) {
     const e = sp.ears,
       f = e.kind === 'drop' ? J.head : earFrame(sp, J, d);
@@ -4723,7 +6102,7 @@ const Figure = (() => {
         ],
       };
     // A dropped ear hangs from the side of the head whichever way the head tips, and lags a little.
-    const fly = J.P.ears === 'fly' ? 1 : 0,
+    const fly = J.P.ears === 'fly' ? 1 : -0.42 * droop(J, d) * (droop(J, d) > 0 ? 0.4 : 1),
       root = at(J.head, d * (e.x + fly * 0.12), e.y + fly * 0.4, e.z),
       out = dir(J.head, d, 0, 0),
       // Mostly with the head, so an ear never falls across an eye.
@@ -4760,6 +6139,263 @@ const Figure = (() => {
       m,
       { k: 0.08, lock: 1 }
     );
+
+  /**
+   * The body as cloth feels it: the trunk and the upper arms, without hands or head. Everything is told in the frame of the chest, round
+   * a point in the middle of the neck: `a` is the way round in degrees (0 is the front, 90 the side) and `up` the way up.
+   * Both mediums lay their cloth on these points, so a scarf goes over the shoulders in either.
+   */
+  function drape(J, F) {
+    const { sp } = J,
+      C = J.chest,
+      { WORLD, into, probe } = Sculpt,
+      RAD = Math.PI / 180,
+      wool = sp.curl ? 0.2 : 0, // cloth lies on the curls, not on the skin below
+      O = [0, 0.3, 0],
+      m = Sculpt.model(),
+      trunk = Flat.beads(F.torso[0].p, 4)
+        .map((b) => b[5])
+        .filter((b) => into(C, b)[1] + b[3] > -2.1),
+      // Only as far as cloth reaches: a forearm crossed in front of the chest does not lift a scarf.
+      stubs = F.arms.map((a) => {
+        const [s, e] = a.limb.p,
+          q = (t) => s.map((v, i) => v + (e[i] - v) * t);
+        return [s, q(0.35), q(0.7)];
+      });
+    /** The same body, `more` thicker, laid into a model. */
+    const copy = (on, mat, more, k = 0.45) => {
+      trunk.forEach(([x, y, z, r], i) => {
+        if (i % 2 === 0 || i === trunk.length - 1)
+          on.ellipsoid(frame(WORLD, x, y, z), mat, [r + more, r + more, r + more], {
+            k: i ? k : 0,
+          });
+      });
+      for (const p of stubs)
+        on.tube(
+          WORLD,
+          mat,
+          p.map(([x, y, z, r]) => [x, y, z, r + more]),
+          { k }
+        );
+    };
+    m.solid(0.5);
+    copy(m, 0, wool);
+    const way = (a, up) => [
+      Math.sin(a * RAD) * Math.cos(up * RAD),
+      Math.sin(up * RAD),
+      Math.cos(a * RAD) * Math.cos(up * RAD),
+    ];
+    const feel = (list) =>
+      probe(m, (away) => {
+        const reach = (a, up) => {
+          const d = way(a, up);
+          let s = 4.4;
+          for (let n = 0; n < 40; n++) {
+            const e = away(...at(C, O[0] + d[0] * s, O[1] + d[1] * s, O[2] + d[2] * s));
+            if (e < 0.006 || s < 0.2) break;
+            s -= e * 0.96;
+          }
+          return s;
+        };
+        return list(reach);
+      });
+    const spot = (a, up, s) => {
+      const d = way(a, up);
+      return [O[0] + d[0] * s, O[1] + d[1] * s, O[2] + d[2] * s];
+    };
+    /**
+     * A loop round the neck as [x, y, z, way round, outwards]. `front`, `side` and `back` say how high it runs there. Next to a raised arm
+     * it climbs until it lies between the arm and the neck.
+     */
+    const loop = ({ front, side, back, lift = 0, n = 36 }) =>
+      feel((reach) => {
+        let q = Array.from({ length: n }, (_, i) => {
+          const a = (i / n) * 360,
+            c = Math.cos(a * RAD),
+            most = sp.rn + 0.8 + 3 * Math.max(0, c) ** 2 + 1.2 * Math.max(0, -c) ** 2;
+          let up = side + ((c > 0 ? front : back) - side) * c * c,
+            s = reach(a, up);
+          for (; s > most && up < 78; up += 6) s = reach(a, up + 6);
+          return [up, Math.min(s, most)];
+        });
+        for (let t = 0; t < 3; t++)
+          q = q.map((v, i) => {
+            const l = q[(i + n - 1) % n],
+              r = q[(i + 1) % n];
+            return [(l[0] + 2 * v[0] + r[0]) / 4, (l[1] + 2 * v[1] + r[1]) / 4];
+          });
+        return q.map(([up, s], i) => {
+          const a = (i / n) * 360;
+          return [...spot(a, up, s + lift), a, way(a, up)];
+        });
+      });
+    /** Where a plane through three points of the chest's frame cuts the skin, from one way round to another. */
+    const plane = (p, q, r) => {
+      const n = Sculpt.unit(Sculpt.cross(add(q, p, -1), add(r, p, -1))),
+        s = n[1] < 0 ? -1 : 1;
+      return { n: n.map((v) => v * s), o: p };
+    };
+    const edge = (pl, from, to, n = 14, lift = 0) =>
+      feel((reach) =>
+        Array.from({ length: n }, (_, i) => {
+          const a = from + ((to - from) * i) / (n - 1);
+          let lo = -75,
+            hi = 80;
+          for (let k = 0; k < 9; k++) {
+            const u = (lo + hi) / 2,
+              p = add(spot(a, u, reach(a, u)), pl.o, -1);
+            if (p[0] * pl.n[0] + p[1] * pl.n[1] + p[2] * pl.n[2] < 0) lo = u;
+            else hi = u;
+          }
+          const u = (lo + hi) / 2;
+          return spot(a, u, reach(a, u) + lift);
+        })
+      );
+    /** The skin at x, y of the chest's front, `lift` in front of it. */
+    const front = (x, y, lift = 0) =>
+      probe(m, (away) => {
+        let z = 4.5;
+        for (let n = 0; n < 40; n++) {
+          const e = away(...at(C, x, y, z));
+          if (e < 0.006 || z < -1) break;
+          z -= e * 0.96;
+        }
+        return [x, y, z + lift];
+      });
+    // How high the throat is: where the chest comes closest under the chin. A head that is held high shows more neck.
+    const chin = (p) =>
+      Math.min(
+        ...sp.skull.map(([x, y, z, a, b, c]) => {
+          const q = into(J.head, p),
+            k = Sculpt.hyp((q[0] - x) / a, (q[1] - y) / b, (q[2] - z) / c);
+          return (k - 1) * Math.min(a, b, c);
+        })
+      );
+    let throat = -0.25;
+    while (throat < 0.9 && chin(at(C, ...front(0, throat + 0.12))) > 0.34) throat += 0.08;
+    /** The way up to a height on the front of the neck. */
+    const rise = (y) => Math.atan2(y - O[1], front(0, y)[2]) / RAD;
+    return {
+      C,
+      O,
+      throat,
+      rise,
+      spot,
+      copy,
+      loop,
+      plane,
+      edge,
+      front,
+      feel,
+      wool,
+      stubs,
+      into: (p) => into(C, p),
+    };
+  }
+
+  /**
+   * A cape as strips that run from the shoulders to the hem, side by side, four points each. It follows the back, hangs to the ground from
+   * there and is pushed clear of the legs. A tail comes out through a slit. In the wind it streams out to one side, or straight behind an animal that runs across the page.
+   */
+  function cloak(J, F, D) {
+    const { sp } = J,
+      { WORLD, probe, unit } = Sculpt,
+      C = J.chest,
+      H = J.pelvis,
+      flat = (v) => {
+        const l = Math.hypot(v[0], v[2]);
+        return l > 0.3 ? [v[0] / l, 0, v[2] / l] : v;
+      },
+      floor = J.P.air || 0,
+      n1 = unit(mid(dir(C, 0, 0, -1), dir(H, 0, 0, -1))),
+      n2 = flat(dir(H, 0, 0, -1)),
+      side = unit(mid(dir(C, 1, 0, 0), dir(H, 1, 0, 0))),
+      wind = !(J.P.air || J.P.ears === 'fly') ? 0 : Math.abs(dir(C, 0, 0, 1)[0]) > 0.4 ? 2 : 1,
+      n = wind === 1 ? 37 : 25, // cloth that is spread wider takes more strips
+      wide = Math.max(sp.rn * 2.8, sp.rp + 1.35),
+      low = C[10] - floor - 0.5,
+      m = Sculpt.model(),
+      ball = ([x, y, z, r]) =>
+        m.ellipsoid(frame(WORLD, x, y, z), 0, [r + D.wool, r + D.wool, r + D.wool]);
+    m.solid(0.4);
+    Flat.beads(F.torso[0].p, 3).forEach((b) => ball(b[5]));
+    for (const g of F.legs) for (const p of [...g.limb.p, [...g.ankle, sp.foot.w]]) ball(p);
+    for (const q of F.skirt || []) if (Math.abs(q.a) > 80) m.tube(WORLD, 0, q.p.p);
+    const top = D.feel((reach) =>
+      Array.from({ length: n }, (_, i) => {
+        const u = (i / (n - 1)) * 2 - 1,
+          a = 180 - u * 82,
+          up = 8 + 14 * u * u;
+        return at(C, ...D.spot(a, up, Math.min(sp.rc + 0.5, reach(a, up)) + 0.05));
+      })
+    );
+    const rows = probe(m, (away) =>
+      top.map((a, i) => {
+        const u = (i / (n - 1)) * 2 - 1,
+          v = wind === 1 ? (1 + u) / 2 : 0,
+          fold = Math.sin(u * 8.2 + 0.6) * 0.5 + Math.sin(u * 14 + 2) * 0.22,
+          put = (o, k, z, x, y = 0) =>
+            [0, 1, 2].map((j) => o[j] + k[j] * z + side[j] * x + (j === 1 ? y : 0));
+        let q;
+        if (wind === 2) {
+          const far = (t) =>
+            put(
+              C.slice(9),
+              n2,
+              sp.rc + low * 0.92 * t,
+              u * (sp.rc + (wide * 0.8 - sp.rc) * t),
+              -low * (0.5 * t - 0.12 * t * t) - 0.35 * t * u + 0.3 * Math.sin(t * 5 + u)
+            );
+          q = [a, far(0.3), far(0.66), far(1)];
+        } else {
+          const w1 = Math.max(sp.rn * 1.65, sp.rb * 0.9),
+            hem = put(
+              J.back[0],
+              n2,
+              sp.rp + 0.6 - 0.8 * u * u + v * 0.5,
+              u * wide + (wind ? 0.5 + 3.1 * v : 0)
+            );
+          hem[1] = floor + 0.46 + low * (0.2 * v + 0.1 * v * v) + 0.06 * fold;
+          const hip = put(
+            J.back[0],
+            n2,
+            sp.rp + 0.32 - 0.55 * u * u,
+            u * (w1 * 0.4 + wide * 0.6) + (wind ? 0.2 + 1.5 * v : 0),
+            0.2 + 0.7 * v
+          );
+          hip[1] = Math.max(hip[1], hem[1] + 0.2);
+          q = [
+            a,
+            put(J.back[1], n1, sp.rb + 0.18 - 0.3 * u * u, u * w1 + v * 0.45, 0.35),
+            hip,
+            hem,
+          ];
+        }
+        for (let k = 1; k < 4; k++) {
+          const p = q[k],
+            t = k / 3,
+            o = k === 1 && wind < 2 ? n1 : wind === 2 ? [0, 1, 0] : n2;
+          for (let j = 0; j < 3; j++) p[j] += o[j] * fold * (0.12 + 0.34 * t) * (1 + 0.5 * v);
+          for (let j = 0; j < 14; j++) {
+            const d = away(...p);
+            if (d > 0.2) break;
+            for (let h = 0; h < 3; h++) p[h] += o[h] * (0.22 - d) * 0.8;
+          }
+          p[1] = Math.max(0.16, p[1]);
+        }
+        return q;
+      })
+    );
+    // Where a leg pushes only a few strips aside the ones beside them give way too, or the sheet would tear.
+    for (let t = 0; t < 3; t++) {
+      const old = rows.map((q) => q.map((p) => p.slice()));
+      for (let i = 1; i < n - 1; i++)
+        for (let k = 1; k < 4; k++)
+          for (let j = 0; j < 3; j++)
+            rows[i][k][j] = (old[i - 1][k][j] + 2 * old[i][k][j] + old[i + 1][k][j]) / 4;
+    }
+    return rows;
+  }
 
   function build(J, prop) {
     const { sp } = J,
@@ -4798,12 +6434,26 @@ const Figure = (() => {
         'arm',
         { k: 0.42, k1: 0.12, root: 1, curl: sp.curl }
       ),
-      hand: hand(sp, a, prop),
+      hand: hand(sp, a, prop, J),
     }));
+    // Which way the suckers of a working arm look: down and forwards along the arm, with the palm at the tip.
+    if (sp.tako)
+      for (const [i, a] of out.arms.entries()) {
+        const w = dir(J.chest, 0, -0.75, 0.8),
+          f = J.arms[i].hand,
+          z = f.slice(6, 9);
+        a.limb.p = a.limb.p.map((q, k) => [...q, ...(k < 2 ? w : mid(w, z))]);
+        a.hand[0].p = a.hand[0].p.map((q) => [...q, ...z]);
+        const b = [...Flat.beads(a.limb.p, 8).slice(6), ...Flat.beads(a.hand[0].p, 6)].map(
+          (e) => e[5]
+        );
+        // A tip that is rolled up or closed round something hides its own.
+        a.cups = suckers(b, 0.12, a.hand[0].front || a.hand[0].again ? 0.36 : 0.98, [0, 0, 0.2]);
+      }
     if (J.skirt)
       out.skirt = J.skirt.map((q) => ({
         a: q.a,
-        p: T(q.p, 'skirt', { k: 0.42, k1: 0.05, root: 1 }),
+        p: T(q.p, 'skirt', { k: 0.5, k1: 0.03, root: 1, many: 1 }),
       }));
     out.legs = (J.skirt ? [] : J.legs).map((g) => ({
       ...g,
@@ -4829,20 +6479,25 @@ const Figure = (() => {
       E(frame(J.head, x, y, z), [a, b, c], 'face', { k: 0.5, curl: sp.curl })
     );
     out.locks = [];
-    if (sp.tuft && !J.st.hat) {
-      const { n, x, y, z, s } = sp.tuft;
-      for (let i = 0; i < n; i++) {
-        const u = n === 1 ? 0 : (i / (n - 1)) * 2 - 1;
+    if (sp.tuft && !J.st.hat && J.st.wear !== 'headphones') {
+      // A cowlick: a few soft locks of different lengths that overlap and all lean one way, at different depths, so it is there from every side.
+      const { x, y, z, s } = sp.tuft;
+      for (const [u, l, w] of [
+        [-0.42, 0.62, 0.1],
+        [0.34, 0.66, -0.3],
+        [-0.06, 1, -0.06],
+      ]) {
+        const q = [x + u * s, y - 0.14 - Math.abs(u) * 0.2, z + w],
+          k = l * s;
         out.locks.push(
-          lock(
-            J.head,
-            x + u * 0.62 * s,
-            y - Math.abs(u) * 0.16,
-            z,
-            (u * 0.44 + 0.36) * s,
-            (0.62 - Math.abs(u) * 0.12 + (i % 2) * 0.12) * s,
-            0.12,
-            0.3 * s
+          T(
+            on(J.head, [
+              [...q, 0.34 * s],
+              [q[0] + 0.02 * k, q[1] + 0.62 * k, q[2] + 0.05, 0.27 * s],
+              [q[0] + 0.72 * k, q[1] + 0.86 * k, q[2] + 0.12, 0.03],
+            ]),
+            'fur',
+            { k: 0.08, lock: 1 }
           )
         );
       }
@@ -4895,7 +6550,24 @@ const Figure = (() => {
     out.ears = sp.ears.kind === 'none' ? [] : [-1, 1].map((d) => ({ d, ...ear(sp, J, d) }));
     return out;
   }
-  return { build, E, T, on, lock, earFrame };
+  return {
+    build,
+    suckers,
+    drape,
+    cloak,
+    E,
+    T,
+    on,
+    lock,
+    earFrame,
+    shin,
+    soles,
+    dapple,
+    blot,
+    rim,
+    lift,
+    drop,
+  };
 })();
 
 // ── the flat drawing ─────────────────────────────────────────────────────────
@@ -4943,10 +6615,12 @@ const Flat = (() => {
     }
     return out;
   }
-  /** Curly fur: soft rounds along both sides of a tube, and round its free end. */
+  /** Curly fur: soft rounds along both sides of a tube, and round its free end. Large and small ones take turns, as locks do. */
   function fleece(b, root) {
-    const out = [];
-    let run = 0;
+    const out = [],
+      SIZE = [15, 21, 13, 17, 23, 14, 19];
+    let run = 0,
+      n = 0;
     for (let i = 1; i < b.length; i++) {
       const p = b[i - 1],
         q = b[i],
@@ -4954,25 +6628,26 @@ const Flat = (() => {
         dy = q[1] - p[1],
         l = Math.hypot(dx, dy);
       run += l;
-      if (run < 27 || (root && q[3] < 0.3)) continue;
+      if (run < 11 + SIZE[n % 7] || (root && q[3] < 0.3)) continue;
       run = 0;
+      n++;
       for (const d of [-1, 1]) {
-        const r = 15.5 + ((i * 7 + d * 3) % 5) * 0.8,
-          o = q[2] - r + 4.6;
+        const r = Math.min(SIZE[(n + (d > 0 ? 3 : 0)) % 7], q[2] * 0.8),
+          o = q[2] - r + 3 + r * 0.14;
         out.push([q[0] + (d * dy * o) / (l || 1), q[1] - (d * dx * o) / (l || 1), r]);
       }
     }
     return out;
   }
-  function cone(px, py, a, b, ra, rb) {
-    const bx = b[0] - a[0],
-      by = b[1] - a[1],
+  function cone(px, py, ax, ay, ex, ey, ra, rb) {
+    const bx = ex - ax,
+      by = ey - ay,
       l2 = bx * bx + by * by,
       rr = ra - rb,
       a2 = l2 - rr * rr,
-      x = px - a[0],
-      y = py - a[1];
-    if (a2 <= 1e-6) return ra > rb ? Math.hypot(x, y) - ra : Math.hypot(px - b[0], py - b[1]) - rb;
+      x = px - ax,
+      y = py - ay;
+    if (a2 <= 1e-6) return ra > rb ? Math.hypot(x, y) - ra : Math.hypot(px - ex, py - ey) - rb;
     const il = 1 / l2,
       h = x * bx + y * by,
       z = h - l2,
@@ -5022,11 +6697,17 @@ const Flat = (() => {
         },
       };
     }
-    const b = s.beads || beads(s.p, s.lock ? 6 : s.p.length < 4 ? 14 : 8),
+    const b = s.beads || beads(s.p, s.lock ? 6 : s.digit || s.many ? 5 : s.p.length < 4 ? 14 : 8),
       E = new Float64Array(b.length + 2),
       puffs = s.curl ? fleece(b, s.root) : [],
       R = Math.max(...b.map((q) => q[2])) + (s.curl ? 6 : 0);
-    const grow = b.map((q) => (s.root ? clamp01((q[3] - 0.12) / 0.38) : 1));
+    const grow = b.map((q) => (s.root ? clamp01((q[3] - 0.12) / 0.38) : 1)),
+      X = Float64Array.from(b, (q) => q[0]),
+      Y = Float64Array.from(b, (q) => q[1]),
+      wide = Float64Array.from(b, (q) => q[2]);
+    // The widths are the same for every point of one outline, so they are worked out once for it.
+    let w0 = 0,
+      more0 = 0;
     return {
       box: [
         Math.min(...b.map((q) => q[0])) - R,
@@ -5040,23 +6721,29 @@ const Flat = (() => {
       at(px, py, w, lit) {
         // The rounds nearest to the point first, then the true sides next to those.
         const more = lit && s.root ? (lit === 'skin' ? 1.2 : 14) : 0,
-          wide = (i) => b[i][2] + w * grow[i] + (1 - grow[i]) * more,
           n = b.length;
+        if (w !== w0 || more !== more0) {
+          for (let i = 0; i < n; i++) wide[i] = b[i][2] + w * grow[i] + (1 - grow[i]) * more;
+          w0 = w;
+          more0 = more;
+        }
         let d = 1e9,
           best = 1e9;
         E[0] = E[n + 1] = 1e9;
         for (let i = 0; i < n; i++) {
-          const x = px - b[i][0],
-            y = py - b[i][1],
-            e = Math.sqrt(x * x + y * y) - wide(i);
+          const x = px - X[i],
+            y = py - Y[i],
+            e = Math.sqrt(x * x + y * y) - wide[i];
           E[i + 1] = e;
           if (e < best) best = e;
         }
         for (let i = 0; i < n; i++) {
           const e = E[i + 1];
           if (e > best + 2 || e > E[i] || e > E[i + 2]) continue;
-          if (i) d = Math.min(d, cone(px, py, b[i - 1], b[i], wide(i - 1), wide(i)));
-          if (i < n - 1) d = Math.min(d, cone(px, py, b[i], b[i + 1], wide(i), wide(i + 1)));
+          if (i)
+            d = Math.min(d, cone(px, py, X[i - 1], Y[i - 1], X[i], Y[i], wide[i - 1], wide[i]));
+          if (i < n - 1)
+            d = Math.min(d, cone(px, py, X[i], Y[i], X[i + 1], Y[i + 1], wide[i], wide[i + 1]));
         }
         for (const q of puffs) {
           const e = Math.hypot(px - q[0], py - q[1]) - q[2] - w;
@@ -5106,15 +6793,54 @@ const Flat = (() => {
       Trace.shape((x, y) => q.at(x, y - DROP, EDGE), boxOf(q.box, 16))
     );
   }
-  /** Where a limb's outline and the body's nearly meet, the sliver between them is inked in. */
-  const closeUp = (q, body, c) =>
+  /** Two measures as one, the corner between them rounded over `k`. */
+  const soft = (a, b, k) => {
+    const h = Math.max(0, k - Math.abs(a - b)) / k;
+    return Math.min(a, b) - h * h * k * 0.25;
+  };
+  /**
+   * How near to us the skin of a limb is at a point of the page, in units, and how far along the limb the point lies. Where a limb
+   * folds over itself the part nearer the hand counts. Just outside the limb the answer is that of its edge.
+   */
+  const front = (list) => {
+    const n = list.length,
+      gap = new Float64Array(n + 2).fill(1e9);
+    return (x, y) => {
+      let z = -99,
+        at = 1;
+      for (let i = 0; i < n; i++) {
+        const b = list[i],
+          d = Math.hypot(x - b[0], y - b[1]),
+          e = (gap[i + 1] = d - b[2]);
+        if (e < 0) z = Math.max(z, b[4] + Math.sqrt(b[2] * b[2] - d * d) / S);
+        else if (e < 10) z = Math.max(z, b[4]);
+      }
+      for (let i = 2; i <= n; i++)
+        if (gap[i] < gap[at] || (gap[i] < 8 && gap[i] <= gap[i - 1] && gap[i] <= gap[i + 1]))
+          at = i;
+      const [p, q, r] = [gap[at - 1], gap[at], gap[at + 1]],
+        k = p > 1e8 || r > 1e8 || p + r - 2 * q < 1e-6 ? 0 : (p - r) / (2 * (p + r - 2 * q)),
+        t = list[at - 1][3];
+      return [
+        z,
+        t + k * (k > 0 ? list[Math.min(n - 1, at)][3] - t : t - list[Math.max(0, at - 2)][3]),
+      ];
+    };
+  };
+  /**
+   * The corner where a limb's outline runs into the edge of the body fills with a little ink, as it does under a brush. It narrows with
+   * the corner, so nothing ends in a block or a thorn.
+   */
+  const closeUp = (q, body, c, laid) =>
     P(
       c.dark,
       Trace.shape(
         (x, y) => {
-          const a = q.at(x, y - DROP) - EDGE,
-            b = body.at(x, y);
-          return Math.max(b, a - 7, a - b - 5.5);
+          const a = q.at(x, y - DROP, EDGE),
+            b = a > 14 ? 9 : body.at(x, y);
+          return b < -14 || b > 3 || laid.some((g) => g.at(x, y, 0) < 3)
+            ? 9
+            : Math.max(b - 1.5, soft(a, -b, 11));
         },
         boxOf(q.box, 14)
       )
@@ -5137,10 +6863,29 @@ const Flat = (() => {
     const box = boxOf(g.box, 16),
       w = o.edge ?? EDGE,
       [sx, sy] = o.light || [7, 11],
-      body = Trace.shape((x, y) => g.at(x, y), box),
-      edge = w ? Trace.shape((x, y) => g.at(x, y - DROP, w), box) : '',
+      // What `hide` holds below nothing is behind something else. No line is drawn along that edge.
+      // The three tones stop a little apart there, or a hair of the darker one would show round the lighter.
+      cut = (f, more, ink) =>
+        o.hide
+          ? (x, y) => {
+              const d = f(x, y);
+              return d > 9 ? d : -soft(-d, o.hide(x, y, ink) + more, 14);
+            }
+          : f,
+      body = Trace.shape(
+        cut((x, y) => g.at(x, y), 0),
+        box
+      ),
+      edge = w ? Trace.shape(cut(o.ink || ((x, y) => g.at(x, y - DROP, w)), -1.4, true), box) : '',
       lit = Trace.shape(
-        o.lit || ((x, y) => Math.max(g.at(x, y, -0.4, 'skin'), g.at(x + sx, y + sy, 0, true))),
+        cut(
+          o.lit ||
+            ((x, y) => {
+              const d = g.at(x, y, -0.4, 'skin');
+              return d > 6 ? d : Math.max(d, (o.lamp || g).at(x + sx, y + sy, 0, true));
+            }),
+          0.8
+        ),
         box
       );
     return { body, edge, lit, art: P(c.dark, edge) + P(c.shade, body) + P(c.fur, lit), g };
@@ -5152,26 +6897,80 @@ const Flat = (() => {
   // ── the surface of a head ──────────────────────────────────────────────────
   /** Marks and features are placed on the front of the head by x and y; this finds how far forward that is. */
   function faceOf(sp, J) {
+    const bones = sp.facial || sp.skull;
     const z = (x, y) => {
       let m = -0.6;
-      for (const [cx, cy, cz, a, b, c] of sp.skull) {
+      for (const [cx, cy, cz, a, b, c] of bones) {
         const u = 1 - ((x - cx) / a) ** 2 - ((y - cy) / b) ** 2;
         if (u <= 0) continue;
         const e = cz + c * Math.sqrt(u),
           h = Math.max(0, 0.55 - Math.abs(m - e)) / 0.55;
         m = Math.max(m, e) + h * h * 0.55 * 0.25;
       }
-      return m;
+      // A snout that swings out takes the bridge of the nose along, less and less towards the brow.
+      return sp.far
+        ? m + sp.far * Sculpt.step01(1.5, sp.muzzle, y) * Sculpt.step01(1.9, 0.7, Math.abs(x))
+        : m;
     };
     const held = (x, y) =>
-      sp.skull.some(([cx, cy, , a, b]) => ((x - cx) / a) ** 2 + ((y - cy) / b) ** 2 < 0.97);
-    const put = (x, y) => {
+      bones.some(([cx, cy, , a, b]) => ((x - cx) / a) ** 2 + ((y - cy) / b) ** 2 < 0.97);
+    const home = (x, y) => {
       // A mark that runs off the face stops at its edge.
       for (let i = 0; i < 24 && !held(x, y); i++) {
         x *= 0.975;
         y = -0.4 + (y + 0.4) * 0.975;
       }
+      return [x, y];
+    };
+    const put = (x, y) => {
+      [x, y] = home(x, y);
       return see(at(J.head, x, y, z(x, y)));
+    };
+    /**
+     * A corner of a marking. Where the skin has turned away from us the marking goes on round the head, so its corner
+     * lies past the outline `g` and the drawing cuts it there. Otherwise a patch would end short of the chin of a bent head.
+     */
+    const wrap = (x, y, g) => {
+      [x, y] = home(x, y);
+      let top = -9,
+        n = [0, 0, 1];
+      for (const [cx, cy, cz, a, b, c] of bones) {
+        const u = 1 - ((x - cx) / a) ** 2 - ((y - cy) / b) ** 2,
+          e = cz + c * Math.sqrt(Math.max(0, u));
+        if (u > -0.02 && e > top)
+          [top, n] = [e, [(x - cx) / (a * a), (y - cy) / (b * b), (e - cz) / (c * c)]];
+      }
+      const v = dir(J.head, ...unit(n)),
+        dx = v[0],
+        dy = -(v[1] * CP - v[2] * SP),
+        l = hyp(dx, dy, 0) || 1;
+      let [px, py] = see(at(J.head, x, y, z(x, y)));
+      // Below the nose a long snout hides the far cheek, so there the marking ends at the outline of the snout.
+      if (
+        sp.far > 0.1 &&
+        x * J.head[6] > 0 &&
+        Math.abs(x) > 0.5 &&
+        y < sp.muzzle + (sp.far > 0.6 ? 0.4 : -0.4)
+      ) {
+        const w = dir(J.head, x, y < sp.muzzle ? (y - sp.muzzle) * 1.2 : 0, 0),
+          k = Math.hypot(w[0], w[1]) || 1;
+        for (let i = 0; i < 40 && g.at(px, py) < 5; i++)
+          [px, py] = [px + (w[0] / k) * 4, py - (w[1] / k) * 4];
+        return [px, py];
+      }
+      // A patch that reaches the chin goes on under it, also when the head is thrown back.
+      if (sp.chin && y < sp.chin - (sp.drop || 0) + 0.3 && Math.abs(x) < 1) {
+        for (let i = 0; i < 24 && g.at(px, py) < 5; i++)
+          [px, py] = [px + (dx / l) * 4, py + (dy / l) * 4];
+        return [px, py];
+      }
+      if (facing(v) > 0.16) return [px, py];
+      // Only a corner near the outline goes over. One on the far side of a snout stays where it is.
+      for (let i = 0; i < 12; i++) {
+        const [qx, qy] = [px + (dx / l) * 4 * i, py + (dy / l) * 4 * i];
+        if (g.at(qx, qy) > 5) return [qx, qy];
+      }
+      return [px, py];
     };
     const normal = (x, y) => {
       const e = 0.12;
@@ -5193,12 +6992,12 @@ const Flat = (() => {
     /** Half the width of the head at height y. */
     const side = (y) =>
       Math.max(
-        ...sp.skull.map(([cx, cy, , a, b]) => {
+        ...bones.map(([cx, cy, , a, b]) => {
           const u = 1 - ((y - cy) / b) ** 2;
           return u > 0 ? cx + a * Math.sqrt(u) : 0;
         })
       );
-    return { z, put, lay, normal, side };
+    return { z, put, wrap, lay, normal, side };
   }
   /** The page matrix of a frame, so art drawn in pixels lies on it. */
   function matrix(f, k = 1) {
@@ -5226,6 +7025,8 @@ const Flat = (() => {
     beads,
     dist2,
     group,
+    soft,
+    front,
     solid,
     rimOf,
     closeUp,
@@ -5243,63 +7044,228 @@ const Flat = (() => {
 // ── faces ────────────────────────────────────────────────────────────────────
 // Lids are what make an expression, so each mood sets them first. `up` and `low` are how far each lid comes
 // over the eye, in eye heights, with a tilt that lifts the inner end when it is negative; `brow` is [lift, tilt].
+// The rest of the head joins in: `ears` droop from 0 to 1 or prick up below 0, `fold` turns their openings outwards in degrees,
+// `slit` is how wide the pupil of a cat is, and `head` is [turn, nod, tilt], for a face that is not the pose's own.
+// A pair means picture left and picture right.
 const MOOD = {
   friendly: { mouth: 'smile' },
-  happy: { mouth: 'grin', low: 0.14, brow: [0.12, 0] },
-  joyful: { mouth: 'laugh', eye: 'arc', brow: [0.24, 0] },
-  laughing: { mouth: 'laugh', eye: 'squeeze', brow: [0.2, -4], tears: 1 },
+  happy: { mouth: 'grin', low: 0.16, brow: [0.14, 0], ears: -0.4, head: [0, -2, -4] },
+  joyful: { mouth: 'laugh', eye: 'arc', brow: [0.26, 0], ears: -0.9, head: [0, -7, 3] },
+  laughing: {
+    mouth: 'roar',
+    eye: 'squeeze',
+    brow: [0.2, -4],
+    tears: 1,
+    ears: 0.55,
+    fold: 14,
+    head: [-3, -8, -9],
+  },
   wink: {
     mouth: 'smirk',
     eye: ['arc', 'open'],
     low: 0.1,
     brow: [
       [-0.02, 0],
-      [0.22, 0],
+      [0.24, -4],
     ],
+    ears: [0.4, -0.4],
+    head: [0, 0, -8],
   },
-  loving: { mouth: 'grin', eye: 'heart', brow: [0.16, -4], blush: 1 },
-  starstruck: { mouth: 'laugh', eye: 'star', brow: [0.3, -4] },
-  surprised: { mouth: 'o', iris: 0.86, wide: 1.08, brow: [0.34, 0] },
+  loving: {
+    mouth: 'dreamy',
+    eye: 'heart',
+    brow: [0.16, -8],
+    blush: 1,
+    ears: 0.4,
+    fold: 8,
+    head: [0, 0, -9],
+  },
+  starstruck: {
+    mouth: 'wow',
+    eye: 'star',
+    brow: [0.36, -4],
+    ears: -1,
+    wide: 1.06,
+    head: [0, -4, 0],
+  },
+  surprised: {
+    mouth: 'o',
+    iris: 0.72,
+    slit: 1.9,
+    wide: 1.13,
+    brow: [0.42, 0],
+    ears: -1.2,
+    head: [0, -3, 0],
+  },
   curious: {
-    mouth: 'hmm',
+    mouth: 'quirk',
     brow: [
-      [0.06, 6],
-      [0.38, -8],
+      [0.02, 4],
+      [0.46, -10],
     ],
-    up: [0.1, 0],
+    wide: 1.03,
+    iris: 1.06,
+    slit: 1.7,
+    ears: [-0.9, 0.35],
+    fold: [0, 34],
+    head: [5, -1, -14],
   },
-  focused: { mouth: 'flat', up: 0.26, low: 0.14, tilt: 6, brow: [-0.12, 12] },
+  focused: {
+    mouth: 'tip',
+    up: 0.2,
+    low: 0.06,
+    tilt: 1,
+    brow: [0.1, 3],
+    slit: 1.25,
+    ears: 0.15,
+    fold: 10,
+    head: [0, 7, 3],
+  },
   sceptical: {
-    mouth: 'smirk',
-    up: [0.42, 0.04],
+    mouth: 'skew',
+    up: [0.42, 0.06],
     tilt: [4, 0],
     brow: [
       [-0.18, 8],
-      [0.36, -8],
+      [0.42, -8],
     ],
+    slit: 0.8,
+    ears: [0.6, -0.5],
+    fold: [24, 0],
+    head: [-6, 0, 6],
   },
-  worried: { mouth: 'wobble', iris: 0.86, brow: [0.16, -24], up: 0.08, tilt: -8 },
-  sad: { mouth: 'frown', up: 0.3, tilt: -16, brow: [0.02, -26], look: 'down' },
-  sleepy: { mouth: 'flat', up: 0.56, tilt: -2, brow: [0.02, -6] },
-  asleep: { mouth: 'tiny', eye: 'shut', brow: [0.02, -4] },
+  worried: {
+    mouth: 'wobble',
+    iris: 0.8,
+    slit: 1.7,
+    brow: [0.18, -26],
+    up: 0.05,
+    tilt: -8,
+    ears: 0.85,
+    fold: 10,
+    head: [0, 4, 4],
+  },
+  sad: {
+    mouth: 'frown',
+    up: 0.26,
+    tilt: -17,
+    brow: [0.04, -28],
+    slit: 1.5,
+    look: 'down',
+    ears: 1.15,
+    head: [0, 9, -6],
+  },
+  sleepy: {
+    mouth: 'slack',
+    up: 0.55,
+    tilt: -3,
+    brow: [0.12, -6],
+    ears: [0.55, 0.9],
+    fold: 12,
+    head: [0, 7, -9],
+  },
+  asleep: {
+    mouth: 'tiny',
+    eye: 'shut',
+    brow: [-0.06, -6],
+    ears: 0.9,
+    fold: 10,
+    head: [0, 12, -13],
+  },
   cheeky: {
     mouth: 'tongue',
     eye: ['open', 'arc'],
     low: 0.12,
     brow: [
-      [0.24, -4],
+      [0.28, -4],
       [0.02, 6],
     ],
+    ears: [-0.5, 0.3],
+    head: [3, 0, 9],
   },
-  determined: { mouth: 'press', up: 0.24, low: 0.12, tilt: 20, brow: [-0.14, 24] },
-  grumpy: { mouth: 'frown', up: 0.36, tilt: 16, brow: [-0.2, 22], look: 'ahead' },
-  embarrassed: { mouth: 'wobble', eye: 'squeeze', brow: [0.1, -20], blush: 1 },
-  amazed: { mouth: 'gasp', wide: 1.1, iris: 0.94, brow: [0.42, -4], look: 'up' },
-  proud: { mouth: 'grin', eye: 'arc', brow: [0.18, 6] },
-  content: { mouth: 'smile', eye: 'shut', brow: [0.08, -2] },
-  attentive: { mouth: 'smile', wide: 1.04, brow: [0.26, -2] },
-  unimpressed: { mouth: 'press', up: 0.44, tilt: 2, brow: [-0.08, 2] },
-  yawning: { mouth: 'yawn', eye: 'squeeze', brow: [0.2, -10] },
+  determined: {
+    mouth: 'firm',
+    up: 0.17,
+    low: 0.1,
+    tilt: 17,
+    brow: [-0.12, 22],
+    slit: 0.75,
+    ears: 0.3,
+    fold: -10,
+    head: [0, 5, 0],
+  },
+  grumpy: {
+    mouth: 'scowl',
+    up: 0.36,
+    tilt: 17,
+    brow: [-0.22, 24],
+    look: 'ahead',
+    slit: 0.5,
+    ears: 1.05,
+    fold: 40,
+    head: [0, 8, 0],
+  },
+  embarrassed: {
+    mouth: 'sheepish',
+    up: 0.1,
+    tilt: -7,
+    low: 0.12,
+    brow: [0.14, -20],
+    blush: 1,
+    look: 'aside',
+    slit: 1.4,
+    ears: 0.8,
+    fold: 8,
+    head: [-7, 6, -6],
+  },
+  amazed: {
+    mouth: 'gasp',
+    wide: 1.12,
+    iris: 1,
+    slit: 2,
+    brow: [0.5, -4],
+    look: 'up',
+    ears: -1.2,
+    head: [0, -7, 0],
+  },
+  proud: { mouth: 'beam', eye: 'arc', brow: [0.14, 8], ears: -0.7, head: [6, -11, 4] },
+  content: {
+    mouth: 'smile',
+    eye: 'shut',
+    brow: [0.14, -4],
+    blush: 0.5,
+    ears: 0.3,
+    fold: 6,
+    head: [0, -3, -6],
+  },
+  attentive: {
+    mouth: 'calm',
+    wide: 1.06,
+    brow: [0.34, -2],
+    slit: 1.35,
+    ears: -1.2,
+    fold: -8,
+    head: [0, -2, 0],
+  },
+  unimpressed: {
+    mouth: 'flat',
+    up: 0.45,
+    tilt: 0,
+    brow: [-0.04, 0],
+    slit: 0.7,
+    ears: 0.45,
+    fold: 30,
+    head: [-4, -3, 0],
+  },
+  yawning: {
+    mouth: 'yawn',
+    eye: 'shut',
+    brow: [0.3, -12],
+    tears: 0.5,
+    ears: 1,
+    fold: 16,
+    head: [0, -9, -5],
+  },
 };
 const LOOK = {
   ahead: [0, 0],
@@ -5308,6 +7274,7 @@ const LOOK = {
   right: [1, 0.05],
   up: [0.25, -0.95],
   down: [0, 0.95],
+  aside: [-0.95, 0.35],
 };
 /** One eye's settings out of a mood, where a pair means picture left and picture right. */
 const pick = (v, i, or) => (v == null ? or : Array.isArray(v) ? (v[i] ?? or) : v);
@@ -5397,20 +7364,28 @@ const Things = (() => {
           pale: mixed(brand, '#ffffff', 0.82),
         };
 
-  // Held in one hand. The grip is at 0, 0; `front` is drawn over the hand.
+  // Held in one hand. The grip is at 0, 0. `h` is how far the wide part rises to stand clear of the hand, `b` how far a foot drops.
+  const rise = (h, art) => g('translate(0 ' + n1(-h) + ')', art);
   const HELD = {
-    lollipop: (c) =>
-      L('#d9c7ab', 15, 'M0 74V-58') +
-      L(WHITE, 9, 'M0 74V-58') +
-      ell(0, -104, 60, 60, c.deep) +
-      ell(0, -106, 54, 54, c.brand) +
-      L(c.on, 9, 'M0-106c0-14 20-14 22 2c2 22-24 32-42 20c-24-16-18-54 10-64c30-10 58 8 60 38') +
-      L(c.lit, 7, 'M-42-118Q-38-140-18-148'),
+    lollipop: (c, d, h) =>
+      L('#a8916f', 17, 'M0 76V' + n1(-58 - h)) +
+      L('#f7ecd8', 10, 'M0 76V' + n1(-58 - h)) +
+      rise(
+        h,
+        ell(0, -104, 60, 60, c.deep) +
+          ell(0, -106, 54, 54, c.brand) +
+          L(
+            c.on,
+            9,
+            'M0-106c0-14 20-14 22 2c2 22-24 32-42 20c-24-16-18-54 10-64c30-10 58 8 60 38'
+          ) +
+          L(c.lit, 7, 'M-42-118Q-38-140-18-148')
+      ),
     tea: (c, d) =>
       g(
         'scale(' + -d + ' 1)',
-        L(c.deep, 25, 'M-30-34C6-42 10 30-34 22') +
-          L(c.brand, 13, 'M-30-34C6-42 10 30-34 22') +
+        L(c.deep, 25, 'M-32-38C10-48 12 38-38 27') +
+          L(c.brand, 13, 'M-32-38C10-48 12 38-38 27') +
           P(c.deep, 'M-134-62H-24Q-22 26-44 48Q-79 62-114 48Q-136 26-134-62Z') +
           P(c.brand, 'M-129-60H-29Q-28 20-48 40Q-79 52-110 40Q-130 20-129-60Z') +
           P(c.lit, 'M-120-46Q-120 14-104 32Q-112 36-116 26Q-128-6-127-46Z') +
@@ -5424,15 +7399,18 @@ const Things = (() => {
       L('#9aa3b2', 7, 'M' + 66 * d + '-88q-14-18 0-34t0-32') +
       '</g>',
     phone: (c, d) =>
-      box(-44, -122, 88, 158, 19, c.deep) +
-      box(-39, -118, 78, 149, 15, c.brand) +
-      box(d < 0 ? 0 : -32, -110, 32, 34, 10, c.deep) +
-      ell(d < 0 ? 16 : -16, -100, 7.5, 7.5, '#dfe6ee') +
-      ell(d < 0 ? 16 : -16, -100, 4, 4, INK) +
-      ell(d < 0 ? 16 : -16, -84, 5, 5, '#dfe6ee') +
-      spark(0, -44, 0.7, c.on),
+      g(
+        'translate(0 -10)',
+        box(-44, -122, 88, 158, 19, c.deep) +
+          box(-39, -118, 78, 149, 15, c.brand) +
+          box(d < 0 ? 0 : -32, -110, 32, 34, 10, c.deep) +
+          ell(d < 0 ? 16 : -16, -100, 7.5, 7.5, '#dfe6ee') +
+          ell(d < 0 ? 16 : -16, -100, 4, 4, INK) +
+          ell(d < 0 ? 16 : -16, -84, 5, 5, '#dfe6ee') +
+          spark(0, -44, 0.7, c.on)
+      ),
     balloon: (c) =>
-      L('#8a91a0', 4, 'M0 60C-14 20 12-30 2-80S20-150 14-172') +
+      L('#8a91a0', 4, 'M-3 84Q4 70 0 50C-10 20 12-30 2-80S20-150 14-172') +
       P(c.deep, 'M0-176L28-176L14-194Z') +
       P(
         c.deep,
@@ -5444,15 +7422,18 @@ const Things = (() => {
       ) +
       L(c.lit, 12, 'M-32-272Q-34-312-4-328') +
       ell(-28, -248, 6, 7, c.lit),
-    magnifier: (c) =>
-      L(c.deep, 30, 'M0 66V-16') +
-      L(c.brand, 20, 'M0 64V-16') +
-      ell(0, -84, 66, 66, c.deep) +
-      ell(0, -84, 60, 60, c.brand) +
-      ell(0, -84, 45, 45, '#e4f5fb') +
-      P('#c3e4ef', 'M-34-55A45 45 0 0 0 40-105A45 45 0 0 1-34-55Z') +
-      L(WHITE, 8, 'M-28-92Q-24-114-4-118'),
-    'gum-leaves': () => {
+    magnifier: (c, d, h) =>
+      L(c.deep, 30, 'M0 66V' + n1(-16 - h)) +
+      L(c.brand, 20, 'M0 64V' + n1(-16 - h)) +
+      rise(
+        h,
+        ell(0, -84, 66, 66, c.deep) +
+          ell(0, -84, 60, 60, c.brand) +
+          ell(0, -84, 45, 45, '#e4f5fb') +
+          P('#c3e4ef', 'M-34-55A45 45 0 0 0 40-105A45 45 0 0 1-34-55Z') +
+          L(WHITE, 8, 'M-28-92Q-24-114-4-118')
+      ),
+    'gum-leaves': (c, d, h) => {
       const leaf = (x, y, r, k) =>
         g(
           'translate(' + x + ' ' + y + ') rotate(' + r + ') scale(' + k + ')',
@@ -5461,50 +7442,84 @@ const Things = (() => {
             L('#9cc4a8', 3.5, 'M2-8Q-2-54 7-92')
         );
       return (
-        L('#7a5a43', 9, 'M0 66Q-6 0 4-70Q8-100 2-128') +
-        leaf(0, -40, -58, 0.86) +
-        leaf(2, -62, 52, 0.9) +
-        leaf(4, -92, -34, 0.88) +
-        leaf(4, -106, 26, 0.94) +
-        [
-          [-22, -44],
-          [24, -34],
-        ]
-          .map(
-            ([x, y]) =>
-              Array.from({ length: 11 }, (_, i) =>
-                L(
-                  '#e2574f',
-                  4,
-                  'M' +
-                    x +
-                    ' ' +
-                    y +
-                    'l' +
-                    n1(Math.cos((i / 11) * 6.283) * 21) +
-                    ' ' +
-                    n1(Math.sin((i / 11) * 6.283) * 21)
-                )
-              ).join('') + ell(x, y, 9, 9, '#ffd98a')
-          )
-          .join('')
+        L(
+          '#7a5a43',
+          9,
+          'M0 66Q-4 20 0 ' +
+            n1(-h) +
+            'L4 ' +
+            n1(-70 - h) +
+            'Q8 ' +
+            n1(-100 - h) +
+            ' 2 ' +
+            n1(-128 - h)
+        ) +
+        rise(
+          h,
+          leaf(0, -40, -58, 0.86) +
+            leaf(2, -62, 52, 0.9) +
+            leaf(4, -92, -34, 0.88) +
+            leaf(4, -106, 26, 0.94) +
+            [
+              [-22, -44],
+              [24, -34],
+            ]
+              .map(
+                ([x, y]) =>
+                  Array.from({ length: 11 }, (_, i) =>
+                    L(
+                      '#e2574f',
+                      4,
+                      'M' +
+                        x +
+                        ' ' +
+                        y +
+                        'l' +
+                        n1(Math.cos((i / 11) * 6.283) * 21) +
+                        ' ' +
+                        n1(Math.sin((i / 11) * 6.283) * 21)
+                    )
+                  ).join('') + ell(x, y, 9, 9, '#ffd98a')
+              )
+              .join('')
+        )
       );
     },
-    trophy: () =>
-      box(-30, 40, 60, 24, 6, INK) +
-      P('#a8691a', 'M-12-18H12L18 42H-18Z') +
-      L('#a8691a', 22, 'M-40-104C-96-110-84-42-30-40M40-104C96-110 84-42 30-40') +
-      L('#f6b73c', 12, 'M-40-104C-96-110-84-42-30-40M40-104C96-110 84-42 30-40') +
-      P('#a8691a', 'M-58-128H58C58-50 36-12 0-12S-58-50-58-128Z') +
-      P('#f6b73c', 'M-52-124H52C51-54 32-18 0-18S-51-54-52-124Z') +
-      ell(0, -126, 57, 12, '#a8691a') +
-      ell(0, -126, 50, 8, '#7c4a10') +
-      L('#ffe19a', 9, 'M-36-102Q-34-66-20-46') +
-      spark(6, -70, 0.85, WHITE),
-    megaphone: (c, d) =>
-      g(
-        'scale(' + d + ' 1)',
-        box(-13, -30, 26, 76, 11, c.deep) +
+    trophy: (c, d, h, b) =>
+      box(-34, 40 + b, 68, 24, 6, INK) +
+      P(
+        '#a8691a',
+        'M-12 ' +
+          n1(-18 - h) +
+          'H12L16 ' +
+          n1(24 + b) +
+          'Q22 ' +
+          n1(30 + b) +
+          ' 30 ' +
+          n1(42 + b) +
+          'H-30Q-22 ' +
+          n1(30 + b) +
+          '-16 ' +
+          n1(24 + b) +
+          'Z'
+      ) +
+      rise(
+        h,
+        L('#a8691a', 22, 'M-40-104C-96-110-84-42-30-40M40-104C96-110 84-42 30-40') +
+          L('#f6b73c', 12, 'M-40-104C-96-110-84-42-30-40M40-104C96-110 84-42 30-40') +
+          P('#a8691a', 'M-58-128H58C58-50 36-12 0-12S-58-50-58-128Z') +
+          P('#f6b73c', 'M-52-124H52C51-54 32-18 0-18S-51-54-52-124Z') +
+          ell(0, -126, 57, 12, '#a8691a') +
+          ell(0, -126, 50, 8, '#7c4a10') +
+          L('#ffe19a', 9, 'M-36-102Q-34-66-20-46') +
+          spark(6, -70, 0.85, WHITE)
+      ),
+    megaphone: (c, d, h) =>
+      box(-13, -40 - h, 26, 96 + h, 11, c.deep) +
+      rise(
+        h,
+        g(
+          'scale(' + d + ' 1)',
           g(
             'rotate(-14 0 -58)',
             P(c.deep, 'M-44-86L30-88L132-138V22L30-28L-44-30Z') +
@@ -5514,8 +7529,8 @@ const Things = (() => {
               ell(130, -58, 18, 72, c.on) +
               ell(131, -58, 9, 36, c.brand) +
               box(-60, -84, 24, 52, 9, c.deep)
-          ) +
-          L(c.brand, 10, 'M176-118L204-134M186-72H218M178-26L204-12')
+          ) + L(c.brand, 10, 'M176-118L204-134M186-72H218M178-26L204-12')
+        )
       ),
   };
   // Held in both hands, about the middle.
@@ -5536,9 +7551,9 @@ const Things = (() => {
       spark(-52, 2, 0.95, c.on),
     laptop: (c) =>
       box(-112, 60, 224, 17, 8, c.deep) +
-      P(c.deep, 'M-100-74Q-100-86-88-86H88Q100-86 100-74V64H-100Z') +
-      P(c.brand, 'M-94-72Q-94-80-86-80H86Q94-80 94-72V58H-94Z') +
-      P(c.lit, 'M-94-72Q-94-80-86-80H-20L-94 40Z', ' opacity=".5"') +
+      P(c.deep, 'M-113-74Q-113-86-101-86H101Q113-86 113-74V64H-113Z') +
+      P(c.brand, 'M-107-72Q-107-80-99-80H99Q107-80 107-72V58H-107Z') +
+      P(c.lit, 'M-107-72Q-107-80-99-80H-33L-107 40Z', ' opacity=".5"') +
       spark(0, -10, 1.05, c.on) +
       box(-118, 62, 236, 10, 5, c.lit),
     heart: () =>
@@ -5570,10 +7585,466 @@ const Things = (() => {
       box(-146, -78, 292, 152, 15, c.brand) +
       box(-131, -64, 262, 124, 7, '#fffaf0'),
   };
-  /** The tips of a hand over the edge of something: two or three soft fingers. */
-  const tips = (c, d, y0 = 0) =>
-    [-19, 0, 19].map((y) => box(-24, y0 + y - 11.5, 43, 23, 11.5, c.dark)).join('') +
-    [-19, 0, 19].map((y) => box(-20, y0 + y - 8, 36, 16, 8, c.fur)).join('');
+
+  // ── round the neck ─────────────────────────────────────────────────────────
+  // Where each thing lies on the body, in the frame of the chest. The drawing and the 3D figure read the same places.
+  /** Two turns of knitted wool, the end that hangs from under the lower one and the turn that holds the end. */
+  function scarf(sp, D) {
+    const low = D.loop({ front: D.rise(D.throat - 0.24), side: 24, back: 2, lift: 0.24 }),
+      [x, y] = low[3],
+      hang = (dx, h, o) => D.front(x + dx, h, o),
+      T = D.throat;
+    return {
+      low,
+      high: D.loop({ front: D.rise(D.throat + 0.14), side: 34, back: 14, lift: 0.2 }),
+      tail: [
+        [...hang(0, y - 0.1, 0.3), 0.36],
+        [...hang(0.02, y - 0.62, 0.26), 0.42],
+        [...hang(0.05, T - 1.3, 0.17), 0.47],
+        [...hang(0.06, T - 1.92, 0.16), 0.5],
+      ],
+      knot: [
+        [...hang(-0.1, y + 0.36, 0.3), 0.3],
+        [...hang(0.02, y, 0.44), 0.36],
+        [...hang(0.05, y - 0.32, 0.3), 0.3],
+      ],
+    };
+  }
+  /** A square of cloth folded into a triangle: its two lower edges, the roll round the neck, two sagging folds and the knot behind. */
+  function bandana(sp, D) {
+    const T = D.throat,
+      tip = D.front(0, T - 1.4),
+      w = sp.rn + 0.36,
+      sides = [1, -1].map((d) => D.plane(tip, [d * w, 0.8, 0.2], [0, 0.1, -sp.rc])),
+      roll = D.loop({ front: D.rise(T + 0.16), side: 36, back: 10, lift: 0.1 }),
+      sag = (x, y0, y1) =>
+        [-1, -0.5, 0, 0.5, 1].map((u) => [
+          ...D.front(u * x, y0 + (y1 - y0) * (1 - u * u), 0.06),
+          0.09 + 0.05 * (1 - u * u),
+        ]),
+      k = roll[roll.length >> 1];
+    return {
+      tip,
+      sides,
+      roll,
+      folds: [sag(sp.rn * 0.95, T + 0.26, T - 0.32), sag(sp.rn * 0.8, T + 0.1, T - 0.72)],
+      knot: [k[0], k[1] - 0.05, k[2] - 0.12],
+    };
+  }
+  const WING = 'M2-12C18-34 48-44 62-35C71-22 71 22 62 35C48 44 18 34 2 12Z';
+  function bowTie(sp, D) {
+    const band = D.loop({ front: D.rise(D.throat), side: 32, back: 8, lift: 0.04 }),
+      q = D.front(0, band[0][1] - 0.12, 0.2);
+    return { band, bow: [...q, 0, 0, -8] };
+  }
+  /** The part of a cape that lies on the shoulders: it closes at the throat and falls away over the arms. `ends` stop it at the top of the arm. */
+  function yoke(sp, D) {
+    const at0 = D.front(0, D.throat - 0.32),
+      sides = [1, -1].map((d) =>
+        D.plane(at0, [d * (sp.sw + 0.25), 0.7, 0.15], [d * 0.2, -1.2, -sp.rc - 0.6])
+      ),
+      ends = [1, -1].map((d) => ({
+        n: Sculpt.unit([-d, 0.35, 0]),
+        o: [d * (sp.sw + 0.55), 0.5, 0],
+      }));
+    return { sides, ends, clasp: [at0[0], at0[1] + 0.12, at0[2] + 0.14, 0, 0, -8] };
+  }
+  /** A closed outline on the page as a measure of distance, for Flat.solid. */
+  function sheet(pts) {
+    const X = pts.map((q) => q[0]),
+      Y = pts.map((q) => q[1]),
+      n = pts.length;
+    return {
+      box: [Math.min(...X), Math.min(...Y), Math.max(...X), Math.max(...Y)],
+      at(x, y, w = 0) {
+        let d = 1e9,
+          s = 1;
+        for (let i = 0, j = n - 1; i < n; j = i++) {
+          const ex = X[j] - X[i],
+            ey = Y[j] - Y[i],
+            wx = x - X[i],
+            wy = y - Y[i],
+            t = Math.max(0, Math.min(1, (wx * ex + wy * ey) / (ex * ex + ey * ey || 1))),
+            bx = wx - ex * t,
+            by = wy - ey * t;
+          d = Math.min(d, bx * bx + by * by);
+          if (y >= Y[i] === y < Y[j] && ex * wy > ey * wx === y >= Y[i]) s = -s;
+        }
+        return s * Math.sqrt(d) - w;
+      },
+    };
+  }
+  /**
+   * What goes round the neck, drawn flat. `ahead` measures the arms and hands that are nearer to us than the cloth, and `head` the head,
+   * whose shade falls on the cloth. `art` lies over the shoulders, `rear` and `cape` go behind the body.
+   */
+  function neckwear(sp, J, F, st, c, ahead, head, ink) {
+    const w = st.wear,
+      D = Figure.drape(J, F),
+      C = J.chest,
+      px = (p) => see(at(C, p[0], p[1], p[2])),
+      looks = (n) => Flat.facing(dir(C, ...n)),
+      tone = { fur: c.brand, dark: c.deep, shade: mixed(c.brand, c.deep, 0.34) },
+      boxes = [],
+      pieces = [];
+    /** The stretch of a loop that faces us, or the rest of it, as one round cord. */
+    const cord = (loop, r, rear) => {
+      const n = loop.length,
+        seen = (i) => looks(loop[(i + n) % n][4]) > -0.12;
+      let from = 0,
+        to = 0;
+      while (from > -n / 2 && seen(from - 1)) from--;
+      while (to < n / 2 && seen(to + 1)) to++;
+      if (rear) [from, to] = [to, from + n];
+      const run = Array.from({ length: to - from + 1 }, (_, i) => loop[(from + i + n) % n]);
+      if (run.length < 2) return null;
+      return {
+        t: 'T',
+        k: 0,
+        root: 0,
+        run,
+        beads: run.map((q, i) => {
+          const v = px(q);
+          return [v[0], v[1], r * S, i / (run.length - 1), v[2], q];
+        }),
+      };
+    };
+    const lay2 = (g, col = tone, light = [5, 8]) => {
+      boxes.push(g.box);
+      pieces.push(g);
+      const q = Flat.solid(g, col, { light });
+      // The head throws its shade on the cloth as it does on the chest.
+      return (
+        q.art +
+        (head
+          ? P(
+              c.deep,
+              Trace.shape(
+                (x, y) => Math.max(g.at(x, y), head.at(x - 5, y - 18)),
+                Flat.boxOf(g.box, 6)
+              ),
+              ' opacity=".24"'
+            )
+          : '')
+      );
+    };
+    const stroke = (col, wide, pts, more = '') => {
+      // A fold is a line that thins out at both ends.
+      const run = pts,
+        L1 = [],
+        L2 = [];
+      run.forEach((q, i) => {
+        const a = run[Math.max(0, i - 1)],
+          b = run[Math.min(run.length - 1, i + 1)],
+          l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1,
+          h = (wide / 2) * Math.sin((Math.PI * i) / (run.length - 1));
+        L1.push([q[0] - ((b[1] - a[1]) / l) * h, q[1] + ((b[0] - a[0]) / l) * h]);
+        L2.unshift([q[0] + ((b[1] - a[1]) / l) * h, q[1] - ((b[0] - a[0]) / l) * h]);
+      });
+      return P(
+        col,
+        Trace.through([
+          [...L1[0], 1],
+          ...L1.slice(1, -1),
+          [...L1[L1.length - 1], 1],
+          ...L2.slice(1, -1),
+        ]),
+        more
+      );
+    };
+    let art = '',
+      rear = '',
+      cape = '';
+    const behind = (loop, r) => {
+      const q = cord(loop, r, true);
+      return q ? Flat.solid(Flat.group([q], 0), tone, { light: [6, 10] }).art : '';
+    };
+    /** Cloth between a lower edge on the skin, which runs from one side to the other, and the head. */
+    const spread = (lower) => {
+      const pts = [];
+      for (const d of [1, -1]) {
+        const side = lower(d),
+          list = [];
+        for (const [p, n] of side) {
+          if (looks(n) < 0) break;
+          list.push(px(p));
+        }
+        const top = side[Math.max(0, list.length - 1)][0],
+          high = [px([top[0] * 0.94, top[1] + 0.35, top[2] * 0.9]), px([top[0] * 0.5, 1.2, 0.3])];
+        if (d > 0) pts.push(...list, ...high);
+        else pts.push(...high.reverse(), ...list.slice(1).reverse());
+      }
+      return pts;
+    };
+    if (w === 'scarf') {
+      const { high, low, knot, tail } = scarf(sp, D),
+        knit = (q) =>
+          q.beads
+            .slice(1)
+            .map((b, i) => {
+              const a = q.beads[i],
+                l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1,
+                [x, y] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2],
+                [u, v] = [(b[1] - a[1]) / l, -(b[0] - a[0]) / l],
+                h = b[2] * 0.7;
+              return stroke(
+                c.deep,
+                4.2,
+                [-1, -0.4, 0.2, 1].map((t) => [
+                  x + u * h * t + v * 5 * (1 - t * t),
+                  y + v * h * t - u * 5 * (1 - t * t),
+                ]),
+                ' opacity=".5"'
+              );
+            })
+            .join('');
+      rear = behind(high, 0.32) + behind(low, 0.32);
+      const [a, b] = [high, low].map((q) => cord(q, 0.34));
+      art += lay2(Flat.group([a], 0)) + knit(a);
+      const T = tail.map(([x, y, z, r]) => {
+          const v = px([x, y, z]);
+          return [v[0], v[1], r * S];
+        }),
+        end = T[T.length - 1],
+        up = T[T.length - 2],
+        l = Math.hypot(end[0] - up[0], end[1] - up[1]) || 1,
+        [vx, vy] = [(end[0] - up[0]) / l, (end[1] - up[1]) / l],
+        [ux, uy] = [-vy, vx],
+        W = end[2],
+        spotOn = (s, t) => [end[0] + ux * W * s + vx * t, end[1] + uy * W * s + vy * t];
+      // Soft wool at the end, then the band with its two stripes over the roots of the wool.
+      for (const s of [-0.78, -0.39, 0, 0.39, 0.78]) {
+        const [p, q] = [spotOn(s, 2), spotOn(s * 1.12, 26)];
+        art +=
+          L(c.deep, 13, 'M' + n1(p[0]) + ' ' + n1(p[1]) + 'L' + n1(q[0]) + ' ' + n1(q[1])) +
+          L(c.on, 7.5, 'M' + n1(p[0]) + ' ' + n1(p[1]) + 'L' + n1(q[0]) + ' ' + n1(q[1]));
+      }
+      const edgeOf = (s) =>
+          T.map((q, i) => {
+            const o = T[Math.min(T.length - 1, i + 1)],
+              p = T[Math.max(0, i - 1)],
+              m = Math.hypot(o[0] - p[0], o[1] - p[1]) || 1;
+            return [q[0] - ((o[1] - p[1]) / m) * q[2] * s, q[1] + ((o[0] - p[0]) / m) * q[2] * s];
+          }),
+        band = sheet([...edgeOf(-1), ...edgeOf(1).reverse()]);
+      art += lay2(band, tone, [5, 6]);
+      for (const t of [-13, -31]) {
+        const [p, m, q] = [spotOn(-0.94, t), spotOn(0, t + 4), spotOn(0.94, t)];
+        art +=
+          '<path fill="none" stroke="' +
+          c.on +
+          '" stroke-width="8" d="M' +
+          n1(p[0]) +
+          ' ' +
+          n1(p[1]) +
+          'Q' +
+          n1(m[0]) +
+          ' ' +
+          n1(m[1]) +
+          ' ' +
+          n1(q[0]) +
+          ' ' +
+          n1(q[1]) +
+          '"/>';
+      }
+      art += lay2(Flat.group([b], 0)) + knit(b);
+      const k = knot.map(([x, y, z, r]) => {
+        const v = px([x, y, z]);
+        return [v[0], v[1], r * S, 0, v[2]];
+      });
+      art +=
+        lay2(Flat.group([{ t: 'T', k: 0, root: 0, beads: k }], 0), tone, [5, 7]) +
+        stroke(
+          c.deep,
+          4,
+          k.map((q) => [q[0] - 3, q[1]]),
+          ' opacity=".5"'
+        );
+    }
+    if (w === 'bandana') {
+      const { sides, roll, folds } = bandana(sp, D),
+        cloth = sheet(
+          spread((d) =>
+            D.edge(sides[d > 0 ? 0 : 1], 0, d * 112, 12, 0.1).map((p, i) => {
+              const a = (d * 112 * i * Math.PI) / 11 / 180;
+              return [p, [Math.sin(a), 0, Math.cos(a)]];
+            })
+          )
+        );
+      rear = behind(roll, 0.17);
+      art += lay2(cloth);
+      let dots = '';
+      for (let j = -5; j <= 1; j++)
+        for (let i = -4; i <= 4; i++) {
+          const v = j * 0.36,
+            a = ((i + (j % 2 ? 0.5 : 0)) * 0.5) / sp.rc,
+            n = [Math.sin(a), 0, Math.cos(a)];
+          if (looks(n) < 0.3) continue;
+          const p = D.front(Math.sin(a) * sp.rc, v, 0.1),
+            q = px(p);
+          if (cloth.at(q[0], q[1]) < -9)
+            dots += Flat.lay(frame(C, ...p, 0, (a * 180) / Math.PI, 0), ell(0, 0, 5.6, 5.6, c.on));
+        }
+      art += folds.map((f) => stroke(c.deep, 5.5, f.map(px), ' opacity=".6"')).join('') + dots;
+      art += lay2(Flat.group([cord(roll, 0.17)], 0), tone, [4, 6]);
+    }
+    if (w === 'bow-tie') {
+      const { band, bow } = bowTie(sp, D),
+        f = frame(C, ...bow),
+        wing = Clay.flatten(WING, 6),
+        page = (x, y, z = 0) => see(at(f, x / S, y / S, z));
+      rear = behind(band, 0.12);
+      art += lay2(
+        Flat.group([cord(band, 0.12)], 0),
+        { fur: mixed(c.brand, c.deep, 0.5), dark: c.deep, shade: c.deep },
+        [3, 4]
+      );
+      for (const d of [-1, 1]) {
+        art += lay2(sheet(wing.map(([x, y]) => page(d * x, -y))), tone, [6, 12]);
+        for (const [y0, x1, y1] of [
+          [6, 38, 14],
+          [-5, 32, -10],
+        ])
+          art += stroke(
+            c.deep,
+            5,
+            [0.0, 0.33, 0.66, 1].map((t) => page(d * (12 + (x1 - 12) * t), y0 + (y1 - y0) * t)),
+            ' opacity=".7"'
+          );
+      }
+      art += lay2(
+        sheet(
+          [
+            [-13, -13],
+            [-9, -17],
+            [0, -18],
+            [9, -17],
+            [13, -13],
+            [14, 0],
+            [13, 13],
+            [9, 17],
+            [0, 18],
+            [-9, 17],
+            [-13, 13],
+            [-14, 0],
+          ].map(([x, y]) => page(x, y, 0.1))
+        ),
+        tone,
+        [4, 7]
+      );
+    }
+    if (w === 'cape') {
+      const { sides, ends, clasp } = yoke(sp, D),
+        strips = Figure.cloak(J, F, D).map((s) => s.map((q) => see(q))),
+        n = strips.length,
+        line = (s, per = 5) => {
+          const o = [];
+          for (let i = 0; i < 3; i++)
+            for (let j = i ? 1 : 0; j <= per; j++) {
+              const t = j / per,
+                [a, b, d, e] = [s[Math.max(0, i - 1)], s[i], s[i + 1], s[Math.min(3, i + 2)]];
+              o.push(
+                [0, 1].map(
+                  (k) =>
+                    0.5 *
+                    (2 * b[k] +
+                      (d[k] - a[k]) * t +
+                      (2 * a[k] - 5 * b[k] + 4 * d[k] - e[k]) * t * t +
+                      (3 * b[k] - a[k] - 3 * d[k] + e[k]) * t * t * t)
+                )
+              );
+            }
+          return o;
+        },
+        // From in front we look at the lining.
+        inner =
+          Flat.facing(dir(C, 0, 0, 1)) > 0.45
+            ? {
+                fur: mixed(c.brand, c.deep, 0.24),
+                dark: c.deep,
+                shade: mixed(c.brand, c.deep, 0.62),
+              }
+            : tone,
+        // In a few breadths, so that cloth that folds over itself leaves no hole.
+        runs = strips.map((s) => line(s)),
+        step = (n - 1) / 4,
+        parts = [0, 1, 2, 3]
+          .map((e) => e * step)
+          .map((i) =>
+            sheet([
+              ...runs[i],
+              ...strips.slice(i + 1, i + step).map((s) => s[3]),
+              ...runs[i + step].slice().reverse(),
+              ...strips
+                .slice(i + 1, i + step)
+                .reverse()
+                .map((s) => s[0]),
+            ])
+          ),
+        g = {
+          box: [0, 1, 2, 3].map((k) =>
+            (k < 2 ? Math.min : Math.max)(...parts.map((e) => e.box[k]))
+          ),
+          at: (x, y, w = 0) => parts.reduce((d, e) => Math.min(d, e.at(x, y)), 1e9) - w,
+        };
+      boxes.push(g.box);
+      cape = Flat.solid(g, inner, { light: [8, 12] }).art;
+      for (const u of [0.13, 0.33, 0.54, 0.7, 0.9])
+        cape += stroke(c.deep, 9, runs[Math.round(u * (n - 1))].slice(3), ' opacity=".75"');
+      const cloth = sheet(
+        spread((d) =>
+          D.edge(sides[d > 0 ? 0 : 1], 0, d * 112, 14, 0.1).map((p, i) => {
+            const a = (d * 112 * i * Math.PI) / 13 / 180,
+              e = ends[d > 0 ? 0 : 1],
+              over = (p[0] - e.o[0]) * e.n[0] + (p[1] - e.o[1]) * e.n[1];
+            return [p, over < 0 ? [0, 0, -1] : [Math.sin(a), 0, Math.cos(a)]];
+          })
+        )
+      );
+      art += lay2(cloth);
+      const o = px([clasp[0], clasp[1], clasp[2]]);
+      art +=
+        ell(o[0], o[1], 17, 17, c.deep) +
+        ell(o[0], o[1], 12, 12, '#ffcb57') +
+        ell(o[0] - 3.5, o[1] - 4, 4, 3.4, '#fff0c2');
+    }
+    if (ahead && pieces.length) {
+      // An arm in front of the cloth is cut out of it, outline and all, and the outline is drawn again along the cut, for the arm has
+      // none where it was drawn as one with the chest.
+      const all = (x, y) => pieces.reduce((d, g) => Math.min(d, g.at(x, y)), 1e9),
+        box = Flat.boxOf(
+          [0, 1, 2, 3].map((k) => (k < 2 ? Math.min : Math.max)(...pieces.map((g) => g.box[k]))),
+          30
+        ),
+        hole = Trace.shape((x, y) => ahead.at(x, y - Flat.DROP, Flat.EDGE - 0.8), box),
+        line = Trace.shape(
+          (x, y) =>
+            Math.max(ahead.at(x, y - Flat.DROP, Flat.EDGE), 0.6 - ahead.at(x, y, 0), all(x, y) - 7),
+          box
+        ),
+        id = 'fauna-worn' + st.tag;
+      if (hole)
+        art =
+          '<clipPath id="' +
+          id +
+          '"><path clip-rule="evenodd" d="M' +
+          [
+            n1(box.x0) + ' ' + n1(box.y0),
+            n1(box.x1) + ' ' + n1(box.y0),
+            n1(box.x1) + ' ' + n1(box.y1),
+            n1(box.x0) + ' ' + n1(box.y1),
+          ].join('L') +
+          'Z' +
+          hole +
+          '"/></clipPath><g clip-path="url(#' +
+          id +
+          ')">' +
+          art +
+          '</g>' +
+          P(ink, line);
+    }
+    return { art, rear, cape, boxes };
+  }
 
   // ── things to wear ─────────────────────────────────────────────────────────
   const eyesOf = (sp, face, soft = 0.45, lift = 0.1) =>
@@ -6044,7 +8515,154 @@ const Things = (() => {
     }
     return { back, art };
   }
+  /**
+   * Tako's headset: the same band, cups and microphone arm as in 3D, seen from where the drawing is seen. What the head hides goes in
+   * `back`, so the band runs round behind a turned head and never over the face.
+   */
+  function headset(sp, J, face, c, mic) {
+    const H = J.head,
+      lit = [0, 1, 2].map((i) => H[i * 3 + 1] * Math.sin(0.1222) + H[i * 3 + 2] * Math.cos(0.1222)),
+      /** Is there any head between this point and us? */
+      hidden = (p) =>
+        sp.skull.some(([x, y, z, a, b, e]) => {
+          const o = [(p[0] - x) / a, (p[1] - y) / b, (p[2] - z) / e],
+            v = [lit[0] / a, lit[1] / b, lit[2] / e],
+            A = v[0] ** 2 + v[1] ** 2 + v[2] ** 2,
+            B = o[0] * v[0] + o[1] * v[1] + o[2] * v[2],
+            D = B * B - A * (o[0] ** 2 + o[1] ** 2 + o[2] ** 2 - 1);
+          return D > 0 && -B + Math.sqrt(D) > 0;
+        }),
+      path = (list) => {
+        const q = list.map((p) => see(at(H, ...p))),
+          m = (a, b) => n1((a[0] + b[0]) / 2) + ' ' + n1((a[1] + b[1]) / 2),
+          n = q.length - 1;
+        return (
+          'M' +
+          n1(q[0][0]) +
+          ' ' +
+          n1(q[0][1]) +
+          q
+            .slice(1, n)
+            .map(
+              (v, i) =>
+                'Q' +
+                n1(v[0]) +
+                ' ' +
+                n1(v[1]) +
+                ' ' +
+                (i === n - 2 ? n1(q[n][0]) + ' ' + n1(q[n][1]) : m(v, q[i + 2]))
+            )
+            .join('')
+        );
+      },
+      /** The stretches of a line that are in front of the head, each going on a little way past the edge. */
+      seen = (list) => {
+        const runs = [];
+        list.forEach((p, i) => {
+          if (!hidden(p))
+            (runs.length && runs[runs.length - 1][1] === i - 1
+              ? runs[runs.length - 1]
+              : (runs.push([i, i]), runs[runs.length - 1]))[1] = i;
+        });
+        return runs
+          .map(([a, b]) => list.slice(Math.max(0, a - 1), b + 2))
+          .filter((l) => l.length > 2);
+      };
+    const band = Array.from({ length: 45 }, (_, i) => {
+        const a = ((-88 + i * 4) * Math.PI) / 180;
+        return Kit.out(sp, [0, -0.1, 0.3], [Math.sin(a), Math.cos(a), 0], 0.16);
+      }),
+      strap = (list) => {
+        const d = path(list);
+        return L(c.deep, 23, d) + L(c.brand, 14, d);
+      };
+    let back = strap(band),
+      art = seen(band).map(strap).join('');
+    /** A drum along the line from one ear to the other, between x0 and x1 out from the head. */
+    const drum = (o, d, x0, x1, r, col, w = 9, line = c.deep) => {
+      const f = frame(frame(H, o[0], o[1], o[2], 0, d * -10, 0), 0, 0, 0),
+        pts = [x0, x1]
+          .flatMap((x) =>
+            Array.from({ length: 22 }, (_, i) => {
+              const a = (i / 22) * 6.2832,
+                k = x === x1 && x1 - x0 > 0.2 ? r * 0.9 : r;
+              return see(at(f, d * x, Math.cos(a) * k, Math.sin(a) * k));
+            })
+          )
+          .sort((a, b) => a[0] - b[0] || a[1] - b[1]),
+        half = (l) =>
+          l
+            .reduce((h, p) => {
+              while (
+                h.length > 1 &&
+                (h[h.length - 1][0] - h[h.length - 2][0]) * (p[1] - h[h.length - 2][1]) -
+                  (h[h.length - 1][1] - h[h.length - 2][1]) * (p[0] - h[h.length - 2][0]) <=
+                  0
+              )
+                h.pop();
+              h.push(p);
+              return h;
+            }, [])
+            .slice(0, -1),
+        way =
+          'M' +
+          [...half(pts), ...half([...pts].reverse())]
+            .map((p) => n1(p[0]) + ' ' + n1(p[1]))
+            .join('L') +
+          'Z';
+      return (
+        (w
+          ? '<path fill="' +
+            line +
+            '" stroke="' +
+            line +
+            '" stroke-width="' +
+            w +
+            '" stroke-linejoin="round" d="' +
+            way +
+            '"/>'
+          : '') + P(col, way)
+      );
+    };
+    for (const d of [-1, 1]) {
+      const o = Kit.out(sp, [0, -0.15, 0.3], [d, -0.04, 0], 0.16),
+        near = Flat.facing(Sculpt.dir(H, d, 0, 0)),
+        pad = drum(o, d, -0.26, 0.22, 0.86, '#2b3150', 7, INK),
+        shell =
+          drum(o, d, 0.2, 0.56, 0.84, c.brand) +
+          (near > 0 ? drum(o, d, 0.56, 0.58, 0.46, c.lit, 0) : ''),
+        cup = near >= 0 ? pad + shell : shell + pad;
+      if (near < -0.3) back += cup;
+      else art += cup;
+    }
+    if (mic) {
+      const b = Kit.boom(sp, face),
+        list = Array.from({ length: 33 }, (_, i) => {
+          const u = i / 4,
+            k = Math.min(7, u | 0);
+          return b[k].map((v, j) => v + (b[k + 1][j] - v) * (u - k));
+        }),
+        arm = (l) => {
+          const d = path(l);
+          return L(c.deep, 12, d) + L(c.lit, 5.5, d);
+        },
+        tip = see(at(H, ...b[8]));
+      if (list.some(hidden)) back += arm(list);
+      art +=
+        seen(list).map(arm).join('') +
+        ell(tip[0], tip[1], 16, 12, c.deep) +
+        ell(tip[0], tip[1], 11.5, 7.8, c.brand) +
+        ell(tip[0] - 3, tip[1] - 2.5, 5, 2.6, c.lit);
+    }
+    return { back, art };
+  }
   return {
+    scarf,
+    bandana,
+    bowTie,
+    yoke,
+    neckwear,
+    WING,
     ell,
     box,
     g,
@@ -6055,13 +8673,13 @@ const Things = (() => {
     tones,
     HELD,
     BOTH,
-    tips,
     glasses,
     HATS,
     headphones,
     crown,
     HEART,
     SPARK,
+    headset,
   };
 })();
 
@@ -6802,12 +9420,15 @@ const Draw = (() => {
       H = R * (e.cat ? 1.02 : 1.08),
       d = i ? 1 : -1,
       kind = pick(mood.eye, i, 'open'),
+      special = kind === 'heart' || kind === 'star',
       [lift, bt] = browOf(mood.brow, i),
       f = (v) => n1(v * R);
     // A brow is a tapered stroke with weight at its inner end.
     const by = -(sp.brow + lift * 0.62) * S * 0.98 - 3,
       a = (-bt * d * Math.PI) / 180,
-      w = S * 0.33,
+      // Without fur, ears or a nose, brows have more to say.
+      big = sp.tako ? 1.4 : 1.1,
+      w = S * 0.33 * big,
       turnB = (x, y) => [x * Math.cos(a) - y * Math.sin(a), by + x * Math.sin(a) + y * Math.cos(a)],
       at2 = (x, y) => turnB(x, y).map(n1).join(' '),
       brow = P(
@@ -6815,7 +9436,7 @@ const Draw = (() => {
         'M' +
           at2(-w, 4) +
           'Q' +
-          at2(-w * 0.12, -14) +
+          at2(-w * 0.12, -14 * big) +
           ' ' +
           at2(w, 4) +
           'Q' +
@@ -6825,18 +9446,34 @@ const Draw = (() => {
           'Z',
         ' stroke="' + c.brow + '" stroke-width="3.4" stroke-linejoin="round"'
       );
-    const lash = (dd, k = 1) => L(c.lash, 8.5 * k, dd);
+    const lash = (dd, k = 1) => L(c.lash, 8.5 * k, dd),
+      // A shut lid is a bow: full in the middle and fine at both ends.
+      bow = (y, dip) =>
+        P(
+          c.lash,
+          'M' +
+            f(-0.8) +
+            ' ' +
+            f(y) +
+            'Q0 ' +
+            f(dip - 0.12) +
+            ' ' +
+            f(0.8) +
+            ' ' +
+            f(y) +
+            'Q0 ' +
+            f(dip + 0.24) +
+            ' ' +
+            f(-0.8) +
+            ' ' +
+            f(y) +
+            'Z',
+          ' stroke="' + c.lash + '" stroke-width="3.2" stroke-linejoin="round"'
+        );
     // A closed eye behind a hand leaves nothing to see, not even the end of its line.
     if (veiled && (['arc', 'shut', 'squeeze'].includes(kind) || st.blink >= 1)) return brow;
-    if (kind === 'arc' || st.blink >= 1)
-      return (
-        brow + lash('M' + f(-0.72) + ' ' + f(0.2) + 'Q0 ' + f(-0.78) + ' ' + f(0.72) + ' ' + f(0.2))
-      );
-    if (kind === 'shut')
-      return (
-        brow +
-        lash('M' + f(-0.72) + ' ' + f(-0.08) + 'Q0 ' + f(0.62) + ' ' + f(0.72) + ' ' + f(-0.08))
-      );
+    if (kind === 'arc' || st.blink >= 1) return brow + bow(0.26, -0.86);
+    if (kind === 'shut') return brow + bow(-0.12, 0.66);
     if (kind === 'squeeze')
       return (
         brow +
@@ -6877,7 +9514,7 @@ const Draw = (() => {
       );
     else if (e.cat)
       ball =
-        ell(0, 0, R * 0.36 * (mood.iris || 1) * (st.wideEyes ? 1.35 : 1), R * 0.72, '#14162a') +
+        ell(0, 0, R * 0.36 * (mood.slit || 1), R * 0.72, '#14162a') +
         ell(-R * 0.26, -R * 0.34, R * 0.2, R * 0.22, WHITE) +
         ell(R * 0.24, R * 0.3, R * 0.09, R * 0.09, WHITE);
     else
@@ -6930,19 +9567,23 @@ const Draw = (() => {
         const u = x / X;
         return yu + t * u - arch * 0.25 * (1 - u * u);
       },
+      // A cheek is round: it stands highest under the middle of the eye.
       curveL = (x) => {
-        const u = x / X;
-        return yl + H * 0.22 - H * 0.28 * (1 - u * u);
+        const u = x / R;
+        return yl + H * (0.05 - 0.2 * (1 - u * u));
+      },
+      // Corners where a lid meets the rim are rounded off, or white points would be left there.
+      soft = (p, q, n) => {
+        const h = Math.max(0, n - Math.abs(p - q)) / n;
+        return Math.max(p, q) + h * h * n * 0.25;
       };
     const hole =
       up > 0.02 || low > 0.02
         ? Trace.shape(
-            (x, y) =>
-              Math.max(
-                oval.at(x, y),
-                up > 0.02 ? (curveU(x) - y) * 0.95 : -99,
-                low > 0.02 ? (y - curveL(x)) * 0.95 : -99
-              ),
+            (x, y) => {
+              const p = up > 0.02 ? soft(oval.at(x, y), (curveU(x) - y) * 0.95, 9) : oval.at(x, y);
+              return low > 0.02 ? soft(p, (y - curveL(x)) * 0.9, 12) : p;
+            },
             { x0: -R - 6, y0: -H - 6, x1: R + 6, y1: H + 6 },
             { cell: 4 }
           )
@@ -6961,21 +9602,41 @@ const Draw = (() => {
           ' 0 1 1 ' +
           n1(-R) +
           ' 0Z';
-    // The line of the upper lid follows the opening and runs past it a little at the outside.
-    let lid;
-    if (up > 0.12) {
-      // Where the lid is higher than the eye the line keeps to the rim, and it stops before it runs down the side.
-      const q = [];
-      for (let i = 0; i <= 16; i++) {
-        const x = (-1 + i / 8) * R * 0.985,
-          top = -H * Math.sqrt(1 - (x / R) ** 2),
-          y = curveU(x);
-        if (y > -top) continue;
-        if (y < top && top > -H * 0.62) continue;
-        q.push([x, Math.max(top, y)]);
+    /** Where a lid runs across the eye, from rim to rim. An upper lid that stands higher than the eye keeps to the rim, and turns onto it softly. */
+    const along = (curve, way) => {
+      const on = [];
+      for (let i = 0; i <= 32; i++) {
+        const x = (-1 + i / 16) * R * 0.995,
+          rim = H * Math.sqrt(Math.max(0, 1 - (x / R) ** 2)),
+          y = curve(x);
+        if (y > rim || (y < -rim && (way > 0 || Math.abs(x) > R * 0.86))) continue;
+        on.push([x, way < 0 ? soft(-rim, y, 14) : y]);
       }
-      lid = Trace.through(q, true);
-    }
+      return on;
+    };
+    /** The edge of a lid: thickest in the middle and nothing just past the corners of the eye. */
+    const edge = (curve, w, way, ink) => {
+      const on = along(curve, way);
+      if (on.length < 5) return '';
+      const over = ([x, y], [u, v]) => {
+          const l = Math.hypot(x - u, y - v) || 1;
+          return [x + ((x - u) / l) * 4, y + ((y - v) / l) * 4];
+        },
+        all = [over(on[0], on[1]), ...on, over(on[on.length - 1], on[on.length - 2])],
+        n = all.length - 1,
+        th = (i) => Math.max(0, Math.sin((Math.PI * i) / n)) ** 0.55;
+      return P(
+        ink,
+        'M' +
+          all.map(([x, y], i) => n1(x) + ' ' + n1(y + way * w * th(i))).join('L') +
+          'L' +
+          all
+            .map(([x, y], i) => n1(x) + ' ' + n1(y - way * 2.2 * th(i)))
+            .reverse()
+            .join('L') +
+          'Z'
+      );
+    };
     const inner =
       ell(0, 0, R + 1, H + 1, white) +
       P(
@@ -6983,13 +9644,13 @@ const Draw = (() => {
         'M' +
           n1(-R * 1.1) +
           ' ' +
-          n1(up > 0.12 ? yu + 9 : -H * 0.2) +
+          n1(up > 0.02 ? yu + 9 : -H * 0.2) +
           'Q0 ' +
-          n1(up > 0.12 ? yu + 4 : -H * 0.98) +
+          n1(up > 0.02 ? yu + 4 : -H * 0.98) +
           ' ' +
           n1(R * 1.1) +
           ' ' +
-          n1(up > 0.12 ? yu + 9 : -H * 0.2) +
+          n1(up > 0.02 ? yu + 9 : -H * 0.2) +
           'V' +
           n1(-H * 1.3) +
           'H' +
@@ -7006,6 +9667,26 @@ const Draw = (() => {
       ' ' +
       n1(H * reach * 0.92) +
       '">' +
+      // The lid is a little lighter than what is round the eye, so it reads as a lid and not as a bite out of the eye.
+      (up > 0.12 && !special
+        ? P(
+            c.lid,
+            'M' +
+              n1(-R - 1.5) +
+              ' 0A' +
+              n1(R + 1.5) +
+              ' ' +
+              n1(H + 1.5) +
+              ' 0 0 1 ' +
+              n1(R + 1.5) +
+              ' 0L' +
+              along(curveU, -1)
+                .reverse()
+                .map((q) => q.map(n1).join(' '))
+                .join('L') +
+              'Z'
+          )
+        : '') +
       (e.cat ? L(c.line, 7, hole) : '') +
       '<clipPath id="' +
       id +
@@ -7017,7 +9698,8 @@ const Draw = (() => {
       inner +
       '</g>' +
       // Wide open, the lash is a crescent on the rim that thins out at both sides.
-      (up > 0.12 ? L(c.line, 7.5, lid) : P(c.line, crescent(R, H, 6.5))) +
+      (up > 0.02 ? edge(curveU, 9.5, -1, c.line) : P(c.line, crescent(R, H, 6.5))) +
+      (low > 0.02 ? edge(curveL, 3.6, 1, Things.mixed(c.line, c.lid, 0.35)) : '') +
       '</g></g>'
     );
   }
@@ -7081,61 +9763,114 @@ const Draw = (() => {
           [0, h],
           [-w * 0.62, h * 0.42],
         ])
-      ) + ell(-w * 0.26, -h * 0.56, w * 0.38, h * 0.2, '#7a7188')
+      ) + ell(-w * 0.26, -h * 0.56, w * 0.38, h * 0.2, n.lit || '#7a7188')
     );
   }
   // Mouths, 62 px wide at their natural size. `open` holds a mouth to look into, `line` a lip.
   const MOUTH = {
     smile: { line: 'M-29-5Q0 24 29-5' },
+    calm: { line: 'M-19-1Q0 14 19-1' },
+    beam: { line: 'M-35-10Q0 36 35-10' },
     smirk: { line: 'M-26 2Q4 20 29-10' },
-    hmm: { line: 'M-20 6Q0-2 22 2' },
-    flat: { line: 'M-20 4Q0 8 20 4' },
-    press: { line: 'M-24 8Q0-1 24 8' },
+    quirk: { line: 'M-19 5Q8 14 27-8' },
+    firm: { line: 'M-25 6Q-4 1 14 3Q24 4 28-5' },
+    skew: { line: 'M-25 11Q-2 9 25-3' },
+    sheepish: { line: 'M-27 0Q-17 13-3 6Q11-1 17 2Q25 6 30-8' },
+    flat: { line: 'M-23 5Q0 4 23 6' },
+    tip: { line: 'M-22 2Q2 12 24 1', tip: 9 },
     tiny: { line: 'M-13 2Q0 12 13 2' },
-    frown: { line: 'M-24 14Q0-9 24 14' },
+    frown: { line: 'M-20 11Q0-9 20 11' },
+    scowl: { line: 'M-26 10Q0-18 26 10' },
     wobble: { line: 'M-26 8Q-18-4-9 5T9 5T26 4' },
     grin: {
       open: 'M-33-8Q0 6 33-8Q32 29 0 31Q-32 29-33-8Z',
       tongue: [0, 28, 20, 13],
       teeth: 'M-27-4Q0 7 27-4L24 4Q0 14-24 4Z',
     },
+    dreamy: { open: 'M-25-5Q0 6 25-5Q23 20 0 21Q-23 20-25-5Z', tongue: [0, 21, 15, 10] },
     laugh: {
       open: 'M-38-12Q0 2 38-12Q40 41 0 44Q-40 41-38-12Z',
       tongue: [0, 38, 25, 18],
       teeth: 'M-32-7Q0 5 32-7L30 4Q0 16-30 4Z',
     },
+    roar: {
+      open: 'M-43-15Q0 2 43-15Q47 51 0 54Q-47 51-43-15Z',
+      tongue: [0, 47, 29, 22],
+      teeth: 'M-37-10Q0 4 37-10L34 4Q0 17-34 4Z',
+    },
+    wow: {
+      open: 'M-32-11Q0 1 32-11Q41 20 25 39Q14 50 0 50Q-14 50-25 39Q-41 20-32-11Z',
+      tongue: [0, 45, 23, 16],
+      teeth: 'M-27-7Q0 4 27-7L27 3Q0 13-27 3Z',
+    },
     o: { open: 'M0-13C15-13 17 24 0 25C-17 24-15-13 0-13Z' },
+    slack: { open: 'M-15 1Q0-5 15 1Q12 15 0 15Q-12 15-15 1Z' },
     gasp: { open: 'M0-15C28-15 27 39 0 41C-27 39-28-15 0-15Z', tongue: [0, 38, 17, 12] },
-    yawn: { open: 'M0-18C33-18 34 46 0 48C-34 46-33-18 0-18Z', tongue: [0, 43, 21, 16] },
+    yawn: {
+      open: 'M0-19C22-19 33-4 35 20C37 48 22 64 0 64C-22 64-37 48-35 20C-33-4-22-19 0-19Z',
+      tongue: [0, 57, 25, 19],
+    },
     tongue: { line: 'M-30-6Q0 20 30-6', out: 1 },
   };
   // A cat smiles in two curves that meet under the nose. `top` is where the line from the nose ends.
   const CAT = {
     smile: { line: 'M-29-9Q-15 13 0-4Q15 13 29-9', top: -4 },
+    calm: { line: 'M-20-6Q-10 8 0-4Q10 8 20-6', top: -4 },
+    beam: { line: 'M-35-14Q-18 20 0-3Q18 20 35-14', top: -3 },
     smirk: { line: 'M-25-3Q-13 10 0-4Q15 14 31-13', top: -4 },
+    quirk: { line: 'M-19 0Q-10 8 0-3Q15 14 29-10', top: -3 },
+    tip: { line: 'M-22-5Q-11 9 0-3Q11 9 22-5', top: -3, tip: 11 },
     tiny: { line: 'M-15-4Q-7 6 0-3Q7 6 15-4', top: -3 },
     tongue: { line: 'M-29-9Q-15 13 0-4Q15 13 29-9', out: 1, top: -4 },
-    hmm: { line: 'M-20 6Q0-2 22 2', top: 1 },
-    flat: { line: 'M-20 4Q0 8 20 4', top: 6 },
-    press: { line: 'M-24 8Q0-1 24 8', top: 3 },
-    frown: { line: 'M-24 14Q0-9 24 14', top: 2 },
-    wobble: { line: 'M-26 8Q-18-4-9 5T9 5T26 4', top: 3 },
+  };
+  /** How far an open mouth reaches, in its own pixels: 0 for its half width, 1 for its depth. */
+  const reach = (M, way) =>
+    Math.max(...(M.open.match(/-?\d+/g) || []).map(Number).filter((v, i) => i % 2 === way));
+  /**
+   * The head as this face and this turn shape it. The chin drops with an open mouth, so there is always fur below the lip,
+   * and a snout swings further out than the rest of a turned head, or a long face would slide about like a mask.
+   */
+  function headOf(sp, J, st) {
+    const M = st.hush ? {} : said(sp, st),
+      [, jy, jz, ja, jb, jc] = sp.skull[sp.skull.length - 1],
+      far = Math.abs(J.head[6]) * (sp.snout || 0),
+      w = sp.mouth.w / 33,
+      drop = M.open ? Math.max(0, jy - jb + 0.36 - (sp.mouth.y - reach(M, 1) * w)) : 0,
+      facial =
+        drop > 0.02
+          ? [
+              ...sp.skull,
+              [
+                0,
+                jy - drop,
+                jz - 0.1 * jc,
+                Math.max(Math.min(ja, 1.6) * 0.92, reach(M, 0) * w + 0.32),
+                jb,
+                jc * 0.9,
+              ],
+            ]
+          : sp.skull,
+      skull = far
+        ? facial.map((e) =>
+            e[2] > 1.2 ? [e[0], e[1], e[2] + (far * Math.min(jz, e[2])) / jz, ...e.slice(3)] : e
+          )
+        : facial;
+    return { ...sp, skull, facial, far, muzzle: jy, drop, chin: jy - jb, gape: ja };
+  }
+  /** The mouth of this moment. Someone who talks with a closed mouth opens it to do so. */
+  const said = (sp, st) => {
+    const M = mouthOf(sp, st.mouth);
+    return M.line && st.motion.talk
+      ? MOUTH[/smi|smirk|beam|calm|quirk|tongue|firm|sheep/.test(st.mouth) ? 'grin' : 'o']
+      : M;
   };
   const mouthOf = (sp, name) => (sp.mouth.cat && CAT[name]) || MOUTH[name] || MOUTH.smile;
   function mouthArt(sp, st, c, m) {
     if (st.hush) return ''; // out of sight behind an edge
-    const M = mouthOf(sp, st.mouth),
+    const M = said(sp, st),
       k = (sp.mouth.w * S) / 33,
       s = (d) => g('scale(' + k.toFixed(3) + ')', d);
     let art = '';
-    // A wide mouth gives a little where the chin is close.
-    const [, cy, , , cb] = sp.skull[sp.skull.length - 1],
-      deep = M.open
-        ? Math.max(...(M.open.match(/-?\d+/g) || []).map(Number).filter((v, i) => i % 2))
-        : 0,
-      fit = M.open
-        ? Math.max(0.84, Math.min(1, ((sp.mouth.y - (cy - cb) - 0.12) * S) / (deep * k)))
-        : 1;
     if (M.open) {
       const id = 'fauna-mouth' + st.tag;
       art =
@@ -7154,26 +9889,30 @@ const Draw = (() => {
           : '') +
         (M.teeth ? P(WHITE, M.teeth) : '') +
         '</g>' +
-        L(c.lip, 6 / k, M.open);
-      if (fit < 1) art = g('scale(1 ' + fit.toFixed(3) + ')', art);
+        L(c.rim, 5.4 / k, M.open);
     } else
       art =
         (M.out
-          ? P('#ef7f86', 'M-12 4Q0 9 14 3Q17 32 2 33Q-13 32-12 4Z') + L('#cf5a66', 3 / k, 'M1 9V21')
-          : '') + L(c.lip, 7 / k, M.line);
-    const stem =
-      sp.nose.kind === 'koala' || sp.nose.kind === 'none'
-        ? ''
-        : L(
-            c.lip,
-            5.5 / k,
-            sp.mouth.cat
-              ? 'M0-21V' + (M.open ? -5 : M.top)
-              : 'M0-' +
-                  n1(((sp.nose.y - sp.mouth.y - sp.nose.h * 0.8) * S) / k) +
-                  'V' +
-                  (M.open ? -3 : M.line ? 5 : 0)
-          );
+          ? P('#ef7f86', 'M-14 4Q0 9 16 3Q20 34 2 36Q-16 34-14 4Z') + L('#cf5a66', 3 / k, 'M1 9V23')
+          : '') +
+        (M.tip
+          ? g(
+              'translate(' + M.tip + ' 0)',
+              P('#ef7f86', 'M-11 4Q1 7 12 0Q16 21 3 24Q-11 24-11 4Z') +
+                L('#cf5a66', 2.8 / k, 'M2 8V15')
+            )
+          : '') +
+        L(c.lip, 7 / k, M.line);
+    // The line under the nose ends on the lip, wherever that is, and there is none where the two nearly touch.
+    const mid = Clay.flatten(M.open || M.line, 8).filter(
+        ([x], i, all) => Math.abs(x) < 1 + Math.min(...all.map((q) => Math.abs(q[0])))
+      ),
+      lip = M.top ?? Math.min(...mid.map((q) => q[1])),
+      from = (-(sp.nose.y - sp.mouth.y - sp.nose.h * (sp.mouth.cat ? 0.6 : 0.8)) * S) / k,
+      stem =
+        sp.nose.kind === 'koala' || sp.nose.kind === 'none' || lip - from < 5
+          ? ''
+          : L(c.lip, 5.5 / k, 'M0 ' + n1(from) + 'V' + n1(lip));
     return s(stem + '<g>' + m.mouth + art + '</g>');
   }
 
@@ -7187,8 +9926,20 @@ const Draw = (() => {
       shade: sp.shade,
       light: sp.light,
     };
-    if (key === 'paw' && sp.paw)
-      return { ...base, fur: sp.paw, shade: shadeOf(sp.paw, 0.8), light: sp.fur };
+    // Lines on a paw nearly as dark as the ink are drawn lighter instead, or no finger could be counted.
+    if (key === 'paw')
+      return sp.paw
+        ? {
+            ...base,
+            fur: sp.paw,
+            shade: shadeOf(sp.paw, 0.8),
+            light: sp.fur,
+            line:
+              Things.bright(sp.paw) < 0.27
+                ? Things.mixed(sp.paw, sp.fur, 0.6)
+                : shadeOf(sp.dark, 0.72),
+          }
+        : { ...base, line: base.dark };
     if (key === 'ear' && sp.earFur)
       return { ...base, fur: sp.earFur, shade: shadeOf(sp.earFur, 0.86) };
     if (key === 'ear' && sp.ears.rim)
@@ -7216,14 +9967,94 @@ const Draw = (() => {
       lid: brand,
     };
   }
+  /**
+   * The fingers and the thumb over a hand that is already drawn as the end of its arm. Each has an outline that fades out
+   * towards its root, so the lines start at the notch between two fingers. What the palm hides is left out.
+   */
+  function digits(parts, C, line, always) {
+    const [palm, ...list] = parts,
+      deep = palm.t === 'E' ? see(palm.f.slice(9))[2] : 0,
+      way = (s) => {
+        const b = dist2({ ...s, p: s.p.slice(-3) }).beads;
+        return b.reduce((a, q) => a + q[4], 0) / b.length;
+      };
+    const light = line !== C.dark,
+      seen = list
+        .filter((s) => !s.hid)
+        .map((s) => ({ s, z: way(s) }))
+        .map((q) =>
+          always || q.z > deep - 0.02 || !q.s.ridge ? q : { s: { ...q.s, p: q.s.ridge }, z: q.z }
+        )
+        .sort((a, b) => a.z - b.z),
+      // A light line belongs between two fingers only. The outside of a dark hand keeps the ink of the animal, in one piece.
+      all =
+        light && always
+          ? group(
+              seen.map(({ s }) => ({ ...s, root: 1 })),
+              0
+            )
+          : null;
+    return (
+      (all
+        ? P(
+            C.dark,
+            Trace.shape((x, y) => all.at(x, y - 0.9, 4.6), boxOf(all.box, 10))
+          )
+        : '') +
+      seen
+        .map(({ s }) => {
+          const q = group([{ ...s, root: 1 }], 0),
+            box = boxOf(q.box, 10),
+            rest = light
+              ? group(
+                  parts.filter((o) => o !== s && o.p !== s.p),
+                  0
+                )
+              : null,
+            ink = (w, on) =>
+              P(
+                line,
+                Trace.shape(
+                  (x, y) => {
+                    const d = q.at(x, y - 0.9, w);
+                    return on && d < 3 ? Math.max(d, on.at(x, y) + 1) : d;
+                  },
+                  box,
+                  { least: 40 }
+                )
+              );
+          // Specks are left out.
+          return (
+            (rest ? ink(3.3, rest) : ink(always ? 4.4 : 3.5)) +
+            P(
+              C.shade,
+              Trace.shape((x, y) => q.at(x, y), box)
+            ) +
+            P(
+              C.fur,
+              Trace.shape(
+                (x, y) => Math.max(q.at(x, y, -0.3, 'skin'), q.at(x + 2.4, y + 4.6, 0, true)),
+                box
+              )
+            )
+          );
+        })
+        .join('')
+    );
+  }
   const poly = (list) => 'M' + list.map((q) => n1(q[0]) + ' ' + n1(q[1])).join('L');
 
   function figure(J, st, dark, c) {
+    J = { ...J, sp: headOf(J.sp, J, st), st };
     const { sp } = J,
       F = Figure.build(J, st.prop !== 'none' ? st.prop : ''),
       C = colours(sp, 'fur', dark),
       PAW = colours(sp, 'paw', dark),
-      m = st.motion,
+      // An animal that hops moves both hind legs together.
+      m =
+        J.P.hop && st.motion.leg
+          ? { ...st.motion, leg: [st.motion.leg[0], st.motion.leg[0]], arm: [null, null] }
+          : st.motion,
       face = Flat.faceOf(sp, J),
       all = [];
     const keep = (q) => (all.push(q.box), q),
@@ -7231,40 +10062,98 @@ const Draw = (() => {
       depth = (p) => see(p)[2];
     const moved = (anim, art) => (anim ? '<g>' + anim + art + '</g>' : art);
     const cc = {
-      line: C.dark === sp.rim ? sp.dark : sp.line,
-      lid: sp.lid || sp.fur,
+      line: Things.mixed(C.dark === sp.rim ? sp.dark : sp.line, INK, 0.5),
+      lid: sp.eye.lid
+        ? Things.mixed(sp.eye.lid, '#ffffff', 0.1)
+        : Things.mixed(sp.fur, sp.light, 0.3),
       brow: sp.pale || sp.dark,
       lash: sp.pale || C.dark,
+      rim: sp.lip || (sp.pale && sp.mouth.cat ? Things.mixed(sp.pale, sp.fur, 0.45) : INK),
       lip: sp.lip || (sp.pale && sp.mouth.cat ? sp.pale : INK),
     };
+
+    /** The spots on one part that face us, kept inside its outline. */
+    const coat = Figure.dapple(J, F),
+      dabs = (on, i, g, ok = () => true) =>
+        coat
+          .filter((q) => q.on === on && q.i === i && toCam(q.n) > 0.3 && ok(q))
+          .map((q) => {
+            const o = see(q.p),
+              u = Sculpt.unit(Sculpt.cross(q.n, [0.3, 1, 0.2])),
+              v = Sculpt.cross(q.n, u);
+            if (g.at(o[0], o[1]) > -q.r * S * 0.55 - 3) return '';
+            return P(
+              sp.spots.c,
+              Trace.through(
+                Array.from({ length: 12 }, (_, k) => {
+                  const a = k * 0.5236,
+                    r = Figure.blot(q.r, a, q.turn);
+                  let [x, y] = see(Rig.add(Rig.add(q.p, u, r * Math.cos(a)), v, r * Math.sin(a)));
+                  for (let n = 0; n < 6 && g.at(x, y) > -3; n++)
+                    [x, y] = [o[0] + (x - o[0]) * 0.86, o[1] + (y - o[1]) * 0.86];
+                  return [x, y];
+                })
+              )
+            );
+          })
+          .join('');
+
+    // Fur that darkens towards a hand, a foot or the end of a tail does so in two steps, each with a slow wave in its edge. `far` says how
+    // far a point is from the dark end, in units, and `g` is the part it lies on.
+    const ragged = (x, y) =>
+        0.05 * Math.sin(x * 0.13 + y * 0.05) + 0.04 * Math.sin(y * 0.12 - x * 0.04),
+      // Only the patch of page a stain can reach is searched: `spots` are the points it spreads from.
+      stain = (g, far, reach, col, alpha, spots, wide = 0.12) => {
+        const r = (reach + wide) * S,
+          box = [0, 1, 2, 3].map((k) =>
+            k < 2
+              ? Math.max(g.box[k], Math.min(...spots.map((q) => q[k])) - r)
+              : Math.min(g.box[k], Math.max(...spots.map((q) => q[k - 2])) + r)
+          );
+        return box[0] < box[2] && box[1] < box[3]
+          ? P(
+              col,
+              Trace.shape(
+                (x, y) => {
+                  const u = (far(x, y) + ragged(x, y) - reach) * S;
+                  return u > 9 ? u : Math.max(g.at(x, y), u);
+                },
+                boxOf(box, 6),
+                { cell: 6, tol: 0.35 }
+              ),
+              ' opacity="' + alpha + '"'
+            )
+          : '';
+      };
+    // The rust of a wallaby lies over neck, shoulders and the top of the arms like a small cape.
+    const nape0 = see(at(J.chest, 0, 0.35, -0.3)),
+      mantle = sp.rufous
+        ? (g, off = () => 9) =>
+            stain(
+              g,
+              (x, y) =>
+                Math.max(
+                  Math.hypot(x - nape0[0], (y - nape0[1]) * 1.2) / S,
+                  sp.rc * 1.36 + 1.5 - off(x, y)
+                ),
+              sp.rc * 1.36,
+              sp.rufous,
+              0.62,
+              [nape0]
+            )
+        : () => '';
 
     // ── tail ──
     let tailArt = '';
     if (F.tail) {
       const t = keep(group([{ ...F.tail, root: 0 }]));
       tailArt = solid(t, C, { light: [6, 10] }).art;
-      const b = dist2(F.tail).beads;
-      if (sp.spots?.tail) {
-        // From side to side along the tail, and never two so close that they run together.
-        const set = [];
-        for (const [t, side, r] of [
-          [0.38, -0.36, 8.5],
-          [0.52, 0.4, 10.5],
-          [0.66, -0.38, 9],
-          [0.79, 0.34, 11],
-          [0.91, -0.3, 8],
-        ]) {
-          const i = Math.round(t * (b.length - 1)),
-            q = b[i],
-            p = b[Math.max(0, i - 2)],
-            n = b[Math.min(b.length - 1, i + 2)],
-            l = Math.hypot(n[0] - p[0], n[1] - p[1]) || 1,
-            x = q[0] - ((n[1] - p[1]) / l) * side * q[2],
-            y = q[1] + ((n[0] - p[0]) / l) * side * q[2];
-          if (set.some((v) => Math.hypot(v[0] - x, v[1] - y) < v[2] + r + 6)) continue;
-          set.push([x, y, r]);
-          tailArt += ell(x, y, r, r * 0.96, sp.spots.c);
-        }
+      tailArt += dabs('tail', 0, t);
+      if (sp.paw) {
+        const tip = see(J.tail[J.tail.length - 1]),
+          far = (x, y) => Math.hypot(x - tip[0], y - tip[1]) / S;
+        tailArt +=
+          stain(t, far, 1.75, sp.dark, 0.42, [tip]) + stain(t, far, 0.95, sp.dark, 0.6, [tip]);
       }
       const root = see(J.tail[1]);
       tailArt = joint('tail', root, moved(m.tail && m.tail(root), tailArt), 'tail' + st.tag);
@@ -7272,9 +10161,28 @@ const Draw = (() => {
 
     // ── legs: a planted leg belongs to the body, a raised or folded one is a shape of its own ──
     const torso = F.torso.filter((q) => !q.only3).map(dist2),
+      trunk3 = Flat.front(torso[0].beads),
       hipZ = depth(J.back[0]),
+      // What already lies over the edge of the body.
+      laid = [],
       merged = [],
       legArt = ['', ''],
+      // How far up a leg from its foot, for fur that darkens towards the foot.
+      ends = (leg) => [-sp.feet.back, sp.feet.toes[1][1]].map((z) => see(at(leg.foot, 0, 0, z))),
+      boot = (leg) => {
+        const [h, t] = ends(leg),
+          v = [t[0] - h[0], t[1] - h[1]],
+          l = v[0] * v[0] + v[1] * v[1] || 1;
+        return (x, y) => {
+          const k = clampT(((x - h[0]) * v[0] + (y - h[1]) * v[1]) / l);
+          return Math.hypot(x - h[0] - v[0] * k, y - h[1] - v[1] * k) / S - sp.feet.step[0];
+        };
+      },
+      boots = (g, leg) =>
+        sp.paw
+          ? stain(g, boot(leg), 0.8, sp.paw, 0.38, ends(leg), sp.feet.step[0] + 0.12) +
+            stain(g, boot(leg), 0.42, sp.paw, 1, ends(leg), sp.feet.step[0] + 0.12)
+          : '',
       legBack = ['', ''];
     F.legs.forEach((leg) => {
       const ahead = Math.max(depth(leg.knee), depth(leg.ankle)) - hipZ;
@@ -7284,18 +10192,148 @@ const Draw = (() => {
         ahead > sp.rp * 0.62 ||
         depth(leg.ankle) < hipZ - 0.8 ||
         !!J.P.air;
-      leg.behind = leg.own && depth(leg.ankle) < hipZ - 0.5;
+      // A leg on the far side of a turned body comes out from behind the belly.
+      const under = dist2(leg.limb).beads.filter(
+        (b) => b[3] > 0.3 && torso[0].at(b[0], b[1], 0) < -12
+      );
+      leg.behind =
+        leg.own &&
+        (depth(leg.ankle) < hipZ - 0.5 ||
+          (under.length > 2 && under.every((b) => b[4] + b[2] / S < trunk3(b[0], b[1])[0])));
+      // A leg kicked back on the near side runs on from the trunk in one line, unless it has to swing.
+      if (leg.behind && !m.leg && depth(leg.hip) > hipZ + 0.1) leg.own = leg.behind = false;
       if (!leg.own) merged.push(dist2({ ...leg.limb, root: 0 }));
     });
-    const body = keep(group([...torso, ...merged], 26)),
+    // Tako's tentacles that leave the trunk on our side run out of it with a soft web between them. The others come from behind.
+    const legs8 = (F.skirt || []).map((q) => {
+        const b = Flat.beads(q.p.p, 5),
+          mean = (from, to) =>
+            b
+              .slice(Math.round(from * b.length), Math.round(to * b.length))
+              .reduce((a, e, i, l) => a + e[4] / l.length, 0);
+        return { b, z: mean(0.35, 0.9), front: mean(0.2, 0.5) > hipZ - 0.35, i: b.length };
+      }),
+      webs = legs8
+        .filter((q) => q.front)
+        .map((q) => ({
+          ...dist2({
+            t: 'T',
+            beads: q.b
+              .slice(0, Math.round(q.b.length * 0.46))
+              .map((e) => [e[0], e[1], e[2] - 9 * clampT((e[3] - 0.26) / 0.14), ...e.slice(3)]),
+          }),
+          k: 1.2,
+        })),
+      body = keep(group([...torso, ...merged, ...webs], 26)),
       torsoOnly = group(torso, 26),
       B = solid(body, C, { light: [10, 15] });
+    /** The line between two toes. It starts where their outlines meet and runs up between them, thinning out to nothing. */
+    const cleft = (foot, A, B, long) => {
+      const [x, y, r] = A.beads[A.beads.length - 1],
+        gap = (u, v) => A.at(u, v, 0) - B.at(u, v, 0),
+        on = [];
+      for (let i = 0; i < 48; i++) {
+        const [p, q] = [i, i + 1].map((k) => [
+          x + r * Math.cos((k * Math.PI) / 24),
+          y + r * Math.sin((k * Math.PI) / 24),
+        ]);
+        if (gap(...p) < 0 !== gap(...q) < 0 && Math.abs(foot.at(...p)) < 5) on.push(p);
+      }
+      if (!on.length) return '';
+      let p = on.reduce((u, v) => (v[1] > u[1] ? v : u)),
+        way = null;
+      const run = [];
+      for (let i = 0; i <= 9; i++) {
+        // Back onto the seam, where a point is as far inside one toe as inside the other.
+        for (let n = 0; n < 2; n++) {
+          const d = gap(...p),
+            gx = gap(p[0] + 0.5, p[1]) - gap(p[0] - 0.5, p[1]),
+            gy = gap(p[0], p[1] + 0.5) - gap(p[0], p[1] - 0.5),
+            l = gx * gx + gy * gy;
+          if (l > 0.05) p = [p[0] - (gx * d) / l, p[1] - (gy * d) / l];
+          if (!n) {
+            const m = Math.sqrt(l) || 1;
+            let t = [-gy / m, gx / m];
+            if (
+              way
+                ? t[0] * way[0] + t[1] * way[1] < 0
+                : A.at(p[0] + t[0] * 3, p[1] + t[1] * 3, 0) >
+                  A.at(p[0] - t[0] * 3, p[1] - t[1] * 3, 0)
+            )
+              t = [-t[0], -t[1]];
+            way = t;
+          }
+        }
+        run.push([p[0], p[1], way]);
+        p = [p[0] + (way[0] * long) / 9, p[1] + (way[1] * long) / 9];
+      }
+      // One bend is enough: the seam itself wobbles where the toes run into the foot.
+      const [a0, m0, b0] = [run[0], run[5], run[9]],
+        out = [a0[0] - a0[2][0] * 5, a0[1] - a0[2][1] * 5],
+        q = [m0[0] * 2 - (out[0] + b0[0]) / 2, m0[1] * 2 - (out[1] + b0[1]) / 2],
+        w = Math.min(4, r * 0.22),
+        nx = -(b0[1] - out[1]),
+        ny = b0[0] - out[0],
+        l = Math.hypot(nx, ny) || 1,
+        [ex, ey] = [(nx / l) * w, (ny / l) * w],
+        pt = (x, y) => n1(x) + ' ' + n1(y);
+      return P(
+        PAW.line,
+        'M' +
+          pt(out[0] + ex, out[1] + ey) +
+          'Q' +
+          pt(q[0] + ex * 0.6, q[1] + ey * 0.6) +
+          ' ' +
+          pt(b0[0], b0[1]) +
+          'Q' +
+          pt(q[0] - ex * 0.6, q[1] - ey * 0.6) +
+          ' ' +
+          pt(out[0] - ex, out[1] - ey) +
+          'Z'
+      );
+    };
+    // Crossed legs close the lap: both thighs are one shape with the feet on top, and no sliver of belly shows between them.
+    const lap =
+      J.P.sit &&
+      F.legs.length === 2 &&
+      F.legs.every((leg) => leg.own) &&
+      Math.abs(see(F.legs[0].ankle)[0] - see(F.legs[1].ankle)[0]) <
+        0.7 * Math.abs(see(F.legs[0].knee)[0] - see(F.legs[1].knee)[0]);
     const footArt = (leg) => {
       const f = leg.foot,
-        q = keep(group(leg.pad));
-      let a = solid(q, PAW, { light: [4, 7] }).art;
-      const { l, w, h } = sp.foot;
-      if (toCam([-f[3], -f[4], -f[5]]) > 0.45) {
+        rays = leg.pad.filter((e) => e.t === 'T').map((e) => dist2({ ...e, k: 0.1 })),
+        q = keep(group([...rays, ...leg.pad.filter((e) => e.t === 'E')]));
+      // On a paw darker than the outline the line between the toes has to be darker still.
+      q.line =
+        sp.paw && Things.bright(PAW.dark) > Things.bright(sp.paw) ? shadeOf(sp.paw, 0.5) : PAW.dark;
+      // The foot is the end of its leg: over the shin its line comes in from both sides and thins out to nothing, so the two are one shape.
+      const shin = group([{ ...leg.limb, root: 0 }]),
+        open = 0.62 * sp.leg.r[2] * S;
+      let a = solid(
+        q,
+        { ...PAW, dark: q.line },
+        {
+          light: [4, 7],
+          lit: (x, y) =>
+            Math.max(
+              q.at(x, y, shin.at(x, y) < -4 ? 1 : -0.4, 'skin'),
+              q.at(x + 4, y + 7, 0, true)
+            ),
+          ink: lap
+            ? null
+            : (x, y) => {
+                const d = q.at(x, y - Flat.DROP, 0);
+                return Math.abs(d) > 12
+                  ? d
+                  : q.at(
+                      x,
+                      y - Flat.DROP,
+                      (Flat.EDGE + 5) * clampT(1 + (shin.at(x, y) + 2) / open) - 5
+                    );
+              },
+        }
+      ).art;
+      if (toCam([-f[3], -f[4], -f[5]]) > 0.3) {
         // The sole faces us: show the pads.
         const flat = [
           ...f.slice(0, 3),
@@ -7303,40 +10341,163 @@ const Draw = (() => {
           -f[3],
           -f[4],
           -f[5],
-          ...at(f, 0, -h * 0.9, 0),
+          ...at(f, 0, -Rig.ANKLE * sp.foot.h, 0),
         ];
         a += Flat.lay(
           flat,
-          ell(0, -l * 0.02 * S, w * 0.52 * S, l * 0.24 * S, sp.pad) +
-            [-1, 0, 1]
-              .map((j) =>
-                ell(
-                  j * w * 0.52 * S,
-                  -(l * (0.56 - Math.abs(j) * 0.05)) * S,
-                  w * 0.2 * S,
-                  w * 0.24 * S,
-                  sp.pad
-                )
-              )
-              .join('')
+          Figure.soles(sp, leg.d)
+            .map(([x, z, rx, rz]) => ell(x * S, -z * S, rx * S, rz * S, sp.pad))
+            .join('')
         );
-      } else if (toCam([f[6], f[7], f[8]]) > 0.1 && f[7] > -0.3 && f[7] < 0.4)
-        for (const j of [-1, 1]) {
-          const p = see(at(f, j * w * 0.27, h * 0.05, l * 0.56 + w * 0.4)),
-            r = see(at(f, j * w * 0.26, h * 0.62, l * 0.56 - w * 0.06));
-          a += L(PAW.dark, 4.5, 'M' + n1(p[0]) + ' ' + n1(p[1]) + 'L' + n1(r[0]) + ' ' + n1(r[1]));
-        }
+      } else
+        for (const [i, j] of [
+          [0, 1],
+          [2, 1],
+        ])
+          a += cleft(q, rays[i], rays[j], sp.feet.toes[i][2] * S * 1.5);
       return a;
+    };
+    const [p0, p1, p2] = J.back,
+      fwd = dir(J.pelvis, 0, 0, 1),
+      fwd2 = dir(J.chest, 0, 0, 1);
+    const patch = (k, sink) =>
+      group([
+        {
+          t: 'T',
+          p: [
+            [...Rig.add(p0, fwd, sp.rp * 0.52), sp.rp * k],
+            [...Rig.add(p1, Rig.mid(fwd, fwd2), sp.rb * 0.56), sp.rb * k * 0.98],
+            [...Rig.add(p2, fwd2, sp.rc * 0.5), sp.rc * k * 0.92],
+          ].map((q) => [q[0], q[1] - sink, q[2], q[3]]),
+        },
+      ]);
+    /**
+     * The pale belly runs on where a limb grows out of the trunk and is covered only by what stands well in front of the trunk.
+     * So a shoulder has no round end lying on the chest.
+     */
+    const egg = sp.tako || toCam(fwd) <= 0.1 ? null : patch(0.7, 0.08),
+      give = (list) => {
+        if (!egg) return null;
+        const own = Flat.front(list),
+          // A limb that stays over the belly covers all it passes. One that leaves it gives way more the nearer its root.
+          deep = Math.max(
+            ...list.map((b) => (b[3] > 0.32 && b[3] < 0.8 ? b[2] - egg.at(b[0], b[1]) : -99))
+          ),
+          over = 140 * clampT((deep - 12) / 22);
+        if (over > 120) return null;
+        return (x, y) => {
+          const e = egg.at(x, y) + over;
+          if (e > 14) return e;
+          const [z, t] = own(x, y),
+            u = clampT((t - 0.1) / 0.4);
+          return Math.max(e + 70 * u * u * (3 - 2 * u), (z - trunk3(x, y)[0] - 0.6) * S * 0.7);
+        };
+      };
+    /** Below a thigh that lies across the belly there is no more belly: how far a point is under the core of that thigh, if it is one. */
+    const below = (list) => {
+      const a = list[0],
+        z = list[list.length - 1],
+        m = list[list.length >> 1];
+      if (!egg || Math.abs(z[0] - a[0]) < 1.2 * Math.abs(z[1] - a[1]) || egg.at(m[0], m[1]) > 0)
+        return null;
+      const way = Math.sign(z[0] - a[0]);
+      return (x, y) => {
+        let i = 1;
+        while (i < list.length - 1 && (list[i][0] - x) * way < 0) i++;
+        const [p, q] = [list[i - 1], list[i]],
+          k =
+            Math.abs(q[0] - p[0]) < 0.5
+              ? 0.5
+              : Math.max(-1, Math.min(2, (x - p[0]) / (q[0] - p[0])));
+        // Behind the hip the belly goes on.
+        return y - p[1] - k * (q[1] - p[1]) - 0.6 * m[2] - 2 * Math.max(0, (a[0] - x) * way);
+      };
+    };
+    const across = [];
+    /** A thigh comes out through the belly where it is really in front, and there it has a line that fades towards the hip. */
+    const cover = (list) => {
+      if (!egg) return null;
+      const own = Flat.front(list),
+        low = below(list);
+      if (low) across.push(low);
+      return (x, y, ink) => {
+        const e = low ? Math.max(egg.at(x, y), low(x, y)) : egg.at(x, y);
+        if (e > 24) return e;
+        const [z, t] = own(x, y);
+        // The two edges meet in a round corner.
+        return (
+          -Flat.soft(-e, (trunk3(x, y)[0] + 0.3 - z) * S * 0.7, 26) +
+          (ink ? 6.4 * clampT((t - 0.15) / 0.25) : 0)
+        );
+      };
+    };
+    /**
+     * The line round a limb that grows out of the trunk. It comes up from nothing at the root, sooner where the limb stands well in front
+     * of the trunk, and soon where it has to be `early`.
+     */
+    const inkOf = (q, shapes, list, early) => {
+      const full = group(
+          shapes.map((e) => ({ ...e, root: 0 })),
+          9
+        ),
+        own = Flat.front(list),
+        { DROP, EDGE } = Flat;
+      return (x, y) => {
+        const d = q.at(x, y - DROP, EDGE),
+          e = d < -EDGE ? 99 : full.at(x, y - DROP, 0);
+        if (Math.abs(e) > 12) return Math.min(d, e);
+        const [z, t] = own(x, y),
+          k = Math.max(
+            early ? clampT((t - 0.1) / 0.2) : 0,
+            clampT((z - trunk3(x, y)[0] - 0.1) / 0.8)
+          );
+        return Math.min(d, full.at(x, y - DROP, (EDGE + 1.5) * k - 1.5));
+      };
     };
     F.legs.forEach((leg, i) => {
       let a = '';
       if (leg.own) {
-        a = solid(keep(group([leg.limb])), C, { light: [7, 11] }).art;
-        if (sp.spots) {
-          const b = dist2(leg.limb).beads,
-            p = b[Math.round(0.42 * (b.length - 1))];
-          a += ell(p[0] + 3, p[1] - 6, 10, 9.5, sp.spots.c);
-        }
+        const g = keep(group([leg.limb])),
+          b = dist2(leg.limb).beads,
+          hide = lap || leg.behind ? null : cover(b);
+        if (!leg.behind) laid.push(g);
+        if (lap && !i) {
+          const [u, v] = F.legs.map((q) => dist2(q.limb)),
+            K = 130,
+            q = {
+              box: Page.join(u.box, v.box),
+              at: (x, y, w = 0, lit) => {
+                const d = u.at(x, y, w, lit),
+                  e = v.at(x, y, w, lit),
+                  h = Math.max(0, K - Math.abs(d - e)) / K;
+                return Math.min(d, e) - h * h * K * 0.25;
+              },
+            };
+          a =
+            solid(q, C, { edge: 0, light: [7, 11] }).art + F.legs.map((o) => boots(q, o)).join('');
+        } else if (!lap)
+          a = solid(
+            g,
+            C,
+            leg.behind ? { light: [7, 11] } : { light: [7, 11], hide, ink: inkOf(g, [leg.limb], b) }
+          ).art;
+        // The dark of the feet stops where the belly comes over the thigh.
+        a +=
+          dabs('leg', i, g) +
+          (lap
+            ? ''
+            : boots(
+                hide
+                  ? {
+                      box: g.box,
+                      at: (x, y) => {
+                        const d = g.at(x, y);
+                        return d > 9 ? d : Math.max(d, -hide(x, y));
+                      },
+                    }
+                  : g,
+                leg
+              ));
       }
       a += footArt(leg);
       const hip = see(leg.hip);
@@ -7357,31 +10518,22 @@ const Draw = (() => {
 
     // ── body ──
     let bodyArt = B.art;
-    const [p0, p1, p2] = J.back,
-      fwd = dir(J.pelvis, 0, 0, 1),
-      fwd2 = dir(J.chest, 0, 0, 1);
-    const patch = (k, sink) =>
-      group([
-        {
-          t: 'T',
-          p: [
-            [...Rig.add(p0, fwd, sp.rp * 0.52), sp.rp * k],
-            [...Rig.add(p1, Rig.mid(fwd, fwd2), sp.rb * 0.56), sp.rb * k * 0.98],
-            [...Rig.add(p2, fwd2, sp.rc * 0.5), sp.rc * k * 0.92],
-          ].map((q) => [q[0], q[1] - sink, q[2], q[3]]),
-        },
-      ]);
-    if (sp.rufous) {
-      const s = group([
-        { t: 'E', f: frame(J.chest, 0, 0.25, -0.1), r: [sp.rc * 1.3, 1.15, sp.rc * 1.2] },
-      ]);
-      bodyArt += P(
-        Things.mixed(sp.fur, sp.rufous, 0.55),
-        Flat.inside(s, (x, y) => torsoOnly.at(x, y) + 1)
-      );
-    }
+    if (sp.paw)
+      for (const leg of F.legs)
+        if (!leg.own)
+          bodyArt += boots(
+            { box: body.box, at: (x, y) => Math.max(body.at(x, y), 8 - torsoOnly.at(x, y)) },
+            leg
+          );
+    bodyArt += mantle(torsoOnly);
     if (!sp.tako && toCam(fwd) > 0.1) {
-      const q = patch(0.7, 0.08);
+      const whole = patch(0.7, 0.08),
+        q = across.length
+          ? {
+              box: whole.box,
+              at: (x, y) => across.reduce((d, f) => Math.max(d, f(x, y)), whole.at(x, y)),
+            }
+          : whole;
       bodyArt +=
         P(
           sp.bellyShade,
@@ -7420,56 +10572,122 @@ const Draw = (() => {
               '-3'
           )
         );
-    const placed = [];
-    if (sp.spots)
-      for (const [x, y, r] of sp.spots.body) {
-        const t = clampT((y + 0.4) / 2.4),
-          R = sp.rp + (sp.rc - sp.rp) * t,
-          z = Math.sqrt(Math.max(0, R * R - x * x)) * 0.98,
-          q = at(J.pelvis, x, y, z);
-        if (toCam(dir(J.pelvis, x, 0, z)) <= R * 0.25) continue;
-        // A spot sits in the fur between the pale belly and the outline, or it is left out.
-        const p = see(q).slice(0, 2),
-          bib = patch(0.7, 0.08),
-          s = r * S;
-        while (bib.at(...p) < s + 5 && torsoOnly.at(...p) < 0) p[0] += Math.sign(x);
-        if (
-          torsoOnly.at(...p) > -s * 0.75 - 4 ||
-          placed.some((o) => Math.hypot(o[0] - p[0], o[1] - p[1]) < 34)
-        )
-          continue;
-        placed.push(p);
-        bodyArt += ell(...p, s * 0.92, s, sp.spots.c);
-      }
+    if (sp.spots) {
+      const bib = patch(0.7, 0.08);
+      bodyArt += dabs('body', 0, torsoOnly, (q) => {
+        const o = see(q.p);
+        return bib.at(o[0], o[1]) > q.r * S + 5;
+      });
+      F.legs.forEach((leg, i) => {
+        if (!leg.own)
+          bodyArt += dabs('leg', i, body, (q) => {
+            const o = see(q.p);
+            return bib.at(o[0], o[1]) > q.r * S + 5;
+          });
+      });
+    }
 
-    // ── Tako's resting arms ──
-    const skirt = (F.skirt || []).map((q) => {
-      const b = dist2(q.p).beads,
-        s = solid(keep(group([q.p])), C, { light: [6, 10] });
-      let a = s.art;
-      for (const r of [
-        [0.6, 7.5],
-        [0.7, 6.5],
-        [0.79, 5.5],
-        [0.87, 4.4],
-      ]) {
-        const k = b[Math.round(r[0] * (b.length - 1))],
-          o = b[Math.max(0, Math.round(r[0] * (b.length - 1)) - 1)],
-          l = Math.hypot(k[0] - o[0], k[1] - o[1]) || 1,
-          side = q.a > 0 || q.a === 180 ? -1 : 1;
-        a += ell(
-          k[0] + ((k[1] - o[1]) / l) * k[2] * 0.34 * -side,
-          k[1] - ((k[0] - o[0]) / l) * k[2] * 0.34 * -side,
-          r[1],
-          r[1],
-          sp.pad
-        );
-      }
-      return { z: Math.cos((q.a * Math.PI) / 180), a };
+    // ── Tako's resting tentacles ──
+    /** Suckers on the page, each as an oval that narrows as it turns away, on the part of the tentacle that is really there. */
+    const cups = (list, q) =>
+      list
+        .map(({ p, v, n, r }) => {
+          const face = toCam(n),
+            o = see(p);
+          return face < 0.16 || q.at(o[0], o[1]) > -r * S * 0.4
+            ? ''
+            : Flat.lay(Sculpt.aim(p, v, n), ell(0, 0, r * S, r * S, sp.pad));
+        })
+        .join('');
+    const skirt = legs8.map(({ b, z, front }) => {
+      // The line round a tentacle comes up where it leaves the web. One from behind is a whole shape that the trunk covers.
+      const shape = {
+          t: 'T',
+          k: 0,
+          root: front ? 1 : 0,
+          beads: front
+            ? b.map((e) => [e[0], e[1], e[2], 0.12 + 0.38 * clampT((e[3] - 0.3) / 0.2), e[4], e[5]])
+            : b,
+        },
+        q = keep(group([shape])),
+        s = solid(q, C, { light: [6, 10], lamp: front ? group([body, q], 0) : null });
+      return {
+        z,
+        front,
+        a:
+          s.art +
+          cups(
+            Figure.suckers(
+              b.map((e) => e[5]),
+              0.36,
+              0.97,
+              [0, 0, 1.1]
+            ),
+            q
+          ),
+      };
     });
 
     // ── head ──
-    const locks = F.locks.filter((q) => q.lock || sp.curl),
+    /** Cheek fur grows out of the outline of the face as it stands on the page, so it keeps clean points however far the head turns. The far cheek shows less of it. */
+    function whiskery() {
+      const h = sp.cheeks;
+      if (!h) return [];
+      const bones = group(F.skull.map(dist2), 16);
+      return [-1, 1].flatMap((d) => {
+        const away = toCam(dir(J.head, d, 0, 0)),
+          v = dir(J.head, d, 0, 0),
+          w = dir(J.head, 0, 1, 0),
+          unit2 = ([x, y]) => {
+            const l = Math.hypot(x, y) || 1;
+            return [x / l, y / l];
+          },
+          out = unit2([v[0], -v[1]]),
+          up = unit2([w[0], -w[1]]);
+        return (
+          away < -0.16
+            ? [
+                [0.3, 0.62],
+                [-0.24, 0.52],
+              ]
+            : [
+                [0.42, 0.72],
+                [0, 0.95],
+                [-0.42, 0.72],
+              ]
+        ).map(([dy, l], i) => {
+          let [x, y] = see(at(J.head, 0, h.y + dy * h.s, 0.2));
+          for (let n = 0; n < 60 && bones.at(x, y) < -1; n++)
+            [x, y] = [x + out[0] * 3.5, y + out[1] * 3.5];
+          const L3 = l * h.s * S,
+            sag = 0.12 + i * 0.16,
+            p = (t, r) => [
+              x + out[0] * L3 * t - up[0] * L3 * sag * t * t,
+              y + out[1] * L3 * t - up[1] * L3 * sag * t * t,
+              r * h.s * S,
+              clampT(t),
+              0,
+              [0, 0, 0, 0],
+            ];
+          return {
+            t: 'T',
+            m: 'fur',
+            k: 0.1,
+            lock: 1,
+            beads: [
+              p(-0.45, 0.34),
+              p(-0.2, 0.33),
+              p(0.05, 0.28),
+              p(0.3, 0.215),
+              p(0.55, 0.145),
+              p(0.78, 0.08),
+              p(1, 0.02),
+            ],
+          };
+        });
+      });
+    }
+    const locks = [...F.locks.filter((q) => !q.cheek && (q.lock || sp.curl)), ...whiskery()],
       headG = keep(group([...F.skull, ...locks].map(dist2), 16)),
       skullG = group(F.skull.map(dist2), 16),
       HS = solid(headG, C, {
@@ -7489,8 +10707,26 @@ const Draw = (() => {
       ' opacity=".2"'
     );
     const M = {
+      // What lies below the mouth goes down with the jaw.
       blob: (id, col, pts) =>
-        P(col, Trace.through(pts.map(([x, y, z]) => [...face.put(x, y).slice(0, 2), z]))),
+        P(
+          col,
+          Trace.through(
+            pts.map(([x, y, z]) => [
+              ...face.wrap(
+                x,
+                y < sp.mouth.y
+                  ? y -
+                      sp.drop *
+                        clampT((sp.mouth.y - y) / (sp.mouth.y - sp.chin)) *
+                        clampT(1.5 - Math.abs(x) / sp.gape)
+                  : y,
+                headG
+              ),
+              z,
+            ])
+          )
+        ),
       both: (id, col, pts) =>
         [-1, 1].map((d) =>
           M.blob(
@@ -7535,8 +10771,8 @@ const Draw = (() => {
           ell(
             0,
             0,
-            (st.mood.blush ? 0.56 : 0.46) * S,
-            (st.mood.blush ? 0.3 : 0.21) * S,
+            (0.46 + 0.1 * (st.mood.blush || 0)) * S,
+            (0.21 + 0.09 * (st.mood.blush || 0)) * S,
             bl.c,
             st.mood.blush ? '' : ' opacity=".85"'
           )
@@ -7575,10 +10811,10 @@ const Draw = (() => {
       sheen;
     if (sp.curl)
       for (const [x, y, r] of [
-        [-1.05, 1.72, -20],
-        [0.15, 2.12, 8],
-        [1.12, 1.58, 30],
-        [-0.35, 1.36, -8],
+        [-1.05, 1.92, -20],
+        [0.12, 2.28, 8],
+        [1.1, 1.98, 30],
+        [-0.3, 1.66, -8],
       ])
         headArt += Flat.lay(
           face.lay(x, y, 0.8),
@@ -7617,19 +10853,23 @@ const Draw = (() => {
           const q = face.put(x + u * sp.eye.r, sp.eye.y + v * sp.eye.r);
           return hides.some((h) => h && h.at(q[0], q[1]) < 0);
         }).length > 2;
+    // What turns away with the head ends at its outline.
+    const within = (art) => '<g clip-path="url(#' + clip + ')">' + art + '</g>';
     for (const i of [0, 1])
       headArt += layer(
         SIDE[i] + '-eye',
         st.tag,
-        Flat.lay(
-          face.lay((i ? 1 : -1) * sp.eye.x, sp.eye.y, 0.5),
-          eyeArt(sp, st, i, cc, st.tag, m, veiled((i ? 1 : -1) * sp.eye.x))
+        within(
+          Flat.lay(
+            face.lay((i ? 1 : -1) * sp.eye.x, sp.eye.y, 0.5),
+            eyeArt(sp, st, i, cc, st.tag, m, veiled((i ? 1 : -1) * sp.eye.x))
+          )
         )
       );
     headArt += layer(
       'mouth',
       st.tag,
-      Flat.lay(face.lay(0, sp.mouth.y, 0.35), mouthArt(sp, st, cc, m))
+      within(Flat.lay(face.lay(0, sp.mouth.y, 0.35), mouthArt(sp, st, cc, m)))
     );
     if (sp.nose.kind !== 'none')
       headArt += layer(
@@ -7639,6 +10879,8 @@ const Draw = (() => {
       );
     if (st.mood.tears)
       for (const d of [-1, 1]) {
+        // A yawn squeezes out only one, and none hangs off the far side of the head.
+        if ((st.mood.tears < 1 && d < 0) || toCam(dir(J.head, d, 0, 0)) < -0.2) continue;
         const q = face.put(d * (sp.eye.x + sp.eye.r * 1.12), sp.eye.y - 0.06);
         headArt += g(
           'translate(' + n1(q[0]) + ' ' + n1(q[1]) + ') rotate(' + d * -38 + ')',
@@ -7649,10 +10891,24 @@ const Draw = (() => {
     // ── ears ──
     let earBox = null;
     const earArt = F.ears.map((e) => {
-      const q = keep(group(e.p, 12)),
+      // An ear is a flat thing: it narrows as its opening turns away from us.
+      const narrow =
+          sp.ears.kind === 'long' || sp.ears.kind === 'point'
+            ? Math.max(0.5, Math.hypot(e.f[0], e.f[1], e.f[2] * 0.4)) / 0.95
+            : 1,
+        q = keep(
+          group(
+            narrow < 1
+              ? e.p.map((t) => ({ ...t, p: t.p.map((v) => [v[0], v[1], v[2], v[3] * narrow]) }))
+              : e.p,
+            12
+          )
+        ),
         ec = colours(sp, e.p[0].m === 'ear' ? 'ear' : 'fur', dark),
         E = sp.ears,
         put = (x, y, z) => see(at(e.f, x * e.d, y, z)).slice(0, 2),
+        // The lining of an ear that opens sideways must not slide out over its edge.
+        front = 0.8 * Math.max(0.1, e.f[8]) ** 2,
         // The inside of an ear stays inside its outline, however far the head turns.
         inset = (pts, rim) =>
           Trace.through(
@@ -7677,6 +10933,15 @@ const Draw = (() => {
             ? Flat.furLight(q, group([e.p[0]], 12), e.p.slice(1).map(dist2), [6, 9])
             : null,
       }).art;
+      if (E.kind === 'long') {
+        // Dark tips and fur-coloured roots, in the same two steps as the paws.
+        const [t, r] = [put(0, E.r[1] + 0.3, 0), put(0, -0.55, 0)],
+          to = (o) => (x, y) => Math.hypot(x - o[0], y - o[1]) / S;
+        a +=
+          stain(q, to(t), 1.15, sp.dark, 0.36, [t]) +
+          stain(q, to(t), 0.72, sp.dark, 0.62, [t]) +
+          stain(q, to(r), 0.72, sp.fur, 0.7, [r]);
+      }
       if (E.kind === 'round' || E.kind === 'oval') {
         const [rx, ry, rz] = E.r,
           o = E.kind === 'oval' ? 0.1 : 0,
@@ -7692,28 +10957,47 @@ const Draw = (() => {
           P(E.inner, inset(ring(0.66, 0.7, -0.04, -0.06), 6)) +
           P(E.deep, inset(ring(0.42, 0.5, -0.12, -0.14), 11));
         if (E.fluff) {
-          // Pale fur grows across the opening from the inner edge.
-          const f = (x, y, z) => [...put(x * rx, y * ry, 0.85 * rz), z];
-          a += P(
-            sp.light,
-            Trace.through([
-              f(-0.9, 0.7),
-              f(-0.3, 0.64),
-              f(0.24, 0.52, 1),
-              f(-0.02, 0.36),
-              f(0.06, 0.24),
-              f(0.5, 0.14, 1),
-              f(0.12, 0),
-              f(0.14, -0.12),
-              f(0.56, -0.28, 1),
-              f(0.1, -0.38),
-              f(0.06, -0.5),
-              f(0.38, -0.68, 1),
-              f(-0.2, -0.78),
-              f(-0.7, -0.9),
-              f(-1, -0.1),
-            ])
+          // Long soft hair springs from the inner edge in one mass, fans out and hangs over the lower rim, as in 3D.
+          const hair = group(
+            [
+              [50, 0.86, 0.27],
+              [22, 1.16, 0.33],
+              [-6, 1.0, 0.36],
+              [-34, 1.34, 0.37],
+              [-62, 1.16, 0.32],
+            ].map(([turn, l, r]) => {
+              const [u, v] = [
+                  Math.cos((turn * Math.PI) / 180) * l * 1.3,
+                  Math.sin((turn * Math.PI) / 180),
+                ],
+                pt = (t, sag, w) => [
+                  ...at(
+                    e.f,
+                    e.d * (-0.52 * rx + u * t),
+                    (-0.02 + v * 0.22) * ry + v * l * 1.3 * t - sag,
+                    rz
+                  ),
+                  w,
+                ];
+              return dist2(
+                Figure.T([pt(0, 0, r), pt(0.55, 0.02, r * 0.95), pt(1, 0.24, 0.04)], 'fur', {
+                  k: 0.12,
+                  lock: 1,
+                })
+              );
+            }),
+            6
           );
+          earBox = Page.join(hair.box, earBox);
+          a += solid(
+            keep(hair),
+            {
+              fur: sp.light,
+              shade: Things.mixed(sp.light, sp.fur, 0.42),
+              dark: Things.mixed(sp.light, sp.dark, 0.5),
+            },
+            { edge: 3, light: [4, 8] }
+          ).art;
         }
       } else if (E.kind === 'long')
         a +=
@@ -7755,7 +11039,7 @@ const Draw = (() => {
                 [0.4, 0.75],
                 [0.12, 1.42, 1],
                 [-0.26, 0.7],
-              ].map(([x, y, z]) => [...put(x, y, 0.8), z]),
+              ].map(([x, y, z]) => [...put(x, y, front), z]),
               6
             )
           ) +
@@ -7766,7 +11050,7 @@ const Draw = (() => {
                 [-0.3, -0.2],
                 [0.3, -0.2],
                 [0.08, 0.95, 1],
-              ].map(([x, y, z]) => [...put(x, y, 0.8), z]),
+              ].map(([x, y, z]) => [...put(x, y, front), z]),
               11
             )
           );
@@ -7821,57 +11105,249 @@ const Draw = (() => {
     });
 
     // ── arms ──
-    const ON_FACE = ['chin', 'mouth', 'brow', 'cheek', 'ear'];
+    const ON_FACE = ['guard', 'chin', 'mouth', 'brow', 'cheek'];
+    const collared = ['scarf', 'bandana', 'bow-tie', 'cape'].includes(st.wear);
+    /** The part of a coiled tip that is in front of what it holds. Its two ends have no line, for there it goes on behind. */
+    const wraps = (e) => {
+      const [f, z] = e.front,
+        b = dist2(e).beads,
+        runs = [];
+      b.forEach((q, i) => {
+        if (into(f, q[5])[2] > z)
+          (i && runs.length && runs[runs.length - 1].to === i - 1
+            ? runs[runs.length - 1]
+            : (runs.push({ from: i }), runs[runs.length - 1])).to = i;
+      });
+      return runs
+        .filter((r) => r.to - r.from > 2)
+        .map(({ from, to }) => {
+          const n = to - from,
+            end = to === b.length - 1 ? 99 : to;
+          return solid(
+            keep(
+              group([
+                {
+                  t: 'T',
+                  k: 0,
+                  root: 1,
+                  beads: b
+                    .slice(from, to + 1)
+                    .map((q, i) => [
+                      q[0],
+                      q[1],
+                      q[2],
+                      0.12 +
+                        0.38 * clampT(Math.min(from ? i : 9, end - from - i) / Math.min(3, n / 3)),
+                      q[4],
+                      q[5],
+                    ]),
+                },
+              ])
+            ),
+            C,
+            { light: [5, 8] }
+          ).art;
+        })
+        .join('');
+    };
     const arms = J.arms.map((a, i) => {
       const { limb, hand } = F.arms[i],
         beads = dist2(limb).beads,
         f = a.hand,
         s = sp.hand,
         n = beads.length - 1,
-        lo = Math.round(n * 0.4),
         hi = Math.round(n * 0.8),
         part = (list, root) => ({
           t: 'T',
           m: 'arm',
           k: 0.42,
           root,
+          curl: sp.curl,
           beads: list.map((q, j) => [q[0], q[1], q[2], j / (list.length - 1), q[4], q[5]]),
         });
       // Folded tentacles are outlined all along, and the tip of the one behind is out of sight.
       const folded = sp.tako && a.name === 'fold',
         tucked = folded && !i;
-      let upperArm = beads.slice(0, hi + 1);
-      const draw2 = (shapes, more = true, whole = false, edge) => {
-        const q = keep(group([...shapes, ...(more && !tucked ? hand : [])], 9));
+      // Does the far end pass in front of the face?
+      let hits = 0,
+        onEar = 0;
+      const thing =
+        st.holds === i && Things.HELD[st.prop]
+          ? [0.4, 1.1, 1.8].map((y) => at(J.held, 0, y, 0))
+          : [];
+      for (const q of [
+        ...beads.slice(Math.round(n * 0.6)).map((b) => b[5]),
+        at(f, 0, 0.5 * s, 0),
+        ...thing,
+      ]) {
+        const p = Sculpt.into(J.head, q),
+          v = see(q);
+        // A thing held up is wide: it meets the head well before its middle does.
+        if (headG.at(v[0], v[1]) < (thing.includes(q) ? 46 : 0))
+          hits +=
+            p[2] > (thing.length ? face.z(p[0], p[1]) - 0.15 : Math.max(0.7, face.z(p[0], p[1])))
+              ? 1
+              : -1;
+        // Or in front of an ear that hangs?
+        for (const e of (F.ears[i]?.drop || []).slice(1).map((o) => Sculpt.into(J.head, o)))
+          if (Math.hypot(p[0] - e[0], p[1] - e[1]) < 1.1) onEar += p[2] > e[2] + 0.5 ? 1 : -1;
+      }
+      // What is held out ahead of a hanging ear is drawn over the ear.
+      if (
+        thing.length &&
+        sp.ears.kind === 'drop' &&
+        Sculpt.into(J.head, J.held.slice(9))[2] > sp.ears.z + 0.4
+      )
+        onEar = 1;
+      // An arm that would go across the mouth on its way up passes behind the head instead.
+      const lips = face.put(0, sp.mouth.y),
+        atFace =
+          ON_FACE.includes(a.name) ||
+          (hits > 0 &&
+            (thing.length > 0 ||
+              group([part(beads, 0)], 0).at(lips[0], lips[1]) >
+                sp.mouth.w * (1.2 + sp.drop * 0.6) * S)),
+        over = atFace || onEar > 0,
+        behind = depth(a.wrist) < depth(J.chest.slice(9)) - 0.35,
+        // An arm behind the trunk keeps its outline all the way, for the trunk covers its root.
+        root = folded || (behind && !over) ? 0 : 1;
+      let upperArm = beads.slice(0, hi + 1),
+        skin = null;
+      // A forearm in front of the face comes over it from where the arm is furthest from the head, so the jaw still lies over the shoulder.
+      let turnAt = 0,
+        elbowed = false;
+      if (atFace) {
+        const j = beads.reduce(
+          (k, b, q) => (q > 1 && headG.at(b[0], b[1]) > headG.at(beads[k][0], beads[k][1]) ? q : k),
+          1
+        );
+        turnAt = j < 2 ? -1 : Math.min(0.92, beads[j][3]);
+        // Bent straight up from under the chin, the arm shows only its forearm: the round end is the elbow and has a line of its own.
+        elbowed = j < 2 && headG.at(beads[0][0], beads[0][1]) < beads[0][2] * 0.6;
+      }
+      // With `ring` only what is within that many units of the hand is drawn, over an arm that is already there. The
+      // fur goes a little further than its outline, so the two pictures of one arm meet without a seam.
+      const palm2 = see(at(f, 0, 0.5 * s, 0)),
+        crop = (b, x, y, r) => [
+          Math.max(b[0], x - r),
+          Math.max(b[1], y - r),
+          Math.min(b[2], x + r),
+          Math.min(b[3], y + r),
+        ];
+      // Fingers that close round a thing are drawn over the thing, so the arm behind goes without them.
+      const mitt =
+        !sp.tako &&
+        (a.kind === 'clasp' || (a.kind === 'grip' && st.holds === i && !!Things.HELD[st.prop]))
+          ? hand.filter((q) => !q.digit || q.hid)
+          : hand;
+      const draw2 = (shapes, more = true, whole = false, edge, top = false, ring = 0) => {
+        const q0 = keep(group([...shapes, ...(more && !tucked ? mitt : [])], 9));
+        let q = ring
+          ? {
+              box: crop(q0.box, palm2[0], palm2[1], ring * S),
+              at: (x, y, w = 0, lit = false) =>
+                lit === true
+                  ? q0.at(x, y, w, lit)
+                  : Math.max(
+                      q0.at(x, y, w, lit),
+                      Math.hypot(x - palm2[0], y - palm2[1]) - ring * S - (w > 1 ? 0 : lit ? 6 : 4)
+                    ),
+            }
+          : q0;
+        const open = whole && root && !(top && atFace),
+          own = open && !atFace ? give(beads) : null,
+          // In front of a hanging ear, but still behind the face. An arm that swings is behind the head as well, so no gap opens beside it.
+          past =
+            over && !atFace && (top || !m.arm[i])
+              ? (x, y) => headG.at(x, y - Flat.DROP) - Flat.EDGE
+              : null,
+          whole2 =
+            top &&
+            atFace &&
+            group([...shapes.map((e) => ({ ...e, root: 0 })), ...(more ? mitt : [])], 9),
+          near3 = top && atFace && Flat.front(beads),
+          long =
+            top &&
+            atFace &&
+            beads.reduce(
+              (l, b, j) => (j ? l + Math.hypot(b[0] - beads[j - 1][0], b[1] - beads[j - 1][1]) : 0),
+              0
+            ),
+          soon = (top || open) && inkOf(q, shapes, beads, atFace),
+          ink = whole2
+            ? (x, y) => {
+                const d = whole2.at(x, y - Flat.DROP, Flat.EDGE);
+                return elbowed ? d : Math.min(soon(x, y), Math.max(d, headG.at(x, y) - 2));
+              }
+            : soon || null;
+        const hide = near3
+            ? (x, y) => (near3(x, y)[1] - turnAt) * long
+            : own && past
+              ? (x, y) => Math.min(own(x, y), past(x, y))
+              : own || past,
+          lamp = whole && group([...shapes, ...(more && !tucked ? mitt : [])], 26);
         let art =
-          (!whole || m.arm[i] || J.skirt ? '' : Flat.closeUp(q, body, C)) +
-          solid(q, C, { light: [6, 10], edge }).art;
-        if (more && sp.paw) art += solid(group(hand), PAW, { edge: 0, light: [5, 8] }).art;
-        // The tip of a tentacle curls in front of itself, with an outline of its own.
-        if (more && sp.tako && !tucked) {
+          (!open || top || m.arm[i] || J.skirt
+            ? ''
+            : Flat.closeUp(q, body, C, over ? [...laid, headG] : laid)) +
+          solid(q, C, { light: [6, 10], edge, ink, hide, lamp }).art;
+        if (hide)
+          q = {
+            box: q.box,
+            at: (
+              (f) =>
+              (x, y, w = 0, lit) => {
+                const d = f(x, y, w, lit);
+                return d > 9 ? d : Math.max(d, -hide(x, y));
+              }
+            )(q.at),
+          };
+        if (whole) skin = q;
+        // A hand held up at the chest has a dark wrist, not a rust one.
+        const palm = see(at(f, 0, 0.3 * s, 0));
+        art += mantle(q, (x, y) => Math.hypot(x - palm[0], y - palm[1]) / S);
+        if (more && sp.paw) {
+          const w = see(a.wrist),
+            e = see(a.elbow),
+            m = see(at(f, 0, 0.5 * s, 0.1)),
+            l = Math.hypot(e[0] - w[0], e[1] - w[1]) || 1,
+            up = (x, y) =>
+              Math.max(
+                ((x - w[0]) * (e[0] - w[0]) + (y - w[1]) * (e[1] - w[1])) / l / S,
+                Math.hypot(x - m[0], y - m[1]) / S - 0.85 * s
+              ),
+            h = group(mitt),
+            // Only the end of the arm is dark, so only that is looked at.
+            end = crop(q.box, m[0], m[1], (1.9 * s + 1.4) * S);
+          art += stain({ box: end, at: q.at }, up, 0.78, sp.paw, 0.38, [m], 0.85 * s + 0.12);
+          art += solid(
+            {
+              box: end,
+              at: (x, y, e2, lit) => {
+                const a2 = h.at(x, y, e2, lit),
+                  u = (up(x, y) + ragged(x, y) - 0.38) * S;
+                return a2 <= u ? a2 : Math.min(a2, Math.max(q.at(x, y, e2, lit), u));
+              },
+            },
+            PAW,
+            { edge: 0, light: [5, 8] }
+          ).art;
+        }
+        // Where the tip of a tentacle lies over itself it has a line of its own.
+        if (more && sp.tako && !tucked && hand[0].again) {
           const b = dist2(hand[0]).beads;
-          art += solid(group([part(b.slice(Math.round(b.length * 0.45)), 1)]), C, {
+          art += solid(group([part(b.slice(Math.round(b.length * hand[0].again)), 1)]), C, {
             light: [5, 8],
           }).art;
         }
-        if (more) art += marks();
+        if (more && (top || !atFace || !whole)) art += marked ??= marks();
         return art;
       };
+      const gripped = st.holds === i && !!Things.HELD[st.prop] && !sp.tako;
+      let marked = null;
       const marks = () => {
         let art = '';
-        if (sp.tako) {
-          const b = dist2(hand[0]).beads;
-          if (a.kind === 'open')
-            for (const [t, r] of [
-              [0.4, 7],
-              [0.55, 6],
-              [0.7, 4.8],
-            ]) {
-              const q = b[Math.round(t * (b.length - 1))];
-              art += ell(q[0], q[1], r, r, sp.pad);
-            }
-          return art;
-        }
+        if (sp.tako) return cups(F.arms[i].cups, group([limb, ...hand], 9));
         const facing = toCam([f[6], f[7], f[8]]);
         if (a.kind === 'open' && facing > 0.35) {
           const t = -a.d;
@@ -7888,36 +11364,23 @@ const Draw = (() => {
               ell(t * 0.76 * s * S, -0.7 * s * S, 0.09 * s * S, 0.1 * s * S, sp.pad)
           );
         }
-        if (a.kind === 'open' || a.kind === 'clasp' || Math.abs(facing) < 0.4) return art;
-        const sgn = facing > 0 ? 1 : -1,
-          crease = (x0, y0, x1, y1) => {
-            const p = see(at(f, x0 * s, y0 * s, sgn * 0.42 * s)),
-              r = see(at(f, x1 * s, y1 * s, sgn * 0.4 * s));
-            return L(
-              PAW.dark,
-              4.5,
-              'M' + n1(p[0]) + ' ' + n1(p[1]) + 'L' + n1(r[0]) + ' ' + n1(r[1])
-            );
-          };
-        if (a.kind === 'paw')
-          return crease(-0.15, 0.98, -0.14, 0.7) + crease(0.15, 0.98, 0.14, 0.7);
-        return crease(-0.36, 0.52, 0.02, 0.54) + crease(-0.34, 0.3, 0.0, 0.32);
+        // What closes round a thing is drawn over the thing, further on.
+        if (gripped || a.kind === 'clasp') return art;
+        return digits(hand, PAW, PAW.line);
       };
-      const spotsOn = (from, to) =>
-        sp.spots
-          ? sp.spots.arm
-              .filter(([t]) => t >= from && t < to)
-              .map(([t, r], j) => {
-                const p = beads[Math.round(t * (beads.length - 1))],
-                  o = beads[Math.round(sp.spots.arm[0][0] * (beads.length - 1))];
-                if (j && Math.hypot(p[0] - o[0], p[1] - o[1]) < 34) return '';
-                return ell(p[0], p[1] - 3, r * S, r * S, sp.spots.c);
-              })
-              .join('')
-          : '';
-      const inHand = (from) => {
+      const onHand = sp.spots && group(hand),
+        // No spot falls on the hand.
+        spotsOn = (from, to) =>
+          dabs(
+            'arm',
+            i,
+            skin || group([part(beads, 0)]),
+            ({ t, p, r }) => t >= from && t < to && onHand.at(...see(p).slice(0, 2)) > r * S * 0.6
+          );
+      const inHand = () => {
         if (st.holds !== i || !Things.HELD[st.prop]) return '';
-        const art = Things.HELD[st.prop](c, a.d),
+        const h = Figure.lift(st.prop, s) * S,
+          art = Things.HELD[st.prop](c, a.d, h, Figure.drop(s) * S),
           o = see(J.held.slice(9)),
           tall =
             {
@@ -7929,7 +11392,7 @@ const Draw = (() => {
               tea: 150,
               magnifier: 155,
               megaphone: 150,
-            }[st.prop] || 120,
+            }[st.prop] + h || 120,
           r = (Math.atan2(J.held[3], J.held[4]) * 180) / Math.PI,
           tip = [
             o[0] + Math.sin((r * Math.PI) / 180) * tall,
@@ -7942,7 +11405,7 @@ const Draw = (() => {
           Math.max(o[0], tip[0]) + w,
           Math.max(o[1], tip[1]),
         ]);
-        return (
+        const thing =
           '<g transform="translate(' +
           n1(o[0]) +
           ' ' +
@@ -7951,12 +11414,25 @@ const Draw = (() => {
           n1(r) +
           ')">' +
           art +
-          '</g>' +
-          draw2([part(beads.slice(from), 1)])
+          '</g>';
+        // The palm is behind what it holds and only the fingers come over. A phone lies in the palm, so there the whole hand is in front.
+        return (
+          thing +
+          (sp.tako
+            ? wraps(hand[0])
+            : st.prop === 'phone'
+              ? draw2([part(beads, 1)], true, false, undefined, false, 1.3 * s) + spotsOn(0.4, 1)
+              : '') +
+          (sp.tako ? '' : digits(hand, PAW, PAW.line, true))
         );
       };
-      const near = Math.round(n * 0.2);
-      let art, fore;
+      // The forearm is drawn a second time only where it passes in front of the face.
+      // A thing held in front of the chest is in front of what is worn there too.
+      const late = (held) =>
+        collared && !atFace && !over && held && depth(J.held.slice(9)) > depth(J.chest.slice(9));
+      let art,
+        fore,
+        last = '';
       if (m.fore[i]) {
         // Both halves of a bending arm end in the same round elbow, and their outlines lie under both.
         const elbow = see(a.elbow),
@@ -7972,39 +11448,39 @@ const Draw = (() => {
           ),
           turn = (x) => '<g>' + m.fore[i]([beads[at2][0], beads[at2][1]]) + x + '</g>',
           low = [part(beads.slice(at2), 0), ...hand],
-          past = spotsOn(at2 / n, 1) + inHand(at2);
+          past = spotsOn(at2 / n, 1) + inHand();
         upperArm = beads.slice(0, at2 + 1);
         art =
           turn(P(C.dark, solid(keep(group(low, 9)), C).edge)) +
           draw2([part(upperArm, 1)], false) +
           spotsOn(0, at2 / n);
-        fore = turn(draw2([part(beads.slice(at2), 1)]) + past);
+        fore = () => turn(draw2([part(beads.slice(at2), 1)]) + past);
         art += turn(draw2([part(beads.slice(at2), 1)], true, false, 0) + past);
       } else {
-        art = draw2([part(beads, folded ? 0 : 1)], true, true) + spotsOn(0, 1) + inHand(near);
-        fore = draw2([part(beads.slice(lo), 1)]) + spotsOn(0.6, 1) + inHand(near);
+        const held = inHand();
+        art =
+          draw2([part(beads, root)], true, true) +
+          spotsOn(0, 1) +
+          (atFace || late(held) ? '' : held);
+        if (late(held)) last = held;
+        if (!behind) laid.push(group([part(beads, 0), ...hand], 9));
+        fore = () =>
+          draw2([part(beads, root)], true, true, undefined, true) +
+          spotsOn(turnAt + 0.08, 1) +
+          held;
       }
-      // Does the far end pass in front of the face?
-      let hits = 0;
-      const thing =
-        st.holds === i && Things.HELD[st.prop]
-          ? [0.4, 1.1, 1.8].map((y) => at(J.held, 0, y, 0))
-          : [];
-      for (const q of [
-        ...beads.slice(Math.round(n * 0.6)).map((b) => b[5]),
-        at(f, 0, 0.5 * s, 0),
-        ...thing,
-      ]) {
-        const p = Sculpt.into(J.head, q),
-          v = see(q);
-        // A thing held up is wide: it meets the head well before its middle does.
-        if (headG.at(v[0], v[1]) < (thing.includes(q) ? 46 : 0))
-          hits += p[2] > face.z(p[0], p[1]) - 0.15 ? 1 : -1;
-        // Or in front of an ear that hangs?
-        for (const e of (F.ears[i]?.drop || []).slice(1).map((o) => Sculpt.into(J.head, o)))
-          if (Math.hypot(p[0] - e[0], p[1] - e[1]) < 1.1) hits += p[2] > e[2] + 0.5 ? 1 : -1;
-      }
-      const over = ON_FACE.includes(a.name) || hits > 0;
+      // What of this arm is nearer to us than cloth on the chest.
+      const first =
+          collared && !atFace
+            ? beads.findIndex(
+                (b) =>
+                  b[3] > 0.34 &&
+                  torsoOnly.at(b[0], b[1]) < 6 &&
+                  b[4] + (b[2] / S) * 0.5 > trunk3(b[0], b[1])[0] + 0.2
+              )
+            : -1,
+        ahead = first < 0 ? null : [part(beads.slice(Math.min(first, n - 1)), 0), ...hand],
+        moves = !!(ahead && (m.arm[i] || m.fore[i]));
       const shoulder = see(a.shoulder),
         wrap = (x, name) =>
           joint(
@@ -8013,12 +11489,27 @@ const Draw = (() => {
             m.arm[i] ? moved(m.arm[i](shoulder), x) : x,
             SIDE[i] + name + st.tag
           );
+      // A hand behind the back that shows by no more than its edge would look like a wart, so that arm is left out.
+      const shows =
+        behind && !over
+          ? Math.max(
+              ...[...beads, ...hand.filter((q) => q.p).flatMap((q) => dist2(q).beads)].map(
+                (b) => body.at(b[0], b[1]) + b[2]
+              )
+            )
+          : 99;
+      if (shows < 16)
+        return { art: wrap('', '-arm'), back: '', over: false, z: depth(a.wrist), behind };
       return {
         art: wrap(art, '-arm'),
+        fore: (atFace || (over && !!m.arm[i])) && wrap(fore(), '-forearm'),
         back: wrap(Flat.rimOf([part(upperArm, 0)], C), '-arm-outline'),
-        over: over && wrap(fore, '-forearm'),
+        over,
         z: depth(a.wrist),
-        behind: depth(a.wrist) < depth(J.chest.slice(9)) - 0.35,
+        behind,
+        ahead: moves ? null : ahead,
+        moves,
+        late: moves ? wrap(art, '-arm') : last && wrap(last, '-held'),
       };
     });
 
@@ -8029,27 +11520,12 @@ const Draw = (() => {
         e = J.span * S,
         o = see(f.slice(9));
       all.push([o[0] - e - 30, o[1] - 100, o[0] + e + 30, o[1] + 110]);
-      both = Flat.lay(
-        f,
-        Things.BOTH[st.prop](c) +
-          (st.prop === 'laptop'
-            ? ''
-            : [-1, 1]
-                .map((d) =>
-                  g(
-                    'translate(' +
-                      n1(d * (e - 2)) +
-                      ' ' +
-                      (st.prop === 'heart' ? 8 : 6) +
-                      ') scale(' +
-                      -d +
-                      ' 1)',
-                    Things.tips(sp.paw ? PAW : C, d)
-                  )
-                )
-                .join('')) +
-          (st.board || '')
-      );
+      both = Flat.lay(f, Things.BOTH[st.prop](c) + (st.board || ''));
+      if (sp.tako) both += F.arms.map((a) => (a.hand[0].front ? wraps(a.hand[0]) : '')).join('');
+      else
+        both += F.arms
+          .map((a) => (a.kind === 'clasp' ? digits(a.hand, PAW, PAW.line, true) : ''))
+          .join('');
     }
 
     // ── clothes ──
@@ -8057,160 +11533,17 @@ const Draw = (() => {
     let neck = '',
       onHead = '',
       pastHead = '',
-      cape = '';
-    if (w === 'scarf' || w === 'cape' || w === 'bandana') {
-      const r = sp.rn * 1.13,
-        band = group([
-          {
-            t: 'E',
-            f: frame(J.chest, 0, sp.neck * 0.5, 0.1),
-            r: [r + 0.28, w === 'scarf' ? 0.52 : 0.34, r + 0.3],
-          },
-        ]);
-      const tone = { fur: c.brand, dark: c.deep, shade: Things.mixed(c.brand, c.deep, 0.45) };
-      if (w === 'scarf') {
-        const t = [
-            at(J.chest, r * 0.62, sp.neck * 0.2, r * 0.95),
-            at(J.chest, r * 0.78, -0.7, r * 1.12 + 0.25),
-            at(J.chest, r * 0.7, -1.55, r * 1.1 + 0.45),
-          ],
-          strip = solid(
-            group([
-              {
-                t: 'T',
-                p: [
-                  [...t[0], 0.3],
-                  [...t[1], 0.4],
-                  [...t[2], 0.42],
-                ],
-                k: 0,
-              },
-            ]),
-            tone,
-            { light: [5, 8] }
-          ).art,
-          b = see(t[2]);
-        neck =
-          strip +
-          [-14, 0, 14]
-            .map((x) => L(c.on, 5, 'M' + n1(b[0] + x) + ' ' + n1(b[1] + 6) + 'v14'))
-            .join('') +
-          L(c.on, 7, 'M' + n1(b[0] - 20) + ' ' + n1(b[1] - 12) + 'q20 8 40 0') +
-          solid(band, tone, { light: [6, 11] }).art;
-      } else if (w === 'bandana') {
-        const q = [
-          [-r * 0.95, 0.34],
-          [0, 0.12],
-          [r * 0.95, 0.34],
-          [r * 0.72, -0.35],
-          [0.06, -1.35, 1],
-          [-r * 0.72, -0.35],
-        ].map(([x, y, z]) => [
-          ...see(
-            at(
-              J.chest,
-              x,
-              y + 0.05,
-              Math.sqrt(Math.max(0.1, (r + 0.35) ** 2 - x * x)) + (y < 0 ? 0.12 : 0)
-            )
-          ).slice(0, 2),
-          z,
-        ]);
-        neck =
-          L(c.deep, 13, Trace.through(q)) +
-          P(c.brand, Trace.through(q)) +
-          [
-            [-0.72, -0.02],
-            [0, -0.24],
-            [0.72, -0.02],
-            [-0.34, -0.42],
-            [0.36, -0.42],
-            [0.03, -0.8],
-          ]
-            .map(([x, y]) => {
-              const v = see(at(J.chest, x * 1.05, y, sp.rc + 0.3));
-              return ell(v[0], v[1], 7, 7, c.on);
-            })
-            .join('') +
-          solid(
-            group([
-              { t: 'E', f: frame(J.chest, 0, sp.neck * 0.62, 0.05), r: [r + 0.18, 0.24, r + 0.2] },
-            ]),
-            tone,
-            { light: [4, 7] }
-          ).art;
-      } else {
-        // A cape hangs from the shoulders and streams out behind when the body moves.
-        const fly = J.P.air || J.P.ears === 'fly' ? 1 : 0,
-          y0 = J.P.air || 0,
-          pt = (x, y, z) => see([J.chest[9] + x, J.chest[10] + y, J.chest[11] + z]).slice(0, 2),
-          low = J.chest[10] - y0 - (J.P.sit ? 0.5 : 0.75);
-        const out = Math.max(r * 1.9, sp.rp + 1.2),
-          right = Math.max(r * 2.35, sp.rp + 1.45);
-        const e = [
-          [...pt(-r * 0.75, 0.35, -0.4)],
-          [...pt(r * 0.75, 0.35, -0.4)],
-          [...pt(right * 0.84 + fly * 0.8, -low * 0.45, -1.4)],
-          [...pt(right + fly * 2.6, -low * (0.95 - fly * 0.2), -1.6), 1],
-          [...pt(r * 1.3 + fly * 1.3, -low * 0.93, -1.6)],
-          [...pt(r * 0.3, -low * 1.02, -1.6)],
-          [...pt(-out * 0.5 + fly * 0.4, -low * 0.94, -1.6)],
-          [...pt(-out - 0.25 + fly * 0.35, -low, -1.6), 1],
-          [...pt(-out * 0.86, -low * 0.45, -1.4)],
-        ];
-        for (const v of e) all.push([v[0] - 8, v[1] - 8, v[0] + 8, v[1] + 8]);
-        cape =
-          L(c.deep, 13, Trace.through(e)) +
-          P(c.brand, Trace.through(e)) +
-          [
-            [0.45, 1.35, 0.7],
-            [-0.5, -1.1, 0.8],
-          ]
-            .map(([a, b, k]) => {
-              const p = pt(r * a, -0.6, -1),
-                v = pt(r * b + fly * k * 1.2, -low * 0.9, -1.6);
-              return L(
-                c.deep,
-                7,
-                'M' +
-                  n1(p[0]) +
-                  ' ' +
-                  n1(p[1]) +
-                  'Q' +
-                  n1((p[0] + v[0]) / 2) +
-                  ' ' +
-                  n1((p[1] + v[1]) / 2 + 12) +
-                  ' ' +
-                  n1(v[0]) +
-                  ' ' +
-                  n1(v[1])
-              );
-            })
-            .join('');
-        neck =
-          solid(band, tone, { light: [5, 9] }).art +
-          Flat.lay(
-            frame(J.chest, 0, sp.neck * 0.2, r + 0.38),
-            ell(0, 0, 17, 17, c.deep) + ell(0, 0, 12, 12, '#ffcb57')
-          );
-      }
+      cape = '',
+      napeArt = '';
+    if (['scarf', 'bandana', 'bow-tie', 'cape'].includes(w)) {
+      const near = arms.flatMap((a) => a.ahead || []),
+        cover = near.length ? group(near, 9) : null,
+        q = Things.neckwear(sp, J, F, st, c, cover, headG, C.dark);
+      neck = q.art;
+      cape = q.cape;
+      napeArt = q.rear;
+      for (const e of q.boxes) all.push([e[0] - 8, e[1] - 8, e[2] + 8, e[3] + 8]);
     }
-    if (w === 'bow-tie')
-      neck = Flat.lay(
-        frame(J.chest, 0, sp.neck * 0.05, sp.rc + 0.55),
-        [-1, 1]
-          .map((d) =>
-            g(
-              'scale(' + d + ' 1)',
-              P(c.deep, 'M2-12C28-38 60-40 66-28C72-8 72 12 66 30C58 42 28 38 2 14Z') +
-                P(c.brand, 'M4-9C28-31 54-34 60-24C65-8 65 10 60 25C53 35 28 32 4 11Z') +
-                P(c.lit, 'M22-20C36-28 50-30 56-22Q46-12 24-12Z')
-            )
-          )
-          .join('') +
-          Things.box(-15, -17, 30, 36, 10, c.deep) +
-          Things.box(-10, -12, 20, 26, 7, c.brand)
-      );
     if (w === 'glasses' || w === 'sunglasses')
       onHead = Things.glasses(sp, J, face, c, w === 'sunglasses');
     if (Things.HATS[w]) {
@@ -8222,7 +11555,9 @@ const Draw = (() => {
     if (w === 'headphones' || sp.tako) {
       const o = see(at(J.head, 0, 0, 0)),
         r = sp.a * S;
-      const set = Things.headphones(sp, J, face, c, sp.tako);
+      const set = sp.tako
+        ? Things.headset(sp, J, face, c, true)
+        : Things.headphones(sp, J, face, c);
       onHead = set.art + onHead;
       pastHead = set.back;
       all.push([o[0] - r - 34, o[1] - r - 26, o[0] + r + 34, o[1]]);
@@ -8266,19 +11601,20 @@ const Draw = (() => {
         .sort((a, b) => a.z - b.z)
         .map((q) => q.a)
         .join('');
-    art += layer('back-arms', st.tag, resting(skirt.filter((q) => q.z < -0.1)));
-    // Limbs in front show their outline where they leave the body.
-    const ahead = (F.skirt || []).filter((q, i) => skirt[i].z >= -0.1).map((q) => q.p);
-    if (ahead.length) art += Flat.rimOf(ahead, C);
+    art += layer('back-arms', st.tag, resting(skirt.filter((q) => !q.front)));
     for (const i of [0, 1]) art += legBack[i] + (under[i] ? '' : arms[i].back);
-    art += layer('body', st.tag, bodyArt);
-    art += layer('front-arms', st.tag, resting(skirt.filter((q) => q.z >= -0.1)));
+    art += layer('neckwear-back', st.tag, napeArt) + layer('body', st.tag, bodyArt);
+    art += layer('front-arms', st.tag, resting(skirt.filter((q) => q.front)));
     for (const i of [0, 1]) if (F.legs[i] && !F.legs[i].behind) art += legArt[i];
-    art += layer('neckwear', st.tag, neck) + cast;
+    art += cast;
     // Ears stand behind the head. One that hangs down is in front, unless the head has turned it away.
     const away = F.ears.map((e) => !drop || toCam(dir(J.head, e.d, 0, 0)) < -0.13);
     if (away.includes(true)) art += headed(ears.filter((_, i) => away[i]).join(''), 'ears');
-    for (const i of order) if (!under[i]) art += arms[i].art;
+    for (const i of order)
+      if (!under[i] && !arms[i].moves && (!arms[i].over || arms[i].fore)) art += arms[i].art;
+    // Cloth lies over the shoulders. An arm that comes across in front of the cloth is left out of the cloth, or drawn after when it moves.
+    art += layer('neckwear', st.tag, neck);
+    for (const i of order) if (neck && !under[i]) art += arms[i].late || '';
     both = layer('held', st.tag, both);
     if (both && J.both[10] < J.chest[10] - 1.4) art += both;
     art += headed(
@@ -8288,7 +11624,7 @@ const Draw = (() => {
         layer('headwear', st.tag, onHead),
       'head'
     );
-    for (const i of order) if (arms[i].over) art += arms[i].over;
+    for (const i of order) if (arms[i].over) art += arms[i].fore || arms[i].art;
     if (both && !(J.both[10] < J.chest[10] - 1.4)) art += both;
     const box = all.reduce((a, b) => [
       Math.min(a[0], b[0]),
@@ -8477,6 +11813,36 @@ const Clay = (() => {
     const face = Flat.faceOf(sp, J),
       H = J.head;
     let eyeList = [];
+    // The bare skull on its own, for feeling where the skin is without a hand or a curl in the way.
+    const bone = Sculpt.model();
+    /** How far a bit of the face looks at the viewer, 0 to 1. What lies on the skin sinks in as it turns edge on, or it would hang off the outline. */
+    const facing = (n) =>
+      st.whole
+        ? 1
+        : step01(
+            0.02,
+            0.42,
+            st.cam ? n[0] * st.cam.D[0] + n[1] * st.cam.D[1] + n[2] * st.cam.D[2] : 1
+          );
+    const grow = (f, mt, r, o) => {
+      bone.ellipsoid(f, 0, r, o);
+      return m.ellipsoid(f, mt, r, o);
+    };
+    /** How high the bare skin stands over (x, y) of a frame that looks out of the face. */
+    const over = (f, x, y, z = 0.6) =>
+      Sculpt.probe(bone, (away) => {
+        // Past the edge of the head there is no skin to find, and the search would run off without end.
+        const deep = z - 1.6;
+        for (let n = 0; n < 24; n++) {
+          const d = away(...at(f, x, y, z));
+          if (Math.abs(d) < 0.004) break;
+          z = Math.max(deep, z - d);
+        }
+        return z;
+      });
+    // Below the mouth the search starts in front of the jaw, which is not there while the mouth is shut.
+    let jawZ = -9;
+    const skin = (x, y) => over(H, x, y, Math.max(face.z(x, y), y < sp.mouth.y ? jawZ : -9) + 0.2);
 
     // ── coats ──
     const belly = lin(sp.belly),
@@ -8516,90 +11882,52 @@ const Clay = (() => {
       }
       return d;
     };
-    const marks = [];
-    if (sp.spots) {
-      for (const [x, y, r] of [
-        ...sp.spots.body,
-        [-0.7, 0.5, 0.2, 1],
-        [0.75, 0.1, 0.17, 1],
-        [0.05, 1.2, 0.21, 1],
-        [-0.8, 1.7, 0.16, 1],
-        [0.8, 1.6, 0.2, 1],
-        [-1.45, -0.2, 0.18, 1],
-        [1.4, 0.9, 0.17, 1],
-        [0, 2.3, 0.15, 1],
-      ].map((q) => q)) {
-        const back = marks.length >= sp.spots.body.length,
-          t = clamp01((y + 0.4) / 2.4),
-          R = sp.rp + (sp.rc - sp.rp) * t,
-          z = Math.sqrt(Math.max(0, R * R - x * x));
-        marks.push([...at(J.pelvis, x, y, back ? -z : z), r]);
-      }
-      // No spot sits between the legs, where only a sliver of one would show.
-      const outward = (i, a) => (i ? -1 : 1) * Math.cos(a) > -0.1;
-      const along = (p, list) => {
-        for (const [t, a, r] of list) {
-          const n = p.length - 1,
-            u = t * n,
-            i = Math.min(n - 1, u | 0),
-            e = u - i,
-            q = p[i].map((v, k) => v + (p[i + 1][k] - v) * e),
-            v = unit(Rig.add(p[i + 1], p[i], -1)),
-            s = unit(cross(v, [0.2, 0.3, 1])),
-            w = cross(s, v),
-            o = [0, 1, 2].map((k) => q[k] + (s[k] * Math.cos(a) + w[k] * Math.sin(a)) * q[3]);
-          marks.push([...o, r]);
-        }
+    // The pale belly is one egg, painted on whatever is there: it runs over the soft fold where a thigh begins and stops
+    // where the thigh stands clear of the trunk, so no leg cuts it off in a straight line and none carries a piece of it.
+    const girth = Flat.beads(F.torso[0].p, 4).map((b) => b[5]),
+      bib = (x, y, z, mt, foot) => {
+        const d = onBelly(x, y, z);
+        if (d > 0.03 + foot) return;
+        const out = girth.reduce(
+          (e, b) => Math.min(e, hyp(x - b[0], y - b[1], z - b[2]) - b[3]),
+          9
+        );
+        tint(mt, belly, (1 - step01(-0.03 - foot, 0.03 + foot, d)) * (1 - step01(0.16, 0.34, out)));
       };
-      for (const a of F.arms)
-        along(a.limb.p, [
-          [0.2, 2.2, 0.15],
-          [0.45, 0.8, 0.18],
-          [0.62, 2.6, 0.13],
-          [0.7, -0.7, 0.16],
-          [0.35, 4, 0.16],
-        ]);
-      F.legs.forEach((g, i) =>
-        along(
-          g.limb.p,
-          [
-            [0.2, i ? 2.2 : 1, 0.19],
-            [0.35, i ? 3.6 : 0.4, 0.15],
-            [0.5, i ? 2.8 : -0.5, 0.15],
-            [0.3, i ? 4.4 : -1.2, 0.18],
-          ].filter(([, a]) => outward(i, a))
-        )
-      );
-      along(F.tail.p, [
-        [0.26, 1.3, 0.17],
-        [0.36, 3.2, 0.2],
-        [0.44, 0.3, 0.17],
-        [0.52, 2, 0.22],
-        [0.6, 4.4, 0.18],
-        [0.68, 1, 0.21],
-        [0.76, 2.9, 0.18],
-        [0.84, 0.2, 0.18],
-        [0.9, 1.9, 0.15],
-        [0.4, 5, 0.16],
-        [0.72, 5.4, 0.17],
-      ]);
-    }
+    const marks = Figure.dapple(J, F)
+      .filter((q) => q.on !== 'body' || onBelly(...q.p) > q.r + 0.05)
+      .map((q) => {
+        const u = unit(cross(q.n, [0.3, 1, 0.2]));
+        return { ...q, u, v: cross(q.n, u) };
+      });
     const toward = st.cam ? st.cam.D : [0, 0, 1];
     // A spot seen edge on would be a bright sliver along the outline, so it fades as it turns away.
-    const dotted = (x, y, z, nx, ny, nz, mt, foot) => {
-      const face = step01(0.16, 0.42, Math.abs(nx * toward[0] + ny * toward[1] + nz * toward[2]));
+    // Each part carries its own, or an arm that hangs beside the body would take on the spots of both.
+    const [onTrunk, onTail, onHead, ...onArm] = [
+      ['body', 'leg'],
+      ['tail'],
+      ['head'],
+      ['arm', 0],
+      ['arm', 1],
+    ].map(([a, b]) =>
+      marks.filter((q) => (q.on === a && (a !== 'arm' || q.i === b)) || q.on === b)
+    );
+    const dotted = (list, x, y, z, nx, ny, nz, mt, foot) => {
+      const face = st.whole
+        ? 1
+        : step01(0.16, 0.42, Math.abs(nx * toward[0] + ny * toward[1] + nz * toward[2]));
       if (face <= 0) return;
-      for (const q of marks) {
-        const a = x - q[0],
-          b = y - q[1],
-          e = z - q[2],
-          d = a * a + b * b + e * e;
-        if (d < 0.12)
-          tint(
-            mt,
-            spotC,
-            face * (1 - step01(q[3] - 0.015 - foot, q[3] + 0.015 + foot, Math.sqrt(d)))
-          );
+      for (const q of list) {
+        const a = x - q.p[0],
+          b = y - q.p[1],
+          e = z - q.p[2];
+        if (a * a + b * b + e * e > 0.4) continue;
+        // Measured along the skin, so a spot is whole even where the fur swells above the shape it was placed on.
+        const h = a * q.u[0] + b * q.u[1] + e * q.u[2],
+          w = a * q.v[0] + b * q.v[1] + e * q.v[2],
+          d = Math.sqrt(h * h + w * w) - Figure.blot(q.r, Math.atan2(w, h), q.turn);
+        if (d < 0.02 + foot && nx * q.n[0] + ny * q.n[1] + nz * q.n[2] > 0.3)
+          tint(mt, spotC, face * (1 - step01(-0.015 - foot, 0.015 + foot, d)));
       }
     };
     const warm = sp.rufous && lin(sp.rufous),
@@ -8623,62 +11951,96 @@ const Clay = (() => {
       ...FUR,
       paint(x, y, z, nx, ny, nz, mt, foot) {
         if (sock) tint(mt, pawC, sock(x, y, z));
-        if (sp.spots) dotted(x, y, z, nx, ny, nz, mt, foot);
+        if (sp.spots) dotted(onTrunk, x, y, z, nx, ny, nz, mt, foot);
         if (warm) redden(x, y, z, mt);
-        if (!sp.tako) tint(mt, belly, 1 - step01(-0.03 - foot, 0.03 + foot, onBelly(x, y, z)));
+        if (!sp.tako) bib(x, y, z, mt, foot);
       },
     });
-    const fur = mat(sp.fur, {
-      ...FUR,
-      paint:
-        sp.spots || warm
-          ? (x, y, z, nx, ny, nz, mt, foot) => {
-              if (sp.spots) dotted(x, y, z, nx, ny, nz, mt, foot);
-              if (warm) redden(x, y, z, mt);
-            }
-          : null,
-    });
+    const plain = (list) =>
+        mat(sp.fur, {
+          ...FUR,
+          paint:
+            sp.spots || warm
+              ? (x, y, z, nx, ny, nz, mt, foot) => {
+                  if (sp.spots) dotted(list, x, y, z, nx, ny, nz, mt, foot);
+                  if (warm) redden(x, y, z, mt);
+                }
+              : null,
+        }),
+      fur = plain(onTail);
     const pad = mat(sp.pad, { soft: 0.42, spec: 0.7, skin: 1 });
-    /** Fur that darkens towards a paw. */
-    const sleeve = (p, reach) =>
-      sp.paw
-        ? mat(sp.fur, {
-            ...FUR,
-            paint(x, y, z, nx, ny, nz, mt) {
-              if (warm) redden(x, y, z, mt);
-              tint(mt, pawC, 1 - step01(reach * 0.35, reach, hyp(x - p[0], y - p[1], z - p[2])));
-            },
-          })
-        : fur;
+    /** Fur that is dark all over the hand and fades out up the arm. */
+    const sleeve = (a) => {
+      if (!sp.paw) return sp.spots ? plain(onArm[a.d > 0 ? 1 : 0]) : fur;
+      const o = a.wrist,
+        v = unit(Rig.add(a.elbow, o, -1)),
+        mid = at(a.hand, 0, 0.5 * sp.hand, 0.1),
+        R = sp.hand;
+      return mat(sp.fur, {
+        ...FUR,
+        paint(x, y, z, nx, ny, nz, mt) {
+          if (warm) redden(x, y, z, mt);
+          tint(
+            mt,
+            pawC,
+            1 -
+              Math.min(
+                step01(0.1, 0.95, (x - o[0]) * v[0] + (y - o[1]) * v[1] + (z - o[2]) * v[2]),
+                step01(1.05 * R, 1.6 * R, hyp(x - mid[0], y - mid[1], z - mid[2]))
+              )
+          );
+        },
+      });
+    };
 
     // ── body ──
-    // Curls: soft rounds of wool, packed so that no two sit closer than `gap`.
+    // Curls: soft tufts of wool in three sizes, a few large ones first and small ones in the gaps, so that no two sit closer than
+    // their sizes allow. One size everywhere looks like a cauliflower.
     const pack = (spots, gap) => {
       const grid = new Map(),
+        cell = gap * 1.36,
         out = [];
-      for (const q of spots) {
-        const [i, j, k] = [0, 1, 2].map((e) => Math.floor(q[e] / gap));
-        let free = true;
-        for (let a = -1; a < 2 && free; a++)
-          for (let b = -1; b < 2 && free; b++)
-            for (let c0 = -1; c0 < 2 && free; c0++)
-              for (const o of grid.get(i + a + ',' + (j + b) + ',' + (k + c0)) || [])
-                if ((o[0] - q[0]) ** 2 + (o[1] - q[1]) ** 2 + (o[2] - q[2]) ** 2 < gap * gap) {
-                  free = false;
-                  break;
-                }
-        if (!free) continue;
-        const key = i + ',' + j + ',' + k;
-        if (!grid.has(key)) grid.set(key, []);
-        grid.get(key).push(q);
-        out.push(q);
-      }
+      [
+        [1.36, 0.1],
+        [1.04, 0.3],
+        [0.78, 1],
+      ].forEach(([s, share]) => {
+        for (let n = 0; n < spots.length * share; n++) {
+          const q = spots[n],
+            [i, j, k] = [0, 1, 2].map((e) => Math.floor(q[e] / cell));
+          let free = true;
+          for (let a = -1; a < 2 && free; a++)
+            for (let b = -1; b < 2 && free; b++)
+              for (let c0 = -1; c0 < 2 && free; c0++)
+                for (const o of grid.get(i + a + ',' + (j + b) + ',' + (k + c0)) || [])
+                  if (
+                    (o[0] - q[0]) ** 2 + (o[1] - q[1]) ** 2 + (o[2] - q[2]) ** 2 <
+                    (gap * (o[3] + s) * 0.5) ** 2
+                  ) {
+                    free = false;
+                    break;
+                  }
+          if (!free) continue;
+          const key = i + ',' + j + ',' + k,
+            it = [q[0], q[1], q[2], s, q[3]];
+          if (!grid.has(key)) grid.set(key, []);
+          grid.get(key).push(it);
+          out.push(it);
+        }
+      });
       return out;
     };
     const curls = (mt, spots, gap, r, k) =>
       pack(spots, gap).forEach((q, i) => {
-        const e = r * (0.92 + 0.16 * Math.abs(Math.sin(i * 12.9898)));
-        m.ellipsoid(frame(WORLD, ...q), mt, [e, e, e], { k });
+        // A large tuft is wide, not tall: it goes in deeper, so the outline of a limb stays a limb.
+        const e = r * (0.25 + 0.75 * q[3]),
+          o = Rig.add(q, q[4], (r - e) * 0.72);
+        m.ellipsoid(
+          frame(WORLD, o[0], o[1], o[2], i * 137.5, i * 61, 0),
+          mt,
+          [e * 1.14, e * 0.92, e],
+          { k }
+        );
       });
     // Shuffled the same way every time, so the wool has no rows in it and a picture drawn twice is the same picture.
     const mixedUp = (list) => {
@@ -8723,16 +12085,16 @@ const Clay = (() => {
             d = away(...q);
           }
           if (Math.abs(d) > 0.08 || (bare && bare(...q) < r * 0.8)) return [];
-          return [Rig.add(q, out, -sink)];
+          return [[...Rig.add(q, out, -sink), out]];
         })
       );
-      curls(mt, mixedUp(laid), gap, r, 0.1);
+      curls(mt, mixedUp(laid), gap, r, 0.12);
     };
     const beads3 = (e) => Flat.beads(e.p, 4).map((b) => b[5]);
     const paws = [];
     coat();
     headed();
-    const kit = { m, mat, gloss, J, sp, st, c, face, paws, trunk: beads3(F.torso[0]) };
+    const kit = { m, mat, gloss, J, F, sp, st, c, face, paws, trunk: beads3(F.torso[0]) };
     if (st.holds === 2) Kit.both(kit);
     else if (st.holds >= 0) Kit.held(kit);
     Kit.wear(kit, eyeList);
@@ -8751,27 +12113,15 @@ const Clay = (() => {
           st.wear
         )
       );
-    return { m, mats, F, eyes: eyeList };
+    // The marks round the head keep facing the viewer, whichever way the figure turns.
+    return {
+      m,
+      mats,
+      F,
+      eyes: eyeList,
+      parts: st.whole && st.accent && st.accent !== 'none' ? [{ at: J.head.slice(9) }] : [],
+    };
 
-    /** How far a foot steps forward so that its toes come out from under a round leg. */
-    function stride(g) {
-      const [a, b, c] = g.limb.p,
-        { l, w, h } = sp.foot,
-        leg = Array.from({ length: 13 }, (_, i) =>
-          a.map(
-            (v, j) =>
-              (1 - i / 12) ** 2 * v + 2 * (i / 12) * (1 - i / 12) * b[j] + (i / 12) ** 2 * c[j]
-          )
-        );
-      for (let step = 0; step < 1; step += 0.05) {
-        const clear = [-1, 0, 1].every((j) => {
-          const t = at(g.foot, j * w * 0.52, -h * 0.1, l * (0.56 - Math.abs(j) * 0.05) + step);
-          return leg.every((q) => hyp(t[0] - q[0], t[1] - q[1], t[2] - q[2]) - q[3] > w * 0.36);
-        });
-        if (clear) return step;
-      }
-      return 1;
-    }
     /** A leg folded right up is a run of rounds, like the trunk: a fat tube bent that far has a crack along the fold. */
     function bent(e, mt) {
       const [a, b, c] = e.p,
@@ -8802,6 +12152,10 @@ const Clay = (() => {
       });
       const onBody = [],
         onLimbs = [];
+      // No curl grows through a hand that rests there.
+      const palms = J.arms.map((a) => at(a.hand, 0, 0.56 * sp.hand, 0)),
+        offHands = (x, y, z) =>
+          Math.min(...palms.map((q) => hyp(x - q[0], y - q[1], z - q[2]))) - 0.72 * sp.hand;
       if (sp.curl) {
         const b = beads3(F.torso[0]),
           v = unit(Rig.add(b[0], b[1], -1)),
@@ -8809,99 +12163,139 @@ const Clay = (() => {
             ...Rig.add(b[0], v, b[0][3] * t),
             b[0][3] * Math.sqrt(1 - t * t),
           ]);
-        onBody.push(...fleece([...under, ...b], 0.02, 0.98, 0.46, 0.34, onBelly));
+        onBody.push(
+          ...fleece([...under, ...b], 0.02, 0.98, 0.46, 0.34, (x, y, z) =>
+            Math.min(onBelly(x, y, z), offHands(x, y, z))
+          )
+        );
       }
-      const pads = [],
+      const apart = [],
+        pads = [],
         // Where a heel is drawn up against the body or the tail, the two coats run together.
-        trunk = [
-          ...beads3(F.torso[0]),
-          ...(J.tail && st.wear !== 'cape' ? J.tail.slice(0, 5) : []),
-        ],
+        trunk = [...beads3(F.torso[0]), ...(J.tail ? J.tail.slice(0, 5) : [])],
         beside = (x, y, z) =>
           trunk.reduce((d, b) => Math.min(d, hyp(x - b[0], y - b[1], z - b[2]) - b[3]), 9),
         offTummy = (x, y, z) => (beside(x, y, z) > 0.3 ? 9 : onBelly(x, y, z)),
         // Pads rise out of the skin as they turn to the viewer. Under a planted foot or on a hand seen edge on they
         // would only be a pink rim.
-        cushion = (f, r, way) => {
+        cushion = (f, r, way, from = 0.04) => {
           const n = dir(f, 0, way < 0 ? -1 : 0, way < 0 ? 0 : 1),
-            sunk =
-              0.3 *
-              (1 - step01(0.04, 0.32, n[0] * toward[0] + n[1] * toward[1] + n[2] * toward[2]));
+            // Seen from every side at once, only what stands on the ground is out of sight.
+            sunk = st.whole
+              ? n[1] < -0.7
+                ? 0.3
+                : 0.02
+              : 0.3 *
+                (1 -
+                  step01(
+                    from,
+                    from + 0.28,
+                    n[0] * toward[0] + n[1] * toward[1] + n[2] * toward[2]
+                  ));
           if (sunk < 0.3) pads.push([[...f.slice(0, 9), ...Rig.add(f.slice(9), n, -sunk)], r]);
         },
-        { l, w, h } = sp.foot,
-        feet = F.legs.map((g) => {
-          const v = dir(g.foot, 0, 0, stride(g)),
-            f = [...g.foot.slice(0, 9), ...Rig.add(g.foot.slice(9), v)];
-          return { v, f, heel: at(f, 0, 0, -l * 0.22), way: dir(f, 0, 0, l * 0.8) };
-        }),
-        shank = !sp.paw
-          ? fur
-          : mat(sp.fur, {
-              ...FUR,
-              paint(x, y, z, nx, ny, nz, mt) {
-                tint(mt, pawC, sock(x, y, z));
-              },
-            });
+        low = -Rig.ANKLE * sp.foot.h,
+        // An octopus has no feet, and no legs to put them on.
+        tread = sp.feet || { back: 0, step: [0, 0], toes: [0, [0, 0]] },
+        long = tread.toes[1][1] + tread.back,
+        wide = tread.step[0] * 1.35,
+        feet = F.legs.map((g) => ({
+          heel: at(g.foot, 0, 0, -tread.back),
+          way: dir(g.foot, 0, 0, long),
+        })),
+        shank = mat(sp.fur, {
+          ...FUR,
+          paint(x, y, z, nx, ny, nz, mt, foot) {
+            if (sock) tint(mt, pawC, sock(x, y, z));
+            if (sp.spots) dotted(onTrunk, x, y, z, nx, ny, nz, mt, foot);
+            if (!sp.curl) bib(x, y, z, mt, foot);
+          },
+        });
       if (sp.paw)
         sock = (x, y, z) => {
           let d = 9;
           for (const { heel: a, way: e } of feet) {
             const t = clamp01(
-              ((x - a[0]) * e[0] + (y - a[1]) * e[1] + (z - a[2]) * e[2]) / (l * l * 0.64)
+              ((x - a[0]) * e[0] + (y - a[1]) * e[1] + (z - a[2]) * e[2]) / (long * long)
             );
             d = Math.min(d, hyp(x - a[0] - e[0] * t, y - a[1] - e[1] * t, z - a[2] - e[2] * t));
           }
-          return d > w + 0.7
+          return d > wide + 0.7
             ? 0
-            : (1 - step01(w * 0.92, w + 0.7, d)) * step01(0.12, 0.6, beside(x, y, z));
+            : (1 - step01(wide * 0.92, wide + 0.7, d)) * step01(0.12, 0.6, beside(x, y, z));
         };
       F.legs.forEach((g, i) => {
-        const { v, f } = feet[i];
         bent(g.limb, shank);
-        if (sp.curl) onLimbs.push(...fleece(beads3(g.limb), 0.4, 0.92, 0.42, 0.3, offTummy));
-        for (const e of g.pad)
-          put({ ...e, f: [...e.f.slice(0, 9), ...Rig.add(e.f.slice(9), v)] }, shank);
-        cushion(frame(f, 0, -h * 0.82, 0.02 * l), [w * 0.52, 0.16, l * 0.24], -1);
-        for (const j of [-1, 0, 1])
-          cushion(
-            frame(f, j * w * 0.52, -h * 0.76, l * (0.54 - Math.abs(j) * 0.05)),
-            [w * 0.19, 0.14, w * 0.22],
-            -1
+        if (sp.curl) {
+          // The wool ends in a cuff round the ankle, as on a groomed poodle, so the paw below stays smooth and round.
+          const above = (x, y, z) => into(g.foot, [x, y, z])[1] - low - tread.step[1] * 1.75;
+          onLimbs.push(
+            ...fleece(beads3(g.limb), 0.3, 1, 0.42, 0.3, (x, y, z) =>
+              Math.min(offTummy(x, y, z), above(x, y, z))
+            )
           );
+          const e = Figure.shin(sp, g),
+            v = unit(Rig.add(g.knee, e, -1)),
+            s = unit(cross(v, [0.2, 0.3, 1])),
+            w = cross(s, v);
+          for (let j = 0; j < 18; j++) {
+            const a = (j / 9) * 6.2832 + (j > 8 ? 0.35 : 0),
+              q = Rig.add(
+                Rig.add(Rig.add(e, v, j > 8 ? 0.42 : 0.12), s, Math.cos(a) * sp.leg.r[2] * 0.98),
+                w,
+                Math.sin(a) * sp.leg.r[2] * 0.98
+              );
+            m.ellipsoid(frame(WORLD, ...q), shank, [0.3, 0.27, 0.3], { k: 0.12 });
+          }
+        }
+        for (const e of g.pad) put(e, shank);
+        Figure.soles(sp, g.d).forEach(([x, z, rx, rz], n) =>
+          cushion(frame(g.foot, x, low + (n ? 0.05 : -0.02), z), [rx, 0.13, rz], -1, 0.2)
+        );
       });
       F.arms.forEach((a, i) => {
         const J0 = J.arms[i],
-          s = sleeve(J0.wrist, 1.45);
+          s = sleeve(J0);
         paws[i] = s;
-        put(a.limb, s);
-        if (sp.curl) onLimbs.push(...fleece(beads3(a.limb), 0.2, 0.98, 0.42, 0.3, offTummy));
-        for (const e of a.hand) put(e, s);
+        // A hand laid on the body or on the other arm keeps its own edge, or the two would melt into one lump.
+        const at0 = !sp.tako && Rig.ARM[J0.name]?.at,
+          laid = at0 && J0.kind === 'paw';
+        put(
+          ['fold', 'chin', 'heart', 'chest'].includes(at0)
+            ? { ...a.limb, k: 0.24, k1: 0.03 }
+            : a.limb,
+          s
+        );
+        if (sp.curl)
+          onLimbs.push(
+            ...fleece(beads3(a.limb), 0.2, 0.9, 0.42, 0.3, (x, y, z) =>
+              Math.min(offTummy(x, y, z), offHands(x, y, z))
+            )
+          );
+        if (laid) apart.push([a, s]);
+        else for (const e of a.hand) put(e, s);
         if (sp.tako) return;
         const f = J0.hand,
-          z = 0.24 * sp.hand,
           h = sp.hand;
-        if (J0.kind === 'open') {
-          cushion(frame(f, 0.02 * h, 0.42 * h, z), [0.28 * h, 0.25 * h, 0.1], 1);
-          for (const [x, y] of [
-            [-0.4, 1.12],
-            [0.03, 1.27],
-            [0.47, 1.1],
-            [-J0.d * 0.77, 0.7],
-          ])
-            cushion(frame(f, x * h, y * h, 0.13 * h), [0.11 * h, 0.13 * h, 0.09], 1);
-        } else if (J0.kind === 'paw') {
-          cushion(frame(f, 0, 0.4 * h, 0.36 * h), [0.25 * h, 0.23 * h, 0.1], 1);
-          for (const x of [-0.27, 0, 0.27])
+        // A soft pad in the palm and a bean on the end of every finger and the thumb.
+        if (J0.kind === 'open' || J0.kind === 'paw') {
+          const open = J0.kind === 'open';
+          cushion(
+            frame(f, 0.02 * h, 0.47 * h, (open ? 0.25 : 0.31) * h),
+            [0.3 * h, 0.27 * h, 0.1 * h],
+            1
+          );
+          for (const e of a.hand.slice(1)) {
+            const p = into(f, e.p[2]);
             cushion(
-              frame(f, x * h, (0.86 - Math.abs(x) * 0.28) * h, 0.22 * h),
-              [0.1 * h, 0.11 * h, 0.1],
+              frame(f, p[0], p[1], p[2] + e.p[2][3] * 0.86),
+              [0.115 * h, 0.135 * h, 0.07 * h],
               1
             );
+          }
         }
       });
-      // A cape covers the tail.
-      if (F.tail && st.wear !== 'cape') {
+      if (F.tail) {
         const dark = sp.paw && lin(sp.dark),
           end = J.tail[J.tail.length - 1],
           t =
@@ -8924,28 +12318,22 @@ const Clay = (() => {
         wool(furBody, onBody, 0.46, 0.34);
         wool(fur, onLimbs, 0.42, 0.3);
       }
+      for (const [a, s] of apart) {
+        m.solid(0.1);
+        put(a.limb, s, 0.12);
+        for (const e of a.hand) put(e, s);
+      }
       for (const q of F.skirt || []) put(q.p, furBody, 0.42);
       if (F.skirt) {
         m.solid(0);
-        for (const q of F.skirt) {
-          const b = beads3(q.p);
-          for (const [t, r] of [
-            [0.56, 0.17],
-            [0.66, 0.15],
-            [0.75, 0.125],
-            [0.83, 0.1],
-            [0.9, 0.08],
-          ]) {
-            const i = Math.round(t * (b.length - 1)),
-              v = unit(Rig.add(b[Math.min(b.length - 1, i + 1)], b[Math.max(0, i - 1)], -1)),
-              out = unit([Math.sin(q.a * RAD), 0, Math.cos(q.a * RAD)]),
-              side = unit(cross(cross(v, out), v)),
-              up = Rig.add([0, 0, 0], side, t > 0.7 ? 1 : 0.4),
-              n = unit(Rig.add(up, [0, 0, 1], 0.35)),
-              o = Rig.add(b[i], n, b[i][3] * 0.93);
-            m.ellipsoid(aim(o, v, n), pad, [r, r, r * 0.55]);
-          }
-        }
+        const cup = ({ p, v, n, r }) => m.ellipsoid(aim(p, v, n), pad, [r, r, r * 0.55]);
+        for (const q of F.skirt)
+          Figure.suckers(
+            Flat.beads(q.p.p, 6).map((e) => e[5]),
+            0.36,
+            0.97
+          ).forEach(cup);
+        for (const a of F.arms) a.cups.forEach(cup);
       }
       if (pads.length) {
         m.solid(0.03);
@@ -8961,13 +12349,20 @@ const Clay = (() => {
         })),
         bl = sp.blush,
         blushC = lin(bl.c),
-        strong = st.mood.blush ? 0.95 : sp.tako ? 0.9 : 0.62,
+        strong = sp.tako ? 0.9 : 0.62 + 0.33 * (st.mood.blush || 0),
         // On a coat of any colour the blush needs a clean edge, or it turns to mud.
-        [b0, b1] = sp.tako ? [0.74, 0.98] : [0.35, 1.05];
+        [b0, b1] = sp.tako ? [0.58, 1.04] : [0.35, 1.05];
+      const open = !st.hush && Draw.mouthOf(sp, st.mouth).open,
+        [, jy, jz, , jb, jk] = sp.skull[sp.skull.length - 1],
+        deep = open ? (Math.max(...flatten(open).map((q) => q[1])) * sp.mouth.w * 0.9) / 33 : 0,
+        dropped = open && !sp.tako && sp.mouth.y - deep < jy - jb + 0.2,
+        // A muzzle patch stretches with the jaw, or a yawn would show a chin of another colour.
+        give = dropped ? Math.min(1, (sp.mouth.y - jy + jb) / (deep * 1.24)) : 1;
       const skinHead = mat(sp.fur, {
         ...FUR,
         paint(x, y, z, nx, ny, nz, mt, foot) {
           const q = into(H, [x, y, z]);
+          if (sp.spots && q[2] < 0.6) dotted(onHead, x, y, z, nx, ny, nz, mt, foot);
           if (q[2] < -0.9) return;
           // Marks close up as they run round the side of the head.
           const near = q[2] < 0.7 ? (0.7 - q[2]) * 0.55 : 0,
@@ -8983,7 +12378,13 @@ const Clay = (() => {
               }
               continue;
             }
-            const d = readSheet(s.v, q[0], q[1]) + near * 0.4;
+            const d =
+              readSheet(
+                s.v,
+                q[0],
+                q[1] < sp.mouth.y ? sp.mouth.y + (q[1] - sp.mouth.y) * give : q[1]
+              ) +
+              near * 0.4;
             if (d < e) tint(mt, s.c, wrap * (1 - step01(-e, e, d)));
           }
           const a = Math.abs(q[0]) - bl.x,
@@ -8993,7 +12394,14 @@ const Clay = (() => {
         },
       });
       m.solid(0.5);
-      F.skull.forEach((e, i) => put(e, skinHead, i ? 0.55 : 0));
+      // Ears that grow out of the head come first and the skull closes over their roots, so the lining ends in the
+      // fold of the ear and never cuts a window into the head. An ear that hangs is a solid of its own, further down.
+      const rooted = F.ears.length && sp.ears.kind !== 'drop';
+      if (rooted) ears(skinHead);
+      F.skull.forEach((e, i) => {
+        bone.ellipsoid(e.f, 0, e.r, { k: i ? 0.55 : 0 });
+        m.ellipsoid(e.f, skinHead, e.r, { k: i ? 0.55 : rooted ? 0.18 : 0 });
+      });
       for (const e of F.locks) if (!e.cheek) put(e, skinHead, e.lock ? 0.2 : sp.curl ? 0.12 : e.k);
       if (sp.cheeks) ruff(skinHead);
       if (sp.curl) {
@@ -9046,42 +12454,38 @@ const Clay = (() => {
         }
         wool(skinHead, spots, 0.46, 0.33, 0.12);
       }
+      if (dropped) jawZ = jz + jk;
+      if (dropped)
+        grow(
+          frame(H, 0, sp.mouth.y - deep * 0.62, jz + jk * 0.32),
+          skinHead,
+          [
+            Math.max(0.6, Math.max(...flatten(open).map((q) => q[0])) * (sp.mouth.w / 33) + 0.3),
+            deep * 0.62,
+            jk * 0.64,
+          ],
+          { k: 0.42 }
+        );
+      const eyes = [-1, 1].map(seat);
+      eyeList = eyes;
       // A smile pushes the cheek up under the eye.
-      for (const i of [0, 1]) {
-        const low = pick(st.mood.low, i, 0),
-          R = sp.eye.r;
+      for (const e of eyes) {
+        const low = e.closed ? (e.kind === 'arc' ? 0.12 : 0) : pick(st.mood.low, e.i, 0),
+          R = e.r;
         if (low <= 0.02 || low > 0.2) continue;
-        const cx = (i ? 1 : -1) * (sp.eye.x + 0.12),
-          cy = sp.eye.y - R * (1.6 - low * 1.5);
-        m.ellipsoid(face.lay(cx, cy, 0.6, -0.24), skinHead, [R * 1.02, R * 0.66, 0.5], { k: 0.6 });
+        grow(
+          frame(e.lens, e.d * R * 0.12, -R * 1.42, -0.62),
+          skinHead,
+          [R * 1.25, R * 0.72, 0.74],
+          { k: 0.6 }
+        );
       }
-      const open = !st.hush && Draw.mouthOf(sp, st.mouth).open;
-      if (open && !sp.tako) {
-        const w = sp.mouth.w / 33,
-          deep = Math.max(...flatten(open).map((q) => q[1])) * w * 0.9,
-          [, y, z, , b, k] = sp.skull[sp.skull.length - 1];
-        if (sp.mouth.y - deep < y - b + 0.2)
-          m.ellipsoid(
-            frame(H, 0, sp.mouth.y - deep * 0.62, z + k * 0.32),
-            skinHead,
-            [Math.max(0.6, w * 36), deep * 0.62, k * 0.64],
-            { k: 0.42 }
-          );
-      }
-      // The mouth is carved from the last solid made, so ears that melt into the skull come first; ears that
-      // hang beside it are solids of their own and come after.
-      if (sp.ears.kind !== 'drop') ears(skinHead);
+      for (const e of eyes) socket(e, skinHead);
+      // The mouth is carved from the last solid made.
       mouth();
       if (sp.ears.kind === 'drop') ears(skinHead);
-      const eyes = [-1, 1].map((d) => {
-        const e = sp.eye,
-          R = e.r * 1.27 * (st.mood.wide || 1),
-          g = face.lay(d * e.x, e.y, 0.62, -R * 0.68);
-        return { d, i: d > 0 ? 1 : 0, R, f: g };
-      });
-      eyeList = eyes;
       nose();
-      balls(eyes, skinHead);
+      eyes.forEach(eyeball);
       brows();
       if (st.mood.tears) tears();
       if (sp.whiskers) {
@@ -9107,7 +12511,17 @@ const Clay = (() => {
 
     /** Cheek fur: locks that lie along the side of the head and flare at the tips, so they read from the side and the back too. */
     function ruff(skinHead) {
-      const c = sp.cheeks;
+      const c = sp.cheeks,
+        arms = F.arms.flatMap((a) =>
+          [a.limb, ...a.hand].flatMap((e) =>
+            e.t === 'E' ? [[...e.f.slice(9), (e.r[0] + e.r[1]) / 2]] : beads3(e)
+          )
+        ),
+        toArm = (p) =>
+          arms.reduce(
+            (least, b) => Math.min(least, hyp(p[0] - b[0], p[1] - b[1], p[2] - b[2]) - b[3]),
+            9
+          );
       Sculpt.probe(m, (away) => {
         // How far out the side of the head is, at a height and a depth.
         const side = (d, y, z) => {
@@ -9115,24 +12529,40 @@ const Clay = (() => {
           for (let n = 0; n < 12; n++) x -= away(...at(H, d * x, y, z)) * 0.9;
           return x;
         };
+        // One tuft with three points of different lengths. The roots run together on the cheek; the tips lie back along the head.
         for (const d of [-1, 1])
-          for (const [y, dy, len, r] of [
-            [0.46, -0.05, 0.78, 0.3],
-            [0, -0.2, 0.98, 0.34],
-            [-0.44, -0.4, 0.8, 0.31],
+          for (const [y, dy, long, r] of [
+            [0.44, 0.02, 0.74, 0.4],
+            [0, -0.16, 1, 0.44],
+            [-0.44, -0.36, 0.78, 0.38],
           ]) {
             const y0 = c.y + y * c.s,
-              x0 = side(d, y0, 0.62),
+              x0 = side(d, c.y + y * 0.6, 0.62),
               x1 = side(d, y0 + dy * 0.4, 0);
+            // Fur gives way: it stops short of a raised arm, a hand or a shoulder, or folds away altogether.
+            let len = 0;
+            const tip = (l) => [
+              d * (x1 + l * 0.8 * c.s),
+              y0 + dy * (l / long),
+              -0.08 - l * 0.72 * c.s,
+            ];
+            while (
+              len < long &&
+              toArm(at(H, ...tip(len))) > 0.14 + 0.2 * (1 - len / long) &&
+              (len < long * 0.6 || away(...at(H, ...tip(len))) > 0.1)
+            )
+              len += 0.1;
+            len = Math.min(long, len);
+            if (len < 0.35) continue;
             m.tube(
               H,
               skinHead,
               [
-                [d * (x0 - 0.2), y0, 0.62, r * 0.8],
-                [d * (x1 + 0.1), y0 + dy * 0.45, -0.08, r],
-                [d * (x1 + len * 0.86 * c.s), y0 + dy, -0.08 - len * 0.62 * c.s, 0.035],
+                [d * (x0 - 0.3), c.y + y * 0.6, 0.66, r * 0.8],
+                [d * (x1 + 0.02), y0 + dy * 0.35, -0.02, r * Math.min(1, 0.5 + len * 0.6)],
+                [...tip(len), 0.03],
               ],
-              { k: 0.16 }
+              { k: 0.22 }
             );
           }
       });
@@ -9187,24 +12617,39 @@ const Clay = (() => {
             { cut: true, k: 0.12 }
           );
           if (E.fluff) {
-            const pale = mat(sp.light, { ...FUR });
-            // Soft locks that grow out of the inner edge and bend down with their own weight.
-            for (const [x, v, dx, dy, r] of [
-              [-0.62, 0.46, 0.62, 0.14, 0.36],
-              [-0.58, 0.12, 0.92, 0.04, 0.44],
-              [-0.56, -0.26, 0.98, -0.12, 0.46],
-              [-0.5, -0.62, 0.78, -0.2, 0.4],
-            ])
+            // The hair takes the colour of the coat at its roots, so there is no seam where it leaves the head.
+            const pale = mat(sp.light, {
+              ...FUR,
+              paint(x, y, z, nx, ny, nz, mt) {
+                const p = into(f, [x, y, z]);
+                tint(mt, lin(sp.fur), 1 - step01(-0.72, -0.18, (p[0] * d) / a));
+              },
+            });
+            // Long soft hair: it springs from the inner edge in one mass, fans out and hangs down over the lower rim.
+            for (const [turn, l, r] of [
+              [52, 0.9, 0.3],
+              [22, 1.24, 0.36],
+              [-6, 1.06, 0.38],
+              [-34, 1.36, 0.4],
+              [-62, 1.16, 0.36],
+            ]) {
+              const c0 = Math.cos(turn * RAD),
+                s0 = Math.sin(turn * RAD),
+                p = (t, sag) => [
+                  d * (-0.52 * a + c0 * l * t * 1.3),
+                  (-0.02 + s0 * 0.22) * b + s0 * l * t * 1.3 - sag,
+                ];
               m.tube(
                 f,
                 pale,
                 [
-                  [d * x * a, v * b, z * 0.4, r],
-                  [d * (x + dx * 0.55) * a, (v + dy * 0.2) * b, z * 0.74, r * 0.84],
-                  [d * (x + dx) * a, (v + dy) * b, z * 0.86, r * 0.3],
+                  [...p(0, 0), z * 0.6, r],
+                  [...p(0.55, 0.02), z * 1.15, r * 0.95],
+                  [...p(1, 0.24), z * 1.05, 0.06],
                 ],
-                { k: 0.24 }
+                { k: 0.2 }
               );
+            }
           }
         } else if (E.kind === 'long') {
           const rim = mat(E.rim || sp.fur, {
@@ -9317,194 +12762,238 @@ const Clay = (() => {
     }
 
     // ── eyes and lids ──
-    function balls(eyes, skinHead) {
-      const lash = mat(sp.whiskers ? '#14162a' : sp.tako ? sp.pale || sp.line : sp.dark, {
-          soft: 0.6,
-          spec: 0.35,
-        }),
-        shut =
-          sp.whiskers || sp.spots
-            ? mat(sp.whiskers ? '#c9cde6' : '#f4c39c', { soft: 0.6, spec: 0.35, fill: 0.05 })
-            : lash,
-        cam = st.cam;
-      for (const { d, i, R, f } of eyes) {
-        const kind = pick(st.mood.eye, i, 'open'),
-          closed = kind === 'arc' || kind === 'shut' || kind === 'squeeze' || st.blink >= 0.96,
-          line = (pts, r) => {
-            m.solid(0);
-            m.tube(
-              f,
-              shut,
-              pts.map(([x, y]) => [
-                x * R,
-                y * R,
-                Math.sqrt(Math.max(0.05, 1.06 - x * x - y * y)) * R,
-                r,
-              ])
-            );
-          };
-        if (closed) {
-          m.solid(0.1);
-          m.ellipsoid(f, skinHead, [R * 0.99, R * 0.99, R * 0.99]);
-          const way = kind === 'arc' ? 1 : -1,
-            r = 0.075;
-          if (kind === 'squeeze')
-            for (const s of [-1, 1])
-              line(
-                [
-                  [d * 0.6, s * 0.42],
-                  [d * 0.06, s * 0.21],
-                  [-d * 0.46, s * 0.012],
-                ],
-                r
-              );
-          else
-            line(
-              [-1, -0.62, -0.22, 0.22, 0.62, 1].map((t) => [
-                t * 0.62,
-                (way > 0 ? -0.1 : 0.06) + way * 0.36 * (1 - t * t),
-              ]),
-              r
-            );
-          continue;
-        }
-        const up = Math.max(
-            pick(st.mood.up, i, 0),
-            st.blink,
-            st.mood.wide || kind !== 'open' ? 0 : sp.eye.cat ? 0.024 : 0.045
-          ),
-          low = pick(st.mood.low, i, 0),
-          tilt = pick(st.mood.tilt, i, 0) * d;
-        // Lids: a shell of fur over the ball, cut along the edge of the opening.
-        // A resting lid sits high, so an open eye looks as round and awake as it does in the flat drawing.
-        const cut = (u) => (0.86 - u * 1.72 + 0.1 * Math.max(0, 1 - u / 0.2)) * R;
-        let brim = null;
-        if (up > 0.02) {
-          // An open lid arches over the eye; it flattens as it comes down.
-          const y0 = Math.min(0.97, cut(up) / R),
-            z0 = Math.sqrt(1 - y0 * y0),
-            arch = 52 * Math.max(0, 1 - up / 0.46),
-            ca = Math.cos(arch * RAD),
-            sa = Math.sin(arch * RAD),
-            y = y0 * ca - z0 * sa,
-            g = frame(frame(f, 0, 0, 0, tilt * 0.9, 0, 0), 0, 0, 0, 0, 0, -arch);
-          m.solid(0.05);
-          m.lid(g, skinHead, R + 0.055, 0.05, y * R);
-          brim = { g, y: y * R };
-          const Q = Math.sqrt(1 - y * y),
-            half = Math.min(1.25, 0.85 / Math.max(0.3, Q)),
-            pts = [-1, -0.6, -0.2, 0.2, 0.6, 1].map((t) => {
-              const e = Math.asin(Math.min(0.96, 0.8 * half)) * t;
-              return [
-                Math.sin(e) * Q * (R + 0.075),
-                y * (R + 0.05),
-                Math.cos(e) * Q * (R + 0.075),
-                0.026 + 0.042 * (1 - t * t) + (t * d > 0 ? 0.012 : 0),
-              ];
-            });
-          m.solid(0, { fine: 1 });
-          m.tube(g, lash, pts);
-        }
-        if (low > 0.2) {
-          m.solid(0.05);
-          m.lid(frame(f, 0, 0, 0, 180, 0, 16), skinHead, R + 0.05, 0.045, (0.66 - low * 1.5) * R);
-        }
-        // The ball. The gaze is set from where the viewer stands, and never slides out of sight.
-        const o = at(f, 0, 0, 0),
-          axis = dir(f, 0, 0, 1),
-          tipUp = cam ? cam.D : [0, 0, 1],
-          h = Math.hypot(tipUp[0], tipUp[2]) || 1,
-          p = cam ? Math.asin(Math.max(-1, Math.min(1, tipUp[1]))) * 0.55 : 0,
-          D = [(tipUp[0] / h) * Math.cos(p), Math.sin(p), (tipUp[2] / h) * Math.cos(p)],
-          side = cam ? cam.R : [1, 0, 0],
-          U = cross(D, side).map((v) => v * (cam ? cam.m : 1)),
-          gx = st.gaze[0] * 0.36,
-          gy = st.gaze[1] * 0.34;
-        let g = unit([0, 1, 2].map((k) => D[k] + side[k] * gx - U[k] * gy));
-        // Part of the way the viewer is, part of the way the head faces.
-        g = unit([0, 1, 2].map((k) => g[k] * 0.62 + (axis[k] + dir(f, gx, -gy, 0)[k]) * 0.38));
-        const dt = g[0] * axis[0] + g[1] * axis[1] + g[2] * axis[2],
-          most = Math.cos(40 * RAD);
-        if (dt < most) {
-          const s = unit(g.map((v, k) => v - dt * axis[k])),
-            z = Math.sin(40 * RAD);
-          g = axis.map((v, k) => v * most + s[k] * z);
-        }
-        const gz = unit(g),
-          gxv = unit(cross(dir(f, 0, 1, 0), gz)),
-          gyv = cross(gz, gxv),
-          lR = cam ? cam.R : [1, 0, 0],
-          lU = cam ? cam.U : [0, 1, 0],
-          A = sp.eye.cat ? 0 : 0.8 * (sp.eye.big || 0.76) * (st.mood.iris || 1),
-          s1 = unit(gz.map((v, k) => v - lR[k] * 0.24 + lU[k] * 0.3)),
-          s2 = unit(gz.map((v, k) => v + lR[k] * 0.24 - lU[k] * 0.2)),
-          dark = lin('#141726'),
-          iris = lin(sp.eye.iris),
-          white = [1.3, 1.3, 1.3],
-          under = lin(sp.eye.cat ? '#6f8f22' : '#a9b6cc'),
-          special = kind === 'heart' || kind === 'star',
-          slit = 0.36 * (st.mood.iris || 1);
-        const ball = mat(sp.eye.cat ? sp.eye.iris : '#f7f9fb', {
-          soft: 0.12,
-          spec: 1.25,
-          fill: sp.eye.cat ? 0.14 : 0.16,
-          paint(x, y, z, nx, ny, nz, mt, foot) {
-            if (special) return;
-            const l = 1 / hyp(x - o[0], y - o[1], z - o[2]),
-              v = [(x - o[0]) * l, (y - o[1]) * l, (z - o[2]) * l],
-              a = v[0] * gxv[0] + v[1] * gxv[1] + v[2] * gxv[2],
-              b = v[0] * gyv[0] + v[1] * gyv[1] + v[2] * gyv[2],
-              e = foot / R + 0.012;
-            // The lid leaves soft shade on the top of the ball.
-            if (brim)
-              tint(
-                mt,
-                under,
-                0.85 * (1 - step01(-0.05, 0.46, (brim.y - into(brim.g, [x, y, z])[1]) / R))
-              );
-            if (sp.eye.cat) {
-              tint(mt, lin('#8fae2e'), 0.7 * step01(0.1, 0.75, b));
-              const q = Math.hypot(a / (slit * 0.62), b / 0.62) - 1;
-              tint(mt, dark, 1 - step01(-e * 4, e * 4, q));
-            } else {
-              const q = Math.hypot(a, b);
-              if (q < A + 0.1) {
-                tint(mt, dark, 1 - step01(A - e, A + e, q));
-                const w = Math.hypot(a / (A * 0.86), (b + A * 0.12) / (A * 0.86));
-                tint(mt, iris, 0.95 * step01(A * 0.16, A * 0.62, -b) * (1 - step01(0.88, 1, w)));
-              }
-            }
-            for (const [s, r] of [
-              [s1, 0.17],
-              [s2, 0.075],
-            ]) {
-              const t = 2 * Math.asin(Math.min(1, hyp(v[0] - s[0], v[1] - s[1], v[2] - s[2]) / 2));
-              tint(mt, white, 1 - step01(r - e, r + e, t));
-            }
-          },
-        });
-        m.solid(0);
-        m.ellipsoid(f, ball, [R, R, R]);
-        if (special) {
-          const y = unit(cross(gz, gxv)),
-            board = [...gxv, ...y, ...gz, ...o.map((v, k) => v + gz[k] * (R - 0.05))];
-          m.solid(0);
-          const s = R * (kind === 'heart' ? 0.021 : 0.022);
-          m.extrude(
-            board,
-            mat(kind === 'heart' ? '#d92f55' : '#ffb02e', { soft: 0.12, spec: 1.4 }),
-            flatten(
-              kind === 'heart'
-                ? 'M0 22C-48-7-14-37 0-16C14-37 48-7 0 22Z'
-                : 'M0-30Q4-4 26 0Q4 3 0 30Q-4 4-26 0Q-4-4 0-30Z',
-              kind === 'heart' ? 16 : 9
-            ).map(([x, v]) => [x * s, -v * s]),
-            0.16,
-            0.08,
-            { dome: 0.08 }
-          );
-        }
+    // An eye is a lens let into the head, not a ball that stands on it: its rim lies in the skin and only a low
+    // dome rises out of the socket. So the far eye of a turned head narrows with the face and never leaves its outline.
+    /** Where one eye sits: the plane its rim lies in, found by feeling round the rim, and how high the dome is. */
+    function seat(d) {
+      const e = sp.eye,
+        i = d > 0 ? 1 : 0,
+        r = e.r * 1.07 * (st.mood.wide || 1),
+        x = d * e.x,
+        around = Array.from({ length: 8 }, (_, n) => [
+          Math.cos((n * Math.PI) / 4),
+          Math.sin((n * Math.PI) / 4),
+        ]).map(([u, v]) => [u, v, skin(x + u * r * 0.9, e.y + v * r)]),
+        c0 = around.reduce((s, q) => s + q[2], 0) / 8,
+        a = around.reduce((s, q) => s + q[2] * q[0], 0) / 4 / (r * 0.9),
+        b = around.reduce((s, q) => s + q[2] * q[1], 0) / 4 / r,
+        // Turned out a little less than the skin itself, or the far eye would be gone too soon.
+        n = unit([-a * 0.86, -b, 1]),
+        above = (px, py, pz) => (px - x) * n[0] + (py - e.y) * n[1] + (pz - c0) * n[2],
+        // The rim follows the lowest skin round it, or a gap would open under the outer corner.
+        sink = Math.min(...around.map(([u, v, z]) => above(x + u * r * 0.9, e.y + v * r, z))) * 0.7,
+        swell = above(x, e.y, skin(x, e.y)) - sink,
+        X = unit(cross([0, 1, 0], n)),
+        Y = cross(n, X),
+        o = at(H, x + n[0] * sink, e.y + n[1] * sink, c0 + n[2] * sink),
+        lens = [...dir(H, ...X), ...dir(H, ...Y), ...dir(H, ...n), ...o],
+        kind = pick(st.mood.eye, i, 'open'),
+        h = swell + r * 0.17,
+        R = r * 1.27;
+      // `f` and `R` are the same eye told as a ball, for glasses and for the handles on the canvas.
+      return {
+        d,
+        i,
+        r,
+        h,
+        swell,
+        lens,
+        kind,
+        closed: kind === 'arc' || kind === 'shut' || kind === 'squeeze' || st.blink >= 0.96,
+        R,
+        f: frame(lens, 0, 0, h - R),
+      };
+    }
+    /** What the eye does to the skin round it: a soft rim for an open eye, a low swelling with a pressed-in line for a shut one. */
+    function socket({ d, r, h, swell, lens, kind, closed }, skinHead) {
+      if (!closed) {
+        m.ring(frame(lens, 0, 0, 0.01), skinHead, r * 1.03, 0.075, { k: 0.26 });
+        return;
       }
+      const top = swell + r * 0.09;
+      // Its middle lies deep, where the way out is the same on all sides, so the skin runs over without a ripple.
+      grow(frame(lens, 0, 0, -0.6), skinHead, [r * 1.15, r * 1.1, top + 0.6], { k: 0.4 });
+      const crease = mat(
+          sp.whiskers ? '#c9cde6' : sp.spots ? '#f4c39c' : sp.tako ? sp.pale || sp.line : sp.dark,
+          { soft: 0.9, spec: 0.05, fill: sp.whiskers ? 0.4 : sp.spots ? 0.22 : 0 }
+        ),
+        // Finer where it turns away, or the line would bite a notch out of the profile.
+        slim = 0.4 + 0.6 * facing(lens.slice(6, 9)),
+        press = (pts) =>
+          m.tube(
+            lens,
+            crease,
+            pts.map(([x, y, w]) => [x * r, y * r, over(lens, x * r, y * r), w * r * slim]),
+            { cut: true, k: 0.03 }
+          ),
+        way = kind === 'arc' ? 1 : -1;
+      if (kind === 'squeeze')
+        for (const s of [-1, 1])
+          press([
+            [d * 0.7, s * 0.46, 0.05],
+            [d * 0.12, s * 0.23, 0.1],
+            [-d * 0.5, s * 0.01, 0.085],
+          ]);
+      else
+        press(
+          [-1, -0.62, -0.22, 0.22, 0.62, 1].map((t) => [
+            t * 0.82,
+            (way > 0 ? -0.18 : 0.14) + way * 0.44 * (1 - t * t),
+            0.045 + 0.065 * (1 - t * t),
+          ])
+        );
+    }
+    function eyeball({ d, i, r, h, lens, kind, closed }) {
+      if (closed) return;
+      const lash = mat(sp.whiskers ? '#14162a' : sp.dark, { soft: 0.6, spec: 0.3 }),
+        lidSkin = mat(lidColour(), { ...FUR }),
+        cam = st.cam,
+        up = Math.max(pick(st.mood.up, i, 0), st.blink),
+        low = pick(st.mood.low, i, 0),
+        tilt = pick(st.mood.tilt, i, 0) * d,
+        special = kind === 'heart' || kind === 'star',
+        dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+        Lx = lens.slice(0, 3),
+        Ly = lens.slice(3, 6);
+      // A lid seen edge on is thinner still, or it would leave a step in the outline.
+      const thin = 0.45 + 0.55 * facing(lens.slice(6, 9));
+      // Lids and lashes are thin shells over the same dome with the opening cut out, so they hug the eye and end at its rim.
+      const shell = (mt, lift, f, w, hh) => {
+        m.solid(0.03);
+        m.ellipsoid(lens, mt, [r + lift * 0.5, r + lift * 0.5, h + lift * thin]);
+        m.ellipsoid(f, mt, [w, hh, 1.4], { cut: true });
+      };
+      const heavy = clamp01(up / 0.3),
+        top = r * (0.94 - up * 1.84),
+        w = r * (1.03 + heavy * 0.45 + up * 1.5),
+        hh = r * (1.02 + heavy * 0.4),
+        turned = frame(lens, 0, 0, 0, tilt * 0.9);
+      if (!special || up > 0.02)
+        shell(
+          lash,
+          0.03,
+          frame(turned, -d * r * 0.035 * (1 - heavy), top - hh - r * 0.05, 0),
+          w,
+          hh
+        );
+      if (up > 0.06) shell(lidSkin, 0.075, frame(turned, 0, top - hh + r * 0.045, 0), w, hh);
+      if (low > 0.02) {
+        m.solid(0.03);
+        m.ellipsoid(lens, lidSkin, [r + 0.03, r + 0.03, h + 0.06]);
+        m.half(frame(frame(lens, 0, -r * (0.94 - low * 1.7), 0, tilt * 0.4), 0, 0, 0, 180, 0, 34), {
+          k: 0.03,
+        });
+      }
+      // The gaze goes part of the way to the viewer and never slides out of sight.
+      const D = cam ? cam.D : [0, 0, 1],
+        cR = cam ? cam.R : [1, 0, 0],
+        cU = cam ? cam.U : [0, 1, 0],
+        A = sp.eye.cat ? 0.36 : (sp.eye.big ? sp.eye.big * 0.95 : 0.76) * (st.mood.iris || 1),
+        slit = 0.36 * (st.mood.slit || 1),
+        most = 1 - A + 0.05,
+        held = (x, y, lim) => {
+          const l = Math.hypot(x, y),
+            k = l > lim ? lim / l : 1;
+          return [x * k, y * k];
+        },
+        near = held(
+          dot(D, Lx) * 0.36,
+          dot(D, Ly) * 0.2,
+          special ? 0.1 : sp.eye.cat ? 0.3 : 1 - A - 0.03
+        ),
+        [px, py] = held(
+          near[0] + st.gaze[0] * 0.32,
+          near[1] - st.gaze[1] * 0.3,
+          special ? 0.14 : most
+        ),
+        shine = [
+          [-0.27, 0.3, 0.2],
+          [0.25, -0.24, 0.09],
+        ].map(([x, y, q]) => [
+          ...held(
+            px * 0.9 + x * dot(cR, Lx) + y * dot(cU, Lx),
+            py * 0.9 + x * dot(cR, Ly) + y * dot(cU, Ly),
+            0.7
+          ),
+          q,
+        ]),
+        dark = lin('#141726'),
+        iris = lin(sp.eye.iris),
+        white = [1.3, 1.3, 1.3],
+        under = lin(sp.eye.cat ? '#6f8f22' : '#a9b6cc');
+      const ball = mat(sp.eye.cat ? sp.eye.iris : '#f7f9fb', {
+        soft: 0.24,
+        spec: 0.38,
+        fill: sp.eye.cat ? 0.14 : 0.16,
+        paint(x, y, z, nx, ny, nz, mt, foot) {
+          const q = into(lens, [x, y, z]),
+            u = q[0] / r,
+            v = q[1] / r,
+            e = foot / r + 0.012,
+            t = into(turned, [x, y, z]);
+          // The lid leaves soft shade on the top of the eye.
+          tint(
+            mt,
+            under,
+            0.8 *
+              (1 -
+                step01(
+                  -0.02,
+                  0.4,
+                  (top - hh * (1 - Math.sqrt(Math.max(0, 1 - (t[0] / w) ** 2))) - t[1]) / r
+                ))
+          );
+          if (special) return;
+          const a = u - px,
+            b = v - py;
+          if (sp.eye.cat) {
+            tint(mt, lin('#8fae2e'), 0.7 * step01(0.1, 0.85, b));
+            const s = Math.hypot(a / (slit * 0.86), b / 0.78) - 1;
+            tint(mt, dark, 1 - step01(-e * 3, e * 3, s));
+          } else {
+            const s = Math.hypot(a, b);
+            if (s < A + 0.1) {
+              tint(mt, dark, 1 - step01(A - e, A + e, s));
+              const g = Math.hypot(a / (A * 0.86), (b + A * 0.12) / (A * 0.86));
+              tint(mt, iris, 0.95 * step01(A * 0.16, A * 0.62, -b) * (1 - step01(0.88, 1, g)));
+            }
+          }
+          for (const [sx, sy, w1] of shine)
+            tint(mt, white, 1 - step01(w1 - e, w1 + e, Math.hypot(u - sx, v - sy)));
+        },
+      });
+      m.solid(0);
+      m.ellipsoid(lens, ball, [r, r, h]);
+      if (special) {
+        // A heart or a star is a low cushion on the dome, small enough to stay inside the white.
+        const s = r * (kind === 'heart' ? 0.0235 : 0.026);
+        m.solid(0);
+        m.extrude(
+          frame(
+            lens,
+            px * r,
+            py * r,
+            h * Math.sqrt(1 - px * px - py * py) - 0.03 - 0.1 * (1 - facing(lens.slice(6, 9)))
+          ),
+          mat(kind === 'heart' ? '#d92f55' : '#ffb02e', { soft: 0.12, spec: 1.2, fill: 0.08 }),
+          flatten(
+            kind === 'heart'
+              ? 'M0 22C-48-7-14-37 0-16C14-37 48-7 0 22Z'
+              : 'M0-30Q4-4 26 0Q4 3 0 30Q-4 4-26 0Q-4-4 0-30Z',
+            kind === 'heart' ? 16 : 9
+          ).map(([x, v]) => [x * s, -v * s]),
+          0.1,
+          0.05,
+          { dome: 0.07 }
+        );
+      }
+    }
+    /** A lid wears the colour the face has round the eye. */
+    function lidColour() {
+      const mask = sheetOf(sp)
+        .filter((e) => e.v && readSheet(e.v, sp.eye.x, sp.eye.y + sp.eye.r * 0.6) < 0)
+        .pop();
+      return mask ? (sp.spots ? '#94492f' : mask.col) : sp.fur;
     }
     /** One brow, as points along its line in the head's own space. */
     function browLine(i) {
@@ -9512,34 +13001,49 @@ const Clay = (() => {
         [lift, bt] = browOf(st.mood.brow, i),
         y0 = sp.eye.y + sp.brow + 0.07 + lift * 0.62,
         a = bt * d * RAD;
+      // Without fur, ears or a nose, brows have more to say.
+      const big = sp.tako ? 1.4 : 1.1;
       return [-1, -0.5, 0, 0.5, 1].map((t) => {
-        const x = t * 0.34,
-          y = 0.1 * (1 - t * t) - 0.04,
+        const x = t * 0.34 * big,
+          y = (0.1 * (1 - t * t) - 0.04) * big,
           u = d * sp.eye.x + x * Math.cos(a) - y * Math.sin(a),
           v = y0 + x * Math.sin(a) + y * Math.cos(a);
-        return [u, v, face.z(u, v) + 0.03, 0.04 + 0.046 * (1 - t * t)];
+        return [u, v, (0.035 + 0.055 * (1 - t * t)) * (sp.tako ? 1.25 : 1)];
       });
     }
     function brows() {
       const b = mat(sp.whiskers ? '#a3a8cf' : sp.pale || sp.dark, { soft: 0.6, spec: 0.35 });
       for (const i of [0, 1]) {
         m.solid(0);
-        m.tube(H, b, browLine(i));
+        // They lie on the fur as low pads, so the far one bends with the head and never hangs off its edge.
+        m.tube(
+          H,
+          b,
+          browLine(i).map(([u, v, r]) => {
+            const n = face.normal(u, v),
+              q = Rig.add([u, v, skin(u, v)], n, -r * (0.45 + 0.6 * (1 - facing(dir(H, ...n)))));
+            return [...q, r];
+          })
+        );
       }
     }
     /** Two happy tears, squeezed out at the outer corners of the eyes. */
     function tears() {
-      const skin = mat('#6cbcf0', { soft: 0.1, spec: 1.5, fill: 0.16 });
+      const water = mat('#6cbcf0', { soft: 0.1, spec: 1.5, fill: 0.16 });
       for (const d of [-1, 1]) {
-        const x = d * (sp.eye.x + sp.eye.r * 0.98),
-          y = sp.eye.y - sp.eye.r * 0.3,
-          g = frame(face.lay(x, y, 0.75), 0, 0, 0.08, d * 34),
+        // A yawn squeezes out only one.
+        if (st.mood.tears < 1 && d < 0) continue;
+        const x = d * (sp.eye.x + sp.eye.r * 0.92),
+          y = sp.eye.y - sp.eye.r * 0.3;
+        // On the far side of a turned head a tear would only be a blue bead on the outline.
+        if (facing(dir(H, ...face.normal(x, y))) < 1) continue;
+        const g = frame(face.lay(x, y, 1, skin(x, y) - face.z(x, y)), 0, 0, 0.05, d * 34),
           s = sp.eye.r;
         m.solid(0);
-        m.ellipsoid(frame(g, 0, -s * 0.18, 0), skin, [s * 0.26, s * 0.27, s * 0.2]);
+        m.ellipsoid(frame(g, 0, -s * 0.18, 0), water, [s * 0.26, s * 0.27, s * 0.2]);
         m.tube(
           g,
-          skin,
+          water,
           [
             [0, -s * 0.1, 0, s * 0.2],
             [0, s * 0.18, 0, s * 0.12],
@@ -9597,101 +13101,177 @@ const Clay = (() => {
       const M = Draw.mouthOf(sp, st.mouth),
         w = sp.mouth.w / 33,
         my = sp.mouth.y,
-        lipC = sp.lip || (sp.mouth.cat ? sp.pale : '#3a2028');
-      const inside = mat('#5a2032', {
+        pale = sp.lip || (sp.mouth.cat ? sp.pale : ''),
+        groove = mat(pale || '#3a2028', { soft: 0.85, spec: 0.1, fill: pale ? 0.5 : 0 }),
+        // Everything here is carved from the head, which was the last solid made.
+        carve = (pts, k = 0.05) =>
+          m.tube(
+            H,
+            groove,
+            pts.map(([x, y, r]) => [x, y, skin(x, y), r]),
+            { cut: true, k }
+          );
+      /** The line from the nose, down to exactly where the lip is. Where the two nearly touch there is none. */
+      const stem = (to) => {
+        const from = sp.nose.y - sp.nose.h * (sp.mouth.cat ? 0.6 : 0.7);
+        if ((sp.mouth.cat || sp.nose.kind === 'button') && from - to > 0.12)
+          carve([
+            [0, from, 0.05],
+            [0, (from + to) / 2, 0.048],
+            [0, to, 0.048],
+          ]);
+      };
+      if (M.open) return cavern(M, w, my, stem);
+      // A line that is drawn in the skin, thickest in the middle and fine at both ends.
+      const pts = flatten(M.line, 6).map(([x, y]) => [x * w, my - y * w]),
+        n = pts.length - 1;
+      stem(
+        sp.mouth.cat && M.top != null
+          ? my - M.top * w
+          : pts.reduce((a, q) => (Math.abs(q[0]) < Math.abs(a[0]) ? q : a))[1]
+      );
+      carve(pts.map(([x, y], i) => [x, y, 0.036 + 0.026 * Math.min(1, 5 * (i / n) * (1 - i / n))]));
+      if (M.tip) tongueTip(pts, M.tip * w);
+      if (M.out)
+        tongueOut(pts.reduce((a, q) => (Math.abs(q[0]) < Math.abs(a[0]) ? q : a))[1] - 0.04);
+    }
+    function tonguePink() {
+      return mat('#ec7d86', { soft: 0.36, spec: 0.8, skin: 1, fill: 0.08 });
+    }
+    /** Only the tip of the tongue, at one corner of a mouth that is busy with something. */
+    function tongueTip(pts, x) {
+      const y = pts.reduce((a, q) => (Math.abs(q[0] - x) < Math.abs(a[0] - x) ? q : a))[1],
+        k = sp.mouth.w / 0.66;
+      m.solid(0.08);
+      m.ellipsoid(frame(H, x, y - 0.12 * k, skin(x, y - 0.12 * k) - 0.02), tonguePink(), [
+        0.23 * k,
+        0.25 * k,
+        0.13,
+      ]);
+    }
+    /** A tongue that hangs over the lower lip: flat, wide and folded down the middle. */
+    function tongueOut(y0) {
+      const k = sp.mouth.w / 0.66,
+        pink = tonguePink(),
+        z0 = skin(0, y0),
+        // It follows the chin a little way and then hangs by its own weight.
+        way = unit([0, -1, Math.max(-0.8, (skin(0, y0 - 0.35) - z0) / 0.35) * 0.85]),
+        side = [0, -way[2], way[1]],
+        f = (t, out) => [
+          ...dir(H, 1, 0, 0),
+          ...dir(H, ...way.map((v) => -v)),
+          ...dir(H, 0, -side[1], -side[2]),
+          ...at(H, 0, y0 + way[1] * t * k, z0 + way[2] * t * k + out),
+        ];
+      m.solid(0.16);
+      m.ellipsoid(f(0.12, -0.05), pink, [0.33 * k, 0.2 * k, 0.12]);
+      m.ellipsoid(f(0.36, 0.02), pink, [0.34 * k, 0.29 * k, 0.12]);
+      m.ellipsoid(f(0.55, 0.035), pink, [0.27 * k, 0.2 * k, 0.11]);
+      m.tube(
+        H,
+        mat('#cf5a66', { soft: 0.5, spec: 0.4, skin: 1 }),
+        [0.02, 0.3, 0.52].map((t, i) => [
+          0,
+          y0 + way[1] * t * k,
+          z0 + way[2] * t * k + [0.09, 0.16, 0.165][i],
+          [0.03, 0.034, 0.012][i],
+        ]),
+        { cut: true, k: 0.06 }
+      );
+    }
+    /** An open mouth: carved out of the muzzle, with teeth and tongue set back behind the lips all the way round. */
+    function cavern(M, w, my, stem) {
+      const raw = flatten(M.open, 14),
+        deep = Math.max(...raw.map((q) => q[1])) * w,
+        [, cy0, cz0, , cb, cc] = sp.skull[sp.skull.length - 1],
+        // A wide laugh drops the jaw; the mouth itself gives a little too.
+        v =
+          w *
+          Math.max(
+            sp.tako ? 0.6 : 0.86,
+            Math.min(1, (my - (cy0 - cb) - (sp.tako ? 0.62 : 0.12)) / deep)
+          ),
+        P0 = raw.map(([x, y]) => [x * w, my - y * v]),
+        hi = Math.max(...P0.map((q) => q[1])),
+        low = Math.min(...P0.map((q) => q[1])),
+        half = Math.max(...P0.map((q) => q[0])),
+        cy = (hi + low) / 2,
+        /** The upper lip over x. */
+        lip = (x) => {
+          let y = low;
+          for (let i = 0, j = P0.length - 1; i < P0.length; j = i++) {
+            const [a, b] = P0[i],
+              [c0, e] = P0[j];
+            if (a !== c0 && (x - a) * (x - c0) <= 0)
+              y = Math.max(y, b + ((e - b) * (x - a)) / (c0 - a));
+          }
+          return y;
+        },
+        f = frame(H, 0, cy, skin(0, cy)),
+        inside = mat('#5a2032', {
           soft: 0.75,
           spec: 0.2,
           paint(x, y, z, nx, ny, nz, mt) {
             const q = into(f, [x, y, z]);
             tint(mt, lin('#33101d'), step01(0.05, 0.8, -q[2]));
           },
-        }),
-        groove = mat(lipC, { soft: 0.8, spec: 0.15, fill: lipC === '#3a2028' ? 0 : 0.4 }),
-        f = face.lay(0, my, 0.4);
-      // Everything here is carved from the head, which was the last solid made.
-      const on = (x, y, lift = 0) => [x, my + y, face.z(x, my + y) + lift];
-      const carve = (pts, r, k = 0.05) =>
+        });
+      stem(lip(0));
+      m.extrude(
+        frame(f, 0, 0, 0.45),
+        inside,
+        P0.map(([x, y]) => [x, y - cy]),
+        1.25,
+        0.05,
+        { cut: true, k: 0.12 }
+      );
+      if (M.tongue) {
+        const [, ty, a, b] = M.tongue,
+          tall = b * w * 0.94,
+          y = Math.max(my - ty * v, low + tall * 0.7),
+          back = 0.5;
+        m.solid(0.05);
+        const g = frame(H, 0, y, skin(0, Math.max(low + 0.05, y)) - 0.15 - back, 0, 0, -10);
+        m.ellipsoid(g, tonguePink(), [Math.min(half * 0.86, a * w * 1.12), tall, back]);
         m.tube(
-          H,
-          groove,
-          pts.map(([x, y, e]) => [...on(x, y), e ?? r]),
-          { cut: true, k }
-        );
-      if (sp.mouth.cat)
-        carve(
+          g,
+          mat('#cf5a66', { soft: 0.5, spec: 0.4, skin: 1 }),
           [
-            [0, 0.36],
-            [0, 0.24],
-            [0, M.open ? 0.1 : -(M.top || 0) * w],
+            [0, tall * 0.75, back * 0.72, 0.02],
+            [0, tall * 0.35, back * 0.97, 0.035],
+            [0, -tall * 0.5, back * 0.9, 0.015],
           ],
-          0.05
+          { cut: true, k: 0.08 }
         );
-      else if (sp.nose.kind === 'button')
-        carve(
-          [
-            [0, sp.nose.y - sp.nose.h * 0.7 - my],
-            [0, 0.16],
-            [0, M.open ? 0.1 : 0],
-          ],
-          0.048
+      }
+      if (M.teeth) {
+        // One band that bows round behind the upper lip from corner to corner and thins out towards both.
+        const X = half * 0.93,
+          thick = Math.max(...flatten(M.teeth).map((q) => q[1])) * v + (lip(0) - my),
+          yt = lip(0) - thick * 0.5,
+          z0 = skin(0, yt) - 0.13,
+          z1 = skin(X, lip(X * 0.98)) - 0.13,
+          az = Math.max(0.2, (z0 - z1) / 0.55),
+          tip = (Math.atan2(skin(0, yt + 0.15) - skin(0, yt - 0.15), 0.3) * 180) / Math.PI,
+          g = frame(H, 0, yt, z0 - az),
+          edge = Array.from({ length: 17 }, (_, i) => {
+            const x = (i / 8 - 1) * X;
+            return [x, lip(x) - thick * Math.sqrt(Math.max(0, 1 - (x / X) ** 2)) - yt];
+          });
+        m.solid(0.03);
+        m.ellipsoid(
+          frame(g, 0, 0, 0, 0, 0, Math.max(-24, Math.min(24, tip)) * 0.5),
+          mat('#fffdf8', { soft: 0.25, spec: 0.8, fill: 0.3 }),
+          [X / 0.893, Math.max(0.42, thick * 1.7), az]
         );
-      if (M.open) {
-        const deep = Math.max(...flatten(M.open).map((q) => q[1])) * w,
-          [, cy0, cz0, , cb, cc] = sp.skull[sp.skull.length - 1],
-          room = my - (cy0 - cb) - 0.12,
-          // A wide laugh drops the jaw; the mouth itself gives a little too.
-          v = w * Math.max(0.86, Math.min(1, room / deep)),
-          P0 = flatten(M.open).map(([x, y]) => [x * w, -y * v]),
-          cy = (Math.max(...P0.map((q) => q[1])) + Math.min(...P0.map((q) => q[1]))) / 2;
         m.extrude(
-          frame(f, 0, cy, 0.45),
+          frame(g, 0, 0, az * 0.5),
           inside,
-          P0.map(([x, y]) => [x, y - cy]),
-          1.25,
-          0.05,
-          { cut: true, k: 0.07 }
+          [[-X * 1.6, edge[0][1]], ...edge, [X * 1.6, edge[16][1]], [X * 1.6, -2], [-X * 1.6, -2]],
+          az + 0.4,
+          0.03,
+          { cut: true }
         );
-        if (M.tongue) {
-          const [tx, ty, a, b] = M.tongue;
-          m.solid(0);
-          const low = -Math.min(...P0.map((q) => q[1])),
-            tall = b * w * 0.88;
-          m.ellipsoid(
-            frame(f, tx * w, -Math.min(ty * v, low - tall * 0.96), -0.68, 0, 0, -8),
-            mat('#ec7d86', { soft: 0.32, spec: 0.9, skin: 1, fill: 0.06 }),
-            [a * w * 1.05, tall, 0.46]
-          );
-        }
-        if (M.teeth) {
-          const t = flatten(M.teeth)
-              .map(([x, y]) => [x * w * 1.06, -y * v])
-              .map(([x, y]) => [x, y > -0.02 * w * 50 ? y + 0.2 : y]),
-            ty = (Math.max(...t.map((q) => q[1])) + Math.min(...t.map((q) => q[1]))) / 2,
-            wide = Math.max(...t.map((q) => q[0])),
-            // The row of teeth curves back as far as the lips do.
-            back = Math.max(0.12, Math.min(0.9, face.z(0, my) - face.z(wide, my) + 0.06));
-          m.solid(0);
-          m.extrude(
-            frame(f, 0, ty, -0.2 - back),
-            mat('#fffdf8', { soft: 0.25, spec: 0.9, fill: 0.3 }),
-            t.map(([x, y]) => [x, y - ty]),
-            back + 0.06,
-            0.05,
-            { dome: back }
-          );
-        }
-      } else {
-        const pts = flatten(M.line, 5).map(([x, y]) => [x * w, -y * w]);
-        carve(pts, 0.062);
-        if (M.out) {
-          m.solid(0);
-          m.tube(H, mat('#ec7d86', { soft: 0.32, spec: 0.9, skin: 1 }), [
-            [...on(0.02, -0.02, -0.2), 0.2],
-            [...on(0.03, -0.16, 0.1), 0.23],
-            [...on(0.04, -0.42, 0.14), 0.24],
-            [...on(0.04, -0.62, 0.08), 0.2],
-          ]);
-        }
       }
     }
   }
@@ -9724,15 +13304,16 @@ const Kit = (() => {
     const { m, J, st, c, mat, gloss } = t,
       f = J.held,
       d = J.holds,
+      up = Figure.lift(st.prop, t.sp.hand),
       solid = m.solid,
       rod = (f0, h, a, b, r = 0.05) => m.cone(f0, t.last, h, a, b, r);
     const Q = {
       lollipop() {
-        const g = frame(f, 0, 1.88, 0),
+        const g = frame(f, 0, 1.88 + up, 0),
           on = lin(c.on);
         solid(0);
         t.last = gloss('#fffaf0');
-        rod(frame(f, 0, 0.0, 0), 1.3, 0.085, 0.085, 0.04);
+        rod(frame(f, 0, up / 2, 0), 1.3 + up / 2, 0.085, 0.085, 0.04);
         solid(0);
         m.cone(
           frame(g, 0, 0, 0, 0, 0, 90),
@@ -9756,7 +13337,7 @@ const Kit = (() => {
         );
       },
       tea() {
-        const k = frame(f, d * 1.36, 0.05, 0),
+        const k = frame(f, d * 1.42, 0.05, 0),
           main = gloss(c.brand);
         solid(0.05);
         m.cone(k, main, 0.94, 0.62, 0.92, 0.12);
@@ -9766,9 +13347,9 @@ const Kit = (() => {
           main,
           [
             [-d * 0.78, 0.5, 0, 0.12],
-            [-d * 1.42, 0.62, 0, 0.13],
-            [-d * 1.46, -0.42, 0, 0.13],
-            [-d * 0.66, -0.42, 0, 0.12],
+            [-d * 1.5, 0.78, 0, 0.13],
+            [-d * 1.54, -0.56, 0, 0.13],
+            [-d * 0.6, -0.5, 0, 0.12],
           ],
           { k: 0.08 }
         );
@@ -9787,8 +13368,8 @@ const Kit = (() => {
         });
       },
       phone() {
-        // Behind the hand, so that nothing of the hand comes through the case.
-        const k = frame(f, 0, 0.8, -0.58, 0, 0, 0),
+        // It lies in the palm, so that nothing of the hand comes through the case.
+        const k = frame(f, 0, 0.98, 0),
           face = d < 0 ? 0.28 : -0.28;
         solid(0);
         m.box(k, gloss(c.brand, { soft: 0.28 }), [0.76, 1.4, 0.12], 0.11);
@@ -9834,12 +13415,12 @@ const Kit = (() => {
         m.cone(frame(b, 0, -1.78, 0), skin, 0.12, 0.24, 0.08, 0.05, { k: 0.06 });
       },
       magnifier() {
-        const g = frame(f, 0, 1.5, 0);
+        const g = frame(f, 0, 1.5 + up, 0);
         solid(0);
-        m.cone(frame(f, 0, -0.35, 0), gloss(c.deep), 0.85, 0.2, 0.17, 0.12);
+        m.cone(frame(f, 0, -0.35 + up / 2, 0), gloss(c.deep), 0.85 + up / 2, 0.2, 0.17, 0.12);
         solid(0.05);
         m.ring(g, gloss(c.brand), 1.0, 0.16);
-        m.cone(frame(f, 0, 0.42, 0), gloss(c.brand), 0.16, 0.21, 0.21, 0.05);
+        m.cone(frame(f, 0, 0.42 + up, 0), gloss(c.brand), 0.16, 0.21, 0.21, 0.05);
         solid(0);
         m.ellipsoid(
           g,
@@ -9858,13 +13439,14 @@ const Kit = (() => {
       'gum-leaves'() {
         const leaf = outline('M0 4C-26-22-22-78 8-112C28-72 24-24 0 4Z', 1 / U, 8),
           cx = 0,
-          cy = 0.96;
+          cy = 0.96,
+          top = frame(f, 0, up, 0);
         solid(0.04);
         m.tube(f, mat('#7a5a43', { soft: 0.7 }), [
           [0, -1.15, 0, 0.09],
           [-0.08, 0.2, 0, 0.09],
-          [0.06, 1.3, 0, 0.075],
-          [0.03, 2.3, 0, 0.05],
+          [0.06, 1.3 + up, 0, 0.075],
+          [0.03, 2.3 + up, 0, 0.05],
         ]);
         for (const [i, [x, y, r, k, turn]] of [
           [0, 0.7, -58, 0.92, 24],
@@ -9873,7 +13455,7 @@ const Kit = (() => {
           [0.07, 1.88, 26, 0.98, 18],
         ].entries()) {
           const g = frame(
-              frame(f, x, y, i % 2 ? 0.06 : -0.04, -r),
+              frame(top, x, y, i % 2 ? 0.06 : -0.04, -r),
               0,
               0,
               0,
@@ -9911,7 +13493,7 @@ const Kit = (() => {
           [-0.42, 0.78, 0.2],
           [0.46, 0.62, 0.22],
         ]) {
-          const o = frame(f, x, y, z);
+          const o = frame(top, x, y, z);
           solid(0.02);
           m.ellipsoid(o, mat('#ffd98a', { soft: 0.5 }), [0.15, 0.15, 0.13]);
           const red = mat('#e2574f', { soft: 0.5, spec: 0.6 });
@@ -9927,10 +13509,11 @@ const Kit = (() => {
       },
       trophy() {
         const gold = mat('#f6b73c', { soft: 0.12, spec: 1.8 }),
-          k = frame(f, 0, 1.18, 0);
+          k = frame(f, 0, 1.18 + up, 0),
+          low = Figure.drop(t.sp.hand);
         solid(0.1);
-        m.cone(frame(f, 0, 0, 0), gold, 0.72, 0.22, 0.15, 0.05);
-        m.cone(frame(f, 0, -0.68, 0), gold, 0.12, 0.54, 0.42, 0.05);
+        m.cone(frame(f, 0, (up - low) / 2, 0), gold, 0.72 + (up + low) / 2, 0.22, 0.15, 0.05);
+        m.cone(frame(f, 0, -0.68 - low, 0), gold, 0.12, 0.54, 0.42, 0.05);
         m.ellipsoid(frame(k, 0, -0.15, 0), gold, [0.66, 0.6, 0.66], { k: 0.2 });
         m.cone(frame(k, 0, 0.42, 0), gold, 0.62, 0.7, 0.98, 0.08, { k: 0.12 });
         m.cone(frame(k, 0, 0.8, 0), gold, 0.52, 0.62, 0.9, 0.05, { cut: true, k: 0.04 });
@@ -9947,23 +13530,19 @@ const Kit = (() => {
             { k: 0.05 }
           );
         solid(0);
-        m.cone(frame(f, 0, -0.98, 0), gloss('#1b2036'), 0.2, 0.66, 0.58, 0.06);
+        m.cone(frame(f, 0, -0.98 - low, 0), gloss('#1b2036'), 0.2, 0.66, 0.58, 0.06);
         solid(0);
-        m.extrude(
-          frame(k, 0, 0.38, 0.78, 0, 0, -12),
-          gloss('#fffdfa'),
-          sparkShape(0.4),
-          0.08,
-          0.04,
-          { dome: 0.05 }
-        );
+        // The cup opens upwards, so its side looks a little down and the star with it.
+        m.extrude(frame(k, 0, 0.4, 0.86, 0, 0, 13), gloss('#fffdfa'), sparkShape(0.42), 0.1, 0.04, {
+          dome: 0.02,
+        });
       },
       megaphone() {
-        const o = at(f, 0, 1.02, 0),
+        const o = at(f, 0, 1.02 + up, 0),
           g = aim(o, unit(dir(WORLD, d * 0.86, 0.2, 0.5)), [0, 1, 0]),
           main = gloss(c.brand);
         solid(0.05);
-        m.cone(frame(f, 0, 0.15, 0), gloss(c.deep), 0.72, 0.17, 0.17, 0.08);
+        m.cone(frame(f, 0, up / 2, 0), gloss(c.deep), 0.87 + up / 2, 0.17, 0.17, 0.08);
         solid(0.06);
         m.cone(frame(g, 0, -0.62, 0), gloss(c.deep), 0.4, 0.24, 0.36, 0.08);
         m.cone(frame(g, 0, 0.18, 0), main, 0.55, 0.42, 0.52, 0.06, { k: 0.04 });
@@ -10074,29 +13653,7 @@ const Kit = (() => {
         );
       },
     })[st.prop]?.();
-    if (st.prop === 'laptop') return;
-    // Fingers over the near edge.
-    const deep = { book: 0.3, heart: 0.42, gift: 1.1, sign: 0.2 }[st.prop] || 0.2,
-      yaw = st.prop === 'book' ? 17 : 0,
-      e = { book: 1.98, heart: 1.42, gift: 1.44, sign: 2.62 }[st.prop] || J.span;
-    for (const [i, d] of [-1, 1].entries()) {
-      const g = yaw ? frame(f, 0, 0.1, 0.12, 0, d * yaw, 0) : f,
-        z = st.prop === 'book' ? 0.12 : deep,
-        w = into(g, at(J.arms[i].hand, 0, 0.42 * t.sp.hand, 0));
-      m.solid(0.1);
-      for (const y of [-0.34, 0, 0.34])
-        m.tube(
-          g,
-          t.paws[i],
-          [
-            [w[0], w[1] * 0.6 + y * 0.8, Math.min(w[2], z - 0.3), 0.2],
-            [d * (e + 0.16), y - 0.05, z - 0.12, 0.19],
-            [d * (e - 0.12), y - 0.05, z + 0.12, 0.17],
-            [d * (e - 0.38), y - 0.05, z + 0.12, 0.155],
-          ],
-          { k: 0.07 }
-        );
-    }
+    // The hands close round the edge themselves (figure.js).
   }
 
   /** Where a line from inside the head leaves it, in the head's own frame, and `lift` beyond. */
@@ -10113,6 +13670,18 @@ const Kit = (() => {
       if (D > 0) s = Math.max(s, (-B + Math.sqrt(D)) / A);
     }
     return from.map((v, i) => v + u[i] * (s + lift));
+  }
+
+  /** The arm of Tako's microphone. It follows the cheek round from the cup, clear of the skin, and ends below the corner of the widest mouth. */
+  function boom(sp, face) {
+    const tip = [-1.36, sp.mouth.y - 0.66],
+      end = unit([tip[0], tip[1] + 0.3, face.z(...tip)]),
+      go = unit([-1, -0.12, 0.12]);
+    return Array.from({ length: 9 }, (_, i) => {
+      const k = i / 8,
+        v = unit([0, 1, 2].map((j) => go[j] * (1 - k) + end[j] * k));
+      return out(sp, [0, -0.3, 0], [v[0], v[1] - 0.16 * Math.sin(Math.PI * k), v[2]], 0.34);
+    });
   }
 
   function wear(t, eyes) {
@@ -10379,44 +13948,29 @@ const Kit = (() => {
         m.cone(frame(g, 0, -d * 0.46, 0), gloss(c.lit), 0.05, 0.36, 0.36, 0.03);
       }
       if (sp.tako) {
-        // The microphone follows the cheek round from the cup, always clear of the skin.
-        const from = [0, -0.3, 0],
-          tip = [-0.95, sp.mouth.y - 0.42],
-          end = Sculpt.unit([tip[0], tip[1] + 0.3, t.face.z(...tip)]),
-          go = Sculpt.unit([-1, -0.12, 0.12]),
-          arm = [];
-        for (let i = 0; i <= 8; i++) {
-          const k = i / 8,
-            v = Sculpt.unit([0, 1, 2].map((j) => go[j] * (1 - k) + end[j] * k));
-          arm.push([
-            ...out(sp, from, [v[0], v[1] - 0.16 * Math.sin(Math.PI * k), v[2]], 0.34),
-            0.085,
-          ]);
-        }
+        const arm = boom(sp, t.face).map((q) => [...q, 0.085]);
         solid(0.03);
         m.tube(H, gloss(c.lit), arm);
         solid(0);
         m.ellipsoid(frame(H, ...arm[8].slice(0, 3), 0, 18, 0), main, [0.32, 0.22, 0.22]);
       }
     }
-    // Round the neck, as low as it takes to show under the chin.
-    const r = sp.rn * 1.13,
+    if (w === 'scarf' || w === 'bandana' || w === 'bow-tie' || w === 'cape') neckwear(t, main);
+  }
+
+  /** What goes round the neck lies on the skin as Figure.drape feels it: over the shoulders, with the arms coming out from under. */
+  function neckwear(t, main) {
+    const { m, J, sp, st, c, mat, gloss } = t,
+      w = st.wear,
+      solid = m.solid,
       C = J.chest,
-      neckY = -0.12,
-      trunk = t.trunk.map((b) => [...into(C, b), b[3]]);
-    /** How far forward the chest comes at x, y in its own frame. */
-    const front = (x, y) =>
-      trunk.reduce((z, b) => {
-        const q = b[3] ** 2 - (x - b[0]) ** 2 - (y - b[1]) ** 2;
-        return q > 0 ? Math.max(z, b[2] + Math.sqrt(q)) : z;
-      }, sp.rn * 0.8);
-    const girth = front(0, neckY);
-    const ringAt = (y, R, thick, col, o = {}, tall = 1) => {
-      solid(o.k || 0);
-      m.ring(frame(C, 0, y + (o.y ?? 0.1), 0.04, 0, 0, o.tip || 98), col, R, thick, {
-        squash: tall,
-      });
-    };
+      D = Figure.drape(J, t.F),
+      ring = (q, mt, r, o) => {
+        const p = q.map((v) => [v[0], v[1], v[2], r]);
+        p.push(p[0], p[1]);
+        m.tube(C, mt, p, o);
+      },
+      half = (pl, k) => m.half(aim(at(C, ...pl.o), dir(C, ...pl.n), [0.1, 0.2, 1]), { k });
     if (w === 'scarf') {
       const knit = mat(c.brand, {
           soft: 0.85,
@@ -10431,145 +13985,136 @@ const Kit = (() => {
             );
           },
         }),
-        tailC = mat(c.brand, {
+        ends = mat(c.brand, {
           soft: 0.85,
           spec: 0.25,
           fill: 0.06,
           paint(x, y, z, nx, ny, nz, mt, foot) {
             const p = into(C, [x, y, z]);
-            Clay.tint(mt, lin(c.on), 1 - Sculpt.step01(0.09, 0.1 + foot, Math.abs(p[1] + 1.36)));
-            Clay.tint(mt, lin(c.on), 1 - Sculpt.step01(0.09, 0.1 + foot, Math.abs(p[1] + 1.7)));
+            for (const s of [-1.42, -1.74])
+              Clay.tint(mt, lin(c.on), 1 - Sculpt.step01(0.085, 0.095 + foot, Math.abs(p[1] - s)));
           },
-        });
-      ringAt(neckY, girth - 0.02, 0.4, knit, {}, 1.15);
-      const x = girth * 0.5,
-        z = (y, o = 0.2) => front(x, y) + o;
-      solid(0.16);
-      for (const e of [-0.2, 0.2])
-        m.tube(C, tailC, [
-          [x + e * 0.6, neckY - 0.1, z(neckY, 0.3), 0.24],
-          [x + e, -0.75, z(-0.75, 0.26), 0.27],
-          [x + 0.06 + e * 1.15, -1.4, z(-1.4), 0.28],
-          [x + 0.08 + e * 1.2, -1.95, z(-1.95), 0.26],
-        ]);
-      const fringe = mat(c.on, { soft: 0.8, spec: 0.25 });
-      for (const e of [-0.36, -0.12, 0.12, 0.36]) {
-        solid(0);
-        m.tube(C, fringe, [
-          [x + 0.08 + e, -2.05, z(-2.0), 0.08],
-          [x + 0.08 + e * 1.06, -2.25, z(-2.2), 0.08],
-          [x + 0.08 + e * 1.1, -2.48, z(-2.4), 0.05],
-        ]);
-      }
-      solid(0);
-      m.ellipsoid(frame(C, x, neckY - 0.12, z(neckY, 0.34)), knit, [0.42, 0.44, 0.34]);
-    }
-    if (w === 'bandana') {
-      const cloth = mat(c.brand, {
-        soft: 0.75,
-        spec: 0.35,
-        fill: 0.06,
-        paint(x, y, z, nx, ny, nz, mt, foot) {
-          const p = into(C, [x, y, z]),
-            u = p[0] / 0.62 + (Math.round(p[1] / 0.42) % 2 ? 0.5 : 0),
-            v = p[1] / 0.42,
-            e = Math.hypot((u - Math.round(u)) * 0.62, (v - Math.round(v)) * 0.42);
-          Clay.tint(mt, lin(c.on), 1 - Sculpt.step01(0.095 - foot, 0.095 + foot, e));
-        },
-      });
-      ringAt(neckY, girth - 0.04, 0.25, cloth, { k: 0.14 }, 1.2);
-      // The cloth drapes over the chest in a few overlapping folds.
-      const g = girth;
-      for (const [x0, x1, y1] of [
-        [-0.82, -0.52, -0.62],
-        [-0.5, -0.3, -1.05],
-        [-0.17, -0.03, -1.42],
-        [0.17, 0.03, -1.42],
-        [0.5, 0.32, -1.05],
-        [0.82, 0.54, -0.62],
-      ]) {
-        const a = [x0 * g * 0.86, neckY - 0.1],
-          e = [x1 * g * 0.9, y1],
-          h = [(a[0] + e[0]) / 2, (a[1] + e[1]) / 2];
+        }),
+        wool = mat(c.on, { soft: 0.9, spec: 0.15, fill: 0.06 }),
+        { high, low, tail, knot } = Things.scarf(sp, D),
+        end = tail[3];
+      solid(0.1);
+      ring(high, knit, 0.34);
+      solid(0.1);
+      ring(low, knit, 0.34);
+      // One end comes out from under the loop and hangs down the chest: flat, so two cords side by side.
+      solid(0.18);
+      for (const e of [-1, 1])
         m.tube(
           C,
-          cloth,
-          [
-            [...a, front(...a) - 0.06, 0.22],
-            [...h, front(...h) - 0.02, 0.24],
-            [...e, front(...e) + 0.0, 0.14],
-          ],
-          { k: 0.26 }
+          ends,
+          tail.map(([x, y, z, r]) => [x + e * r * 0.48, y, z, r * 0.54])
         );
-      }
+      solid(0.1);
+      for (const e of [-0.42, -0.21, 0, 0.21, 0.42])
+        m.tube(C, wool, [
+          [end[0] + e, -2.12, end[2] - 0.02, 0.12],
+          [end[0] + e * 1.1, -2.36, end[2] - 0.02, 0.13],
+          [end[0] + e * 1.2, -2.56, end[2] - 0.04, 0.07],
+        ]);
+      solid(0.05);
+      m.tube(C, knit, knot);
+    }
+    if (w === 'bandana') {
+      const on = lin(c.on),
+        cloth = mat(c.brand, {
+          soft: 0.75,
+          spec: 0.35,
+          fill: 0.06,
+          paint(x, y, z, nx, ny, nz, mt, foot) {
+            const p = into(C, [x, y, z]),
+              v = p[1] / 0.4,
+              u = (Math.atan2(p[0], p[2]) * sp.rc) / 0.5 + (Math.round(v) % 2 ? 0.5 : 0);
+            Clay.tint(
+              mt,
+              on,
+              1 -
+                Sculpt.step01(
+                  0.09 - foot,
+                  0.09 + foot,
+                  Math.hypot((u - Math.round(u)) * 0.5, (v - Math.round(v)) * 0.4)
+                )
+            );
+          },
+        }),
+        { sides, roll, folds, knot } = Things.bandana(sp, D);
+      solid(0.05);
+      D.copy(m, cloth, D.wool + 0.08);
+      for (const p of folds) m.tube(C, cloth, p, { k: 0.16 });
+      for (const p of sides) half(p, 0.05);
+      solid(0.06);
+      ring(roll, cloth, 0.17);
+      solid(0.05);
+      m.ellipsoid(frame(C, ...knot), cloth, [0.26, 0.24, 0.2]);
+      for (const d of [-1, 1])
+        m.tube(C, cloth, [
+          [knot[0], knot[1], knot[2], 0.13],
+          [d * 0.42, knot[1] - 0.12, knot[2] - 0.12, 0.17],
+          [d * 0.72, knot[1] - 0.52, knot[2] - 0.08, 0.07],
+        ]);
     }
     if (w === 'bow-tie') {
-      const f = frame(C, 0, -0.42, front(0, -0.42) + 0.14, 0, 0, -4),
+      const { band, bow } = Things.bowTie(sp, D),
+        f = frame(C, ...bow),
         silk = gloss(c.brand, { soft: 0.4 });
+      solid(0.02);
+      ring(band, gloss(c.deep, { soft: 0.45 }), 0.13);
       solid(0.06);
-      for (const d of [-1, 1])
+      for (const d of [-1, 1]) {
+        const g = frame(f, d * 0.62, 0, 0.02, 0, d * 12, 0);
         m.extrude(
-          frame(f, d * 0.6, 0, 0, 0, d * 10, 0),
+          g,
           silk,
-          outline('M-34-12C-8-38 24-40 30-28C36-8 36 12 30 30C22 42-8 38-34 14Z'),
-          0.24,
-          0.16,
-          { dome: 0.02 }
+          outline(Things.WING).map(([x, y]) => [x * d - d * 0.62, y]),
+          0.25,
+          0.17,
+          { dome: 0.06 }
         );
+        // Two creases run out from the knot.
+        for (const [y, l] of [
+          [0.14, 0.34],
+          [-0.13, 0.28],
+        ])
+          m.tube(
+            g,
+            silk,
+            [
+              [-d * 0.46, y * 0.5, 0.3, 0.03],
+              [-d * 0.2, y * 0.9, 0.28, 0.045],
+              [d * (l - 0.2), y * 1.5, 0.27, 0.01],
+            ],
+            { cut: true, k: 0.1 }
+          );
+      }
       solid(0);
-      m.box(frame(f, 0, 0.02, 0.06), gloss(c.deep, { soft: 0.4 }), [0.24, 0.3, 0.28], 0.16);
+      m.box(frame(f, 0, 0, 0.08), silk, [0.23, 0.3, 0.27], 0.16);
     }
     if (w === 'cape') {
       const cloth = mat(c.brand, { soft: 0.6, spec: 0.5, fill: 0.05 }),
-        fly = J.P.air || J.P.ears === 'fly' ? 1 : 0,
-        ground = J.P.air || 0,
-        low = C[10] - ground - (J.P.sit ? 0.45 : 0.62),
-        back = Rig.add([0, 0, 0], dir(C, 0, 0, 1), -1),
-        side = dir(C, 1, 0, 0),
-        wide = Math.max(r * 2.3, sp.rp + 1.05),
-        n = 23;
-      // The collar dips at the front, where the clasp is.
-      const dip = neckY - 0.42,
-        chest = front(0, dip),
-        across = Math.hypot(chest, 0.62);
-      ringAt(
-        neckY,
-        across - 0.02,
-        0.2,
-        cloth,
-        { k: 0.1, y: 0.2, tip: 90 + Math.atan2(0.62, chest) / RAD },
-        1.2
+        { sides, ends, clasp } = Things.yoke(sp, D);
+      // Over the shoulders the cape is a second skin; down the back it is a sheet with folds.
+      solid(0.08);
+      D.copy(m, cloth, D.wool * 1.3 + 0.1);
+      for (const p of [...sides, ...ends]) half(p, 0.06);
+      const strips = Figure.cloak(J, t.F, D);
+      strips.forEach((p) =>
+        m.tube(
+          WORLD,
+          cloth,
+          p.map((q, i) => [...q, [0.16, 0.18, 0.18, 0.15][i]]),
+          { k: 0.26 }
+        )
       );
-      solid(0.3);
-      for (let i = 0; i < n; i++) {
-        const u = (i / (n - 1)) * 2 - 1,
-          fold = 0.17 * Math.sin(i * 1.45),
-          p = (x, y, z) =>
-            [0, 1, 2].map((q) => C[9 + q] + side[q] * x + back[q] * z + (q === 1 ? y : 0)),
-          a = p(u * r * 1.05, 0.28 - 0.18 * u * u, sp.rc * (0.96 - 0.5 * u * u)),
-          // In the wind the far side streams out and lifts.
-          v = (fly * (1 + u)) / 2,
-          b = p(
-            u * Math.max(r * 1.75, sp.rp * 0.94) + v * 1.1,
-            -low * (0.42 - 0.06 * v),
-            sp.rb * 0.98 + 0.3 + fold - 0.4 * u * u + fly * 0.2
-          ),
-          e = p(
-            u * wide + fly * 0.5 + v * 3.1,
-            -low * (0.95 - 0.34 * v - 0.1 * v * v),
-            sp.rb + 0.4 + fold * 1.7 - 0.5 * u * u + v * 0.5
-          );
-        m.tube(WORLD, cloth, [
-          [...a, 0.19],
-          [...b, 0.23],
-          [...e, 0.24],
-        ]);
-      }
       solid(0);
       m.ellipsoid(
-        frame(C, 0, dip, chest + 0.2),
+        frame(C, ...clasp),
         mat('#ffcb57', { soft: 0.15, spec: 1.6 }),
-        [0.25, 0.25, 0.14]
+        [0.27, 0.27, 0.15]
       );
     }
   }
@@ -10577,7 +14122,7 @@ const Kit = (() => {
   /** Marks stand on a board that faces the viewer, about the middle of the head. */
   function marks(t, items) {
     const { m, st, J, sp, mat, gloss } = t,
-      AIR = { fine: 1 }, // marks throw no shadow on the face
+      AIR = st.whole ? { fine: 1, part: 0 } : { fine: 1 }, // marks throw no shadow on the face
       cam = st.cam;
     if (!cam || !items.length) return;
     const o = [J.head[9], J.head[10], J.head[11]],
@@ -10747,7 +14292,7 @@ const Kit = (() => {
       })[q.kind]();
     }
   }
-  return { held, both, wear, marks };
+  return { held, both, wear, marks, out, boom };
 })();
 
 // ── the page ─────────────────────────────────────────────────────────────────
@@ -11352,6 +14897,33 @@ const Page = (() => {
       },
     };
   }
+  /**
+   * The same layout with the figure larger, smaller or further over: `figure` holds a scale, and a shift in percent of
+   * the picture. It grows about the middle, or about the lower edge when that edge cuts the figure. The words go along.
+   */
+  function moved(lay, figure, framing, W, H) {
+    const f = figure || {},
+      s = Math.max(0.25, Math.min(3, num(f.scale, 1) || 1)),
+      side = (v) => Math.max(-100, Math.min(100, num(v, 0))),
+      px = side(f.x),
+      // An animal that looks over the edge of the picture may sink behind that edge, never rise off it.
+      py = framing === 'peek' ? Math.max(0, side(f.y)) : side(f.y),
+      ax = W / 2,
+      ay = framing === 'full' ? H / 2 : H,
+      tx = ax + (W * px) / 100 - s * ax,
+      ty = ay + (H * py) / 100 - s * ay;
+    return {
+      ...lay,
+      k: lay.k * s,
+      x: tx + s * lay.x,
+      y: ty + s * lay.y,
+      go:
+        s === 1 && !px && !py
+          ? ''
+          : 'translate(' + n1(tx) + ' ' + n1(ty) + ') scale(' + +s.toFixed(4) + ')',
+      hold: [ax, ay, s, px, py],
+    };
+  }
   const rgb = (h) =>
       [1, 3, 5]
         .map((i) => parseInt(h.slice(i, i + 2), 16) / 255)
@@ -11426,6 +14998,7 @@ const Page = (() => {
           ground.fill +
           '"/>'
         : '') +
+      '<g data-pose-figure="">' +
       (cut
         ? '<clipPath id="' +
           cut +
@@ -11454,22 +15027,26 @@ const Page = (() => {
         ? Draw.layer(
             s.kind === 'thought' ? 'thought-bubble' : 'speech-bubble',
             tag,
-            bubble(
-              s.t,
-              s.kind,
-              s.cx,
-              s.cy,
-              s.w,
-              s.h,
-              s.tip,
-              s.side,
-              ground.say[0],
-              ground.say[1],
-              face
-            )
+            '<g data-pose-words=""' +
+              (lay.go ? ' transform="' + lay.go + '"' : '') +
+              '>' +
+              bubble(
+                s.t,
+                s.kind,
+                s.cx,
+                s.cy,
+                s.w,
+                s.h,
+                s.tip,
+                s.side,
+                ground.say[0],
+                ground.say[1],
+                face
+              ) +
+              '</g>'
           )
         : '') +
-      '</svg>'
+      '</g></svg>'
     );
   }
 
@@ -11598,9 +15175,10 @@ const Page = (() => {
         },
       };
     }
-    const lay = place(
-      fig,
-      { framing: st.framing, words: q.words, kind: q.kind, flip: st.flip },
+    const lay = moved(
+      place(fig, { framing: st.framing, words: q.words, kind: q.kind, flip: st.flip }, W, H),
+      q.figure,
+      st.framing,
       W,
       H
     );
@@ -11609,7 +15187,9 @@ const Page = (() => {
       ...q,
       lay,
       art,
-      attrs: m.mode === 'still' ? '' : ' data-clip-ms="' + Math.round(st.loop * 1000) + '"',
+      attrs:
+        ' data-pose-move="figure"' +
+        (m.mode === 'still' ? '' : ' data-clip-ms="' + Math.round(st.loop * 1000) + '"'),
     });
   }
   /**
@@ -11689,6 +15269,7 @@ const Page = (() => {
     tagOf,
     tall,
     place,
+    moved,
     sheet,
     flat,
     groundOf,
@@ -11699,6 +15280,1878 @@ const Page = (() => {
     given,
     escapeText,
   };
+})();
+
+// ── a model for the graphics chip ────────────────────────────────────────────
+// A finished picture follows one ray for each pixel, which is too slow for a hand that turns the figure. Here the
+// same figure becomes a skin of small triangles, for a graphics chip to draw while the hand moves.
+// Every solid is covered by itself, so the crisp edge between two of them is simply where their skins cross.
+// It starts from wide cells. A corner is put on the very line where two shapes meet, when one is near. Knowing how the
+// skin faces at every corner, it can tell where the skin runs between two of them without another look, and it cuts a
+// side in two only where shape, paint or light ask for that.
+const Mesh = (() => {
+  const { S, clamp01, step01 } = Sculpt,
+    [ELL, BEZ, LOFT, BOX, CONE, RING, EXTR, LID] = [0, 1, 2, 3, 4, 5, 6, 7],
+    PART = 36, // the number a shape keeps its part in: 0 for the body, otherwise one more than the part
+    FOOT = 0.002, // how soft the edge of a painted mark is, on top of its own softness
+    CAP = 0.7, // nothing further than this counts for a look near the skin
+    REST = 2000, // looks at the field between two rests
+    MOST = 65535, // corners a figure may have
+    E = 0.012;
+  const SRGB = new Uint8Array(4097);
+  for (let i = 0; i <= 4096; i++) {
+    const c = i / 4096;
+    SRGB[i] = Math.round(255 * (c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055));
+  }
+
+  /** Whole numbers to values, in flat arrays: a Map is several times slower here. */
+  function table(Kind, bits) {
+    let mask = 0,
+      keys = null,
+      vals = null,
+      used = 0,
+      shift = 0;
+    const size = (b) => {
+      mask = 2 ** b - 1;
+      shift = 32 - b;
+      keys = new Int32Array(mask + 1);
+      vals = new Kind(mask + 1);
+    };
+    size(bits);
+    const slot = (key) => {
+      let i = Math.imul(key, 0x9e3779b1) >>> shift;
+      while (keys[i] !== 0 && keys[i] !== key) i = (i + 1) & mask;
+      return i;
+    };
+    return {
+      /** The place of a key, for has(), get() and put(). */
+      slot,
+      has: (i) => keys[i] !== 0,
+      get: (i) => vals[i],
+      put(i, key, value) {
+        if (keys[i] === key) {
+          vals[i] = value;
+          return;
+        }
+        keys[i] = key;
+        vals[i] = value;
+        if (++used * 2 < mask) return;
+        const k = keys,
+          v = vals;
+        size(33 - shift);
+        for (let j = 0; j < k.length; j++)
+          if (k[j]) {
+            const q = slot(k[j]);
+            keys[q] = k[j];
+            vals[q] = v[j];
+          }
+      },
+    };
+  }
+  const room = (a, n) => {
+    if (a.length >= n) return a;
+    const b = new a.constructor(Math.max(n, a.length * 2));
+    b.set(a);
+    return b;
+  };
+
+  /** The widest cell that cannot lose any part of a shape. A tube is measured by its radius, which may change along the way. */
+  function pitch(a, r) {
+    const t = a[0];
+    if (t === ELL) return 0.9 * Math.min(a[13], a[14], a[15]);
+    if (t === BEZ) return 0.9 * r;
+    if (t === LOFT) return 0.12;
+    if (t === BOX) return 1.2 * (Math.min(a[13], a[14], a[15]) + a[16]);
+    if (t === CONE)
+      return 1.2 * (a[17] ? a[17] + a[16] : Math.min(a[13], Math.max(a[14], a[15])) + a[16]);
+    if (t === RING) return 0.9 * a[14];
+    if (t === EXTR) return Math.min(a[25] ? 0.06 : 0.12, 1.2 * (a[14] + a[15]));
+    if (t === LID) return 0.06;
+    return 1;
+  }
+
+  function* build({ g, m, mats, cam, parts }, o, again) {
+    const { map, dist, field } = Sculpt,
+      list = m.list,
+      count = list.length,
+      L = Studio.LIGHTS[o.light] || Studio.LIGHTS.studio,
+      rough = o.fine === false,
+      WIDE = rough ? 0.36 : 0.24, // the widest cell a skin is cut into
+      LEVELS = 3, // and how often one may be halved
+      LEAST = WIDE / 2 ** LEVELS,
+      LOOSE = rough ? 1.55 : 1, // how much wider than careful a cell may be
+      EASE = Math.max(1, Math.min(2, count / 260)) * again, // wool of hundreds of tufts would ask for more corners than a chip likes to be given
+      CRISP = rough ? 0.09 : 0.035; // a line between shapes that is softer than this is rounded off by a row of corners on both sides
+    let OFF = 0.005, // how far a side may run off the skin
+      SHORT = 0.02, // a side this short is never cut
+      SNAP = 0.012, // a line this close to a corner goes through the corner
+      ROUNDS = 8; // how often a triangle may be cut again
+    let work = 0,
+      hair = false; // looks since the last rest; whether the solid in hand is hair, which keeps no light away
+    const back = () => {
+      work = 0;
+      Sculpt.use(g, m);
+      Sculpt.alone(-1);
+      Sculpt.cast(!hair);
+    };
+    back();
+
+    // ── the shapes, laid out flat ──
+    const type = new Uint8Array(count),
+      kind = new Int32Array(count),
+      stuff = new Int32Array(count),
+      sign = new Float64Array(count),
+      ball = new Float64Array(count * 4),
+      felt = new Float64Array(count),
+      need = new Float64Array(count),
+      most = new Float64Array(count),
+      solids = [];
+    for (let i = 0; i < count; i++) {
+      const a = list[i],
+        b = g.B[i];
+      type[i] = a[0];
+      kind[i] = a[29] ? -a[29] : i;
+      stuff[i] = a[27];
+      sign[i] = a[25] ? -1 : 1;
+      felt[i] = Math.max(a[34], a[29] ? 0.25 : 0, a[24]);
+      need[i] = Math.max(LEAST, Math.min(WIDE, LOOSE * pitch(a, Math.min(a[19], a[20], a[21]))));
+      most[i] = Math.max(LEAST, Math.min(WIDE, LOOSE * pitch(a, Math.max(a[19], a[20], a[21]))));
+      for (let j = 0; j < 4; j++) ball[i * 4 + j] = b ? b[j] : j < 3 ? 0 : 1e6;
+      let s = solids[solids.length - 1];
+      if (!s || s.id !== a[26])
+        solids.push(
+          (s = {
+            id: a[26],
+            first: i,
+            n: 0,
+            lo: [1e9, 1e9, 1e9],
+            hi: [-1e9, -1e9, -1e9],
+            fine: WIDE,
+            tube: a[0] === BEZ && a[29] && !a[25],
+            hair: !!a[35],
+            loose: !!a[PART],
+          })
+        );
+      s.n++;
+      s.fine = Math.min(s.fine, need[i]);
+      if (s.n > 1) s.fine = Math.min(s.fine, WIDE / 2);
+      if (a[29] !== list[s.first][29]) s.tube = false;
+      if (!a[25] && b)
+        for (let j = 0; j < 3; j++) {
+          s.lo[j] = Math.min(s.lo[j], b[j] - b[3] - 0.13);
+          s.hi[j] = Math.max(s.hi[j], b[j] + b[3] + 0.13);
+        }
+    }
+    /** How far along a bent tube a spot is, roughly. */
+    const share = (a, x, y, z) => {
+      const l = a[16] * a[16] + a[17] * a[17] + a[18] * a[18];
+      return l > 0
+        ? clamp01(((x - a[1]) * a[16] + (y - a[2]) * a[17] + (z - a[3]) * a[18]) / l)
+        : 0;
+    };
+    const cellAt = (h, x, y, z) => {
+      if (need[h] === most[h]) return need[h];
+      const a = list[h],
+        t = share(a, x, y, z);
+      return Math.max(
+        LEAST,
+        LOOSE * pitch(a, a[19] + (2 * (a[20] - a[19]) + (a[21] - 2 * a[20] + a[19]) * t) * t)
+      );
+    };
+    const softAt = (h, x, y, z) => {
+      const a = list[h];
+      return type[h] === BEZ ? a[24] + (a[22] - a[24]) * share(a, x, y, z) : a[24];
+    };
+    const glossy = mats.map((M) => M.spec > 0.5 && M.soft < 0.4),
+      sameStuff = (p, q) => {
+        const a = mats[p],
+          b = mats[q];
+        return (
+          a.spec === b.spec &&
+          a.soft === b.soft &&
+          (a.skin || 0) === (b.skin || 0) &&
+          (a.fill || 0) === (b.fill || 0)
+        );
+      };
+    const alike = (p, q) =>
+      sameStuff(p, q) &&
+      mats[p].c[0] === mats[q].c[0] &&
+      mats[p].c[1] === mats[q].c[1] &&
+      mats[p].c[2] === mats[q].c[2];
+
+    // ── corners and triangles, all solids together ──
+    let P = new Float32Array(90000),
+      N = new Float32Array(90000),
+      C = new Float32Array(90000),
+      O = new Float32Array(30000),
+      H = new Int32Array(30000),
+      F = new Uint8Array(30000),
+      J = new Int32Array(30000),
+      A = new Int32Array(30000),
+      B = new Int32Array(30000),
+      T = new Int32Array(180000),
+      nv = 0,
+      nt = 0;
+    let near = new Int32Array(32768),
+      na = 0,
+      lf = 0,
+      lt = 0; // lists of the shapes that matter somewhere, and the one in use
+    const vertex = (x, y, z) => {
+      if (nv + 1 > O.length) {
+        P = room(P, nv * 3 + 3);
+        N = room(N, nv * 3 + 3);
+        C = room(C, nv * 3 + 3);
+        O = room(O, nv + 1);
+        H = room(H, nv + 1);
+        F = room(F, nv + 1);
+        J = room(J, nv + 1);
+        A = room(A, nv + 1);
+        B = room(B, nv + 1);
+      }
+      P[nv * 3] = x;
+      P[nv * 3 + 1] = y;
+      P[nv * 3 + 2] = z;
+      O[nv] = -1;
+      F[nv] = 0;
+      J[nv] = -1;
+      A[nv] = lf;
+      B[nv] = lt;
+      return nv++;
+    };
+    // What is known of a corner: it lies inside another solid; no other shape is blended in where it is.
+    const DEEP = 1,
+      PURE = 2;
+    const use = (v) => {
+      lf = A[v];
+      lt = B[v];
+    };
+
+    // ── what the skin is like at a spot ──
+    let sx = 0,
+      sy = 0,
+      sz = 0,
+      mx = 0,
+      my = 0,
+      mz = 0,
+      sk = -1,
+      pure = false,
+      solid = null;
+    /** The skin nearest to a spot: where that is, the way it faces, its shape and whether that shape is alone there. */
+    function skin(x, y, z, reach) {
+      const one = lt - lf === 1;
+      for (let turn = 0; ; turn++) {
+        let d, k, a, b, c, e;
+        if (one) {
+          k = near[lf];
+          d = dist(k, x, y, z);
+          pure = true;
+          work += 0.1;
+        } else {
+          d = field(near, lf, lt, x, y, z, CAP);
+          k = Sculpt.hit;
+          work += 0.4;
+          pure = k >= 0 && Math.abs(sign[k] * dist(k, x, y, z) - d) < 1e-9;
+        }
+        if (pure) {
+          const s = sign[k];
+          a = s * dist(k, x + E, y - E, z - E);
+          b = s * dist(k, x - E, y - E, z + E);
+          c = s * dist(k, x - E, y + E, z - E);
+          e = s * dist(k, x + E, y + E, z + E);
+          work += 0.4;
+        } else {
+          a = field(near, lf, lt, x + E, y - E, z - E, CAP);
+          b = field(near, lf, lt, x - E, y - E, z + E, CAP);
+          c = field(near, lf, lt, x - E, y + E, z - E, CAP);
+          e = field(near, lf, lt, x + E, y + E, z + E, CAP);
+          work += 1.4;
+        }
+        mx = a - b - c + e;
+        my = -a - b + c + e;
+        mz = -a + b - c + e;
+        const l = Math.sqrt(mx * mx + my * my + mz * mz) || 1;
+        mx /= l;
+        my /= l;
+        mz /= l;
+        const q = Math.max(-reach, Math.min(reach, (d * 4 * E) / l));
+        x -= mx * q;
+        y -= my * q;
+        z -= mz * q;
+        sk = k;
+        if (turn === 3 || (q < 0.015 && q > -0.015)) break;
+      }
+      sx = x;
+      sy = y;
+      sz = z;
+    }
+    const seat = (v) => {
+      const i = v * 3;
+      P[i] = sx;
+      P[i + 1] = sy;
+      P[i + 2] = sz;
+      N[i] = mx;
+      N[i + 1] = my;
+      N[i + 2] = mz;
+      F[v] = pure ? PURE : 0;
+    };
+    // Light that is kept out by things further off changes slowly, so it is read from a wide lattice, filled as it is asked for.
+    const WL = 0.5,
+      w0 = g.lo.map((v) => v - 1.6),
+      [wx, wy, wz] = [0, 1, 2].map((j) => Math.ceil((g.hi[j] - g.lo[j] + 3.2) / WL) + 2),
+      wideAt = new Float32Array(wx * wy * wz).fill(NaN);
+    const node = (i, j, k) => {
+      const c = (k * wy + j) * wx + i;
+      let d = wideAt[c];
+      if (d !== d) {
+        d = wideAt[c] = g.wide(w0[0] + i * WL, w0[1] + j * WL, w0[2] + k * WL);
+        work += 3;
+      }
+      return d;
+    };
+    function wide(x, y, z) {
+      x = (x - w0[0]) / WL;
+      y = (y - w0[1]) / WL;
+      z = (z - w0[2]) / WL;
+      const i = Math.max(0, Math.min(wx - 2, x | 0)),
+        j = Math.max(0, Math.min(wy - 2, y | 0)),
+        k = Math.max(0, Math.min(wz - 2, z | 0)),
+        a = x - i,
+        b = y - j,
+        c = z - k;
+      const f = (n) =>
+        (node(i, j, n) * (1 - a) + node(i + 1, j, n) * a) * (1 - b) +
+        (node(i, j + 1, n) * (1 - a) + node(i + 1, j + 1, n) * a) * b;
+      return f(k) * (1 - c) + f(k + 1) * c;
+    }
+    /** Room light that reaches a corner (hair keeps none away), and whether it lies inside another solid. */
+    function open(v) {
+      const i = v * 3,
+        nx = N[i],
+        ny = N[i + 1],
+        nz = N[i + 2],
+        x = P[i],
+        y = P[i + 1],
+        z = P[i + 2];
+      let q = 0;
+      if (hair) Sculpt.cast(true);
+      // The furthest look comes first: when it finds next to nothing near, the closer ones cannot find more.
+      const far = 0.37 - map(x + nx * 0.4, y + ny * 0.4, z + nz * 0.4);
+      work++;
+      if (far > 0.02) {
+        q = far * 0.551368;
+        for (let h = 0.27, w = 0.6724; h > 0; h -= 0.1, w /= 0.82) {
+          const d = h - map(x + nx * (h + 0.03), y + ny * (h + 0.03), z + nz * (h + 0.03));
+          work++;
+          if (d <= 0) break;
+          q += d * w;
+        }
+        if (solids.length > 1 && !solid.loose) {
+          if (map(x, y, z) < -0.02) F[v] |= DEEP;
+          work++;
+        }
+      } else if (far > 0) q = far * 1.118;
+      const a = 0.95 - wide(x + nx * 0.98, y + ny * 0.98, z + nz * 0.98),
+        b = 1.45 - wide(x + nx * 1.48, y + ny * 1.48, z + nz * 1.48);
+      if (hair) Sculpt.cast(false);
+      O[v] = Math.exp(-(q * 2.1 + ((a > 0 ? a * 0.42 : 0) + (b > 0 ? b * 0.24 : 0)) * 0.75));
+    }
+    const mt = {
+      r: 0,
+      g: 0,
+      b: 0,
+      gloss: 0,
+      spec: 0,
+      soft: 0,
+      clear: 0,
+      lit: 1,
+      skin: 0,
+      fill: 0,
+      bump: 0,
+    };
+    /** The colour at a spot on shape `k`, before any light, left in `mt`. */
+    function tone(k, x, y, z, nx, ny, nz) {
+      const M = mats[stuff[k]];
+      mt.r = M.c[0];
+      mt.g = M.c[1];
+      mt.b = M.c[2];
+      if (M.paint) {
+        M.paint(x, y, z, nx, ny, nz, mt, FOOT);
+        work += 0.4;
+      }
+    }
+    function dye(v, k) {
+      const i = v * 3;
+      H[v] = k;
+      tone(k, P[i], P[i + 1], P[i + 2], N[i], N[i + 1], N[i + 2]);
+      C[i] = mt.r;
+      C[i + 1] = mt.g;
+      C[i + 2] = mt.b;
+    }
+
+    // ── where shapes meet ──
+    // A corner on such a line belongs to two shapes, or to three, and may look different from each side. This keeps
+    // the shapes, the way each side faces and, once somebody asks, a corner for each side.
+    let RS = new Int32Array(3000),
+      RN = new Float32Array(9000),
+      RT = new Int32Array(3000),
+      RC = new Uint8Array(1000),
+      RW = new Float32Array(1000),
+      nr = 0;
+    const G = new Float64Array(9),
+      D3 = new Float64Array(3);
+    let bend = 1,
+      bx = 0,
+      by = 0,
+      bz = 0,
+      room3 = 0; // how the sides face at the last meeting, and how alike; the cell a corner has to stay in
+    function facing(i, k, x, y, z) {
+      const s = sign[k],
+        a = s * dist(k, x + E, y - E, z - E),
+        b = s * dist(k, x - E, y - E, z + E),
+        c = s * dist(k, x - E, y + E, z - E),
+        d = s * dist(k, x + E, y + E, z + E),
+        nx = a - b - c + d,
+        ny = -a - b + c + d,
+        nz = -a + b - c + d,
+        l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+      G[i * 3] = nx / l;
+      G[i * 3 + 1] = ny / l;
+      G[i * 3 + 2] = nz / l;
+      D3[i] = (a + b + c + d) / 4;
+      work += 0.4;
+    }
+    /** Moves a spot to the line where shapes p and q meet, or to the corner where they meet r. False when that is not close by. */
+    function meet(x, y, z, p, q, r, reach) {
+      const X = x,
+        Y = y,
+        Z = z,
+        last = Math.max(p, q, r),
+        aim = sign[last] * softAt(last, x, y, z) * 0.25;
+      for (let turn = 0; ; turn++) {
+        facing(0, p, x, y, z);
+        facing(1, q, x, y, z);
+        const t = G[0] * G[3] + G[1] * G[4] + G[2] * G[5],
+          r1 = aim - D3[0],
+          r2 = aim - D3[1];
+        let dx, dy, dz;
+        if (r < 0) {
+          const det = 1 - t * t;
+          if (det < 0.02) return false;
+          const u = (r1 - t * r2) / det,
+            w = (r2 - t * r1) / det;
+          dx = G[0] * u + G[3] * w;
+          dy = G[1] * u + G[4] * w;
+          dz = G[2] * u + G[5] * w;
+          bend = t;
+        } else {
+          facing(2, r, x, y, z);
+          const r3 = aim - D3[2],
+            ax = G[4] * G[8] - G[5] * G[7],
+            ay = G[5] * G[6] - G[3] * G[8],
+            az = G[3] * G[7] - G[4] * G[6],
+            det = G[0] * ax + G[1] * ay + G[2] * az;
+          if (det < 0.08 && det > -0.08) return false;
+          dx =
+            (r1 * ax + r2 * (G[7] * G[2] - G[8] * G[1]) + r3 * (G[1] * G[5] - G[2] * G[4])) / det;
+          dy =
+            (r1 * ay + r2 * (G[8] * G[0] - G[6] * G[2]) + r3 * (G[2] * G[3] - G[0] * G[5])) / det;
+          dz =
+            (r1 * az + r2 * (G[6] * G[1] - G[7] * G[0]) + r3 * (G[0] * G[4] - G[1] * G[3])) / det;
+          bend = Math.min(
+            t,
+            G[0] * G[6] + G[1] * G[7] + G[2] * G[8],
+            G[3] * G[6] + G[4] * G[7] + G[5] * G[8]
+          );
+        }
+        const step = dx * dx + dy * dy + dz * dz;
+        if (step > reach * reach) return false;
+        x += dx;
+        y += dy;
+        z += dz;
+        if (turn === 2 || step < 1e-4) break;
+      }
+      if ((x - X) * (x - X) + (y - Y) * (y - Y) + (z - Z) * (z - Z) > reach * reach) return false;
+      // Out of its own cell, a corner would run into those of the next.
+      if (
+        room3 > 0 &&
+        (Math.abs(x - bx) > room3 || Math.abs(y - by) > room3 || Math.abs(z - bz) > room3)
+      )
+        return false;
+      sx = x;
+      sy = y;
+      sz = z;
+      return true;
+    }
+    /** Whether two shapes look different at a spot. */
+    function differ(p, q, x, y, z, nx, ny, nz) {
+      const a = stuff[p],
+        b = stuff[q];
+      if (a === b || (alike(a, b) && !mats[a].paint && !mats[b].paint)) return false;
+      if (!sameStuff(a, b)) return true;
+      tone(p, x, y, z, nx, ny, nz);
+      const r = Math.sqrt(mt.r),
+        gg = Math.sqrt(mt.g),
+        bb = Math.sqrt(mt.b);
+      tone(q, x, y, z, nx, ny, nz);
+      return (
+        Math.abs(Math.sqrt(mt.r) - r) +
+          Math.abs(Math.sqrt(mt.g) - gg) +
+          Math.abs(Math.sqrt(mt.b) - bb) >
+        0.03
+      );
+    }
+    /** Writes down which shapes meet at a corner: p, q and perhaps r. Each side gets its own corner when the fold is crisp or when the two look different. */
+    function record(v, p, q, r, size, met) {
+      const i = v * 3,
+        last = Math.max(p, q, r),
+        k = softAt(last, P[i], P[i + 1], P[i + 2]),
+        crisp = met && bend < 0.94 && k < CRISP;
+      const see = (a, b) => differ(a, b, P[i], P[i + 1], P[i + 2], N[i], N[i + 1], N[i + 2]);
+      if (nr + 1 > RC.length) {
+        RS = room(RS, nr * 3 + 3);
+        RN = room(RN, nr * 9 + 9);
+        RT = room(RT, nr * 3 + 3);
+        RC = room(RC, nr + 1);
+        RW = room(RW, nr + 1);
+      }
+      RW[nr] = met && !crisp && bend < 0.97 ? k / Math.sqrt(2 - 2 * bend) : 0;
+      const s = [
+        [p, 0],
+        [q, 1],
+      ];
+      if (r >= 0) s.push([r, 2]);
+      s.sort((a, b) => a[0] - b[0]);
+      for (let j = 0; j < 3; j++) {
+        const e = s[j];
+        RS[nr * 3 + j] = e ? e[0] : -1;
+        RT[nr * 3 + j] = -1;
+        for (let c = 0; c < 3; c++)
+          RN[(nr * 3 + j) * 3 + c] = crisp && e ? G[e[1] * 3 + c] : N[i + c];
+      }
+      RC[nr] = crisp ? 2 : see(p, q) || (r >= 0 && (see(p, r) || see(q, r))) ? 1 : 0;
+      J[v] = nr++;
+    }
+    /** Which of the shapes of a record is the skin at a spot. */
+    function side(j, x, y, z) {
+      let best = 0,
+        d = 0;
+      for (let i = 0; i < 3; i++) {
+        const k = RS[j * 3 + i];
+        if (k < 0) break;
+        const e = sign[k] * dist(k, x, y, z);
+        work += 0.1;
+        if (i === 0 || (sign[k] < 0 ? e > d : e < d)) {
+          d = e;
+          best = i;
+        }
+      }
+      return best;
+    }
+    /** The corner a triangle round x y z has to use for `v`, when its skin is of shape `h`. */
+    function sided(v, h, x, y, z) {
+      const j = J[v];
+      if (j < 0 || RC[j] === 0) return v;
+      let e = -1;
+      if (h >= 0) {
+        for (let i = 0; i < 3 && e < 0; i++)
+          if (RS[j * 3 + i] >= 0 && kind[RS[j * 3 + i]] === kind[h]) e = i;
+        for (let i = 0; i < 3 && e < 0; i++)
+          if (RS[j * 3 + i] >= 0 && stuff[RS[j * 3 + i]] === stuff[h]) e = i;
+      }
+      const s = j * 3 + (e < 0 ? side(j, x, y, z) : e);
+      if (RT[s] >= 0) return RT[s];
+      use(v);
+      const i = v * 3,
+        w = vertex(P[i], P[i + 1], P[i + 2]);
+      for (let c = 0; c < 3; c++) N[w * 3 + c] = RN[s * 3 + c];
+      if (RC[j] === 2) open(w);
+      else O[w] = O[v];
+      F[w] = F[v];
+      dye(w, RS[s]);
+      return (RT[s] = w);
+    }
+    const store = (a, b, c) => {
+      if (nt * 3 + 3 > T.length) T = room(T, nt * 3 + 3);
+      T[nt * 3] = a;
+      T[nt * 3 + 1] = b;
+      T[nt * 3 + 2] = c;
+      nt++;
+    };
+    /** Whether a triangle with hidden corners is hidden as a whole: its sides and its middle may still come out. */
+    function buried(a, b, c) {
+      const i = a * 3,
+        j = b * 3,
+        k = c * 3,
+        under = (x, y, z) => {
+          work++;
+          return map(x, y, z) < -0.012;
+        };
+      const side = (i, j) => {
+        const x = P[j] - P[i],
+          y = P[j + 1] - P[i + 1],
+          z = P[j + 2] - P[i + 2],
+          n = x * x + y * y + z * z > 0.02 ? 4 : 2;
+        for (let e = 1; e < n; e++)
+          if (!under(P[i] + (x * e) / n, P[i + 1] + (y * e) / n, P[i + 2] + (z * e) / n))
+            return false;
+        return true;
+      };
+      return (
+        under(
+          (P[i] + P[j] + P[k]) / 3,
+          (P[i + 1] + P[j + 1] + P[k + 1]) / 3,
+          (P[i + 2] + P[j + 2] + P[k + 2]) / 3
+        ) &&
+        side(i, j) &&
+        side(j, k) &&
+        side(k, i)
+      );
+    }
+    function triangle(a, b, c) {
+      if (F[a] & F[b] & F[c] & DEEP && buried(a, b, c)) return;
+      if (J[a] < 0 && J[b] < 0 && J[c] < 0) {
+        store(a, b, c);
+        return;
+      }
+      const x = (P[a * 3] + P[b * 3] + P[c * 3]) / 3,
+        y = (P[a * 3 + 1] + P[b * 3 + 1] + P[c * 3 + 1]) / 3,
+        z = (P[a * 3 + 2] + P[b * 3 + 2] + P[c * 3 + 2]) / 3;
+      // Whose skin it is decides which side of a line it lies on: a corner that is on no line knows, otherwise the middle is looked at.
+      let h = -1,
+        mixed = false,
+        j = -1;
+      for (const v of [a, b, c]) {
+        if (J[v] >= 0 && RC[J[v]]) j = v;
+        else if (h < 0) h = H[v];
+        else if (stuff[h] !== stuff[H[v]]) mixed = true;
+      }
+      if (j < 0) {
+        store(a, b, c);
+        return;
+      }
+      if (h < 0 || mixed) {
+        use(j);
+        field(near, lf, lt, x, y, z, CAP);
+        work += 0.4;
+        h = Sculpt.hit;
+      }
+      store(sided(a, h, x, y, z), sided(b, h, x, y, z), sided(c, h, x, y, z));
+    }
+    /** Puts a new corner on the skin, and on the line where shapes p and q meet when there is one in reach. */
+    function settle(v, p, q, r, size) {
+      const i = v * 3,
+        x = P[i],
+        y = P[i + 1],
+        z = P[i + 2];
+      use(v);
+      if (
+        q >= 0 &&
+        (softAt(Math.max(p, q, r), x, y, z) < size * 1.3 ||
+          (stuff[p] !== stuff[q] && !alike(stuff[p], stuff[q])))
+      ) {
+        let met = r >= 0 && meet(x, y, z, p, q, r, size * 0.8),
+          three = met;
+        if (!met) met = meet(x, y, z, p, q, -1, size * 0.7);
+        if (met) {
+          const X = sx,
+            Y = sy,
+            Z = sz,
+            most = 0.01 + softAt(Math.max(p, q, three ? r : -1), x, y, z) * 0.2;
+          skin(sx, sy, sz, 0.1);
+          // Further off than that, some other shape covers the place.
+          if (
+            sk >= 0 &&
+            Math.abs(sx - X) + Math.abs(sy - Y) + Math.abs(sz - Z) < most * 1.7 &&
+            (kind[sk] === kind[p] || kind[sk] === kind[q] || (three && kind[sk] === kind[r]))
+          ) {
+            seat(v);
+            open(v);
+            dye(v, sk);
+            record(v, p, q, three ? r : -1, size, true);
+            return;
+          }
+        }
+      }
+      skin(x, y, z, 0.15);
+      seat(v);
+      open(v);
+      dye(v, sk < 0 ? solid.first : sk);
+    }
+
+    // ── cutting sides in two ──
+    let head = new Int32Array(4096).fill(-1),
+      eTo = new Int32Array(120000),
+      eNext = new Int32Array(120000),
+      eCut = new Int32Array(120000),
+      ne = 0,
+      base = 0;
+    /** What was decided about a side. Both its triangles have to hear the same answer. */
+    function note(a, b, v) {
+      if (a > b) {
+        const c = a;
+        a = b;
+        b = c;
+      }
+      if (ne === eTo.length) {
+        eTo = room(eTo, ne + 1);
+        eNext = room(eNext, ne + 1);
+        eCut = room(eCut, ne + 1);
+      }
+      while (nv - base > head.length) {
+        const n = head.length;
+        head = room(head, n * 2);
+        head.fill(-1, n);
+      }
+      eTo[ne] = b;
+      eCut[ne] = v;
+      eNext[ne] = head[a - base];
+      head[a - base] = ne++;
+      return v;
+    }
+    /** The spot between two corners where the skin runs, and the way it faces there. */
+    let qx = 0,
+      qy = 0,
+      qz = 0,
+      ex = 0,
+      ey = 0,
+      ez = 0,
+      ea = 0,
+      eb = 0,
+      el = 0,
+      ia = 0,
+      ib = 0;
+    const n0 = new Float64Array(3),
+      n1 = new Float64Array(3);
+    function along(t) {
+      const u = 1 - t,
+        p = -t * u * u * ea,
+        q = t * t * u * eb,
+        w = (-4 * t * u * (ea + eb)) / (el * el);
+      qx = P[ia] + t * ex + p * n0[0] + q * n1[0];
+      qy = P[ia + 1] + t * ey + p * n0[1] + q * n1[1];
+      qz = P[ia + 2] + t * ez + p * n0[2] + q * n1[2];
+      mx = n0[0] * u + n1[0] * t + w * ex;
+      my = n0[1] * u + n1[1] * t + w * ey;
+      mz = n0[2] * u + n1[2] * t + w * ez;
+      const l = Math.sqrt(mx * mx + my * my + mz * mz) || 1;
+      mx /= l;
+      my /= l;
+      mz /= l;
+    }
+    /** A new corner at `t` between two others. `sharp` looks at the skin itself. */
+    function born(a, b, t, k, sharp) {
+      along(t);
+      use(t < 0.5 ? a : b);
+      let v;
+      if (!sharp) {
+        const d = field(near, lf, lt, qx, qy, qz, CAP);
+        work += 0.4;
+        if (d > 0.004 || d < -0.004) sharp = true;
+        else {
+          v = vertex(qx - mx * d, qy - my * d, qz - mz * d);
+          const i = v * 3,
+            h = Sculpt.hit;
+          N[i] = mx;
+          N[i + 1] = my;
+          N[i + 2] = mz;
+          F[v] = F[a] & F[b] & PURE;
+          O[v] = O[a] + (O[b] - O[a]) * t;
+          if ((F[a] | F[b]) & DEEP) {
+            if (map(P[i], P[i + 1], P[i + 2]) < -0.02) F[v] |= DEEP;
+            work++;
+          }
+          dye(v, h >= 0 && stuff[h] === stuff[k] ? h : k);
+          return v;
+        }
+      }
+      skin(qx, qy, qz, 0.1);
+      v = vertex(0, 0, 0);
+      seat(v);
+      open(v);
+      dye(v, sk < 0 ? k : sk);
+      return v;
+    }
+    const shades = new Float64Array(15);
+    const put = (n, r, gg, b) => {
+      shades[n * 3] = Math.sqrt(r);
+      shades[n * 3 + 1] = Math.sqrt(gg);
+      shades[n * 3 + 2] = Math.sqrt(b);
+    };
+    const apart = (i, j) =>
+      Math.max(
+        Math.abs(shades[i * 3] - shades[j * 3]),
+        Math.abs(shades[i * 3 + 1] - shades[j * 3 + 1]),
+        Math.abs(shades[i * 3 + 2] - shades[j * 3 + 2])
+      );
+    /** Two shapes along one side: puts a corner on the line between them. -2 when there is no such line, -1 when one of the ends will do. */
+    function border(a, b, ka, kb, seen) {
+      // A line that shows is looked for on the skin itself: where two shapes part slowly, a little off the skin is far off the line.
+      const on = (t) => {
+        along(t);
+        use(t < 0.5 ? a : b);
+        const d = field(near, lf, lt, qx, qy, qz, CAP);
+        work += 0.4;
+        qx -= mx * d;
+        qy -= my * d;
+        qz -= mz * d;
+      };
+      const gap = (t) => {
+        if (seen) on(t);
+        else along(t);
+        work += 0.2;
+        return sign[ka] * dist(ka, qx, qy, qz) - sign[kb] * dist(kb, qx, qy, qz);
+      };
+      let t = 0.5,
+        la = ka,
+        lb = kb,
+        lo = 0,
+        hi = 1,
+        f0 = gap(0),
+        f1 = gap(1),
+        sure = false;
+      if (f0 * f1 < 0) {
+        for (let n = 0; n < 4; n++) {
+          t = lo + ((hi - lo) * f0) / (f0 - f1);
+          const f = gap(t);
+          if (f < 0.0003 && f > -0.0003) break;
+          if (f * f0 > 0) {
+            lo = t;
+            f0 = f;
+          } else {
+            hi = t;
+            f1 = f;
+          }
+        }
+        sure = true;
+      } else if (!seen) return -2;
+      if (seen) {
+        const mine = (t) => {
+            on(t);
+            field(near, lf, lt, qx, qy, qz, CAP);
+            work += 0.4;
+            return Sculpt.hit;
+          },
+          w = 0.006 / el;
+        if (
+          !sure ||
+          stuff[mine(Math.max(0, t - w))] !== stuff[ka] ||
+          stuff[mine(Math.min(1, t + w))] !== stuff[kb]
+        ) {
+          lo = 0;
+          hi = 1;
+          for (let n = 0; n < 7; n++) {
+            t = (lo + hi) / 2;
+            const h = mine(t);
+            if (h >= 0 && stuff[h] === stuff[ka]) {
+              lo = t;
+              la = h;
+            } else {
+              hi = t;
+              if (h >= 0) lb = h;
+            }
+          }
+        }
+      }
+      const end = t * el < SNAP ? a : (1 - t) * el < SNAP ? b : -1;
+      if (end >= 0) {
+        if (J[end] >= 0) return -2;
+        const i = end * 3;
+        facing(0, la, P[i], P[i + 1], P[i + 2]);
+        facing(1, lb, P[i], P[i + 1], P[i + 2]);
+        bend = G[0] * G[3] + G[1] * G[4] + G[2] * G[5];
+        record(end, la, lb, -1, el, true);
+        return -1;
+      }
+      along(t);
+      use(t < 0.5 ? a : b);
+      const x = qx,
+        y = qy,
+        z = qz,
+        met = meet(x, y, z, la, lb, -1, el * 0.4);
+      if (met) skin(sx, sy, sz, 0.08);
+      else skin(x, y, z, 0.1);
+      const v = vertex(0, 0, 0);
+      seat(v);
+      open(v);
+      dye(v, sk < 0 ? la : sk);
+      record(v, la, lb, -1, el, met);
+      return v;
+    }
+    const plainly = (v) => {
+      const c = mats[stuff[H[v]]].c,
+        i = v * 3;
+      return Math.abs(C[i] - c[0]) + Math.abs(C[i + 1] - c[1]) + Math.abs(C[i + 2] - c[2]) < 0.004;
+    };
+    const lend = (n, s) => {
+      n[0] = RN[s * 3];
+      n[1] = RN[s * 3 + 1];
+      n[2] = RN[s * 3 + 2];
+    };
+    /** Where a side has to be cut: a new corner, or -1. */
+    function cut(a, b, again) {
+      if (F[a] & F[b] & DEEP) return -1;
+      ia = a * 3;
+      ib = b * 3;
+      ex = P[ib] - P[ia];
+      ey = P[ib + 1] - P[ia + 1];
+      ez = P[ib + 2] - P[ia + 2];
+      const l2 = ex * ex + ey * ey + ez * ez;
+      if (l2 < SHORT * SHORT) return -1;
+      const l = Math.sqrt(l2),
+        ja = J[a],
+        jb = J[b];
+      let ka = H[a],
+        kb = H[b],
+        line = false;
+      el = l;
+      n0[0] = N[ia];
+      n0[1] = N[ia + 1];
+      n0[2] = N[ia + 2];
+      n1[0] = N[ib];
+      n1[1] = N[ib + 1];
+      n1[2] = N[ib + 2];
+      if (ja >= 0 || jb >= 0) {
+        // A corner that belongs to more than one shape counts as part of the shape this side runs over.
+        let many = 0,
+          u = -1,
+          w = -1;
+        for (let i = 0; i < 3; i++) {
+          const p = ja >= 0 ? RS[ja * 3 + i] : i ? -1 : ka;
+          if (p < 0) break;
+          for (let j = 0; j < 3; j++) {
+            const q = jb >= 0 ? RS[jb * 3 + j] : j ? -1 : kb;
+            if (q < 0) break;
+            if (kind[p] === kind[q]) {
+              many++;
+              u = i;
+              w = j;
+            }
+          }
+        }
+        if (many > 1) line = true;
+        else {
+          if (many === 0) {
+            const x = P[ia] + ex / 2,
+              y = P[ia + 1] + ey / 2,
+              z = P[ia + 2] + ez / 2;
+            if (ja >= 0) u = side(ja, x, y, z);
+            if (jb >= 0) w = side(jb, x, y, z);
+          }
+          if (ja >= 0) {
+            ka = RS[ja * 3 + u];
+            lend(n0, ja * 3 + u);
+          }
+          if (jb >= 0) {
+            kb = RS[jb * 3 + w];
+            lend(n1, jb * 3 + w);
+          }
+        }
+      }
+      const ma = stuff[ka],
+        mb = stuff[kb],
+        same = n0[0] * n1[0] + n0[1] * n1[1] + n0[2] * n1[2];
+      ea = ex * n0[0] + ey * n0[1] + ez * n0[2];
+      eb = ex * n1[0] + ey * n1[1] + ez * n1[2];
+      if (!line && !again && kind[ka] !== kind[kb]) {
+        const seen = ma !== mb && !(alike(ma, mb) && plainly(a) && plainly(b));
+        if (
+          seen ||
+          (same < 0.93 &&
+            softAt(Math.max(ka, kb), P[ia] + ex / 2, P[ia + 1] + ey / 2, P[ia + 2] + ez / 2) < l)
+        ) {
+          const v = border(a, b, ka, kb, seen);
+          if (v >= 0) return v;
+          return cut(a, b, true);
+        }
+      }
+      if (!line && !rough && ja < 0 !== jb < 0) {
+        const w = RW[ja >= 0 ? ja : jb];
+        if (w > 0.02 && l > w * 1.5 * EASE)
+          return born(a, b, ja >= 0 ? w / l : 1 - w / l, ja >= 0 ? ka : kb, true);
+      }
+      const kp = mats[ma].paint ? ka : mats[mb].paint ? kb : -1;
+      if (kp >= 0 && (ma === mb || alike(ma, mb)) && !(line && RC[ja >= 0 ? ja : jb])) {
+        const n = l > 0.12 ? 4 : l > 0.05 ? 2 : 1,
+          snap = 0.007 / l;
+        if (ja >= 0) {
+          tone(ka, P[ia], P[ia + 1], P[ia + 2], n0[0], n0[1], n0[2]);
+          put(0, mt.r, mt.g, mt.b);
+        } else put(0, C[ia], C[ia + 1], C[ia + 2]);
+        if (jb >= 0) {
+          tone(kb, P[ib], P[ib + 1], P[ib + 2], n1[0], n1[1], n1[2]);
+          put(n, mt.r, mt.g, mt.b);
+        } else put(n, C[ib], C[ib + 1], C[ib + 2]);
+        let all = 0,
+          big = 0,
+          at = 0;
+        for (let i = 1; i < n; i++) {
+          along(i / n);
+          tone(kp, qx, qy, qz, mx, my, mz);
+          put(i, mt.r, mt.g, mt.b);
+        }
+        for (let i = 0; i < n; i++) {
+          const d = apart(i, i + 1);
+          all += d;
+          if (d > big) {
+            big = d;
+            at = i;
+          }
+        }
+        if (big > 0.03 && (n < 4 || big > all * 0.45)) {
+          // Perhaps an edge of a mark. The two ends of its ramp get a corner each.
+          let e = 0;
+          for (let c = 1; c < 3; c++)
+            if (
+              Math.abs(shades[at * 3 + 3 + c] - shades[at * 3 + c]) >
+              Math.abs(shades[at * 3 + 3 + e] - shades[at * 3 + e])
+            )
+              e = c;
+          const c0 = shades[at * 3 + e],
+            c1 = shades[at * 3 + 3 + e],
+            seek = (part, from) => {
+              let lo = from,
+                hi = (at + 1) / n;
+              for (let i = 0; i < 5; i++) {
+                const t = (lo + hi) / 2;
+                along(t);
+                tone(kp, qx, qy, qz, mx, my, mz);
+                if ((Math.sqrt(e === 0 ? mt.r : e === 1 ? mt.g : mt.b) - c0) / (c1 - c0) < part)
+                  lo = t;
+                else hi = t;
+              }
+              return part < 0.5 ? lo : hi;
+            };
+          const t0 = seek(0.08, at / n),
+            t1 = seek(0.92, t0);
+          if (t1 - t0 < 0.7) {
+            const v = t0 > snap ? born(a, b, t0, kp, false) : -1;
+            if (t1 >= 1 - snap) return v;
+            const w = born(a, b, t1, kp, false);
+            if (v < 0) return w;
+            note(v, b, w);
+            return v;
+          }
+        }
+        if (l > 0.05) {
+          const i = n >> 1,
+            d =
+              n < 2
+                ? 0
+                : Math.max(
+                    Math.abs(shades[i * 3] - (shades[0] + shades[n * 3]) / 2),
+                    Math.abs(shades[i * 3 + 1] - (shades[1] + shades[n * 3 + 1]) / 2),
+                    Math.abs(shades[i * 3 + 2] - (shades[2] + shades[n * 3 + 2]) / 2)
+                  );
+          if (d > (rough ? 0.05 : 0.018)) return born(a, b, 0.5, kp, false);
+        }
+      }
+      const out = eb - ea,
+        crease = (ja >= 0 && RC[ja] < 2) || (jb >= 0 && RC[jb] < 2),
+        shine = !line && (glossy[ma] || glossy[mb]),
+        plain = ka === kb && F[a] & F[b] & PURE;
+      // Where shapes run into each other unevenly, and wherever a shine would show the smallest dent, the middle is looked at.
+      if (
+        !line &&
+        !rough &&
+        (shine
+          ? l > 0.035 &&
+            same < 0.9994 &&
+            !(
+              plain &&
+              type[ka] === ELL &&
+              list[ka][13] === list[ka][14] &&
+              list[ka][13] === list[ka][15]
+            )
+          : !plain && !crease && l > 0.06 * EASE && same < 0.985 && Math.abs(ea + eb) > 0.05 * l)
+      ) {
+        along(0.5);
+        use(b);
+        skin(qx, qy, qz, 0.1);
+        const hx = n0[0] + n1[0],
+          hy = n0[1] + n1[1],
+          hz = n0[2] + n1[2],
+          off =
+            (sx - (P[ia] + P[ib]) / 2) * mx +
+            (sy - (P[ia + 1] + P[ib + 1]) / 2) * my +
+            (sz - (P[ia + 2] + P[ib + 2]) / 2) * mz;
+        if (
+          (hx * mx + hy * my + hz * mz) / Math.sqrt(hx * hx + hy * hy + hz * hz) <
+            (shine ? 0.9998 : 0.996) ||
+          off > OFF ||
+          off < -OFF * 3
+        ) {
+          const v = vertex(0, 0, 0);
+          seat(v);
+          open(v);
+          dye(v, sk < 0 ? ka : sk);
+          return v;
+        }
+        return -1;
+      }
+      // Only what stands out shows against the ground behind. In a fold a side may run a little wider.
+      if (out > OFF * 8 || out < OFF * -14) return born(a, b, 0.5, ka, same < 0.9);
+      if (l > 0.07 && Math.abs(O[a] - O[b]) > (rough ? 0.25 : 0.14)) {
+        const v = born(a, b, 0.5, ka, false),
+          was = (O[a] + O[b]) / 2;
+        if (v === nv - 1) {
+          open(v);
+          if (Math.abs(O[v] - was) > (rough ? 0.08 : 0.04)) return v;
+          nv--;
+        }
+      }
+      return -1;
+    }
+    function halve(a, b) {
+      if (a > b) {
+        const c = a;
+        a = b;
+        b = c;
+      }
+      for (let e = head[a - base]; e >= 0; e = eNext[e]) if (eTo[e] === b) return eCut[e];
+      return note(a, b, cut(a, b, false));
+    }
+    /** How badly two corners go together as the ends of one side. */
+    function unlike(a, b) {
+      const i = a * 3,
+        j = b * 3,
+        ja = J[a],
+        jb = J[b];
+      let q = 0.15 * Math.hypot(P[i] - P[j], P[i + 1] - P[j + 1], P[i + 2] - P[j + 2]);
+      if (ja < 0 && jb < 0)
+        return (
+          q +
+          Math.abs(C[i] - C[j]) +
+          Math.abs(C[i + 1] - C[j + 1]) +
+          Math.abs(C[i + 2] - C[j + 2]) +
+          (stuff[H[a]] !== stuff[H[b]] ? 0.5 : 0) +
+          0.6 * (1 - N[i] * N[j] - N[i + 1] * N[j + 1] - N[i + 2] * N[j + 2])
+        );
+      let many = 0;
+      for (let e = 0; e < 3; e++) {
+        const p = ja >= 0 ? RS[ja * 3 + e] : e ? -1 : H[a];
+        if (p < 0) break;
+        for (let f = 0; f < 3; f++) {
+          const r = jb >= 0 ? RS[jb * 3 + f] : f ? -1 : H[b];
+          if (r < 0) break;
+          if (kind[p] === kind[r]) many++;
+        }
+      }
+      return q + (many > 1 ? 0 : many ? 0.12 : 1);
+    }
+    /** Cut triangles until none asks for more. */
+    function* refine(todo) {
+      for (let round = 0; todo.length; round++) {
+        const next = [];
+        for (let i = 0; i < todo.length; i += 3) {
+          let a = todo[i],
+            b = todo[i + 1],
+            c = todo[i + 2];
+          work += 0.2;
+          if (F[a] & F[b] & F[c] & DEEP || round >= ROUNDS) {
+            triangle(a, b, c);
+            continue;
+          }
+          let x = halve(a, b),
+            y = halve(b, c),
+            z = halve(c, a);
+          const n = (x >= 0) + (y >= 0) + (z >= 0);
+          if (work > REST) {
+            yield;
+            back();
+          }
+          if (n === 0) {
+            triangle(a, b, c);
+            continue;
+          }
+          if (n === 3) {
+            next.push(a, x, z, x, b, y, z, y, c, x, y, z);
+            continue;
+          }
+          // Turn it so that the first side is cut, and with two cuts the third as well.
+          while (n === 1 ? x < 0 : y >= 0) {
+            const e = a,
+              f = x;
+            a = b;
+            b = c;
+            c = e;
+            x = y;
+            y = z;
+            z = f;
+          }
+          if (n === 1) next.push(a, x, c, x, b, c);
+          else {
+            next.push(a, x, z);
+            if (unlike(x, c) <= unlike(b, z)) next.push(x, b, c, x, c, z);
+            else next.push(x, b, z, b, c, z);
+          }
+        }
+        todo = next;
+      }
+    }
+
+    /** A solid that is one tube, such as a whisker or a brow: rings along its bone and a round end on either side. */
+    function sweep(s) {
+      const rings = [],
+        tris = [];
+      lf = na;
+      near = room(near, na + s.n);
+      for (let i = 0; i < s.n; i++) near[na++] = s.first + i;
+      lt = na;
+      for (let i = s.first; i < s.first + s.n; i++) {
+        const a = list[i],
+          X = a[16] - 2 * a[13],
+          Y = a[17] - 2 * a[14],
+          Z = a[18] - 2 * a[15],
+          way = (t) => {
+            const v = [a[13] + X * t, a[14] + Y * t, a[15] + Z * t],
+              l = Math.hypot(...v) || 1;
+            return v.map((e) => e / l);
+          },
+          w0 = way(0),
+          w1 = way(1);
+        const turn = Math.acos(
+            Math.max(-1, Math.min(1, w0[0] * w1[0] + w0[1] * w1[1] + w0[2] * w1[2]))
+          ),
+          swell = Math.abs(a[19] - 2 * a[20] + a[21]) / 4,
+          steps = Math.max(
+            1,
+            Math.ceil(
+              Math.max(
+                turn / (rough ? 0.6 : 0.3),
+                Math.sqrt((turn * Math.hypot(a[16], a[17], a[18])) / 8 / OFF),
+                Math.sqrt(swell / OFF)
+              )
+            )
+          );
+        for (let n = i === s.first ? 0 : 1; n <= steps; n++) {
+          const t = n / steps,
+            w = way(t);
+          rings.push([
+            a[1] + (2 * a[13] + X * t) * t,
+            a[2] + (2 * a[14] + Y * t) * t,
+            a[3] + (2 * a[15] + Z * t) * t,
+            a[19] + (2 * (a[20] - a[19]) + (a[21] - 2 * a[20] + a[19]) * t) * t,
+            ...w,
+          ]);
+        }
+      }
+      const cap = (e, d) => {
+        const n = e[3] > 0.1 && !rough ? 2 : 1,
+          out = [];
+        for (let i = 1; i <= n; i++) {
+          const t = ((i / (n + 1)) * Math.PI) / 2;
+          out.push([
+            e[0] + e[4] * d * e[3] * Math.sin(t),
+            e[1] + e[5] * d * e[3] * Math.sin(t),
+            e[2] + e[6] * d * e[3] * Math.sin(t),
+            e[3] * Math.cos(t),
+            e[4],
+            e[5],
+            e[6],
+          ]);
+        }
+        return out;
+      };
+      const first = rings[0],
+        last = rings[rings.length - 1],
+        all = [...cap(first, -1).reverse(), ...rings, ...cap(last, 1)],
+        widest = Math.max(...rings.map((e) => e[3])),
+        n = Math.max(
+          rough ? 5 : 6,
+          Math.min(16, Math.ceil(Math.PI / Math.acos(Math.max(0, 1 - OFF / widest / 1.2))))
+        );
+      const on = (x, y, z) => {
+        const v = vertex(x, y, z);
+        settle(v, -1, -1, -1, 1);
+        return v;
+      };
+      let u = Math.abs(first[5]) < 0.8 ? [0, 1, 0] : [1, 0, 0],
+        was = -1;
+      const pole = on(
+        first[0] - first[4] * first[3],
+        first[1] - first[5] * first[3],
+        first[2] - first[6] * first[3]
+      );
+      for (const [x, y, z, r, tx, ty, tz] of all) {
+        // Carried along without a twist, so the rings line up.
+        const d = u[0] * tx + u[1] * ty + u[2] * tz;
+        u = u.map((v, i) => v - d * [tx, ty, tz][i]);
+        const l = Math.hypot(...u) || 1;
+        u = u.map((v) => v / l);
+        const w = [ty * u[2] - tz * u[1], tz * u[0] - tx * u[2], tx * u[1] - ty * u[0]],
+          start = nv;
+        for (let i = 0; i < n; i++) {
+          const c = Math.cos((i / n) * 2 * Math.PI) * r,
+            e = Math.sin((i / n) * 2 * Math.PI) * r;
+          on(x + u[0] * c + w[0] * e, y + u[1] * c + w[1] * e, z + u[2] * c + w[2] * e);
+        }
+        for (let i = 0; i < n; i++) {
+          const j = (i + 1) % n;
+          if (was < 0) tris.push(pole, start + j, start + i);
+          else tris.push(was + i, was + j, start + j, was + i, start + j, start + i);
+        }
+        was = start;
+      }
+      const tip = on(
+        last[0] + last[4] * last[3],
+        last[1] + last[5] * last[3],
+        last[2] + last[6] * last[3]
+      );
+      for (let i = 0; i < n; i++) tris.push(was + i, was + ((i + 1) % n), tip);
+      return tris;
+    }
+
+    /** Covers a solid from a lattice of points, looked at only near the skin. */
+    function* wrap(s) {
+      const depth = Math.max(0, Math.min(LEVELS, Math.ceil(Math.log2(WIDE / s.fine) - 0.08))),
+        u = WIDE / 2 ** depth,
+        big = 2 ** depth,
+        root = big * (s.n > 40 ? 8 : 4),
+        [ox, oy, oz] = s.lo,
+        K = table(Int32Array, 11),
+        leaf = table(Uint8Array, 9),
+        [rx, ry, rz] = [0, 1, 2].map((j) => Math.ceil((s.hi[j] - s.lo[j]) / (root * u))),
+        nx = rx * root + 2,
+        ny = ry * root + 2;
+      // Every point of the lattice that was looked at: how far the skin is and which shape that is.
+      let VK = new Int32Array(8192),
+        VD = new Float32Array(8192),
+        VS = new Int32Array(8192),
+        mask = 8191,
+        shift = 19,
+        used = 0;
+      const slot = (key) => {
+        let i = Math.imul(key, 0x9e3779b1) >>> shift;
+        while (VK[i] !== 0 && VK[i] !== key) i = (i + 1) & mask;
+        return i;
+      };
+      function at(x, y, z) {
+        const key = x + nx * (y + ny * z) + 1;
+        let i = slot(key);
+        if (VK[i] !== 0) return i;
+        if (++used * 2 > mask) {
+          const k = VK,
+            d = VD,
+            h = VS,
+            n = k.length * 2;
+          VK = new Int32Array(n);
+          VD = new Float32Array(n);
+          VS = new Int32Array(n);
+          mask = n - 1;
+          shift--;
+          for (let j = 0; j < k.length; j++)
+            if (k[j]) {
+              const q = slot(k[j]);
+              VK[q] = k[j];
+              VD[q] = d[j];
+              VS[q] = h[j];
+            }
+          i = slot(key);
+        }
+        VD[i] = field(near, lf, lt, ox + x * u, oy + y * u, oz + z * u, CAP);
+        VK[i] = key;
+        VS[i] = Sculpt.hit;
+        work += 0.35;
+        return i;
+      }
+      const cellKey = (x, y, z, e) => (x + nx * (y + ny * z)) * 5 + e + 1,
+        d27 = new Float64Array(27),
+        s27 = new Int32Array(27),
+        d8 = new Float64Array(8),
+        s8 = new Int32Array(8),
+        stack = [];
+      let cells = new Int32Array(5120),
+        nc = 0;
+      /** A cell the skin passes through gets one corner, in the middle of the places where its edges are crossed. */
+      function cell(x, y, z, e) {
+        let bits = 0;
+        for (let i = 0; i < 8; i++) if (d8[i] < 0) bits |= 1 << i;
+        if (bits === 0 || bits === 255) return;
+        const w = 2 ** e * u;
+        let px = 0,
+          py = 0,
+          pz = 0,
+          n = 0,
+          p = -1,
+          q = -1,
+          r = -1;
+        for (let i = 0; i < 8; i++)
+          for (let d = 1; d < 8; d <<= 1) {
+            if (i & d || ((bits >> i) & 1) === ((bits >> (i | d)) & 1)) continue;
+            const a = d8[i],
+              b = d8[i | d],
+              t = a / (a - b),
+              h = (a < 0 ? -a : a) < (b < 0 ? -b : b) ? s8[i] : s8[i | d];
+            px += (i & 1) + (d === 1 ? t : 0);
+            py += ((i >> 1) & 1) + (d === 2 ? t : 0);
+            pz += (i >> 2) + (d === 4 ? t : 0);
+            n++;
+            if (h < 0) continue;
+            if (p < 0) p = h;
+            else if (kind[h] !== kind[p]) {
+              if (q < 0) q = h;
+              else if (kind[h] !== kind[q] && r < 0) r = h;
+            }
+          }
+        const v = vertex(
+            ox + x * u + (px / n) * w,
+            oy + y * u + (py / n) * w,
+            oz + z * u + (pz / n) * w
+          ),
+          key = cellKey(x, y, z, e);
+        K.put(K.slot(key), key, v + 1);
+        cells = room(cells, nc * 5 + 5);
+        cells[nc * 5] = x;
+        cells[nc * 5 + 1] = y;
+        cells[nc * 5 + 2] = z;
+        cells[nc * 5 + 3] = e;
+        cells[nc * 5 + 4] = bits;
+        nc++;
+        bx = ox + x * u + w / 2;
+        by = oy + y * u + w / 2;
+        bz = oz + z * u + w / 2;
+        room3 = w * 0.6;
+        settle(v, p, q, r, w);
+        room3 = 0;
+      }
+      /** Whether more shapes than a cell can tell apart come together in a block. */
+      function crowded(size) {
+        let a = -1,
+          b = -1,
+          c = -1;
+        for (let i = 0; i < 27; i++) {
+          if (d27[i] > size || d27[i] < -size || s27[i] < 0) continue;
+          const k = kind[s27[i]] + count;
+          if (a < 0) a = k;
+          else if (k !== a) {
+            if (b < 0) b = k;
+            else if (k !== b) {
+              if (c < 0) c = k;
+              else if (k !== c) return true;
+            }
+          }
+        }
+        return false;
+      }
+      const whole = na;
+      near = room(near, na + s.n);
+      for (let i = 0; i < s.n; i++) near[na++] = s.first + i;
+      for (let z = 0; z < rz; z++)
+        for (let y = 0; y < ry; y++)
+          for (let x = 0; x < rx; x++) stack.push(x * root, y * root, z * root, root, whole, na);
+      while (stack.length) {
+        const to = stack.pop(),
+          from = stack.pop(),
+          w = stack.pop(),
+          z = stack.pop(),
+          y = stack.pop(),
+          x = stack.pop(),
+          h = w / 2,
+          r = h * u * 1.7321,
+          cx = ox + (x + h) * u,
+          cy = oy + (y + h) * u,
+          cz = oz + (z + h) * u;
+        const d = field(near, from, to, cx, cy, cz, r * 1.2 + 0.02);
+        work += 0.5;
+        if (work > REST) {
+          yield;
+          back();
+        }
+        if (d > r * 1.12 || d < -r * 1.12) continue;
+        // The shapes that matter here, and the finest cell that any of them asks for.
+        const lim = 2.3 * h * u + 0.02,
+          start = na;
+        let want = WIDE;
+        near = room(near, na + to - from);
+        for (let n = from; n < to; n++) {
+          const i = near[n],
+            b = i * 4,
+            X = cx - ball[b],
+            Y = cy - ball[b + 1],
+            Z = cz - ball[b + 2],
+            q = lim + felt[i] + ball[b + 3];
+          if (X * X + Y * Y + Z * Z > q * q) continue;
+          const e = dist(i, cx, cy, cz);
+          work += 0.1;
+          if ((type[i] === ELL ? e * 0.7 : e - 0.03) > lim + felt[i]) continue;
+          near[na++] = i;
+          if (need[i] < want && e < r * 1.1 && e > -r * 1.1)
+            want = Math.min(want, cellAt(i, cx, cy, cz));
+        }
+        lf = start;
+        lt = na;
+        if (na - start === to - from) {
+          na = start;
+          lf = from;
+          lt = to;
+        }
+        let split = h > big || (h > 1 && h * u > 1.06 * want);
+        if (!split) {
+          // What lies deep inside another solid will never be seen.
+          if (solids.length > 1 && !s.loose) {
+            const e = map(cx, cy, cz);
+            work++;
+            if (e < -r * 1.6 && e < d - 0.02) continue;
+          }
+          let some = 0;
+          for (let i = 0; i < 27; i++) {
+            const q = at(x + (i % 3) * h, y + (((i / 3) | 0) % 3) * h, z + ((i / 9) | 0) * h);
+            d27[i] = VD[q];
+            s27[i] = VS[q];
+            if (d27[i] < 0) some++;
+          }
+          split = h > 1 && h * u > 0.07 * LOOSE && crowded(h * u);
+          if (!split) {
+            const lv = Math.log2(h),
+              key = cellKey(x, y, z, lv + 1);
+            leaf.put(leaf.slot(key), key, 1);
+            if (some === 0 || some === 27) continue;
+            for (let i = 0; i < 8; i++) {
+              const p = (i & 1) + (i & 2 ? 3 : 0) + (i & 4 ? 9 : 0);
+              for (let j = 0; j < 8; j++) {
+                const q = p + (j & 1) + (j & 2 ? 3 : 0) + (j & 4 ? 9 : 0);
+                d8[j] = d27[q];
+                s8[j] = s27[q];
+              }
+              cell(x + (i & 1 ? h : 0), y + (i & 2 ? h : 0), z + (i & 4 ? h : 0), lv);
+            }
+            continue;
+          }
+        }
+        const f = lf,
+          e = lt;
+        for (let i = 0; i < 8; i++)
+          stack.push(x + (i & 1 ? h : 0), y + (i & 2 ? h : 0), z + (i & 4 ? h : 0), h, f, e);
+      }
+
+      // ── four cells meet at every edge that crosses the skin: join their corners ──
+      const p = [0, 0, 0],
+        q = [0, 0, 0],
+        quad = [0, 0, 0, 0],
+        QE = [0, 1, 1, 0],
+        QF = [0, 0, 1, 1],
+        tris = [];
+      const find = (x, y, z, e) => {
+        const key = cellKey(x, y, z, e),
+          i = K.slot(key);
+        return K.has(i) ? K.get(i) - 1 : -1;
+      };
+      const crosses = (i, own, d) => {
+        const b = cells[i * 5 + 4];
+        return ((b >> own) & 1) !== ((b >> (own | (1 << d))) & 1);
+      };
+      for (let c = 0; c < nc; c++) {
+        p[0] = cells[c * 5];
+        p[1] = cells[c * 5 + 1];
+        p[2] = cells[c * 5 + 2];
+        const lv = cells[c * 5 + 3],
+          bits = cells[c * 5 + 4],
+          w = 2 ** lv;
+        work += 0.5;
+        if (work > REST) {
+          yield;
+          back();
+        }
+        for (let d = 0; d < 3; d++)
+          for (let jk = 0; jk < 4; jk++) {
+            const e = (d + 1) % 3,
+              f = (d + 2) % 3,
+              j = jk & 1,
+              k = jk >> 1,
+              a = (j << e) | (k << f),
+              ina = (bits >> a) & 1;
+            if (ina === ((bits >> (a | (1 << d))) & 1)) continue;
+            const mine = j ? (k ? 2 : 1) : k ? 3 : 0,
+              Ex = p[e] + j * w,
+              Fx = p[f] + k * w;
+            let skip = false;
+            for (let t = 0; t < 4 && !skip; t++) {
+              if (t === mine) {
+                quad[t] = base + c;
+                continue;
+              }
+              q[d] = p[d];
+              q[e] = Ex - QE[t] * w;
+              q[f] = Fx - QF[t] * w;
+              if (q[e] < 0 || q[f] < 0) {
+                quad[t] = -1;
+                continue;
+              }
+              const own = (QE[t] << e) | (QF[t] << f);
+              let v = find(q[0], q[1], q[2], lv);
+              if (v >= 0) {
+                if (t < mine && crosses(v - base, own, d)) skip = true;
+                quad[t] = v;
+                continue;
+              }
+              // A finer neighbour looks after its own shorter edges, as long as the skin crosses the very piece that it has.
+              for (let lw = lv - 1; lw >= 0 && !skip; lw--) {
+                const s2 = 2 ** lw;
+                q[e] = Ex - QE[t] * s2;
+                q[f] = Fx - QF[t] * s2;
+                for (let n = 0; n < w && !skip; n += s2) {
+                  q[d] = p[d] + n;
+                  const i = find(q[0], q[1], q[2], lw) - base;
+                  if (i >= 0 && crosses(i, own, d)) skip = true;
+                }
+              }
+              if (skip) break;
+              const E0 = Ex - QE[t] * w,
+                F0 = Fx - QF[t] * w;
+              let lone = -1;
+              for (let lw = lv; lw <= depth && v < 0; lw++) {
+                const s2 = 2 ** lw;
+                q[d] = Math.floor(p[d] / s2) * s2;
+                q[e] = Math.floor(E0 / s2) * s2;
+                q[f] = Math.floor(F0 / s2) * s2;
+                v = find(q[0], q[1], q[2], lw);
+                const s3 = s2 * 2,
+                  key = cellKey(
+                    Math.floor(q[0] / s3) * s3,
+                    Math.floor(q[1] / s3) * s3,
+                    Math.floor(q[2] / s3) * s3,
+                    lw + 1
+                  );
+                if (v < 0 && lone < 0 && leaf.has(leaf.slot(key))) lone = lw;
+              }
+              if (v < 0) {
+                // The skin only grazes this neighbour, whose own corners never saw that. It gets a corner after all, or there would be a hole.
+                const lw = lone < 0 ? lv : lone,
+                  s2 = 2 ** lw;
+                q[d] = Math.floor(p[d] / s2) * s2;
+                q[e] = Math.floor(E0 / s2) * s2;
+                q[f] = Math.floor(F0 / s2) * s2;
+                const key = cellKey(q[0], q[1], q[2], lw),
+                  cx0 = q[0],
+                  cy0 = q[1],
+                  cz0 = q[2];
+                use(base + c);
+                q[d] = p[d];
+                q[e] = Ex;
+                q[f] = Fx;
+                const f0 = VD[at(q[0], q[1], q[2])];
+                q[d] += w;
+                const f1 = VD[at(q[0], q[1], q[2])];
+                q[d] = p[d] + (w * f0) / (f0 - f1 || 1);
+                v = vertex(ox + q[0] * u, oy + q[1] * u, oz + q[2] * u);
+                K.put(K.slot(key), key, v + 1);
+                settle(v, -1, -1, -1, w * u);
+                // From here on that is a cell like any other, with edges of its own to look after, unless nobody can see that place.
+                let own8 = 0;
+                if (!(F[v] & DEEP))
+                  for (let i = 0; i < 8; i++) {
+                    use(base + c);
+                    if (
+                      VD[
+                        at(cx0 + (i & 1 ? s2 : 0), cy0 + (i & 2 ? s2 : 0), cz0 + (i & 4 ? s2 : 0))
+                      ] < 0
+                    )
+                      own8 |= 1 << i;
+                  }
+                cells = room(cells, nc * 5 + 5);
+                cells[nc * 5] = cx0;
+                cells[nc * 5 + 1] = cy0;
+                cells[nc * 5 + 2] = cz0;
+                cells[nc * 5 + 3] = lw;
+                cells[nc * 5 + 4] = own8;
+                nc++;
+                if (lw === lv && t < mine && crosses(nc - 1, own, d)) {
+                  skip = true;
+                  break;
+                }
+              }
+              quad[t] = v;
+            }
+            if (skip) continue;
+            const c4 = [];
+            for (let t = 0; t < 4; t++) {
+              const v = quad[ina ? t : 3 - t];
+              if (v >= 0 && !c4.includes(v)) c4.push(v);
+            }
+            if (c4.length === 3) tris.push(c4[0], c4[1], c4[2]);
+            else if (c4.length === 4) {
+              if (unlike(c4[0], c4[2]) <= unlike(c4[1], c4[3]))
+                tris.push(c4[0], c4[1], c4[2], c4[0], c4[2], c4[3]);
+              else tris.push(c4[1], c4[2], c4[3], c4[1], c4[3], c4[0]);
+            }
+          }
+      }
+      return tris;
+    }
+
+    for (const s of solids) {
+      if (s.lo[0] > 1e8) continue;
+      // Eyes, pads and other little things lie in thin layers, so they are cut with care in a coarse figure too.
+      const careful =
+        !rough ||
+        (s.n < 7 && Math.max(s.hi[0] - s.lo[0], s.hi[1] - s.lo[1], s.hi[2] - s.lo[2]) < 2.4);
+      OFF = careful ? 0.005 * EASE : 0.02 * again;
+      SHORT = careful ? 0.02 : 0.07;
+      SNAP = careful ? 0.012 : 0.04;
+      ROUNDS = careful ? 8 : 4;
+      solid = s;
+      hair = s.hair;
+      Sculpt.cast(!hair);
+      base = nv;
+      head.fill(-1);
+      ne = 0;
+      yield* refine(s.tube ? sweep(s) : yield* wrap(s));
+    }
+    hair = true;
+    Sculpt.cast(false);
+
+    /** The soft shadow on the ground, as the finished picture has. */
+    function* ground() {
+      const n = 64,
+        { lo, hi } = g,
+        x0 = lo[0] - 3,
+        z0 = lo[2] - 3,
+        width = Math.max(hi[0] - lo[0], hi[2] - lo[2]) + 6,
+        c = width / (n - 1);
+      let a = new Float32Array(n * n);
+      for (let j = 0; j < n; j++)
+        for (let i = 0; i < n; i++) {
+          const x = x0 + i * c,
+            z = z0 + j * c;
+          let near = 0,
+            res = 1;
+          work += 1;
+          // The highest look comes first: when that is clear, so are the ones below.
+          for (const [h, w] of [
+            [1.45, 0.14],
+            [0.9, 0.2],
+            [0.45, 0.26],
+            [0.12, 0.42],
+          ]) {
+            const d = g.wide(x, h, z);
+            work++;
+            if (d >= h) break;
+            near += w * (1 - Math.max(0, d) / h);
+          }
+          if (x > lo[0] && x < hi[0] && z > lo[2] && z < hi[2])
+            for (let k = 0, t = 0.1, was = 1e9; k < 70 && t < 5; k++) {
+              const d = map(x, 0.02 + t, z);
+              work++;
+              if (Sculpt.hit >= 0) {
+                const h = (d * d) / (2 * was),
+                  e = d < 0 ? 0 : Math.sqrt(Math.max(0, d * d - h * h)),
+                  q = Math.max(e / Math.max(0.02, t - h), step01(0, 0.36, d));
+                if (q < res) res = q;
+                if (res < 0.01) {
+                  res = 0;
+                  break;
+                }
+              }
+              was = d;
+              t += Math.max(0.035, Math.min(d * 0.7, 0.5), d - 0.4); // nothing further than that counts
+            }
+          a[j * n + i] =
+            Math.min(0.72, 0.5 * near + 0.24 * (1 - res * res * (3 - 2 * res))) * L.dark;
+          if (work > REST) {
+            yield;
+            back();
+          }
+        }
+      for (let pass = 0; pass < 3; pass++) {
+        const b = a.slice();
+        for (let j = 1; j < n - 1; j++)
+          for (let i = 1; i < n - 1; i++) {
+            const q = j * n + i;
+            b[q] =
+              (a[q] * 4 +
+                (a[q - 1] + a[q + 1] + a[q - n] + a[q + n]) * 2 +
+                a[q - n - 1] +
+                a[q - n + 1] +
+                a[q + n - 1] +
+                a[q + n + 1]) /
+              16;
+          }
+        a = b;
+      }
+      return {
+        size: n,
+        x: x0,
+        z: z0,
+        width,
+        shade: Uint8Array.from(a, (v) => Math.round(v * 255)),
+        ink: o.ink || '#062a22',
+      };
+    }
+    const floor = o.shadow === false ? null : yield* ground();
+
+    // ── hand over what is used ──
+    const place = new Int32Array(nv).fill(-1);
+    let n = 0;
+    for (let i = 0; i < nt * 3; i++) if (place[T[i]] < 0) place[T[i]] = n++;
+    const position = new Float32Array(n * 3),
+      normal = new Int8Array(n * 4),
+      color = new Uint8Array(n * 4),
+      finish = new Uint8Array(n * 4),
+      index = new Uint32Array(nt * 3),
+      D = cam.D,
+      deg = 180 / Math.PI;
+    for (let i = 0; i < nt * 3; i++) index[i] = place[T[i]];
+    for (let v = 0; v < nv; v++) {
+      const at = place[v];
+      if (at < 0) continue;
+      const i = v * 3,
+        j = at * 4,
+        k = H[v],
+        M = mats[stuff[k]],
+        over = Math.max(1, C[i], C[i + 1], C[i + 2]),
+        part = list[k][PART];
+      for (let e = 0; e < 3; e++) {
+        position[at * 3 + e] = P[i + e];
+        normal[j + e] = Math.round(N[i + e] * 127);
+        color[j + e] = SRGB[Math.round(clamp01(C[i + e] / over) * 4096)];
+      }
+      normal[j + 3] = list[k][35]
+        ? -1 - Math.round(clamp01(O[v]) * 126)
+        : Math.round(clamp01(O[v]) * 127);
+      color[j + 3] = part ? part - 1 : 255;
+      finish[j] = Math.min(255, Math.round(M.spec * 128));
+      finish[j + 1] = Math.round(clamp01(M.soft) * 255);
+      finish[j + 2] = Math.round(clamp01(M.skin || 0) * 255);
+      finish[j + 3] = Math.round(clamp01(M.fill || 0) * 255);
+    }
+    return {
+      at: cam.C.slice(),
+      eye: Studio.FAR,
+      flip: cam.m < 0,
+      from: [Math.atan2(-D[0], D[2]) * deg, Math.asin(Math.max(-1, Math.min(1, D[1]))) * deg],
+      parts: parts || [],
+      position,
+      normal,
+      color,
+      finish,
+      index,
+      light: { ...L },
+      floor,
+    };
+  }
+
+  /**
+   * The posed figure of a scene as triangles, or null when `alive` says that nobody wants them any more.
+   * `o` holds what the finished picture is painted with, { shadow, light, ink }, and `fine`: false for a coarser
+   * figure that is there several times sooner.
+   */
+  async function of(scene, alive, o = {}) {
+    for (let ease = 1; ; ease *= 1.8) {
+      const job = build(scene, o, ease);
+      let step = job.next();
+      for (; !step.done; step = job.next()) {
+        Sculpt.alone(-1);
+        Sculpt.cast(false);
+        if ((await alive()) === false) return null;
+      }
+      Sculpt.alone(-1);
+      Sculpt.cast(false);
+      // Short numbers can name this many corners. A figure that needs more is made again with wider sides.
+      if (step.value.position.length <= MOST * 3 || ease > 6) return step.value;
+      if ((await alive()) === false) return null;
+    }
+  }
+  return { of };
 })();
 
 // ── the 3D stage ─────────────────────────────────────────────────────────────
@@ -11733,41 +17186,83 @@ const Stage = (() => {
     return o;
   }
 
-  /** Everything about a picture except its pixels. */
-  function scene(sp, st, q) {
-    const { W, H, c } = q,
-      cam = Studio.camera({ yaw: st.orbit, pitch: st.elevation, flip: st.flip, at: [0, 6, 0] }),
-      J = Page.solve(sp, st, (p) => {
-        const q = cam.see(p);
-        return [400 + S * q[0], MID - S * q[1]];
+  /** The view a figure is set up in. How large it is and where it stands are worked out there, once. */
+  const HOME = [11, 8],
+    homes = new Map();
+  const X = (x) => 400 + S * x,
+    Y = (y) => MID - S * y,
+    boxed = (b) => [X(b.x0), Y(b.y1), X(b.x1), Y(b.y0)],
+    eyeOn = (st, turn, height, p) =>
+      Studio.camera({
+        yaw: turn,
+        pitch: height,
+        flip: st.flip,
+        at: [st.flip ? -p[0] : p[0], p[1], p[2]],
       }),
-      { m, mats, F, eyes, ink } = Clay.build(J, { ...st, cam }, c);
-    let g = Sculpt.compile(m),
-      mask = Studio.mask(g, m, cam);
-    const X = (x) => 400 + S * x,
-      Y = (y) => MID - S * y,
-      box = (b) => [X(b.x0), Y(b.y1), X(b.x1), Y(b.y0)],
+    see = (cam) => (p) => {
+      const q = cam.see(p);
+      return [X(q[0]), Y(q[1])];
+    };
+
+  /**
+   * The figure as it stands in its own view, and the point it turns about: the middle of the figure, or of its head
+   * when the picture is cropped. Every other view keeps that size and that point, so an animal turned by hand stays
+   * where it is and neither grows nor shrinks.
+   */
+  function home(sp, st, q) {
+    const key = q.who,
+      kept = key && homes.get(key);
+    if (kept) return kept;
+    const from = eyeOn(st, ...HOME, [0, 6, 0]),
+      J = Page.solve(sp, st, see(from)),
+      { m, F } = Clay.build(J, { ...st, cam: from }, q.c),
+      g = Sculpt.compile(m),
+      pivot =
+        st.framing === 'full' ? [0, 1, 2].map((i) => (g.lo[i] + g.hi[i]) / 2) : J.head.slice(9),
+      cam = eyeOn(st, ...HOME, pivot),
+      mask = Studio.mask(g, m, cam),
       hb = reach([...F.skull, ...F.ears.flatMap((e) => e.p)], cam),
       h = cam.see(J.head.slice(9)),
       fig = {
-        box: box(mask.box),
+        box: boxed(mask.box),
         head: [X(h[0]), Y(h[1])],
-        ...Page.holds(sp, J, st, (p) => {
-          const q = cam.see(p);
-          return [X(q[0]), Y(q[1])];
-        }),
+        ...Page.holds(sp, J, st, see(cam)),
         headBox: [X(hb[0]), Y(hb[3]), X(hb[2]), Y(hb[1])],
         tall: Page.tall(sp),
-        look: st.gaze[0] + Math.sin((st.orbit * Math.PI) / 180) * 1.2,
         upper: (y) => {
+          Sculpt.use(g, m);
           const b = mask.within(-1e9, 1e9, (MID - y) / S, 1e9);
           return [X(b.x0), Y(b.y1), X(b.x1)];
         },
       };
-    if (st.shadow && cam.D[1] > 0) fig.box = Page.join(fig.box, box(Studio.under(m, cam)));
+    if (st.shadow) fig.box = Page.join(fig.box, boxed(Studio.under(m, cam)));
+    const made = { J, pivot, fig };
+    if (key) homes.set(key, made);
+    if (homes.size > 4) homes.delete(homes.keys().next().value);
+    return made;
+  }
+
+  /** Seen from high above or far below, a few figures reach past the picture. Those stand back just far enough to fit. */
+  function inside(lay, b, W, H) {
+    const m = 0.015 * Math.min(W, H),
+      s = Math.min(1, (W - 2 * m) / (lay.k * (b[2] - b[0])), (H - 2 * m) / (lay.k * (b[3] - b[1]))),
+      k = lay.k * s,
+      put = (o, mid, a, z, size) => {
+        const from = o + (lay.k - k) * mid;
+        return from + Math.max(0, m - from - k * a) - Math.max(0, from + k * z - (size - m));
+      };
+    return { ...lay, k, x: put(lay.x, 400, b[0], b[2], W), y: put(lay.y, MID, b[1], b[3], H) };
+  }
+
+  /** Everything about a picture except its pixels. */
+  function scene(sp, st, q) {
+    const { W, H, c } = q,
+      { J, pivot, fig } = home(sp, st, q),
+      cam = eyeOn(st, st.orbit, st.elevation, pivot),
+      { m, mats, F, eyes, ink } = Clay.build(J, { ...st, cam }, c);
     if (st.framing === 'peek' && st.edge.some(Boolean)) {
       // Fingers over the edge of the picture, on a board that faces the viewer.
-      const y = (MID - fig.ledge) / S - h[1],
+      const y = (MID - fig.ledge) / S,
         s = sp.hand || 0.9,
         w = s * 0.4,
         board = [...cam.R, ...cam.U, ...cam.D, ...J.head.slice(9)],
@@ -11788,15 +17283,22 @@ const Stage = (() => {
           ]);
         }
       });
-      g = Sculpt.compile(m);
-      mask = Studio.mask(g, m, cam);
     }
-    const lay = Page.place(
-      fig,
-      { framing: st.framing, words: q.words, kind: q.kind, flip: st.flip },
-      W,
-      H
-    );
+    const g = Sculpt.compile(m),
+      mask = Studio.mask(g, m, cam),
+      set = Page.moved(
+        Page.place(
+          { ...fig, look: st.gaze[0] + Math.sin((st.orbit * Math.PI) / 180) * 1.2 },
+          { framing: st.framing, words: q.words, kind: q.kind, flip: st.flip },
+          W,
+          H
+        ),
+        q.figure,
+        st.framing,
+        W,
+        H
+      ),
+      lay = st.framing === 'full' && !q.words && !set.go ? inside(set, boxed(mask.box), W, H) : set;
     // The part of the canvas that has anything in it, in units.
     const room = 0.2,
       a = {
@@ -11832,6 +17334,7 @@ const Stage = (() => {
     };
     const whole = { x: a.x0, y: a.y1, w: a.x1 - a.x0, h: a.y1 - a.y0 },
       out = {
+        solid: [cx(mask.box.x0), cy(mask.box.y1), cx(mask.box.x1), cy(mask.box.y0)],
         g,
         m,
         mats,
@@ -11842,15 +17345,19 @@ const Stage = (() => {
         spot,
         one,
         ink,
-        hold: handles(sp, st, J, F, eyes),
+        hold: handles(sp, st, J, F, eyes, pivot),
         board: st.prop === 'sign' ? sign(J, cam, st) : null,
+        plane: st.prop === 'sign' ? plane(J, st) : '',
+        view: [st.orbit, st.elevation, one, cx(0), cy(0), ...lay.hold]
+          .map((v) => +v.toFixed(3))
+          .join(' '),
       };
     return out;
   }
 
   /** Where the canvas may take hold of the animal. Laid out unmirrored; the mirror is put round them. */
-  function handles(sp, st, J, F, eyes) {
-    const cam = Studio.camera({ yaw: st.orbit, pitch: st.elevation, at: [0, 6, 0] }),
+  function handles(sp, st, J, F, eyes, pivot) {
+    const cam = Studio.camera({ yaw: st.orbit, pitch: st.elevation, at: pivot }),
       out = [],
       spot = (p) => {
         const q = cam.see(p);
@@ -11920,10 +17427,32 @@ const Stage = (() => {
     );
   }
 
-  /** The drawing round a finished picture. */
-  function draw(q, shot) {
+  /** The same board in the figure's own space, for a page that turns the figure itself: where the words begin, then one step across and one down. */
+  function plane(J, st) {
+    const f = J.both,
+      s = (st.flip ? -1 : 1) / S;
+    return [...at(f, 0, 0, 0.18), ...dir(f, s, 0, 0), ...dir(f, 0, -1 / S, 0)]
+      .map((v) => +v.toFixed(5))
+      .join(' ');
+  }
+
+  /** The views a page offers by name: turn and height, in degrees. */
+  const VIEWS = {
+    front: [0, 8],
+    'three-quarter': [40, 8],
+    side: [90, 8],
+    back: [180, 8],
+    high: [25, 45],
+    low: [20, -25],
+  };
+
+  /**
+   * The drawing round a picture. `model` is the name of the triangles the page has of this figure, empty while they are
+   * being made and left out for a page that did not ask. A picture that is not the finished one says so.
+   */
+  function draw(q, shot, model) {
     const { scene: s, url } = shot,
-      { x, y, w, h } = s.spot,
+      { x, y, w, h } = shot.spot || s.spot,
       under =
         '<image x="' +
         x +
@@ -11943,15 +17472,85 @@ const Stage = (() => {
             '" pointer-events="none">' +
             Page.onSign(q.sign, q.face) +
             '</g>'
-          : '') + s.hold;
+          : '') + s.hold,
+      // Lettering for a page that turns the figure itself. In the drawing it is only the place where those words go.
+      flat = s.plane && q.sign ? ' data-pose-plane="' + s.plane + '"' : '';
     return Page.sheet({
       ...q,
       lay: s.lay,
       under,
-      art,
+      art: flat ? art.replace(' pointer-events="none"', ' pointer-events="none"' + flat) : art,
       attrs:
-        ' data-pose-live="" data-pose-orbit="orbit elevation ' + (q.flip ? '-' : '') + '0.45 0.35"',
+        ' data-pose-live="" data-pose-orbit="orbit elevation ' +
+        (q.flip ? '-' : '') +
+        '0.45 0.35" data-pose-move="figure" data-pose-view="' +
+        s.view +
+        '" data-pose-rest="' +
+        HOME.join(' ') +
+        ' 1 0 0" data-pose-views="' +
+        Object.entries(VIEWS)
+          .map(([k, v]) => k + ' ' + v.join(' '))
+          .join(' ') +
+        '"' +
+        (model === undefined ? '' : ' data-pose-model="' + model + '"') +
+        (shot.done ? '' : ' data-pose-draft=""'),
     });
+  }
+
+  // ── the figure as triangles ────────────────────────────────────────────────
+  const base64 = (list) => {
+    const b = new Uint8Array(list.buffer, list.byteOffset, list.byteLength);
+    let t = '';
+    for (let i = 0; i < b.length; i += 0x8000)
+      t += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+    return btoa(t);
+  };
+  /** The figure in its own view with nothing on it that depends on where it is seen from. */
+  function figure(sp, st, q) {
+    const { J, pivot } = home(sp, st, q),
+      cam = eyeOn(st, ...HOME, pivot),
+      { m, mats, parts } = Clay.build(J, { ...st, cam, whole: true }, q.c);
+    return { g: Sculpt.compile(m), m, mats, cam, parts };
+  }
+  /** Triangles as text, which is all a tool can hand its page: a line of JSON, then a line for each list of numbers. */
+  function packed(t, key) {
+    const n = t.position.length / 3,
+      step = 1 / 2000,
+      rows = [],
+      at = new Map(),
+      finish = new Uint8Array(n);
+    for (let i = 0; i < n; i++) {
+      const row = t.finish.subarray(i * 4, i * 4 + 4),
+        name = row.join(' ');
+      if (!at.has(name)) {
+        at.set(name, Math.min(255, rows.length));
+        if (rows.length < 256) rows.push([...row]);
+      }
+      finish[i] = at.get(name);
+    }
+    const { shade, ...floor } = t.floor || {};
+    return [
+      JSON.stringify({
+        v: 1,
+        key,
+        at: t.at,
+        eye: t.eye,
+        flip: t.flip,
+        yaw: 0,
+        step,
+        light: t.light,
+        floor: t.floor ? floor : null,
+        finish: rows,
+        parts: t.parts,
+        from: t.from,
+      }),
+      base64(Int16Array.from(t.position, (v) => Math.round(v / step))),
+      base64(t.normal),
+      base64(t.color),
+      base64(finish),
+      base64(n > 65535 ? Uint32Array.from(t.index) : Uint16Array.from(t.index)),
+      shade ? base64(shade) : '',
+    ].join('\n');
   }
 
   // ── pictures ───────────────────────────────────────────────────────────────
@@ -12081,7 +17680,7 @@ const Stage = (() => {
       s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
     return 'data:image/png;base64,' + btoa(s);
   }
-  return { scene, draw, pngNow, pngSmall, dataUrl };
+  return { scene, draw, figure, packed, pngNow, pngSmall, dataUrl };
 })();
 
 // ── a 3D picture ─────────────────────────────────────────────────────────────
@@ -12097,8 +17696,60 @@ const clock = () => (typeof performance !== 'undefined' ? performance.now() : Da
 // A timer, not scheduler.yield: the page has to get its frames and pointer moves in between.
 const breathe = (ms) => new Promise((done) => setTimeout(done, ms || 0));
 
+// A page that can draw triangles gets the figure as triangles too, and turns that under the hand while the picture here
+// waits its turn. They belong to the figure and not to the view, so turning never makes them again.
+let resting = 0, // a hand is on the figure, until this moment at the latest
+  carving = null,
+  latest = null;
+const models = new Map();
+/** The triangles of this figure, a rough set first. Answers null when another figure is wanted before they are ready. */
+function model(q, sp, st, told) {
+  const kept = models.get(q.who);
+  if (kept && kept.fine) {
+    carving = null;
+    return Promise.resolve(kept);
+  }
+  if (carving && carving.who === q.who) {
+    carving.told = told;
+    return carving.made;
+  }
+  const now = (carving = { who: q.who, told, made: null });
+  let since = clock();
+  const alive = async () => {
+    if (clock() - since > (clock() < resting ? 6 : SLICE)) {
+      await breathe();
+      since = clock();
+    }
+    return carving === now;
+  };
+  const carve = async () => {
+    const scene = Stage.figure(sp, st, q);
+    let made = null;
+    for (const fine of [false, true]) {
+      const t = await Mesh.of(scene, alive, {
+        shadow: st.shadow,
+        light: 'studio',
+        ink: '#1b2036',
+        fine,
+      });
+      if (!t || carving !== now) return null;
+      const key = Page.tagOf(q.who).slice(1) + (fine ? '-fine' : '-rough');
+      made = { key, fine, text: Stage.packed(t, key) };
+      models.set(q.who, made);
+      if (models.size > 3) models.delete(models.keys().next().value);
+      if (!fine) now.told();
+      await breathe();
+    }
+    return made;
+  };
+  now.made = carve().finally(() => {
+    if (carving === now) carving = null;
+  });
+  return now.made;
+}
+
 /** The 3D picture for these inputs, or null when something newer has taken over. */
-async function picture(key, q, sp, st, waits, limit, report) {
+async function picture(key, q, sp, st, waits, limit, report, hands) {
   const t0 = clock(),
     kept = shots.get(key);
   if (kept) {
@@ -12119,7 +17770,7 @@ async function picture(key, q, sp, st, waits, limit, report) {
     const over = () => {
       if (job === now) job = null;
     };
-    now.shot = shoot(now, q, sp, st, waits, limit);
+    now.shot = shoot(now, q, sp, st, waits, limit, hands);
     now.shot.then((shot) => {
       over();
       if (!shot) return;
@@ -12135,7 +17786,7 @@ async function picture(key, q, sp, st, waits, limit, report) {
   });
   return Promise.race([now.shot, best]).finally(() => clearTimeout(bell));
 }
-async function shoot(now, q, sp, st, waits, limit) {
+async function shoot(now, q, sp, st, waits, limit, hands) {
   const start = clock(),
     stale = () => now.turn !== asked,
     scene = Stage.scene(sp, st, q),
@@ -12155,6 +17806,8 @@ async function shoot(now, q, sp, st, waits, limit) {
     slice = SLICE;
   const alive = async () => {
     if (stale()) return false;
+    // The hand comes first, then the triangles it turns, then this picture.
+    while (now.show && (clock() < resting || carving) && !stale()) await breathe(24);
     const t = clock();
     if (t - since < slice) return true;
     await breathe();
@@ -12187,7 +17840,14 @@ async function shoot(now, q, sp, st, waits, limit) {
     return can >= 1 ? Math.min(times, Math.floor(can)) : Math.max(waits ? 0.5 : 0.2, can);
   };
   let size = times;
-  if (now.show || limit) {
+  // The page shows the figure itself until this picture is done, so it only has to hear where the figure stands now.
+  const turns = hands && models.has(q.who) && latest && latest.who === q.who && latest;
+  if (turns) {
+    now.last = { scene, url: latest.url, spot: latest.scene.spot };
+    if (now.show) now.show(now.last);
+    await breathe();
+    if ((await alive()) === false) return null;
+  } else if (now.show || limit) {
     const t = clock(),
       img = await paint(Math.min(1, Math.sqrt(24000 / area)), { draft: true });
     whole = (clock() - t) * 27;
@@ -12196,7 +17856,7 @@ async function shoot(now, q, sp, st, waits, limit) {
     if (stale()) return null;
     if (limit) size = fits();
   }
-  if (now.show && !limit && times * side > 760) {
+  if (now.show && !limit && !turns && times * side > 760) {
     const img = await paint(420 / side, { pace: alive });
     if (!img || stale()) return null;
     show(img);
@@ -12234,7 +17894,13 @@ async function shoot(now, q, sp, st, waits, limit) {
   );
   if (stale()) return null;
   scene.g = scene.m = scene.mats = null;
-  return { scene, url, soft: img.width < 0.95 * Math.min(1, times) * spot.w };
+  return (latest = {
+    who: q.who,
+    scene,
+    url,
+    done: true,
+    soft: img.width < 0.95 * Math.min(1, times) * spot.w,
+  });
 }
 
 // ── the tool ─────────────────────────────────────────────────────────────────
@@ -12295,14 +17961,8 @@ async function draw(ctx, first) {
   // Tako wears the brand colour. In front of the same colour that coat goes lighter, or darker for a pale brand, so the figure still stands out.
   const hid = !!base.tako && !!ground.fill && Page.apart(brand, ground.fill) < 1.6,
     coat = hid ? Page.clearOf(brand, ground.fill) : brand;
-  const key = JSON.stringify([
-    v.animal,
-    hid,
-    { ...st, P: 0, motion: 0 },
-    brand,
-    on,
-    clay && [v.orbit, v.elevation],
-  ]);
+  const who = JSON.stringify([v.animal, hid, { ...st, P: 0, motion: 0 }, brand, on]),
+    key = who + JSON.stringify([clay && [v.orbit, v.elevation], v.figure]);
   const q = {
     W: side(size.width),
     H: side(size.height),
@@ -12321,6 +17981,8 @@ async function draw(ctx, first) {
     ground,
     tag: Page.tagOf(key + (clay ? '' : v.motion + st.loop + v.energy)),
     name: v.animal,
+    who, // the figure itself, whatever side it is seen from
+    figure: v.figure,
     title:
       (NAMES[v.animal] || NAMES.koala) +
       ', ' +
@@ -12330,7 +17992,7 @@ async function draw(ctx, first) {
   const sp = base.tako ? Draw.inBrand(base, coat) : base;
   if (!clay) {
     asked++;
-    job = null;
+    job = carving = null;
     return { inputNotices: {}, drawing: Page.flat(sp, st, q) };
   }
   st.orbit = num(v.orbit, 11);
@@ -12349,10 +18011,30 @@ async function draw(ctx, first) {
       tone: 'warning',
       text: 'This computer was busy, so the 3D picture has less detail than usual. Render again for the full detail.',
     },
-    patch = (shot) => ({
-      inputNotices: waits && shot.soft ? { medium: SOFT } : {},
-      drawing: Stage.draw(q, shot),
-    }),
+    view = ctx.view || {},
+    hands = view.poseView === true && !!ctx.report,
+    patch = (shot) => {
+      const got = hands ? models.get(who) : null;
+      return {
+        inputNotices: waits && shot.soft ? { medium: SOFT } : {},
+        drawing: Stage.draw(q, shot, hands ? (got ? got.key : '') : undefined),
+        ...(got ? { poseMesh: got.text } : {}),
+      };
+    };
+  resting = view.turning === true ? clock() + 20000 : 0;
+  if (!hands) carving = null;
+  let last = null;
+  const tell = ctx.report
+      ? (s, more) => {
+          last = s;
+          ctx.report(patch(s), more);
+        }
+      : null,
+    made = hands
+      ? model(q, sp, st, () => {
+          if (last) tell(last);
+        })
+      : null,
     // What the pixels depend on. A new backdrop behind, or a change of words that leaves the layout alone, uses the same ones.
     shot = await picture(
       JSON.stringify([key, q.W, q.H, words && [words, q.kind]]),
@@ -12361,8 +18043,13 @@ async function draw(ctx, first) {
       st,
       waits,
       limit,
-      ctx.report ? (s, more) => ctx.report(patch(s), more) : null
+      tell,
+      hands
     );
+  if (shot && made && !(models.get(who) || {}).fine) {
+    tell(shot);
+    await made;
+  }
   return shot ? patch(shot) : null;
 }
 function onInit(ctx) {

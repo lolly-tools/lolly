@@ -2,6 +2,7 @@
 import { matchesShowIf, type InputModelItem, type InputValue, type ShowIf } from '../../../../../engine/src/inputs.ts';
 import { wireTileContextMenu, menuItemHtml, type ContextMenuTarget } from '../../lib/context-menu.ts';
 import { sliderBounds, wirePose } from '../../lib/canvas-pose.ts';
+import { wirePoseStage } from '../../lib/pose-bar.ts';
 import { documentReadOnlyNote, getInputPolicy } from '../../lib/input-policy.ts';
 import { t } from '../../i18n.ts';
 import { escape as escapeText } from '../../utils.ts';
@@ -61,7 +62,7 @@ export function wireCanvasObjects(tview: ToolViewCtx): void {
   const { canvasEl, hideSidebar, inputsEl, runtime, mountLifecycle } = tview;
   if (!canvasEl || hideSidebar || !inputsEl) return;
   const resolve = (ref: string) => canvasControl(runtime.getModel(), ref, tview.toolId);
-  mountLifecycle.add('canvas-pose', wirePose(canvasEl, {
+  const hands: Parameters<typeof wirePose>[1] = {
     control(id) {
       if (tview.urlFlags.has('readonly') || tview.collabHandle?.role === 'observer' || documentReadOnlyNote(tview.toolId)) return null;
       const item = resolve(id)?.input;
@@ -104,7 +105,21 @@ export function wireCanvasObjects(tview: ToolViewCtx): void {
       },
       end: () => tview.inputHistory.endHold(),
     },
-  }));
+  };
+  mountLifecycle.add('canvas-pose', wirePose(canvasEl, hands));
+  if (tview.canvasStage && tview.stageEl) {
+    mountLifecycle.add('pose-stage', wirePoseStage({
+      stage: tview.stageEl, canvas: canvasEl, kit: () => tview.stageKit.get(),
+      control: hands.control, vectorControl: (id) => hands.vectorControl?.(id) ?? null, commit: hands.commit, ...(hands.live && { live: hands.live }),
+      say: (state) => {
+        void runtime.setViewState?.({ ...runtime.getViewState?.(), ...state }).catch(error => tview.host.log?.('warn', '3D view failed: ' + String(error)));
+      },
+      model: () => runtime.getHydratedText('{{{poseMesh}}}'),
+      stageZoomed: () => tview.stageZoom?.isUserZoomed() ?? false,
+      turns: (turn) => { tview.poseTurn = turn; },
+      failed: error => tview.host.log?.('warn', '3D controls failed to load: ' + String(error)),
+    }));
+  }
   const name = (target: ContextMenuTarget) => target.tile?.dataset.canvasName || resolve(target.ref)?.label || t('Settings');
   const menu = wireTileContextMenu({
     host: canvasEl,

@@ -271,6 +271,8 @@ export interface ToolViewCtx {
   sheetGrip: HTMLElement;
   TOOL_URL_BASE: string;
   stageZoom: StageNav | null;
+  /** Turning a 3D figure by hand (views/tool/pose-bar.ts). Null until a canvas shows one. */
+  poseTurn: import('../../lib/pose-turn.ts').PoseTurn | null;
   onFocusRect: ((e: Event) => void) | null;
   prevStripKey: string;
   ro: ResizeObserver;

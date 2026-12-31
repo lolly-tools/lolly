@@ -15,7 +15,7 @@ const Sculpt = (() => {
     EXTR = 6,
     LID = 7,
     HALF = 8;
-  const S = 36; // numbers per shape
+  const S = 37; // numbers per shape
   const BAND = 0.38; // how near a shape has to be for a cell to list it
   const RADDEG = Math.PI / 180;
   const FAR = new Map();
@@ -91,12 +91,14 @@ const Sculpt = (() => {
     let group = 0,
       skinK = 0,
       chain = 0,
-      fine = 0;
+      fine = 0,
+      part = 0;
     /** Everything after this belongs to a new solid that keeps a crisp edge against the rest. */
     const solid = (k = 0, o = {}) => {
       group++;
       skinK = k;
       fine = o.fine ? 1 : 0;
+      part = o.part == null ? 0 : o.part + 1;
       return group;
     };
     function add(type, f, mat, k, op, params, bound) {
@@ -114,6 +116,7 @@ const Sculpt = (() => {
       a[28] = bound || 0;
       a[29] = type === BEZ ? chain : 0;
       a[35] = fine;
+      a[36] = part;
       N.push(a);
       return N.length - 1;
     }

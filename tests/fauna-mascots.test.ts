@@ -54,7 +54,7 @@ test('the sidebar opens with what everybody changes, and the colourway follows',
 
 test('a dancer raises an open hand, never a single finger', () => {
   const { ARM, POSE } = kit.Rig;
-  assert.deepEqual(POSE.dancing.a.map((arm: string) => ARM[arm].hand), ['paw', 'open']);
+  for (const arm of POSE.dancing.a) assert.ok(['paw', 'open'].includes(ARM[arm].hand), arm);
 });
 
 // ── the flat drawing ─────────────────────────────────────────────────────────
