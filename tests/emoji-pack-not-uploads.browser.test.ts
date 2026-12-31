@@ -25,7 +25,7 @@ const built = process.env.LOLLY_WEB_BASE;
 
 /** A template with no emoji in it, so this is the state every tool opens in. */
 const PLAIN_TOOL = '/t/qr-code';
-const TEXT_TOOL = '/t/link-card';
+const TEXT_TOOL = '/t/card';
 
 interface DeviceRow { id: string; bytes: number; pack: boolean }
 /** What the device holds, read from the stores rather than from any view of them. */
