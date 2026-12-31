@@ -129,6 +129,17 @@
     "file": "/catalog/previews/covers/darkroom.dark.webp"
    }
   },
+  "deck-builder": {
+   "version": "2.0.0",
+   "light": {
+    "templateId": "brand-starter",
+    "file": "/catalog/previews/covers/deck-builder.light.webp"
+   },
+   "dark": {
+    "templateId": "brand-starter",
+    "file": "/catalog/previews/covers/deck-builder.dark.webp"
+   }
+  },
   "design": {
    "version": "1.53.1",
    "light": {
