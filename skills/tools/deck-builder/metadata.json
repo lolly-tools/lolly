@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "toolId": "deck-builder",
+  "toolVersion": "2.0.0",
+  "toolVersionRange": "2.0.0",
+  "skillRevision": "2",
+  "origin": "generated",
+  "references": [
+    "reference/inputs.json"
+  ],
+  "files": {
+    "SKILL.md": {
+      "sha256": "be2c818e9389ce36cd17952b90d37d3620b632312f445590d73255fbe0076a75",
+      "bytes": 2706
+    },
+    "reference/inputs.json": {
+      "sha256": "21e36a5ca7d84a9df41bd7950eb4de7a46effcfd945b761c0982f0fb65704f37",
+      "bytes": 33605
+    }
+  }
+}
