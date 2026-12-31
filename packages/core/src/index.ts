@@ -45,6 +45,12 @@ export type {
 } from './response-card-v1.ts';
 
 export { createMockHost } from './mock-host.ts';
+export { createDeterministicTestHost } from './deterministic-test-host.ts';
+export type {
+  DeterministicSnapshot,
+  DeterministicTestHost,
+  DeterministicTestHostOpts,
+} from './deterministic-test-host.ts';
 export { HOST_V1_OPTIONAL_APIS, presentApis, missingRequires } from './host-v1/apis.ts';
 export { runHostConformance, formatConformance, HOST_V1_METHODS, HOST_V1_REQUIRED_APIS } from './host-conformance.ts';
 export type { ConformanceReport, ConformanceIssue, ConformanceOpts, HostApi, HostRequiredApi, ApiMethods } from './host-conformance.ts';
