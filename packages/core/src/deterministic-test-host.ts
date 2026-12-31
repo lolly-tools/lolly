@@ -104,10 +104,7 @@ export function createDeterministicTestHost(opts: DeterministicTestHostOpts = {}
         deniedNetworkUrls.push(String(url));
         throw new Error(`Deterministic test host refused network call to ${url}`);
       },
-      async isAllowed() {
-        return false;
-      },
-    } as HostV1['net'];
+    };
   }
 
   host.now = () => {

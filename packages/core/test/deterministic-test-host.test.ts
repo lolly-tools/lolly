@@ -30,7 +30,6 @@ test('deterministic test host isolates state clones and refuses network calls', 
     /refused network call/,
   );
   assert.deepEqual(host.snapshot().deniedNetworkUrls, ['https://example.test/data.json']);
-  assert.equal(await host.net!.isAllowed?.('https://example.test'), false);
 });
 
 test('deterministic test host validates clock and seed defaults', () => {
