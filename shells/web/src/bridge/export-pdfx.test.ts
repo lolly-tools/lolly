@@ -160,13 +160,13 @@ test('a registry-name condition writes the intent and claims nothing', async () 
     'a named-only condition is not PDF/X-4 and must not say it is');
 });
 
-test('the sRGB intent still embeds its profile and still claims', async () => {
+test('the sRGB intent keeps its display profile without claiming PDF/X', async () => {
   const { reopened, bytes, PDFName } = await roundTrip(await blankDoc(), {}, 'srgb', {});
   const intent = intentOf(reopened, PDFName)!;
   assert.equal(str(intent.dict.get(PDFName.of('OutputConditionIdentifier'))), 'sRGB IEC61966-2.1');
   const dest = reopened.context.lookup(intent.dict.get(PDFName.of('DestOutputProfile')));
   assert.equal(Number(dest.dict.get(PDFName.of('N')).asNumber()), 3);
-  assert.deepEqual(claimOf(reopened, bytes, PDFName), { info: true, xmp: true });
+  assert.deepEqual(claimOf(reopened, bytes, PDFName), { info: false, xmp: false });
 });
 
 test('an unmanaged DeviceRGB image blocks the claim EVEN WITH a profile embedded', async () => {
@@ -266,11 +266,7 @@ test('one intent only - a second pass replaces rather than appends', async () =>
   assert.equal(str(intent.dict.get(PDFName.of('OutputConditionIdentifier'))), 'FOGRA51');
 });
 
-test('an ordinary vector export still claims PDF/X-4 exactly as it did before', async () => {
-  // The non-regression that matters most: the RGB `pdf` path re-saves the writer's
-  // blob and has always claimed X-4 (sRGB intent, profile embedded). Lolly outlines
-  // text to vector paths on export, so a real document selects no font - and the
-  // font check must not take that claim away.
+test('outlining text does not make a display profile a press profile', async () => {
   const lib = await import('pdf-lib') as any;
   const { createPdfDoc } = await import('./export-pdf-doc.ts');
   const doc = await createPdfDoc({ format: [200, 200] });
@@ -280,7 +276,7 @@ test('an ordinary vector export still claims PDF/X-4 exactly as it did before', 
 
   const { reopened, bytes, PDFName } = await roundTrip(loaded, {}, 'srgb', {});
   assert.equal(str(intentOf(reopened, PDFName)!.dict.get(PDFName.of('OutputConditionIdentifier'))), 'sRGB IEC61966-2.1');
-  assert.deepEqual(claimOf(reopened, bytes, PDFName), { info: true, xmp: true });
+  assert.deepEqual(claimOf(reopened, bytes, PDFName), { info: false, xmp: false });
 });
 
 // ─── the individual checks, on documents rather than on specs ─────────────────
@@ -387,10 +383,10 @@ test('a DeviceRGB shading blocks the claim EVEN WITH a profile embedded', async 
   assert.equal(logged.length, 1, 'one line, and it is the colour-consistency one');
   assert.match(logged[0]!, /unmanaged RGB/);
 
-  // The same shading under the sRGB intent is not a violation at all.
+  // RGB shading is compatible with sRGB. The display profile still rules out a claim.
   const rgbDoc = await lib.PDFDocument.load(rendered, { updateMetadata: false });
   const srgb = await roundTrip(rgbDoc, {}, 'srgb', {});
-  assert.deepEqual(claimOf(srgb.reopened, srgb.bytes, PDFName), { info: true, xmp: true });
+  assert.deepEqual(claimOf(srgb.reopened, srgb.bytes, PDFName), { info: false, xmp: false });
 });
 
 test('shadingCsOk: a CMYK shading passes, in a resource dict as well as standing alone', async () => {

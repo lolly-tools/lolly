@@ -143,3 +143,17 @@ export function buildCmykPaletteMap(
 export function paletteHasFinish(palette: readonly BrandPaletteEntry[] | undefined): boolean {
   return (palette ?? []).some(p => typeof p?.spot?.finish === 'string' && p.spot.finish !== '');
 }
+
+// Encode plate names as UTF-8 bytes. Escape # so PDF readers preserve a name such as Ink #20.
+export function pdfSpotName(name: string): string {
+  if (!name.trim() || name === 'All' || name === 'None' || name.includes('\0')) {
+    throw new Error('Choose a spot ink name other than All or None, without null characters.');
+  }
+  let token = '';
+  for (const byte of new TextEncoder().encode(name)) {
+    const ch = String.fromCharCode(byte);
+    token += byte >= 33 && byte <= 126 && !'()<>[]{}/%#'.includes(ch)
+      ? ch : '#' + byte.toString(16).toUpperCase().padStart(2, '0');
+  }
+  return token;
+}

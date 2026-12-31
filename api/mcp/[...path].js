@@ -90996,6 +90996,17 @@ function buildCmykPaletteMap(palette, separate = rgbToCmyk, options2 = {}) {
 function paletteHasFinish(palette) {
   return (palette ?? []).some((p) => typeof p?.spot?.finish === "string" && p.spot.finish !== "");
 }
+function pdfSpotName(name) {
+  if (!name.trim() || name === "All" || name === "None" || name.includes("\0")) {
+    throw new Error("Choose a spot ink name other than All or None, without null characters.");
+  }
+  let token2 = "";
+  for (const byte2 of new TextEncoder().encode(name)) {
+    const ch = String.fromCharCode(byte2);
+    token2 += byte2 >= 33 && byte2 <= 126 && !"()<>[]{}/%#".includes(ch) ? ch : "#" + byte2.toString(16).toUpperCase().padStart(2, "0");
+  }
+  return token2;
+}
 var FINISH_MASK_CMYK;
 var init_cmyk_palette = __esm({
   "engine/src/cmyk-palette.ts"() {
@@ -111865,7 +111876,7 @@ function buildPdfXXmp(opts = {}) {
     pdfxVersion = PDFX_VERSION
   } = opts;
   if (!createDate) throw new TypeError("buildPdfXXmp: createDate (ISO string) is required");
-  const meta = '<x:xmpmeta xmlns:x="adobe:ns:meta/">\n <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">\n  <rdf:Description rdf:about=""\n    xmlns:dc="http://purl.org/dc/elements/1.1/"\n    xmlns:xmp="http://ns.adobe.com/xap/1.0/"\n    xmlns:xmpMM="http://ns.adobe.com/xap/1.0/mm/"\n    xmlns:pdf="http://ns.adobe.com/pdf/1.3/"\n    xmlns:pdfxid="http://www.npes.org/pdfx/ns/id/">\n   <dc:title>\n    <rdf:Alt>\n     <rdf:li xml:lang="x-default">' + esc4(title) + "</rdf:li>\n    </rdf:Alt>\n   </dc:title>\n   <xmp:CreateDate>" + esc4(createDate) + "</xmp:CreateDate>\n   <xmp:ModifyDate>" + esc4(modifyDate) + "</xmp:ModifyDate>\n   <xmp:CreatorTool>" + esc4(creatorTool) + "</xmp:CreatorTool>\n   <pdf:Producer>" + esc4(producer) + "</pdf:Producer>\n   <pdf:Trapped>" + esc4(trapped) + "</pdf:Trapped>\n   <pdfxid:GTS_PDFXVersion>" + esc4(pdfxVersion) + "</pdfxid:GTS_PDFXVersion>\n   <xmpMM:DocumentID>" + esc4(documentId) + "</xmpMM:DocumentID>\n   <xmpMM:InstanceID>" + esc4(instanceId) + "</xmpMM:InstanceID>\n  </rdf:Description>\n </rdf:RDF>\n</x:xmpmeta>";
+  const meta = '<x:xmpmeta xmlns:x="adobe:ns:meta/">\n <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">\n  <rdf:Description rdf:about=""\n    xmlns:dc="http://purl.org/dc/elements/1.1/"\n    xmlns:xmp="http://ns.adobe.com/xap/1.0/"\n    xmlns:xmpMM="http://ns.adobe.com/xap/1.0/mm/"\n    xmlns:pdf="http://ns.adobe.com/pdf/1.3/"\n    xmlns:pdfxid="http://www.npes.org/pdfx/ns/id/">\n   <dc:title>\n    <rdf:Alt>\n     <rdf:li xml:lang="x-default">' + esc4(title) + "</rdf:li>\n    </rdf:Alt>\n   </dc:title>\n   <xmp:CreateDate>" + esc4(createDate) + "</xmp:CreateDate>\n   <xmp:ModifyDate>" + esc4(modifyDate) + "</xmp:ModifyDate>\n   <xmp:CreatorTool>" + esc4(creatorTool) + "</xmp:CreatorTool>\n   <pdf:Producer>" + esc4(producer) + "</pdf:Producer>\n   <pdf:Trapped>" + esc4(trapped) + "</pdf:Trapped>\n" + (pdfxVersion ? "   <pdfxid:GTS_PDFXVersion>" + esc4(pdfxVersion) + "</pdfxid:GTS_PDFXVersion>\n" : "") + "   <xmpMM:DocumentID>" + esc4(documentId) + "</xmpMM:DocumentID>\n   <xmpMM:InstanceID>" + esc4(instanceId) + "</xmpMM:InstanceID>\n  </rdf:Description>\n </rdf:RDF>\n</x:xmpmeta>";
   return XPACKET_BEGIN + "\n" + meta + XPACKET_PAD + XPACKET_END;
 }
 function pdfxOutputIntentSpec(kind = "srgb", opts = {}) {
@@ -183200,6 +183211,7 @@ __export(src_exports, {
   pdfNodeElementKind: () => pdfNodeElementKind,
   pdfNodeExtent: () => pdfNodeExtent,
   pdfNodesToSvg: () => pdfNodesToSvg,
+  pdfSpotName: () => pdfSpotName,
   pdfWithoutCredential: () => pdfWithoutCredential,
   pdfWordBreak: () => pdfWordBreak,
   pdfxOutputIntentSpec: () => pdfxOutputIntentSpec,
@@ -208890,6 +208902,15 @@ async function applyPdfX(pdfDoc, opts, intentKind, extra = {}) {
     claim = false;
     log?.("info", "PDF/X metadata written without conformance claim: the press condition is named, not embedded (no profile on this device)");
   }
+  if (spec?.iccBytes) {
+    const profile2 = parseIccProfile(spec.iccBytes);
+    const check2 = profile2 && pdfxProfileEligibility(profile2, intentSpace);
+    if (!check2?.ok || profile2?.nChannels !== spec.components) {
+      claim = false;
+      const reason2 = check2 && !check2.ok ? check2.reason : "invalid profile or channel count";
+      log?.("info", "PDF/X conformance claim dropped: " + reason2);
+    }
+  }
   if (spec && claim && intentSpace === "CMYK" && (hasDeviceRgbImage(pdfDoc, PDFName10) || !shadingCsOk(pdfDoc, PDFName10))) {
     claim = false;
     log?.("info", "PDF/X conformance claim dropped: unmanaged RGB content (image or shading) under a CMYK output intent");
@@ -208910,7 +208931,8 @@ async function applyPdfX(pdfDoc, opts, intentKind, extra = {}) {
   const now2 = /* @__PURE__ */ new Date();
   const producer = opts.meta?.software || "Lolly";
   const documentId = makeDocumentId();
-  let xmp = buildPdfXXmp({
+  const xmp = buildPdfXXmp({
+    pdfxVersion: claim ? PDFX_VERSION : "",
     createDate: now2.toISOString(),
     title: opts.meta?.tool || "",
     creatorTool: producer,
@@ -208918,7 +208940,6 @@ async function applyPdfX(pdfDoc, opts, intentKind, extra = {}) {
     documentId,
     instanceId: makeDocumentId()
   });
-  if (!claim) xmp = xmp.replace(/[ \t]*<pdfxid:GTS_PDFXVersion>[^<]*<\/pdfxid:GTS_PDFXVersion>\n/, "");
   const meta = pdfDoc.context.stream(new TextEncoder().encode(xmp), { Type: "Metadata", Subtype: "XML" });
   pdfDoc.catalog.set(PDFName10.of("Metadata"), pdfDoc.context.register(meta));
   const info = pdfDoc.getInfoDict();

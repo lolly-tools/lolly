@@ -167,7 +167,7 @@ export {
   rgbToCmyk, cmykCondition, CMYK_CONDITIONS, DEFAULT_CMYK_CONDITION,
 } from './color.ts';
 export {
-  FINISH_MASK_CMYK, buildCmykPaletteMap, cmykKey, paletteHasFinish,
+  FINISH_MASK_CMYK, buildCmykPaletteMap, cmykKey, paletteHasFinish, pdfSpotName,
 } from './cmyk-palette.ts';
 export type { BrandPaletteEntry, CmykPaletteOptions, PaletteHit, PaletteSpotHit } from './cmyk-palette.ts';
 export { ARTWORK_FINISH_KINDS, ARTWORK_FINISH_SOURCES, ARTWORK_FINISH_DEFAULT_THRESHOLD } from './artwork-finish.ts';

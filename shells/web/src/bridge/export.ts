@@ -54,7 +54,7 @@ import { buildExportPack, renderLinuxPackage } from './export-linux-package.ts';
 import { createDownload, fileDeliveryBlob } from './download.ts';
 import { packIco } from './ico-pack.ts';
 import type { ExportMeta, IngredientCredential, SourceIngredient, HostV1, C2paSignOpts } from '@lolly-tools/core/host-v1';
-import { checkAttributionReadback, sha256Hex, verifyC2pa, designRecordEnvironment, pdfKeywords, textModeFor } from '@lolly/engine';
+import { checkAttributionReadback, sha256Hex, verifyC2pa, designRecordEnvironment, pdfKeywords, textModeFor, pdfSpotName } from '@lolly/engine';
 import type { C2paReport } from '../../../../engine/src/c2pa-verify.ts';
 import type { C2paActionInput } from '../../../../engine/src/c2pa.ts';
 import type { PrintGeometry } from '../../../../engine/src/print-marks.ts';
@@ -3548,7 +3548,7 @@ async function renderCmykPdf(node: Element, opts: ExportOpts): Promise<Blob> {
       // it. The finish plate now OVERPRINTS (substitutePdfRgb selects GSfo/GSso for
       // it), so it sits ON the process artwork rather than cutting a hole in it.
       const fn = pdfDoc.context.obj({ FunctionType: 2, Domain: [0, 1], C0: [0, 0, 0, 0], C1: spot.cmyk, N: 1 });
-      const csArr = pdfDoc.context.obj(['Separation', spot.name, 'DeviceCMYK', pdfDoc.context.register(fn)]);
+      const csArr = pdfDoc.context.obj(['Separation', PDFName.of(pdfSpotName(spot.name)), 'DeviceCMYK', pdfDoc.context.register(fn)]);
       csDict.set(PDFName.of(resourceName), pdfDoc.context.register(csArr));
     }
     // The finish declaration must travel WITH the file: a printer who never
