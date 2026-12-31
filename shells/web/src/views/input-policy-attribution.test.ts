@@ -11,8 +11,7 @@
  *
  * A scan + evaluated expressions, for the same reason compact-option-grid.test.ts
  * does it: tool-inputs.ts cannot be imported outside Vite (it resolves siblings
- * with `.js` specifiers and pulls flatpickr). The two decisions are pure, so this
- * lifts them from the real source and runs the truth table against them.
+ * with `.js` specifiers and pulls flatpickr). Test the notice renderer directly.
  *
  * Run directly:  node --test shells/web/src/views/input-policy-attribution.test.ts
  */
@@ -20,6 +19,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { inputNoticeHtml as notice } from './input-notices.ts';
 
 const SRC = readFileSync(resolve(import.meta.dirname, 'tool-inputs.ts'), 'utf8');
 
@@ -37,15 +37,16 @@ const attribution = new Function('t', 'policy', 'managed', attrBody!.replace(/: 
 ) => string;
 const attr = (policy: Pol, managed = true): string => attribution(tStub, policy, managed);
 
-/** The real notice-slot construction, with escape() injected. */
-const noticeBody = SRC.match(/(const noticeText = \[[\s\S]*?const notice = noticeText[\s\S]*?: '';)/)?.[1];
-assert.ok(noticeBody, 'the notice slot is one liftable expression pair');
-const buildNotice = new Function('input', 'policyNote', 'escape', `${noticeBody}\nreturn notice;`) as (
-  input: { id: string; notice?: string }, policyNote: string, escape: (s: string) => string,
-) => string;
 const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const notice = (input: { id: string; notice?: string }, policyNote = ''): string =>
-  buildNotice(input, policyNote, esc);
+
+test('framing hints respect the tool limits, authored disclosures and policy attribution', () => {
+  const framing = { id: 'photoFraming', control: 'vector' as const, framingFor: 'photo',
+    fields: [{ id: 'zoom', label: 'Zoom', min: 100, max: 320 }] };
+  assert.match(notice(framing, 'Set by Brand'), /100% fits the frame. Zoom up to 320%. Set by Brand</);
+  assert.equal(notice({ ...framing, notice: 'Custom' }), notice({ id: framing.id, notice: 'Custom' }));
+  assert.equal(notice({ ...framing, framingFor: undefined }), '');
+  assert.equal(notice({ ...framing, fields: [{ id: 'zoom', label: 'Zoom', min: 25, max: 320 }] }), '');
+});
 
 test('a governed control names the policy that governs it', () => {
   assert.equal(attr({ mode: 'locked', by: 'Brand guardrails' }), 'Set by Brand guardrails');

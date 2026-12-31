@@ -75,11 +75,11 @@ function resolveStarterDeepLink(tview: ToolViewCtx) {
 
 function maybeMountStarterPosterCue(tview: ToolViewCtx): void {
   if (!isStarterPosterMount(tview)) return;
-  const { viewEl, actionsEl, runtime, renderFab, mountLifecycle } = tview;
+  const { stageEl, actionsEl, runtime, renderFab, mountLifecycle } = tview;
   void import('../../components/first-piece-cue.ts').then(({ mountFirstPieceCue }) => {
-    if (!viewEl.isConnected) return;
+    if (!stageEl.isConnected || mountLifecycle.disposed) return;
     const cue = mountFirstPieceCue({
-      root: viewEl,
+      root: stageEl,
       eventsEl: actionsEl,
       onAdjustColour: (hex) => {
         const current = runtime.getModel().find((i) => i.id === 'boxes')?.value;

@@ -31,7 +31,7 @@ export interface ExportDeliveredDetail {
 }
 
 export interface FirstPieceCueOptions {
-  /** Root element to attach the cue strip into (the tool view container). */
+  /** Editor stage with the measured tab, tool rail and selection bar insets. */
   root: HTMLElement;
   /** Element that dispatches `lolly:export-delivered` (typically actionsEl or viewEl). */
   eventsEl?: HTMLElement | null;
@@ -62,6 +62,9 @@ export function mountFirstPieceCue(opts: FirstPieceCueOptions): FirstPieceCueHan
   const el = doc.createElement('aside');
   el.className = 'first-piece-cue';
   el.dataset.firstPieceCue = FIRST_PIECE_CUE_ID;
+  el.dataset.exportHide = '';
+  el.dataset.liveHide = '';
+  el.dataset.canvasKeys = 'off';
   el.setAttribute('role', 'region');
   el.setAttribute('aria-label', t('Starter poster controls'));
 
@@ -131,8 +134,11 @@ export function mountFirstPieceCue(opts: FirstPieceCueOptions): FirstPieceCueHan
   closeSvg.appendChild(closePath);
   closeBtn.appendChild(closeSvg);
 
-  actionsEl.append(undoBtn, downloadBtn, makeAnotherBtn, closeBtn);
-  el.append(textEl, swatchesEl, actionsEl);
+  const header = doc.createElement('div');
+  header.className = 'first-piece-cue-heading';
+  header.append(textEl, closeBtn);
+  actionsEl.append(undoBtn, downloadBtn, makeAnotherBtn);
+  el.append(header, swatchesEl, actionsEl);
 
   let mode: CueInputMode = opts.inputMode ?? detectInputMode();
   let pickedHex: string | null = null;
