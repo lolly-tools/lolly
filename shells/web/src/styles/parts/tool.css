@@ -1875,6 +1875,226 @@ html[data-a11y-text="large"] .input-section--dense .input-section-body {
 }
 .table-count { margin: 0; color: hsl(var(--muted-foreground)); font-size: var(--fs-xs); }
 
+/* ── Delimited Table / Text switcher (dataSource.tableView) ──────────────────
+   Cohesive with .badge-select--segmented and .table-input so Chart's data
+   control feels native to the sidebar in both light and dark themes. */
+.input-row--data-table > .input-label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px;
+  min-height: 26px;
+}
+.input-row--data-table > .input-label > .input-label-text {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.input-row--data-table > .input-label > .help-tip-btn {
+  flex: 0 0 18px;
+  min-width: 18px;
+  width: 18px;
+  height: 18px;
+}
+.input-row--data-table > .input-label > :is(.input-rule-actions, .tool-input-comment-pin) {
+  flex: 0 0 18px;
+  min-width: 18px;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  margin: 0;
+}
+.input-row--data-table > .input-label > .dts-label-spacer {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.input-row--data-table > .input-label > .input-data-src {
+  width: auto;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 0 7px;
+  height: 24px;
+  min-width: 0;
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius);
+  background: transparent;
+  color: hsl(var(--muted-foreground));
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  opacity: 1;
+}
+.input-row--data-table > .input-label > .input-data-src:hover,
+.input-row--data-table > .input-label > .input-data-src:focus-visible {
+  border-color: hsl(var(--ring));
+  color: hsl(var(--foreground));
+  background: hsl(var(--muted, var(--border)) / 0.25);
+}
+.dts-seg {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  width: auto;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius-pill, var(--radius));
+  background: hsl(var(--muted, var(--border)) / 0.35);
+}
+.dts-seg .dts-seg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 0;
+  min-block-size: 20px;
+  padding: 0 8px;
+  margin: 0;
+  border: none;
+  border-radius: var(--radius-pill, calc(var(--radius) - 2px));
+  background: transparent;
+  color: hsl(var(--muted-foreground));
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: none;
+  transition: background var(--dur-1) ease, color var(--dur-1) ease, box-shadow var(--dur-1) ease;
+}
+.dts-seg .dts-seg-btn:hover:not(.is-on) {
+  color: hsl(var(--foreground));
+}
+.dts-seg .dts-seg-btn.is-on {
+  background: var(--ui-color-surface-raised, hsl(var(--background)));
+  color: hsl(var(--foreground));
+  font-weight: 600;
+  box-shadow: 0 1px 2px hsl(0 0% 0% / 0.1);
+}
+.dts-seg .dts-seg-btn:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 1px;
+}
+.dts-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  width: 100%;
+  min-width: 0;
+}
+.dts-scroll {
+  max-height: min(320px, 42vh);
+  overflow: auto;
+  background: color-mix(in oklab, var(--ui-color-surface-canvas) 45%, var(--ui-color-surface-overlay));
+}
+.floatp .dts-scroll {
+  max-height: min(68vh, 560px);
+}
+.dts-grid thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--ui-color-surface-panel, hsl(var(--background)));
+  border-bottom: 1px solid hsl(var(--border));
+}
+.dts-grid .dts-col-sticky {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: color-mix(in oklab, var(--ui-color-surface-canvas) 45%, var(--ui-color-surface-overlay));
+  box-shadow: 1px 0 0 hsl(var(--border) / 0.65);
+}
+.dts-grid thead .dts-col-sticky {
+  z-index: 3;
+  background: var(--ui-color-surface-panel, hsl(var(--background)));
+}
+.dts-grid .table-cell {
+  min-width: 60px;
+  padding: 5px var(--sp-3);
+  font-size: var(--fs-sm);
+  line-height: 1.35;
+}
+.dts-grid .table-cell:focus,
+.dts-grid .table-cell:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 1.5px hsl(var(--ring) / 0.55);
+  background: hsl(var(--ring) / 0.08);
+}
+.dts-grid .table-cell--head {
+  font-size: var(--fs-xs);
+  letter-spacing: 0.01em;
+  color: hsl(var(--muted-foreground));
+  padding-right: var(--sp-3);
+}
+.dts-grid th:hover .table-cell--head,
+.dts-grid th:focus-within .table-cell--head {
+  padding-right: 22px;
+}
+.dts-grid .table-rowctl {
+  width: 24px;
+  min-width: 24px;
+  padding: 0;
+  text-align: center;
+}
+.dts-grid .dts-cell--num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.dts-grid .dts-cell.is-blank::placeholder,
+.dts-grid tr[data-table-ghost] .dts-cell::placeholder {
+  color: hsl(var(--muted-foreground) / 0.45);
+}
+.dts-grid .dts-cell::placeholder {
+  color: hsl(var(--muted-foreground) / 0.4);
+}
+.dts-textarea {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+  overflow-x: auto;
+  width: 100%;
+  box-sizing: border-box;
+}
+.dts-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.dts-toolbar .table-btn {
+  padding: 4px 9px;
+  font-size: var(--fs-xs);
+  min-height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.dts-pop-btn {
+  width: 26px;
+  padding: 0;
+}
+.dts-warning {
+  margin: 0;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--radius);
+  border: 1px solid hsl(var(--warning, 38 92% 50%) / 0.45);
+  background: hsl(var(--warning, 38 92% 50%) / 0.08);
+  color: hsl(var(--foreground));
+  font-size: var(--fs-xs);
+}
+@media (pointer: coarse) {
+  .dts-seg .dts-seg-btn { min-block-size: 32px; padding-inline: 11px; }
+  .input-row--data-table > .input-label > .input-data-src { height: 32px; margin: 0; padding: 0 var(--sp-3); }
+  .dts-toolbar .table-btn { min-height: 36px; padding-inline: var(--sp-3); }
+  .dts-pop-btn { width: 36px; }
+}
+
 /* Drop-to-add: a blocks input that declares `dropToAdd` (e.g. logo-wall) becomes
    a drop zone. The empty-state prompt doubles as a "choose files" button; the
    whole list highlights while files are dragged over it. */
