@@ -2,20 +2,25 @@
   "version": 1,
   "toolId": "strip-data",
   "toolVersion": "1.5.3",
-  "toolVersionRange": "1.5.3",
-  "skillRevision": "2",
-  "origin": "generated",
+  "toolVersionRange": "^1.5.3",
+  "skillRevision": "1.0.0",
+  "origin": "authored",
   "references": [
-    "reference/inputs.json"
+    "reference/inputs.json",
+    "skill/workflow.md"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "1cee03fdee5bca235e0d445fdaa9d5e2c4918c70576319cf8cc089bf60054a91",
-      "bytes": 1735
+      "sha256": "d7d9e3ca4bd1e0fedcf517c8b85744a1adbfb5355b2f883b8dc4678873bd99b3",
+      "bytes": 1806
     },
     "reference/inputs.json": {
       "sha256": "6dfce49afd016b4cc9961f87c9d6d33aed4513408718e57067abaebbe5f96915",
       "bytes": 1273
+    },
+    "skill/workflow.md": {
+      "sha256": "c2a6dd825581fe23cc4b4e8e775a1eaeaef4a82dededdc172a3d559d67d01d5d",
+      "bytes": 3452
     }
   }
 }

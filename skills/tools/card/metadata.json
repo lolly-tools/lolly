@@ -2,17 +2,18 @@
   "version": 1,
   "toolId": "card",
   "toolVersion": "1.1.0",
-  "toolVersionRange": "1.1.0",
-  "skillRevision": "2",
-  "origin": "generated",
+  "toolVersionRange": "^1.1.0",
+  "skillRevision": "1.0.0",
+  "origin": "authored",
   "references": [
     "reference/inputs.json",
-    "reference/examples.json"
+    "reference/examples.json",
+    "skill/workflow.md"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "4146cdf54ce9f1a824725d24d3552431e56bfd92a9eb96a0fc1f68b115045c44",
-      "bytes": 2280
+      "sha256": "f398cd7cc28b9fb0c336ed0687b901857d523d65d66b9ea0fc0374f4fffaf668",
+      "bytes": 2178
     },
     "reference/inputs.json": {
       "sha256": "db4411e749711d42931e757daf22aa1a20a984801946f6aac9ebf787008ab324",
@@ -21,6 +22,10 @@
     "reference/examples.json": {
       "sha256": "2e70a163c3438e8b3c2e60d29e411e63974134ef49b96d463e8f516953496921",
       "bytes": 1989
+    },
+    "skill/workflow.md": {
+      "sha256": "a69170599f96a7c3540dd7660dc42340a8b74c002fe8ee6f1590611588d8321e",
+      "bytes": 3767
     }
   }
 }

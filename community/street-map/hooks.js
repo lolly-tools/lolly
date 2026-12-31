@@ -361,6 +361,7 @@ async function compute(inputs) {
     parkColor: text(inputs.parkColor),
     railColor: text(inputs.railColor),
     background: text(inputs.background),
+    transparentBg: on(inputs.transparentBg, false),
     routeColor: text(inputs.routeColor),
     routeWidth: atLeast(0.2, inputs.routeWidth, 3),
     routeLines: route.lines,

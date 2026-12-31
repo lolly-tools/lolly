@@ -248,3 +248,9 @@ test('pdfx: the engine public surface re-exports the pdfx API', async () => {
   assert.equal(engine.makeDocumentId, makeDocumentId);
   assert.equal(engine.pdfxOutputIntentSpec, pdfxOutputIntentSpec);
 });
+
+test('a withheld PDF/X version leaves no empty conformance property', () => {
+  const packet = buildPdfXXmp({ ...OPTS, pdfxVersion: '', title: 'Press sample' });
+  assert.doesNotMatch(packet, /GTS_PDFXVersion/);
+  assert.match(packet, /Press sample/);
+});

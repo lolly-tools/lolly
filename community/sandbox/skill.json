@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "toolId": "sandbox",
+  "toolVersionRange": "^1.9.0",
+  "skillRevision": "1.0.0",
+  "references": ["skill/workflow.md"]
+}

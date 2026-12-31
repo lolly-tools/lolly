@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "toolId": "quote-card",
+  "toolVersionRange": "^1.4.0",
+  "skillRevision": "1.0.0",
+  "references": ["skill/workflow.md"]
+}

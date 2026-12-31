@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "toolId": "logo-wall",
+  "toolVersionRange": "^1.13.0",
+  "skillRevision": "1.0.0",
+  "references": ["skill/workflow.md"]
+}

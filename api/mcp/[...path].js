@@ -6782,7 +6782,7 @@ var ENGINE_VERSION;
 var init_version = __esm({
   "engine/src/version.ts"() {
     "use strict";
-    ENGINE_VERSION = "1.414.0";
+    ENGINE_VERSION = "1.415.0";
   }
 });
 
@@ -59303,7 +59303,13 @@ async function createRuntime(tool, host, initialState = {}, opts = {}) {
     }, 0);
   };
   function invokeHook(name, invoke, onLate, honourReady = false) {
-    const budget3 = HOOK_BUDGET_MS[name];
+    let budget3 = HOOK_BUDGET_MS[name];
+    let waiting = true;
+    const extend = name === "onInit" ? (ms) => {
+      const most = Number.isFinite(opts.initWaitMs) ? opts.initWaitMs : 0;
+      if (waiting && Number.isFinite(ms)) budget3 = Math.max(budget3, Math.min(ms, most));
+      return budget3;
+    } : void 0;
     const started = Date.now();
     const seq = onLate ? ++hookRunSeq : 0;
     let finished = false;
@@ -59319,7 +59325,7 @@ async function createRuntime(tool, host, initialState = {}, opts = {}) {
     if (onLate) outstandingSeq = seq;
     let out;
     try {
-      out = invoke(report4);
+      out = invoke(report4, extend);
     } catch (error2) {
       if (onLate) noteLanded(seq);
       throw error2;
@@ -59332,6 +59338,11 @@ async function createRuntime(tool, host, initialState = {}, opts = {}) {
       if (onLate) noteLanded(seq);
       return { sync: true, value: out };
     }
+    const held2 = Date.now() - started;
+    const limit3 = () => budget3 > HOOK_BUDGET_MS[name] ? Math.max(HOOK_BUDGET_MS[name], budget3 - held2) : budget3;
+    const gaveUp = () => {
+      waiting = false;
+    };
     const p = Promise.resolve(out).then((patch) => {
       finished = true;
       return onLate && seq !== hookRunSeq ? null : patch;
@@ -59349,7 +59360,7 @@ async function createRuntime(tool, host, initialState = {}, opts = {}) {
       }, () => {
       });
     };
-    const promise = Promise.race([withTimeout2(p, budget3, tool.manifest.id), ready]).then((patch) => {
+    const promise = Promise.race([withTimeout2(p, limit3, tool.manifest.id, gaveUp), ready]).then((patch) => {
       if (patch !== "ready") return patch;
       applyWhenDone();
       return null;
@@ -59397,7 +59408,7 @@ async function createRuntime(tool, host, initialState = {}, opts = {}) {
     if (onInit) {
       try {
         const progressive = opts.progressiveInit === true;
-        const patch = await runHook("onInit", (report4) => onInit({ model: modelForHooks(model2), view: viewState, lang: hookLang, canvasSize, host, report: report4, ...progressive ? { progressive } : {} }), applyLatePatch, progressive);
+        const patch = await runHook("onInit", (report4, extend) => onInit({ model: modelForHooks(model2), view: viewState, lang: hookLang, canvasSize, host, report: report4, extend, ...progressive ? { progressive } : {} }), applyLatePatch, progressive);
         if (patch) ({ model: model2, extras } = mergePatch(model2, extras, patch, inputIds));
       } catch (e) {
         hookErrors.push({ hook: "onInit", message: e.message });
@@ -61252,9 +61263,22 @@ async function loadHooks(tool, host) {
     exportStill: hookFn(mod.exportStill)
   };
 }
-function withTimeout2(promise, ms, toolId) {
+function withTimeout2(promise, ms, toolId, gaveUp) {
+  const limit3 = typeof ms === "function" ? ms : () => ms;
   return new Promise((resolve9, reject) => {
-    const t = setTimeout(() => reject(new Error(`timed out after ${ms}ms (${toolId})`)), ms);
+    let t;
+    const arm = (from, to) => {
+      t = setTimeout(() => {
+        const now2 = limit3();
+        if (now2 > to) {
+          arm(to, now2);
+          return;
+        }
+        gaveUp?.();
+        reject(new Error(`timed out after ${now2}ms (${toolId})`));
+      }, to - from);
+    };
+    arm(0, limit3());
     Promise.resolve(promise).then(
       (v) => {
         clearTimeout(t);
@@ -61303,7 +61327,7 @@ function mergePatchValues(model2, extras, patch, inputIds) {
   const newModel = hasModelPatch ? model2.map((input) => input.id in modelPatch ? { ...input, value: modelPatch[input.id] } : input) : model2;
   return { model: newModel, extras: newExtras };
 }
-var ExportHookError, HOOK_BUDGET_MS, TOKENS_CHANGED_INPUT_ID, CANVAS_SIZE_INPUT_ID, ALPHA_EXPORT_FORMATS, DATA_FORMATS, surfaceContexts, surfaceMembers, hookFactoryCache, inRealmHookExecutor, COMPOSE_TIMEOUT_MS2;
+var ExportHookError, HOOK_BUDGET_MS, UNATTENDED_INIT_WAIT_MS, COMPOSED_INIT_WAIT_MS, TOKENS_CHANGED_INPUT_ID, CANVAS_SIZE_INPUT_ID, ALPHA_EXPORT_FORMATS, DATA_FORMATS, surfaceContexts, surfaceMembers, hookFactoryCache, inRealmHookExecutor, COMPOSE_TIMEOUT_MS2;
 var init_runtime = __esm({
   "engine/src/runtime.ts"() {
     "use strict";
@@ -61355,6 +61379,8 @@ var init_runtime = __esm({
       exportFile: 1e4,
       exportStill: 1e4
     };
+    UNATTENDED_INIT_WAIT_MS = 45e3;
+    COMPOSED_INIT_WAIT_MS = 7e3;
     TOKENS_CHANGED_INPUT_ID = "__tokens";
     CANVAS_SIZE_INPUT_ID = "__canvasSize";
     ALPHA_EXPORT_FORMATS = /* @__PURE__ */ new Set(["jxl", "jxl-lossless", "png", "webp", "avif", "apng", "webp-anim", "gif"]);
@@ -90970,6 +90996,17 @@ function buildCmykPaletteMap(palette, separate = rgbToCmyk, options2 = {}) {
 function paletteHasFinish(palette) {
   return (palette ?? []).some((p) => typeof p?.spot?.finish === "string" && p.spot.finish !== "");
 }
+function pdfSpotName(name) {
+  if (!name.trim() || name === "All" || name === "None" || name.includes("\0")) {
+    throw new Error("Choose a spot ink name other than All or None, without null characters.");
+  }
+  let token2 = "";
+  for (const byte2 of new TextEncoder().encode(name)) {
+    const ch = String.fromCharCode(byte2);
+    token2 += byte2 >= 33 && byte2 <= 126 && !"()<>[]{}/%#".includes(ch) ? ch : "#" + byte2.toString(16).toUpperCase().padStart(2, "0");
+  }
+  return token2;
+}
 var FINISH_MASK_CMYK;
 var init_cmyk_palette = __esm({
   "engine/src/cmyk-palette.ts"() {
@@ -111839,7 +111876,7 @@ function buildPdfXXmp(opts = {}) {
     pdfxVersion = PDFX_VERSION
   } = opts;
   if (!createDate) throw new TypeError("buildPdfXXmp: createDate (ISO string) is required");
-  const meta = '<x:xmpmeta xmlns:x="adobe:ns:meta/">\n <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">\n  <rdf:Description rdf:about=""\n    xmlns:dc="http://purl.org/dc/elements/1.1/"\n    xmlns:xmp="http://ns.adobe.com/xap/1.0/"\n    xmlns:xmpMM="http://ns.adobe.com/xap/1.0/mm/"\n    xmlns:pdf="http://ns.adobe.com/pdf/1.3/"\n    xmlns:pdfxid="http://www.npes.org/pdfx/ns/id/">\n   <dc:title>\n    <rdf:Alt>\n     <rdf:li xml:lang="x-default">' + esc4(title) + "</rdf:li>\n    </rdf:Alt>\n   </dc:title>\n   <xmp:CreateDate>" + esc4(createDate) + "</xmp:CreateDate>\n   <xmp:ModifyDate>" + esc4(modifyDate) + "</xmp:ModifyDate>\n   <xmp:CreatorTool>" + esc4(creatorTool) + "</xmp:CreatorTool>\n   <pdf:Producer>" + esc4(producer) + "</pdf:Producer>\n   <pdf:Trapped>" + esc4(trapped) + "</pdf:Trapped>\n   <pdfxid:GTS_PDFXVersion>" + esc4(pdfxVersion) + "</pdfxid:GTS_PDFXVersion>\n   <xmpMM:DocumentID>" + esc4(documentId) + "</xmpMM:DocumentID>\n   <xmpMM:InstanceID>" + esc4(instanceId) + "</xmpMM:InstanceID>\n  </rdf:Description>\n </rdf:RDF>\n</x:xmpmeta>";
+  const meta = '<x:xmpmeta xmlns:x="adobe:ns:meta/">\n <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">\n  <rdf:Description rdf:about=""\n    xmlns:dc="http://purl.org/dc/elements/1.1/"\n    xmlns:xmp="http://ns.adobe.com/xap/1.0/"\n    xmlns:xmpMM="http://ns.adobe.com/xap/1.0/mm/"\n    xmlns:pdf="http://ns.adobe.com/pdf/1.3/"\n    xmlns:pdfxid="http://www.npes.org/pdfx/ns/id/">\n   <dc:title>\n    <rdf:Alt>\n     <rdf:li xml:lang="x-default">' + esc4(title) + "</rdf:li>\n    </rdf:Alt>\n   </dc:title>\n   <xmp:CreateDate>" + esc4(createDate) + "</xmp:CreateDate>\n   <xmp:ModifyDate>" + esc4(modifyDate) + "</xmp:ModifyDate>\n   <xmp:CreatorTool>" + esc4(creatorTool) + "</xmp:CreatorTool>\n   <pdf:Producer>" + esc4(producer) + "</pdf:Producer>\n   <pdf:Trapped>" + esc4(trapped) + "</pdf:Trapped>\n" + (pdfxVersion ? "   <pdfxid:GTS_PDFXVersion>" + esc4(pdfxVersion) + "</pdfxid:GTS_PDFXVersion>\n" : "") + "   <xmpMM:DocumentID>" + esc4(documentId) + "</xmpMM:DocumentID>\n   <xmpMM:InstanceID>" + esc4(instanceId) + "</xmpMM:InstanceID>\n  </rdf:Description>\n </rdf:RDF>\n</x:xmpmeta>";
   return XPACKET_BEGIN + "\n" + meta + XPACKET_PAD + XPACKET_END;
 }
 function pdfxOutputIntentSpec(kind = "srgb", opts = {}) {
@@ -181435,6 +181472,7 @@ __export(src_exports, {
   COLOUR_ROLE_ID: () => COLOUR_ROLE_ID,
   COLOUR_SLOTS: () => COLOUR_SLOTS,
   COLOUR_SLOT_READS: () => COLOUR_SLOT_READS,
+  COMPOSED_INIT_WAIT_MS: () => COMPOSED_INIT_WAIT_MS,
   COMPOSITE_SOURCE_TYPE: () => COMPOSITE_SOURCE_TYPE,
   CONNECTOR_ROUTE_STYLES: () => CONNECTOR_ROUTE_STYLES,
   CONTENTSEAL_DEFAULT_TAU: () => CONTENTSEAL_DEFAULT_TAU,
@@ -181901,6 +181939,7 @@ __export(src_exports, {
   TextMeasureError: () => TextMeasureError,
   TextSourceError: () => TextSourceError,
   ToolLoadError: () => ToolLoadError,
+  UNATTENDED_INIT_WAIT_MS: () => UNATTENDED_INIT_WAIT_MS,
   UNIQUE_CAP: () => UNIQUE_CAP,
   UNITS: () => UNITS,
   V2_BAND_SIZE: () => V2_BAND_SIZE,
@@ -183172,6 +183211,7 @@ __export(src_exports, {
   pdfNodeElementKind: () => pdfNodeElementKind,
   pdfNodeExtent: () => pdfNodeExtent,
   pdfNodesToSvg: () => pdfNodesToSvg,
+  pdfSpotName: () => pdfSpotName,
   pdfWithoutCredential: () => pdfWithoutCredential,
   pdfWordBreak: () => pdfWordBreak,
   pdfxOutputIntentSpec: () => pdfxOutputIntentSpec,
@@ -208862,6 +208902,15 @@ async function applyPdfX(pdfDoc, opts, intentKind, extra = {}) {
     claim = false;
     log?.("info", "PDF/X metadata written without conformance claim: the press condition is named, not embedded (no profile on this device)");
   }
+  if (spec?.iccBytes) {
+    const profile2 = parseIccProfile(spec.iccBytes);
+    const check2 = profile2 && pdfxProfileEligibility(profile2, intentSpace);
+    if (!check2?.ok || profile2?.nChannels !== spec.components) {
+      claim = false;
+      const reason2 = check2 && !check2.ok ? check2.reason : "invalid profile or channel count";
+      log?.("info", "PDF/X conformance claim dropped: " + reason2);
+    }
+  }
   if (spec && claim && intentSpace === "CMYK" && (hasDeviceRgbImage(pdfDoc, PDFName10) || !shadingCsOk(pdfDoc, PDFName10))) {
     claim = false;
     log?.("info", "PDF/X conformance claim dropped: unmanaged RGB content (image or shading) under a CMYK output intent");
@@ -208882,7 +208931,8 @@ async function applyPdfX(pdfDoc, opts, intentKind, extra = {}) {
   const now2 = /* @__PURE__ */ new Date();
   const producer = opts.meta?.software || "Lolly";
   const documentId = makeDocumentId();
-  let xmp = buildPdfXXmp({
+  const xmp = buildPdfXXmp({
+    pdfxVersion: claim ? PDFX_VERSION : "",
     createDate: now2.toISOString(),
     title: opts.meta?.tool || "",
     creatorTool: producer,
@@ -208890,7 +208940,6 @@ async function applyPdfX(pdfDoc, opts, intentKind, extra = {}) {
     documentId,
     instanceId: makeDocumentId()
   });
-  if (!claim) xmp = xmp.replace(/[ \t]*<pdfxid:GTS_PDFXVersion>[^<]*<\/pdfxid:GTS_PDFXVersion>\n/, "");
   const meta = pdfDoc.context.stream(new TextEncoder().encode(xmp), { Type: "Metadata", Subtype: "XML" });
   pdfDoc.catalog.set(PDFName10.of("Metadata"), pdfDoc.context.register(meta));
   const info = pdfDoc.getInfoDict();
@@ -213503,7 +213552,7 @@ function createNodeHookExecutor(opts = {}) {
     host.log("info", `hooks running in a worker thread (${init.declared.join(", ") || "none declared"})`, { toolId: tool.manifest.id });
     const invoke = (name, ctx) => {
       const callId = ++callSeq;
-      const { host: _omit, report: report4, ...rest2 } = ctx ?? {};
+      const { host: _omit, extend: _stay, report: report4, ...rest2 } = ctx ?? {};
       return new Promise((resolve9, reject) => {
         const budget3 = createHookBudget(NODE_WORKER_HOOK_BUDGET_MS[name], () => {
           if (!mount.invokes.has(callId)) return;
@@ -221251,7 +221300,8 @@ async function createCliBridge({ profile: profile2 = {}, dom, catalogAssets: cat
       const childTool = await loadTool(toolId, composeFetchFile);
       const childRuntime = await createRuntime(childTool, host, inputs, {
         composeStack: _stack,
-        canvasSize: canvasSizeOf(width, height, unit2 || "px")
+        canvasSize: canvasSizeOf(width, height, unit2 || "px"),
+        initWaitMs: COMPOSED_INIT_WAIT_MS
       });
       const el = w.document.createElement("div");
       el.innerHTML = childRuntime.getHydrated();
@@ -222016,13 +222066,15 @@ async function applyEmojiRequest(runtime, host, request3) {
   });
   return warnings;
 }
-async function mountAndDraw(dom, host, toolId, values, emoji, tokenSelection, canvasSize, communication, member) {
+var INIT_WAIT_MS = process.env.VERCEL ? 1e4 : UNATTENDED_INIT_WAIT_MS;
+async function mountAndDraw(dom, host, toolId, values, emoji, tokenSelection, canvasSize, communication, member, initWaitMs) {
   const tool = await loadToolCached(toolId);
   const runtime = await createRuntime(tool, host, values, {
     ...tokenSelection ? { tokenSelection } : {},
     ...canvasSize ? { canvasSize } : {},
     communication,
-    member
+    member,
+    ...initWaitMs ? { initWaitMs } : {}
   });
   const canvas = dom.window.document.getElementById("canvas");
   if (!canvas) throw new RenderError("render canvas missing");
@@ -222107,8 +222159,10 @@ function resolveEmojiSetName(named, sets) {
   return { error: `Unknown emoji set "${raw}". Registered sets: ${registered}.` };
 }
 async function renderTierA(toolId, values, fmt6, opts, profile2, emoji, productionContract, tokenSelection, size = {}, communication, member) {
+  const admission = size.admit ? toolAdmission(await loadToolCached(toolId)) : void 0;
+  const patient = admission ? admission.browserFree : size.patient;
   return withHost(profile2, async (dom, host, run4) => {
-    const { runtime, canvas, warnings } = await mountAndDraw(dom, host, toolId, values, emoji, tokenSelection, size.canvas, communication, member);
+    const { runtime, canvas, warnings } = await mountAndDraw(dom, host, toolId, values, emoji, tokenSelection, size.canvas, communication, member, patient ? INIT_WAIT_MS : void 0);
     let resvg;
     if (size.admit) {
       const root3 = drawnRootSvg(canvas);
@@ -222116,7 +222170,7 @@ async function renderTierA(toolId, values, fmt6, opts, profile2, emoji, producti
       const tool = await loadToolCached(toolId);
       const layout2 = root3 && aw && ah ? readLayout(canvas, root3, aw, ah, tool.styles, tool.manifest.render) : { placement: { kind: "fill" }, refusals: [] };
       const placement2 = layout2.placement;
-      const early = [...routeRefusals({ tool: toolAdmission(tool), paged: !!tool.manifest.render.paged, canvasPixels: pixelWorkCount(dom.window.document, host.raster) > 0 }), ...layout2.refusals];
+      const early = [...routeRefusals({ tool: admission, paged: !!tool.manifest.render.paged, canvasPixels: pixelWorkCount(dom.window.document, host.raster) > 0 }), ...layout2.refusals];
       if (early.length) throw new RenderError(new ResvgRefusedError(early).message);
       resvg = { facts: {}, placement: placement2 };
     }
@@ -222622,7 +222676,7 @@ async function renderCandidate(toolId, query2, o = {}) {
     out = { ...await toBrowser(), mime: mimeForFormat2(deliveredFormat), tier: "B" };
   } else if (TIER_A.has(exportFmt) && !floatScene) {
     try {
-      const r5 = await renderTierA(toolId, values, exportFmt, exportOpts(merged), profile2, emoji, productionContract, st.tokenSelection, { canvas: canvasSize }, st.communication, st.member);
+      const r5 = await renderTierA(toolId, values, exportFmt, exportOpts(merged), profile2, emoji, productionContract, st.tokenSelection, { canvas: canvasSize, patient: true }, st.communication, st.member);
       placed2 = r5.ingredients;
       drawn3 = r5.drawn;
       evaluation = r5.rights;

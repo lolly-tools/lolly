@@ -17,7 +17,7 @@ import { collabHistoryStamp } from '../../lib/collab-undo.ts';
  * a value (an event listener), goes through `tview.<module>.<fn>`. Extracted verbatim
  * from mountTool() by scripts/split-closure.ts.
  */
-import { annotateTemplate, canvasSizeOf, resizeDesignArtboards, designHasTimeline, hasDesignResponsive, readDesignResponsive, stageDesignDocument, prepareDesignTemplateValues, diffDocuments, expandQuery, hasEncryptedState, inspectDocument, measureDocument, parseUrlState } from '@lolly/engine';
+import { annotateTemplate, canvasSizeOf, UNATTENDED_INIT_WAIT_MS, resizeDesignArtboards, designHasTimeline, hasDesignResponsive, readDesignResponsive, stageDesignDocument, prepareDesignTemplateValues, diffDocuments, expandQuery, hasEncryptedState, inspectDocument, measureDocument, parseUrlState } from '@lolly/engine';
 import type { Profile } from '@lolly-tools/core/host-v1';
 import type { InputValue, InputWriteOptions } from '../../../../../engine/src/inputs.js';
 import { buildInputModel, tokenRestoreRefsOf } from '../../../../../engine/src/inputs.ts';
@@ -906,6 +906,8 @@ export async function templatePick(tview: ToolViewCtx): Promise<void> {
   const runtime: ToolRuntime = await createRuntime(tview.tool, tview.host, tview.initialValues, {
     savedSession: tview.openedSession.savedSession,
     progressiveInit,
+    // With nobody watching, a tool that asks for longer gets it: the file is what counts.
+    ...(progressiveInit ? {} : { initWaitMs: UNATTENDED_INIT_WAIT_MS }),
     canvasSize,
     ...(toolId === 'design' ? { viewState: { pageId: 'page-1' } } : {}),
     tokenSelection: selection,

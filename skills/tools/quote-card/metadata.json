@@ -2,17 +2,18 @@
   "version": 1,
   "toolId": "quote-card",
   "toolVersion": "1.4.0",
-  "toolVersionRange": "1.4.0",
-  "skillRevision": "2",
-  "origin": "generated",
+  "toolVersionRange": "^1.4.0",
+  "skillRevision": "1.0.0",
+  "origin": "authored",
   "references": [
     "reference/inputs.json",
-    "reference/examples.json"
+    "reference/examples.json",
+    "skill/workflow.md"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "e7aa99425f928023cd4759a20d9fbcfe3c15469a00117e59b5ac30d6accd712e",
-      "bytes": 2259
+      "sha256": "8d96ee6b0e2c610aa55a30f0ea120c84edac4abeba43f47475fb6c76f7ddb4e5",
+      "bytes": 2037
     },
     "reference/inputs.json": {
       "sha256": "e88f487bb04ffab9fa6785a67b415aeb8d1f74b41891e0cdaf926dcfc8e894a5",
@@ -21,6 +22,10 @@
     "reference/examples.json": {
       "sha256": "b62707d50cd1381ab9e8f3a3cfcfe0246db0e29dfb1ee90869aa77cf669cc536",
       "bytes": 1966
+    },
+    "skill/workflow.md": {
+      "sha256": "7412b636ed46756327ec4d66b527739824f490f0324bf33932b2d02572fc64ab",
+      "bytes": 3279
     }
   }
 }

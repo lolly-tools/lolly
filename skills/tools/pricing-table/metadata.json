@@ -2,17 +2,18 @@
   "version": 1,
   "toolId": "pricing-table",
   "toolVersion": "1.4.0",
-  "toolVersionRange": "1.4.0",
-  "skillRevision": "2",
-  "origin": "generated",
+  "toolVersionRange": "^1.4.0",
+  "skillRevision": "1.0.0",
+  "origin": "authored",
   "references": [
     "reference/inputs.json",
-    "reference/examples.json"
+    "reference/examples.json",
+    "skill/workflow.md"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "66f6dac3fbed6fc998ec4a4f22178123f5731aa80c5469a2e24cf2edac97d267",
-      "bytes": 2054
+      "sha256": "908e930456380832a126e845cee0e698fab63f8424ab546d80ebb5c9af719eb4",
+      "bytes": 2183
     },
     "reference/inputs.json": {
       "sha256": "98eafe10c4c02965033ea90e9050e83568abffc4d010047e7730fea365e878f4",
@@ -21,6 +22,10 @@
     "reference/examples.json": {
       "sha256": "ce7b89f767cef495b3e9bf6c819800b502eafe9a871bcf0d6472c04936e11d1d",
       "bytes": 11051
+    },
+    "skill/workflow.md": {
+      "sha256": "357cd5277fba626f2c9c4c247bfb295adcba38ccf02fbec0676fc42a74b855c3",
+      "bytes": 3971
     }
   }
 }

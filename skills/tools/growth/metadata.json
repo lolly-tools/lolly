@@ -2,17 +2,18 @@
   "version": 1,
   "toolId": "growth",
   "toolVersion": "1.1.4",
-  "toolVersionRange": "1.1.4",
-  "skillRevision": "2",
-  "origin": "generated",
+  "toolVersionRange": "^1.1.4",
+  "skillRevision": "1.0.0",
+  "origin": "authored",
   "references": [
     "reference/inputs.json",
-    "reference/examples.json"
+    "reference/examples.json",
+    "skill/workflow.md"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "2ca76c7206169adcafbccf8295e0680c153d0d90a2d80db898b7e73f7521d0b2",
-      "bytes": 2026
+      "sha256": "d57eb2aff7da9b0ee14d3cca34558b28c41dfbc2562b6cb6d0358a9e0afb5ac3",
+      "bytes": 2024
     },
     "reference/inputs.json": {
       "sha256": "033eab259067c6b9e8e3c9b842248e8af835f87d07f65ee1fcd52cc5a7f162fc",
@@ -21,6 +22,10 @@
     "reference/examples.json": {
       "sha256": "0e8e84502cfb970ffdf5c784151a9dec711c1e7c2db89a41e8d04fe06a9a61d1",
       "bytes": 911
+    },
+    "skill/workflow.md": {
+      "sha256": "3b30b6ca086f1e667bd4c193e672f587094326b55f63bf995b8ef55f7b24dca3",
+      "bytes": 3591
     }
   }
 }

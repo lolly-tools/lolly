@@ -32,7 +32,7 @@ export { validateManifest, validateRateCard } from './validate.ts';
 export { parseProviderRef, isProviderRef } from './asset-provider.ts';
 export { DOCUMENT_API_VERSION, compileDocument, validateDocument, documentSchema, inspectDocument, diffDocuments, diffDocumentSources, measureDocument, optimizeDocument, packageDocument, compile, validate, inspect, diff, measure, optimize, package, render } from './document-api.ts';
 export type { CompiledDocument, DocumentInspection, DocumentDiff, DocumentSourceInput, DocumentSourceDiff, BlocksSourceDiff, BlockRowFieldDiff, DocumentMeasurement } from './document-api.ts';
-export { createRuntime, HOOK_BUDGET_MS, inRealmHookExecutor } from './runtime.ts';
+export { createRuntime, HOOK_BUDGET_MS, UNATTENDED_INIT_WAIT_MS, COMPOSED_INIT_WAIT_MS, inRealmHookExecutor } from './runtime.ts';
 export { readToolDefaults } from './tool-defaults.ts';
 export type { ToolDefaultsReading } from './tool-defaults.ts';
 export {
@@ -167,7 +167,7 @@ export {
   rgbToCmyk, cmykCondition, CMYK_CONDITIONS, DEFAULT_CMYK_CONDITION,
 } from './color.ts';
 export {
-  FINISH_MASK_CMYK, buildCmykPaletteMap, cmykKey, paletteHasFinish,
+  FINISH_MASK_CMYK, buildCmykPaletteMap, cmykKey, paletteHasFinish, pdfSpotName,
 } from './cmyk-palette.ts';
 export type { BrandPaletteEntry, CmykPaletteOptions, PaletteHit, PaletteSpotHit } from './cmyk-palette.ts';
 export { ARTWORK_FINISH_KINDS, ARTWORK_FINISH_SOURCES, ARTWORK_FINISH_DEFAULT_THRESHOLD } from './artwork-finish.ts';

@@ -2,17 +2,18 @@
   "version": 1,
   "toolId": "audiogram",
   "toolVersion": "2.10.0",
-  "toolVersionRange": "2.10.0",
-  "skillRevision": "2",
-  "origin": "generated",
+  "toolVersionRange": "^2.10.0",
+  "skillRevision": "1.0.0",
+  "origin": "authored",
   "references": [
     "reference/inputs.json",
-    "reference/examples.json"
+    "reference/examples.json",
+    "skill/workflow.md"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "fd4af07d9bcba5c966a45006e5ae973771bfbac976c3377775d8098ffbb6bf85",
-      "bytes": 2138
+      "sha256": "b675501b9fe7c4f7fef991441d3bff432fa3cf3a65012789393a055f568334e9",
+      "bytes": 2300
     },
     "reference/inputs.json": {
       "sha256": "be4ad59d77e8874c63e605cffdf92c12a69d4be227e407d3622cdeecb0528817",
@@ -21,6 +22,10 @@
     "reference/examples.json": {
       "sha256": "f83fcf2d8c1259cac4ab2357df3b45a546a64c8019ee5af7c0044c6d24b5299c",
       "bytes": 1459
+    },
+    "skill/workflow.md": {
+      "sha256": "0eba543c71a38ddca6f9d497997b61f144ad5f1a32b5fd86d01c81f144ef67c0",
+      "bytes": 4515
     }
   }
 }

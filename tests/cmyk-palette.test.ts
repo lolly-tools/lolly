@@ -19,7 +19,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  cmykKey,
+  cmykKey, pdfSpotName,
   buildCmykPaletteMap,
   paletteHasFinish,
   FINISH_MASK_CMYK,
@@ -96,4 +96,13 @@ test('paletteHasFinish is true only when some swatch declares a non-empty finish
   assert.equal(paletteHasFinish([{ hex: '#000000', cmyk: [0, 0, 0, 100] }]), false);
   assert.equal(paletteHasFinish([{ hex: '#000000', spot: { name: 'x', finish: '' } as BrandPaletteEntry['spot'] }]), false);
   assert.equal(paletteHasFinish([{ hex: '#000000', spot: { name: 'x', finish: 'emboss' } as BrandPaletteEntry['spot'] }]), true);
+});
+
+test('spot colourants keep UTF-8 and literal escape sequences in PDF names', async () => {
+  const { PDFName } = await import('pdf-lib');
+  for (const name of ['ProofGreen', 'Café #20 / 黑 (A)', '50% [UV]', '#41ll']) {
+    const plate = PDFName.of(pdfSpotName(name));
+    assert.equal(new TextDecoder().decode(plate.asBytes()), name);
+  }
+  for (const name of ['All', 'None', 'A\0B', '   ']) assert.throws(() => pdfSpotName(name), /spot ink/);
 });

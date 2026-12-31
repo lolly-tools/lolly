@@ -1,45 +1,44 @@
 ---
 name: lolly-finish-preview
-description: "Operate the Lolly Finishes tool (finish-preview) using its declared inputs and supported output formats."
+description: Preview foil, spot UV, emboss, deboss and soft-touch matte print finishes on raster artwork and export the hard-edged printer spot plate using Finishes (finish-preview).
 ---
 
-# Finishes
+# Finishes (finish-preview)
 
-Tool ID: `finish-preview`. Tool version: `1.2.0`. Engine range: `^1.0.0`.
+`finish-preview` simulates physical print finishes on raster artwork and
+exports the printer-ready spot plate separately when `plateView: true`. The
+shiny finish simulation is **presentation only** and must never be sent to a
+print house as the separation plate.
 
-Preview foil, spot UV, emboss and soft-touch finishes on your artwork, then export the spot plate. The on-screen sheen is presentation only.
+Read [the Finishes workflow](skill/workflow.md) for colliding CLI flags,
+preview-vs-plate export fidelity and verification checks. Read
+[the actual input definitions](reference/inputs.json) for defaults and types.
 
-Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
+## Choose the right finish or print tool
 
-Declared output formats: svg, penpot, pdf, pdf-cmyk, png, jpg, webp, avif, tiff, cmyk-tiff, gif, apng, webp-anim, webm, mp4, svgz, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
+| Need | Tool |
+| --- | --- |
+| Simulated foil, spot UV, emboss/deboss, soft-touch matte and 1-bit spot plate | `finish-preview` |
+| Photographic colour grading, LUTs, XMP presets or HDR/EXR masters | `darkroom` |
+| Halftone, dither, risograph/misprint or other stylized photo effects | `filter` |
 
-Required host APIs: none. Device capabilities: none.
+## Key rules
 
-## Inputs
-
-| ID | Type | URL alias |
-| --- | --- | --- |
-| image | asset |  |
-| finish | select |  |
-| strength | number |  |
-| sheen | boolean |  |
-| angle | number |  |
-| maskSource | select |  |
-| maskColor | color |  |
-| threshold | number |  |
-| softness | number |  |
-| fit | select |  |
-| width | number |  |
-| height | number |  |
-| bgColor | color |  |
-| plateView | boolean |  |
-
-Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
-
-Read [the declared examples](reference/examples.json) for reproducible starting inputs from this tool version.
-
-## Review
-
-Inspect the rendered result for clipping, readability and fidelity to the supplied content. Recheck the affected output after an edit. Return the editable source or link when the person will continue editing. Do not claim that validation proves visual quality.
-
-A skill supplies guidance only. The connection determines available operations and access. Confirm the tool and document identity before acting; preserve the open document's effective design system. Never infer live layer editing from this manifest.
+- **`width` and `height` collide with `RESERVED`:** on the CLI, pass
+  `--input.width=<n>` and `--input.height=<n>` alongside `--width=`/`--height=`
+  (default `1000 x 1000`, range `1` to `8000`).
+- Flip `plateView: true` to export the deliverable: pure black `#000000` mask on
+  white `#ffffff`, filter-free, with a strippable `#fp-plate-annotation` label
+  (`<Finish> · prints as spot plate - overprint`).
+- `strength` and `softness` are **preview only**: the plate is always
+  full-strength ink with a hard-edged 0/255 mask (computed in OKLab, capped at
+  `MASK_LONG_EDGE = 2048` px).
+- Preview `pdf` rasterizes SVG filters into one RGB image (~150 dpi, capped at
+  2000 px), and preview `pdf-cmyk` leaves that image XObject in DeviceRGB. For
+  a true all-pixel CMYK plate deliverable, export `cmyk-tiff` with
+  `plateView: true`.
+- `emf`, `eps`, `eps-cmyk` and `dxf` are intentionally absent from
+  `render.formats` because SVG-to-IR drops filters, masks and gradients.
+- **Browser canvas required:** headless CLI/jsdom without a 2D `<canvas>`
+  returns a placeholder (`Could not read this image`).
+- Output format spelling is `jpg` (not `jpeg`).

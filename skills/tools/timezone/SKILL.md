@@ -1,68 +1,43 @@
 ---
 name: lolly-timezone
-description: "Operate the Lolly Timezone tool (timezone) using its declared inputs and supported output formats."
+description: Turn cities and IANA timezones into vector atlases, WebGL globes, camera-tour videos and JSON/CSV/Markdown/ICS schedules using Timezone (timezone).
 ---
 
-# Timezone
+# Timezone (timezone)
 
-Tool ID: `timezone`. Tool version: `1.3.1`. Engine range: `^1.186.0`.
+Use `timezone` to map global places and local times onto a vector atlas or
+WebGL globe, animate tours, orbits, globe-to-map unfolds, or sequential time
+reveals, and export `json`, `csv`, `md`, or a single UTC `.ics` event.
 
-Turn places and timezones into artwork. Rotate a vector atlas or a WebGL globe, then export artwork, a camera tour or structured schedules.
+Choose a sibling tool when the job differs:
 
-Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
+- `meeting-planner` is the deprecated predecessor; route all new global clock
+  and timezone map work to `timezone` instead.
+- `week` draws one week of busy, proposed, declined, tentative, and booked
+  calendar slots rather than world local times.
+- `calendar-ics` builds RFC-valid `.ics` invites with explicit end times,
+  all-day flags, and reminders, plus monthly or list calendar graphics.
+- `agenda` produces multi-track conference programmes with screens and PPTX.
 
-Declared output formats: svg, png, pdf, webp, jpeg, webm, mp4, gif, apng, webp-anim, json, csv, md, ics, svgz, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
+Read [the timezone workflow](skill/workflow.md) for renderer trade-offs,
+DST rules, CLI `--input.theme=` usage, and MCP/CLI/URL examples. Read
+[the actual input definitions](reference/inputs.json) for choices and defaults.
 
-Required host APIs: none. Device capabilities: none.
+## Key rules
 
-## Inputs
-
-| ID | Type | URL alias |
-| --- | --- | --- |
-| locations | blocks |  |
-| heading | text |  |
-| eyebrow | text |  |
-| annotation | longtext |  |
-| footer | text |  |
-| timeMode | select |  |
-| eventTime | datetime-local |  |
-| referenceZone | text |  |
-| ambiguity | select |  |
-| eventMinutes | number |  |
-| showHourQuality | boolean |  |
-| clockStyle | select |  |
-| composition | select |  |
-| mapFit | select |  |
-| renderer | select |  |
-| projection | select |  |
-| unfold | number |  |
-| view | text |  |
-| fov | number |  |
-| tilt | number |  |
-| showGrid | boolean |  |
-| showBorders | boolean |  |
-| showNight | boolean |  |
-| showLabels | boolean |  |
-| showConnections | boolean |  |
-| regionOpacity | number |  |
-| theme | select |  |
-| accent | color |  |
-| background | color |  |
-| ink | color |  |
-| titleSize | number |  |
-| titleWeight | number |  |
-| labelSize | number |  |
-| mapScale | number |  |
-| motion | select |  |
-| duration | number |  |
-| tourHold | number |  |
-
-Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
-
-Read [the declared examples](reference/examples.json) for reproducible starting inputs from this tool version.
-
-## Review
-
-Inspect the rendered result for clipping, readability and fidelity to the supplied content. Recheck the affected output after an edit. Return the editable source or link when the person will continue editing. Do not claim that validation proves visual quality.
-
-A skill supplies guidance only. The connection determines available operations and access. Confirm the tool and document identity before acting; preserve the open document's effective design system. Never infer live layer editing from this manifest.
+- Supply `locations` rows (`place`, optional `label`, `timezone`, `annotation`,
+  `color`, `spread`, `longitude`, `latitude`). Default in `tool.json` is
+  `[{ "place": "London, GB" }]`. Unknown places or one-sided coordinates fail
+  `beforeExport`.
+- For fixed instants, set `timeMode: "fixed"`, `eventTime`
+  (`YYYY-MM-DDTHH:mm`), and `referenceZone` (city or IANA zone; defaults to
+  `UTC`). Choose `ambiguity: "earlier"` or `"later"` for repeated autumn hours;
+  skipped spring DST times throw an error.
+- Choose `renderer: "vector"` (default, pure SVG paths, works without WebGL)
+  or `renderer: "webgl"` (50m geography, required for `unfold` blending and
+  `tilt`). WebGL SVG/PDF embeds the map as a raster image.
+- On the local CLI, pass `--input.theme=` (`midnight`, `paper`, `brand`,
+  `minimal`) because bare `--theme=` is in CLI `VALUE_FLAGS`.
+- Use exact format spellings: `jpeg` (not `jpg`), `webp-anim`, `md` (not
+  `markdown`), plus `svg`, `png`, `pdf`, `webp`, `webm`, `mp4`, `gif`, `apng`,
+  `json`, `csv`, and `ics`.

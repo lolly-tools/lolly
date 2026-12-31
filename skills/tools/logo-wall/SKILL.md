@@ -1,60 +1,40 @@
 ---
 name: lolly-logo-wall
-description: "Operate the Lolly Logo Wall tool (logo-wall) using its declared inputs and supported output formats."
+description: Arrange multiple sponsor, partner or client logos into balanced grids, tiered walls, co-brand pairs, strips or step-and-repeat backdrops using Logo Wall (logo-wall).
 ---
 
-# Logo Wall
+# Logo Wall (logo-wall)
 
-Tool ID: `logo-wall`. Tool version: `1.13.0`. Engine range: `^1.358.0`.
+Use `logo-wall` to arrange a collection of logo assets into an even grid, a
+tiered sponsor wall, a two-logo co-brand pair, a horizontal strip, or a
+step-and-repeat press backdrop.
 
-Arrange a pile of logos into a clean, even sponsor grid - the “NASCAR” wall.
+Choose a sibling tool when the job differs:
 
-Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
+- `card` builds social tiles, OG images, quote cards, speaker cards or video
+  title cards from text fields with an optional single logo.
+- `wordmark` or `convert-image` handles typography or file conversion for a
+  single mark rather than multi-logo layout.
 
-Declared output formats: png, svg, penpot, pdf, dxf, jpg, webp, avif, tiff, emf, eps, pdf-cmyk, svgz, wmf, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
+Read [the logo-wall workflow](skill/workflow.md) for asset inputs,
+transparency auto-flip rules, pixel-access limits and MCP/CLI/URL examples.
+Read [the actual input definitions](reference/inputs.json) for choices and
+defaults.
 
-Required host APIs: none. Device capabilities: none.
+## Key rules
 
-## Inputs
-
-| ID | Type | URL alias |
-| --- | --- | --- |
-| logos | blocks |  |
-| arrangement | select |  |
-| style | select |  |
-| joiner | select |  |
-| plate | select |  |
-| divider | select |  |
-| caption | text |  |
-| columns | number |  |
-| gap | number |  |
-| gapY | number |  |
-| padding | number |  |
-| paddingY | number |  |
-| tierHeadings | boolean |  |
-| tierSizing | select |  |
-| headingColor | color |  |
-| background | color |  |
-| balance | boolean |  |
-| trim | boolean |  |
-| knockout | boolean |  |
-| vectorizeAll | boolean |  |
-| inkColor | color |  |
-| threshold | number |  |
-| invert | boolean |  |
-| detail | number |  |
-| smoothing | number |  |
-| repeat | select |  |
-| repeatRows | number |  |
-| ground | select |  |
-| transparentBg | boolean |  |
-
-Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
-
-Read [the declared examples](reference/examples.json) for reproducible starting inputs from this tool version.
-
-## Review
-
-Inspect the rendered result for clipping, readability and fidelity to the supplied content. Recheck the affected output after an edit. Return the editable source or link when the person will continue editing. Do not claim that validation proves visual quality.
-
-A skill supplies guidance only. The connection determines available operations and access. Confirm the tool and document identity before acting; preserve the open document's effective design system. Never infer live layer editing from this manifest.
+- Read `lolly://assets` before supplying `logos[].logo`. Never invent catalog
+  asset IDs; use `/tools/logo-wall/assets/*.svg` only for placeholder mock-ups.
+- Pick `arrangement`: `wall` (default grid, tiers or step-and-repeat), `pair`
+  (first two non-empty logos only, with `joiner` and `plate`), or `strip`
+  (single row/stack with `divider` and `caption`).
+- Choose `style` (`classic`, `gallery`, `sanctuary`, `editorial`, `monolith`,
+  `minimal`) and `ground` (`tint`, `lead`, `ink`, `surface`). `transparentBg`
+  defaults to `true`, but setting `ground` or `background` turns it off unless
+  `transparentBg` is set explicitly.
+- Group sponsor levels with `logos[].tier` and `tierSizing` (`step` or `even`).
+  Enabling `repeat` (`grid`, `brick`, or `checker`) ignores `tier`.
+- Use `vectorizeAll: true` (or per-block `vectorize: true`) to flatten SVG
+  marks losslessly to `inkColor`; tracing raster images requires pixel access.
+- Export `svg`, `pdf`, `pdf-cmyk`, `eps`, `emf` or `dxf` for vector/print work,
+  and `png`, `webp`, `jpg`, `avif` or `tiff` for slides and web pages.

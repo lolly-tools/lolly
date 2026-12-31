@@ -73,6 +73,8 @@ export interface PoseGaze {
   tip: number;
   /** The most degrees the gaze leaves `axis` by. */
   most: number;
+  /** Lids that lie over the eye. For each the way it faces (x, y, z) and the least number of degrees the gaze keeps from there, so no pupil slides out of sight under a heavy lid. */
+  lids?: Array<[number, number, number, number]>;
 }
 
 /** The tool's lamp: the way to the lamp (right, up, front) and how strong each kind of light is. */
@@ -82,6 +84,8 @@ export interface PoseLight {
   sharp?: number;
   /** A mirrored picture has its light mirrored as well. */
   turned?: boolean;
+  /** Where the long lamp in a shine, the even light from the side and the light behind come from, for a set-up of the tool's own: right, up and front. */
+  strip?: number[]; filler?: number[]; behind?: number[];
   /** For a tool whose folds are darker and whose skin colours the light in them. Without this the numbers of the first mascots serve. */
   skin?: PoseSkin;
 }
@@ -122,6 +126,7 @@ type Vec3 = [number, number, number];
 const MAX_VERTICES = 200_000;
 const MAX_TRIANGLES = 400_000;
 const MAX_PARTS = 64;
+const MAX_LIDS = 4;
 /** The part number of whatever turns with the body. */
 const BODY = 255;
 /** The lamp's view of the figure, in pixels a side, and the coarser one that holds how much of the lamp a spot sees. */
@@ -169,6 +174,12 @@ export function poseModelOf(value: unknown): PoseModel | null {
   };
 }
 
+function lidsOf(value: unknown): NonNullable<PoseGaze['lids']> | null {
+  if (!Array.isArray(value) || value.length > MAX_LIDS) return null;
+  const good = (value as unknown[]).every((lid) => numbers(lid, 4) && Math.hypot(lid[0]!, lid[1]!, lid[2]!) > 1e-6);
+  return good ? (value as Array<[number, number, number, number]>).map(([x, y, z, least]) => [...unit([x, y, z]), least]) : null;
+}
+
 function partsOf(value: unknown): PosePart[] | null {
   if (!Array.isArray(value) || value.length > MAX_PARTS) return null;
   const out: PosePart[] = [];
@@ -180,10 +191,12 @@ function partsOf(value: unknown): PosePart[] | null {
     const part: PosePart = { at: [at[0]!, at[1]!, at[2]!], ...(still === true ? { still } : {}), ...(typeof edge === 'string' ? { edge } : {}) };
     if (look != null) {
       if (typeof look !== 'object') return null;
-      const { axis, up, aside, share, tip, most } = look as Partial<Record<keyof PoseGaze, unknown>>;
+      const { axis, up, aside, share, tip, most, lids } = look as Partial<Record<keyof PoseGaze, unknown>>;
       if (!numbers(axis, 3) || !numbers(aside, 2) || !finite(share) || !finite(tip) || !finite(most) || !(Math.hypot(...axis) > 1e-6)) return null;
       if (up != null && !numbers(up, 3)) return null;
-      part.look = { axis: [axis[0]!, axis[1]!, axis[2]!], aside: [aside[0]!, aside[1]!], share, tip, most, ...(numbers(up, 3) ? { up: [up[0]!, up[1]!, up[2]!] as Vec3 } : {}) };
+      const over = lids == null ? [] : lidsOf(lids);
+      if (!over) return null;
+      part.look = { axis: [axis[0]!, axis[1]!, axis[2]!], aside: [aside[0]!, aside[1]!], share, tip, most, ...(numbers(up, 3) ? { up: [up[0]!, up[1]!, up[2]!] as Vec3 } : {}), ...(over.length ? { lids: over } : {}) };
     }
     out.push(part);
   }
@@ -192,11 +205,17 @@ function partsOf(value: unknown): PosePart[] | null {
 
 function lightOf(value: unknown): PoseLight | null {
   if (typeof value !== 'object' || value === null) return null;
-  const { key, k, sky, fill, rim, dark, warm, sharp, turned, skin } = value as Partial<Record<keyof PoseLight, unknown>>;
+  const { key, k, sky, fill, rim, dark, warm, sharp, turned, strip, filler, behind, skin } = value as Partial<Record<keyof PoseLight, unknown>>;
   if (!numbers(key, 3) || !numbers(warm, 3) || !finite(k) || !finite(sky) || !finite(fill) || !finite(rim) || !finite(dark)) return null;
   const own = skin == null ? undefined : skinOf(skin);
   if (!(Math.hypot(...key) > 1e-6) || (sharp != null && !(finite(sharp) && sharp > 0)) || own === null) return null;
-  return { key, k, sky, fill, rim, dark, warm, ...(finite(sharp) ? { sharp } : {}), ...(turned === true ? { turned } : {}), ...(own ? { skin: own } : {}) };
+  const others: Partial<Pick<PoseLight, 'strip' | 'filler' | 'behind'>> = {};
+  for (const [name, from] of [['strip', strip], ['filler', filler], ['behind', behind]] as const) {
+    if (from == null) continue;
+    if (!numbers(from, 3) || !(Math.hypot(...from) > 1e-6)) return null;
+    others[name] = from;
+  }
+  return { key, k, sky, fill, rim, dark, warm, ...(finite(sharp) ? { sharp } : {}), ...(turned === true ? { turned } : {}), ...others, ...(own ? { skin: own } : {}) };
 }
 
 function skinOf(value: unknown): PoseSkin | null {
@@ -268,12 +287,25 @@ export function poseGaze(cam: Pick<PoseCamera, 'right' | 'back'>, flip: boolean,
   const flat = Math.hypot(cam.back[0], cam.back[2]) || 1, p = Math.asin(Math.max(-1, Math.min(1, cam.back[1]))) * eye.tip;
   const to: Vec3 = [cam.back[0] / flat * Math.cos(p), Math.sin(p), cam.back[2] / flat * Math.cos(p)], down = cross(to, cam.right).map((v) => (flip ? v : -v));
   const seen = unit([0, 1, 2].map((k) => to[k]! + cam.right[k]! * gx + down[k]! * gy) as Vec3);
-  const g = unit([0, 1, 2].map((k) => seen[k]! * eye.share + (axis[k]! + right[k]! * gx - up[k]! * gy) * (1 - eye.share)) as Vec3);
-  const along = dot(g, axis), most = Math.cos(eye.most * rad);
-  if (along >= most) return g;
-  // Never out of sight: held at the edge of what the socket leaves open.
-  const side = unit([0, 1, 2].map((k) => g[k]! - along * axis[k]!) as Vec3), far = Math.sin(eye.most * rad);
-  return unit([0, 1, 2].map((k) => axis[k]! * most + side[k]! * far) as Vec3);
+  let g = unit([0, 1, 2].map((k) => seen[k]! * eye.share + (axis[k]! + right[k]! * gx - up[k]! * gy) * (1 - eye.share)) as Vec3);
+  // Never out of sight: inside what the socket leaves open and clear of the lids. Meeting one of these can break another, so
+  // they take turns. Each step is a small lean, which keeps the pupil from jumping while the camera moves.
+  for (let turn = 0; turn < 12; turn++) {
+    const was = g;
+    if (dot(g, axis) < Math.cos(eye.most * rad) - 1e-9) g = leaning(axis, g, eye.most * rad, up);
+    for (const [x, y, z, least] of eye.lids ?? []) if (dot(g, [x, y, z]) > Math.cos(least * rad) + 1e-9) g = leaning([x, y, z], g, least * rad, axis, up);
+    if (g === was) break;
+  }
+  return g;
+}
+
+/** The direction that leans away from `from` by an angle, on the side where `to` lies. With `to` right on `from` the first of `spare` that lies to a side says which way. */
+function leaning(from: Vec3, to: Vec3, angle: number, ...spare: Vec3[]): Vec3 {
+  for (const way of [to, ...spare]) {
+    const along = dot(way, from), out = [0, 1, 2].map((k) => way[k]! - along * from[k]!) as Vec3, l = Math.hypot(...out);
+    if (l > 1e-6) return unit([0, 1, 2].map((k) => from[k]! * Math.cos(angle) + out[k]! * Math.sin(angle) / l) as Vec3);
+  }
+  return from;
 }
 
 /**
@@ -736,7 +768,7 @@ function chip(gl: WebGL2RenderingContext): Chip | null {
     gl.uniform3f(skin.at('u_eye'), at[0] + D[0] * m.eye, at[1] + D[1] * m.eye, at[2] + D[2] * m.eye);
     gl.uniform3fv(skin.at('u_ku'), ku); gl.uniform3fv(skin.at('u_kv'), kv); gl.uniform3fv(skin.at('u_key'), key);
     gl.uniform3fv(skin.at('u_lo'), lo); gl.uniform3fv(skin.at('u_span'), span);
-    gl.uniform3fv(skin.at('u_strip'), aim([0.86, 0.35, -0.12])); gl.uniform3fv(skin.at('u_fillAt'), aim([0.9, 0.15, 0.5])); gl.uniform3fv(skin.at('u_rimAt'), aim([0.75, 0.55, -0.75]));
+    gl.uniform3fv(skin.at('u_strip'), aim(L.strip ?? [0.86, 0.35, -0.12])); gl.uniform3fv(skin.at('u_fillAt'), aim(L.filler ?? [0.9, 0.15, 0.5])); gl.uniform3fv(skin.at('u_rimAt'), aim(L.behind ?? [0.75, 0.55, -0.75]));
     gl.uniform3fv(skin.at('u_warm'), L.warm); gl.uniform4f(skin.at('u_power'), L.k, L.sky, L.fill, L.rim);
     gl.uniform1i(skin.at('u_folds'), L.skin ? 1 : 0);
     if (L.skin) {

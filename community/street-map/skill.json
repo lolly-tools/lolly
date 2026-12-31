@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "toolId": "street-map",
+  "toolVersionRange": "^0.8.0",
+  "skillRevision": "1.0.0",
+  "references": ["skill/workflow.md"]
+}

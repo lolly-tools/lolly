@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "toolId": "compress-pdf",
+  "toolVersionRange": "^1.0.3",
+  "skillRevision": "1.0.0",
+  "references": ["skill/workflow.md"]
+}

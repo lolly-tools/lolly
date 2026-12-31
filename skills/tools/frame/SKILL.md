@@ -1,45 +1,36 @@
 ---
 name: lolly-frame
-description: "Operate the Lolly Frame tool (frame) using its declared inputs and supported output formats."
+description: Frame a screenshot or image inside a browser, phone, laptop, or bare window on a gradient, solid, or transparent backdrop using Frame (frame).
 ---
 
-# Frame
+# Frame (frame)
 
-Tool ID: `frame`. Tool version: `1.2.0`. Engine range: `^1.0.0`.
+Use `frame` to present a screenshot or graphic with window/device chrome,
+padding, rounded corners, drop shadow, and a design-system backdrop.
 
-Drop in a screenshot and get it framed, padded and shadowed on a design system backdrop.
+Read [the frame workflow](skill/workflow.md) for framing controls, remote vs
+uploaded image caveats, transparency rules, and verification checks. Read
+[the actual input definitions](reference/inputs.json) for all choices and
+defaults.
 
-Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
+## When to use vs siblings
 
-Declared output formats: png, jpg, webp, svg, penpot, pdf, avif, tiff, svgz, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
+| Need | Tool to choose |
+| --- | --- |
+| Present a clean screenshot in a browser, phone, laptop, or bare shadow frame | `frame` |
+| Mark up a screenshot with arrows, boxes, step pins, callouts, highlights, or spotlight dims | `annotate` |
+| Render code or plain text with syntax highlighting or typing animation | `snippet` |
 
-Required host APIs: none. Device capabilities: none.
+## Key rules
 
-## Inputs
-
-| ID | Type | URL alias |
-| --- | --- | --- |
-| image | asset |  |
-| imageFraming | vector |  |
-| frame | select |  |
-| windowStyle | select |  |
-| url | url |  |
-| title | text |  |
-| backdrop | select |  |
-| background | color |  |
-| color2 | color |  |
-| padding | number |  |
-| scale | number |  |
-| radius | number |  |
-| shadow | number |  |
-| dark | boolean |  |
-
-Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
-
-Read [the declared examples](reference/examples.json) for reproducible starting inputs from this tool version.
-
-## Review
-
-Inspect the rendered result for clipping, readability and fidelity to the supplied content. Recheck the affected output after an edit. Return the editable source or link when the person will continue editing. Do not claim that validation proves visual quality.
-
-A skill supplies guidance only. The connection determines available operations and access. Confirm the tool and document identity before acting; preserve the open document's effective design system. Never infer live layer editing from this manifest.
+- Supply `image` with an uploaded file, asset ID, or remote Lolly tool URL;
+  without one, `frame` renders a placeholder screen.
+- Plain share URLs cannot carry local uploaded screenshot bytes.
+- Use `imageFraming` (`zoom`, `x`, `y`, `rotate`, `pitch`, `yaw`) to fit
+  non-16:10 screenshots inside browser, laptop, or bare frames.
+- `windowStyle` (`nuremberg`, `cupertino`, `redmond`) and `url` apply only when
+  `frame: "browser"`; protocol prefixes and trailing slashes are stripped from
+  the address pill.
+- `backdrop: "transparent"` clears the export background only for
+  alpha-capable formats (`png`, `webp`, `avif`, `svg`).
+- `frame` exports stills only (`1600x1000`); use `snippet` for animated demos.

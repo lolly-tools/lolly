@@ -1,47 +1,39 @@
 ---
 name: lolly-week
-description: "Operate the Lolly Week tool (week) using its declared inputs and supported output formats."
+description: Turn a table of weekly events into a branded timetable or agenda graphic showing busy, proposed, declined, tentative and booked slots using Week (week).
 ---
 
-# Week
+# Week (week)
 
-Tool ID: `week`. Tool version: `1.3.0`. Engine range: `^1.358.0`.
+Use `week` to visualize one week of availability, sprint blocks, or scheduling
+proposals (`busy`, `proposed`, `declined`, `tentative`, `booked`) as a slide
+graphic, PDF, portable HTML page, or short reveal video.
 
-A week of a calendar: busy time, the slots you proposed, the ones declined and the meeting that's booked, for a slide or a walkthrough.
+Choose a sibling tool when the job differs:
 
-Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
+- `calendar-ics` creates RFC-valid `.ics` calendar invites and monthly grid or
+  list graphics (use `calendar-ics` whenever recipients need an importable
+  invite).
+- `agenda` turns a multi-track event programme into signage screens, editable
+  PPTX, PDFs, HTML and `.ics` calendars.
+- `timezone` compares a scheduled moment across multiple global cities and
+  timezones (replaces deprecated `meeting-planner`).
 
-Declared output formats: png, svg, pdf, jpeg, webp, mp4, webm, gif, html, svgz, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
+Read [the week workflow](skill/workflow.md) for table parsing rules, `weekOf`
+date filtering, time syntax and MCP/CLI/URL examples. Read
+[the actual input definitions](reference/inputs.json) for choices and defaults.
 
-Required host APIs: none. Device capabilities: none.
+## Key rules
 
-## Inputs
-
-| ID | Type | URL alias |
-| --- | --- | --- |
-| events | table | t |
-| heading | text |  |
-| subheading | text |  |
-| weekOf | date |  |
-| days | select |  |
-| fromHour | number |  |
-| toHour | number |  |
-| style | select |  |
-| orientation | select |  |
-| accent | color |  |
-| background | color |  |
-| ink | color |  |
-| ground | select |  |
-| density | select |  |
-| layout | select |  |
-| motion | select |  |
-
-Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
-
-Read [the declared examples](reference/examples.json) for reproducible starting inputs from this tool version.
-
-## Review
-
-Inspect the rendered result for clipping, readability and fidelity to the supplied content. Recheck the affected output after an edit. Return the editable source or link when the person will continue editing. Do not claim that validation proves visual quality.
-
-A skill supplies guidance only. The connection determines available operations and access. Confirm the tool and document identity before acting; preserve the open document's effective design system. Never infer live layer editing from this manifest.
+- Put rows in `events` (`urlKey`: `t`) with columns `Day`, `Start`, `End`,
+  `Title`, and `Status`. `hooks.js` caps input at the first **80 rows**.
+- Use day names (`Mon`-`Sun`), numbers `1`-`7` (`1` is Monday), or ISO dates
+  (`YYYY-MM-DD`). When `weekOf` is set, ISO-dated rows outside that
+  Monday-to-Sunday week are silently dropped.
+- Valid `Status` values are `busy`, `proposed`, `declined`, `tentative`, and
+  `booked` (first word only, case-insensitive; unknown values become `busy`).
+- Set `days` (`"5"` for Mon-Fri or `"7"` for whole week) plus `fromHour`
+  (`0`-`23`) and `toHour` (`1`-`24`) so events stay inside the visible window.
+- Pick `layout` (`auto` timetable grid or `agenda` vertical day list), `style`
+  (`classic`, `sanctuary`, `swiss`, `editorial`, `bold`, `minimal`), and
+  `orientation` (`landscape`, `portrait`, `wide`).

@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createDecipheriv, createHash } from 'node:crypto';
-import { PDFDocument, PDFName, PDFDict, PDFHexString, PDFRawStream, PDFArray, decodePDFRawStream } from 'pdf-lib';
+import { PDFDocument, PDFName, PDFDict, PDFString, PDFHexString, PDFRawStream, PDFArray, decodePDFRawStream } from 'pdf-lib';
 import { preparePassword, hashR6 } from '../engine/src/pdf-crypto-r6.ts';
 import { extractC2paStore } from '@lolly/engine';
 import { applyPdfX } from '../packages/node-shell/src/pdfx.ts';
@@ -22,7 +22,8 @@ test('AES encrypts already-finished strings and metadata; decrypting them recove
   // A previously claimed file must not carry that claim into an encrypted derivative.
   await applyPdfX(original, { meta: { software: 'Old writer', tool: 'Design' } }, 'srgb');
   const oldInfo = original.context.lookup(original.context.trailerInfo.Info, PDFDict);
-  assert.ok(oldInfo.get(PDFName.of('GTS_PDFXVersion')));
+  // Simulate an existing PDF/X identifier supplied by an earlier application.
+  oldInfo.set(PDFName.of('GTS_PDFXVersion'), PDFString.of('PDF/X-4'));
   const password = 'test open password';
   const finished = await finishPdfX(await original.save(), {
     strongPassword: password, c2pa: true,

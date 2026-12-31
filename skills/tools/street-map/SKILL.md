@@ -1,59 +1,41 @@
 ---
 name: lolly-street-map
-description: "Operate the Lolly Street Map tool (street-map) using its declared inputs and supported output formats."
+description: Generate clean vector street maps of any city or coordinate pair, with optional GPX routes, 8 themes, and 4 frames using Street Map (street-map).
 ---
 
-# Street Map
+# Street Map (street-map)
 
-Tool ID: `street-map`. Tool version: `0.8.0`. Engine range: `^1.0.0`.
+Use `street-map` to produce crisp vector city maps (`svg`, `pdf`, `eps`, `dxf`,
+`emf`, or raster formats) from built-in city data or OpenFreeMap vector tiles,
+with optional GPX tracks and waypoints.
 
-Clean vector maps of any city, from a few streets to a whole region. Viewed areas stay saved for offline use.
+Read [the street-map workflow](skill/workflow.md) for the 12 offline cities,
+network and privacy limits, `transparentBg` behavior, and GPX rules. Read
+[the actual input definitions](reference/inputs.json) for all choices and
+defaults.
 
-Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
+## When to use vs siblings
 
-Declared output formats: svg, penpot, emf, dxf, pdf, pdf-cmyk, png, jpg, webp, avif, tiff, eps, svgz, wmf, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
+| Need | Tool to choose |
+| --- | --- |
+| Clean street, water, building, park, rail, or GPX route map | `street-map` |
+| Arrows, pins, callouts, or highlights drawn over an exported map image | `annotate` |
+| Multi-element event flyer, venue card, or poster combining a map with logos and copy | `design` |
 
-Required host APIs: none. Device capabilities: none.
+## Key rules
 
-## Inputs
-
-| ID | Type | URL alias |
-| --- | --- | --- |
-| city | text |  |
-| view | text |  |
-| theme | select |  |
-| background | color |  |
-| transparentBg | boolean |  |
-| frame | select |  |
-| heading | text |  |
-| subheading | text |  |
-| showTitle | boolean |  |
-| showCoordinates | boolean |  |
-| showScale | boolean |  |
-| showCompass | boolean |  |
-| showCredit | boolean |  |
-| majorRoadWeight | number |  |
-| minorRoadWeight | number |  |
-| roadColor | color |  |
-| showWater | boolean |  |
-| waterWeight | number |  |
-| waterColor | color |  |
-| showBuildings | boolean |  |
-| buildingColor | color |  |
-| showParks | boolean |  |
-| parkColor | color |  |
-| showRail | boolean |  |
-| railColor | color |  |
-| route | longtext |  |
-| routeColor | color |  |
-| routeWidth | number |  |
-
-Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
-
-Read [the declared examples](reference/examples.json) for reproducible starting inputs from this tool version.
-
-## Review
-
-Inspect the rendered result for clipping, readability and fidelity to the supplied content. Recheck the affected output after an edit. Return the editable source or link when the person will continue editing. Do not claim that validation proves visual quality.
-
-A skill supplies guidance only. The connection determines available operations and access. Confirm the tool and document identity before acting; preserve the open document's effective design system. Never infer live layer editing from this manifest.
+- **12 starter cities work offline** (roads and water only, ~1100 m from
+  center): Amsterdam, Berlin, Brisbane, Cape Town, London, New York, Nuremberg,
+  Paris, São Paulo, Singapore, Sydney, Tokyo.
+- **Network and privacy**: other cities, coordinates, zoomed-out views, or
+  enabling `showBuildings`, `showParks`, or `showRail` download tiles from
+  `https://tiles.openfreemap.org` (which sees the requested area and IP).
+- **Not browser-free**: rendering loads `lib/map.js` in a DOM environment and
+  waits for the `tool:ready` signal.
+- Keep `showCredit: true` so exports carry required OpenStreetMap attribution;
+  turn it off only when crediting OpenStreetMap beside the map.
+- `roadColor` and `waterColor` default to design-system tokens; pass `""` to
+  both (and `background: ""`) when you want a theme's native palette.
+- `transparentBg: true` overrides `background` and clears the map opening,
+  outer mat (`matted`, `poster`, `medallion`), and root background while
+  keeping the poster title band, compass, scale bar, and label cards opaque.

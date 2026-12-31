@@ -1,51 +1,41 @@
 ---
 name: lolly-quote-card
-description: "Operate the Lolly Quote tool (quote-card) using its declared inputs and supported output formats."
+description: Design branded quotation cards, speaker pull quotes, scholarly citations, highlighted phrases and animated quote clips using Quote (quote-card).
 ---
 
-# Quote
+# Quote (quote-card)
 
-Tool ID: `quote-card`. Tool version: `1.4.0`. Engine range: `^1.293.0`.
+Use `quote-card` for editorial quotations, testimonials, pull quotes, speaker
+cards, scholarly citations, backdrop-photo quote frames and animated text
+reveals. Note the ID split: `quote-card` creates quotation artwork, whereas
+`quote` (Sales Quote) builds priced line-item proposals.
 
-A quotation in the active design system: a speaker card, a pull quote, a citation with its source, big type, a marker on the key phrase, with optional motion that carries into Design.
+Compare with sibling tools:
+- `quote` (Sales Quote) for line-item estimates with subtotal, discount and tax.
+- `card` (`kind: "quote"`) for simpler channel-sized social tiles matching a
+  multi-card series.
+- `pricing-table` for multi-tier plan comparisons.
+- `scorecard` for scored criteria with progress bars.
+- `brief` for one-page Markdown memos.
 
-Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
+Read [the quote-card workflow](skill/workflow.md) for layout behavior, `phrase`
+and `motion` pairings, MCP/CLI/URL examples and verification checks. Read
+[the actual input definitions](reference/inputs.json) for all choices and
+defaults.
 
-Declared output formats: png, jpg, webp, svg, penpot, pdf, pdf-cmyk, cmyk-tiff, pptx, html, md, txt, avif, tiff, mp4, webm, gif, apng, webp-anim, svgz, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
+## Key rules
 
-Required host APIs: none. Device capabilities: none.
-
-## Inputs
-
-| ID | Type | URL alias |
-| --- | --- | --- |
-| quote | longtext |  |
-| phrase | text |  |
-| layout | select |  |
-| name | text |  |
-| role | text |  |
-| headshot | asset |  |
-| headshotFraming | vector |  |
-| source | text |  |
-| publication | text |  |
-| date | text |  |
-| url | url |  |
-| style | select |  |
-| ground | select |  |
-| backdrop | asset |  |
-| backdropFraming | vector |  |
-| behind | select |  |
-| ornament | select |  |
-| brandLogo | boolean |  |
-| logoSize | select |  |
-| motion | select |  |
-
-Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
-
-Read [the declared examples](reference/examples.json) for reproducible starting inputs from this tool version.
-
-## Review
-
-Inspect the rendered result for clipping, readability and fidelity to the supplied content. Recheck the affected output after an edit. Return the editable source or link when the person will continue editing. Do not claim that validation proves visual quality.
-
-A skill supplies guidance only. The connection determines available operations and access. Confirm the tool and document identity before acting; preserve the open document's effective design system. Never infer live layer editing from this manifest.
+- `quote` is required. Use `phrase` to copy an exact (or case-insensitive)
+  substring of `quote` for emphasis; unmatched phrases highlight nothing.
+- Pick `layout`: `beside`, `centred` (British spelling), `type`, `glyph`,
+  `pull`, `citation`, `portrait`, or `marker`.
+- Pick `style` (`classic`, `sanctuary`, `swiss`, `editorial`, `contrast`,
+  `tinted`) and `ground` (`lead`, `ink`, `paper`; defaults to `lead`).
+- `brandLogo` defaults to `false` here (unlike `card` and `link-card`).
+- Clear `role: ""` (and `name` if unattributed) so sample defaults do not leak
+  onto historical or citation quotes.
+- Pair `motion: "sweep"` with `layout: "marker"` and a matching `phrase`;
+  otherwise `sweep` falls back to a plain block fade.
+- Still exports (`png`, `pdf`, `pdf-cmyk`, `cmyk-tiff`, `pptx`) always render
+  the finished card; animated formats (`mp4`, `webm`, `gif`, `apng`,
+  `webp-anim`, and SVG with motion) play the sequence.

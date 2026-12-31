@@ -16,7 +16,7 @@ import { readTextReportMessage } from '@lolly-tools/node-shell/text-report-trans
  */
 
 import {
-  createRuntime, parseUrlState, expandQuery, serializeHdr, assertSampleRequest, assertMotionRequest, sampleOutputFormat,
+  createRuntime, UNATTENDED_INIT_WAIT_MS, parseUrlState, expandQuery, serializeHdr, assertSampleRequest, assertMotionRequest, sampleOutputFormat,
   C2PA_FORMATS, embedC2pa, buildInputModel, serializeUrlState, parseProductionSpec,
   parseDimension, toPixels, canvasSizeOf, PENPOT_MIME,
   attributionCredits, checkAttributionReadback, verifyC2pa, describeIgnoredTokenChoice,
@@ -464,6 +464,11 @@ async function applyEmojiRequest(
   return warnings;
 }
 
+/** How long a render waits for a tool that asks for more time (engine 1.415). The hosted
+ *  function is stopped after 30 seconds (vercel.json), a repair may open the tool twice
+ *  and drawing the file comes after. */
+const INIT_WAIT_MS = process.env.VERCEL ? 10_000 : UNATTENDED_INIT_WAIT_MS;
+
 /**
  * Hydrate a tool into the render canvas, choose its emoji set and draw every
  * glyph from it.
@@ -482,6 +487,7 @@ async function mountAndDraw(
   canvasSize?: CanvasSize | null,
   communication?: string | null,
   member?: string | null,
+  initWaitMs?: number,
 ): Promise<{
   runtime: Awaited<ReturnType<typeof createRuntime>>;
   canvas: Element;
@@ -492,7 +498,7 @@ async function mountAndDraw(
   // The request's width and height are the canvas size the hooks lay out for (engine
   // 1.293), the same CSS pixels the CLI and the web app hand a tool for that size.
   const runtime = await createRuntime(tool, host, values as never, {
-    ...(tokenSelection ? { tokenSelection } : {}), ...(canvasSize ? { canvasSize } : {}), communication, member,
+    ...(tokenSelection ? { tokenSelection } : {}), ...(canvasSize ? { canvasSize } : {}), communication, member, ...(initWaitMs ? { initWaitMs } : {}),
   });
   const canvas = dom.window.document.getElementById('canvas');
   if (!canvas) throw new RenderError('render canvas missing');
@@ -689,8 +695,12 @@ async function renderTierA(
   communication?: string | null,
   member?: string | null,
 ): Promise<{ textReport?: ExportTextReport; bytes: Uint8Array; mime: string; ingredients: C2paSourceIngredient[]; drawn: DrawnHere; rights: RightsEvaluationV1; warnings: string[]; inputNotices: RenderNotices; productionInputs?: Record<string, string>; meta: ExportMeta | null; svgSized: boolean; resvg?: { facts: ResvgRouteFacts; placement: SvgPlacement } }> {
+  const admission = size.admit ? toolAdmission(await loadToolCached(toolId)) : undefined;
+  // A picture that may be handed to the browser tier opens the tool again there, so only a
+  // file drawn here for certain is worth the longer wait.
+  const patient = admission ? admission.browserFree : size.patient;
   return withHost(profile, async (dom, host, run) => {
-    const { runtime, canvas, warnings } = await mountAndDraw(dom, host, toolId, values, emoji, tokenSelection, size.canvas, communication, member);
+    const { runtime, canvas, warnings } = await mountAndDraw(dom, host, toolId, values, emoji, tokenSelection, size.canvas, communication, member, patient ? INIT_WAIT_MS : undefined);
     // The PNG route's admission (resvg-admission.ts), read off this DOM before the export
     // rewrites the root's size. A refusal known here spares the SVG export.
     let resvg: { facts: ResvgRouteFacts; placement: SvgPlacement } | undefined;
@@ -702,7 +712,7 @@ async function renderTierA(
         ? readLayout(canvas, root, aw, ah, tool.styles, tool.manifest.render)
         : { placement: { kind: 'fill' } as SvgPlacement, refusals: [] };
       const placement = layout.placement;
-      const early = [...routeRefusals({ tool: toolAdmission(tool), paged: !!tool.manifest.render.paged, canvasPixels: pixelWorkCount(dom.window.document, host.raster) > 0 }), ...layout.refusals];
+      const early = [...routeRefusals({ tool: admission!, paged: !!tool.manifest.render.paged, canvasPixels: pixelWorkCount(dom.window.document, host.raster) > 0 }), ...layout.refusals];
       if (early.length) throw new RenderError(new ResvgRefusedError(early).message);
       resvg = { facts: {}, placement };
     }
@@ -789,6 +799,8 @@ interface TierASize {
   /** This SVG feeds the resvg PNG: read what the admission needs (resvg-admission.ts),
    *  with the output size in pixels when the request gives both sides. */
   admit?: { width?: number; height?: number };
+  /** A tool that asks for more time may have the longer wait. */
+  patient?: boolean;
 }
 
 /** Pixel area of the PNG preview `lolly_render` attaches to an SVG answer. The
@@ -1429,7 +1441,7 @@ async function renderCandidate(toolId: string, query: string, o: RenderOpts = {}
     out = { ...(await toBrowser()), mime: mimeForFormat(deliveredFormat), tier: 'B' };
   } else if (TIER_A.has(exportFmt) && !floatScene) {
     try {
-      const r = await renderTierA(toolId, values, exportFmt, exportOpts(merged), profile, emoji, productionContract, st.tokenSelection, { canvas: canvasSize }, st.communication, st.member);
+      const r = await renderTierA(toolId, values, exportFmt, exportOpts(merged), profile, emoji, productionContract, st.tokenSelection, { canvas: canvasSize, patient: true }, st.communication, st.member);
       placed = r.ingredients;
       drawn = r.drawn;
       evaluation = r.rights;

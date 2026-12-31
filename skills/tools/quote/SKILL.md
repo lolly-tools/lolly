@@ -1,51 +1,43 @@
 ---
 name: lolly-quote
-description: "Operate the Lolly Sales Quote tool (quote) using its declared inputs and supported output formats."
+description: Build a branded sales quote with line items, quantities, unit prices, discount, tax and calculated totals using Sales Quote (quote).
 ---
 
-# Sales Quote
+# Sales Quote (quote)
 
-Tool ID: `quote`. Tool version: `1.3.0`. Engine range: `^1.358.0`.
+Use `quote` for customer proposals and cost estimates computed from a table of
+line items (item, quantity, unit price). Note the ID split: `quote` is **Sales
+Quote** (pricing math), whereas `quote-card` creates quotation tiles and pull
+quotes.
 
-A sales quote from a table of line items: each line's total, the subtotal, a discount, tax and the amount due, worked out as you type.
+Compare with sibling tools:
+- `quote-card` for speaker quotations, testimonials, pull quotes and citations.
+- `pricing-table` for side-by-side multi-tier plan comparisons and feature
+  matrices without subtotal/tax arithmetic.
+- `scorecard` for criteria scored with progress bars and an overall average.
+- `card` for social and video tiles across standard aspect ratios.
+- `brief` for narrative one-page Markdown memos.
 
-Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
+Read [the sales quote workflow](skill/workflow.md) for table parsing, formula
+rules, number formats, MCP/CLI/URL examples and verification checks. Read
+[the actual input definitions](reference/inputs.json) for all choices and
+defaults.
 
-Declared output formats: pdf, png, svg, jpeg, webp, svgz, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
+## Key rules
 
-Required host APIs: none. Device capabilities: none.
-
-## Inputs
-
-| ID | Type | URL alias |
-| --- | --- | --- |
-| lines | table | t |
-| heading | text |  |
-| customer | text |  |
-| number | text |  |
-| date | date |  |
-| validUntil | date |  |
-| currency | select |  |
-| discount | number |  |
-| tax | number |  |
-| taxLabel | text |  |
-| highlight | number |  |
-| notes | longtext |  |
-| style | select |  |
-| orientation | select |  |
-| accent | color |  |
-| background | color |  |
-| ink | color |  |
-| ground | select |  |
-| density | select |  |
-| layout | select |  |
-
-Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
-
-Read [the declared examples](reference/examples.json) for reproducible starting inputs from this tool version.
-
-## Review
-
-Inspect the rendered result for clipping, readability and fidelity to the supplied content. Recheck the affected output after an edit. Return the editable source or link when the person will continue editing. Do not claim that validation proves visual quality.
-
-A skill supplies guidance only. The connection determines available operations and access. Confirm the tool and document identity before acting; preserve the open document's effective design system. Never infer live layer editing from this manifest.
+- Supply line items in `lines` (URL alias `t`) as `{ "columns": [...],
+  "rows": [[...]] }`. Headings matching `Item`/`Product`/`Description`,
+  `Quantity`/`Qty`/`Units`/`Seats`, and `Unit price`/`Price`/`Rate` map
+  automatically; otherwise columns 0, 1, and 2 are used in that order.
+- Leave a unit price blank to mark a row `Priced later` (excluded from totals).
+  Put `?` in quantity to hold that line and all totals at an ellipsis until
+  finalized.
+- Pick `currency` (`EUR`, `USD`, `GBP`, `CHF`, `JPY`, `AUD`, `CAD`, `SEK`,
+  `INR`), plus optional `discount` (0 to 100), `tax` (0 to 100), and
+  `taxLabel` (default `VAT`). Tax applies after discount.
+- Set `highlight` (1-based line number, `0` for none) to call out one row.
+- Pick `style` (`classic`, `executive`, `sanctuary`, `editorial`, `signal`,
+  `minimal`), `orientation` (`landscape`, `portrait`, `wide`), `ground`
+  (`tint`, `lead`, `ink`, `surface`), `density`, and `layout` (`auto`, `page`,
+  `summary`).
+- Export formats are `pdf`, `png`, `svg`, `jpeg` (not `jpg`), and `webp`.

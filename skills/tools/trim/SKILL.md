@@ -1,44 +1,41 @@
 ---
 name: lolly-trim
-description: "Operate the Lolly Trim tool (trim) using its declared inputs and supported output formats."
+description: Cut, rotate, resize, mute, size-limit, extract audio from, or grab a GIF, poster frame or contact sheet from audio and video files on-device using Trim (trim).
 ---
 
-# Trim
+# Trim (trim)
 
-Tool ID: `trim`. Tool version: `1.1.1`. Engine range: `^1.0.0`.
+`trim` is an on-device audio/video editing utility (`privacy: "on-device"`,
+`category: "utility"`). After writing, the browser runtime re-opens the output
+and checks copied tracks, A/V sync, orientation, colour info and target file
+size.
 
-Cut, turn or shrink an audio or video clip, take a poster frame or contact sheet, mute it or extract its audio on your device.
+Compare with sibling tools:
+- `clean` for noise/hum/sibilance/click/echo repair, GTCRN speech denoising,
+  edge-silence trimming and LUFS loudness normalisation.
+- `screencap` for capturing live screen screenshots or recordings (up to 10 min)
+  before trimming.
+- `strip-data` / Verify for stripping metadata tags without changing video or
+  audio streams.
 
-Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
+Read [the trim workflow](skill/workflow.md) for MCP (`lolly_transform`), CLI
+(`--source=`), browser-tier requirement, cut modes and verification checks. Read
+[the actual input definitions](reference/inputs.json) for defaults and accepted
+extensions.
 
-Declared output formats: mp4, webm, gif, m4a, opus, wav, jpg, png, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
+## Key rules
 
-Required host APIs: none. Device capabilities: none.
-
-This is an on-device utility. File bytes require a separately permitted file route; a share link does not include local uploads.
-
-## Inputs
-
-| ID | Type | URL alias |
-| --- | --- | --- |
-| source | file |  |
-| make | select |  |
-| start | number |  |
-| end | number |  |
-| cut | select |  |
-| container | select |  |
-| mute | boolean |  |
-| audioOnly | select |  |
-| rotate | select |  |
-| shareSize | select |  |
-| maxMB | number |  |
-| frames | select |  |
-| imageFormat | select |  |
-
-Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
-
-## Review
-
-Inspect the rendered result for clipping, readability and fidelity to the supplied content. Recheck the affected output after an edit. Return the editable source or link when the person will continue editing. Do not claim that validation proves visual quality.
-
-A skill supplies guidance only. The connection determines available operations and access. Confirm the tool and document identity before acting; preserve the open document's effective design system. Never infer live layer editing from this manifest.
+- **Browser-tier required**: `host.media.trim` is absent in Node. CLI and MCP
+  escalate to the browser tier when available; otherwise they fail with a
+  "needs a browser with local media codecs" error.
+- Pass files via `lolly_transform` (`file`) or CLI `--source=<path>`. **Never
+  pass `--export=` or `--format=` on the CLI**; pick output via `--make=`,
+  `--container=`, `--audioOnly=` and `--imageFormat=`.
+- **`imageFormat` uses `"jpeg"`** (not `"jpg"`), while `render.formats` lists
+  `"jpg"`.
+- GIF output (`container: "gif"`) enforces a hard **15-second limit** (12 fps,
+  max 960 px long edge).
+- `make: "poster"` and `make: "sheet"` work on **video only**; `end: 0` means
+  the end of the file (and is ignored for `poster`).
+- Local cap is 1 GiB (`maxSize`); decoded MCP `lolly_transform` cap is
+  **24 MiB**.

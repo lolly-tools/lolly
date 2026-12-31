@@ -1,56 +1,44 @@
 ---
 name: lolly-card
-description: "Operate the Lolly Card tool (card) using its declared inputs and supported output formats."
+description: Create responsive social tiles, link previews, release notes, speaker highlights, quote tiles and video title cards using Card (card).
 ---
 
-# Card
+# Card (card)
 
-Tool ID: `card`. Tool version: `1.1.0`. Engine range: `^1.293.0`.
+Use `card` as the single responsive card tool across tall, square, wide and
+banner sizes in the active design system. Prefer `card` with `kind: "link"`
+over the deprecated `link-card` tool for all new link previews.
 
-One card tool for social tiles, editorial highlights, links and video titles in your design system, responsive across portrait, square, wide and banner sizes.
+Use sibling tools when a piece needs more structure or math:
+- `quote-card` for full editorial quotations, `phrase` marker highlights,
+  academic citation metadata, `backdrop` photos, animated text motion, or
+  `pdf-cmyk`/`pptx`/`md`/`txt` export.
+- `quote` (Sales Quote) for priced line-item proposals with subtotal, discount
+  and tax calculations.
+- `pricing-table` for multi-plan comparison matrices.
+- `scorecard` for criteria scored with progress bars and an overall average.
+- `brief` for multi-section one-page Markdown memos.
 
-Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
+Read [the card workflow](skill/workflow.md) for per-kind field visibility,
+MCP/CLI/URL examples and overflow rules. Read
+[the actual input definitions](reference/inputs.json) for all choices and
+defaults.
 
-Declared output formats: png, jpg, webp, svg, penpot, pdf, avif, tiff, mp4, webm, gif, html, svgz, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
+## Key rules
 
-Required host APIs: none. Device capabilities: none.
-
-## Inputs
-
-| ID | Type | URL alias |
-| --- | --- | --- |
-| kind | select |  |
-| size | select |  |
-| brandLogo | boolean |  |
-| logoSize | select |  |
-| eyebrow | text |  |
-| version | text |  |
-| chapterNumber | text |  |
-| url | url |  |
-| siteName | text |  |
-| heading | text |  |
-| subheading | text |  |
-| body | longtext |  |
-| sourceAuthor | text |  |
-| jobTitle | text |  |
-| cta | text |  |
-| image | asset |  |
-| imageFit | select |  |
-| imageFraming | vector |  |
-| style | select |  |
-| color | color |  |
-| background | color |  |
-| accent | color |  |
-| ground | select |  |
-| contentLayout | select |  |
-| ornament | select |  |
-
-Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
-
-Read [the declared examples](reference/examples.json) for reproducible starting inputs from this tool version.
-
-## Review
-
-Inspect the rendered result for clipping, readability and fidelity to the supplied content. Recheck the affected output after an edit. Return the editable source or link when the person will continue editing. Do not claim that validation proves visual quality.
-
-A skill supplies guidance only. The connection determines available operations and access. Confirm the tool and document identity before acting; preserve the open document's effective design system. Never infer live layer editing from this manifest.
+- Pick `kind`: `message`, `release`, `speaker`, `quote`, `link`, `title-card`,
+  `lower-third`, `chapter`, or `end-card`. Each kind shows only its own slots.
+- Pick `size`: `og-horizontal` (1200x630), `square` (1080x1080), `portrait`
+  (1080x1350), `story` (1080x1920), `twitter-summary` (1200x600), `hd-16x9`
+  (1920x1080), or `banner` (1500x500).
+- Pick `style` (`classic`, `sanctuary`, `editorial`, `contrast`, `framed`,
+  `tinted`), `ground` (`surface`, `tint`, `lead`, `ink`; defaults to `surface`),
+  and `contentLayout` (`auto`, `split`, `stack`, `text`).
+- `url` never fetches page metadata or thumbnails. Supply `heading`, `body`,
+  and `siteName` explicitly; leave `image` empty on `kind: "link"` for a
+  monogram panel.
+- Clear or override sample defaults (`version`, `chapterNumber`, `url`,
+  `siteName`, `sourceAuthor`, `jobTitle`, `cta`, `body`, `heading`) on any
+  kind that displays them.
+- `card` refuses export if copy cannot fit at the minimum pixel floor; shorten
+  text or pick a larger `size`.

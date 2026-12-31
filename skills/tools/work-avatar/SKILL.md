@@ -1,64 +1,39 @@
 ---
 name: lolly-work-avatar
-description: "Operate the Lolly Work Avatar tool (work-avatar) using its declared inputs and supported output formats."
+description: Create a round campaign profile photo with optional photo treatments and curved ring text using Work Avatar (work-avatar).
 ---
 
-# Work Avatar
+# Work Avatar (work-avatar)
 
-Tool ID: `work-avatar`. Tool version: `1.3.0`. Engine range: `^1.214.0`.
+Use `work-avatar` to build a square (`1200x1200`) circular profile avatar with
+a colour treatment and curved ring text outlined as real vector paths in the
+active design system's type.
 
-A round profile photo with a treatment and a ring of text - the campaign badge for LinkedIn, in your design system's colours and type.
+Read [the work-avatar workflow](skill/workflow.md) for ring styles, CLI flags,
+photo treatment controls, and social upload checks. Read
+[the actual input definitions](reference/inputs.json) for all choices and
+defaults.
 
-Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
+## When to use vs siblings
 
-Declared output formats: png, jpg, webp, avif, svg, pdf, svgz, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
+| Need | Tool to choose |
+| --- | --- |
+| Round headshot with a campaign ring, hashtag arc, or photo treatment | `work-avatar` |
+| Screenshot inside a browser, phone, or laptop frame | `frame` |
+| Multi-element speaker card or banner with extra logos and copy | `design` |
 
-Required host APIs: none. Device capabilities: none.
+## Key rules
 
-## Inputs
-
-| ID | Type | URL alias |
-| --- | --- | --- |
-| photo | asset |  |
-| imageFraming | vector |  |
-| photoSize | number |  |
-| photoBackdrop | select |  |
-| photoBg | color |  |
-| photoBg2 | color |  |
-| treatment | select |  |
-| treatmentAmount | number |  |
-| treatShadow | color |  |
-| treatHighlight | color |  |
-| tintColor | color |  |
-| ringStyle | select |  |
-| ringWidth | number |  |
-| ringOverlay | boolean |  |
-| ringRotate | number |  |
-| ringColor | color |  |
-| ringGradient | boolean |  |
-| ringColor2 | color |  |
-| ringSpread | number |  |
-| ringFade | number |  |
-| text | text |  |
-| uppercase | boolean |  |
-| textColor | color |  |
-| textSize | number |  |
-| textFont | select |  |
-| textWeight | select |  |
-| textItalic | boolean |  |
-| textTracking | number |  |
-| textSide | select |  |
-| textAnchor | select |  |
-| textPosition | number |  |
-| bgColor | color |  |
-| margin | number |  |
-
-Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
-
-Read [the declared examples](reference/examples.json) for reproducible starting inputs from this tool version.
-
-## Review
-
-Inspect the rendered result for clipping, readability and fidelity to the supplied content. Recheck the affected output after an edit. Return the editable source or link when the person will continue editing. Do not claim that validation proves visual quality.
-
-A skill supplies guidance only. The connection determines available operations and access. Confirm the tool and document identity before acting; preserve the open document's effective design system. Never infer live layer editing from this manifest.
+- On the CLI, pass **`--input.text=`** for ring text (`text` is listed in CLI
+  `VALUE_FLAGS`, though not in URL-mode `RESERVED`).
+- Keep `ringStyle` set to a visible style (`arc`, `half`, `full`, `double`,
+  `dashed`, or `pill`); `ringStyle: "none"` hides both the ring and the text.
+- Keep `transparentBg` off and set a solid `bgColor` for LinkedIn uploads,
+  because LinkedIn flattens transparency. Keep `margin` at `3`% or above so
+  circular platform crops do not clip the ring.
+- `text` is capped at **60 characters**. Heart symbols are drawn as vector
+  paths automatically; other emoji or missing glyphs switch to live `<textPath>`.
+- Local headshot uploads do not travel inside plain share links; send a share
+  link template so teammates can upload their own photo.
+- `ringFade` only feathers `arc` and `half` open rings (`full`, `double`,
+  `dashed`, and `pill` ignore fade).

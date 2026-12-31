@@ -2,20 +2,25 @@
   "version": 1,
   "toolId": "screencap",
   "toolVersion": "1.1.3",
-  "toolVersionRange": "1.1.3",
-  "skillRevision": "2",
-  "origin": "generated",
+  "toolVersionRange": "^1.1.3",
+  "skillRevision": "1.0.0",
+  "origin": "authored",
   "references": [
-    "reference/inputs.json"
+    "reference/inputs.json",
+    "skill/workflow.md"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "ed818c1c7c60b94ccf445558dbcda87dceaab0823ff15305e109f3ebd1bed27b",
-      "bytes": 1690
+      "sha256": "5368ff51f9ec84706475bb2b12fa6be67f09b762b9dcc82370b7f1e42d6978c7",
+      "bytes": 2061
     },
     "reference/inputs.json": {
       "sha256": "428c3bcbd23fa85152e9e4300c8f3a77bd8fbd05c518c87fecd2f4c228d5613f",
       "bytes": 1870
+    },
+    "skill/workflow.md": {
+      "sha256": "27c6171902ae3ac8d4194d8bb92840be5261eec6b7bde27a9c878d2f8d5c0cd6",
+      "bytes": 3429
     }
   }
 }

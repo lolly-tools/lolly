@@ -2,17 +2,18 @@
   "version": 1,
   "toolId": "darkroom",
   "toolVersion": "2.7.0",
-  "toolVersionRange": "2.7.0",
-  "skillRevision": "2",
-  "origin": "generated",
+  "toolVersionRange": "^2.7.0",
+  "skillRevision": "1.0.0",
+  "origin": "authored",
   "references": [
     "reference/inputs.json",
-    "reference/examples.json"
+    "reference/examples.json",
+    "skill/workflow.md"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "51e580f237bb05a936b7791e01ba88f7b1fbc201e52417819f108bf1a6870e11",
-      "bytes": 5101
+      "sha256": "b31ae813db1564331b878b4ef071ad5d967f8f27571438eae70e0eed1742cb9a",
+      "bytes": 2325
     },
     "reference/inputs.json": {
       "sha256": "727ba0a7e23711029710b4e97989ad0e65c7edf2830923114a5f5fbd012be7be",
@@ -21,6 +22,10 @@
     "reference/examples.json": {
       "sha256": "f9f31fe503e7c17584c1f134d003e1b82e98cd6fc75c396b8f5f909d33349147",
       "bytes": 680
+    },
+    "skill/workflow.md": {
+      "sha256": "404b779b12d0f2ff3ae29b8db8183f0ec3c8d0082c9c16e66a05f721c4f15944",
+      "bytes": 4965
     }
   }
 }

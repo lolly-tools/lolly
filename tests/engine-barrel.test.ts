@@ -742,7 +742,7 @@ const EXPECTED: readonly string[] = [
   'GroupWordsOpts',
   'HDR_DEFAULTS',
   'HDR_PQ_CICP',
-  'HOOK_BUDGET_MS',
+  'HOOK_BUDGET_MS', 'UNATTENDED_INIT_WAIT_MS', 'COMPOSED_INIT_WAIT_MS',
   'HdrBoostOptions',
   'HdrSettings',
   'HiddenTextFinding',
