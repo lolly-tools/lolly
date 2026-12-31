@@ -216125,6 +216125,21 @@ function applyElementTransform(el, t) {
   const transform2 = el.getAttribute?.("transform") || "";
   return transform2 ? matMul7(t, parseTransformList(transform2)) : t;
 }
+function nestedViewport(el, t, outerW, outerH) {
+  const placed2 = matMul7(t, { a: 1, b: 0, c: 0, d: 1, e: len(el.getAttribute("x") ?? void 0, outerW), f: len(el.getAttribute("y") ?? void 0, outerH) });
+  const box4 = (el.getAttribute("viewBox") || "").trim().split(/[\s,]+/).map(Number);
+  const [x = 0, y = 0, w = 0, h = 0] = box4;
+  if (box4.length !== 4 || !box4.every(Number.isFinite) || !(w > 0 && h > 0)) return placed2;
+  const width = len(el.getAttribute("width") ?? "100%", outerW);
+  const height = len(el.getAttribute("height") ?? "100%", outerH);
+  let sx = width / w;
+  let sy = height / h;
+  const fit3 = (el.getAttribute("preserveAspectRatio") || "xMidYMid meet").trim();
+  if (!/^none/i.test(fit3)) sx = sy = /slice/i.test(fit3) ? Math.max(sx, sy) : Math.min(sx, sy);
+  const alignX = /xMin/i.test(fit3) ? 0 : /xMax/i.test(fit3) ? 1 : 0.5;
+  const alignY = /YMin/i.test(fit3) ? 0 : /YMax/i.test(fit3) ? 1 : 0.5;
+  return matMul7(placed2, { a: sx, b: 0, c: 0, d: sy, e: (width - w * sx) * alignX - x * sx, f: (height - h * sy) * alignY - y * sy });
+}
 var scriptLabels = typeof Intl !== "undefined" && "DisplayNames" in Intl ? new Intl.DisplayNames(["en"], { type: "script" }) : null;
 function scriptWords(text15) {
   const codes = scriptsOf(text15);
@@ -216317,7 +216332,8 @@ async function svgDomToIr(svgEl, ctx = {}) {
         opacity: void 0
         // group opacity does not inherit as a property; applied per-leaf
       };
-      for (const child2 of el.children) await visit2(child2, et, inh);
+      const inner = tag3 === "svg" && el !== svgEl ? nestedViewport(el, et, vbW, vbH) : et;
+      for (const child2 of el.children) await visit2(child2, inner, inh);
       return;
     }
     const style = parseStyleAttr(el);

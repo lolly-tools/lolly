@@ -10,6 +10,7 @@ Moved verbatim from the comment block that used to live in `src/index.ts`.
 
 - PowerPoint slides can arrive with Morph. A slide transition may be `morph`, and a rectangle may carry a `name`; PowerPoint moves shapes with the same `!!` name from one slide to the next. Readers without Morph get a fade. Files that use neither come out byte for byte as before.
 - A PowerPoint text run may carry `spacingPt`, the space added after each character, and a text box may ask for `nowrap`.
+- EPS, EMF, WMF and DXF place a nested `<svg>` by its x, y, size, viewBox and preserveAspectRatio. A logo inside a layout used to land in the top left corner at its own size.
 
 ## 1.413.0
 
