@@ -26,12 +26,14 @@ function camera(o: { yaw: number; pitch: number; at: V; flip: boolean }) {
   return { R, U, D, m, see(q: V): V { const x = q[0] - C[0] * m, yy = q[1] - C[1], z = q[2] - C[2], d = x * D[0] + yy * D[1] + z * D[2], k = FAR / (FAR - d); return [(x * R[0] + yy * R[1] + z * R[2]) * k, (x * U[0] + yy * U[1] + z * U[2]) * k, d]; } };
 }
 
+const LIGHT = { key: [-0.55, 0.78, 0.62], k: 0.74, sky: 0.5, fill: 0.12, rim: 0.34, dark: 1, warm: [1.03, 1, 0.95] };
+
 function model(more: Partial<Record<keyof PoseModel, unknown>> = {}): Record<string, unknown> {
   return {
     key: 'k', at: [0, 6, 0], eye: FAR, flip: false,
     position: Float32Array.of(0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1), normal: new Int8Array(16).fill(64), color: new Uint8Array(16).fill(255), finish: new Uint8Array(16),
     index: Uint32Array.of(0, 1, 2, 0, 2, 3),
-    light: { key: [-0.55, 0.78, 0.62], k: 0.74, sky: 0.5, fill: 0.12, rim: 0.34, dark: 1, warm: [1.03, 1, 0.95] },
+    light: LIGHT,
     floor: { size: 2, x: -1, z: -1, width: 2, shade: new Uint8Array(4), ink: '#1b2036' },
     ...more,
   };
@@ -46,6 +48,13 @@ test('a good model comes back whole', () => {
   assert.equal(m.floor?.ink, '#1b2036');
   assert.equal(m.parts, undefined);
   assert.equal(poseModelOf(model({ floor: null }))?.floor, null);
+});
+
+test('a light set up by the tool keeps where its lamps stand, and one that says nothing gets the usual places', () => {
+  const own = { ...LIGHT, turned: true, strip: [-0.86, 0.35, -0.12], filler: [-0.9, 0.15, 0.5], behind: [-0.75, 0.5, -0.8] };
+  assert.deepEqual(poseModelOf(model({ light: own }))?.light, own);
+  assert.deepEqual(poseModelOf(model())?.light, LIGHT);
+  assert.deepEqual(poseModelOf(model({ light: { ...LIGHT, strip: null, moon: [1, 1, 1] } }))?.light, LIGHT);
 });
 
 test('a model that does not add up is refused', () => {
@@ -64,6 +73,7 @@ test('a model that does not add up is refused', () => {
     ['too many corners', model({ position: new Float32Array(200_001 * 3), normal: new Int8Array(200_001 * 4), color: new Uint8Array(200_001 * 4).fill(255), finish: new Uint8Array(200_001 * 4) })],
     ['no middle', model({ at: [0, 6] })], ['a camera in the middle', model({ eye: 0 })],
     ['no light', model({ light: null })], ['a lamp in no direction', model({ light: { key: [0, 0, 0], k: 1, sky: 1, fill: 1, rim: 1, dark: 1, warm: [1, 1, 1] } })],
+    ['a side lamp with half a place', model({ light: { ...LIGHT, strip: [1, 0] } })], ['a light behind in no direction', model({ light: { ...LIGHT, behind: [0, 0, 0] } })],
     ['a floor of the wrong size', model({ floor: { size: 3, x: 0, z: 0, width: 1, shade: new Uint8Array(4), ink: '#1b2036' } })],
     ['a floor with a strange ink', model({ floor: { size: 2, x: 0, z: 0, width: 1, shade: new Uint8Array(4), ink: 'red' } })],
     ['a part that is not listed', model({ color: new Uint8Array(16).fill(0) })],

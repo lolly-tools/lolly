@@ -82,6 +82,8 @@ export interface PoseLight {
   sharp?: number;
   /** A mirrored picture has its light mirrored as well. */
   turned?: boolean;
+  /** Where the long lamp in a shine, the even light from the side and the light behind come from, for a set-up of the tool's own: right, up and front. */
+  strip?: number[]; filler?: number[]; behind?: number[];
   /** For a tool whose folds are darker and whose skin colours the light in them. Without this the numbers of the first mascots serve. */
   skin?: PoseSkin;
 }
@@ -192,11 +194,17 @@ function partsOf(value: unknown): PosePart[] | null {
 
 function lightOf(value: unknown): PoseLight | null {
   if (typeof value !== 'object' || value === null) return null;
-  const { key, k, sky, fill, rim, dark, warm, sharp, turned, skin } = value as Partial<Record<keyof PoseLight, unknown>>;
+  const { key, k, sky, fill, rim, dark, warm, sharp, turned, strip, filler, behind, skin } = value as Partial<Record<keyof PoseLight, unknown>>;
   if (!numbers(key, 3) || !numbers(warm, 3) || !finite(k) || !finite(sky) || !finite(fill) || !finite(rim) || !finite(dark)) return null;
   const own = skin == null ? undefined : skinOf(skin);
   if (!(Math.hypot(...key) > 1e-6) || (sharp != null && !(finite(sharp) && sharp > 0)) || own === null) return null;
-  return { key, k, sky, fill, rim, dark, warm, ...(finite(sharp) ? { sharp } : {}), ...(turned === true ? { turned } : {}), ...(own ? { skin: own } : {}) };
+  const others: Partial<Pick<PoseLight, 'strip' | 'filler' | 'behind'>> = {};
+  for (const [name, from] of [['strip', strip], ['filler', filler], ['behind', behind]] as const) {
+    if (from == null) continue;
+    if (!numbers(from, 3) || !(Math.hypot(...from) > 1e-6)) return null;
+    others[name] = from;
+  }
+  return { key, k, sky, fill, rim, dark, warm, ...(finite(sharp) ? { sharp } : {}), ...(turned === true ? { turned } : {}), ...others, ...(own ? { skin: own } : {}) };
 }
 
 function skinOf(value: unknown): PoseSkin | null {
@@ -736,7 +744,7 @@ function chip(gl: WebGL2RenderingContext): Chip | null {
     gl.uniform3f(skin.at('u_eye'), at[0] + D[0] * m.eye, at[1] + D[1] * m.eye, at[2] + D[2] * m.eye);
     gl.uniform3fv(skin.at('u_ku'), ku); gl.uniform3fv(skin.at('u_kv'), kv); gl.uniform3fv(skin.at('u_key'), key);
     gl.uniform3fv(skin.at('u_lo'), lo); gl.uniform3fv(skin.at('u_span'), span);
-    gl.uniform3fv(skin.at('u_strip'), aim([0.86, 0.35, -0.12])); gl.uniform3fv(skin.at('u_fillAt'), aim([0.9, 0.15, 0.5])); gl.uniform3fv(skin.at('u_rimAt'), aim([0.75, 0.55, -0.75]));
+    gl.uniform3fv(skin.at('u_strip'), aim(L.strip ?? [0.86, 0.35, -0.12])); gl.uniform3fv(skin.at('u_fillAt'), aim(L.filler ?? [0.9, 0.15, 0.5])); gl.uniform3fv(skin.at('u_rimAt'), aim(L.behind ?? [0.75, 0.55, -0.75]));
     gl.uniform3fv(skin.at('u_warm'), L.warm); gl.uniform4f(skin.at('u_power'), L.k, L.sky, L.fill, L.rim);
     gl.uniform1i(skin.at('u_folds'), L.skin ? 1 : 0);
     if (L.skin) {
