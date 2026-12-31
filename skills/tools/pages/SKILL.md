@@ -1,48 +1,38 @@
 ---
 name: lolly-pages
-description: "Operate the Lolly Pages tool (pages) using its declared inputs and supported output formats."
+description: Reorder, rotate, extract, delete, merge or split PDF pages, turn images into a PDF, compress embedded PDF images, or place a visible signature on-device using Pages (pages).
 ---
 
-# Pages
+# Pages (pages)
 
-Tool ID: `pages`. Tool version: `1.2.4`. Engine range: `^1.0.0`.
+`pages` is the main on-device PDF utility (`privacy: "on-device"`,
+`isolate: true`). It handles page operations, image-to-PDF conversion, image
+compression (replacing `compress-pdf`) and visible signing.
 
-Reorder, rotate, extract, delete, merge or split PDF pages, compress or sign a PDF, or turn images into a PDF, on your device.
+Read [the Pages workflow](skill/workflow.md) for MCP, CLI, URL limits and
+verification checks. Read [the actual input definitions](reference/inputs.json)
+for defaults, conditional fields and limits.
 
-Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
+## Choose the right PDF tool
 
-Declared output formats: pdf, zip. The connected surface may support a subset; check its capabilities.
+| Need | Tool |
+| --- | --- |
+| Reorder, rotate, extract, delete, merge, split, images to PDF | `pages` |
+| Compress embedded images in a PDF | `pages` (`operation: "compress"`) |
+| Add a visible signature, initials, date, Credential or open lock | `pages` (`operation: "sign"`) |
+| Legacy standalone PDF compression links | `compress-pdf` (deprecated) |
+| Permanently black out sensitive content under verified bars | `redact` |
+| Strip metadata only, leaving pages and images untouched | `strip-data` / `lolly prepare` |
+| Author a new PDF document from content | `multi-page-pdf` / `doc-studio` |
 
-Required host APIs: none. Device capabilities: none.
+## Key rules
 
-This is an on-device utility. File bytes require a separately permitted file route; a share link does not include local uploads.
-
-## Inputs
-
-| ID | Type | URL alias |
-| --- | --- | --- |
-| source | file |  |
-| operation | select |  |
-| pages | text |  |
-| previewPage | number |  |
-| rotation | select |  |
-| imagePageSize | select |  |
-| imageMargin | number |  |
-| level | select |  |
-| grayscale | boolean |  |
-| signature | asset |  |
-| signatureInk | longtext |  |
-| signaturePage | number |  |
-| signaturePosition | vector |  |
-| initials | asset |  |
-| signatureDate | boolean |  |
-| seal | boolean |  |
-| lock | boolean |  |
-
-Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
-
-## Review
-
-Inspect the rendered result for clipping, readability and fidelity to the supplied content. Recheck the affected output after an edit. Return the editable source or link when the person will continue editing. Do not claim that validation proves visual quality.
-
-A skill supplies guidance only. The connection determines available operations and access. Confirm the tool and document identity before acting; preserve the open document's effective design system. Never infer live layer editing from this manifest.
+- Pass local files via `lolly_transform` (`file`) or CLI `--source=<path>`
+  (repeat `--source=` to merge multiple PDFs or images). Never pass `--export=`.
+- `compress` and `sign` operate **only on the first PDF** in `source`.
+- On `sign`, `seal: true` (default) and `lock: true` cannot be combined because
+  encryption invalidates the Content Credential; turn one off.
+- Saving a PDF again invalidates existing digital signatures inside the file
+  (except when `compress` produces no size saving and returns original bytes).
+- URL mode cannot carry PDF or image files, and passwords are never stored in
+  URLs or tool state.

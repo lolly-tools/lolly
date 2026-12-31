@@ -1,47 +1,42 @@
 ---
 name: lolly-battlecards
-description: "Operate the Lolly Battlecards tool (battlecards) using its declared inputs and supported output formats."
+description: Turn a table into one battlecard per row or n-up print sheets of shelf tickets, coupons and tiles with trim and crop marks using Battlecards (battlecards).
 ---
 
-# Battlecards
+# Battlecards (battlecards)
 
-Tool ID: `battlecards`. Tool version: `1.7.0`. Engine range: `^1.358.0`.
+Use `battlecards` to convert a single structured table (`data`, alias `t`) into
+one card per row (`kind: "battlecard"`) or physical-trim print cards
+(`kind: "ticket"`, `"coupon"`, or `"tile"`), either single per page or laid out
+n-up on a print sheet with gutter and crop marks.
 
-Turn any table into battlecards, tickets, coupons or tiles - one card per row or n-up on a print sheet with trim and crop marks.
+Choose a sibling tool when the source differs:
 
-Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
+- `print-sheet` lays out finished **images or live Lolly tool links** across
+  multiple pages with crosshair, dashed or frame cut marks.
+- `card` builds one social tile, OG image, quote, speaker or video title card
+  from fixed text fields instead of table rows.
 
-Declared output formats: pdf, svg, penpot, pdf-cmyk, emf, png, webp, avif, jpeg, tiff, cmyk-tiff, svgz, wmf, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
+Read [the battlecards workflow](skill/workflow.md) for table parsing rules,
+n-up fit limits and MCP/CLI/URL examples. Read
+[the actual input definitions](reference/inputs.json) for choices and defaults.
 
-Required host APIs: none. Device capabilities: none.
+## Key rules
 
-## Inputs
-
-| ID | Type | URL alias |
-| --- | --- | --- |
-| kind | select |  |
-| title | text |  |
-| data | table | t |
-| footer | text |  |
-| cardSize | select |  |
-| sheetSize | select |  |
-| gutterMm | number |  |
-| cropMarks | boolean |  |
-| style | select |  |
-| ground | select |  |
-| accent | color |  |
-| bg | color |  |
-| ink | color |  |
-| orientation | select |  |
-| layout | select |  |
-| density | select |  |
-
-Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
-
-Read [the declared examples](reference/examples.json) for reproducible starting inputs from this tool version.
-
-## Review
-
-Inspect the rendered result for clipping, readability and fidelity to the supplied content. Recheck the affected output after an edit. Return the editable source or link when the person will continue editing. Do not claim that validation proves visual quality.
-
-A skill supplies guidance only. The connection determines available operations and access. Confirm the tool and document identity before acting; preserve the open document's effective design system. Never infer live layer editing from this manifest.
+- Put rows in `data` (`urlKey`: `t`) as `{ "columns": [...], "rows": [[...]] }`.
+  Column 0 becomes the card title; remaining non-empty columns become fields.
+- Set `kind` explicitly: `battlecard` (default), `ticket`, `coupon`, or `tile`.
+  The `Sheet` section (`cardSize`, `sheetSize`, `gutterMm`, `cropMarks`) only
+  applies to `ticket`, `coupon`, and `tile`.
+- Check n-up physical fit before exporting: `coupon-dl` (210 x 99 mm) and
+  `wristband` (254 x 25.4 mm) exceed the printable width of `a4-nup` and
+  `letter-nup`; pair them with `a4-land-nup` or `a3-nup`.
+- Treat `sheetSize: "single"` and n-up sheets as different render modes:
+  `single` paginates every row with Markdown and the optional `Icon` column,
+  while n-up sheets render one plain-text sheet capped at `cols * rows` cards.
+- Pick `style` (`classic`, `executive`, `sanctuary`, `tactical`, `bold`,
+  `editorial`), `ground` (`tint`, `lead`, `ink`, `surface`), `layout` (`auto`,
+  `grid`, `stack`, `editorial`), and `density` (`auto`, `compact`,
+  `comfortable`, `spacious`).
+- Export `pdf` or `pdf-cmyk` for print, `svg` or `penpot` for vector editing,
+  and `png`, `webp`, `avif`, `jpeg`, `tiff`, `cmyk-tiff` or `emf` for decks.

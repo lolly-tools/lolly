@@ -1,33 +1,37 @@
 ---
 name: lolly-strip-data
-description: "Operate the Lolly Strip Hidden Data tool (strip-data) using its declared inputs and supported output formats."
+description: Strip hidden metadata from JPEG, PNG, SVG, PDF and supported audio files, or inspect Office files on-device using Strip Hidden Data (strip-data), now folded into Verify.
 ---
 
-# Strip Hidden Data
+# Strip Hidden Data (strip-data)
 
-Tool ID: `strip-data`. Tool version: `1.5.3`. Engine range: `^1.264.0`.
+`strip-data` is **deprecated** (`listed: false`) and folded into **Verify**
+(`/#/verify`) in the web app. The tool ID remains available for CLI scripts and
+MCP `lolly_transform`.
 
-Remove metadata from images, audio and PDFs, and selected DOCX properties, and inspect other Office hidden content, on your device.
+Read [the Strip Hidden Data workflow](skill/workflow.md) for format rules,
+Office limits, CLI/MCP examples and verification checks. Read
+[the actual input definitions](reference/inputs.json) for defaults and accepted
+extensions.
 
-Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
+## Choose the right privacy tool
 
-Declared output formats: jpg, png, svg, penpot, pdf, svgz, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
+| Need | Tool |
+| --- | --- |
+| Remove metadata from images, SVG, PDF or audio (CLI/MCP) | `strip-data` (or `/#/verify` in web app) |
+| Scrub text/JSON/YAML/HAR/ZIP or remove DOCX properties by CLI | `lolly prepare` |
+| Permanently black out words, faces or regions in image/SVG/PDF | `redact` (`lolly_redact`) |
+| Reorder, compress or sign PDF pages | `pages` |
 
-Required host APIs: none. Device capabilities: none.
+## Key rules
 
-This is an on-device utility. File bytes require a separately permitted file route; a share link does not include local uploads.
-
-## Inputs
-
-| ID | Type | URL alias |
-| --- | --- | --- |
-| source | file |  |
-| properties | blocks |  |
-
-Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
-
-## Review
-
-Inspect the rendered result for clipping, readability and fidelity to the supplied content. Recheck the affected output after an edit. Return the editable source or link when the person will continue editing. Do not claim that validation proves visual quality.
-
-A skill supplies guidance only. The connection determines available operations and access. Confirm the tool and document identity before acting; preserve the open document's effective design system. Never infer live layer editing from this manifest.
+- Pass files via `lolly_transform` (`file`) or CLI `--source=<path>` (supports
+  stdin `--source=-`). Never pass `--export=` on the CLI.
+- Image pixels (JPEG/PNG), SVG painting tags and audio streams stay unchanged;
+  only metadata segments/chunks/tags are removed, followed by a residual check.
+- PDF cleaning removes document info and XMP packets only: **attachments, form
+  values and scripts remain**, and re-saving invalidates digital signatures.
+- Only supported `.docx` files allow selected property removal, and only from
+  a live inspection; all other Office files are inspect-only. Prefer
+  `lolly prepare report.docx --strip-hidden-data` on the CLI.
+- URL mode cannot carry local files. Invisible watermarks are unaffected.

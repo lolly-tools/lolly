@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "toolId": "wordmark",
+  "toolVersionRange": "^1.1.0",
+  "skillRevision": "1.0.0",
+  "references": ["skill/workflow.md"]
+}

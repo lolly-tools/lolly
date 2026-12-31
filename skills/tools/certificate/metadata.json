@@ -2,17 +2,18 @@
   "version": 1,
   "toolId": "certificate",
   "toolVersion": "1.3.0",
-  "toolVersionRange": "1.3.0",
-  "skillRevision": "2",
-  "origin": "generated",
+  "toolVersionRange": "^1.3.0",
+  "skillRevision": "1.0.0",
+  "origin": "authored",
   "references": [
     "reference/inputs.json",
-    "reference/examples.json"
+    "reference/examples.json",
+    "skill/workflow.md"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "58aab73fa68162f7d55c939266f63a514c86ebdb8839f6a62c518b4e92a46d9b",
-      "bytes": 2243
+      "sha256": "9eb781017febc7e285e41cf459bfc05377fb6231184fccfa1be7453f8e82a3bc",
+      "bytes": 1915
     },
     "reference/inputs.json": {
       "sha256": "f36d2860acdfbe8064cff69fba4a4abce24ba07d461319456827218065b58425",
@@ -21,6 +22,10 @@
     "reference/examples.json": {
       "sha256": "c1dab2736dd4b52e9dd8bd6592a7ad9d5aecbd1248c4653b8da1f6a3ecb72842",
       "bytes": 3448
+    },
+    "skill/workflow.md": {
+      "sha256": "c685be4d6acc3ccf778d61e00f80688c046eb5815fa47dbb636bcafb7b7683f1",
+      "bytes": 4379
     }
   }
 }

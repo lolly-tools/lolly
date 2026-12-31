@@ -1,47 +1,44 @@
 ---
 name: lolly-pricing-table
-description: "Operate the Lolly Pricing tool (pricing-table) using its declared inputs and supported output formats."
+description: Build branded multi-tier pricing sheets and feature comparison matrices with ticks, crosses, buttons and a featured plan using Pricing (pricing-table).
 ---
 
-# Pricing
+# Pricing (pricing-table)
 
-Tool ID: `pricing-table`. Tool version: `1.4.0`. Engine range: `^1.358.0`.
+Use `pricing-table` to compare plans, editions, or products across columns with
+ticks, crosses, text values, optional call-to-action buttons/links, and one
+highlighted plan.
 
-Plans as columns, features as rows, ticks and crosses, and one plan picked out as the recommended one.
+Compare with sibling tools:
+- `quote` (Sales Quote) for customer-specific line-item estimates with subtotal,
+  discount and tax calculations.
+- `scorecard` for criteria scored against a numeric scale with progress bars.
+- `card` for single promo or announcement tiles.
+- `quote-card` for quotation graphics and citations.
+- `brief` for narrative one-page Markdown memos.
 
-Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
+Read [the pricing-table workflow](skill/workflow.md) for table grammar, named
+rows, cell markers, MCP/CLI/URL examples and overflow rules. Read
+[the actual input definitions](reference/inputs.json) for all choices and
+defaults.
 
-Declared output formats: png, svg, penpot, pdf, csv, json, jpg, webp, avif, mp4, webm, gif, html, svgz, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
+## Key rules
 
-Required host APIs: none. Device capabilities: none.
-
-## Inputs
-
-| ID | Type | URL alias |
-| --- | --- | --- |
-| kind | select |  |
-| data | table | t |
-| heading | text |  |
-| subheading | text |  |
-| billingNote | text |  |
-| cta | text |  |
-| footnote | text |  |
-| highlight | number |  |
-| highlightLabel | text |  |
-| background | color |  |
-| accent | color |  |
-| layout | select |  |
-| visualStyle | select |  |
-| ground | select |  |
-| density | select |  |
-| motion | select |  |
-
-Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
-
-Read [the declared examples](reference/examples.json) for reproducible starting inputs from this tool version.
-
-## Review
-
-Inspect the rendered result for clipping, readability and fidelity to the supplied content. Recheck the affected output after an edit. Return the editable source or link when the person will continue editing. Do not claim that validation proves visual quality.
-
-A skill supplies guidance only. The connection determines available operations and access. Confirm the tool and document identity before acting; preserve the open document's effective design system. Never infer live layer editing from this manifest.
+- Put plans and features in `data` (URL alias `t`) as `{ "columns": [...],
+  "rows": [[...]] }`. Column 0 holds feature names; columns 1..n are plans.
+- Set `kind`: `plans` (default; row 0 of `rows` is the price line) or
+  `comparison` (all rows are feature rows).
+- Named rows (case-insensitive first cell, first match wins): `Tagline` /
+  `Subtitle`, `Button` / `CTA` / `Action`, and `Link` / `Links` / `URL` /
+  `Href`. Once a `Button` row exists, an empty cell hides the button for that
+  plan rather than falling back to global `cta`.
+- Cell grammar: `yes`, `y`, `true`, `check`, `tick`, `included` (or check
+  glyphs) draw ticks; `no`, `n`, `false`, `x`, `cross`, hyphen, en dash, em
+  dash (or cross glyphs) draw crosses; leading `> `, `< `, `^ `, or `v ` render
+  arrow glyphs.
+- Use `visualStyle` (`classic`, `sanctuary`, `editorial`, `contrast`) rather
+  than `style`, and omit `ink` (text color derives automatically from
+  `background`).
+- `highlight` counts plan columns from `1` (`0` = none, max `8`).
+- `pricing-table` refuses export if plan columns drop below 120 px on
+  non-tall canvases; widen the canvas, drop columns, or switch to a tall ratio.

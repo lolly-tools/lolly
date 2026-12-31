@@ -2,17 +2,18 @@
   "version": 1,
   "toolId": "logo-wall",
   "toolVersion": "1.13.0",
-  "toolVersionRange": "1.13.0",
-  "skillRevision": "2",
-  "origin": "generated",
+  "toolVersionRange": "^1.13.0",
+  "skillRevision": "1.0.0",
+  "origin": "authored",
   "references": [
     "reference/inputs.json",
-    "reference/examples.json"
+    "reference/examples.json",
+    "skill/workflow.md"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "fe491090dc6b24f43f27eebf257aa0ffdd110b8c8b2f04c64d50d9f100c03bd7",
-      "bytes": 2366
+      "sha256": "9a3699cbd9f0f3c62fad0d2e31866d86d60d8e7d7e4625cc2695e35e1e44f629",
+      "bytes": 2050
     },
     "reference/inputs.json": {
       "sha256": "efc41bd61bd357841330759466aaa1959bd2e1da88222717934cabc4acaab326",
@@ -21,6 +22,10 @@
     "reference/examples.json": {
       "sha256": "c6bb76accb26cda80499fcf36c87269534785b21bfb260a3df43a204560f7a05",
       "bytes": 8565
+    },
+    "skill/workflow.md": {
+      "sha256": "8b267fe17084219082cd75a1bb879b38820039d81d7a63ec9f1d0b88353a7b3a",
+      "bytes": 4709
     }
   }
 }

@@ -2,17 +2,18 @@
   "version": 1,
   "toolId": "frame",
   "toolVersion": "1.2.0",
-  "toolVersionRange": "1.2.0",
-  "skillRevision": "2",
-  "origin": "generated",
+  "toolVersionRange": "^1.2.0",
+  "skillRevision": "1.0.0",
+  "origin": "authored",
   "references": [
     "reference/inputs.json",
-    "reference/examples.json"
+    "reference/examples.json",
+    "skill/workflow.md"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "d7ad813332814c113e7ec9ec9dee01fc8d1ee534339583937f921acaf7975013",
-      "bytes": 1927
+      "sha256": "e78f6183a8d7974ec23418eafd65622a24b03a4532784b78d379130d454dc473",
+      "bytes": 1661
     },
     "reference/inputs.json": {
       "sha256": "d8ac483f2cf4a2643f862938d6d804dccfd77f782b94192ab912637d0f1cea95",
@@ -21,6 +22,10 @@
     "reference/examples.json": {
       "sha256": "b4d6a15154ffd7b9ff5694155a14250e3f43ff7f2c47b701da5ea1c83e86c26e",
       "bytes": 2078
+    },
+    "skill/workflow.md": {
+      "sha256": "5522b049bd06aa1deb021bc3ea90d6276a8e93abd60b5fba2f5450f7804e6cec",
+      "bytes": 3107
     }
   }
 }

@@ -2,17 +2,18 @@
   "version": 1,
   "toolId": "asset-export",
   "toolVersion": "1.2.0",
-  "toolVersionRange": "1.2.0",
-  "skillRevision": "2",
-  "origin": "generated",
+  "toolVersionRange": "^1.2.0",
+  "skillRevision": "1.0.0",
+  "origin": "authored",
   "references": [
     "reference/inputs.json",
-    "reference/examples.json"
+    "reference/examples.json",
+    "skill/workflow.md"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "d8edf502d1b1bb09c1b9c4c7935db10e022f1e4a2eaef01e2d9f014c958ae5d9",
-      "bytes": 1821
+      "sha256": "f366c5220a0bf9eea79e5696b15aa06dc8f25506f304bf0de5c2ed1b9a7b53eb",
+      "bytes": 1877
     },
     "reference/inputs.json": {
       "sha256": "ae3523684b77b7850b26933e94b4d945854bee2f17e6271e291bdf1e9f42189a",
@@ -21,6 +22,10 @@
     "reference/examples.json": {
       "sha256": "42df84aa57cc855dfb8fa48808b17c66c3fcb4e7fcd050b49a100d2c059d2fb1",
       "bytes": 757
+    },
+    "skill/workflow.md": {
+      "sha256": "61ee62dfae17535343c78d0291c2b52191732413e3d16265a21cbcc9d872d635",
+      "bytes": 3491
     }
   }
 }

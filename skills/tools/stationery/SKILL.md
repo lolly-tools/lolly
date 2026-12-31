@@ -1,51 +1,40 @@
 ---
 name: lolly-stationery
-description: "Operate the Lolly Stationery tool (stationery) using its declared inputs and supported output formats."
+description: Create print-trimmed business cards, A4 letterhead, DL compliments slips, name badges and 600x180 email signature blocks using Stationery (stationery).
 ---
 
-# Stationery
+# Stationery (stationery)
 
-Tool ID: `stationery`. Tool version: `1.3.0`. Engine range: `^1.358.0`.
+Use `stationery` for matching brand identity pieces sized to real print trims
+(`business-card-front`, `business-card-back`, `letterhead`, `comp-slip`,
+`name-badge`) plus a `600 x 180 px` `email-signature` graphic.
 
-Business cards, letterhead and compliments slips from the design system, each piece sized to its real print trim, ready as a print PDF.
+Choose a sibling tool when the job differs:
 
-Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
+- `print-sheet` lays finished cards or name badges n-up onto A4, Letter or A3
+  sheets with cut marks.
+- `signature` draws a handwritten signature image (SVG/PNG on transparency),
+  not a contact email signature block.
+- `certificate` produces completion, award and appreciation certificates.
 
-Declared output formats: pdf, pdf-cmyk, svg, penpot, png, jpg, webp, tiff, cmyk-tiff, svgz, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
+Read [the stationery workflow](skill/workflow.md) for field visibility per
+piece, trim fit limits and MCP/CLI/URL examples. Read
+[the actual input definitions](reference/inputs.json) for choices and defaults.
 
-Required host APIs: none. Device capabilities: none.
+## Key rules
 
-## Inputs
-
-| ID | Type | URL alias |
-| --- | --- | --- |
-| brandLogo | boolean |  |
-| piece | select |  |
-| firstname | text |  |
-| lastname | text |  |
-| jobTitle | text |  |
-| email | text |  |
-| phone | text |  |
-| company | text |  |
-| url | url |  |
-| address | text |  |
-| tagline | text |  |
-| body | longtext |  |
-| color | color |  |
-| background | color |  |
-| accent | color |  |
-| ground | select |  |
-| density | select |  |
-| style | select |  |
-| edgeStyle | select |  |
-| layout | select |  |
-
-Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
-
-Read [the declared examples](reference/examples.json) for reproducible starting inputs from this tool version.
-
-## Review
-
-Inspect the rendered result for clipping, readability and fidelity to the supplied content. Recheck the affected output after an edit. Return the editable source or link when the person will continue editing. Do not claim that validation proves visual quality.
-
-A skill supplies guidance only. The connection determines available operations and access. Confirm the tool and document identity before acting; preserve the open document's effective design system. Never infer live layer editing from this manifest.
+- Always set `piece` explicitly: `business-card-front` (85 x 55 mm),
+  `business-card-back` (85 x 55 mm), `letterhead` (A4, 210 x 297 mm),
+  `comp-slip` (DL, 210 x 99 mm), `name-badge` (90 x 60 mm), or
+  `email-signature` (600 x 180 px).
+- Check which copy fields print on each piece: `body` (Markdown) prints only on
+  `letterhead`, `tagline` prints only on `business-card-back` and `comp-slip`,
+  and `address` appears on `letterhead`, `comp-slip`, and `email-signature`
+  (not `business-card-front`).
+- Keep names concise on `name-badge` and `email-signature`: `hooks.js` refuses
+  export when the full name cannot fit on one line at `12 px` minimum.
+- Use `ground: "piece"` (default) so `business-card-back` uses `lead` and all
+  other pieces use `tint`, or force `tint`, `lead`, `ink`, or `surface`.
+- Pair `style` (`classic`, `sanctuary`, `swiss`, `editorial`, `bold`,
+  `minimal`), `edgeStyle` (`brand`, `sharp`, `hairline`, `accent`, `none`), and
+  `layout` (`classic`, `stack`, `side`).

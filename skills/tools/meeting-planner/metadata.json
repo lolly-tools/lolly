@@ -2,20 +2,25 @@
   "version": 1,
   "toolId": "meeting-planner",
   "toolVersion": "1.3.3",
-  "toolVersionRange": "1.3.3",
-  "skillRevision": "2",
-  "origin": "generated",
+  "toolVersionRange": "^1.3.3",
+  "skillRevision": "1.0.0",
+  "origin": "authored",
   "references": [
-    "reference/inputs.json"
+    "reference/inputs.json",
+    "skill/workflow.md"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "71c7fcb8e7468238dd5413d254cbcc94948069c5f31d1eb4f5b6b2e4fd5d191b",
-      "bytes": 2097
+      "sha256": "12b247b6e91cb8f75a27d983a9eef38e231745fce863bbde4f17c783fb6e1b94",
+      "bytes": 1883
     },
     "reference/inputs.json": {
       "sha256": "ba8704b1fe631c06d35a7b940d6bef96e7ea2618bf3cd2d4d826ade09f383bec",
       "bytes": 5700
+    },
+    "skill/workflow.md": {
+      "sha256": "d8a0648b059fd8e0c8df71ee97bf582c0d01f6d720ed8e9ad72b3deb21052c5c",
+      "bytes": 4070
     }
   }
 }

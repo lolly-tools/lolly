@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "toolId": "snippet",
+  "toolVersionRange": "^1.7.1",
+  "skillRevision": "1.0.0",
+  "references": ["skill/workflow.md"]
+}

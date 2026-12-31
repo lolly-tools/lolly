@@ -1,46 +1,45 @@
 ---
 name: lolly-scorecard
-description: "Operate the Lolly Scorecard tool (scorecard) using its declared inputs and supported output formats."
+description: Score deals, vendors, audits or launch readiness against criteria with bars, verdicts, Markdown evidence and an overall score using Scorecard (scorecard).
 ---
 
-# Scorecard
+# Scorecard (scorecard)
 
-Tool ID: `scorecard`. Tool version: `1.3.0`. Engine range: `^1.358.0`.
+Use `scorecard` to evaluate an opportunity, vendor shortlist, audit, or launch
+gate against up to 16 weighted-free criteria, each with a visual bar, a verdict
+label (`Strong`, `Mixed`, `Risk`, or `Open`), optional Markdown evidence, and
+an averaged overall score.
 
-Score a deal, a vendor or a plan against your criteria: each with a bar, a score and the evidence, and an overall score.
+Compare with sibling tools:
+- `pricing-table` for side-by-side plan and feature matrices.
+- `quote` (Sales Quote) for priced line-item proposals with arithmetic totals.
+- `card` for single social or video tiles.
+- `quote-card` for quotation graphics and citations.
+- `brief` for narrative one-page Markdown memos without score bars.
 
-Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
+Read [the scorecard workflow](skill/workflow.md) for score parsing rules,
+column matching, verdict bands, MCP/CLI/URL examples and limits. Read
+[the actual input definitions](reference/inputs.json) for all choices and
+defaults.
 
-Declared output formats: png, svg, pdf, jpeg, webp, mp4, webm, gif, html, svgz, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
+## Key rules
 
-Required host APIs: none. Device capabilities: none.
-
-## Inputs
-
-| ID | Type | URL alias |
-| --- | --- | --- |
-| criteria | table | t |
-| heading | text |  |
-| subheading | text |  |
-| scale | select |  |
-| barStyle | select |  |
-| overall | boolean |  |
-| style | select |  |
-| orientation | select |  |
-| accent | color |  |
-| background | color |  |
-| ink | color |  |
-| ground | select |  |
-| density | select |  |
-| layout | select |  |
-| motion | select |  |
-
-Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
-
-Read [the declared examples](reference/examples.json) for reproducible starting inputs from this tool version.
-
-## Review
-
-Inspect the rendered result for clipping, readability and fidelity to the supplied content. Recheck the affected output after an edit. Return the editable source or link when the person will continue editing. Do not claim that validation proves visual quality.
-
-A skill supplies guidance only. The connection determines available operations and access. Confirm the tool and document identity before acting; preserve the open document's effective design system. Never infer live layer editing from this manifest.
+- Supply rows in `criteria` (URL alias `t`) as `{ "columns": [...],
+  "rows": [[...]] }`. Headings matching `Criterion`/`Name`/`Item`/`Area`,
+  `Score`/`Rating`/`Value`/`Grade`/`Confidence`/`%`, and
+  `Evidence`/`Notes`/`Why`/`Comment`/`Detail` map automatically; otherwise
+  columns 0, 1, and 2 are used.
+- Keep non-empty criteria to **16 rows maximum**; rows beyond 16 are silently
+  dropped by `hooks.js`.
+- Pick `scale` as a string: `"1"` (default, 0 to 1), `"5"`, `"10"`, or `"100"`.
+  Fractions (`4/5`) and percents (`80%`) parse independently of `scale`.
+- Leave a score blank for unknown items (`Not yet` / `Open`), which are
+  excluded from the overall average while still counted in `X of Y scored`.
+- Evidence cells render safe Markdown (`**bold**`, `*italic*`, links).
+- Pick `barStyle` (`solid`, `segmented`, `outline`, `pill`), `style`
+  (`classic`, `executive`, `sanctuary`, `signal`, `editorial`, `minimal`),
+  `orientation` (`landscape`, `portrait`, `wide`), `ground` (`tint`, `lead`,
+  `ink`, `surface`), `density`, `layout` (`auto`, `columns`, `list`, `tiles`),
+  and `motion` (`none`, `fade`, `rise`).
+- Export formats: `png`, `svg`, `pdf`, `jpeg` (not `jpg`), `webp`, `mp4`,
+  `webm`, `gif`, `html`.
