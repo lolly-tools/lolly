@@ -12,8 +12,26 @@
  * A notice inside a folded section marks the section head with a dot. The fold
  * is the user's and is left as it stands.
  */
+import type { InputModelItem } from '../../../../engine/src/inputs.ts';
+import { escape } from '../utils.ts';
 import { announce } from '../a11y.ts';
 import { t } from '../i18n.ts';
+
+type NoticeInput = Pick<InputModelItem, 'id' | 'notice' | 'framingFor' | 'fields'> & { control?: InputModelItem['control'] };
+
+/** The static description belongs between label and control. Keep an authored
+ * disclosure ahead of any default hint. The policy line is already escaped by t().
+ * linkHelpDescriptions exposes the description separately from the label. */
+export function inputNoticeHtml(input: NoticeInput, policyNote = ''): string {
+  const zoom = input.framingFor && input.control === 'vector'
+    ? input.fields?.find(f => f.id === 'zoom') : undefined;
+  const hint = zoom?.min === 100 && zoom.max !== undefined && zoom.max > 100
+    ? t('100% fits the frame. Zoom up to {max}%.', { max: zoom.max }) : '';
+  const text = [input.notice ? escape(input.notice) : hint, policyNote].filter(Boolean).join(' ');
+  return text
+    ? `<span class="input-notice" id="inotice-${escape(input.id)}" aria-hidden="true">${text}</span>`
+    : '';
+}
 
 interface Notice { tone: 'info' | 'warning' | 'error'; text: string }
 type Notices = Readonly<Record<string, Notice>>;

@@ -43,6 +43,7 @@ import { readTableCells, tablePasteHandler, wireTableNavigation, wireTableRowMov
 import { inputTableValue, inheritTableSources, tableInputValue, parseInputTable } from './block-table.ts';
 import { createToolRuntime as createRuntime } from '../lib/mount-runtime.ts';
 import { escape } from '../utils.ts';
+import { inputNoticeHtml } from './input-notices.ts';
 import { t } from '../i18n.ts';
 import { mountModal } from '../components/modal.ts';
 import { announce } from '../a11y.ts';
@@ -658,21 +659,7 @@ export function renderInputs(
         ? `<button type="button" class="input-data-src" data-data-source="${escape(input.id)}" aria-label="${t('Add data')}">${icon('filePlus', { size: 13, strokeWidth: 2 })} ${t('Add')}</button>`
         : '';
     const label = `<span class="input-label">${labelText}${lockChip}${ht ? ht.button : ''}${dataSrcBtn}</span>`;
-    // Always-visible fine print between label and control - the consent-gate
-    // disclosure slot (unlike help, which hides behind the info button).
-    // aria-hidden keeps it out of the wrapping <label>'s accessible NAME;
-    // linkHelpDescriptions points the control's aria-describedby at it, so
-    // assistive tech reads it as a description instead.
-    const zoom = input.framingFor && input.control === 'vector'
-      ? input.fields?.find(f => f.id === 'zoom') : undefined;
-    const zoomHint = zoom?.min === 100 && zoom.max !== undefined && zoom.max > 100
-      ? t('100% fits the frame. Zoom up to {max}%.', { max: zoom.max }) : '';
-    const noticeText = [input.notice ? escape(input.notice) : zoomHint, policyNote]
-      .filter(Boolean)
-      .join(' ');
-    const notice = noticeText
-      ? `<span class="input-notice" id="inotice-${escape(input.id)}" aria-hidden="true">${noticeText}</span>`
-      : '';
+    const notice = inputNoticeHtml(input, policyNote);
     // A locked input displays the policy VALUE (when one is given) in place of the
     // model's stored value - a render-only substitution, so the model is untouched.
     const renderInput: InputModelItem =

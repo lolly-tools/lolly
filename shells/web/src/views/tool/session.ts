@@ -1750,8 +1750,7 @@ function wireDocumentAgents(tview: ToolViewCtx, ports: DocumentAgentsPorts): {
           pageController.bind(fc);
           fc.design.pages = pageController.port;
           mountLifecycle.add('design pages', () => pageController.destroy());
-        }
-        maybeMountStarterPosterCue(tview);
+        } maybeMountStarterPosterCue(tview);
         // The Design chrome: top bar, navigator, inspector and slide workspace (plan 179).
         const chromeReady = Promise.all([
           import('../design-topbar.ts'),
