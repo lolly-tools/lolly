@@ -131,29 +131,29 @@ async function brandLogo(on, t, want) {
   return null;
 }
 
-const _aspects = new Map();
+const _texts = new Map();
+
+// The source of an SVG, or '' for anything else. A failed read is not remembered.
+async function svgText(asset) {
+  const key = asset.id || asset.url;
+  if (_texts.has(key)) return _texts.get(key);
+  if (!host.assets || !host.assets.bytes || !(asset.format === 'svg' || /^data:image\/svg|\.svg(?:[?#]|$)/.test(asset.url))) return '';
+  try {
+    const text = new TextDecoder().decode(await host.assets.bytes(asset.url));
+    if (_texts.size > 24) _texts.clear();
+    _texts.set(key, text);
+    return text;
+  } catch { return ''; }
+}
 
 // Width over height, from the record or the root of an SVG. 0 when neither states one.
 async function aspectOf(asset) {
   if (!asset || !asset.url) return 0;
   if (asset.width > 0 && asset.height > 0) return asset.width / asset.height;
-  const key = asset.id || asset.url;
-  if (_aspects.has(key)) return _aspects.get(key);
-  let a = 0;
-  try {
-    if (host.assets && host.assets.bytes && (asset.format === 'svg' || /^data:image\/svg|\.svg(?:[?#]|$)/.test(asset.url))) {
-      const root = /<svg\b[^>]*>/i.exec(new TextDecoder().decode((await host.assets.bytes(asset.url)).slice(0, 8192)));
-      const tag = root ? root[0] : '';
-      const box = /\sviewBox\s*=\s*["']\s*[-\d.eE+]+[\s,]+[-\d.eE+]+[\s,]+([\d.eE+]+)[\s,]+([\d.eE+]+)/i.exec(tag);
-      if (box) a = Number(box[1]) / Number(box[2]);
-      else {
-        const w = /\swidth\s*=\s*["']([\d.]+)(?:px)?["']/i.exec(tag), h = /\sheight\s*=\s*["']([\d.]+)(?:px)?["']/i.exec(tag);
-        if (w && h) a = Number(w[1]) / Number(h[1]);
-      }
-    }
-  } catch { a = 0; }
-  a = Number.isFinite(a) && a > 0 ? a : 0;
-  _aspects.set(key, a);
-  return a;
+  const root = /<svg\b[^>]*>/i.exec(await svgText(asset)), tag = root ? root[0] : '';
+  const box = /\sviewBox\s*=\s*["']\s*[-\d.eE+]+[\s,]+[-\d.eE+]+[\s,]+([\d.eE+]+)[\s,]+([\d.eE+]+)/i.exec(tag);
+  const w = /\swidth\s*=\s*["']([\d.]+)(?:px)?["']/i.exec(tag), h = /\sheight\s*=\s*["']([\d.]+)(?:px)?["']/i.exec(tag);
+  const a = box ? Number(box[1]) / Number(box[2]) : w && h ? Number(w[1]) / Number(h[1]) : 0;
+  return Number.isFinite(a) && a > 0 ? a : 0;
 }
 // === /lolly:shared brand-frame ===

@@ -273,7 +273,7 @@
    }
   },
   "logo-motion": {
-   "version": "1.0.0",
+   "version": "1.1.0",
    "light": {
     "templateId": "brand-starter",
     "file": "/catalog/previews/covers/logo-motion.light.svg"

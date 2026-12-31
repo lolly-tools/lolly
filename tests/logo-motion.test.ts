@@ -170,7 +170,7 @@ test('the artwork keeps its proportions and its colours, moving or still', async
     assert.ok(Math.abs(aspect - (used(html).startsWith('vertical') ? 1 : 4)) < 0.02, `${arrive} ${arrangement}: ${aspect}`);
   }
   // No recolouring, skewing or one-sided stretch anywhere in the tool. Only a letter that
-  // pops up turns, and it lands upright at its own size.
+  // pops up turns, and it ends upright at its own size.
   assert.doesNotMatch(css, /filter:|mix-blend|skew|scale[XY]\(|scale\([^)]*,/);
   const tip = /@keyframes lg-tip \{[\s\S]*?\n\}/.exec(css)![0];
   assert.doesNotMatch(css.replace(tip, ''), /rotate\(/);

@@ -209,7 +209,6 @@ function palette(name, t) {
   one = apart(one, ground); two = apart(two, ground); three = apart(three, ground);
   return { ground: ground, one: one, two: contrast(two, one) >= 1.15 ? two : mix(one, ground, 0.45), three: three };
 }
-
 // lg-pieces-start
 // A logo's shapes, for the motions that move them in turn. Only flat artwork is read:
 // filled shapes with no stroke, gradient, mask, transform or live text. Anything else
