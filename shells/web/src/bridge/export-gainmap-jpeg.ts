@@ -19,10 +19,12 @@
  * render it as real HDR; everything else renders the SDR base byte for byte.
  * It is the only HDR still-image output with that property today.
  *
- *   canvas RGBA8 -> (imprint / durable marks, in the DELIVERED SDR space)
+ *   canvas RGBA8 -> onPaper               (white under what is clear: JPEG has no alpha)
+ *                -> (imprint / durable marks, in the DELIVERED SDR space)
  *                -> encodeJpeg            == the base image, and the fallback
  *                -> fromU8Srgb            (linear f32)
  *                -> hdrViewTransform      (brand boost, Rec.2020 linear, unbounded)
+ *                -> dimPaper              (no boost where only the paper shows)
  *                -> computeGainMap        (log2(HDR/SDR), one luminance channel)
  *                -> encodeJpeg (grey)     == the gain-map image
  *                -> assembleGainMapJpeg   (MPF + dual XMP/ISO metadata)
@@ -56,6 +58,7 @@
  * real JPEG fixtures and no canvas (export-gainmap-jpeg.test.ts).
  */
 import type { ExportMeta } from '@lolly-tools/core/host-v1';
+import { dimPaper, onPaper } from '@lolly-tools/node-shell/paper-ground';
 import { fromU8Srgb } from '../../../../engine/src/pixels.ts';
 import { hdrViewTransform } from '../../../../engine/src/hdr.ts';
 import type { HdrBoostOptions } from '../../../../engine/src/hdr.ts';
@@ -135,8 +138,9 @@ export async function encodeGainMapJpeg(rgba: Uint8ClampedArray, o: GainMapJpegO
     log('info', 'jpeg: depth=float satisfied by a gain map - JPEG has no float sample format, so the extra range rides in the appended gain-map image (use EXR or a float TIFF for float samples).');
   }
 
-  // ── the delivered SDR pixels: marks first, so base and map agree ───────────
-  let sdrPixels: Uint8ClampedArray = rgba;
+  // ── the delivered SDR pixels: paper, then marks, so base and map agree ─────
+  let sdrPixels = onPaper(rgba);
+  const paperShows = sdrPixels !== rgba;
   if (o.imprint) {
     const marked = embedWatermark(sdrPixels, {
       width, height,
@@ -161,6 +165,7 @@ export async function encodeGainMapJpeg(rgba: Uint8ClampedArray, o: GainMapJpegO
   // ── the gain map: log2(HDR / SDR), computed in the engine's float pipeline ──
   const sdrFrame = fromU8Srgb(sdrPixels, width, height);
   const hdrFrame = hdrViewTransform(sdrFrame, o.hdr);
+  if (paperShows) dimPaper(hdrFrame, sdrFrame, rgba, own => hdrViewTransform(own, o.hdr));
   const gm = computeGainMap(sdrFrame, hdrFrame, o.gainMap ?? {});
   // NO USABLE BOOST -> NO GAIN MAP. When the view transform lifts nothing (a dark
   // frame, no brand target matched, dials at zero) the fitted max is ~0, which

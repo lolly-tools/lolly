@@ -108,7 +108,7 @@ html[data-a11y-motion="reduce"] .theme-swatch { transition: none; }
   }
   .theme-pairs {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.25rem), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 5rem), 1fr));
     max-block-size: 18rem;
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -141,13 +141,9 @@ html[data-a11y-motion="reduce"] .theme-swatch { transition: none; }
     border-radius: var(--ui-radius-choice-round);
     gap: var(--sp-1);
   }
-  .theme-pair .theme-swatch {
-    inline-size: var(--ui-size-target);
-    block-size: var(--ui-size-target);
-  }
   .theme-pair .theme-swatch-dot {
-    inline-size: var(--ui-size-control);
-    block-size: var(--ui-size-control);
+    inline-size: calc(var(--ui-size-control) - var(--sp-3));
+    block-size: calc(var(--ui-size-control) - var(--sp-3));
     background: var(--theme-swatch-lead);
     border: var(--sp-1) solid var(--theme-swatch-partner);
     outline: 1px solid var(--ui-color-border-default);
@@ -162,4 +158,23 @@ html[data-a11y-motion="reduce"] .theme-swatch { transition: none; }
     line-height: 1.2;
   }
   .theme-pair:has(.is-on) .theme-pair-name { color: var(--ui-color-text-default); font-weight: 600; }
+
+  /* Among a tool's own inputs the block reads as one of them: its name starts where
+     theirs do, and comparing is a quiet step under the choice, not a bar across it. */
+  .theme-choices-hosted .theme-choice-label { padding-inline: var(--sp-5); }
+  .theme-choices > [data-theme-compare-open] {
+    align-self: center;
+    min-block-size: var(--ui-size-control);
+    padding-inline: var(--sp-6);
+  }
+
+  /* A finger gets the full target, and dots large enough to tell two dark leads apart. */
+  @media (any-pointer: coarse) {
+    .theme-pairs { grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.25rem), 1fr)); }
+    .theme-pair .theme-swatch-dot {
+      inline-size: var(--ui-size-control);
+      block-size: var(--ui-size-control);
+    }
+    .theme-choices > [data-theme-compare-open] { min-block-size: var(--ui-size-target); }
+  }
 }

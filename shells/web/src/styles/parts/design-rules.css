@@ -200,6 +200,11 @@
   @media (any-pointer: coarse) { .input-rule-actions { min-width: 44px; min-height: 44px; } }
 }
 @layer views {
-  .input-label:has(.input-rule-actions) { display: flex; align-items: center; width: 100%; }
+  .input-label:has(.input-rule-actions) { display: flex; align-items: center; width: 100%; min-inline-size: 0; }
+  /* The menu closes the row, over the arrow of the control below. The comment pin, which
+     shows on hover, stays beside the name instead of holding an empty place at the end. */
+  .input-label > .tool-input-comment-pin { order: 1; }
+  .input-label > .input-value { order: 2; }
+  .input-label > .input-rule-actions { order: 3; }
   .input-rule-actions { border: 0; background: transparent; box-shadow: none; color: var(--ui-color-text-muted); }
 }

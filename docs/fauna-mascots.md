@@ -76,7 +76,7 @@ In one local test, **all six SVGs matched byte for byte** when we compared a ser
 [Download the example tool, pictures, print proof, measurements and replay script](https://lolly.tools/examples/fauna-mascots/fauna-mascots.zip)
 
 ::: details How we tested the six exports
-We used Fauna Mascots 1.2.0 with Lolly Demo, Spearmint and an 800 × 800 canvas. We passed saved inputs between steps, rendered each state through Lolly's local MCP server and compared the SVG bytes and decoded pixels with a fresh render. Each step differed from the one before. `results.json` in the download lists the inputs and the time for each render.
+We used Fauna Mascots 1.2.1 with Lolly Demo, Spearmint and an 800 × 800 canvas. We passed saved inputs between steps, rendered each state through Lolly's local MCP server and compared the SVG bytes and decoded pixels with a fresh render. Each step differed from the one before. `results.json` in the download lists the inputs and the time for each render.
 
 The script replays recorded choices. It makes no model calls and measures neither staff time nor tokens saved. The archive includes the inputs and instructions for repeating the test in a Lolly checkout. Different versions, fonts or design systems can change the output.
 :::

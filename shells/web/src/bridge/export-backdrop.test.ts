@@ -3,12 +3,14 @@
  * The raster backdrop for a one-artboard export (plan 291 M3b, export-bg). A transparent
  * request clears the canvas root's own background, and leaves a page root's fill alone,
  * because a `[data-pdf-page]` artboard's `bg` is the slide's content. The pixels are
- * pinned end to end by tests/design-frame-export-bg.browser.test.ts.
+ * pinned end to end by tests/design-frame-export-bg.browser.test.ts, and those of the
+ * paper a JPG gets under its clear parts by tests/export-opaque-ground.test.ts.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { EXPORT_PAGE_ATTR, exportRootIsPage, rasterBackdrop } from './export-backdrop.ts';
+import { pqEncode } from '../../../../engine/src/hdr.ts';
+import { EXPORT_PAGE_ATTR, PQ_PAPER, exportRootIsPage, opaqueGround, rasterBackdrop } from './export-backdrop.ts';
 
 const el = (attrs: string[]): { hasAttribute(name: string): boolean } => ({ hasAttribute: (name) => attrs.includes(name) });
 
@@ -37,4 +39,14 @@ test('a colour request fills behind either root and never clears it', () => {
 test('no request leaves the root alone', () => {
   assert.deepEqual(rasterBackdrop(undefined, true), { clearRoot: false });
   assert.deepEqual(rasterBackdrop(null, false), { clearRoot: false });
+});
+
+test('a format with no transparency gets the colour that was asked for, else white', () => {
+  for (const clear of [undefined, null, '', 'transparent']) assert.equal(opaqueGround(clear), '#ffffff', String(clear));
+  assert.equal(opaqueGround('#102030'), '#102030');
+});
+
+test('the paper of an 8-bit HDR file is SDR white as a PQ code', () => {
+  const code = Math.round(pqEncode(203) * 255).toString(16);
+  assert.equal(PQ_PAPER, `#${code}${code}${code}`);
 });

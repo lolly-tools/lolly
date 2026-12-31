@@ -94,6 +94,12 @@ function testImage(w: number, h: number): Uint8ClampedArray {
   return px;
 }
 
+/** Four columns: nothing, a soft shadow, a white highlight and a dark coat. */
+function clearStage(w: number, h: number): Uint8ClampedArray {
+  const columns = [[0, 0, 0, 0], [20, 20, 40, 36], [255, 255, 255, 255], [54, 59, 84, 255]];
+  return Uint8ClampedArray.from(Array.from({ length: w * h }, (_, i) => columns[Math.floor(((i % w) * 4) / w)]!).flat());
+}
+
 const HDR = { targets: ['#30ba78'] };
 
 function baseOpts(w: number, h: number, enc: NonNullable<GainMapJpegOpts['encodeJpeg']>): GainMapJpegOpts {
@@ -144,6 +150,18 @@ test('the base image is the UNTRANSFORMED SDR render (no PQ in the delivered pix
   const { fn, calls } = recordingEncoder();
   await encodeGainMapJpeg(src, baseOpts(32, 32, fn));
   assert.deepEqual(calls[0]!.rgba, src, 'the base encoder saw the source pixels unchanged');
+});
+
+test('a figure on a clear stage is delivered on white, and neither the paper nor a shadow on it is lit', async () => {
+  const { fn, calls } = recordingEncoder();
+  await encodeGainMapJpeg(clearStage(16, 16), baseOpts(16, 16, fn));
+  const [base, map] = calls.map(({ rgba }) => [2, 6, 10, 14].map((x) => [...rgba.subarray(x * 4, x * 4 + 4)]));
+  assert.deepEqual(base![0], [255, 255, 255, 255], 'clear parts are white, because JPEG has no transparency');
+  assert.ok(base![1]![0]! > 200 && base![1]![0]! < 235, `the shadow is laid on the paper, got ${base![1]}`);
+  assert.deepEqual(base![3], [54, 59, 84, 255], 'the figure is untouched');
+  assert.equal(map![0]![0], 0, 'the paper asks for no extra light');
+  assert.equal(map![1]![0], 0, 'nor does the shadow, which would shine brighter than the paper');
+  assert.ok(map![2]![0]! > 200, 'a white highlight of the figure still does');
 });
 
 test('negative control: different HDR targets produce different map bytes', async () => {
