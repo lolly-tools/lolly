@@ -81,6 +81,7 @@ const KIND_WORDING: Array<[string, string, string]> = [
   ['achievement', 'Certificate of Achievement', 'is recognised for achievement in'],
   ['award', 'Certificate of Award', 'is hereby awarded'],
   ['appreciation', 'Certificate of Appreciation', 'in appreciation of'],
+  ['participation', 'Certificate of Participation', 'participated in'],
 ];
 
 test('each kind writes its own title and citation line', { skip: SKIP }, async () => {
@@ -742,7 +743,12 @@ test('the shipped table covers every language and printed string, and a missing 
   const hooks = await fetchFile(join('certificate', 'hooks.js'));
   const printed = new Set<string>(H.CT_PRINTED);
   for (const m of hooks.matchAll(/ctText\('([^']+)'/g)) assert.ok(printed.has(m[1]!), `"${m[1]}" is listed for translation`);
-  for (const kind of ['Completion', 'Achievement', 'Award', 'Appreciation']) assert.ok(printed.has(`Certificate of ${kind}`));
+  for (const kind of ['Completion', 'Achievement', 'Award', 'Appreciation', 'Participation']) assert.ok(printed.has(`Certificate of ${kind}`));
+  for (const lang of langs) {
+    const rt = await createRuntime(tool, baseHost(), { certKind: 'participation', language: lang });
+    assert.notEqual(rt.getHydratedString('{{titleText}}'), 'Certificate of Participation', `${lang}: participation title must be translated`);
+    assert.notEqual(rt.getHydratedString('{{citeText}}'), 'participated in', `${lang}: participation citation must be translated`);
+  }
 });
 
 test('a certificate prints in de, ja and ar with translated wording and a localised date', { skip: SKIP }, async () => {

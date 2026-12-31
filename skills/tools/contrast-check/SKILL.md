@@ -1,37 +1,40 @@
 ---
 name: lolly-contrast-check
-description: "Operate the Lolly Contrast tool (contrast-check) using its declared inputs and supported output formats."
+description: Check a text and background hex pair, or every pairing in the active design system palette, against WCAG 2.1 and APCA with colour-vision simulations using Contrast (contrast-check).
 ---
 
-# Contrast
+# Contrast (contrast-check)
 
-Tool ID: `contrast-check`. Tool version: `1.2.1`. Engine range: `^1.0.0`.
+`contrast-check` evaluates foreground/background legibility against WCAG 2.1
+ratios, APCA Lc bands and four vision simulations (protanopia, deuteranopia,
+tritanopia and Rec.709 greyscale). It renders a visual sheet (`svg`, `penpot`,
+`png`, `pdf`, `jpg`, `webp`, `avif`) plus structured `csv` and `json` reports.
 
-Check a text and background pair, or every pairing in the palette, against WCAG 2.1 and APCA, and see how it reads to colour-blind viewers.
+Read [the Contrast workflow](skill/workflow.md) for MCP, CLI, URL recipes,
+browser-tier caveats and verification checks. Read
+[the actual input definitions](reference/inputs.json) for defaults and options.
 
-Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
+## When to use vs siblings
 
-Declared output formats: svg, penpot, png, pdf, csv, json, jpg, webp, avif, svgz, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
+| Need | Tool |
+| --- | --- |
+| Audit one colour pair or the active palette for WCAG 2.1, APCA and vision deficiencies | `contrast-check` |
+| Generate a full palette with harmony accents, OKLab ramps and DTCG tokens | `color-palette` |
 
-Required host APIs: none. Device capabilities: none.
+## Key rules
 
-## Inputs
-
-| ID | Type | URL alias |
-| --- | --- | --- |
-| color | color |  |
-| background | color |  |
-| mode | select |  |
-| metric | select |  |
-| textSize | select |  |
-| sample | text |  |
-
-Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
-
-Read [the declared examples](reference/examples.json) for reproducible starting inputs from this tool version.
-
-## Review
-
-Inspect the rendered result for clipping, readability and fidelity to the supplied content. Recheck the affected output after an edit. Return the editable source or link when the person will continue editing. Do not claim that validation proves visual quality.
-
-A skill supplies guidance only. The connection determines available operations and access. Confirm the tool and document identity before acting; preserve the open document's effective design system. Never infer live layer editing from this manifest.
+- **Hex colours only:** `color` and `background` accept `#rgb` or `#rrggbb`.
+  Alpha hex (`#rrggbbaa`) and CSS colour names fall back to `#111827` and
+  `#ffffff`.
+- **Format spelling is `jpg`**, never `jpeg`. Structured reports use `csv` or
+  `json`.
+- **Two modes:** `pair` (default, fixed `1600x1000`) shows both WCAG 2.1 and
+  APCA Lc plus an optional nearest AA fix; `palette` grows dynamically to cover
+  every unique swatch in the active design system tokens.
+- **`metric` applies only in `palette` mode.** APCA reports Lc without
+  size-free pass/fail grades and flags only pairs below Lc `30`.
+- **Browser tier required:** `browser-free.json` sets `verdict: "browser"`
+  because palette grounds, fallback glyphs and long large-text rows diverge in
+  `resvg`.
+- If `mode: "palette"` runs on a blank design system with no colour tokens, the
+  sheet falls back to `pair` mode and prints a note.

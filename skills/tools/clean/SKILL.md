@@ -1,41 +1,41 @@
 ---
 name: lolly-clean
-description: "Operate the Lolly Clean tool (clean) using its declared inputs and supported output formats."
+description: Repair noise, mains hum, sibilance, clicks and room echo, optionally denoise speech, trim silent edges and normalise loudness on-device using Clean (clean).
 ---
 
-# Clean
+# Clean (clean)
 
-Tool ID: `clean`. Tool version: `1.1.1`. Engine range: `^1.0.0`.
+`clean` is an on-device audio/video cleanup utility (`privacy: "on-device"`,
+`category: "utility"`). On audio files, it repairs defects, trims leading and
+trailing silence, normalises loudness (LUFS) and limits true peak to `-1 dBTP`.
+On single-track video files, it replaces the audio track while copying every
+video packet unchanged.
 
-Clean a voice recording, trim edge silence and set its loudness on your device.
+Compare with sibling tools:
+- `trim` to cut in/out timestamps, rotate, resize, cap file size (`maxMB`),
+  mute, extract audio, or make GIFs, poster frames and contact sheets.
+- `audiogram` to turn a recording into an animated waveform/spectrum video with
+  captions.
+- `strip-data` / Verify to remove metadata tags losslessly without decoding or
+  re-encoding audio.
 
-Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
+Read [the clean workflow](skill/workflow.md) for MCP (`lolly_transform`), CLI
+(`--source=`), Node vs browser-tier limits and verification checks. Read
+[the actual input definitions](reference/inputs.json) for defaults and accepted
+extensions.
 
-Declared output formats: wav, mp3, m4a, opus, mp4, webm. The connected surface may support a subset; check its capabilities.
+## Key rules
 
-Required host APIs: none. Device capabilities: none.
-
-This is an on-device utility. File bytes require a separately permitted file route; a share link does not include local uploads.
-
-## Inputs
-
-| ID | Type | URL alias |
-| --- | --- | --- |
-| source | file |  |
-| denoise | select |  |
-| repairNoise | select |  |
-| repairHum | select |  |
-| repairDeEss | select |  |
-| repairDeclick | boolean |  |
-| repairDereverb | select |  |
-| normalize | select |  |
-| trimSilence | boolean |  |
-| audioFormat | select |  |
-
-Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
-
-## Review
-
-Inspect the rendered result for clipping, readability and fidelity to the supplied content. Recheck the affected output after an edit. Return the editable source or link when the person will continue editing. Do not claim that validation proves visual quality.
-
-A skill supplies guidance only. The connection determines available operations and access. Confirm the tool and document identity before acting; preserve the open document's effective design system. Never infer live layer editing from this manifest.
+- Pass files via `lolly_transform` (`file`) or CLI `--source=<path>` (or
+  `--source=-` for stdin). **Never pass `--export=` or `--format=` on the
+  CLI**; choose audio output with `--audioFormat=wav|mp3|m4a|opus`.
+- **Node/CLI (Tier A) limits**: decodes WAV/ZzFXM only, writes **WAV only**
+  (`mp3`/`m4a`/`opus` throw), and rejects GTCRN `denoise` (`light`/`strong`).
+  Model-free repair (`repairNoise`, `repairHum`, `repairDeEss`, `repairDeclick`,
+  `repairDereverb`) runs in Node when the audio DSP kernel is installed.
+- **Video rules (browser shell)**: input video container wins over
+  `audioFormat`; requires **exactly 1 video track and 1 audio track**; forces
+  `trimSilence: false` to keep picture timing intact.
+- Local cap is 512 MiB (`maxSize`); decoded MCP `lolly_transform` cap is
+  **24 MiB**.
+- All-silent files throw when `trimSilence: true` (default).

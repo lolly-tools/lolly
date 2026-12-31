@@ -81,14 +81,14 @@ URLs.
 4. **Dynamic empty `meetingTime`:** Leaving `meetingTime` blank defaults to
    tomorrow at `10:00` local time, breaking reproducibility. Always pass an
    explicit `YYYY-MM-DDTHH:mm` string.
-5. **`mapZoom` encoding bug:** `tool.json` defaults `mapZoom` to
-   `"2.2511%2C-348.76%2C-147.81"`, but `template.html` runs
-   `mapZoomIn.split(',').map(Number)` without URL decoding `%2C`, so the
-   default string parses as `NaN` and resets to default zoom. Clear `mapZoom`
-   or pass literal commas.
-6. **Manifest vs hook default drift:** `tool.json` sets `theme: "brand"` and
-   `projection: "geoOrthographic"`, while `hooks.js` falls back to `"dark"` and
-   `"geoNaturalEarth1"` when inputs are absent. Note `theme: "green"` is
+5. **`mapZoom` encoding:** `tool.json` defaults `mapZoom` to
+   `"2.2511%2C-348.76%2C-147.81"`. `template.html` URL-decodes `mapZoom` before
+   splitting on commas and ignores empty or malformed entries, so both `%2C` and
+   literal comma strings work. Clear `mapZoom` to reset to the default view.
+6. **Manifest vs hook defaults:** `theme` (`"brand"`) and `projection`
+   (`"geoOrthographic"`) match between `tool.json` and `hooks.js`. When inputs
+   are omitted in direct hook calls, `showGraticule` and `showBorders` still
+   fall back to `true` (unlike `tool.json`'s `false`). Note `theme: "green"` is
    labelled `"Design system"`.
 7. **`layout: "square"` padding quirk:** Square layout applies hardcoded
    `padding: 0 420px`, sized for a 1920 px stage width, which crushes narrow

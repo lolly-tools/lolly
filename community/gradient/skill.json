@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "toolId": "gradient",
+  "toolVersionRange": "^1.5.0",
+  "skillRevision": "1.0.0",
+  "references": ["skill/workflow.md"]
+}

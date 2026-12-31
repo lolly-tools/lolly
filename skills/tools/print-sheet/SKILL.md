@@ -1,43 +1,41 @@
 ---
 name: lolly-print-sheet
-description: "Operate the Lolly Print Sheet tool (print-sheet) using its declared inputs and supported output formats."
+description: Impose one image or live Lolly tool link, or a set of them, n-up onto A4, Letter or A3 print sheets with crop marks, die lines and slug text using Print Sheet (print-sheet).
 ---
 
-# Print Sheet
+# Print Sheet (print-sheet)
 
-Tool ID: `print-sheet`. Tool version: `2.2.0`. Engine range: `^1.0.0`.
+Use `print-sheet` to lay out finished artwork images or live Lolly tool links
+in a physical-millimetre grid across one or more `a4`, `a4l`, `letter`, or `a3`
+pages with crop marks, sticker die lines, registration targets, or a press slug
+line.
 
-Lay one design - or a whole pile of them - out n-up on A4, Letter or A3, across as many pages as it takes, with crop marks in the margin.
+Choose a sibling tool when the source differs:
 
-Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
+- `battlecards` turns table rows into one card per row or n-up tickets,
+  coupons, and tiles rendered from plain text columns.
+- `stationery` generates individual trimmed business cards, letterhead,
+  compliments slips, name badges, and email signature blocks to place onto a
+  print sheet.
 
-Declared output formats: pdf, pdf-cmyk, svg, penpot, png, cmyk-tiff, svgz, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
+Read [the print-sheet workflow](skill/workflow.md) for sheet caps, margin
+thresholds, and MCP/CLI/URL examples. Read
+[the actual input definitions](reference/inputs.json) for choices and defaults.
 
-Required host APIs: none. Device capabilities: none.
+## Key rules
 
-## Inputs
-
-| ID | Type | URL alias |
-| --- | --- | --- |
-| cells | blocks |  |
-| fill | select |  |
-| pages | number |  |
-| sheet | select |  |
-| rows | number |  |
-| cols | number |  |
-| gap | number |  |
-| margin | number |  |
-| ticks | boolean |  |
-| tickShape | select |  |
-| markStyle | select |  |
-| showSlug | boolean |  |
-
-Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
-
-Read [the declared examples](reference/examples.json) for reproducible starting inputs from this tool version.
-
-## Review
-
-Inspect the rendered result for clipping, readability and fidelity to the supplied content. Recheck the affected output after an edit. Return the editable source or link when the person will continue editing. Do not claim that validation proves visual quality.
-
-A skill supplies guidance only. The connection determines available operations and access. Confirm the tool and document identity before acting; preserve the open document's effective design system. Never infer live layer editing from this manifest.
+- Supply artwork in `cells` as an array of `{ "art": { "id": "..." } }` rows
+  pointing at asset IDs or live Lolly tool share links. Live links require a
+  shell with `host.compose.renderUrl`; without compose, linked cells stay empty.
+- Pick `fill` explicitly: `repeat` (default) cycles designs across `pages`
+  sheets (capped at `20`), while `once` places each design once and computes
+  enough pages for the whole list.
+- Stay within `40` cells per sheet: when `rows * cols > 40`, `hooks.js` reduces
+  `rows` (keeping `cols`) and emits a note.
+- Leave enough `margin` (in mm) for print marks: corner `ticks` need about
+  `2 mm`, `markStyle: "crosshair"` needs `4 mm` (with `ticks: true`), and
+  `showSlug: true` needs `5 mm`.
+- On the local CLI, pass `--input.pages=` and `--input.rows=` because `pages`
+  and `rows` appear in CLI `VALUE_FLAGS`. URLs accept `pages=` and `rows=`.
+- Export `pdf` or `pdf-cmyk` for press output, `svg` or `penpot` for vector
+  editing, and `png` or `cmyk-tiff` for raster delivery.

@@ -12,8 +12,8 @@
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "b1d28df4684f069949ca96b609c002dd52f189e8c767955f451c5db88c0516e8",
-      "bytes": 1931
+      "sha256": "3db373ec765f3d65344493e1e128094069164e44ee67d9f56704e9ba77bd5068",
+      "bytes": 2058
     },
     "reference/inputs.json": {
       "sha256": "0bb47d747a5ed2bb4f111d75cf1cb20d70b0e5994c844f03dd940238beb9dd16",
@@ -24,8 +24,8 @@
       "bytes": 2520
     },
     "skill/workflow.md": {
-      "sha256": "a0b35bd561890bddc98547ab91239e9e422331f34a4aa95b7a39ca599aea1d60",
-      "bytes": 4241
+      "sha256": "d290694b7937fab1b03b1b7b8107e5c2e09f84ff64a982dc3683c7e4dbf62f50",
+      "bytes": 4441
     }
   }
 }

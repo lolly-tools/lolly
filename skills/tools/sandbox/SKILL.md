@@ -1,34 +1,44 @@
 ---
 name: lolly-sandbox
-description: "Operate the Lolly Sandbox tool (sandbox) using its declared inputs and supported output formats."
+description: Run and export HTML, CSS, JavaScript, JSX, TypeScript, or TSX inside a private, offline, opaque-origin iframe playground using Sandbox (sandbox).
 ---
 
-# Sandbox
+# Sandbox (sandbox)
 
-Tool ID: `sandbox`. Tool version: `1.9.0`. Engine range: `^1.0.0`.
+Use `sandbox` to execute arbitrary web snippets or React/TypeScript components
+live in an isolated offline iframe, inspect console output, or snapshot the
+rendered view to an image or PDF. React, ReactDOM, and Babel Standalone are
+vendored inside the tool so components run with zero network access.
 
-Paste HTML, CSS, JS - or a JSX/TypeScript component - and watch it run in a private, offline sandbox.
+Read [the sandbox workflow](skill/workflow.md) for iframe isolation, offline
+transpilation limits, blocked external resources, and browser-tier export
+requirements. Read [the actual input definitions](reference/inputs.json) for
+all choices and defaults.
 
-Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
+## When to use vs siblings
 
-Declared output formats: png, svg, penpot, pdf, jpg, webp, svgz, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
+| Need | Tool to choose |
+| --- | --- |
+| Execute HTML/CSS/JS/JSX/TS/TSX live and export the rendered result | `sandbox` |
+| Syntax-highlighted code picture, callouts, or animated typing video | `snippet` |
+| Dense text/prompt packed into one image for vision models or OCR | `prompt-card` |
+| Shareable one-link landing page or redirect forwarder | `jump` |
 
-Required host APIs: none. Device capabilities: none.
+## Key rules
 
-## Inputs
-
-| ID | Type | URL alias |
-| --- | --- | --- |
-| html | longtext |  |
-| css | longtext |  |
-| js | longtext |  |
-| head | longtext |  |
-| mode | select |  |
-
-Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
-
-## Review
-
-Inspect the rendered result for clipping, readability and fidelity to the supplied content. Recheck the affected output after an edit. Return the editable source or link when the person will continue editing. Do not claim that validation proves visual quality.
-
-A skill supplies guidance only. The connection determines available operations and access. Confirm the tool and document identity before acting; preserve the open document's effective design system. Never infer live layer editing from this manifest.
+- Code executes inside an iframe with `sandbox="allow-scripts allow-modals
+  allow-popups allow-forms allow-pointer-lock allow-downloads
+  allow-presentation"` (no `allow-same-origin`), isolating the pen on an
+  opaque throwaway origin.
+- **External resources are blocked by default** (`<link>`, `<script src>`,
+  `@import`, CSS `url(https://...)`, remote media). In interactive web use,
+  the user must click **Fetch & inline** or trust the host.
+- Set `mode` to `none` (Plain JS), `jsx` (React), `ts` (TypeScript), or `tsx`
+  (React + TS). Arbitrary third-party npm `import` statements are stripped and
+  will not load; `App` or `Main` auto-mounts into `#root`.
+- `sandbox` has `sidebar: false` and `singleInstance: true`; all editor panes
+  (`html`, `css`, `js`, `head`) live on the canvas.
+- **Export requires a real browser tier** (web shell / Tier-B): DOM-less CLI
+  cannot execute the iframe or populate the sanitized `.rwc-shot` mirror.
+- Avoid putting secrets or private data in share URLs; URL sync also drops
+  scalar inputs longer than 150 characters.

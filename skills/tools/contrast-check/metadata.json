@@ -2,17 +2,18 @@
   "version": 1,
   "toolId": "contrast-check",
   "toolVersion": "1.2.1",
-  "toolVersionRange": "1.2.1",
-  "skillRevision": "2",
-  "origin": "generated",
+  "toolVersionRange": "^1.2.1",
+  "skillRevision": "1.0.0",
+  "origin": "authored",
   "references": [
     "reference/inputs.json",
-    "reference/examples.json"
+    "reference/examples.json",
+    "skill/workflow.md"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "ddd2bed571bc4b32f6c75f3acd6513b626f70dd7f5858f521010c4289e1a0cde",
-      "bytes": 1829
+      "sha256": "7a705f7773f91ae71fc91c164368549eed4759c31f512913130368e33751c733",
+      "bytes": 1960
     },
     "reference/inputs.json": {
       "sha256": "419117f2ebab5b58a933b8108024f2de14c52110aa2a59f17f4e958b4771a63c",
@@ -21,6 +22,10 @@
     "reference/examples.json": {
       "sha256": "fcffb130f3e11ab92f8d51716319c4862f835eab261f84b4c8eae2e0b4f799e0",
       "bytes": 870
+    },
+    "skill/workflow.md": {
+      "sha256": "c94a7e52de01ca4db90ccc9d99dcf924af508914b377da4c3ef36bc6292c91f8",
+      "bytes": 4202
     }
   }
 }

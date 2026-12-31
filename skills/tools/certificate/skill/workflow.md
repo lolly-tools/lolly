@@ -73,13 +73,11 @@ URLs.
 
 ## 4. Gotchas and verification checklist
 
-1. **`participation` is English-only in `hooks.js`:** The `CT_TEXT` table
-   translates `completion`, `achievement`, `award`, and `appreciation`, but has
-   no entries for `Certificate of Participation` or `participated in`. When
-   `certKind: "participation"` is combined with a non-English `language`, the
-   title and citation stay in English while `Date` and `awarddate` translate.
-   Override `heading` if a translated title is required (the citation line
-   cannot be overridden).
+1. **All five kinds translate in `hooks.js`:** The `CT_TEXT` table translates
+   `completion`, `achievement`, `award`, `appreciation`, and `participation`
+   (including `Certificate of Participation` and `participated in`) across all
+   26 non-English languages. Unsupported language codes fall back cleanly to
+   English wording and an English date so a sheet is never half translated.
 2. **`heading` replaces only the title:** Leaving `heading` empty follows
    `certKind` and `language`. Typing a title leaves the citation line tied to
    `certKind`.
