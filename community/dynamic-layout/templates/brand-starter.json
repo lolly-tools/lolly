@@ -1,0 +1,17 @@
+{
+  "id": "brand-starter",
+  "name": "Open for what’s next",
+  "category": "Announcement",
+  "description": "The headline in a panel of the lead colour and the message beside it.",
+  "values": {
+    "arrangement": "panels",
+    "theme": "paper",
+    "heading": "Open for\nwhat’s next.",
+    "subheading": "The new workshop opens on Monday.",
+    "body": "Come and see the space, meet the team and try the first machines. Coffee from nine.",
+    "detail": "",
+    "cta": "> Plan a visit",
+    "logo": "auto",
+    "motion": "build"
+  }
+}

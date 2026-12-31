@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2026-12-31T02:37:47.356Z",
+  "generatedAt": "2026-12-31T05:40:14.409Z",
   "tools": [
     {
       "id": "3d",
@@ -18247,6 +18247,52 @@
           }
         ]
       }
+    },
+    {
+      "id": "dynamic-layout",
+      "name": "Dynamic Layout",
+      "description": "One message in eight arrangements, from poster to magazine page, worked out again for every size and coloured by the active design system, with motion.",
+      "version": "2.0.0",
+      "status": "community",
+      "category": "everyone",
+      "tags": [
+        "layout",
+        "poster",
+        "hero",
+        "banner",
+        "social",
+        "event",
+        "responsive",
+        "headline",
+        "picture",
+        "motion"
+      ],
+      "added": "2026-07-08",
+      "formats": [
+        "png",
+        "jpg",
+        "webp",
+        "svg",
+        "penpot",
+        "pdf",
+        "pdf-cmyk",
+        "cmyk-tiff",
+        "pptx",
+        "html",
+        "avif",
+        "tiff",
+        "emf",
+        "mp4",
+        "webm",
+        "gif",
+        "apng",
+        "webp-anim"
+      ],
+      "width": 1920,
+      "height": 1080,
+      "exportable": true,
+      "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" /><path d=\"M3 9h18\" /><path d=\"M9 21V9\" /></svg>",
+      "preview": "/catalog/previews/dynamic-layout.svg"
     }
   ]
 }

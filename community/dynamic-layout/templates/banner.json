@@ -1,0 +1,28 @@
+{
+  "id": "banner",
+  "name": "Web banner",
+  "category": "Advertising",
+  "description": "One line of sight: the headline, then the action.",
+  "gallerySize": {
+    "width": 1456,
+    "height": 364
+  },
+  "values": {
+    "arrangement": "panels",
+    "theme": "tint",
+    "heading": "Fix it before you replace it",
+    "subheading": "",
+    "body": "",
+    "detail": "",
+    "cta": "Find a repairer",
+    "logo": "auto",
+    "bgImage": {
+      "source": "library",
+      "id": "lolly/demo/sample-photo"
+    },
+    "motion": "build",
+    "__export_width": "1456",
+    "__export_height": "364",
+    "__export_unit": "px"
+  }
+}

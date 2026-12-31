@@ -1,0 +1,28 @@
+{
+  "id": "framed",
+  "name": "Framed print",
+  "category": "Exhibition",
+  "description": "A picture in a wide mount with a caption that keeps its distance.",
+  "gallerySize": {
+    "width": 1200,
+    "height": 1500
+  },
+  "values": {
+    "arrangement": "framed",
+    "theme": "tint",
+    "heading": "Small things,\nlooked at slowly",
+    "subheading": "New pictures from the studio.",
+    "body": "",
+    "detail": "On show until 30 June",
+    "cta": "",
+    "logo": "auto",
+    "bgImage": {
+      "source": "library",
+      "id": "lolly/demo/sample-photo"
+    },
+    "motion": "build",
+    "__export_width": "1200",
+    "__export_height": "1500",
+    "__export_unit": "px"
+  }
+}

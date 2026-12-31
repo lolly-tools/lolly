@@ -1,0 +1,28 @@
+{
+  "id": "editorial",
+  "name": "Magazine page",
+  "category": "Editorial",
+  "description": "A running head, a calm headline and a picture that runs off the page.",
+  "gallerySize": {
+    "width": 1600,
+    "height": 1200
+  },
+  "values": {
+    "arrangement": "editorial",
+    "theme": "paper",
+    "heading": "What the repair shop\ntaught us about design",
+    "subheading": "Every part has to come out again.",
+    "body": "We spent a month beside three technicians. They showed us which screws strip, which clips snap and which labels nobody reads.",
+    "detail": "Field notes, no. 7",
+    "cta": "",
+    "logo": "auto",
+    "bgImage": {
+      "source": "library",
+      "id": "lolly/demo/sample-photo"
+    },
+    "motion": "build",
+    "__export_width": "1600",
+    "__export_height": "1200",
+    "__export_unit": "px"
+  }
+}
