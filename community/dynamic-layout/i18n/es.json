@@ -2,7 +2,6 @@
   "name": "Diseño dinámico",
   "inputs.logo.label": "Logotipo",
   "inputs.logo.section": "Logotipo",
-  "inputs.logo.help": "Coloca el logotipo de SUSE en una esquina. La variante adecuada para el tema se elige automáticamente.",
   "inputs.logo.options.none": "Ninguno",
   "inputs.logo.options.top-left": "Arriba izquierda",
   "inputs.logo.options.top-right": "Arriba derecha",

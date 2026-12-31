@@ -406,7 +406,7 @@
       "options": [
         {
           "value": "auto",
-          "label": "Where it fits"
+          "label": "Best corner"
         },
         {
           "value": "none",
@@ -429,7 +429,7 @@
           "label": "Bottom right"
         }
       ],
-      "help": "Drop the SUSE logo in a corner. The right variant for the theme is chosen automatically."
+      "help": "Places the design system's logo. The version that reads on the background is chosen for you."
     },
     {
       "id": "logoStyle",
@@ -557,7 +557,7 @@
           "label": "Mono font"
         }
       ],
-      "help": "The mono font gives facts and buttons a technical feel."
+      "help": "Mono sets facts and buttons in the design system's code font."
     },
     {
       "id": "fgColor",

@@ -2,7 +2,6 @@
   "name": "Dynamisches Layout",
   "inputs.logo.label": "Logo",
   "inputs.logo.section": "Logo",
-  "inputs.logo.help": "Platzieren Sie das SUSE-Logo in einer Ecke. Die passende Variante für das Theme wird automatisch ausgewählt.",
   "inputs.logo.options.none": "Keines",
   "inputs.logo.options.top-left": "Oben links",
   "inputs.logo.options.top-right": "Oben rechts",

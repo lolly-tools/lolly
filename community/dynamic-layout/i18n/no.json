@@ -2,7 +2,6 @@
   "name": "Dynamisk layout",
   "inputs.logo.label": "Logo",
   "inputs.logo.section": "Logo",
-  "inputs.logo.help": "Plasser SUSE-logoen i et hjørne. Riktig variant for temaet velges automatisk.",
   "inputs.logo.options.none": "Ingen",
   "inputs.logo.options.top-left": "Øverst til venstre",
   "inputs.logo.options.top-right": "Øverst til høyre",

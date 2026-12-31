@@ -2,7 +2,6 @@
   "name": "动态布局",
   "inputs.logo.label": "徽标",
   "inputs.logo.section": "徽标",
-  "inputs.logo.help": "将 SUSE 徽标放置在角落。系统会自动为当前主题选择合适的版本。",
   "inputs.logo.options.none": "无",
   "inputs.logo.options.top-left": "左上",
   "inputs.logo.options.top-right": "右上",

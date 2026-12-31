@@ -2,7 +2,6 @@
   "name": "Динамично оформление",
   "inputs.logo.label": "Лого",
   "inputs.logo.section": "Лого",
-  "inputs.logo.help": "Постави логото на SUSE в ъгъл. Подходящият вариант за темата се избира автоматично.",
   "inputs.logo.options.none": "Без",
   "inputs.logo.options.top-left": "Горе вляво",
   "inputs.logo.options.top-right": "Горе вдясно",

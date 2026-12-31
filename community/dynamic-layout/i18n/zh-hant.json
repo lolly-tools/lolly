@@ -2,7 +2,6 @@
   "name": "動態版面",
   "inputs.logo.label": "標誌",
   "inputs.logo.section": "標誌",
-  "inputs.logo.help": "將 SUSE 標誌放在其中一角，系統會自動選擇適合主題的版本。",
   "inputs.logo.options.none": "無",
   "inputs.logo.options.top-left": "左上",
   "inputs.logo.options.top-right": "右上",

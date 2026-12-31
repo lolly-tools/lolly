@@ -2,7 +2,6 @@
   "name": "Layout dinamic",
   "inputs.logo.label": "Logo",
   "inputs.logo.section": "Logo",
-  "inputs.logo.help": "Adaugă logoul SUSE într-un colț. Varianta potrivită pentru temă este aleasă automat.",
   "inputs.logo.options.none": "Fără",
   "inputs.logo.options.top-left": "Sus stânga",
   "inputs.logo.options.top-right": "Sus dreapta",

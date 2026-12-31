@@ -2,7 +2,6 @@
   "name": "ডাইনামিক লেআউট",
   "inputs.logo.label": "লোগো",
   "inputs.logo.section": "লোগো",
-  "inputs.logo.help": "SUSE লোগোটি কোনো এক কোণে বসান। থিম অনুযায়ী সঠিক ভ্যারিয়েন্ট স্বয়ংক্রিয়ভাবে বেছে নেওয়া হয়।",
   "inputs.logo.options.none": "নেই",
   "inputs.logo.options.top-left": "উপরে বাঁয়ে",
   "inputs.logo.options.top-right": "উপরে ডানে",
