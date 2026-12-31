@@ -1630,7 +1630,7 @@ export async function mountLiveControls(tview: ToolViewCtx): Promise<void> {
     // asset input's value identity changed.
     if (liveControls.enabled) liveControls.syncFromModel(model);
     tview.pendingFrame = { model, hydrated };
-    if (!tview.rafId) tview.rafId = requestAnimationFrame(tview.render.paint);
+    if (!tview.rafId) tview.rafId = requestAnimationFrame(tview.render.paintWhenReady);
     // Carousel: a change to the page count / page size reshapes the editing strip.
     // syncStrip no-ops unless the strip dimensions actually changed, so ordinary box
     // edits don't reset the view.

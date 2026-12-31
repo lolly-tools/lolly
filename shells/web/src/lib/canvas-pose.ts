@@ -438,7 +438,10 @@ export function wirePose(canvas: HTMLElement, host: Host) {
     });
     const initial = point(e);
     const from = Math.atan2(initial.y - b, initial.x - a);
-    const handles = gaze ? [...rig.querySelectorAll<SVGGElement>('g[data-pose-pupil]')] : [target];
+    // A head is often several layers, with ears behind it and an arm passing between, so they all turn as one.
+    const handles = [...rig.querySelectorAll<SVGGElement>(gaze ? 'g[data-pose-pupil]' : 'g[data-pose-joint]')].filter(
+      (el) => gaze || el.dataset.poseJoint === target.dataset.poseJoint,
+    );
     if (!handles.length) return;
     const originals = handles.map((el) => el.getAttribute('transform'));
     const live = rig.hasAttribute('data-pose-live') && host.live ? host.live : null;

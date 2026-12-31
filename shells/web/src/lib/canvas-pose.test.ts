@@ -147,6 +147,44 @@ test('3D orbit wraps across 180, clamps elevation, cleans readout, and supports 
   }
 });
 
+test('a joint drawn in layers turns as one, and a mirrored figure turns with the hand', () => {
+  const dom = new JSDOM(
+    '<main><svg data-pose-rig data-pose-orbit="orbit elevation -1 0.5"><g data-pose-joint="head 0 0" id="ears"></g><g data-pose-joint="arm 0 0"></g><g data-pose-joint="head 0 0" id="head"></g><image/></svg></main>',
+  );
+  const w = dom.window;
+  const canvas = w.document.querySelector('main')!;
+  Object.assign(canvas, { setPointerCapture() {}, hasPointerCapture: () => false });
+  const head = canvas.querySelector('#head')!;
+  Object.assign(head, { getScreenCTM: () => ({ inverse: () => ({ a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }) }) });
+  const commits: Record<string, unknown>[] = [];
+  const dispose = wirePose(canvas, {
+    control: () => ({ value: 0, min: -180, max: 180, step: 1 }),
+    commit: (patch) => commits.push(patch),
+  });
+  const send = (on: Element, type: string, x: number, y: number) => {
+    const event = new w.MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y });
+    Object.assign(event, { pointerId: 1, isPrimary: true, pointerType: 'mouse' });
+    on.dispatchEvent(event);
+  };
+  try {
+    send(head, 'pointerdown', 100, 0);
+    send(head, 'pointermove', 0, 100);
+    assert.deepEqual(
+      [...canvas.querySelectorAll('g')].map((g) => g.getAttribute('transform')?.trim() ?? ''),
+      ['rotate(90 0 0)', '', 'rotate(90 0 0)'],
+    );
+    send(head, 'pointerup', 0, 100);
+    assert.equal(canvas.querySelector('g[transform]'), null);
+    const image = canvas.querySelector('image')!;
+    send(image, 'pointerdown', 0, 0);
+    send(image, 'pointerup', 40, 0);
+    assert.deepEqual(commits, [{ head: 90 }, { orbit: -40 }]);
+  } finally {
+    dispose();
+    w.close();
+  }
+});
+
 test('a rig marked live follows the pointer through its own redraws, as one gesture', async () => {
   const dom = new JSDOM('<main></main>', { pretendToBeVisual: true });
   const w = dom.window;
