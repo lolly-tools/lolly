@@ -103,6 +103,8 @@
     "check:bundle": "node scripts/check-bundle-budget.ts",
     "check:docs-size": "node scripts/check-docs-size-budget.ts",
     "check:mcp": "node scripts/check-mcp-live.ts",
+    "check:affected": "node scripts/check-affected.ts",
+    "tool:effects": "node scripts/tool-effects.ts",
     "check:first-load": "node scripts/check-first-load.ts",
     "eval:rebrand": "node scripts/rebrand-eval.ts",
     "eval:recreate": "node scripts/recreate-eval.ts",
