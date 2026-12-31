@@ -32,6 +32,7 @@ function pick(table, key, fallback) { return typeof key === 'string' && own(tabl
 function str(v) { return typeof v === 'string' ? v.trim() : ''; }
 function pct(v, of) { return (Math.round(v / of * 1e5) / 1e3) + '%'; }
 
+// === lolly:shared brand-frame - generated from community/_shared/brand-frame.js; edit there and run pnpm run sync:shared ===
 // ── colour ──────────────────────────────────────────────────────────────────
 
 function hex(v) {
@@ -130,24 +131,7 @@ async function readTheme() {
   return t;
 }
 
-// The ground and three blocks that sit on it.
-function palette(name, t) {
-  let ground, one, two, three;
-  if (name === 'lead') { ground = t.lead; one = t.text; two = t.partner; three = t.surface; }
-  else if (name === 'ink') { ground = t.text; one = t.lead; two = t.partner; three = mix(t.text, t.lead, 0.26); }
-  else if (name === 'tint') { ground = mix(t.surface, t.lead, 0.14); one = t.lead; two = t.text; three = t.partner; }
-  else { ground = t.surface; one = t.lead; two = t.text; three = t.partner; }
-  // A block that vanishes into the ground is no block. Step it towards the design system's
-  // other colour, or towards the text where that is no help either.
-  function apart(c, from) {
-    if (contrast(c, from) >= 1.25) return c;
-    const other = [t.partner, t.lead].find((x) => contrast(x, from) >= 1.6);
-    return mix(from, other || inkOn(from, t), other ? 0.45 : 0.24);
-  }
-  one = apart(one, ground); two = apart(two, ground); three = apart(three, ground);
-  return { ground: ground, one: one, two: contrast(two, one) >= 1.15 ? two : mix(one, ground, 0.45), three: three };
-}
-
+// A word colour for a ground: the design system's own where one reads.
 function inkOn(ground, t) {
   const first = ground === t.lead ? t.onLead : luminance(ground) < 0.179 ? t.surface : t.text;
   return readable([first, t.text, t.surface, t.onLead, '#111111', '#ffffff'], ground, 4.5);
@@ -203,6 +187,25 @@ async function aspectOf(asset) {
   a = Number.isFinite(a) && a > 0 ? a : 0;
   _aspects.set(key, a);
   return a;
+}
+// === /lolly:shared brand-frame ===
+
+// The ground and three blocks that sit on it.
+function palette(name, t) {
+  let ground, one, two, three;
+  if (name === 'lead') { ground = t.lead; one = t.text; two = t.partner; three = t.surface; }
+  else if (name === 'ink') { ground = t.text; one = t.lead; two = t.partner; three = mix(t.text, t.lead, 0.26); }
+  else if (name === 'tint') { ground = mix(t.surface, t.lead, 0.14); one = t.lead; two = t.text; three = t.partner; }
+  else { ground = t.surface; one = t.lead; two = t.text; three = t.partner; }
+  // A block that vanishes into the ground is no block. Step it towards the design system's
+  // other colour, or towards the text where that is no help either.
+  function apart(c, from) {
+    if (contrast(c, from) >= 1.25) return c;
+    const other = [t.partner, t.lead].find((x) => contrast(x, from) >= 1.6);
+    return mix(from, other || inkOn(from, t), other ? 0.45 : 0.24);
+  }
+  one = apart(one, ground); two = apart(two, ground); three = apart(three, ground);
+  return { ground: ground, one: one, two: contrast(two, one) >= 1.15 ? two : mix(one, ground, 0.45), three: three };
 }
 
 // ── the frame ───────────────────────────────────────────────────────────────

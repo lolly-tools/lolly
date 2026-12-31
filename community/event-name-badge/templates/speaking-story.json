@@ -1,0 +1,34 @@
+{
+  "id": "speaking-story",
+  "name": "Speaker story",
+  "category": "Social",
+  "description": "The same card, worked out for a phone.",
+  "gallerySize": {
+    "width": 1080,
+    "height": 1920
+  },
+  "values": {
+    "piece": "speaker",
+    "firstname": "Alex",
+    "lastname": "Morgan",
+    "jobTitle": "Open Source Advocate",
+    "intro": "See you there",
+    "talk": "Repair as a design habit",
+    "eventName": "Open Systems Day",
+    "when": "12 May, London",
+    "headshot": {
+      "source": "library",
+      "id": "lolly/demo/sample-portrait"
+    },
+    "size": "s916",
+    "eventLook": "orbit",
+    "background": "{color.semantic.text}",
+    "arrive": "build",
+    "hold": 3,
+    "nameWeight": 600,
+    "eventWeight": 500,
+    "__export_width": "1080",
+    "__export_height": "1920",
+    "__export_unit": "px"
+  }
+}

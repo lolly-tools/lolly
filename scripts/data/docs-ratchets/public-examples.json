@@ -18,13 +18,6 @@
       "docs/cli-automation.md",
       "docs/url-export.md"
     ],
-    "event-name-badge": [
-      "docs/cli-rendering.md",
-      "docs/host-api.md",
-      "docs/overview.md",
-      "docs/tool-composition.md",
-      "docs/url-mode.md"
-    ],
     "example": [
       "docs/tool-skills.md"
     ],

@@ -1,0 +1,41 @@
+{
+  "id": "attendee",
+  "name": "Attendee badge",
+  "category": "Badges",
+  "description": "A contact code, tracks and room for a lanyard.",
+  "gallerySize": {
+    "width": 1200,
+    "height": 1800
+  },
+  "values": {
+    "piece": "badge",
+    "firstname": "Priya",
+    "lastname": "Nair",
+    "pronouns": "she/her",
+    "jobTitle": "Platform Engineer",
+    "company": "Northfield",
+    "eventName": "Open Systems Day",
+    "when": "12 to 14 May",
+    "size": "4x6in",
+    "eventLook": "orbit",
+    "status": "attendee",
+    "background": "{color.semantic.text}",
+    "hole": "one",
+    "url": "https://example.com/priya",
+    "tracks": [
+      {
+        "label": "Platforms",
+        "color": ""
+      },
+      {
+        "label": "Security",
+        "color": ""
+      }
+    ],
+    "nameWeight": 600,
+    "eventWeight": 500,
+    "__export_width": "101.6",
+    "__export_height": "152.4",
+    "__export_unit": "mm"
+  }
+}

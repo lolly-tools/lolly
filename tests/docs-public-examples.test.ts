@@ -67,7 +67,7 @@ test('CLI invocations name tools, and the CLI verbs do not', () => {
 
 test('prose names tools only where the sentence makes the id unambiguous', () => {
   assert.deepEqual(scan('Used by tools such as `pose-geeko`, `qr-code` and `quotes`.'), ['tool pose-geeko', 'tool quotes']);
-  assert.deepEqual(scan('For example, `event-name-badge` composes `qr-code` as an SVG.'), ['tool event-name-badge']);
+  assert.deepEqual(scan('For example, `email-signature` composes `qr-code` as an SVG.'), ['tool email-signature']);
   assert.deepEqual(scan('| `chart-creator --export=csv`, `qr-code --export=svg` |'), ['tool chart-creator']);
   // A backticked word beside "tool" is too often an adjective (an `ffmpeg` tool, a `paged` tool).
   assert.deepEqual(scan('An `ffmpeg` tool is unavailable; the lean CLI composes `svg` children.'), []);

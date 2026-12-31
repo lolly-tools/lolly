@@ -451,6 +451,10 @@
       "title",
       "url"
     ],
+    "event-name-badge:details": [
+      "label",
+      "value"
+    ],
     "event-name-badge:tracks": [
       "label",
       "color"

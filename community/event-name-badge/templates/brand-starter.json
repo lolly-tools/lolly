@@ -1,0 +1,29 @@
+{
+  "id": "brand-starter",
+  "name": "Speaker badge",
+  "category": "Badges",
+  "description": "The name first, then the role in its colour.",
+  "galleryCover": true,
+  "gallerySize": {
+    "width": 1200,
+    "height": 1800
+  },
+  "values": {
+    "piece": "badge",
+    "firstname": "Alex",
+    "lastname": "Morgan",
+    "jobTitle": "Open Source Advocate",
+    "company": "Harbour Trust",
+    "eventName": "Open Systems Day",
+    "size": "4x6in",
+    "eventLook": "panels",
+    "status": "speaker",
+    "background": "{color.semantic.surface}",
+    "showQr": false,
+    "nameWeight": 600,
+    "eventWeight": 500,
+    "__export_width": "101.6",
+    "__export_height": "152.4",
+    "__export_unit": "mm"
+  }
+}

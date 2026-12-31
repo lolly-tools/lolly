@@ -21,20 +21,9 @@ import type { LinkExportSizeSources } from '../shells/web/src/views/export-size.
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-// The real-manifest tests read tools that ship in the (private) SUSE brand pack; under a
-// checkout without it (public CI) they can't run. Gate on the SOURCE pack, not through the
-// content resolver: with the pack mounted, a missing tool means it was renamed or deleted -
-// FAIL, don't skip.
-const SUSE_TOOLS = join(ROOT, 'brands', 'suse', 'tools');
-const PACK_MOUNTED = existsSync(SUSE_TOOLS);
-const SKIP_SUSE = !PACK_MOUNTED && 'SUSE brand pack not mounted (see profiles.json)';
-if (PACK_MOUNTED) {
-  assert.ok(existsSync(join(SUSE_TOOLS, 'event-name-badge', 'tool.json')),
-    'brands/suse/tools/event-name-badge/tool.json is missing - pack is mounted, so the tool was renamed or deleted');
-}
-// multi-page-pdf moved to the public community pack (2026-08-16), present in every checkout.
-assert.ok(existsSync(join(ROOT, 'community', 'multi-page-pdf', 'tool.json')),
-  'community/multi-page-pdf/tool.json is missing - the tool was renamed or deleted');
+// Both tools are in the public community pack, present in every checkout.
+for (const id of ['multi-page-pdf', 'event-name-badge']) assert.ok(existsSync(join(ROOT, 'community', id, 'tool.json')),
+  `community/${id}/tool.json is missing - the tool was renamed or deleted`);
 
 test('detects a select whose options carry width/height and maps each value to dims', () => {
   const d = exportSizeDriver({
@@ -131,8 +120,8 @@ test('the real multi-page-pdf manifest warns on landscape but not portrait', () 
   }
 });
 
-test('the real event-name-badge manifest wires its size select to export dims', { skip: SKIP_SUSE }, () => {
-  const manifest = JSON.parse(readFileSync(join(SUSE_TOOLS, 'event-name-badge/tool.json'), 'utf8'));
+test('the real event-name-badge manifest wires its size select to export dims', () => {
+  const manifest = JSON.parse(readFileSync(join(ROOT, 'community/event-name-badge/tool.json'), 'utf8'));
   const d = exportSizeDriver(manifest)!;
   assert.equal(d.id, 'size');
   // A6 landscape must export 148 × 105 mm - the exact case the user flagged.

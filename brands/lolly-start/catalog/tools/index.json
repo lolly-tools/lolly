@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2026-12-31T09:03:43.473Z",
+  "generatedAt": "2026-12-31T09:37:38.593Z",
   "tools": [
     {
       "id": "compress-pdf",
@@ -18611,6 +18611,188 @@
           "description": "Your logo and up to six partners in one line."
         }
       ]
+    },
+    {
+      "id": "event-name-badge",
+      "name": "Badges",
+      "description": "Badges, visitor passes and door signs with the name first, and a moving card that says who is speaking.",
+      "version": "2.0.0",
+      "status": "community",
+      "category": "event",
+      "capabilities": [
+        "compose"
+      ],
+      "tags": [
+        "badge",
+        "name tag",
+        "event",
+        "conference",
+        "lanyard",
+        "pass",
+        "visitor",
+        "staff",
+        "door sign",
+        "speaker",
+        "qr",
+        "social"
+      ],
+      "added": "2026-07-08",
+      "formats": [
+        "pdf",
+        "pdf-cmyk",
+        "svg",
+        "penpot",
+        "png",
+        "jpg",
+        "webp",
+        "avif",
+        "tiff",
+        "cmyk-tiff",
+        "pptx",
+        "html",
+        "mp4",
+        "webm",
+        "gif",
+        "apng",
+        "webp-anim"
+      ],
+      "width": 1200,
+      "height": 1800,
+      "exportable": true,
+      "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M13.5 8h-3\" /><path d=\"m15 2-1 2h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h3\" /><path d=\"M16.899 22A5 5 0 0 0 7.1 22\" /><path d=\"m9 2 3 6\" /><circle cx=\"12\" cy=\"15\" r=\"3\" /></svg>",
+      "preview": "/catalog/previews/event-name-badge.svg",
+      "personalized": true,
+      "templates": [
+        {
+          "id": "attendee",
+          "name": "Attendee badge",
+          "category": "Badges",
+          "description": "A contact code, tracks and room for a lanyard."
+        },
+        {
+          "id": "badge-back",
+          "name": "Back of the badge",
+          "category": "Badges",
+          "description": "The programme and who to call, for the other side."
+        },
+        {
+          "id": "brand-starter",
+          "name": "Speaker badge",
+          "category": "Badges",
+          "description": "The name first, then the role in its colour.",
+          "galleryCover": true
+        },
+        {
+          "id": "door-sign",
+          "name": "Door sign",
+          "category": "Signs",
+          "description": "A name and a room, readable from the end of the corridor."
+        },
+        {
+          "id": "speaking-story",
+          "name": "Speaker story",
+          "category": "Social",
+          "description": "The same card, worked out for a phone."
+        },
+        {
+          "id": "speaking",
+          "name": "I am speaking",
+          "category": "Social",
+          "description": "The talk, the speaker and the date, built up in turn."
+        },
+        {
+          "id": "staff-card",
+          "name": "Staff card",
+          "category": "Passes",
+          "description": "A photo card that fits a wallet or a card reader."
+        },
+        {
+          "id": "visitor-pass",
+          "name": "Visitor pass",
+          "category": "Passes",
+          "description": "Who they are visiting and until when."
+        }
+      ],
+      "i18n": {
+        "ar": {
+          "name": "الشارات"
+        },
+        "bg": {
+          "name": "Баджове"
+        },
+        "bn": {
+          "name": "ব্যাজ"
+        },
+        "cs": {
+          "name": "Jmenovky"
+        },
+        "de": {
+          "name": "Badges"
+        },
+        "es": {
+          "name": "Badges"
+        },
+        "fr": {
+          "name": "Badges"
+        },
+        "hi": {
+          "name": "Badges"
+        },
+        "id": {
+          "name": "Badge"
+        },
+        "it": {
+          "name": "Badge"
+        },
+        "ja": {
+          "name": "名札"
+        },
+        "ko": {
+          "name": "이름표"
+        },
+        "ms": {
+          "name": "Badges"
+        },
+        "nl": {
+          "name": "Badges"
+        },
+        "no": {
+          "name": "Navneskilt"
+        },
+        "pl": {
+          "name": "Identyfikatory"
+        },
+        "pt": {
+          "name": "Badges"
+        },
+        "ro": {
+          "name": "Badges"
+        },
+        "sv": {
+          "name": "Badges"
+        },
+        "tl": {
+          "name": "Badges"
+        },
+        "tr": {
+          "name": "Rozetler"
+        },
+        "uk": {
+          "name": "Бейджі"
+        },
+        "ur": {
+          "name": "بیجز"
+        },
+        "vi": {
+          "name": "Thẻ tên"
+        },
+        "zh-hant": {
+          "name": "名牌"
+        },
+        "zh": {
+          "name": "徽章"
+        }
+      }
     }
   ]
 }

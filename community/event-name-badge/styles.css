@@ -1,0 +1,106 @@
+/* The frame. Every part is placed by the hooks in percent of the canvas. */
+.eb {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  font-family: var(--font-brand, ui-sans-serif, system-ui, sans-serif);
+  print-color-adjust: exact;
+}
+.eb p { margin: 0; }
+.eb-block,
+.eb-ring,
+.eb-photo,
+.eb-logo,
+.eb-words,
+.eb-main,
+.eb-qr,
+.eb-slot { position: absolute; }
+.eb-ring { box-sizing: border-box; border-radius: 50%; }
+.eb-photo { overflow: hidden; }
+.eb-photo-in { position: absolute; inset: 0; }
+.eb-photo img { display: block; width: 100%; height: 100%; }
+.eb-logo { display: block; object-fit: contain; }
+
+/* The words. The script sets the sizes, so these are only for a page that has not run it. */
+.eb-words,
+.eb-main { display: flex; flex-direction: column; font-size: calc(var(--max) * 1cqmin); }
+.eb-main { --lead: calc(var(--most) * 0.5cqmin); --base: calc(var(--max) * 1cqmin); line-height: 1.25; }
+.eb-main > * + * { margin-top: 0.45em; }
+.eb-who,
+.eb-talk,
+.eb-heading {
+  font-family: var(--font-display, var(--font-brand, ui-sans-serif, system-ui, sans-serif));
+  font-weight: var(--name-weight, 600);
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+}
+.eb-talk,
+.eb-heading { font-size: var(--lead); text-wrap: balance; }
+.eb-lead-who .eb-who { font-size: var(--lead); }
+.eb-lead-who .eb-last { font-size: 0.6em; line-height: 1.1; letter-spacing: -0.02em; }
+.eb-pron { font-size: 0.7em; font-weight: 400; line-height: 1.5; letter-spacing: 0; }
+.eb-lead-who .eb-pron { font-size: var(--base); }
+.eb-lead-talk .eb-who { font-size: 1.35em; line-height: 1.15; }
+.eb-lead-talk .eb-talk + .eb-who { margin-top: 0.8em; }
+.eb-intro { font-weight: 500; }
+.eb-title { font-weight: 500; }
+.eb-company { opacity: 0.8; }
+.eb-rest { line-height: 1.35; }
+
+.eb-details { display: flex; flex-wrap: wrap; gap: 0.5em 1.6em; }
+.eb-label { display: block; font-size: 0.72em; opacity: 0.8; }
+.eb-value { display: block; font-weight: 600; }
+.eb-tracks { display: flex; flex-wrap: wrap; gap: 0.4em; padding: 0; list-style: none; }
+.eb-main .eb-tracks { margin-bottom: 0; }
+.eb-track { white-space: nowrap; padding: 0.35em 0.8em; border: 0.3cqmin solid; border-radius: 10cqmin; font-size: 0.72em; font-weight: 600; line-height: 1.2; }
+
+.eb-event-name { font-weight: var(--event-weight, 600); line-height: 1.15; }
+.eb-when { font-weight: 400; line-height: 1.3; }
+.eb-role-line { display: flex; white-space: nowrap; align-items: center; gap: 0.5em; font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; }
+.eb-marks { flex: none; display: flex; gap: 0.16em; }
+.eb-mark { width: 0.16em; height: 0.7em; background: currentColor; }
+
+.eb-qr { box-sizing: border-box; padding: 1.4cqmin; background: #ffffff; }
+.eb-qr img { display: block; width: 100%; height: 100%; }
+.eb-slot { box-sizing: border-box; top: 3cqmin; height: 3.4cqmin; border: 0.25cqmin solid #6b7280; border-radius: 2cqmin; background: #ffffff; }
+
+/* The clock paints nothing, and the replay button belongs to the preview, never the file. */
+.eb-clock { position: absolute; width: 0; height: 0; }
+.eb-play {
+  position: absolute;
+  right: 1.6cqmin;
+  bottom: 1.6cqmin;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9cqmin;
+  padding: 1cqmin 1.8cqmin;
+  border: 1px solid rgb(0 0 0 / 0.14);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.94);
+  color: #14181f;
+  font: 500 max(12px, 1.7cqmin) / 1 var(--font-brand, ui-sans-serif, system-ui, sans-serif);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.16);
+  cursor: pointer;
+}
+.eb-play::before {
+  content: '';
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0.6em 0 0.6em 0.95em;
+  border-color: transparent transparent transparent currentColor;
+}
+.eb-play:hover { background: #ffffff; }
+.eb-play:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+
+@keyframes eb-fade { from { opacity: 0; } }
+@keyframes eb-grow { from { opacity: 0; transform: scale(0.72); } }
+@keyframes eb-settle { from { opacity: 0; transform: scale(1.07); } }
+@keyframes eb-rise { from { opacity: 0; transform: translateY(0.5em); } }
+@keyframes eb-wipe-left { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes eb-wipe-right { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
+@keyframes eb-wipe-up { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes eb-wipe-down { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }

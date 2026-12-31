@@ -1,0 +1,39 @@
+{
+  "id": "badge-back",
+  "name": "Back of the badge",
+  "category": "Badges",
+  "description": "The programme and who to call, for the other side.",
+  "gallerySize": {
+    "width": 1200,
+    "height": 1800
+  },
+  "values": {
+    "piece": "badge",
+    "side": "back",
+    "backText": "Need a hand?\nAsk anyone in a crew shirt, or call +44 20 7946 0100.\nWi-Fi: opensystems\nLunch: 12:30, Garden Hall",
+    "details": [
+      {
+        "label": "Doors",
+        "value": "08:30"
+      },
+      {
+        "label": "Keynote",
+        "value": "09:30"
+      },
+      {
+        "label": "Party",
+        "value": "18:00"
+      }
+    ],
+    "eventName": "Open Systems Day",
+    "size": "4x6in",
+    "eventLook": "panels",
+    "status": "speaker",
+    "background": "{color.semantic.surface}",
+    "url": "https://example.com/programme",
+    "eventWeight": 500,
+    "__export_width": "101.6",
+    "__export_height": "152.4",
+    "__export_unit": "mm"
+  }
+}

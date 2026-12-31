@@ -1,0 +1,35 @@
+{
+  "id": "visitor-pass",
+  "name": "Visitor pass",
+  "category": "Passes",
+  "description": "Who they are visiting and until when.",
+  "gallerySize": {
+    "width": 1480,
+    "height": 1050
+  },
+  "values": {
+    "piece": "badge",
+    "firstname": "Tomás",
+    "lastname": "Herrera",
+    "company": "Northfield",
+    "size": "a6land",
+    "eventLook": "signal",
+    "status": "visitor",
+    "background": "{color.semantic.surface}",
+    "showQr": false,
+    "details": [
+      {
+        "label": "Host",
+        "value": "Sam Rivera"
+      },
+      {
+        "label": "Valid until",
+        "value": "17:30 today"
+      }
+    ],
+    "nameWeight": 600,
+    "__export_width": "148",
+    "__export_height": "105",
+    "__export_unit": "mm"
+  }
+}
