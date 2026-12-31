@@ -47,6 +47,16 @@ test('every name an option answers to is unique within its menu', () => {
   }
 });
 
+test('the sidebar opens with what everybody changes, and the colourway follows', () => {
+  assert.deepEqual(fields.slice(0, 5).map((f) => f.id), ['animal', 'pose', 'medium', 'expression', 'motion']);
+  assert.equal((tool.manifest.render as { themeChoicesAfter?: string }).themeChoicesAfter, 'expression');
+});
+
+test('a dancer raises an open hand, never a single finger', () => {
+  const { ARM, POSE } = kit.Rig;
+  assert.deepEqual(POSE.dancing.a.map((arm: string) => ARM[arm].hand), ['paw', 'open']);
+});
+
 // ── the flat drawing ─────────────────────────────────────────────────────────
 
 test('a handoff changes only the requested field and reopens with identical artwork', async () => {

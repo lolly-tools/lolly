@@ -107,6 +107,31 @@ test('alpha under 128 is clear, alpha at 128 and above is drawn', () => {
   assert.ok(indexed.every((i) => i === clearIndex), 'every pixel under the floor is clear');
 });
 
+test('a flat colour beside a hole keeps its value in every frame, whichever pixel comes first', () => {
+  // The coat fills four columns, a shade close to its colour fills two and the rest is clear.
+  // The first frame opens with an edge pixel that belongs to the coat's group of near colours
+  // but lies nearer to the shade. gifenc gave the whole coat the answer for that one pixel.
+  const COAT: [number, number, number] = [54, 59, 84], SHADE = [49, 52, 78], STRAY = [48, 50, 80];
+  const steady = frame(4, COAT);
+  for (let y = 0; y < H; y++) for (let x = 4; x < 6; x++) steady.set([...SHADE, 255], (y * W + x) * 4);
+  const first = steady.slice();
+  first.set([...STRAY, 255], 0);
+
+  const gif = readGif(encodeClip([first, steady]));
+  gif.frames.forEach((f, i) => {
+    const table = f.palette ?? gif.globalPalette!;
+    const got = table[f.pixels[3 * W + 2]!]!;
+    assert.ok(COAT.every((v, c) => Math.abs(v - got[c]!) <= 1), `frame ${i}: the coat is ${COAT}, got ${got}`);
+  });
+});
+
+test('a faint pale pixel is a hole, not a solid one', () => {
+  const pixels = frame(4, [220, 30, 40]);
+  pixels.set([255, 255, 255, 40], (5 * W + 5) * 4);            // the last of a soft light edge
+  const gif = readGif(encodeClip([pixels]));
+  assert.equal(gif.frames[0]!.pixels[5 * W + 5], gif.frames[0]!.transparentIndex);
+});
+
 test('a fully opaque clip is encoded exactly as it was before this change', () => {
   const frames = [frame(8, [12, 180, 90]), frame(8, [200, 40, 10])];
 
