@@ -1114,7 +1114,7 @@ async function renderHtmlSvg(node: Element, opts: ExportOpts, textContext: Inlin
     // class of skip, and is caught here too.
     if (isPaintSkipped(el, style)) return;
     const opacity = parseFloat(style.opacity ?? '1');
-    if (opacity === 0) return;
+    if (opacity === 0 && !motion?.carries(el)) return;
 
     // The top layer (HTML section 6.11): a modal dialog or an open popover paints
     // above the whole document, with its ::backdrop under it, whatever its

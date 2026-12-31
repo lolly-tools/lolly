@@ -2,7 +2,7 @@
   "id": "logo-motion",
   "name": "Logo in Motion",
   "description": "The design system's logo as an opening, an end card, a partnership or an app icon, still or moving. The artwork itself is never changed.",
-  "a11yLabel": "{{default line name}}",
+  "a11yLabel": "{{default heading piece}}",
   "version": "1.0.0",
   "engineVersion": "^1.293.0",
   "isolate": true,
@@ -56,7 +56,7 @@
       "save"
     ],
     "filenameFrom": [
-      "line",
+      "heading",
       "piece"
     ],
     "transparentBg": false,
@@ -149,7 +149,7 @@
       "help": "The version of the logo that reads on this colour is chosen for you."
     },
     {
-      "id": "line",
+      "id": "heading",
       "label": "Line",
       "type": "longtext",
       "rows": 2,
@@ -470,7 +470,7 @@
           "pass"
         ]
       },
-      "help": "For an opening that hands over to a film, or a loop. Leave it off for an end card."
+      "help": "For an opening that hands over to a film, or a loop. Leave it off for an end card. An SVG keeps the finished frame instead."
     }
   ],
   "hooks": {

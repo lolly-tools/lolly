@@ -273,7 +273,7 @@ function frame(piece, arrangement, W, H, p, has) {
     if (words) {
       const share = tall ? 0.3 : 0.36;
       out.logos = { x: x, y: top + h * 0.12, w: w, h: h * share, a: 'start', v: 'bottom', on: p.ground };
-      out.line = { x: x, y: top + h * (0.12 + share) + 5 * u, w: w, h: h * (has.link ? 0.26 : 0.36), max: 8, v: 'top', on: p.ground };
+      out.line = { x: x, y: top + h * (0.12 + share) + 8 * u, w: w, h: h * (has.link ? 0.32 : 0.42) - 8 * u, max: 8, v: 'top', on: p.ground };
       if (has.link) out.link = { x: x, y: top + h * 0.8, w: w, h: h * 0.1, max: 3.6, v: 'bottom', on: p.ground };
     } else out.logos = { x: x + w * 0.1, y: top + h * 0.24, w: w * 0.8, h: h * 0.52, a: 'center', on: p.ground };
     return out;
@@ -396,7 +396,7 @@ async function render(ctx) {
     parts.lgIcon = { style: place(cell) + ';background:' + p.ground + ';border-radius:' + (shape === 'circle' ? '50%' : shape === 'rounded' ? '22.5%' : '0') };
     if (logo) parts.lgLogos = group({ x: (W - inner) / 2, y: (H - inner) / 2, w: inner, h: inner, a: 'center', on: p.ground }, [logo], 'none');
   } else {
-    const line = str(v.line), link = str(v.link), pic = !!(v.picture && v.picture.url);
+    const line = str(v.heading), link = str(v.link), pic = !!(v.picture && v.picture.url);
     const partners = (Array.isArray(v.partners) ? v.partners : []).filter((r) => r && ((r.logo && r.logo.url) || str(r.name))).slice(0, 6);
     const withPartners = piece === 'partner';
     const paper = luminance(t.surface) > 0.5 ? t.surface : '#ffffff';
@@ -432,7 +432,7 @@ async function render(ctx) {
   return Object.assign(parts, {
     lgClass: 'lg-' + piece + (motion ? ' lg-by-' + arrive : ''),
     lgStyle: 'background:' + (see || piece === 'icon' ? 'transparent' : p.ground) + ';color:' + inkOn(p.ground, t),
-    lgPass: arrive === 'pass' && piece !== 'icon' ? { style: 'background:' + (p.one === p.ground ? p.two : p.one) } : null,
+    lgPass: arrive === 'pass' && piece !== 'icon' ? { style: 'background:' + ([t.partner, t.lead].find((c) => contrast(c, p.ground) >= 1.5) || p.one) } : null,
     lgHasMotion: !!motion,
     lgClipMs: motion ? motion.clip : 0,
     lgMotionJson: motion ? JSON.stringify(motion) : '',
@@ -463,7 +463,7 @@ function timing(arrive, parts, t, holdMs, leave) {
   }
   if (pass) {
     // One block of colour crosses the frame. What it leaves behind is the finished piece.
-    const cross = block * 2.1;
+    const cross = block * 1.7;
     put('pass', 'lg-pass', 0, cross, 'linear');
     at = cross * 0.5;
     if (parts.lgPic) put('pic', 'lg-cut', at, 1, 'linear');

@@ -3,7 +3,7 @@
 Every tool in the gallery, in alphabetical order. [Open Lolly](https://lolly.tools) to use one, or go back to the [README](README.md).
 
 <!-- tools-table:start -->
-The SUSE catalog ships **86 tools** today - 68 listed in the gallery, plus 18 unlisted tools (3D, Animated Ad, Asset Export, Backdrop, Claim, Compress, Convert Font, Convert Image, Flow Chart, Link Card, Meeting Planner, Palette Lab, Scan, Sign, Strip Hidden Data, Synth, Top & Tail Video, Voice Recorder). Generated from `catalog/tools/index.json` by `pnpm run build:readme-tools`:
+The SUSE catalog ships **87 tools** today - 69 listed in the gallery, plus 18 unlisted tools (3D, Animated Ad, Asset Export, Backdrop, Claim, Compress, Convert Font, Convert Image, Flow Chart, Link Card, Meeting Planner, Palette Lab, Scan, Sign, Strip Hidden Data, Synth, Top & Tail Video, Voice Recorder). Generated from `catalog/tools/index.json` by `pnpm run build:readme-tools`:
 
 | Tool | What it makes |
 |---|---|
@@ -27,7 +27,7 @@ The SUSE catalog ships **86 tools** today - 68 listed in the gallery, plus 18 un
 | Contrast | Check a text and background pair, or every pairing in the palette, against WCAG 2.1 and APCA, and see how it reads to colour-blind viewers. |
 | Countdown | Run a live timer or make a branded countdown video for an event. |
 | Darkroom | Grade photos and video with film looks, Adobe XMP presets, .cube LUTs and your design system colours. Opens Photoshop and GIMP layers. |
-| Deck | Make a slide deck in one of four designed looks, or place everything yourself. Edit on the slide, then export PowerPoint, PDF or a video with matching motion. |
+| Deck | Build a slide deck with a live on-canvas editor - edit text, colours and images directly on each slide. |
 | Design | An open canvas for free arrangement - text, images, shapes and live renders from your other Lolly tools, all held to your design system. |
 | Diagrams | Org charts, flowcharts, timelines and more - from cards, text, Mermaid, DOT or CSV. |
 | Doc Studio | Write a multi-page document from rich text or Markdown - layouts, cover pages, brand icons for bullets, image placeholders, tables, code and Lolly renders exported as PDF, DOCX or Markdown. |
@@ -44,6 +44,7 @@ The SUSE catalog ships **86 tools** today - 68 listed in the gallery, plus 18 un
 | Jump | A one-link landing page: your links, heading, portrait and colours - and the whole page lives inside the link you share. |
 | Lockup | Official SUSE logo lockups - chameleon, wordmark and a name. |
 | Logo | Place the SUSE logo on a colour or transparent background. |
+| Logo in Motion | The design system's logo as an opening, an end card, a partnership or an app icon, still or moving. The artwork itself is never changed. |
 | Logo Wall | Arrange a pile of logos into a clean, even sponsor grid - the “NASCAR” wall. |
 | Lottie Ad | Build animated ads from layered scenes, each carrying a Lottie motion asset, for any standard size. |
 | Markdown Slides | Turn Markdown or a JSON spec into a native, editable PowerPoint deck. Exports .pptx (editable), plus PDF and PNG. |

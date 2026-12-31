@@ -62,6 +62,7 @@ document rather than a handful of fields: **chart** (`chart.md`), **design**
 | `growth` | Growth | designer | svg, penpot, pdf, png, jpg, webp, gif, webm, mp4, avif, tiff, emf, eps, dxf, webp-anim | - | - | Differential growth: a line that folds into coral. |
 | `icon` | Icon | everyone | ico, png, svg, penpot, zip, webp | - | compose | Favicon and app-icon maker - a multi-size .ico, PNG and SVG, or the whole app kit as one zip. |
 | `link-card` | Link Card | everyone | png, jpg, webp, svg, penpot, pdf, avif, tiff, mp4, webm, gif, html | - | - | Paste a link, get a social card in your design system - title, description, site chip and a thumbnail, at Open Graph,… |
+| `logo-motion` | Logo in Motion | everyone | png, jpg, webp, svg, penpot, pdf, pdf-cmyk, cmyk-tiff, pptx, html, avif, tiff, eps, ico, mp4, webm, gif, apng, webp-anim | - | - | The design system's logo as an opening, an end card, a partnership or an app icon, still or moving. |
 | `logo-wall` | Logo Wall | designer | png, svg, penpot, pdf, dxf, jpg, webp, avif, tiff, emf, eps, pdf-cmyk | - | - | Arrange a pile of logos into a clean, even sponsor grid - the “NASCAR” wall. |
 | `lottie-digi-ad` | Lottie Ad | designer | mp4, gif, webm, apng, png, svg, penpot, svg-anim, webp, webp-anim | - | - | Build animated ads from layered scenes, each carrying a Lottie motion asset, for any standard size. |
 | `meeting-planner` | Meeting Planner | event | png, jpeg, svg, penpot, ics, json, pdf, webp, csv | - | - | Plan a global meeting and see the time for every teammate's timezone. |

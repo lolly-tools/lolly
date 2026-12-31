@@ -193,7 +193,7 @@ test('motion is left out until it is asked for, ends on the finished frame and f
   const css = await read('logo-motion/styles.css');
   const grammar = /^([a-z][a-z0-9-]*) (\d+)ms (?:linear|cubic-bezier\([\d.,-]+\)) (\d+)ms$/;
   for (const piece of ['logo', 'endcard', 'partner', 'icon']) for (const arrive of ['fade', 'rise', 'uncover', 'pass']) for (const arrangement of ['fields', 'centre', 'corner', 'split']) for (const leave of [false, true]) {
-    const html = await hydrate({ piece, arrive, arrangement, leave, hold: 2, line: 'Made to be mended </script>', link: 'yourname.org', partners: [{ logo: null, name: 'Northfield' }] });
+    const html = await hydrate({ piece, arrive, arrangement, leave, hold: 2, heading: 'Made to be mended </script>', link: 'yourname.org', partners: [{ logo: null, name: 'Northfield' }] });
     const m = motionOf(html), label = `${piece} ${arrive} ${arrangement}`;
     for (const [part, step] of Object.entries(m.steps)) {
       const read = grammar.exec(step);

@@ -75,6 +75,8 @@ export function collectKeyframes(sheets: Iterable<CSSStyleSheet>, names: Iterabl
 
 /** Per-walk state: marks each group, then writes the keyframes and the clip length. */
 export function createMotionCarrier(doc: Document): {
+  /** A part seen only while it moves is invisible at rest, and still belongs in the file. */
+  carries(el: Element): boolean;
   stamp(el: Element, g: Element, fontSize: string): void;
   finish(svgEl: Element, defs: Element, node: Element): void;
 } {
@@ -87,6 +89,7 @@ export function createMotionCarrier(doc: Document): {
     g.setAttribute('style', `${prior ? `${prior};` : ''}${svgMotionStyle(motion, parseFloat(fontSize))}`);
   };
   return {
+    carries: (el) => parseSvgMotion(el.getAttribute(MOTION_ATTR)) !== null,
     stamp,
     finish(svgEl, defs, node) {
       // A tool drawn as an inline <svg> marks its own parts the same way (Timezone's
