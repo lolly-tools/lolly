@@ -186,7 +186,7 @@ test('the hook can run in a Worker, and every starting layout names a real arran
   }
 });
 
-test('the SUSE pack changes the type weights and nothing else', { skip: !existsSync(new URL('../brands/suse/tools/dynamic-layout/tool.json', import.meta.url)) }, async () => {
+test('the SUSE pack changes the type weights and nothing else', { skip: existsSync(new URL('../brands/suse/tools/dynamic-layout/tool.json', import.meta.url)) ? false : 'brands/suse is not checked out, so its overlay cannot be read here' }, async () => {
   const strip = (m: { inputs: { id: string; default?: unknown }[] } & Record<string, unknown>): unknown => {
     const { extends: _base, ...rest } = m;
     return { ...rest, inputs: m.inputs.map((i) => (/FontWeight$/.test(i.id) ? { ...i, default: 0 } : i)) };

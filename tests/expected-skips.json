@@ -3293,6 +3293,13 @@
       "owner": "tests"
     },
     {
+      "file": "tests/dynamic-layout.test.ts",
+      "fullName": "the SUSE pack changes the type weights and nothing else",
+      "reason": "brands/suse is not checked out, so its overlay cannot be read here",
+      "capability": "brand:suse",
+      "owner": "tests"
+    },
+    {
       "file": "tests/pose-geeko-alive.test.ts",
       "fullName": "Still emits no motion: no SMIL, no clip length, the CSS breath left to the idle toggle",
       "reason": "brands/suse is not checked out, so the suse profile cannot be resolved here",
