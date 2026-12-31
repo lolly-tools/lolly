@@ -23,10 +23,12 @@ Lolly 3D Studio has 41 landscapes. Choose the time of day, a lens and a film loo
 
 ## Pose a mascot
 
-- ![A koala giving a thumbs up and saying Thank you!](/examples/fauna-mascots/koala-3.svg) **[Koala](https://lolly.tools/t/fauna-mascots?animal=koala&pose=thumbs-up&expression=happy&say=Thank%20you%21)**
-- ![A spotted quoll waving and saying Welcome aboard!](/examples/fauna-mascots/quoll-1.svg) **[Spotted quoll](https://lolly.tools/t/fauna-mascots?animal=quoll&pose=waving&expression=happy&say=Welcome%20aboard%21)**
+- <!--g:light--> ![A laughing quokka holding up a phone for a selfie, with hearts](/examples/fauna-mascots/quokka-selfie.svg) **[Quokka](https://lolly.tools/t/fauna-mascots?animal=quokka&pose=selfie&expression=joyful&accent=hearts)**
+- <!--g:light--> ![A wallaby in 3D leaping, seen from the side](/examples/fauna-mascots/wallaby-leap.webp) **[Wallaby](https://lolly.tools/t/fauna-mascots?animal=wallaby&medium=clay&orbit=24&pose=leaping)**
+- <!--g:light--> ![A black cat in 3D wearing a cape with one paw raised](/examples/fauna-mascots/cat-cape.webp) **[Black cat](https://lolly.tools/t/fauna-mascots?animal=cat&medium=clay&orbit=16&pose=superhero)**
+- <!--g:light--> ![A cavoodle in a party hat cheering under confetti](/examples/fauna-mascots/cavoodle-party.svg) **[Cavoodle](https://lolly.tools/t/fauna-mascots?animal=cavoodle&pose=celebrating&wear=party-hat&accent=confetti)**
 
-Pick an animal, a pose and a few words, or drag a paw to move an arm. [Fauna Mascots guide](/info/fauna-mascots.html)
+Four new animals join the koala, the spotted quoll and Tako the octopus. Pick an animal, a pose and a few words. Choose **3D** and drag the picture to turn the animal. [Fauna Mascots guide](/info/fauna-mascots.html)
 
 ## Fly through a drawing
 
