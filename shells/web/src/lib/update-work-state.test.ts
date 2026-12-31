@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { drainUpdateWrites, holdUpdateWork, hasActiveUpdateWork, settleUpdateWork, trackUpdateWrite, type UpdateDocument, type WorkProtection } from './update-work-state.ts';
+import { drainUpdateWrites, failedUpdateWrites, holdUpdateWork, hasActiveUpdateWork, settleUpdateWork, trackUpdateWrite, type UpdateDocument, type WorkProtection } from './update-work-state.ts';
 
 function fixture() {
   let dirty = true, saved = true, durable = true, busy = false;
@@ -43,4 +43,17 @@ test('write drain waits for actual completion and retains errors until a success
 });
 test('recording and export ownership stays active until explicitly released; release is idempotent', () => {
   const release = holdUpdateWork(); assert.equal(hasActiveUpdateWork(), true); release(); release(); assert.equal(hasActiveUpdateWork(), false);
+});
+
+test('a write that failed earlier holds the app only while a document is open', async () => {
+  const f = fixture(); f.failDurable();
+  assert.equal(await settleUpdateWork(f.work), 'save');
+  f.work.documents = () => [];
+  assert.equal(await settleUpdateWork(f.work), 'ready', 'with nothing open there is nothing left to save, so quitting goes ahead');
+  f.busy(); assert.equal(await settleUpdateWork(f.work), 'busy', 'a recording or an export still holds the app');
+});
+test('a failed write is named for the log', async () => {
+  await assert.rejects(trackUpdateWrite('idb:profile', Promise.reject(Error('disk full'))));
+  assert.deepEqual(failedUpdateWrites(), ['idb:profile: Error: disk full']);
+  await trackUpdateWrite('idb:profile', Promise.resolve()); assert.deepEqual(failedUpdateWrites(), []);
 });

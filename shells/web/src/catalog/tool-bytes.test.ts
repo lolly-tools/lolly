@@ -100,3 +100,26 @@ test('assetFormatLookup parses the asset catalog once per snapshot hash and depl
   assert.notEqual(remoteRoot, nextHash);
   assert.deepEqual(remoteRoot.get('https://remote.example.test/catalog/assets/logo.svg'), { checksum: 'sha256-first', mime: 'image/svg+xml' });
 });
+
+test('a burst of signed reads takes turns: none is refused, and no more than eight run at once', async () => {
+  let running = 0, most = 0;
+  const guarded = createVerifiedToolFetch({ fetch: async () => {
+    most = Math.max(most, ++running);
+    await new Promise(resolve => setTimeout(resolve, 1));
+    running--;
+    return new Response('model fixture');
+  }, envelope: async () => envelope, root: () => base + 'tools/', base: () => base });
+  const read = async (init?: RequestInit): Promise<string> => (await guarded(base + 'tools/demo/assets/model.glb', init)).text();
+  assert.deepEqual(await Promise.all(Array.from({ length: 40 }, () => read())), Array(40).fill('model fixture'));
+  assert.equal(most, 8);
+
+  // One that gives up while it waits leaves the line, and the rest still get their turn.
+  const leaving = new AbortController();
+  const others = Array.from({ length: 12 }, () => read());
+  const left = read({ signal: leaving.signal });
+  await new Promise(resolve => setTimeout(resolve, 0));
+  leaving.abort(new Error('left the page'));
+  await assert.rejects(left, /left the page/);
+  assert.equal((await Promise.all(others)).length, 12);
+  assert.equal(await read(), 'model fixture');
+});

@@ -219,7 +219,9 @@ test('the picture is packed the same way whatever the device offers', async () =
   assert.ok(here.equals(await pack({}, null)), 'and with neither');
 });
 
-test('3D through the real runtime, and back to the very same flat drawing', async () => {
+test('3D through the real runtime, and back to the very same flat drawing', async (t) => {
+  // The clock stands still, so a loaded machine cannot turn the full picture into the quicker one with its notice.
+  t.mock.method(performance, 'now', () => 0);
   const canvas = { canvasSize: { width: 600, height: 300 } };
   const start = { animal: 'cat', pose: 'waving', say: 'Hello', backdropStyle: 'surface' };
   const flat = (await createRuntime(tool, baseHost(), start, canvas)).getHydrated();

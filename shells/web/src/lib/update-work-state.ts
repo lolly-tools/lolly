@@ -11,7 +11,7 @@ export interface UpdateDocument {
 }
 export const documents = new Set<UpdateDocument>();
 const pending = new Set<Promise<unknown>>();
-const failures = new Map<string, number>();
+const failures = new Map<string, { generation: number; reason: string }>();
 const generations = new Map<string, number>();
 let activeWork = 0;
 let writesLocked = false;
@@ -34,9 +34,11 @@ export async function trackUpdateWrite<T>(key: string, operation: Promise<T> | (
     const value = await write;
     if (generations.get(key) === generation) failures.delete(key);
     return value;
-  } catch (error) { failures.set(key, generation); throw error; }
+  } catch (error) { failures.set(key, { generation, reason: String(error) }); throw error; }
   finally { pending.delete(write); }
 }
+/** What did not save and the reason, for the log. */
+export const failedUpdateWrites = (): string[] => [...failures].map(([key, { reason }]) => `${key}: ${reason}`);
 export async function drainUpdateWrites(): Promise<boolean> {
   while (pending.size) await Promise.allSettled([...pending]);
   return !failures.size;
@@ -47,7 +49,11 @@ export interface WorkProtection {
   drain(): Promise<boolean>;
   choose(doc: UpdateDocument): Promise<boolean>;
 }
-/** A false save, discard, flush or durable receipt always vetoes replacement. */
+/**
+ * A false save, discard, flush or durable receipt vetoes replacement while a document is
+ * open. With none open, nothing held in memory could still be saved, so a write that
+ * failed earlier does not hold the app. The app could then never quit or update.
+ */
 export async function settleUpdateWork(work: WorkProtection): Promise<'ready' | 'busy' | 'save' | 'cancelled'> {
   if (work.busy()) return 'busy';
   const mounted = work.documents();
@@ -57,7 +63,7 @@ export async function settleUpdateWork(work: WorkProtection): Promise<'ready' | 
     if (doc.unsaved() && !(await work.choose(doc))) return doc.saveFailed?.() ? 'save' : 'cancelled';
     if (!(await doc.flush())) return 'save';
   }
-  if (!(await work.drain())) return 'save';
+  if (!(await work.drain()) && mounted.length) return 'save';
   if (work.busy() || work.documents().some(doc => doc.busy())) return 'busy';
   if (work.documents().some(doc => !mounted.includes(doc))) return 'cancelled';
   if (mounted.some(doc => doc.unsaved())) return 'save';
