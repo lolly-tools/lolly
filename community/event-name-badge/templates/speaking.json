@@ -1,0 +1,35 @@
+{
+  "id": "speaking",
+  "name": "I am speaking",
+  "category": "Social",
+  "description": "The talk, the speaker and the date, built up in turn.",
+  "gallerySize": {
+    "width": 1080,
+    "height": 1350
+  },
+  "values": {
+    "piece": "speaker",
+    "firstname": "Alex",
+    "lastname": "Morgan",
+    "jobTitle": "Open Source Advocate",
+    "company": "Harbour Trust",
+    "intro": "I'm speaking at",
+    "talk": "Repair as a design habit",
+    "eventName": "Open Systems Day",
+    "when": "12 May, London",
+    "headshot": {
+      "source": "library",
+      "id": "lolly/demo/sample-portrait"
+    },
+    "size": "s45",
+    "eventLook": "panels",
+    "background": "{color.semantic.surface}",
+    "arrive": "build",
+    "hold": 3,
+    "nameWeight": 600,
+    "eventWeight": 500,
+    "__export_width": "1080",
+    "__export_height": "1350",
+    "__export_unit": "px"
+  }
+}

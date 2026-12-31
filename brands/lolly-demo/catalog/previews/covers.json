@@ -41,6 +41,17 @@
     "file": "/catalog/previews/covers/audiogram.dark.webp"
    }
   },
+  "event-name-badge": {
+   "version": "2.0.0",
+   "light": {
+    "templateId": "brand-starter",
+    "file": "/catalog/previews/covers/event-name-badge.light.svg"
+   },
+   "dark": {
+    "templateId": "brand-starter",
+    "file": "/catalog/previews/covers/event-name-badge.dark.svg"
+   }
+  },
   "multi-page-pdf": {
    "version": "1.4.0",
    "light": {
@@ -271,7 +282,7 @@
    }
   },
   "logo-motion": {
-   "version": "1.0.0",
+   "version": "1.1.0",
    "light": {
     "templateId": "brand-starter",
     "file": "/catalog/previews/covers/logo-motion.light.svg"

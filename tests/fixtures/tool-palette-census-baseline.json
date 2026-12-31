@@ -123,6 +123,10 @@
     "demo": 5,
     "northwind": 5
   },
+  "event-name-badge": {
+    "demo": 1,
+    "northwind": 1
+  },
   "filter": {
     "demo": 2,
     "northwind": 2

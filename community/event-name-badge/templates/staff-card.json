@@ -1,0 +1,35 @@
+{
+  "id": "staff-card",
+  "name": "Staff card",
+  "category": "Passes",
+  "description": "A photo card that fits a wallet or a card reader.",
+  "gallerySize": {
+    "width": 1070,
+    "height": 675
+  },
+  "values": {
+    "piece": "badge",
+    "firstname": "Mei",
+    "lastname": "Tanaka",
+    "jobTitle": "Facilities",
+    "size": "cardland",
+    "eventLook": "panels",
+    "status": "staff",
+    "background": "{color.semantic.surface}",
+    "showQr": false,
+    "headshot": {
+      "source": "library",
+      "id": "lolly/demo/sample-portrait"
+    },
+    "details": [
+      {
+        "label": "Card",
+        "value": "00418"
+      }
+    ],
+    "nameWeight": 600,
+    "__export_width": "85.6",
+    "__export_height": "53.98",
+    "__export_unit": "mm"
+  }
+}

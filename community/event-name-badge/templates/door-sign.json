@@ -1,0 +1,25 @@
+{
+  "id": "door-sign",
+  "name": "Door sign",
+  "category": "Signs",
+  "description": "A name and a room, readable from the end of the corridor.",
+  "gallerySize": {
+    "width": 1754,
+    "height": 1236
+  },
+  "values": {
+    "piece": "door",
+    "firstname": "Mei",
+    "lastname": "Tanaka",
+    "jobTitle": "Facilities",
+    "place": "Room 2.14",
+    "size": "a5land",
+    "eventLook": "classic",
+    "background": "{color.semantic.surface}",
+    "showQr": false,
+    "nameWeight": 600,
+    "__export_width": "210",
+    "__export_height": "148",
+    "__export_unit": "mm"
+  }
+}

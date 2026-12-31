@@ -5,7 +5,7 @@ description: "Operate the Lolly Logo in Motion tool (logo-motion) using its decl
 
 # Logo in Motion
 
-Tool ID: `logo-motion`. Tool version: `1.0.0`. Engine range: `^1.293.0`.
+Tool ID: `logo-motion`. Tool version: `1.1.0`. Engine range: `^1.293.0`.
 
 The design system's logo as an opening, an end card, a partnership or an app icon, still or moving. The artwork itself is never changed.
 

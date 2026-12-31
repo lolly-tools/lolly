@@ -4,6 +4,8 @@
   "category": "Social",
   "description": "A short line beside the person who said it.",
   "values": {
+    "name": "Maya Lindqvist",
+    "role": "Head of Product, Northline Studio",
     "headshot": {
       "id": "lolly/demo/sample-portrait"
     },

@@ -62,6 +62,7 @@ const WARNING_ALLOWLIST: Record<string, { message: string; reason: string }[]> =
   certificate: [{ message: MISSING_LOGO, reason: 'The census supplies colour tokens and no catalog logo files.' }],
   'deck-studio': [{ message: MISSING_LOGO, reason: 'The census supplies colour tokens and no catalog logo files.' }],
   'dynamic-layout': [{ message: MISSING_LOGO, reason: 'The census supplies colour tokens and no catalog logo files.' }],
+  'event-name-badge': [{ message: MISSING_LOGO.replace('turn off the logo', 'choose an event logo'), reason: 'The census supplies colour tokens and no catalog logo files.' }],
   'link-card': [{ message: MISSING_LOGO, reason: 'The census supplies colour tokens and no catalog logo files.' }],
   'logo-motion': [{ message: MISSING_LOGO.replace('turn off the logo', 'choose another ground'), reason: 'The census supplies colour tokens and no catalog logo files.' }],
   'multi-page-pdf': [{ message: MISSING_LOGO, reason: 'The census supplies colour tokens and no catalog logo files.' }],

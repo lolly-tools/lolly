@@ -190,6 +190,20 @@ function pptxTightPitch(style: CSSStyleDeclaration, height: number): number {
   return pitch > 0 && size > 0 && pitch < size * 1.15 && height > pitch * 1.5 ? pitch * 0.75 : 0;
 }
 
+/** The largest corner radius of a box, in px. A percentage is a share of the shorter side. */
+export function pptxCornerRadius(style: Pick<CSSStyleDeclaration, 'borderTopLeftRadius' | 'borderTopRightRadius' | 'borderBottomRightRadius' | 'borderBottomLeftRadius'>, width: number, height: number): number {
+  const side = Math.min(width, height);
+  return Math.max(...[style.borderTopLeftRadius, style.borderTopRightRadius, style.borderBottomRightRadius, style.borderBottomLeftRadius]
+    .map((value) => { const n = parseFloat(value) || 0; return /%/.test(value) ? Math.min(side / 2, n / 100 * side) : n; }));
+}
+
+/** Where a block's text goes: inside its padding and its border. */
+export function pptxTextRect(style: CSSStyleDeclaration, rect: DOMRect): DOMRect {
+  const inset = (side: 'Left' | 'Top' | 'Right' | 'Bottom') => (parseFloat(style[`padding${side}`]) || 0) + (parseFloat(style[`border${side}Width`]) || 0);
+  const l = inset('Left'), t = inset('Top'), w = rect.width - l - inset('Right'), h = rect.height - t - inset('Bottom');
+  return (l || t || w !== rect.width || h !== rect.height) && w > 0 && h > 0 ? new DOMRect(rect.x + l, rect.y + t, w, h) : rect;
+}
+
 /**
  * Split collected runs into paragraphs at their break runs, and read Design's list
  * markers as list paragraphs (plan 275 section 7.2): a line Design draws as `•  text`
@@ -526,12 +540,7 @@ async function pptxSlideFromPage(pageEl: Element, opts: ExportOpts): Promise<Ppt
     // LARGEST of the four corners rather than the top-left alone: top-left-only silently
     // dropped ALL rounding whenever that corner was 0 (e.g. [0,96,96,0] → a square), which
     // is more wrong than keeping a rounded look. Uniform radii are unaffected.
-    const radiusPx = Math.max(
-      parseFloat(style.borderTopLeftRadius) || 0,
-      parseFloat(style.borderTopRightRadius) || 0,
-      parseFloat(style.borderBottomRightRadius) || 0,
-      parseFloat(style.borderBottomLeftRadius) || 0,
-    );
+    const radiusPx = pptxCornerRadius(style, rect.width, rect.height);
     if (fill || borders.outline || radiusPx > 0) {
       shapes.push({ kind: 'rect', ...box, fill, line: borders.outline, radius: radiusPx > 0 ? Math.round(radiusPx * E) : undefined, ...(el.getAttribute?.('data-pptx-name') ? { name: el.getAttribute('data-pptx-name')! } : {}) });
     }
@@ -549,7 +558,7 @@ async function pptxSlideFromPage(pageEl: Element, opts: ExportOpts): Promise<Ppt
         const pitch = pptxTightPitch(style, rect.height);
         const paras = pptxParasFromRuns(runs, align);
         if (pitch) for (const p of paras) p.lineSpacingPt = pitch;
-        shapes.push({ kind: 'text', ...boxOf(rect), anchor: 't', paras, ...(style.whiteSpace === 'nowrap' ? { nowrap: true } : {}) });
+        shapes.push({ kind: 'text', ...boxOf(pptxTextRect(style, rect)), anchor: 't', paras, ...(style.whiteSpace === 'nowrap' ? { nowrap: true } : {}) });
       }
       return;   // inline children are consumed as runs - don't recurse into them
     }

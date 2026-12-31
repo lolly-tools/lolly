@@ -840,6 +840,33 @@
     },
     {
       "version": 1,
+      "toolId": "event-name-badge",
+      "toolVersion": "2.0.0",
+      "toolVersionRange": "^2.0.0",
+      "skillRevision": "1.0.0",
+      "origin": "authored",
+      "references": [
+        "reference/inputs.json",
+        "skill/workflow.md"
+      ],
+      "files": {
+        "SKILL.md": {
+          "sha256": "f2612c74fc4aae5cdc6dd0929749eddbcae34f0bc625244124d98846185e87b3",
+          "bytes": 1738
+        },
+        "reference/inputs.json": {
+          "sha256": "00116e6025972256781edf42bb3572797254a6cb6c923a49fca4ee5d79a5a4ce",
+          "bytes": 13833
+        },
+        "skill/workflow.md": {
+          "sha256": "d391342df38f85bc2997ed9011c05f2fa655b3fbbb8fcb022555281fb00daa45",
+          "bytes": 1433
+        }
+      },
+      "path": "event-name-badge/SKILL.md"
+    },
+    {
+      "version": 1,
       "toolId": "filter",
       "toolVersion": "1.8.0",
       "toolVersionRange": "1.8.0",
@@ -1096,8 +1123,8 @@
     {
       "version": 1,
       "toolId": "logo-motion",
-      "toolVersion": "1.0.0",
-      "toolVersionRange": "1.0.0",
+      "toolVersion": "1.1.0",
+      "toolVersionRange": "1.1.0",
       "skillRevision": "2",
       "origin": "generated",
       "references": [
@@ -1105,12 +1132,12 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "b60fa627c36a019516636bae56cb19b2bbc5bb5a02746bfd7148c2708eea8ac4",
+          "sha256": "732fcc6ec53a43db1c3a39483eeb6c71dccb5552d909eca0e22e8193cbcf283c",
           "bytes": 2062
         },
         "reference/inputs.json": {
-          "sha256": "1f5d839b215fc9dadd5893477275babecdc63fe23bb1ca45963e16dfec90e69e",
-          "bytes": 8051
+          "sha256": "530e2e1dff028d9ba210ea21ab3d307208ca0c7dad68a8c8e2a1585868ae7775",
+          "bytes": 8330
         }
       },
       "path": "logo-motion/SKILL.md"

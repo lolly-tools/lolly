@@ -1,0 +1,138 @@
+<div class="eb {{ebClass}}" style="{{ebStyle}}"{{#if ebClipMs}} data-clip-ms="{{ebClipMs}}"{{/if}}>
+  {{!-- Parts are written in the order they stack, because the vector formats draw in this order. --}}
+  {{#each ebRings}}<div class="eb-ring" style="{{style}}" data-m="ring{{@index}}"></div>{{/each}}
+  {{#each ebBlocks}}<div class="eb-block" style="{{style}}" data-m="block{{@index}}"></div>{{/each}}
+  {{#if ebPhoto}}<div class="eb-photo" style="{{ebPhoto.style}}"><div class="eb-photo-in" data-m="photo"><img src="{{asset headshot}}" alt="" {{framing "headshotFraming"}}></div></div>{{/if}}
+  {{#if ebLogo}}<img class="eb-logo" src="{{ebLogo.url}}" alt="" style="{{ebLogo.style}}" data-m="logo">{{/if}}
+  {{#if ebEvent}}<div class="eb-words eb-event" style="{{ebEvent.style}}"><div data-m="event">{{#if ebEvent.name}}<p class="eb-event-name" dir="auto">{{ebEvent.name}}</p>{{/if}}{{#if ebEvent.when}}<p class="eb-when" dir="auto">{{ebEvent.when}}</p>{{/if}}</div></div>{{/if}}
+  {{#if ebWords}}<div class="eb-main {{ebWords.className}}" style="{{ebWords.style}}">
+    {{#if ebWords.intro}}<p class="eb-intro" dir="auto" data-m="intro">{{ebWords.intro}}</p>{{/if}}
+    {{#if ebWords.heading}}<p class="eb-heading" dir="auto">{{ebWords.heading}}</p>{{/if}}
+    {{#if ebWords.talk}}<p class="eb-talk" dir="auto" data-m="talk">{{ebWords.talk}}</p>{{/if}}
+    {{#each ebWords.rest}}<p class="eb-rest" dir="auto">{{text}}</p>{{/each}}
+    {{#if ebWords.who}}<div class="eb-who" data-m="who">{{#if ebWords.who.line}}<p class="eb-line" dir="auto">{{ebWords.who.line}}</p>{{else}}{{#if ebWords.who.first}}<p class="eb-first" dir="auto">{{ebWords.who.first}}</p>{{/if}}{{#if ebWords.who.last}}<p class="eb-last" dir="auto">{{ebWords.who.last}}</p>{{/if}}{{/if}}{{#if ebWords.who.pronouns}}<p class="eb-pron" dir="auto">{{ebWords.who.pronouns}}</p>{{/if}}</div>{{/if}}
+    {{#if ebWords.job}}<div class="eb-job" data-m="job">{{#if ebWords.job.title}}<p class="eb-title" dir="auto">{{ebWords.job.title}}</p>{{/if}}{{#if ebWords.job.company}}<p class="eb-company" dir="auto">{{ebWords.job.company}}</p>{{/if}}</div>{{/if}}
+    {{#if ebWords.details.length}}<div class="eb-details">{{#each ebWords.details}}<p class="eb-detail" dir="auto">{{#if label}}<span class="eb-label">{{label}}</span>{{/if}}<span class="eb-value">{{value}}</span></p>{{/each}}</div>{{/if}}
+    {{#if ebWords.tracks.length}}<ul class="eb-tracks">{{#each ebWords.tracks}}<li class="eb-track" dir="auto" style="{{style}}">{{label}}</li>{{/each}}</ul>{{/if}}
+  </div>{{/if}}
+  {{#if ebRole}}<div class="eb-words eb-role" style="{{ebRole.style}}"><p class="eb-role-line" dir="auto">{{ebRole.text}}{{#if ebRole.marks.length}}<span class="eb-marks">{{#each ebRole.marks}}<span class="eb-mark"></span>{{/each}}</span>{{/if}}</p></div>{{/if}}
+  {{#if ebQr}}{{#if badgeQr}}<div class="eb-qr" style="{{ebQr.style}}"><img src="{{asset badgeQr}}" alt=""></div>{{/if}}{{/if}}
+  {{#each ebSlots}}<div class="eb-slot" style="{{style}}"></div>{{/each}}
+  {{#if ebHasMotion}}
+  {{!-- The motion pipeline seeks through a clock it finds on a <canvas> descendant
+        (bridge/frame-clock.ts), so this 0 x 0 one carries __lollyFrameRender and paints nothing. --}}
+  <canvas class="eb-clock" width="0" height="0" aria-hidden="true"></canvas>
+  <button type="button" class="eb-play" data-export-hide>Play motion</button>
+  <script type="application/json" class="eb-motion-data">{{{ebMotionJson}}}</script>
+  {{/if}}
+  <script>
+  (function () {
+    /* Re-runs on every paint, so `var` only and nothing on window. */
+    var cs = document.currentScript;
+    var ROOT = cs && cs.parentNode && cs.parentNode.closest ? cs.parentNode.closest('.eb') : null;
+    if (!ROOT) return;
+    function alive() { return ROOT.isConnected; }
+    function all(sel) { return Array.prototype.slice.call(ROOT.querySelectorAll(sel)); }
+    function num(box, name, or) { return parseFloat(box.style.getPropertyValue(name)) || or; }
+    /* The largest share of the full size that fits, between lo and 1. */
+    function largest(lo, fits) {
+      if (fits(1)) return 1;
+      var hi = 1;
+      while (hi - lo > 0.004) { var mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; }
+      fits(lo);
+      return lo;
+    }
+    function inside(box, el) { return el.offsetHeight <= box.clientHeight + 1 && el.scrollWidth <= box.clientWidth + 1; }
+
+    /* The leading words come down first, until they are no bigger than twice the rest. Then
+       everything comes down together. A name never breaks inside a word. */
+    function fit() {
+      if (!alive() || !ROOT.clientWidth) return;
+      var unit = Math.min(ROOT.clientWidth, ROOT.clientHeight) / 100;
+      all('.eb-words').forEach(function (box) {
+        var max = num(box, '--max', 4) * unit, p = box.firstElementChild;
+        largest(Math.min(1, 4 / max), function (k) { box.style.fontSize = max * k + 'px'; return inside(box, p); });
+      });
+      all('.eb-main').forEach(function (box) {
+        var base = num(box, '--max', 5) * unit, most = num(box, '--most', 20) * unit, kids = Array.prototype.slice.call(box.children);
+        function set(lead, rest) { box.style.fontSize = base * rest + 'px'; box.style.setProperty('--lead', lead + 'px'); box.style.setProperty('--base', base * rest * 0.9 + 'px'); }
+        function fits() {
+          var top = Infinity, end = -Infinity;
+          kids.forEach(function (el) { top = Math.min(top, el.offsetTop); end = Math.max(end, el.offsetTop + el.offsetHeight); });
+          return end - top <= box.clientHeight + 1 && kids.every(function (el) { return el.scrollWidth <= box.clientWidth + 1; });
+        }
+        var least = Math.min(1, base * 2 / most), k = largest(least, function (s) { set(most * s, 1); return fits(); });
+        if (!fits()) largest(0.2, function (s) { set(most * k * s, s); return fits(); });
+      });
+    }
+
+    var data = null;
+    try {
+      var holder = ROOT.querySelector('.eb-motion-data');
+      if (holder) data = JSON.parse(holder.textContent || 'null');
+    } catch (e) { data = null; }
+    if (data) all('[data-m]').forEach(function (el) {
+      var step = data.steps[el.getAttribute('data-m')];
+      if (step) el.setAttribute('data-svg-motion', step);
+    });
+    fit();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    if (typeof ResizeObserver === 'function') new ResizeObserver(fit).observe(ROOT);
+
+    var clock = ROOT.querySelector('.eb-clock');
+    if (!data || !clock) return;
+
+    /* The page at rest is the finished card, so a still only has to drop the animations. */
+    function settle() {
+      ROOT.classList.remove('eb-playing');
+      all('[data-svg-motion]').forEach(function (el) { el.style.animation = ''; });
+    }
+    function arm() {
+      if (ROOT.classList.contains('eb-playing')) return;
+      ROOT.classList.add('eb-playing');
+      all('[data-svg-motion]').forEach(function (el) { el.style.animation = el.getAttribute('data-svg-motion') + ' both'; });
+    }
+    /* The preview plays once when the motion changes, never on a keystroke, and never by
+       itself for someone who asked for less motion. */
+    function reduced() {
+      try {
+        return matchMedia('(prefers-reduced-motion: reduce)').matches ||
+          document.documentElement.getAttribute('data-a11y-motion') === 'reduce';
+      } catch (e) { return false; }
+    }
+    var timer = 0, release = 0;
+    function start() {
+      if (!alive()) return;
+      settle(); arm();
+      clearTimeout(timer);
+      timer = setTimeout(function () { if (alive() && !clock.__lollyFrameDriven) settle(); }, data.end + 60);
+    }
+    function watchRelease() {
+      clearTimeout(release);
+      release = setTimeout(function check() {
+        if (!alive()) return;
+        if (clock.__lollyFrameDriven) { release = setTimeout(check, 250); return; }
+        settle();
+      }, 250);
+    }
+    /* Export: t in [0, 1) of a clip `clipSec` long. A still gets the finished card. */
+    clock.__lollyFrameRender = function (t, clipSec) {
+      if (!alive()) return;
+      clearTimeout(timer);
+      if (!(clipSec > 0)) { settle(); watchRelease(); return; }
+      arm();
+      var ms = Math.min(1, Math.max(0, t)) * clipSec * 1000;
+      ROOT.getAnimations({ subtree: true }).forEach(function (a) { a.pause(); a.currentTime = ms; });
+      watchRelease();
+    };
+    clock.__lollyFrameRender.stillPose = true;
+
+    var play = ROOT.querySelector('.eb-play'), stage = ROOT.parentNode, key = ROOT.className;
+    if (play) play.addEventListener('click', function () { if (stage) stage.__ebPlayed = key; start(); });
+    if (stage && ROOT.closest('#tool-canvas, #tool-content') && stage.__ebPlayed !== key) {
+      stage.__ebPlayed = key;
+      if (!reduced()) start();
+    }
+  })();
+  </script>
+</div>

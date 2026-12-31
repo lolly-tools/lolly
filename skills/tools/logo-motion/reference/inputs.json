@@ -362,11 +362,19 @@
         "label": "Uncover"
       },
       {
+        "value": "build",
+        "label": "Piece by piece"
+      },
+      {
+        "value": "pop",
+        "label": "Pop, piece by piece"
+      },
+      {
         "value": "pass",
         "label": "Colour passes"
       }
     ],
-    "help": "The logo always moves as one piece. Timing comes from the design system. PNG, PDF and other stills show the finished frame."
+    "help": "Piece by piece and Pop bring in the symbol, then each letter. The others move the logo whole. Timing comes from the design system. PNG, PDF and other stills show the finished frame."
   },
   {
     "id": "hold",
@@ -384,6 +392,8 @@
         "fade",
         "rise",
         "uncover",
+        "build",
+        "pop",
         "pass"
       ]
     },
@@ -400,6 +410,8 @@
         "fade",
         "rise",
         "uncover",
+        "build",
+        "pop",
         "pass"
       ]
     },

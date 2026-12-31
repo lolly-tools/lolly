@@ -4,6 +4,8 @@
   "category": "Social",
   "description": "The picture takes half the frame, edge to edge.",
   "values": {
+    "name": "Theo Marsh",
+    "role": "Workshop Lead, Harbour Trust",
     "headshot": {
       "id": "lolly/demo/sample-photo"
     },
