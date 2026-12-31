@@ -2,17 +2,18 @@
   "version": 1,
   "toolId": "qr-code",
   "toolVersion": "2.12.1",
-  "toolVersionRange": "2.12.1",
-  "skillRevision": "2",
-  "origin": "generated",
+  "toolVersionRange": "^2.12.1",
+  "skillRevision": "1.0.0",
+  "origin": "authored",
   "references": [
     "reference/inputs.json",
-    "reference/examples.json"
+    "reference/examples.json",
+    "skill/workflow.md"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "2b9b6072abd61336a7196f749c6d62eb5bf2eeef4f898fcfeafb6ec56f46f236",
-      "bytes": 2988
+      "sha256": "ca8648937a88344d6f9679218dc12b5f2265a66ed8d29a86db70300e5cf58020",
+      "bytes": 1366
     },
     "reference/inputs.json": {
       "sha256": "e7f6f308d95c2193dd8162f60f5257ca83a1d64504ffdc764e941fd9d0d38233",
@@ -21,6 +22,10 @@
     "reference/examples.json": {
       "sha256": "d9ef3f05b657da5d09d55c1a2d56ad5e3dc955400513c6ca974a7413e1329587",
       "bytes": 1858
+    },
+    "skill/workflow.md": {
+      "sha256": "c25e42d1bac59be3309ab5c380ca27288f22e867899b7341924f878b12517079",
+      "bytes": 1240
     }
   }
 }

@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "toolId": "chart",
+  "toolVersionRange": "^1.33.0",
+  "skillRevision": "1.0.0",
+  "references": ["skill/workflow.md"]
+}

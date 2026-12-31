@@ -2,17 +2,18 @@
   "version": 1,
   "toolId": "chart",
   "toolVersion": "1.33.0",
-  "toolVersionRange": "1.33.0",
-  "skillRevision": "2",
-  "origin": "generated",
+  "toolVersionRange": "^1.33.0",
+  "skillRevision": "1.0.0",
+  "origin": "authored",
   "references": [
     "reference/inputs.json",
-    "reference/examples.json"
+    "reference/examples.json",
+    "skill/workflow.md"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "722198cf6ecb0ac9d46a563e97413de34398b01ea67e88fea3ef811e8a76d96b",
-      "bytes": 5880
+      "sha256": "0dc296eb2b24c1fa3cfed908ddcda1a9b209ac07fcbc1b47b3aea05dbd7a7e4f",
+      "bytes": 1528
     },
     "reference/inputs.json": {
       "sha256": "f0a83afdbece92f48c6b747501997246b22b9ca6c339a2d7276bb3d9732db90b",
@@ -21,6 +22,10 @@
     "reference/examples.json": {
       "sha256": "26d6b0db78d804d937735d3833cdfbdae13b963cbaab104368376e922929dda2",
       "bytes": 2462
+    },
+    "skill/workflow.md": {
+      "sha256": "e3ef72f59a852c916f7b9b68dd6d7f4053ca62ff607cb2fed15c80e9ab46c493",
+      "bytes": 1558
     }
   }
 }

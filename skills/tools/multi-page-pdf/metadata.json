@@ -2,17 +2,18 @@
   "version": 1,
   "toolId": "multi-page-pdf",
   "toolVersion": "1.4.0",
-  "toolVersionRange": "1.4.0",
-  "skillRevision": "2",
-  "origin": "generated",
+  "toolVersionRange": "^1.4.0",
+  "skillRevision": "1.0.0",
+  "origin": "authored",
   "references": [
     "reference/inputs.json",
-    "reference/examples.json"
+    "reference/examples.json",
+    "skill/workflow.md"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "07dbbe010e323aa2231def63467ea778445b6e2687824e927ea55458749d9137",
-      "bytes": 2427
+      "sha256": "31cb996ff0bb824ca3f04d440007580f15f54232ab9bf7c1b770d3d6b8cdde91",
+      "bytes": 1224
     },
     "reference/inputs.json": {
       "sha256": "34d009fd750cff941dc5be9e310e671241fddcf05261e64551bbe94891df10a7",
@@ -21,6 +22,10 @@
     "reference/examples.json": {
       "sha256": "fa7fd22392b22f0c35c757bf9b09ece97e32ed9cb2eaea7cecf9854065d6158f",
       "bytes": 6892
+    },
+    "skill/workflow.md": {
+      "sha256": "da240e3ef198f775ad8aacc89f0e1e6fac4e072d9ca82f8796883b84eb79d5ce",
+      "bytes": 1343
     }
   }
 }
