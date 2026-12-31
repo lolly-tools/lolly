@@ -2,17 +2,18 @@
   "version": 1,
   "toolId": "annotate",
   "toolVersion": "1.1.3",
-  "toolVersionRange": "1.1.3",
-  "skillRevision": "2",
-  "origin": "generated",
+  "toolVersionRange": "^1.1.3",
+  "skillRevision": "1.0.0",
+  "origin": "authored",
   "references": [
     "reference/inputs.json",
-    "reference/examples.json"
+    "reference/examples.json",
+    "skill/workflow.md"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "2522f0ff5b23200c0422351c741133ac0cdacc958a4b1efaf4ff276106903dc5",
-      "bytes": 1902
+      "sha256": "c754ce59aabd11859e27f07a134bdda6c7f5fc1724fc2ea0e05d578ca2e55263",
+      "bytes": 2143
     },
     "reference/inputs.json": {
       "sha256": "446f60093afbd7b044fbba0bee222ae7fd64b5c3c759f83369392de9e7c256d6",
@@ -21,6 +22,10 @@
     "reference/examples.json": {
       "sha256": "992b57e41e6f71708a0f07f04e23a25cc99cd34f7e333141cc744058564b1fe4",
       "bytes": 2094
+    },
+    "skill/workflow.md": {
+      "sha256": "10005ed4f78ffc132e29258ebbbff99ccbaf35d16f45ab707166f3a9dcdcdf5a",
+      "bytes": 5102
     }
   }
 }

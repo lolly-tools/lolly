@@ -1,36 +1,41 @@
 ---
 name: lolly-lottie-digi-ad
-description: "Operate the Lolly Lottie Ad tool (lottie-digi-ad) using its declared inputs and supported output formats."
+description: Build multi-scene animated digital ads with per-scene Lottie motion assets across standard social and display banner sizes using Lottie Ad (lottie-digi-ad).
 ---
 
-# Lottie Ad
+# Lottie Ad (lottie-digi-ad)
 
-Tool ID: `lottie-digi-ad`. Tool version: `1.0.4`. Engine range: `^1.0.0`.
+Use `lottie-digi-ad` to stack up to `12` sequential ad scenes, each pairing
+copy and contrasting colours with an optional Lottie animation asset, in `10`
+standard social and display banner sizes.
 
-Build animated ads from layered scenes, each carrying a Lottie motion asset, for any standard size.
+Choose a sibling tool when the job differs:
 
-Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
+- `digi-ad` (where installed) handles multi-scene animated ads built from
+  static images instead of Lottie motion JSON files.
+- `logo-motion` animates a single logo reveal, end card, partnership lockup,
+  or app icon.
+- `card` builds one static social or banner graphic without scene timelines.
 
-Declared output formats: mp4, gif, webm, apng, png, svg, penpot, svg-anim, webp, webp-anim, svgz, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
+Read [the lottie-digi-ad workflow](skill/workflow.md) for format caveats
+(`webp-anim` / `svg-anim` freeze), duration caps, and MCP/CLI/URL examples.
+Read [the actual input definitions](reference/inputs.json) for choices and
+defaults.
 
-Required host APIs: none. Device capabilities: none.
+## Key rules
 
-## Inputs
-
-| ID | Type | URL alias |
-| --- | --- | --- |
-| size | select |  |
-| animated | boolean |  |
-| motion | select |  |
-| transDur | number |  |
-| speed | number |  |
-| loop | select |  |
-| scenes | blocks |  |
-
-Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
-
-## Review
-
-Inspect the rendered result for clipping, readability and fidelity to the supplied content. Recheck the affected output after an edit. Return the editable source or link when the person will continue editing. Do not claim that validation proves visual quality.
-
-A skill supplies guidance only. The connection determines available operations and access. Confirm the tool and document identity before acting; preserve the open document's effective design system. Never infer live layer editing from this manifest.
+- Pick `size` from `sq` (`1080x1080`), `portrait` (`1080x1350`), `story`
+  (`1080x1920`), `landscape` (`1200x628`), `mrec` (`300x250`), `halfpage`
+  (`300x600`), `skyscraper` (`160x600`), `billboard` (`970x250`),
+  `leaderboard` (`728x90`), or `mobile` (`320x50`).
+- Put scenes in `scenes` (capped at `12`; extra scenes are dropped with a
+  warning). The final scene acts as the resting end card when `animated: false`
+  or during still exports.
+- Export `mp4`, `webm`, `gif`, or `apng` for animated scene playback. In
+  `hooks.js`, `ANIMATED_FORMATS` omits `webp-anim` and `svg-anim`, so
+  `beforeExport` freezes those two formats on the final scene.
+- Respect duration ceilings: `gif` and `apng` cap at `16 s`; `mp4` and `webm`
+  cap at `24 s` (and `Math.floor(595 / fps)`).
+- Use the browser tier when rendering Lottie scenes: the template emits empty
+  `<div data-lottie-src="...">` containers that the shell's Lottie mounter
+  populates.

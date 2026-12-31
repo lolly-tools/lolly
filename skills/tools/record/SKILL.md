@@ -1,42 +1,41 @@
 ---
 name: lolly-record
-description: "Operate the Lolly Record tool (record) using its declared inputs and supported output formats."
+description: Wrap a recorded camera take or uploaded video clip in editable intro and outro cards with animated overlays and shifted SRT/VTT sidecar subtitles using Record (record).
 ---
 
-# Record
+# Record (record)
 
-Tool ID: `record`. Tool version: `1.5.0`. Engine range: `>=1.261.0 <2.0.0`.
+Use `record` to compose a fixed three-frame filmstrip (intro card, camera clip
+with overlays, outro card), film a live take with microphone and camera, and
+export composited video (`mp4`, `webm`, `gif`, `webp-anim`) plus intro-shifted
+subtitle sidecars (`srt`, `vtt`).
 
-Design your own top and tail cards, then record a clip and Lolly wraps them around it automatically.
+Choose a sibling tool when the job differs:
 
-Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
+- `top-tail-recorder` (where installed) provides a preset-driven talking-head
+  recorder rather than a free-canvas three-frame object editor.
+- `voice-recorder` captures audio only without camera footage or bookend cards.
+- `screencap` records the screen instead of a camera bookend stage.
+- `captions` cleans, previews, and styles standalone SRT or VTT subtitle files.
+- `trim` cuts a video clip without intro or outro cards.
+- `audiogram` turns audio recordings into animated waveform videos.
 
-Declared output formats: mp4, webm, srt, vtt, gif, webp-anim. The connected surface may support a subset; check its capabilities.
+Read [the record workflow](skill/workflow.md) for the `pageW + 56` strip
+coordinate math, subtitle sidecar rules, and MCP/CLI/URL examples. Read
+[the actual input definitions](reference/inputs.json) for choices and defaults.
 
-Required host APIs: none. Device capabilities: camera, microphone.
+## Key rules
 
-## Inputs
-
-| ID | Type | URL alias |
-| --- | --- | --- |
-| frames | number |  |
-| pageW | number |  |
-| pageH | number |  |
-| brandColor | color |  |
-| accent | color |  |
-| clip | asset |  |
-| clipFit | select |  |
-| transcript | longtext |  |
-| autoCaption | boolean |  |
-| introMs | number |  |
-| outroMs | number |  |
-| enterMs | number |  |
-| boxes | blocks | bx |
-
-Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
-
-## Review
-
-Inspect the rendered result for clipping, readability and fidelity to the supplied content. Recheck the affected output after an edit. Return the editable source or link when the person will continue editing. Do not claim that validation proves visual quality.
-
-A skill supplies guidance only. The connection determines available operations and access. Confirm the tool and document identity before acting; preserve the open document's effective design system. Never infer live layer editing from this manifest.
+- Live filming requires a browser or desktop shell with `camera` and
+  `microphone` permissions (`capabilities: ["camera", "microphone"]`). For
+  headless CLI runs, supply a pre-recorded `clip` video asset or export
+  `srt`/`vtt` sidecars only.
+- Treat `transcript` as **sidecar subtitles only** (`sharePrivacy: "personal"`).
+  Subtitles export to `.srt` or `.vtt` shifted forward by `introMs / 1000`
+  seconds and are **not** burned into exported video frames.
+- Keep `frames` fixed at `3` (`min: 3, max: 3`). Objects in `boxes` (`urlKey`:
+  `bx`) use global strip coordinates with a `56 px` gap (`stride = pageW + 56`).
+- Set `introMs` (`800..5000` slider, `300..8000` hook clamp), `outroMs`,
+  `enterMs` (`200..1600` slider), and `clipFit` (`cover` or `contain`).
+- Leave `autoCaption` at `false` unless on-device speech model download on
+  first run is acceptable.

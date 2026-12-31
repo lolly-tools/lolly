@@ -2,20 +2,25 @@
   "version": 1,
   "toolId": "lottie-digi-ad",
   "toolVersion": "1.0.4",
-  "toolVersionRange": "1.0.4",
-  "skillRevision": "2",
-  "origin": "generated",
+  "toolVersionRange": "^1.0.4",
+  "skillRevision": "1.0.0",
+  "origin": "authored",
   "references": [
-    "reference/inputs.json"
+    "reference/inputs.json",
+    "skill/workflow.md"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "28b1a254369a91ed32331554a2e225b1c66ecb333f84b8411916e610f35678bb",
-      "bytes": 1719
+      "sha256": "c0028d1fddf098ba571cfde66f9231be46ba367fee4ea857127fb42c252c403f",
+      "bytes": 1967
     },
     "reference/inputs.json": {
       "sha256": "44e813d1e2910e46c597588f5e4c9cc3ed028b71947c3a627fc95cd0e22043d6",
       "bytes": 8792
+    },
+    "skill/workflow.md": {
+      "sha256": "9a15b5b1e6dac027a5ece50695f51e75629def9e5c608432edc7e928f0ab5983",
+      "bytes": 3947
     }
   }
 }

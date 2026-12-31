@@ -2,17 +2,18 @@
   "version": 1,
   "toolId": "filter",
   "toolVersion": "1.8.0",
-  "toolVersionRange": "1.8.0",
-  "skillRevision": "2",
-  "origin": "generated",
+  "toolVersionRange": "^1.8.0",
+  "skillRevision": "1.0.0",
+  "origin": "authored",
   "references": [
     "reference/inputs.json",
-    "reference/examples.json"
+    "reference/examples.json",
+    "skill/workflow.md"
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "eaadf774893fbfd2e7e4ca188a7f00a89945be9c4b560c44f8b27e12837bbc18",
-      "bytes": 5269
+      "sha256": "620c476eb43394dfc5f95fc224abe679f13b3f06dc62f4f0c4cf5997c617a3f4",
+      "bytes": 2190
     },
     "reference/inputs.json": {
       "sha256": "2afb5aa2a7952db1399e8ad9bbf077ad90a5f78d32a57c003e23a10c0c62b2a8",
@@ -21,6 +22,10 @@
     "reference/examples.json": {
       "sha256": "a4dc5d5805e4070d40ca07b2a857c00d8ded31da5f810c72a807f25c72f759ef",
       "bytes": 815
+    },
+    "skill/workflow.md": {
+      "sha256": "6807e2463dd79c932e76204d3664513fca7f249198101e1343d6d84d51978e6b",
+      "bytes": 4203
     }
   }
 }

@@ -1,34 +1,40 @@
 ---
 name: lolly-screencap
-description: "Operate the Lolly Screen Capture tool (screencap) using its declared inputs and supported output formats."
+description: Capture a live screen, window or browser tab as a screenshot or up to 10-minute recording in the browser, or crop a raster screenshot pixel-identically using Screen Capture (screencap).
 ---
 
-# Screen Capture
+# Screen Capture (screencap)
 
-Tool ID: `screencap`. Tool version: `1.1.3`. Engine range: `>=1.54.0 <2.0.0`.
+Use `screencap` in a browser shell to take a screenshot or record your screen,
+window or tab (with optional system audio and microphone narration), or use any
+shell to crop an existing raster image using percentage coordinates without
+resampling.
 
-Screenshot or record your screen, a window, or a browser tab. Drag on the canvas to crop - the export stays the exact pixels you captured.
+Compare with sibling tools:
+- `frame` to wrap screenshots inside styled browser or device mockups.
+- `record` for camera talking-head videos with animated intro/outro bookends.
+- `trim` to cut, rotate, mute, downscale or convert a saved `.mp4`/`.webm`
+  screen recording afterwards.
 
-Use the declared input IDs or URL aliases below. Describe unfamiliar fields and validate structured inputs. Render known simple inputs directly. Read warnings before delivery and explain any unresolved issue.
+Read [the screencap workflow](skill/workflow.md) for MCP/CLI/URL examples,
+browser permissions, recording limits and verification checks. Read
+[the actual input definitions](reference/inputs.json) for all choices and
+defaults.
 
-Declared output formats: png, jpg, webp, avif, tiff, bmp, jxl, jxl-lossless. The connected surface may support a subset; check its capabilities.
+## Key rules
 
-Required host APIs: none. Device capabilities: screen, microphone.
-
-## Inputs
-
-| ID | Type | URL alias |
-| --- | --- | --- |
-| shot | asset |  |
-| crop | vector |  |
-| title | text |  |
-| systemAudio | boolean |  |
-| micNarration | boolean |  |
-
-Read [the full input definitions](reference/inputs.json) for choices, defaults, limits, nested fields and conditional controls. These definitions come from this tool version.
-
-## Review
-
-Inspect the rendered result for clipping, readability and fidelity to the supplied content. Recheck the affected output after an edit. Return the editable source or link when the person will continue editing. Do not claim that validation proves visual quality.
-
-A skill supplies guidance only. The connection determines available operations and access. Confirm the tool and document identity before acting; preserve the open document's effective design system. Never infer live layer editing from this manifest.
+- **Live capture is browser-only and interactive**: Screenshot and Record
+  screen use `getDisplayMedia` (`capabilities: ["screen", "microphone"]`) and
+  always show the browser picker. CLI and MCP cannot capture screens; they can
+  only crop a supplied `shot` image asset.
+- **Still exports vs recordings**: `render.formats` contains stills only
+  (`png`, `jpg`, `webp`, `avif`, `tiff`; use `jpg`, not `jpeg`). Video
+  recordings save directly via `host.export.file` as `.mp4` or `.webm`
+  (unwatermarked, uncropped, up to **10 minutes**).
+- `crop` is `{x, y, w, h}` in percentages (`0`..`100`; `w`/`h` min `0.01`).
+  Exact-pixel cropping requires `shot.width` and `shot.height`; dimensionless
+  images fall back to uncropped `contain`.
+- Exporting with no `shot` renders the visible abstract placeholder SVG at the
+  default **7680x4320** (8K) canvas size unless overridden.
+- `systemAudio` captures whole-system sound reliably only in Chrome on Windows
+  and ChromeOS; other platforms often yield tab audio only or silence.
