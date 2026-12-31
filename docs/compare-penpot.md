@@ -19,13 +19,13 @@ Ask the printer for the trim size, bleed, colour space, output profile and treat
 | Printer asks for | How to approach the job |
 |---|---|
 | Exact CMYK for a brand colour | In [Lolly Export for Penpot](https://penpot.app/penpothub/plugins/lolly-export), enter all four percentages for that swatch. Inspect the exported plates. |
-| Live type with embedded fonts | Version 2.0.0 outlines text. Check for visible text objects and embedded fonts. Ask the printer to check a sample page. |
-| Colour to the cut edge | Version 2.0.0 adds space for bleed. Inspect the area outside the trim line. Artwork must reach the bleed edge. |
+| Live type with embedded fonts | Select **Keep live text with embedded fonts** for simple text with a TrueType font that allows subsetting. The default is outlines. Check a sample page with the printer. |
+| Colour to the cut edge | The plugin extends a solid board background. For photos or edge detail, draw the bleed and select **Board already includes bleed**. |
 | A named spot ink | Check the plate by name, then toggle the process plates off. Confirm that the intended artwork remains. |
 
 ## What we tested
 
-We exported the same square SVG through the plugin converter and Lolly's web exporter. Both produced a **210 mm trim** with a **3 mm bleed box** on each side. The published plugin revision we tested left that extra area white. Lolly extended the solid background in this example.
+We exported the same square SVG through the plugin converter and Lolly's web exporter. Both produced a **210 mm trim** with a **3 mm bleed box** on each side. The first plugin test left the bleed white. With the [updated plugin](https://github.com/lolly-tools/lolly-plugins-penpot-export/pull/7), the solid background reached the bleed edge and Ghostscript produced a separate ProofGreen plate.
 
 ::: details Repeat the print check
 1. Draw a square with a solid background reaching each edge. Add black text, a black rectangle and a green swatch. Keep a reference image.
@@ -33,11 +33,11 @@ We exported the same square SVG through the plugin converter and Lolly's web exp
 3. Check for a 210 × 210 mm TrimBox inside a 216 × 216 mm BleedBox. The full page can be larger to accommodate marks. Look for actual colour in the bleed.
 4. In [Output Preview](https://helpx.adobe.com/acrobat/using/previewing-output-acrobat-pro.html), isolate each plate. Check the small text, swatch and picture edges. Inspect the visible glyphs as objects. A searchable text layer can sit over outlined letters.
 
-We used the [plugin 2.0.0 source](https://github.com/lolly-tools/lolly-plugins-penpot-export/commit/c040cbde78b9e3e622c17a4495b79161b04de51a) and [Lolly's web exporter](https://github.com/lolly-tools/lolly/commit/f3af855ca4679c5972852f62784fc34abc2b4d54). The test started from SVG, after Penpot's board export. Both CMYK files kept the requested 0/88/55/0 process values and put solid black type on the black plate alone. Only the web exporter set black to overprint in this test.
+Our first test used the [plugin 2.0.0 source](https://github.com/lolly-tools/lolly-plugins-penpot-export/commit/c040cbde78b9e3e622c17a4495b79161b04de51a) and [Lolly's web exporter](https://github.com/lolly-tools/lolly/commit/f3af855ca4679c5972852f62784fc34abc2b4d54). The test started from SVG, after Penpot's board export. Both CMYK files kept the requested 0/88/55/0 process values and put solid black type on the black plate alone. Only the web exporter set black to overprint in this test.
 
-Poppler rejected the plugin's spot name on that revision. In a [follow-up test of the proposed changes](https://github.com/lolly-tools/lolly-plugins-penpot-export/pull/7), Ghostscript produced a separate ProofGreen plate. The solid fill reached the bleed edge and the live text option embedded a TrueType subset. Run a sample with your installed version before delivery.
+Poppler rejected the spot name in the original plugin file. In the [updated converter](https://github.com/lolly-tools/lolly-plugins-penpot-export/commit/ae4f7adc88fdcc69b4460316fbea2df8de0f57e3), we checked the plate separately and confirmed that the live text option embedded a TrueType subset. The converter needs text objects in the source SVG to keep type live.
 
-In the original 2.0.0 revision, embedding a press profile declares the intended printing condition. That revision used a simple conversion for unlocked colours. The proposed update applies a supplied press profile to unlocked CMYK vector artwork. Without a destination profile, neither CMYK sample declared PDF/X conformance.
+The updated plugin uses a supplied CMYK press profile to convert unlocked vector colours. Placed images stay tagged sRGB. Check with the printer before sending a file that mixes colour spaces. Without a destination profile, neither CMYK sample declared PDF/X conformance.
 :::
 
 [Print settings in Lolly](/info/exporting.html#print) cover profiles, marks and spot colours. For PDF/X, request a preflight report against the printer's specification.
