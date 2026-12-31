@@ -15,7 +15,7 @@ import { t } from '../i18n.ts';
 import { isTauriMobileShell } from './native-shell.ts';
 import { SyncConflictError, type PutOpts, type SnapshotMeta, type SyncRemote } from './sync-remote.ts';
 
-export type ICloudState = 'unsupported' | 'signed-out' | 'ready' | 'unavailable';
+export type ICloudState = 'unsupported' | 'signed-out' | 'ready' | 'restricted' | 'unavailable';
 
 type Invoke = <T>(cmd: string, args?: unknown, options?: { headers: Record<string, string> }) => Promise<T>;
 interface NativeMeta { rev: string; updatedAt: number; size: number }
@@ -31,8 +31,8 @@ let known: ICloudState = 'unsupported';
 /** Ask the app whether iCloud can be used now. Never throws. */
 export async function icloudState(): Promise<ICloudState> {
   const invoke = isTauriMobileShell() ? invoker() : null;
-  const answer = await invoke?.<string>('icloud_status').catch(() => '');
-  known = answer === 'ready' || answer === 'signed-out' || answer === 'unavailable' ? answer : 'unsupported';
+  const answer = await invoke?.<string>('icloud_status').catch(() => 'unavailable');
+  known = answer === 'ready' || answer === 'signed-out' || answer === 'restricted' || answer === 'unavailable' ? answer : 'unsupported';
   return known;
 }
 
@@ -52,6 +52,7 @@ function problem(error: unknown): Error {
   const word = error instanceof Error ? error.message : String(error);
   if (word === 'conflict') return new SyncConflictError();
   if (word === 'signed-out') return new Error(t('Sign in to iCloud in the Settings app of this device, then try again.'));
+  if (word === 'restricted') return new Error(t('This device or Apple Account restricts iCloud access.'));
   if (word === 'full') return new Error(t('Your iCloud storage is full.'));
   if (word === 'offline') return new Error(t('No connection to iCloud. Try again when you are online.'));
   if (word === 'busy') return new Error(t('iCloud is busy. Try again in a moment.'));

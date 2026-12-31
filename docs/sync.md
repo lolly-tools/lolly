@@ -114,6 +114,8 @@ On iPhone or iPad, open the **iCloud** row. Lolly uses the Apple Account on your
 
 - **Files only** means this version supports manual exports. Choose **Save to Files → iCloud Drive**. Signing in again cannot turn on automatic sync.
 - **Signed out** means you need to open the device's **Settings**, tap **Apple Account** and sign in. Return to Lolly and tap **Check again**.
+- **Restricted** means the device or Apple Account limits iCloud access. Check restrictions in Settings or ask your administrator.
+- **Unavailable** means Lolly could not reach iCloud. Check your connection and tap **Check again**.
 - **Ready** means you can turn on **Keep my devices in step**. Check the last sync time to confirm a copy was saved. Lolly keeps that copy private, separate from the files you export.
 :::
 

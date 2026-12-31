@@ -61,7 +61,9 @@ private enum LollyICloud {
         }
         switch error.code {
         case .serverRecordChanged: return "conflict"
-        case .notAuthenticated, .accountTemporarilyUnavailable, .managedAccountRestricted: return "signed-out"
+        case .notAuthenticated: return "signed-out"
+        case .managedAccountRestricted: return "restricted"
+        case .accountTemporarilyUnavailable: return "busy"
         case .quotaExceeded: return "full"
         case .networkUnavailable, .networkFailure: return "offline"
         case .serviceUnavailable, .requestRateLimited, .zoneBusy: return "busy"
@@ -98,8 +100,13 @@ private enum LollyICloud {
         guard let container = container() else { return ICloudReply(status: "unsupported", error: "unsupported") }
         do {
             if request.op == "status" {
-                let ready = try await container.accountStatus() == .available
-                return ICloudReply(status: ready ? "ready" : "signed-out")
+                switch try await container.accountStatus() {
+                case .available: return ICloudReply(status: "ready")
+                case .noAccount: return ICloudReply(status: "signed-out")
+                case .restricted: return ICloudReply(status: "restricted")
+                case .couldNotDetermine, .temporarilyUnavailable: return ICloudReply(status: "unavailable")
+                @unknown default: return ICloudReply(status: "unavailable")
+                }
             }
             if request.op == "account" {
                 return ICloudReply(status: try await container.userRecordID().recordName)
@@ -147,7 +154,11 @@ private enum LollyICloud {
                 return ICloudReply(error: "failed")
             }
         } catch {
-            return ICloudReply(error: word(for: error))
+            let reason = word(for: error)
+            if request.op == "status" {
+                return ICloudReply(status: reason == "signed-out" || reason == "restricted" ? reason : "unavailable")
+            }
+            return ICloudReply(error: reason)
         }
     }
 }

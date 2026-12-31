@@ -22,6 +22,7 @@ export function showSyncConflictNotice(): void {
 export function showSyncSignInNotice(service: string, kind?: string, cloud?: ICloudState): void {
   const message = cloud === 'unsupported' ? t('This build cannot sync with iCloud')
     : cloud === 'signed-out' ? t('iCloud is signed out')
+    : cloud === 'restricted' ? t('iCloud access is restricted')
     : cloud === 'unavailable' ? t('iCloud is unavailable')
     : cloud === 'ready' ? t('iCloud sync is paused')
     : tRaw('Sign in to {service} to sync', { service });

@@ -512,6 +512,24 @@ test('no build carries dormant CloudKit code: the condition, the entitlement and
   assert.equal(new Set(built).size, 1, `all or none: ${built.join(', ')}`);
 });
 
+test('both iOS app configurations and XcodeGen use the same private CloudKit container', () => {
+  const apple = new URL('../shells/tauri-mobile/src-tauri/gen/apple/', import.meta.url);
+  const read = (rel: string): string => readFileSync(new URL(rel, apple), 'utf8');
+  const project = read('lolly-mobile.xcodeproj/project.pbxproj');
+  const spec = read('project.yml');
+  const container = 'iCloud.tools.lolly.mobile';
+  const entitlements = read('lolly-mobile_iOS/lolly-mobile_iOS.entitlements');
+  assert.equal(project.match(/SWIFT_ACTIVE_COMPILATION_CONDITIONS[^\n]*LOLLY_ICLOUD/g)?.length, 2);
+  assert.match(spec, /SWIFT_ACTIVE_COMPILATION_CONDITIONS[^\n]*LOLLY_ICLOUD/);
+  assert.ok(spec.includes('LollyICloudContainer: ' + container));
+  assert.match(spec, /com\.apple\.developer\.icloud-container-identifiers:\s*- iCloud\.tools\.lolly\.mobile\b/);
+  assert.match(spec, /com\.apple\.developer\.icloud-services:\s*- CloudKit\b/);
+  assert.match(entitlements, /icloud-services<\/key>\s*<array>\s*<string>CloudKit<\/string>/);
+  assert.ok(entitlements.includes(`<string>${container}</string>`));
+  assert.equal(read('lolly-mobile_iOS/Info.plist').match(/LollyICloudContainer<\/key>\s*<string>([^<]+)</)?.[1], container);
+  assert.doesNotMatch(entitlements, /icloud-container-environment/, 'export signing selects Development or Production');
+});
+
 test('the Xcode project compiles every source file in the app folder', () => {
   // The release builds the committed project, so a file it does not list fails at the link.
   const apple = new URL('../shells/tauri-mobile/src-tauri/gen/apple/', import.meta.url);
