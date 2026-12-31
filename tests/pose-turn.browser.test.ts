@@ -32,7 +32,14 @@ test('a finger turns a 3D mascot, two fingers size it, and Undo takes one step b
     const look = async (): Promise<number[]> => (await figure.getAttribute('data-pose-view'))!.split(' ').map(Number);
     const bar = page.getByRole('toolbar').filter({ has: page.getByRole('button', { name: 'Zoom in' }) }).last();
     await bar.waitFor();
-    const box = (await figure.boundingBox())!;
+    await page.waitForFunction(() => {
+      const r = document.querySelector<SVGElement>('.tool-canvas svg[data-pose-rig][data-pose-view]')?.getBoundingClientRect();
+      return !!r && r.width > 0 && r.height > 0;
+    }, undefined, { timeout: 60_000 });
+    const box = await figure.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return { x: r.left, y: r.top, width: r.width, height: r.height };
+    });
     const [cx, cy] = [box.x + box.width / 2, box.y + box.height / 2];
     const cdp = await context.newCDPSession(page);
     const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', ...points: [number, number][]): Promise<unknown> =>
