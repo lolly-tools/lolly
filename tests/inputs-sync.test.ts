@@ -168,7 +168,22 @@ test('a blurred block number field does NOT defer (normal structural rebuild)', 
   assert.equal(canSkipInputsRebuild(el, model, prev), false);
 });
 
-test('domReflectsValue: a slider reflects via aria-valuenow; other structural controls never do', () => {
+test('a vector keeps its editor only when every component still matches the model', () => {
+  const el = makePanel(`<div data-input-id="framing">
+    <input type="number" class="vec-num" data-vec-field="zoom" value="250">
+    <input type="number" class="vec-num" data-vec-field="x" value="23">
+  </div>`);
+  const prev = [inp('framing', 'vector', { zoom: 100, x: 23 })];
+  const skip = (value: SyncableInput['value']) => canSkipInputsRebuild(el, [inp('framing', 'vector', value)], prev);
+  assert.equal(skip({ zoom: 250, x: 23 }), true);
+  assert.equal(skip({ zoom: 250, x: 24 }), false);
+  assert.equal(skip({ zoom: 250 }), false);
+  assert.equal(skip({ zoom: 250, x: 23, y: 0 }), false);
+  el.querySelector('input')!.value = '';
+  assert.equal(skip({ zoom: 0, x: 23 }), false);
+});
+
+test('domReflectsValue: a slider reflects via aria-valuenow', () => {
   // Slider: aria-valuenow is the authoritative DOM value (numeric compare).
   const match = makePanel('<div class="custom-slider" data-input-id="scale" aria-valuenow="2"></div>');
   assert.equal(domReflectsValue(match, inp('scale', 'slider', 2)), true);

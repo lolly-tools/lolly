@@ -1,17 +1,23 @@
 /* SPDX-License-Identifier: MPL-2.0 */
 @layer views {
 .first-piece-cue {
-  position: fixed;
-  inset-block-end: calc(var(--sp-5) + var(--safe-bottom));
-  inset-inline-start: 50%;
-  translate: calc(-50% + var(--side-clear-shift)) 0;
+  /* Use the quick bar's stage bounds, including the native tab layout box. */
+  position: absolute;
+  left: calc(var(--ctx-clear-left, 0px) + var(--sp-4));
+  right: calc(var(--ctx-clear-right, 0px) + var(--sp-4));
+  bottom: calc(var(--ctx-clear-bottom, var(--safe-bottom)) + var(--sp-3) + var(--vv-bottom, 0px));
+  margin-inline: auto;
+  box-sizing: border-box;
   z-index: 28;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--sp-3) var(--sp-4);
-  max-inline-size: min(44rem, calc(var(--side-clear-w) - var(--sp-6)));
-  padding: var(--sp-3) var(--sp-4);
+  max-inline-size: 26rem;
+  max-block-size: calc(100% - var(--stage-reserve-top, var(--design-topbar-h, 52px)) - var(--safe-top) - var(--sp-5) - var(--ctx-clear-bottom, var(--safe-bottom)) - var(--vv-bottom, 0px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 var(--sp-5) var(--sp-5);
   border-radius: var(--radius-lg);
   background: var(--ui-color-surface-raised);
   color: var(--ui-color-text-default);
@@ -22,6 +28,15 @@
 .first-piece-cue[hidden] {
   display: none;
 }
+.first-piece-cue-heading {
+  display: flex;
+  flex: 1 0 100%;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
 .first-piece-cue-text {
   margin: 0;
   font-weight: 500;
@@ -29,12 +44,13 @@
 }
 .first-piece-cue-swatches {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--sp-1);
 }
 .first-piece-cue-swatch {
-  inline-size: 28px;
-  block-size: 28px;
+  inline-size: 32px;
+  block-size: 32px;
   padding: 0;
   border: 2px solid transparent;
   border-radius: var(--radius-pill);
@@ -49,30 +65,36 @@
 }
 .first-piece-cue-actions {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--sp-2);
   margin-inline-start: auto;
 }
+.first-piece-cue-actions .btn {
+  min-block-size: 36px;
+}
 .first-piece-cue-close {
   display: grid;
   place-items: center;
-  inline-size: 32px;
-  block-size: 32px;
+  flex: none;
+  inline-size: 44px;
+  block-size: 44px;
   padding: 0;
   border: 0;
   border-radius: var(--radius-pill);
   background: transparent;
-  color: var(--ui-color-text-muted);
+  color: var(--ui-color-text-default);
   cursor: pointer;
 }
 .first-piece-cue-close:hover {
   color: var(--ui-color-text-default);
   background: color-mix(in oklab, var(--ui-color-text-default) 10%, transparent);
 }
-@media (max-width: 640px) {
-  .first-piece-cue {
-    inset-block-end: calc(var(--sp-4) + var(--safe-bottom));
-    padding: var(--sp-3);
+/* A landscape phone has room beside the poster, but little below the headline. */
+@media (min-width: 740px) and (max-height: 480px) {
+  .tool-stage[data-design-layout="compact"] > .first-piece-cue {
+    max-inline-size: clamp(190px, 25%, 14rem);
+    margin-inline-start: 0;
   }
 }
 }

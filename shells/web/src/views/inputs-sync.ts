@@ -29,9 +29,7 @@ export interface SyncableInput {
 
 // Controls whose entire value lives in one [data-input-id] element's .value, so
 // the live DOM can be compared to the model directly. checkbox (.checked) is
-// handled separately. Everything else (slider, asset/color/file pickers, the
-// flatpickr datetime, blocks, vector) is structural: any change to it takes the
-// full rebuild path.
+// handled separately. Sliders and vectors have their own comparisons below.
 export const SIMPLE_VALUE_CONTROLS = new Set<InputControl>(['text-input', 'textarea', 'select', 'time-input']);
 
 // CSS.escape is a browser/jsdom global; resolved at call time so tests can
@@ -62,6 +60,16 @@ export function domReflectsValue(el: HTMLElement, input: SyncableInput): boolean
   const control = el.querySelector<HTMLInputElement>(`[data-input-id="${cssEscape(input.id)}"]`);
   if (!control) return false;
   if (input.control === 'checkbox') return control.checked === Boolean(input.value);
+  // Replacing a number field mid-entry loses the caret. Check every component
+  // so a change from canvas framing or a hook still refreshes the whole vector.
+  if (input.control === 'vector') {
+    const value = input.value;
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+    const fields = control.querySelectorAll<HTMLInputElement>('.vec-num[data-vec-field]');
+    const components = new Map(Object.entries(value));
+    return fields.length > 0 && fields.length === components.size
+      && Array.from(fields).every(field => field.valueAsNumber === components.get(field.dataset.vecField!));
+  }
   // A custom slider is a <div> (no .value), but mountCustomSlider keeps its
   // authoritative value in aria-valuenow, updated live through a drag AND on every
   // keyboard step. So a committed slider change is already shown - comparing here
