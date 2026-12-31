@@ -408,8 +408,8 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "9eb781017febc7e285e41cf459bfc05377fb6231184fccfa1be7453f8e82a3bc",
-          "bytes": 1915
+          "sha256": "12439026609a4dac96f353025884530b81a2956fe331e08cb733abd4f6ddf03f",
+          "bytes": 1887
         },
         "reference/inputs.json": {
           "sha256": "f36d2860acdfbe8064cff69fba4a4abce24ba07d461319456827218065b58425",
@@ -420,8 +420,8 @@
           "bytes": 3448
         },
         "skill/workflow.md": {
-          "sha256": "c685be4d6acc3ccf778d61e00f80688c046eb5815fa47dbb636bcafb7b7683f1",
-          "bytes": 4379
+          "sha256": "7497e84006082beedf7b07206d45455886eca9e411f2e6cb50cb5d03fbe97c03",
+          "bytes": 4279
         }
       },
       "path": "certificate/SKILL.md"
@@ -1244,16 +1244,16 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "12b247b6e91cb8f75a27d983a9eef38e231745fce863bbde4f17c783fb6e1b94",
-          "bytes": 1883
+          "sha256": "d78a99c183de798c7d8e6d74e997fa80c643748a0c8b8cf3cedebc8731304000",
+          "bytes": 1890
         },
         "reference/inputs.json": {
           "sha256": "ba8704b1fe631c06d35a7b940d6bef96e7ea2618bf3cd2d4d826ade09f383bec",
           "bytes": 5700
         },
         "skill/workflow.md": {
-          "sha256": "d8a0648b059fd8e0c8df71ee97bf582c0d01f6d720ed8e9ad72b3deb21052c5c",
-          "bytes": 4070
+          "sha256": "51bd5cbffb2f64165d87eefd4ffe674df79c311fb0fb490c1223e685963b110a",
+          "bytes": 4143
         }
       },
       "path": "meeting-planner/SKILL.md"
@@ -1827,8 +1827,8 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "b1d28df4684f069949ca96b609c002dd52f189e8c767955f451c5db88c0516e8",
-          "bytes": 1931
+          "sha256": "3db373ec765f3d65344493e1e128094069164e44ee67d9f56704e9ba77bd5068",
+          "bytes": 2058
         },
         "reference/inputs.json": {
           "sha256": "0bb47d747a5ed2bb4f111d75cf1cb20d70b0e5994c844f03dd940238beb9dd16",
@@ -1839,8 +1839,8 @@
           "bytes": 2520
         },
         "skill/workflow.md": {
-          "sha256": "a0b35bd561890bddc98547ab91239e9e422331f34a4aa95b7a39ca599aea1d60",
-          "bytes": 4241
+          "sha256": "d290694b7937fab1b03b1b7b8107e5c2e09f84ff64a982dc3683c7e4dbf62f50",
+          "bytes": 4441
         }
       },
       "path": "street-map/SKILL.md"

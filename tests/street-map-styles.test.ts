@@ -21,6 +21,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
+import { JSDOM } from 'jsdom';
 import { loadTool } from '../engine/src/loader.ts';
 import { createRuntime } from '../engine/src/runtime.ts';
 import { baseHost } from './helpers/host.ts';
@@ -296,6 +297,110 @@ test('no forbidden vernacular characters in street-map sources', { skip: SKIP },
       assert.equal(re.test(content), false, `${name} contains forbidden ${label}`);
     }
   }
+});
+
+test('transparentBg forwards through hooks and clears root, mat, and opening fills across frames', { skip: SKIP }, async () => {
+  const starterBuf = readFileSync(join(TOOL_DIR, 'lib', 'starters', 'nuremberg.bin.gz'));
+  const mountInDom = async (cfg: Record<string, unknown>, existingDom?: JSDOM) => {
+    const dom = existingDom ?? new JSDOM('<!doctype html><body><div class="sm-root" id="sm-root"><div class="sm-map-wrap" id="sm-map"></div></div></body>');
+    const win = dom.window as any;
+    const origDecompress = globalThis.DecompressionStream;
+    win.fetch = async () => ({
+      ok: true,
+      arrayBuffer: async () => starterBuf.buffer.slice(starterBuf.byteOffset, starterBuf.byteOffset + starterBuf.byteLength),
+    });
+    win.DecompressionStream = origDecompress;
+    win.CustomEvent = dom.window.CustomEvent;
+    if (!win.__smMap) {
+      vm.runInNewContext(MAP_JS, {
+        window: win,
+        document: win.document,
+        CustomEvent: dom.window.CustomEvent,
+        fetch: win.fetch,
+        Response,
+        Blob,
+        DecompressionStream: origDecompress,
+        TextDecoder,
+        console,
+        navigator: { onLine: true },
+        setTimeout,
+        clearTimeout,
+        requestAnimationFrame: () => 0,
+        cancelAnimationFrame: () => {},
+        matchMedia: () => ({ matches: true }),
+        URL,
+      });
+    }
+    const root = win.document.getElementById('sm-root');
+    const ready = new Promise<void>((resolve, reject) => {
+      win.document.addEventListener('tool:ready', () => resolve(), { once: true });
+      win.document.addEventListener('tool:failed', (e: any) => reject(new Error(e.detail?.message ?? 'map failed')), { once: true });
+    });
+    win.__smMap.mount(root, cfg);
+    await ready;
+    const svg = root.querySelector('svg');
+    assert.ok(svg, 'expected rendered svg');
+    const rects = Array.from(svg.querySelectorAll('rect')) as Element[];
+    return {
+      dom,
+      root,
+      baseFill: rects[0]?.getAttribute('fill'),
+      openingFill: svg.querySelector('.sm-frame-clip > rect')?.getAttribute('fill') ?? null,
+      smBg: root.style.getPropertyValue('--sm-bg'),
+    };
+  };
+
+  for (const frame of EXPECTED_FRAMES) {
+    const rtOn = await mount({ city: 'Nuremberg', theme: 'light', frame, background: '#faf7f2', transparentBg: true });
+    const cfgOn = cfgOf(rtOn);
+    assert.equal(cfgOn.transparentBg, true, `${frame}: hooks.js must forward transparentBg=true`);
+
+    const onRes = await mountInDom(cfgOn);
+    assert.equal(onRes.baseFill, 'transparent', `${frame}: base rect must be transparent when transparentBg=true`);
+    assert.equal(onRes.smBg, 'transparent', `${frame}: --sm-bg must be transparent when transparentBg=true`);
+    if (frame === 'bleed') {
+      assert.equal(onRes.openingFill, null, 'bleed has no frame opening');
+    } else {
+      assert.equal(onRes.openingFill, 'transparent', `${frame}: frame opening must be transparent when transparentBg=true`);
+    }
+
+    // Re-mounting with transparentBg=false restores opaque background (and framed defaults stay opaque).
+    const rtOff = await mount({ city: 'Nuremberg', theme: 'light', frame, background: 'transparent', transparentBg: false });
+    const cfgOff = cfgOf(rtOff);
+    assert.equal(cfgOff.transparentBg, false, `${frame}: hooks.js must forward transparentBg=false`);
+    const offRes = await mountInDom(cfgOff, onRes.dom);
+    assert.equal(offRes.smBg, '', `${frame}: --sm-bg inline override clears when transparentBg=false`);
+    if (frame === 'bleed') {
+      assert.equal(offRes.baseFill, 'transparent', 'bleed with background="transparent" keeps transparent base rect');
+    } else {
+      assert.equal(offRes.baseFill, '#faf8f4', `${frame}: mat stays opaque when transparentBg=false`);
+      assert.equal(offRes.openingFill, '#f5f2ec', `${frame}: opening stays opaque when transparentBg=false`);
+    }
+    onRes.dom.window.close();
+  }
+
+  // Brand-derived themes clear --sm-bg on transparentBg=true and restore it on false.
+  const brandHost = {
+    tokens: {
+      resolve: async (ref: string) => ({
+        '{color.semantic.primary}': '#3b4cca',
+        '{color.semantic.secondary}': '#0088a9',
+        '{color.semantic.surface}': '#faf9f5',
+        '{color.semantic.text}': '#18181b',
+      }[ref] ?? null),
+    },
+  };
+  const bpOn = await mount({ city: 'Nuremberg', theme: 'blueprint', frame: 'poster', transparentBg: true }, brandHost);
+  const bpOnRes = await mountInDom(cfgOf(bpOn));
+  assert.equal(bpOnRes.smBg, 'transparent', 'blueprint poster clears --sm-bg when transparentBg=true');
+  assert.equal(bpOnRes.baseFill, 'transparent', 'blueprint poster clears outer mat');
+  assert.equal(bpOnRes.openingFill, 'transparent', 'blueprint poster clears opening');
+  const posterBand = bpOnRes.root.querySelector('.sm-chrome rect');
+  assert.ok(posterBand && posterBand.getAttribute('fill') !== 'transparent', 'poster title band stays opaque');
+  const bpOff = await mount({ city: 'Nuremberg', theme: 'blueprint', frame: 'poster', transparentBg: false }, brandHost);
+  const bpOffRes = await mountInDom(cfgOf(bpOff), bpOnRes.dom);
+  assert.equal(bpOffRes.smBg, cfgOf(bpOff).brand.mat, 'blueprint poster restores brand mat --sm-bg');
+  bpOnRes.dom.window.close();
 });
 
 test('every setting sits in a named section, the place first', { skip: SKIP }, () => {

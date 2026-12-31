@@ -648,7 +648,7 @@
     if (cfg.frame === 'medallion') el('circle', { cx: frame.ox + frame.W / 2, cy: frame.oy + frame.H / 2, r: frame.W / 2 }, clip);
     else el('rect', box, clip);
     var g = el('g', { class: 'sm-frame-clip', 'clip-path': 'url(#' + id + ')' }, svg);
-    el('rect', Object.assign({ fill: pal.bg === 'transparent' ? pal.solid : pal.bg }, box), g);
+    el('rect', Object.assign({ fill: cfg.transparentBg ? 'transparent' : (pal.bg === 'transparent' ? pal.solid : pal.bg) }, box), g);
     return g;
   }
 
@@ -1112,12 +1112,20 @@
     /* The colour behind labels: a transparent map has none of its own, so the theme's is used. */
     pal.solid = cfg.background && !/^(transparent|none)$/i.test(cfg.background) ? cfg.background : pal.bg;
     if (cfg.brand) {
-      root.style.setProperty('--sm-bg', cfg.frame === 'bleed' ? pal.bg : pal.mat);
+      root.style.setProperty('--sm-bg', cfg.transparentBg ? 'transparent' : (cfg.frame === 'bleed' ? pal.bg : pal.mat));
       root.style.setProperty('--sm-ink', pal.ink);
+    } else if (cfg.transparentBg) {
+      root.style.setProperty('--sm-bg', 'transparent');
+    } else {
+      root.style.removeProperty('--sm-bg');
     }
     if (cfg.roadColor) pal.road = cfg.roadColor;
     if (cfg.waterColor) pal.water = pal.waterLine = cfg.waterColor;
     if (cfg.background) pal.bg = cfg.background;
+    if (cfg.transparentBg) {
+      pal.bg = 'transparent';
+      pal.mat = 'transparent';
+    }
     if (cfg.routeColor) pal.route = cfg.routeColor;
     if (cfg.buildingColor) pal.building = cfg.buildingColor;
     if (cfg.parkColor) pal.green = cfg.parkColor;

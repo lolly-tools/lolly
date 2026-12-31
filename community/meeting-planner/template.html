@@ -647,7 +647,8 @@
     var restoreT = window.__mpZoom || (function() {
       if (!mapZoomIn) return null;
       try {
-        var p = mapZoomIn.split(',').map(Number);
+        var raw = decodeURIComponent(mapZoomIn);
+        var p = raw.split(',').map(function(s) { return s.trim() === '' ? NaN : Number(s); });
         return (p.length === 3 && p[0] > 0 && p.every(isFinite))
           ? d3.zoomIdentity.translate(p[1], p[2]).scale(p[0])
           : null;

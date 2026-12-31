@@ -84,12 +84,14 @@ GPX tracks (such as home-anchored running routes) in public URL query strings.
    4 parallel requests, max 64 tiles per view).
 2. **Network failures**: unrecognized `city` values or unreachable tiles emit
    `tool:failed` rather than silently substituting another city.
-3. **`transparentBg` caveat**: `tool.json` declares a `transparentBg` boolean
-   input, but `hooks.js` does not forward `transparentBg` to `lib/map.js`, and
-   `render.transparentBg` is `false`. On `frame: "bleed"`, `background:
-   "transparent"` leaves the base `<rect>` transparent; on `matted`, `poster`,
-   and `medallion`, the outer mat and map opening remain opaque using the theme
-   palette.
+3. **`transparentBg` behavior**: `transparentBg` defaults to `false`. Turning
+   the toggle on (`transparentBg: true`) overrides `background` and clears the
+   map opening, outer mat (`matted`, `poster`, `medallion`), and root
+   background so alpha-supporting formats (SVG, PNG, WebP) keep transparency,
+   while the `poster` title band, compass, scale bar, and label cards stay
+   opaque for readability. With `transparentBg: false`, the default
+   `background: "transparent"` leaves the `bleed` base `<rect>` transparent
+   while keeping the framed mat and opening opaque using the theme palette.
 4. **Theme colours vs design-system defaults**: `roadColor` and `waterColor`
    default to `{color.semantic.primary}` and `{color.semantic.secondary}`. Pass
    empty strings (`""`) to let a theme's built-in palette show through.
