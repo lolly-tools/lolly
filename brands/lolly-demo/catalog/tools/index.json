@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2026-12-31T09:03:44.336Z",
+  "generatedAt": "2026-12-31T09:25:24.815Z",
   "tools": [
     {
       "id": "3d",
@@ -18688,7 +18688,8 @@
           "id": "brand-starter",
           "name": "Opening",
           "category": "Film",
-          "description": "Blocks of colour build the frame, then the logo rises into it."
+          "description": "Blocks of colour build the frame, then the logo rises into it.",
+          "galleryCover": true
         },
         {
           "id": "end-card-story",

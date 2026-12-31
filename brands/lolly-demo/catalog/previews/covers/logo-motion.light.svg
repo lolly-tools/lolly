@@ -1,0 +1,15 @@
+<?xml version="1.0" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1920px" height="1080px" viewBox="0 0 1920 1080" data-clip-ms="3242"><defs><style>@keyframes lg-wipe-up { 
+  0% { clip-path: inset(100% 0px 0px); }
+  100% { clip-path: inset(0px); }
+}
+@keyframes lg-wipe-right { 
+  0% { clip-path: inset(0px 0px 0px 100%); }
+  100% { clip-path: inset(0px); }
+}
+@keyframes lg-lift { 
+  0% { transform: translateY(106%); }
+}
+@media (scripting: none) { [style*="animation:"] { animation: none !important; } }</style></defs><g><g><g><rect x="0" y="0" width="1920" height="1080" fill="rgb(255,255,255)"/><g style="font-size:14px;transform-box:fill-box;transform-origin:center;animation:lg-wipe-up 700ms cubic-bezier(0.05,0.7,0.1,1) 0ms both"><rect x="0" y="0" width="268.796875" height="1080" fill="rgb(3,54,51)"/></g><g style="font-size:14px;transform-box:fill-box;transform-origin:center;animation:lg-wipe-right 700ms cubic-bezier(0.05,0.7,0.1,1) 96ms both"><rect x="1152" y="0" width="768" height="183.59375" fill="rgb(9,20,26)"/></g><g style="font-size:14px;transform-box:fill-box;transform-origin:center;animation:lg-wipe-up 700ms cubic-bezier(0.05,0.7,0.1,1) 192ms both"><rect x="1670.390625" y="691.1875" width="249.59375" height="388.796875" fill="rgb(0,134,87)"/></g><g><g><g style="font-size:14px;transform-box:fill-box;transform-origin:center;animation:lg-lift 700ms cubic-bezier(0.05,0.7,0.1,1) 542ms both"><g><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44.725 19.706" x="473.75" y="413.328125" width="991.671875" height="436.921875" preserveAspectRatio="xMidYMid meet">
+  <path fill="#09141a" d="M0 15.367h9.948v-2.921H3.323V.423H0Zm16.362.233c3.217 0 5.63-2.328 5.63-5.398 0-3.048-2.434-5.355-5.63-5.355-3.217 0-5.63 2.307-5.63 5.355s2.434 5.398 5.63 5.398m0-2.942c-1.376 0-2.328-.995-2.328-2.434s.952-2.435 2.328-2.435 2.328.974 2.328 2.413c0 1.46-.931 2.456-2.328 2.456m7.239 2.709h3.238V0h-3.238zm5.524 0h3.239V0h-3.239zm6.054 4.34h3.323l1.82-4.298L44.726 5.08h-3.492l-2.096 6.265-2.053-6.265h-3.492l3.915 9.589z"/>
+</svg></g></g></g></g></g></g></g></svg>

@@ -1,0 +1,140 @@
+<?xml version="1.0" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1920px" height="1080px" viewBox="0 0 1920 1080" data-clip-ms="3242"><defs><style>@keyframes lg-wipe-up { 
+  0% { clip-path: inset(100% 0px 0px); }
+  100% { clip-path: inset(0px); }
+}
+@keyframes lg-wipe-right { 
+  0% { clip-path: inset(0px 0px 0px 100%); }
+  100% { clip-path: inset(0px); }
+}
+@keyframes lg-lift { 
+  0% { transform: translateY(106%); }
+}
+@media (scripting: none) { [style*="animation:"] { animation: none !important; } }</style></defs><g><g><g><rect x="0" y="0" width="1920" height="1080" fill="rgb(255,255,255)"/><g style="font-size:14px;transform-box:fill-box;transform-origin:center;animation:lg-wipe-up 700ms cubic-bezier(0.05,0.7,0.1,1) 0ms both"><rect x="0" y="0" width="268.796875" height="1080" fill="rgb(29,29,29)"/></g><g style="font-size:14px;transform-box:fill-box;transform-origin:center;animation:lg-wipe-right 700ms cubic-bezier(0.05,0.7,0.1,1) 96ms both"><rect x="1152" y="0" width="768" height="183.59375" fill="rgb(131,131,131)"/></g><g style="font-size:14px;transform-box:fill-box;transform-origin:center;animation:lg-wipe-up 700ms cubic-bezier(0.05,0.7,0.1,1) 192ms both"><rect x="1670.390625" y="691.1875" width="249.59375" height="388.796875" fill="rgb(82,82,82)"/></g><g><g><g style="font-size:14px;transform-box:fill-box;transform-origin:center;animation:lg-lift 700ms cubic-bezier(0.05,0.7,0.1,1) 542ms both"><g><svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:c2pa="http://c2pa.org/manifest" viewBox="0 0 285.75 285.75" x="736.515625" y="398.734375" width="466.125" height="466.125" preserveAspectRatio="xMidYMid meet">
+<title>Lolly Mark - Primary</title>
+<metadata><c2pa:manifest>AAAMgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAAAxcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46dXVpZDoxMTdjMjQ3My0zMWY5LTQyNjMtYTA2OC01NmNhZWJkM2Y5ODMAAAAG2mp1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAAfZqdW1iAAAAKWp1bWRjYm9yABEAEIAAAKoAOJtxA2MycGEuYWN0aW9ucy52MgAAAAHFY2JvcqFnYWN0aW9uc4KlZmFjdGlvbmtjMnBhLm9wZW5lZGtkZXNjcmlwdGlvbngrT3BlbmVkIExvbGx5IE1hcmsgLSBQcmltYXJ5ICh2ZWN0b3IgcmVuZGVyKWpwYXJhbWV0ZXJzoWtpbmdyZWRpZW50c4GjY3VybHgtc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5pbmdyZWRpZW50LnYzY2FsZ2ZzaGEyNTZkaGFzaFggIcqR7I5DPwIxR9tAbldoAwgqDEqMXzG8tonOJROaX3Vtc29mdHdhcmVBZ2VudKJkbmFtZWVMb2xseWd2ZXJzaW9uZzEuNDEyLjBkd2hlbnQyMDI2LTEyLTMwVDEwOjM0OjMxWqRmYWN0aW9ubmMycGEucHVibGlzaGVka2Rlc2NyaXB0aW9ueDpIYW5kIGNyYWZ0ZWQgYnkgQW5keSBGaXR6c2ltb24sIHBlcm11dGF0aW9ucyBidWlsdCB3aXRoIEFJbXNvZnR3YXJlQWdlbnSiZG5hbWVlTG9sbHlndmVyc2lvbmcxLjQxMi4wZHdoZW50MjAyNi0xMi0zMFQxMDozNDozMVoAAACranVtYgAAAChqdW1kY2JvcgARABCAAACqADibcQNjMnBhLmhhc2guZGF0YQAAAAB7Y2JvcqVqZXhjbHVzaW9uc4GiZXN0YXJ0GOVmbGVuZ3RoGRCwZG5hbWVuanVtYmYgbWFuaWZlc3RjYWxnZnNoYTI1NmRoYXNoWCBZp6jXVxW0XoAkK39idnww/r48R9nfePE0WVS9i4eoeGNwYWRIAAAAAAAAAAAAAAItanVtYgAAACdqdW1kanNvbgARABCAAACqADibcQNjYXdnLm1ldGFkYXRhAAAAAf5qc29ueyJAY29udGV4dCI6eyJkYyI6Imh0dHA6Ly9wdXJsLm9yZy9kYy9lbGVtZW50cy8xLjEvIiwieG1wUmlnaHRzIjoiaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL3JpZ2h0cy8iLCJjYyI6Imh0dHA6Ly9jcmVhdGl2ZWNvbW1vbnMub3JnL25zIyIsInBob3Rvc2hvcCI6Imh0dHA6Ly9ucy5hZG9iZS5jb20vcGhvdG9zaG9wLzEuMC8ifSwiZGM6Y3JlYXRvciI6WyJBbmR5IEZpdHpzaW1vbiJdLCJkYzpyaWdodHMiOiJMaWNlbnNlUmVmLUxvbGx5LU1hcmtzIiwieG1wUmlnaHRzOldlYlN0YXRlbWVudCI6Imh0dHBzOi8vbG9sbHkudG9vbHMvYnJhbmQjbWFyay10ZXJtcyIsImNjOmxpY2Vuc2UiOnsiQGlkIjoiaHR0cHM6Ly9sb2xseS50b29scy9icmFuZCNtYXJrLXRlcm1zIn0sImNjOmF0dHJpYnV0aW9uTmFtZSI6IkFuZHkgRml0enNpbW9uIiwicGhvdG9zaG9wOkNyZWRpdCI6IkhhbmQgY3JhZnRlZCBieSBBbmR5IEZpdHpzaW1vbiwgcGVybXV0YXRpb25zIGJ1aWx0IHdpdGggQUkifQAAAKFqdW1iAAAALGp1bWRjYm9yABEAEIAAAKoAOJtxA2MycGEuYWktZGlzY2xvc3VyZQAAAABtY2JvcqNpbW9kZWxUeXBlcGMycGEudHlwZXMubW9kZWxpbW9kZWxOYW1lbE9wZW5BSSBDb2RleG5jb250ZW50UHJvZmlsZaFzaHVtYW5PdmVyc2lnaHRMZXZlbG1wcm9tcHRfZ3VpZGVkAAABOmp1bWIAAAAsanVtZGNib3IAEQAQgAAAqgA4m3EDYzJwYS5pbmdyZWRpZW50LnYzAAAAAQZjYm9ypWhkYzp0aXRsZXgkTG9sbHkgTWFyayAtIFByaW1hcnkgKHZlY3RvciByZW5kZXIpaWRjOmZvcm1hdG1pbWFnZS9zdmcreG1sbHJlbGF0aW9uc2hpcGhwYXJlbnRPZmppbnN0YW5jZUlEeEt1cm46c2hhMjU2OmJiYjBjMTJhNTdkY2VlYWE3MTMwM2Y3YTE4YWFmYWEzMmJlZjhkNDA0YWYwNDBhYmYyZGZiNmViMDkyNTA3ZGVrZGVzY3JpcHRpb254OkhhbmQgY3JhZnRlZCBieSBBbmR5IEZpdHpzaW1vbiwgcGVybXV0YXRpb25zIGJ1aWx0IHdpdGggQUkAAALAanVtYgAAACdqdW1kYzJjbAARABCAAACqADibcQNjMnBhLmNsYWltLnYyAAAAApFjYm9ypmhkYzp0aXRsZXRMb2xseSBNYXJrIC0gUHJpbWFyeWppbnN0YW5jZUlEeC11cm46dXVpZDo5OWI3Y2NlZC1hNmU4LTRlN2MtOWEzOS1hOGI3MjJlZWE4NTJ0Y2xhaW1fZ2VuZXJhdG9yX2luZm+iZG5hbWVlTG9sbHlndmVyc2lvbmcxLjQxMi4wcmNyZWF0ZWRfYXNzZXJ0aW9uc4WiY3VybHgqc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5hY3Rpb25zLnYyZGhhc2hYIIm585KchDgceIjSapbjzsNlBN1Z3vknNr4jA/SilcBmomN1cmx4KXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaGFzaC5kYXRhZGhhc2hYIBt+cn+N4rGkm24kQonvnHTFXhWYVXLNvlZ6zl6yVIH8omN1cmx4KHNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2Nhd2cubWV0YWRhdGFkaGFzaFgg1M/Syp1Eo9ec5j0PBEptSjQTS1clpQCtGvmsKK5DcRGiY3VybHgtc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5haS1kaXNjbG9zdXJlZGhhc2hYIOqYUa1A0IUq+gqw4EYJyuAJjY/uGzG3wMJz5pfx2pTFomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCAhypHsjkM/AjFH20BuV2gDCCoMSoxfMby2ic4lE5pfdWlzaWduYXR1cmV4GXNlbGYjanVtYmY9YzJwYS5zaWduYXR1cmVjYWxnZnNoYTI1NgAAAnNqdW1iAAAAKGp1bWRjMmNzABEAEIAAAKoAOJtxA2MycGEuc2lnbmF0dXJlAAAAAkNjYm9y0oRZAfKiASYYIYFZAekwggHlMIIBjKADAgECAglXX9AFdyvqNQkwCgYIKoZIzj0EAwIwIzEOMAwGA1UECgwFTG9sbHkxETAPBgNVBAMMCExvbGx5IENBMB4XDTI2MTIzMDEwMzQzMVoXDTI5MDMwOTEwMzUzMVowNDEOMAwGA1UECgwFTG9sbHkxIjAgBgNVBAMMGUxvbGx5IENvbnRlbnQgQ3JlZGVudGlhbHMwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAARvOBKg8j+tlys2FSWT9XWlrAoUNPBBjscPXSWqi+D6tj9HVHgq6CqGAXPHYN5KdaiAEW5FqlSyNVBq/7xclS5Eo4GXMIGUMAkGA1UdEwQCMAAwDgYDVR0PAQH/BAQDAgeAMBMGA1UdJQQMMAoGCCsGAQUFBwMEMB0GA1UdDgQWBBS7gHNeTD8sQZrwZtnNfl6GqqRK/DAfBgNVHSMEGDAWgBSd10s7BWWSeiTqJtI/6lNG0waHLjAiBgNVHREEGzAZgRdjcmVkZW50aWFsc0Bsb2xseS50b29sczAKBggqhkjOPQQDAgNHADBEAiBndSyXTjJF35bMWgfa8X0cCD3O8d+tWneyPRi3i7jIwQIgGmzPns0HAwWaOVFHCJ18iwwrUsQ0BiH8IR3Z2S6jcUyg9lhA6wVPFMixmRmhSDwBj4MD6kQh0EwJY7UavfMWDEQ5vSn4zgNDMpyu9zAZxUMwQxgYnO45MG7X52TiCPpccGfZGw==</c2pa:manifest><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dc="http://purl.org/dc/elements/1.1/"><rdf:Description rdf:about=""><dc:creator>Andy Fitzsimon</dc:creator><dc:description>Hand crafted by Andy Fitzsimon, permutations built with AI</dc:description></rdf:Description></rdf:RDF></metadata>
+
+  <defs>
+    <radialGradient id="i117kqg0-shade0">
+      <stop offset="0" stop-color="#003f29" stop-opacity="0.75"/>
+      <stop offset="0.87" stop-color="#003f29" stop-opacity="0.17"/>
+      <stop offset="0.93" stop-color="#003f29" stop-opacity="0.035"/>
+      <stop offset="1" stop-color="#003f29" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="i117kqg0-roll0">
+      <stop offset="0" stop-color="#003f29" stop-opacity="0.65"/>
+      <stop offset="0.59555" stop-color="#003f29" stop-opacity="0.62"/>
+      <stop offset="0.64813" stop-color="#003f29" stop-opacity="0.15"/>
+      <stop offset="0.72902" stop-color="#003f29" stop-opacity="0"/>
+      <stop offset="0.87867" stop-color="#003f29" stop-opacity="0"/>
+      <stop offset="0.94742" stop-color="#003f29" stop-opacity="0.045"/>
+      <stop offset="0.98099" stop-color="#003f29" stop-opacity="0.37"/>
+      <stop offset="1" stop-color="#003f29" stop-opacity="0.9"/>
+    </radialGradient>
+    <radialGradient id="i117kqg0-key0" cx=".32" cy=".19" r=".83">
+      <stop offset="0" stop-color="#78ffd0" stop-opacity="0.065"/>
+      <stop offset="0.48" stop-color="#78ffd0" stop-opacity="0"/>
+      <stop offset="0.82" stop-color="#003f29" stop-opacity="0"/>
+      <stop offset="0.94" stop-color="#003f29" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#003f29" stop-opacity="0.26"/>
+    </radialGradient>
+    <radialGradient id="i117kqg0-shine0" gradientUnits="userSpaceOnUse" cx="142.875" cy="142.875" r="134.875">
+      <stop offset="0" stop-color="#c0fff1" stop-opacity="0"/>
+      <stop offset="0.84429" stop-color="#c0fff1" stop-opacity="0.18"/>
+      <stop offset="0.89484" stop-color="#c0fff1" stop-opacity="0.85"/>
+      <stop offset="0.91304" stop-color="#c0fff1" stop-opacity="0.98"/>
+      <stop offset="1" stop-color="#c0fff1" stop-opacity="0.72"/>
+    </radialGradient>
+    <radialGradient id="i117kqg0-shade1">
+      <stop offset="0" stop-color="#003f29" stop-opacity="0.75"/>
+      <stop offset="0.87" stop-color="#003f29" stop-opacity="0.52"/>
+      <stop offset="0.93" stop-color="#003f29" stop-opacity="0.31"/>
+      <stop offset="1" stop-color="#003f29" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="i117kqg0-roll1">
+      <stop offset="0" stop-color="#003f29" stop-opacity="0.65"/>
+      <stop offset="0.49206" stop-color="#003f29" stop-opacity="0.62"/>
+      <stop offset="0.5581" stop-color="#003f29" stop-opacity="0.15"/>
+      <stop offset="0.65968" stop-color="#003f29" stop-opacity="0"/>
+      <stop offset="0.84762" stop-color="#003f29" stop-opacity="0"/>
+      <stop offset="0.93397" stop-color="#003f29" stop-opacity="0.045"/>
+      <stop offset="0.97613" stop-color="#003f29" stop-opacity="0.37"/>
+      <stop offset="1" stop-color="#003f29" stop-opacity="0.9"/>
+    </radialGradient>
+    <radialGradient id="i117kqg0-key1" cx=".32" cy=".19" r=".83">
+      <stop offset="0" stop-color="#78ffd0" stop-opacity="0.065"/>
+      <stop offset="0.48" stop-color="#78ffd0" stop-opacity="0"/>
+      <stop offset="0.82" stop-color="#003f29" stop-opacity="0"/>
+      <stop offset="0.94" stop-color="#003f29" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#003f29" stop-opacity="0.26"/>
+    </radialGradient>
+    <radialGradient id="i117kqg0-shine1" gradientUnits="userSpaceOnUse" cx="142.875" cy="142.875" r="80.325">
+      <stop offset="0" stop-color="#c0fff1" stop-opacity="0"/>
+      <stop offset="0.80444" stop-color="#c0fff1" stop-opacity="0.18"/>
+      <stop offset="0.86794" stop-color="#c0fff1" stop-opacity="0.85"/>
+      <stop offset="0.89079" stop-color="#c0fff1" stop-opacity="0.98"/>
+      <stop offset="1" stop-color="#c0fff1" stop-opacity="0.72"/>
+    </radialGradient>
+    <radialGradient id="i117kqg0-shade2">
+      <stop offset="0" stop-color="#003f29" stop-opacity="0.75"/>
+      <stop offset="0.87" stop-color="#003f29" stop-opacity="0.52"/>
+      <stop offset="0.93" stop-color="#003f29" stop-opacity="0.31"/>
+      <stop offset="1" stop-color="#003f29" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="i117kqg0-roll2">
+      <stop offset="0" stop-color="#003f29" stop-opacity="0"/>
+      <stop offset="0.7" stop-color="#003f29" stop-opacity="0"/>
+      <stop offset="0.87" stop-color="#003f29" stop-opacity="0.045"/>
+      <stop offset="0.953" stop-color="#003f29" stop-opacity="0.37"/>
+      <stop offset="1" stop-color="#003f29" stop-opacity="0.9"/>
+    </radialGradient>
+    <radialGradient id="i117kqg0-key2" cx=".32" cy=".19" r=".83">
+      <stop offset="0" stop-color="#78ffd0" stop-opacity="0.065"/>
+      <stop offset="0.48" stop-color="#78ffd0" stop-opacity="0"/>
+      <stop offset="0.82" stop-color="#003f29" stop-opacity="0"/>
+      <stop offset="0.94" stop-color="#003f29" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#003f29" stop-opacity="0.26"/>
+    </radialGradient>
+    <radialGradient id="i117kqg0-shine2" gradientUnits="userSpaceOnUse" cx="142.875" cy="142.875" r="39.525">
+      <stop offset="0" stop-color="#c0fff1" stop-opacity="0"/>
+      <stop offset="0.56" stop-color="#c0fff1" stop-opacity="0.18"/>
+      <stop offset="0.685" stop-color="#c0fff1" stop-opacity="0.85"/>
+      <stop offset="0.73" stop-color="#c0fff1" stop-opacity="0.98"/>
+      <stop offset="1" stop-color="#c0fff1" stop-opacity="0.72"/>
+    </radialGradient>
+  </defs>
+  <g id="i117kqg0-outer-ring" data-name="Outer ring" inkscape:label="Outer ring">
+    <circle cx="142.875" cy="142.875" r="142.875" fill="url(#i117kqg0-shade0)" id="i117kqg0-outer-ring-shadow" data-name="Outer ring shadow" inkscape:label="Outer ring shadow"/>
+    <circle cx="142.875" cy="142.875" r="134.875" fill="#fffefa" id="i117kqg0-outer-ring-base" data-name="Outer ring base" inkscape:label="Outer ring base"/>
+    <path d="M109.105 12.296 A 119.34 119.34 0 0 0 68.664 173.614 A 80.325 80.325 0 0 1 68.664 112.136 A 119.34 119.34 0 0 1 211.329 26.663 A 134.875 134.875 0 0 0 109.105 12.296 Z" fill="#008555" id="i117kqg0-outer-ring-stripe-1" data-name="Outer ring stripe 1" inkscape:label="Outer ring stripe 1"/>
+    <path d="M273.454 109.105 A 119.34 119.34 0 0 0 112.136 68.664 A 80.325 80.325 0 0 1 173.614 68.664 A 119.34 119.34 0 0 1 259.087 211.329 A 134.875 134.875 0 0 0 273.454 109.105 Z" fill="#008555" id="i117kqg0-outer-ring-stripe-2" data-name="Outer ring stripe 2" inkscape:label="Outer ring stripe 2"/>
+    <path d="M176.645 273.454 A 119.34 119.34 0 0 0 217.086 112.136 A 80.325 80.325 0 0 1 217.086 173.614 A 119.34 119.34 0 0 1 74.421 259.087 A 134.875 134.875 0 0 0 176.645 273.454 Z" fill="#008555" id="i117kqg0-outer-ring-stripe-3" data-name="Outer ring stripe 3" inkscape:label="Outer ring stripe 3"/>
+    <path d="M12.296 176.645 A 119.34 119.34 0 0 0 173.614 217.086 A 80.325 80.325 0 0 1 112.136 217.086 A 119.34 119.34 0 0 1 26.663 74.421 A 134.875 134.875 0 0 0 12.296 176.645 Z" fill="#008555" id="i117kqg0-outer-ring-stripe-4" data-name="Outer ring stripe 4" inkscape:label="Outer ring stripe 4"/>
+    <circle cx="142.875" cy="142.875" r="134.875" fill="url(#i117kqg0-roll0)" id="i117kqg0-outer-ring-rim" data-name="Outer ring rim" inkscape:label="Outer ring rim"/>
+    <circle cx="142.875" cy="142.875" r="134.875" fill="url(#i117kqg0-key0)" id="i117kqg0-outer-ring-shading" data-name="Outer ring shading" inkscape:label="Outer ring shading"/>
+    <path d="M198.782 33.15 C 199.597 31.552 190.829 23.932 171.525 18.195 C 152.22 12.457 123.266 11.249 96.319 21.593 C 69.372 31.937 48.663 52.209 38.157 69.39 C 27.65 86.571 26.233 98.1 27.908 98.743 C 29.582 99.386 34.267 89.378 45.987 74.885 C 57.707 60.391 77.026 43.489 101.167 34.223 C 125.308 24.956 150.975 24.589 169.383 27.518 C 187.79 30.446 197.968 34.749 198.782 33.15 Z" fill="url(#i117kqg0-shine0)" fill-opacity="0.57" id="i117kqg0-outer-ring-highlight" data-name="Outer ring highlight" inkscape:label="Outer ring highlight"/>
+    <path d="M139.919 271.17 C 139.898 272.052 149.594 273.899 166.666 271.373 C 183.738 268.847 206.633 260.655 225.729 245.191 C 244.825 229.728 257.598 209.036 263.619 192.863 C 269.639 176.689 269.848 166.821 268.981 166.657 C 268.114 166.494 266.207 175.94 259.271 191.063 C 252.335 206.185 239.672 225.337 221.541 240.019 C 203.41 254.701 182.043 263.105 165.81 266.746 C 149.576 270.386 139.939 270.288 139.919 271.17 Z" fill="#c0fff1" fill-opacity="0.35" id="i117kqg0-outer-ring-reflected-light" data-name="Outer ring reflected light" inkscape:label="Outer ring reflected light"/>
+  </g>
+  <g id="i117kqg0-middle-ring" data-name="Middle ring" inkscape:label="Middle ring">
+    <circle cx="142.875" cy="142.875" r="89.301" fill="url(#i117kqg0-shade1)" id="i117kqg0-middle-ring-shadow" data-name="Middle ring shadow" inkscape:label="Middle ring shadow"/>
+    <circle cx="142.875" cy="142.875" r="80.325" fill="#fffefa" id="i117kqg0-middle-ring-base" data-name="Middle ring base" inkscape:label="Middle ring base"/>
+    <path d="M214.124 179.965 A 57.95 57.95 0 0 0 165.827 110.697 A 39.525 39.525 0 0 1 181.858 136.351 A 57.95 57.95 0 0 1 167.029 219.482 A 80.325 80.325 0 0 0 214.124 179.965 Z" fill="#008555" id="i117kqg0-middle-ring-stripe-1" data-name="Middle ring stripe 1" inkscape:label="Middle ring stripe 1"/>
+    <path d="M105.785 214.124 A 57.95 57.95 0 0 0 175.053 165.827 A 39.525 39.525 0 0 1 149.399 181.858 A 57.95 57.95 0 0 1 66.268 167.029 A 80.325 80.325 0 0 0 105.785 214.124 Z" fill="#008555" id="i117kqg0-middle-ring-stripe-2" data-name="Middle ring stripe 2" inkscape:label="Middle ring stripe 2"/>
+    <path d="M71.626 105.785 A 57.95 57.95 0 0 0 119.923 175.053 A 39.525 39.525 0 0 1 103.892 149.399 A 57.95 57.95 0 0 1 118.721 66.268 A 80.325 80.325 0 0 0 71.626 105.785 Z" fill="#008555" id="i117kqg0-middle-ring-stripe-3" data-name="Middle ring stripe 3" inkscape:label="Middle ring stripe 3"/>
+    <path d="M179.965 71.626 A 57.95 57.95 0 0 0 110.697 119.923 A 39.525 39.525 0 0 1 136.351 103.892 A 57.95 57.95 0 0 1 219.482 118.721 A 80.325 80.325 0 0 0 179.965 71.626 Z" fill="#008555" id="i117kqg0-middle-ring-stripe-4" data-name="Middle ring stripe 4" inkscape:label="Middle ring stripe 4"/>
+    <circle cx="142.875" cy="142.875" r="80.325" fill="url(#i117kqg0-roll1)" id="i117kqg0-middle-ring-rim" data-name="Middle ring rim" inkscape:label="Middle ring rim"/>
+    <circle cx="142.875" cy="142.875" r="80.325" fill="url(#i117kqg0-key1)" id="i117kqg0-middle-ring-shading" data-name="Middle ring shading" inkscape:label="Middle ring shading"/>
+    <path d="M168.517 76.075 C 168.998 74.822 164.303 71.109 154.237 68.609 C 144.171 66.109 129.325 66.014 115.42 71.351 C 101.514 76.689 90.545 86.694 84.737 95.287 C 78.93 103.881 77.925 109.781 79.121 110.391 C 80.316 111 83.621 106.449 90.274 99.819 C 96.927 93.189 106.977 85.43 119.046 80.798 C 131.114 76.165 143.775 75.206 153.155 75.681 C 162.536 76.157 168.036 77.327 168.517 76.075 Z" fill="url(#i117kqg0-shine1)" fill-opacity="0.57" id="i117kqg0-middle-ring-highlight" data-name="Middle ring highlight" inkscape:label="Middle ring highlight"/>
+    <path d="M147.769 218.145 C 147.812 218.804 152.858 219.465 161.618 217.754 C 170.378 216.042 182.021 211.436 191.91 203.429 C 201.799 195.421 208.725 184.99 212.22 176.777 C 215.716 168.564 216.118 163.49 215.483 163.311 C 214.847 163.133 213.214 167.793 209.058 175.231 C 204.903 182.669 198.035 192.064 188.778 199.56 C 179.521 207.056 168.903 211.821 160.764 214.339 C 152.625 216.858 147.726 217.486 147.769 218.145 Z" fill="#c0fff1" fill-opacity="0.35" id="i117kqg0-middle-ring-reflected-light" data-name="Middle ring reflected light" inkscape:label="Middle ring reflected light"/>
+  </g>
+  <g id="i117kqg0-centre-curl" data-name="Centre curl" inkscape:label="Centre curl">
+    <circle cx="142.875" cy="142.875" r="48.2205" fill="url(#i117kqg0-shade2)" id="i117kqg0-centre-curl-shadow" data-name="Centre curl shadow" inkscape:label="Centre curl shadow"/>
+    <circle cx="142.875" cy="142.875" r="39.525" fill="#fffefa" id="i117kqg0-centre-curl-base" data-name="Centre curl base" inkscape:label="Centre curl base"/>
+    <path d="M116.951 113.039 C 112.548 118.655 109.951 125.217 109.234 131.643 C 108.517 138.069 109.669 144.338 112.202 149.565 C 114.734 154.793 118.628 158.967 123.052 161.646 C 127.475 164.325 132.407 165.51 136.969 165.279 C 141.531 165.048 145.708 163.412 148.84 160.883 C 151.972 158.354 154.055 154.942 154.782 151.413 A 6.029 6.029 0 0 0 142.971 148.983 C 142.773 149.944 141.697 151.705 139.253 152.642 C 136.81 153.578 133.054 153.548 129.446 151.42 C 125.838 149.293 122.502 145.025 121.441 139.382 C 120.38 133.738 121.707 126.792 126.077 120.954 C 130.447 115.116 137.874 110.53 146.659 109.528 C 155.445 108.527 165.477 111.22 173.475 117.858 A 39.525 39.525 0 0 0 116.951 113.039 Z" fill="#008555" id="i117kqg0-centre-curl-arm-1" data-name="Centre curl arm 1" inkscape:label="Centre curl arm 1"/>
+    <path d="M168.799 172.711 C 173.202 167.095 175.799 160.533 176.516 154.107 C 177.233 147.681 176.081 141.412 173.548 136.185 C 171.016 130.957 167.122 126.783 162.698 124.104 C 158.275 121.425 153.343 120.24 148.781 120.471 C 144.219 120.702 140.042 122.338 136.91 124.867 C 133.778 127.396 131.695 130.808 130.968 134.337 A 6.029 6.029 0 0 0 142.779 136.767 C 142.977 135.806 144.053 134.045 146.497 133.108 C 148.94 132.172 152.696 132.202 156.304 134.33 C 159.912 136.457 163.248 140.725 164.309 146.368 C 165.37 152.012 164.043 158.958 159.673 164.796 C 155.303 170.634 147.876 175.22 139.091 176.222 C 130.305 177.223 120.273 174.53 112.275 167.892 A 39.525 39.525 0 0 0 168.799 172.711 Z" fill="#008555" id="i117kqg0-centre-curl-arm-2" data-name="Centre curl arm 2" inkscape:label="Centre curl arm 2"/>
+    <circle cx="142.875" cy="142.875" r="39.525" fill="url(#i117kqg0-roll2)" id="i117kqg0-centre-curl-rim" data-name="Centre curl rim" inkscape:label="Centre curl rim"/>
+    <circle cx="142.875" cy="142.875" r="39.525" fill="url(#i117kqg0-key2)" id="i117kqg0-centre-curl-shading" data-name="Centre curl shading" inkscape:label="Centre curl shading"/>
+    <path d="M150.343 115.005 C 150.679 113.749 149.111 111.866 145.386 110.654 C 141.661 109.442 136.03 109.347 130.779 111.363 C 125.527 113.378 121.406 117.217 119.449 120.61 C 117.492 124.004 117.586 126.452 118.677 127.16 C 119.767 127.868 121.746 126.92 124.473 125.385 C 127.2 123.85 130.565 121.944 134.291 120.514 C 138.018 119.083 141.794 118.248 144.847 117.564 C 147.901 116.88 150.006 116.26 150.343 115.005 Z" fill="url(#i117kqg0-shine2)" fill-opacity="0.57" id="i117kqg0-centre-curl-highlight" data-name="Centre curl highlight" inkscape:label="Centre curl highlight"/>
+    <path d="M148.172 177.251 C 148.27 177.883 150.339 178.313 153.918 177.651 C 157.497 176.989 162.235 175.056 166.281 171.779 C 170.327 168.503 173.203 164.27 174.595 160.907 C 175.986 157.544 175.997 155.43 175.399 155.204 C 174.801 154.977 173.642 156.599 171.631 159.222 C 169.619 161.845 166.768 165.18 163.247 168.032 C 159.725 170.884 155.869 172.979 152.886 174.401 C 149.902 175.823 148.075 176.619 148.172 177.251 Z" fill="#c0fff1" fill-opacity="0.35" id="i117kqg0-centre-curl-reflected-light" data-name="Centre curl reflected light" inkscape:label="Centre curl reflected light"/>
+  </g>
+</svg></g></g></g></g></g></g></g></svg>
