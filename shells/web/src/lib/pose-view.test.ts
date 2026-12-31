@@ -26,12 +26,14 @@ function camera(o: { yaw: number; pitch: number; at: V; flip: boolean }) {
   return { R, U, D, m, see(q: V): V { const x = q[0] - C[0] * m, yy = q[1] - C[1], z = q[2] - C[2], d = x * D[0] + yy * D[1] + z * D[2], k = FAR / (FAR - d); return [(x * R[0] + yy * R[1] + z * R[2]) * k, (x * U[0] + yy * U[1] + z * U[2]) * k, d]; } };
 }
 
+const LIGHT = { key: [-0.55, 0.78, 0.62], k: 0.74, sky: 0.5, fill: 0.12, rim: 0.34, dark: 1, warm: [1.03, 1, 0.95] };
+
 function model(more: Partial<Record<keyof PoseModel, unknown>> = {}): Record<string, unknown> {
   return {
     key: 'k', at: [0, 6, 0], eye: FAR, flip: false,
     position: Float32Array.of(0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1), normal: new Int8Array(16).fill(64), color: new Uint8Array(16).fill(255), finish: new Uint8Array(16),
     index: Uint32Array.of(0, 1, 2, 0, 2, 3),
-    light: { key: [-0.55, 0.78, 0.62], k: 0.74, sky: 0.5, fill: 0.12, rim: 0.34, dark: 1, warm: [1.03, 1, 0.95] },
+    light: LIGHT,
     floor: { size: 2, x: -1, z: -1, width: 2, shade: new Uint8Array(4), ink: '#1b2036' },
     ...more,
   };
@@ -46,6 +48,13 @@ test('a good model comes back whole', () => {
   assert.equal(m.floor?.ink, '#1b2036');
   assert.equal(m.parts, undefined);
   assert.equal(poseModelOf(model({ floor: null }))?.floor, null);
+});
+
+test('a light set up by the tool keeps where its lamps stand, and one that says nothing gets the usual places', () => {
+  const own = { ...LIGHT, turned: true, strip: [-0.86, 0.35, -0.12], filler: [-0.9, 0.15, 0.5], behind: [-0.75, 0.5, -0.8] };
+  assert.deepEqual(poseModelOf(model({ light: own }))?.light, own);
+  assert.deepEqual(poseModelOf(model())?.light, LIGHT);
+  assert.deepEqual(poseModelOf(model({ light: { ...LIGHT, strip: null, moon: [1, 1, 1] } }))?.light, LIGHT);
 });
 
 test('a model that does not add up is refused', () => {
@@ -64,12 +73,16 @@ test('a model that does not add up is refused', () => {
     ['too many corners', model({ position: new Float32Array(200_001 * 3), normal: new Int8Array(200_001 * 4), color: new Uint8Array(200_001 * 4).fill(255), finish: new Uint8Array(200_001 * 4) })],
     ['no middle', model({ at: [0, 6] })], ['a camera in the middle', model({ eye: 0 })],
     ['no light', model({ light: null })], ['a lamp in no direction', model({ light: { key: [0, 0, 0], k: 1, sky: 1, fill: 1, rim: 1, dark: 1, warm: [1, 1, 1] } })],
+    ['a side lamp with half a place', model({ light: { ...LIGHT, strip: [1, 0] } })], ['a light behind in no direction', model({ light: { ...LIGHT, behind: [0, 0, 0] } })],
     ['a floor of the wrong size', model({ floor: { size: 3, x: 0, z: 0, width: 1, shade: new Uint8Array(4), ink: '#1b2036' } })],
     ['a floor with a strange ink', model({ floor: { size: 2, x: 0, z: 0, width: 1, shade: new Uint8Array(4), ink: 'red' } })],
     ['a part that is not listed', model({ color: new Uint8Array(16).fill(0) })],
     ['parts and no look to start from', model({ parts: [{ at: [0, 9, 0] }] })],
     ['a part without a place', model({ from: [0, 0], parts: [{}] })],
     ['an eye that faces nowhere', model({ from: [0, 0], parts: [{ at: [0, 9, 0], look: { axis: [0, 0, 0], aside: [0, 0], share: 0.6, tip: 0.5, most: 40 } }] })],
+    ['a lid with half a place', model({ from: [0, 0], parts: [{ at: [0, 9, 0], look: { axis: [0, 0, 1], aside: [0, 0], share: 1, tip: 1, most: 40, lids: [[0, 1, 0]] } }] })],
+    ['a lid that faces nowhere', model({ from: [0, 0], parts: [{ at: [0, 9, 0], look: { axis: [0, 0, 1], aside: [0, 0], share: 1, tip: 1, most: 40, lids: [[0, 0, 0, 70]] } }] })],
+    ['too many lids', model({ from: [0, 0], parts: [{ at: [0, 9, 0], look: { axis: [0, 0, 1], aside: [0, 0], share: 1, tip: 1, most: 40, lids: Array.from({ length: 5 }, () => [0, 1, 0, 70]) } }] })],
     ['too many parts', model({ from: [0, 0], parts: Array.from({ length: 65 }, () => ({ at: [0, 9, 0] })) })],
   ];
   for (const [what, value] of bad) assert.equal(poseModelOf(value), null, what);
@@ -126,6 +139,46 @@ test('an eye looks where the tool makes it look', () => {
   for (const flip of [false, true]) for (const [orbit, elevation] of LOOKS) for (const [gx, gy] of [[0, 0], [0.2, -0.17], [-0.36, 0.34]] as const) for (const f of [socket(0, 0, 0), socket(-14, 6, 9), socket(25, -10, -20)]) {
     const cam = poseCamera({ at: [0, 6, 0], flip }, { orbit, elevation }), eye: PoseGaze = { axis: f[2], up: f[1], aside: [gx, gy], share: 0.62, tip: 0.55, most: 40 };
     near(poseGaze(cam, flip, eye), toolGaze(camera({ yaw: orbit, pitch: elevation, at: [0, 6, 0], flip }), f, gx, gy), 1e-9, `orbit ${orbit}, elevation ${elevation}, aside ${gx} ${gy}`);
+  }
+});
+
+test('a pupil stays clear of a heavy lid, whichever way the camera goes', () => {
+  const f = socket(8, 4, 12), dot = (a: V, b: V): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], plain: PoseGaze = { axis: f[2], up: f[1], aside: [0.1, -0.4], share: 1, tip: 1, most: 56 };
+  // The upper lid hangs down to the middle of the eye and the lower one stands a little below that.
+  const lids: PoseGaze['lids'] = [[...f[1].map((v) => -v) as V, 50], [...f[1], 82]], heavy: PoseGaze = { ...plain, lids };
+  assert.deepEqual(poseModelOf(model({ from: [0, 0], parts: [{ at: [0, 9, 0], look: { ...plain, lids: [[0, 3, 0, 70]] } }] }))?.parts?.[0]?.look?.lids, [[0, 1, 0, 70]], 'a lid comes back with a direction of length one');
+  let held = 0;
+  for (const flip of [false, true]) for (const [orbit, elevation] of LOOKS) {
+    const cam = poseCamera({ at: [0, 6, 0], flip }, { orbit, elevation }), was = poseGaze(cam, flip, plain), now = poseGaze(cam, flip, heavy), what = `orbit ${orbit}, elevation ${elevation}`;
+    near([Math.hypot(...now)], [1], 1e-9, what);
+    assert.ok(dot(now, f[1]) <= Math.cos(82 * RAD) + 1e-9, `${what}: under the upper lid`);
+    if (dot(was, f[1]) <= Math.cos(82 * RAD) && -dot(was, f[1]) <= Math.cos(50 * RAD)) near(now, was, 1e-12, `${what}: a free pupil is left alone`); else held++;
+  }
+  assert.ok(held > 0, 'some of these looks would have gone under the lid');
+});
+
+test('clear of one lid is still clear of the other, and still inside the socket', () => {
+  const dot = (a: V, b: V): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], open: PoseGaze = { axis: [0, 0, 1], up: [0, 1, 0], aside: [0, 0], share: 1, tip: 1, most: 56 };
+  const cases: Array<[string, number, number, NonNullable<PoseGaze['lids']>]> = [
+    ['two lids that lean on each other', -45, 30, [[0, 1, 0, 80], [Math.SQRT1_2, -Math.SQRT1_2, 0, 80]]],
+    ['a lid that would push the pupil out of the socket', 25, -50, [[0, -Math.sin(62 * RAD), Math.cos(62 * RAD), 42]]],
+    ['a lid right in front of the pupil', 0, 0, [[0, 0, 1, 20]]],
+    ['a lid right in front of a pupil that looks up', 0, 40, [[0, Math.sin(40 * RAD), Math.cos(40 * RAD), 25]]],
+  ];
+  for (const [what, orbit, elevation, lids] of cases) {
+    const g = poseGaze(poseCamera({ at: [0, 0, 0], flip: false }, { orbit, elevation }), false, { ...open, lids });
+    near([Math.hypot(...g)], [1], 1e-9, what);
+    assert.ok(dot(g, open.axis) >= Math.cos(56.1 * RAD), `${what}: in the socket`);
+    for (const [x, y, z, least] of lids) assert.ok(dot(g, [x, y, z]) <= Math.cos((least - 0.1) * RAD), `${what}: clear of the lid`);
+  }
+  // Turned past a smiling lid the pupil slides along its edge and never jumps from one side of the lid to the other.
+  for (let elevation = -60; elevation <= 60; elevation += 10) {
+    let was: V | null = null;
+    for (let orbit = -70; orbit <= 70; orbit++) {
+      const g = poseGaze(poseCamera({ at: [0, 0, 0], flip: false }, { orbit, elevation }), false, { ...open, lids: cases[1]![3] });
+      if (was) assert.ok(dot(g, was) > Math.cos(6 * RAD), `orbit ${orbit}, elevation ${elevation}: no jump`);
+      was = g;
+    }
   }
 });
 

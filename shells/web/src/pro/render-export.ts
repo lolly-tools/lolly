@@ -14,7 +14,7 @@ import { shareUrlState } from '../lib/share-privacy.ts';
  * (scope-css.ts + render-lifecycle.ts) instead of being hand-copied here, so
  * the batch/compose path can no longer drift from the live view (finding #4).
  */
-import { canvasSizeOf, frameFilterApplies, sizeFrame, toCssPx, packQuery, isPackAvailable, PACK_PARAM, withTokenSelection } from '@lolly/engine';
+import { canvasSizeOf, UNATTENDED_INIT_WAIT_MS, COMPOSED_INIT_WAIT_MS, frameFilterApplies, sizeFrame, toCssPx, packQuery, isPackAvailable, PACK_PARAM, withTokenSelection } from '@lolly/engine';
 import type { ResolvedSizeEntryV1 } from '@lolly-tools/core/size-sets-v1';
 import { createToolRuntime as createRuntime } from '../lib/mount-runtime.ts';
 import { csvToMarks } from '../lib/print-marks-csv.ts';
@@ -501,6 +501,9 @@ async function renderRowToBlobOnce(row: BatchRow, host: HostV1, { format, width,
   const runtime = await createRuntime(tool, hosts.runtime, seeded, {
     savedSession: row.savedSession,
     composeStack, ...(selection ? { tokenSelection: selection } : {}),
+    // A row's file is worth waiting for when the tool asks. A thumbnail is not, and a
+    // composed child (a preview unless the caller says otherwise) has its own limit.
+    ...(composeStack ? { initWaitMs: COMPOSED_INIT_WAIT_MS } : thumbnail ? {} : { initWaitMs: UNATTENDED_INIT_WAIT_MS }),
     canvasSize: layoutBySize ? canvasSizeOf(width, height, unit || 'px') : null,
   });
 
@@ -752,7 +755,7 @@ async function renderToolPagesOnce(row: BatchRow, host: HostV1, { format, width,
 
   const selection = rowTokenSelection(row);
   const hosts = documentHosts(withToolNet(thumbAssets ? withThumbAssets(host) : host, tool.manifest), selection);
-  const runtime = await createRuntime(tool, hosts.runtime, { ...values }, { tokenSelection: selection, savedSession: row.savedSession });
+  const runtime = await createRuntime(tool, hosts.runtime, { ...values }, { tokenSelection: selection, savedSession: row.savedSession, ...(thumbnail ? {} : { initWaitMs: UNATTENDED_INIT_WAIT_MS }) });
 
   // Paged documents grow to their content. Fixed canvases need a real containing
   // height, including Design's single artboard with absolutely positioned objects.

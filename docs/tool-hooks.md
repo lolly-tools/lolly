@@ -36,7 +36,7 @@ Hooks behave the same in the web app, the desktop apps and the command line when
 Async results are time-boxed. Each budget below is how long the runtime waits for a hook's promise:
 
 ::: timeline
-- <!--i:star--> **The tool opens: `onInit`, 5 seconds.** Runs once and seeds computed values.
+- <!--i:star--> **The tool opens: `onInit`, 5 seconds.** Runs once and seeds computed values. A hook with heavy work can [ask for more time](#ask-for-more-time).
 - <!--i:sliders--> **Each edit: `onInput`, 2 seconds.** Runs after every input change, with the changed input's `id` and `value`.
 - <!--i:download--> **An export starts: `beforeExport`, 5 seconds.** Adjust the node or call host APIs before the file is drawn. Receives `{ node, format, opts, host }`. If your template's frame clock sets `stillPose`, an SVG, PDF or other still that reads the page poses the tool at `t` 0 and freezes its loop before this hook runs. A raster calls the clock after this hook ([the frame clock](/info/tool-rendering.html#canvas-tools-readiness-the-frame-clock-and-gpu-rendering)).
 - <!--i:document--> **The tool makes the file itself: `exportStill` or `exportFile`, 10 seconds.** `exportStill` makes a raster still the 8-bit page render cannot make, such as a 16-bit or HDR PNG, OpenEXR or Radiance. It receives `opts` with depth, HDR, size and DPI and returns `{ bytes, mime }`, or `null` to let the normal path draw that format. `exportFile` is the transform path for on-device utilities ([Assets and file utilities](/info/tool-files.html#producing-output-the-exportfile-hook-privacy-on-device)).
@@ -58,8 +58,30 @@ When a hook overruns, the runtime applies nothing at first, but the hook keeps r
 | `canvasSize` | The size the tool is being made at, `{ width, height }` in CSS pixels (engine v1.293, [below](#when-the-canvas-size-changes)). |
 | `report(patch, { ready })` | `onInit` and `onInput` only: publish an intermediate patch before the hook finishes. A report is ignored once a newer run has started. In `onInit`, `{ ready: true }` lets a view that shows partial renders show the document as it stands (engine v1.228). |
 | `progressive` | `onInit` only: `true` when a view is showing reported patches as they arrive, so a partial render is worth sending. |
+| `extend(ms)` | `onInit` only: ask the host to wait longer than 5 seconds, up to `ms` in all. The answer is how long the host will wait (engine v1.415, [below](#ask-for-more-time)). |
 
 `onInput` also gets `id` and `value`, the input that changed. Four reserved ids mark runs the runtime starts itself: `'__view'` (a view change, below), `'__tokens'` (a theme or colourway change, below), `'__canvasSize'` (a change of canvas size, below) and `'__emoji'`, which runs when the emoji set changes for a tool that drew emoji itself through `host.emoji.renderSvg`, `host.emoji.renderText` or `host.text.layoutRuns`.
+
+### Ask for more time
+
+Some work needs more than 5 seconds, such as painting a 3D figure at print size. When a person has the tool open, send a quick version through `report` and finish later. When nobody is watching, a longer wait gives a better file, so ask the host for one:
+
+```js
+async function onInit({ model, canvasSize, extend, progressive, report }) {
+  // How long this host will wait, in milliseconds. 5000 where it cannot wait longer.
+  const wait = progressive ? 5000 : extend ? extend(60000) : 5000;
+  return paint(model, canvasSize, { within: wait * 0.8, report });
+}
+```
+
+| Where the tool runs | The longest wait |
+| --- | --- |
+| The command line, the local MCP server, a link that exports, a batch | 45 seconds |
+| The hosted MCP server | 10 seconds |
+| A tool drawn inside another tool | 7 seconds |
+| A view on screen, a hook in a Worker, an older engine | 5 seconds |
+
+Plan by the answer, not by the number you asked for, and leave a margin. A hook that never calls `extend` is timed at 5 seconds everywhere, so a stalled request does not hold up a render.
 
 ### Put a message under an input
 

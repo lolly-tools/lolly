@@ -186,7 +186,7 @@ export function createNodeHookExecutor(opts: NodeHookExecutorOpts = {}): HookExe
 
     const invoke = (name: WorkerHookName, ctx: unknown): Promise<unknown> => {
       const callId = ++callSeq;
-      const { host: _omit, report, ...rest } = (ctx ?? {}) as Record<string, unknown> & { host?: unknown; report?: (p: Record<string, unknown>) => void };
+      const { host: _omit, extend: _stay, report, ...rest } = (ctx ?? {}) as Record<string, unknown> & { host?: unknown; report?: (p: Record<string, unknown>) => void };
       return new Promise((resolve, reject) => {
         const budget = createHookBudget(NODE_WORKER_HOOK_BUDGET_MS[name], () => {
           if (!mount.invokes.has(callId)) return;
