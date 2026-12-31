@@ -29,11 +29,11 @@ export interface PoseText {
   yaw: number;
 }
 
-type Base64 = { fromBase64?(text: string): Uint8Array };
+const isBase64Ctor = (c: object): c is { fromBase64(text: string): Uint8Array } =>
+  'fromBase64' in c && typeof c.fromBase64 === 'function';
 
 function bytesOf(text: string, win: { atob(text: string): string }): Uint8Array {
-  const native = (Uint8Array as unknown as Base64).fromBase64;
-  if (native) return native.call(Uint8Array, text);
+  if (isBase64Ctor(Uint8Array)) return Uint8Array.fromBase64(text);
   const raw = win.atob(text);
   const out = new Uint8Array(raw.length);
   for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
