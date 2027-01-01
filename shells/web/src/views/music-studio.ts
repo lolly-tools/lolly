@@ -263,49 +263,7 @@ function playbackIndicator(q: <T extends Element>(selector: string) => T): (on: 
   };
 }
 
-export function mountMusicStudio(view: HTMLElement & { _cleanup?: () => void }, host: HostV1, params = ''): void {
-  document.title = `${t('Music generator')} - Lolly`;
-  // The chrome every utility view has: back and home on the left, and on the right the
-  // language, theme and profile buttons.
-  view.innerHTML = `${backHomeHtml()}<div class="gallery-topright">${langFabHtml()}</div>`;
-  mountBackPill(view); mountHomeFab(view);
-  mountThemeFab(view.querySelector('.gallery-topright'), host);
-  mountProfileFab(view.querySelector('.gallery-topright'), host);
-  const detachLang = attachLangMenu(view.querySelector<HTMLElement>('.lang-fab'), host);
-  const state = parseMusicState(params);
-  // A first visit (a link with no track in it) opens on a track drawn at random, as
-  // Shuffle draws one: a style, a seed and a sound to suit them. A link to a track opens
-  // that track. The person's instrument preferences arrive with their profile, and a
-  // first visit is drawn again with them if nothing has been touched by then.
-  // A tune kept in Projects (lib/music-project.ts) opens by its slot: read back below.
-  const openSlot = musicSlotFromParams(params);
-  const firstVisit = !openSlot && !/(^|[?&])(style|seed)=/.test(params);
-  if (firstVisit) Object.assign(state, shuffleMusic(Math.random, { bars: state.bars }));
-  let prefs: MusicPrefs = NO_PREFS;
-  /** The genres the person starred and hid (Profile.music): the picker's Favourites row, and the genres a shuffle passes over. */
-  let genrePrefs: GenrePrefs = NO_GENRE_PREFS;
-  /** A link that locks the genre (lock=genre) keeps it for whoever opens the link, over their own preference, until they open the lock. */
-  let linkLock = linkLocksGenre(params);
-  /** "Shuffle genres": on, shuffle draws a new genre; off (the genre lock closed), it keeps this one (Profile.music, or the link's lock). */
-  let shuffleGenres = !linkLock;
-  let profile: Profile | null = null;
-  let touched = false;
-  /** Where the generator put an instrument in place of a blocked one (swapKey), taken back for the next new tune. */
-  const swapped = new Set<string>();
-  const score = createScoreEditor();
-  let bars = score(state);
-  let times = barTimes(bars);
-  let selected = 0;
-  let pxPerBeat = 9;
-  // Lane heights, grown to fill the screen's height (see fitHeight).
-  const lane: Record<Track, number> = { ...LANE };
-  const muted = new Set<Track>();
-  const solo = new Set<Track>();
-  // The brand's colours, until they load a neutral set of the same shape.
-  let trackColour: Record<Track, string> = { lead: 'hsl(330 65% 52%)', keys: 'hsl(200 65% 45%)', bass: 'hsl(150 60% 38%)', drums: 'hsl(30 75% 50%)', fx: 'hsl(275 55% 55%)' };
-  let sectionColour = new Map<string, string>(SECTION_ORDER.map((s, i) => [s, `hsl(${(i * 47) % 360} 60% 50%)`]));
-
-  const namesOf = (tr: Pitched): Record<string, string> => tr === 'keys' ? LOFI_KEYS_NAME : tr === 'lead' ? LOFI_LEAD_NAME : LOFI_BASS_NAME;
+function createStudioPage(state: MusicState, lane: Readonly<Record<Track, number>>): HTMLElement {
   const iconBtn = (attr: string, name: Parameters<typeof icon>[0], label: string, extra = ''): string =>
     `<button type="button" class="btn btn--ghost btn--sm ms-icon" ${attr} aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}"${extra}>${icon(name, { size: 18 })}</button>`;
   const slider = (id: string, label: string, min: number, max: number, step: number, value: number): string =>
@@ -438,6 +396,53 @@ export function mountMusicStudio(view: HTMLElement & { _cleanup?: () => void }, 
       </div>
     </div>
     <p class="ms-hint" data-hint role="status"></p>`;
+  return page;
+}
+
+export function mountMusicStudio(view: HTMLElement & { _cleanup?: () => void }, host: HostV1, params = ''): void {
+  document.title = `${t('Music generator')} - Lolly`;
+  // The chrome every utility view has: back and home on the left, and on the right the
+  // language, theme and profile buttons.
+  view.innerHTML = `${backHomeHtml()}<div class="gallery-topright">${langFabHtml()}</div>`;
+  mountBackPill(view); mountHomeFab(view);
+  mountThemeFab(view.querySelector('.gallery-topright'), host);
+  mountProfileFab(view.querySelector('.gallery-topright'), host);
+  const detachLang = attachLangMenu(view.querySelector<HTMLElement>('.lang-fab'), host);
+  const state = parseMusicState(params);
+  // A first visit (a link with no track in it) opens on a track drawn at random, as
+  // Shuffle draws one: a style, a seed and a sound to suit them. A link to a track opens
+  // that track. The person's instrument preferences arrive with their profile, and a
+  // first visit is drawn again with them if nothing has been touched by then.
+  // A tune kept in Projects (lib/music-project.ts) opens by its slot: read back below.
+  const openSlot = musicSlotFromParams(params);
+  const firstVisit = !openSlot && !/(^|[?&])(style|seed)=/.test(params);
+  if (firstVisit) Object.assign(state, shuffleMusic(Math.random, { bars: state.bars }));
+  let prefs: MusicPrefs = NO_PREFS;
+  /** The genres the person starred and hid (Profile.music): the picker's Favourites row, and the genres a shuffle passes over. */
+  let genrePrefs: GenrePrefs = NO_GENRE_PREFS;
+  /** A link that locks the genre (lock=genre) keeps it for whoever opens the link, over their own preference, until they open the lock. */
+  let linkLock = linkLocksGenre(params);
+  /** "Shuffle genres": on, shuffle draws a new genre; off (the genre lock closed), it keeps this one (Profile.music, or the link's lock). */
+  let shuffleGenres = !linkLock;
+  let profile: Profile | null = null;
+  let touched = false;
+  /** Where the generator put an instrument in place of a blocked one (swapKey), taken back for the next new tune. */
+  const swapped = new Set<string>();
+  const score = createScoreEditor();
+  let bars = score(state);
+  let times = barTimes(bars);
+  let selected = 0;
+  let pxPerBeat = 9;
+  // Lane heights, grown to fill the screen's height (see fitHeight).
+  const lane: Record<Track, number> = { ...LANE };
+  const muted = new Set<Track>();
+  const solo = new Set<Track>();
+  // The brand's colours, until they load a neutral set of the same shape.
+  let trackColour: Record<Track, string> = { lead: 'hsl(330 65% 52%)', keys: 'hsl(200 65% 45%)', bass: 'hsl(150 60% 38%)', drums: 'hsl(30 75% 50%)', fx: 'hsl(275 55% 55%)' };
+  let sectionColour = new Map<string, string>(SECTION_ORDER.map((s, i) => [s, `hsl(${(i * 47) % 360} 60% 50%)`]));
+
+  const namesOf = (tr: Pitched): Record<string, string> => tr === 'keys' ? LOFI_KEYS_NAME : tr === 'lead' ? LOFI_LEAD_NAME : LOFI_BASS_NAME;
+  const page = createStudioPage(state, lane);
   view.append(page);
 
   const q = <T extends Element>(sel: string): T => {
