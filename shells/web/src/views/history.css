@@ -31,8 +31,8 @@
 .app-history--window .app-history-header { margin-block-end: var(--sp-5); padding-inline: 0; }
 @media (max-width: 640px) {
   /* A phone has no room for a margin: the window is the screen, inside the safe areas. */
-  .app-history-window { inset: 0; left: 0; right: 0; border: 0; border-radius: 0; }
-  .app-history.app-history--window { padding: calc(var(--safe-top) + var(--sp-3)) calc(var(--sp-4) + var(--safe-right)) calc(var(--safe-bottom) + var(--sp-7)) calc(var(--sp-4) + var(--safe-left)); }
+  .app-history-window { inset: 0; left: var(--safe-left); right: var(--safe-right); border: 0; border-radius: 0; }
+  .app-history.app-history--window { padding: calc(var(--safe-top) + var(--sp-3)) var(--sp-4) calc(var(--safe-bottom) + var(--sp-7)); }
 }
 .app-history.has-selection { padding-block-end: calc(var(--sp-8) * 3); }
 
@@ -208,7 +208,7 @@ html[data-a11y-previews="hidden"] .app-history-cover img { filter: saturate(.5) 
 
 @media (max-width: 960px) {
   .app-history.has-detail .app-history-content { grid-template-columns: minmax(0, 1fr); }
-  .app-history.has-detail .app-history-detail { position: fixed; inset: 0 0 0 auto; top: 0; width: min(100% - var(--safe-left), 420px + var(--safe-right)); height: 100dvh; box-sizing: border-box; padding-top: var(--safe-top, 0px); padding-right: var(--safe-right); z-index: var(--ui-layer-overlay); box-shadow: var(--ui-elevation-sheet); }
+  .app-history.has-detail .app-history-detail { position: fixed; inset: 0 0 0 auto; top: 0; right: var(--safe-right); width: min(var(--side-clear-w), 420px); height: 100dvh; box-sizing: border-box; padding-top: var(--safe-top, 0px); z-index: var(--ui-layer-overlay); box-shadow: var(--ui-elevation-sheet); }
 }
 @media (max-width: 640px) {
   .app-history { padding-inline: var(--sp-7); padding-block-start: calc(var(--chrome-top) + var(--chrome-h) + var(--sp-4)); }

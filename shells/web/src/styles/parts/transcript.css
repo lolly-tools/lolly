@@ -8,11 +8,8 @@
 
 @layer views {
 .tr-panel {
-  position: fixed; top: 0; right: 0; bottom: 0; z-index: 10000;
-  /* The surface reaches the screen edge; the side term holds its controls inside a
-     side the system has claimed, as the two block terms below do. */
-  width: calc(clamp(300px, 30vw, 420px) + var(--safe-right));
-  padding-right: var(--safe-right);
+  position: fixed; top: 0; right: var(--safe-right); bottom: 0; z-index: 10000;
+  width: min(var(--side-clear-w), clamp(300px, 30vw, 420px));
   display: flex; flex-direction: column;
   /* Full-height STRETCH like .pro-blocks-panel, so the surface reaches the screen
      edge; the padding lifts the footer out of the iOS home-indicator strip
@@ -27,7 +24,7 @@
   animation: tr-slide .18s ease;
 }
 @keyframes tr-slide { from { transform: translateX(100%); } to { transform: translateX(0); } }
-@media (max-width: 640px) { .tr-panel { width: 100%; padding-left: var(--safe-left); } }
+@media (max-width: 640px) { .tr-panel { left: var(--safe-left); width: auto; } }
 @media (prefers-reduced-motion: reduce), (prefers-reduced-motion) { .tr-panel { animation: none; } }
 html[data-a11y-motion="reduce"] .tr-panel { animation: none; }
 

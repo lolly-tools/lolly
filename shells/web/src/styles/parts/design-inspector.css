@@ -381,9 +381,7 @@ html[data-layout="split"] .fc-insp-scroll { container: insp / inline-size; }
 .fc-insp.is-compact-sheet {
   background: var(--ui-color-surface-raised);
   position: fixed;
-  /* The float gives it the screen's width; its fields stand between the side bars. */
-  padding-left: var(--safe-left);
-  padding-right: var(--safe-right);
+  left: var(--sheet-left); right: var(--sheet-right); width: auto;
   z-index: 80;
   border: 0;
   border-radius: var(--ui-radius-panel) var(--ui-radius-panel) 0 0;
@@ -461,10 +459,10 @@ html[data-layout="split"] .fc-insp-scroll { container: insp / inline-size; }
 }
 
 .design-compact-actions {
-  position: absolute; z-index: 85; inset-inline: 0; bottom: var(--design-viewport-inset, 0px);
+  position: absolute; z-index: 85; left: var(--safe-left); right: var(--safe-right); bottom: var(--design-viewport-inset, 0px);
   height: calc(60px + var(--safe-bottom, 0px)); box-sizing: border-box; overflow: hidden;
   display: flex; align-items: stretch; gap: 6px;
-  padding: 5px max(10px, var(--safe-right)) calc(5px + var(--safe-bottom, 0px)) max(10px, var(--safe-left));
+  padding: 5px 10px calc(5px + var(--safe-bottom, 0px));
   background: var(--ui-color-surface-raised); border: 0;
 }
 /* Add, More and the landscape navigator stop above the controls. Carry their
@@ -472,7 +470,7 @@ html[data-layout="split"] .fc-insp-scroll { container: insp / inline-size; }
 .tool-stage[data-design-layout="compact"]::before {
   content: "";
   position: absolute;
-  inset-inline: 0;
+  left: var(--safe-left); right: var(--safe-right);
   bottom: var(--design-viewport-inset, 0px);
   height: max(calc(60px + var(--safe-bottom, 0px)), var(--design-actions-h, 0px));
   z-index: 84;
@@ -506,8 +504,8 @@ html[data-layout="split"] .fc-insp-scroll { container: insp / inline-size; }
 .design-compact-actions button[hidden] { display: none; }
 .tool-stage[data-design-layout="compact"] :is(.fc-toolbar-dock, .fc-nav-rail-slot, .fc-nav-grip) { display: none !important; }
 .tool-stage[data-design-layout="compact"] > .fc-nav {
-  top: auto; bottom: calc(var(--design-actions-h) + var(--design-viewport-inset, 0px)); left: 0; right: 0;
-  width: 100% !important; height: var(--design-nav-height); z-index: 80;
+  top: auto; bottom: calc(var(--design-actions-h) + var(--design-viewport-inset, 0px)); left: var(--safe-left); right: var(--safe-right);
+  width: auto !important; height: var(--design-nav-height); z-index: 80;
   background: var(--ui-color-surface-raised);
   border-radius: var(--ui-radius-panel) var(--ui-radius-panel) 0 0;
   box-shadow: none;
@@ -522,14 +520,14 @@ html[data-layout="split"] .fc-insp-scroll { container: insp / inline-size; }
    landscape gets the same sheet as one held upright. */
 .fc-popover.fc-popover--viewport.fc-popover--bottom-sheet {
   position: fixed;
-  left: var(--vv-left, 0px) !important;
-  right: 0 !important;
+  left: var(--sheet-left) !important;
+  right: var(--sheet-right) !important;
   top: auto !important;
   bottom: calc(60px + var(--safe-bottom, 0px) + var(--vv-bottom, 0px)) !important;
-  width: 100%;
-  max-width: 100%;
+  width: auto;
+  max-width: none;
   box-sizing: border-box;
-  padding: 0 var(--safe-right, 0px) 0 var(--safe-left, 0px);
+  padding: 0;
   background: var(--ui-color-surface-raised);
   color: var(--ui-color-text-default);
   border: 0;
@@ -697,10 +695,7 @@ html[data-a11y-motion="reduce"] :is(.fc-popover--bottom-sheet, .fc-insp.is-compa
   .design-phone-panel {
     position: fixed;
     bottom: var(--vv-bottom, 0px);
-    left: var(--vv-left, 0px);
-    width: 100%;
-    padding-left: var(--safe-left);
-    padding-right: var(--safe-right);
+    left: var(--sheet-left); right: var(--sheet-right);
     height: var(--dpp-sheet-h);
     box-sizing: border-box;
     display: flex;
@@ -722,8 +717,7 @@ html[data-a11y-motion="reduce"] :is(.fc-popover--bottom-sheet, .fc-insp.is-compa
   .tool-layout.is-dpp-sheet-dragging .design-phone-panel { transition: none; }
   .dpp-sheet-grip {
     position: fixed;
-    left: var(--vv-left, 0px);
-    width: 100%;
+    left: var(--sheet-left); right: var(--sheet-right); width: auto;
     bottom: calc(var(--dpp-sheet-h) + var(--vv-bottom, 0px) - var(--dpp-grip-in));
     height: calc(var(--dpp-grip-in) + var(--dpp-grip-out));
     display: flex;
