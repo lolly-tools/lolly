@@ -1,8 +1,9 @@
 # Temporary desktop D-Bus updates
 
-The desktop lock must resolve a single zbus at 6.10 or newer for
-[RUSTSEC-2026-0724](https://rustsec.org/advisories/RUSTSEC-2026-0724) and
-[RUSTSEC-2026-0740](https://rustsec.org/advisories/RUSTSEC-2026-0740).
+The desktop lock must resolve a single zbus at 6.12 or newer for
+[RUSTSEC-2026-0724](https://rustsec.org/advisories/RUSTSEC-2026-0724),
+[RUSTSEC-2026-0740](https://rustsec.org/advisories/RUSTSEC-2026-0740) and
+[RUSTSEC-2026-0752](https://rustsec.org/advisories/RUSTSEC-2026-0752).
 Both released plugins below still depend directly on zbus 5. Updating
 notify-rust alone leaves that copy in the Linux application.
 
@@ -17,7 +18,7 @@ following pending Tauri patches.
 
 Use the published crates' normalized manifests so no dependency is taken
 from a fork. They are private to this build. The local manifests set the
-zbus floor to 6.10 and select the same Tokio runtime as the host. The build
+zbus floor to 6.12 and select the same Tokio runtime as the host. The build
 script generates notification permissions from the command list. The mobile
 shell has a separate lock and does not use these sources.
 
