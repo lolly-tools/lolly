@@ -129,7 +129,7 @@ https://lolly.tools/t/quote-card?quote=Six+voices,+one+room,+no+amplification.&n
 
 改一个参数，就会得到不同的文件。这个调色板由一种种子颜色、一种和谐关系和一个阶数构成：
 
-![四种色相、每种九阶，全部由一种种子颜色生成](/t/url-shot?url=%2F%23%2Ftool%2Fcolor-palette%3Fseed%3De0521a%26harmony%3Dtetrad-4%26steps%3D9%26full&width=1440&height=900&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=%23tool-canvas&dark=1&filename=ov2-url-palette)
+![四种色相、每种九阶，全部由一种种子颜色生成](/t/url-shot?url=%2F%23%2Flab%3Fc%3D%2523e0521a&width=1600&height=900&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=.lab-ramp&dark=1&filename=ov2-url-palette)
 
 CLI 根据其参数构建相同的 URL 状态，并运行同一流程，因此不会与应用产生偏差。`engine/src/url-mode.ts` 负责解析和序列化 URL 状态。保留名称（`format`、`width`、`dpi`、`c2pa`、`z` 等）从不传给工具。[保留的 URL 参数](/info/url-parameters.html)列出了全部名称。素材输入项通过 `id` 传递，并在填充模板之前经由 `host.assets.get()` 解析。
 

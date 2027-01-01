@@ -129,7 +129,7 @@ https://lolly.tools/t/quote-card?quote=Six+voices,+one+room,+no+amplification.&n
 
 パラメーターを変えると、別のファイルが得られます。このパレットは、1つの基準色、配色の調和、段階数からできています。
 
-![1つのシードカラーから作った、4つの色相の9段階](/t/url-shot?url=%2F%23%2Ftool%2Fcolor-palette%3Fseed%3De0521a%26harmony%3Dtetrad-4%26steps%3D9%26full&width=1440&height=900&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=%23tool-canvas&dark=1&filename=ov2-url-palette)
+![1つのシードカラーから作った、4つの色相の9段階](/t/url-shot?url=%2F%23%2Flab%3Fc%3D%2523e0521a&width=1600&height=900&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=.lab-ramp&dark=1&filename=ov2-url-palette)
 
 CLIは、引数から同じURL状態を組み立て、同じ処理経路を実行するため、アプリと動作がずれることはありません。`engine/src/url-mode.ts`がURL状態を解析、シリアライズします。予約済みの名前(`format`、`width`、`dpi`、`c2pa`、`z`など)がツールに渡されることはありません。[予約済みのURLパラメーター](/info/url-parameters.html)にすべての一覧があります。アセット入力は`id`で受け渡され、テンプレートを埋める前に`host.assets.get()`を通して解決されます。
 

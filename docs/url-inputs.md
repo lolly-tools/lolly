@@ -54,7 +54,7 @@ Pass the option value (not the label).
 
 A number can also set a count. Gradient draws one bloom per colour point, so `/t/gradient?count=3` draws fewer blooms than the default five.
 
-![A palette sheet eleven cells wide, the count set only by the steps param](/t/url-shot?url=%2F%23%2Ftool%2Fgradient%3Fcount%3D3&width=1440&height=900&dpi=192&waitMs=2200&walker=1&format=svg&cropSelector=%23tool-canvas&dark=1&filename=um-number-steps)
+![A gradient with three colour blooms, the count set only by the count param](/t/url-shot?url=%2F%23%2Ftool%2Fgradient%3Fcount%3D3&width=1440&height=900&dpi=192&waitMs=2200&walker=1&format=svg&cropSelector=%23tool-canvas&dark=1&filename=um-number-steps)
 
 ### Boolean
 

@@ -129,7 +129,7 @@ https://lolly.tools/t/quote-card?quote=Six+voices,+one+room,+no+amplification.&n
 
 Ubah parameter dan anda mendapat fail yang berbeza. Palet ini terdiri daripada satu warna asas, satu harmoni dan bilangan langkah:
 
-![Sembilan langkah merentas empat rona, semuanya dibuat daripada satu warna benih](/t/url-shot?url=%2F%23%2Ftool%2Fcolor-palette%3Fseed%3De0521a%26harmony%3Dtetrad-4%26steps%3D9%26full&width=1440&height=900&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=%23tool-canvas&dark=1&filename=ov2-url-palette)
+![Sembilan langkah merentas empat rona, semuanya dibuat daripada satu warna benih](/t/url-shot?url=%2F%23%2Flab%3Fc%3D%2523e0521a&width=1600&height=900&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=.lab-ramp&dark=1&filename=ov2-url-palette)
 
 CLI membina keadaan URL yang sama daripada argumennya dan menjalankan saluran paip yang sama, jadi CLI tidak boleh menyimpang daripada aplikasi. `engine/src/url-mode.ts` menghurai dan menserialkan keadaan URL. Nama yang dikhaskan (`format`, `width`, `dpi`, `c2pa`, `z` dan lain-lain) tidak pernah dihantar kepada alat. [Parameter URL yang dikhaskan](/info/url-parameters.html) menyenaraikan semuanya. Input aset dihantar melalui `id` dan diselesaikan melalui `host.assets.get()` sebelum templat diisi.
 

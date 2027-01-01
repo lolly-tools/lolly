@@ -129,7 +129,7 @@ https://lolly.tools/t/quote-card?quote=Six+voices,+one+room,+no+amplification.&n
 
 پیرامیٹر بدلیں تو آپ کو دوسری فائل ملتی ہے۔ یہ پیلیٹ ایک ابتدائی رنگ، ایک رنگی ہم آہنگی اور قدموں کی تعداد سے بنتا ہے:
 
-![چار رنگوں کے نو نو درجے، سب ایک ہی ابتدائی رنگ سے بنے ہوئے](/t/url-shot?url=%2F%23%2Ftool%2Fcolor-palette%3Fseed%3De0521a%26harmony%3Dtetrad-4%26steps%3D9%26full&width=1440&height=900&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=%23tool-canvas&dark=1&filename=ov2-url-palette)
+![چار رنگوں کے نو نو درجے، سب ایک ہی ابتدائی رنگ سے بنے ہوئے](/t/url-shot?url=%2F%23%2Flab%3Fc%3D%2523e0521a&width=1600&height=900&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=.lab-ramp&dark=1&filename=ov2-url-palette)
 
 CLI اپنے آرگومنٹس سے وہی URL اسٹیٹ بناتا ہے اور وہی پائپ لائن چلاتا ہے، اس لیے CLI ایپ سے الگ نتیجہ نہیں دے سکتا۔ `engine/src/url-mode.ts` URL اسٹیٹ کو پڑھتا اور لکھتا ہے۔ مخصوص نام (`format`، `width`، `dpi`، `c2pa`، `z` اور دوسرے) کبھی ٹول کو نہیں دیے جاتے۔ [مخصوص URL پیرامیٹرز](/info/url-parameters.html) میں سب درج ہیں۔ اثاثوں والے ان پٹس `id` سے دیے جاتے ہیں اور ٹیمپلیٹ بھرنے سے پہلے `host.assets.get()` سے حاصل ہوتے ہیں۔
 

@@ -129,7 +129,7 @@ https://lolly.tools/t/quote-card?quote=Six+voices,+one+room,+no+amplification.&n
 
 Mude um parâmetro e você terá um arquivo diferente. Esta paleta é uma cor inicial, uma harmonia e um número de etapas:
 
-![Nove tons em quatro matizes, todos criados a partir de uma única cor inicial](/t/url-shot?url=%2F%23%2Ftool%2Fcolor-palette%3Fseed%3De0521a%26harmony%3Dtetrad-4%26steps%3D9%26full&width=1440&height=900&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=%23tool-canvas&dark=1&filename=ov2-url-palette)
+![Nove tons em quatro matizes, todos criados a partir de uma única cor inicial](/t/url-shot?url=%2F%23%2Flab%3Fc%3D%2523e0521a&width=1600&height=900&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=.lab-ramp&dark=1&filename=ov2-url-palette)
 
 A CLI monta o mesmo estado de URL a partir dos argumentos e percorre o mesmo caminho, então a CLI não pode divergir do app. `engine/src/url-mode.ts` interpreta e serializa o estado da URL. Nomes reservados (`format`, `width`, `dpi`, `c2pa`, `z` e outros) nunca são passados a uma ferramenta. [Parâmetros de URL reservados](/info/url-parameters.html) lista todos. Campos de ativo são passados pelo `id` e resolvidos por `host.assets.get()` antes de o modelo ser preenchido.
 
