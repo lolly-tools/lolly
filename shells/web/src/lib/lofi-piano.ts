@@ -39,6 +39,7 @@
  *
  * Pure rendering below the player; deterministic from the seeded source handed in.
  */
+import { sampleBank } from './lofi-sample-bank.ts';
 import { noiseBand, normalise, ring, type Partial, type Rand } from './lofi-kit.ts';
 import { EPS, mtof, type VoiceKit } from './lofi-voices.ts';
 
@@ -163,7 +164,7 @@ const GRAND_LEVEL = 0.2;
 /** The highest key with a damper; the strings of the keys higher up ring on. */
 const TOP_DAMPER = 89;
 
-const BANKS = new WeakMap<BaseAudioContext, Map<string, AudioBuffer>>();
+const BANKS = sampleBank(24, 300);
 function noteRandom(name: string): Rand {
   let a = 2166136261;
   for (let i = 0; i < name.length; i++) a = Math.imul(a ^ name.charCodeAt(i), 16777619) >>> 0;
@@ -189,11 +190,9 @@ export function grand(k: VoiceKit, out: AudioNode, t: number, midi: number, vel:
   const long = dur > 0.9 || midi > TOP_DAMPER;
   const seconds = long ? (midi < 48 ? 5 : midi < 72 ? 3.6 : 2.6) : 1.2;
   const name = `grand:${Math.round(midi)}:${layer}:${seconds}`;
-  let bank = BANKS.get(k.ctx);
-  if (!bank) { bank = new Map(); BANKS.set(k.ctx, bank); }
+  const bank = BANKS(k.ctx);
   let buf = bank.get(name);
   if (!buf) {
-    if (bank.size > 300) bank.clear();
     const sr = k.ctx.sampleRate;
     const data = pianoNote(sr, Math.round(midi), layer, noteRandom(name), seconds);
     buf = k.ctx.createBuffer(1, data.length, sr);
@@ -215,5 +214,6 @@ export function grand(k: VoiceKit, out: AudioNode, t: number, midi: number, vel:
   } else g.gain.setTargetAtTime(EPS, t + length - 0.05, 0.02);
   src.connect(g).connect(out);
   src.start(t);
+  k.sustain?.(src);
   src.stop(t + (midi > TOP_DAMPER ? length : Math.min(length, Math.max(0.02, dur) + 0.6)));
 }

@@ -38,8 +38,8 @@ import { mountModal, type ModalHandle } from '../../components/modal.ts';
 import { instrumentIcon, musicIconNode } from '../../lib/instrument-icons.ts';
 import { LOFI_KEYS_NAME, LOFI_LEAD_NAME, LOFI_BASS_NAME, LOFI_SNARE_NAME, LOFI_HATS_NAME, LOFI_INSTRUMENT_LINE } from '../../lib/lofi-names.ts';
 import { LOFI_KITS, LOFI_KIT_NAME } from '../../lib/lofi-drums.ts';
-import { LofiStation, type LofiMix } from '../../lib/lofi-station.ts';
-import { composeTrack, trackSettings, type MusicState } from '../../lib/music-state.ts';
+import { cueTrack, type LofiStation, type LofiMix } from '../../lib/lofi-station.ts';
+import { composeTrack, createScoreEditor, trackSettings, type MusicState } from '../../lib/music-state.ts';
 import { autoLabel, sentenceCase, styleKitName, trackName } from './track-names.ts';
 import { cascade, motionOn, placePopup, playOut, type PopupOrigin } from './instrument-popup.ts';
 import { yourInstruments, type YourInstruments } from './your-instruments.ts';
@@ -436,19 +436,19 @@ export function openInstrumentBrowser(h: BrowserHost, track: BrowseTrack, opts: 
     preview = null;
     if (dlg.isConnected) paint();
   }
+  const previewScore = createScoreEditor();
   function playPreview(id: string): void {
-    stopPreview();
     const bars = h.bars();
     const start = bars.findIndex(b => b.section === section && plays(b, track));
-    if (start < 0) { say(t('This part has no notes here to preview.')); return; }
+    if (start < 0) { stopPreview(); say(t('This part has no notes here to preview.')); return; }
     h.stopPlayback();
     const { ctx, dest } = h.audio();
     const s = previewState(h.state, track, id, section);
-    const station = new LofiStation(ctx, dest, s.seed, trackSettings(s, start), previewMix(s.mix, track));
+    const station = cueTrack(preview?.station ?? null, ctx, dest, s.seed,
+      trackSettings(s, start, previewScore(s)), previewMix(s.mix, track));
+    if (preview) clearTimeout(preview.timer);
     const seconds = (PREVIEW_BARS * (bars[start]?.tune.beats ?? 4) * 60) / (bars[start]?.tune.bpm ?? 100);
-    station.start();
-    // The station starts a tenth of a second from now; fade over the last moment of the two bars.
-    station.fadeOutAt(ctx.currentTime + 0.1 + seconds - 0.25, 0.25);
+    station.fadeOutAt(station.startedAt + seconds - 0.25, 0.25);
     preview = { station, id, timer: setTimeout(stopPreview, (seconds + 0.2) * 1000) };
     paint();
   }

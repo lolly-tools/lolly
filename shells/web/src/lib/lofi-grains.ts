@@ -19,6 +19,7 @@
  * and each pad once per chord tone, cloud and length (see grainBuffer): a tune's repeated
  * progression plays its pads again from the cache. Pure, apart from the player at the end.
  */
+import { sampleBank } from './lofi-sample-bank.ts';
 import { readGrain, type BotanicaCloud, type BotanicaSource } from '../../../../engine/src/lofi-botanica.ts';
 import { pluckString } from './lofi-strings.ts';
 import { pianoNote } from './lofi-piano.ts';
@@ -196,7 +197,7 @@ export function grainCloud(source: Source, sr: number, seconds: number, plan: re
 
 /** The sources and the pads rendered so far, per context. */
 const SOURCES = new WeakMap<BaseAudioContext, Map<string, Source>>();
-const PADS = new WeakMap<BaseAudioContext, Map<string, AudioBuffer>>();
+const PADS = sampleBank(20, 64);
 
 /**
  * The share of the context's rate the pads, their sources and the glitches are rendered
@@ -223,13 +224,11 @@ export function sourceOf(ctx: BaseAudioContext, source: BotanicaSource, midi: nu
 
 /** A pad's buffer: its source note grained by its cloud for `seconds`, rendered once per tune, pitch, cloud and length. */
 export function grainBuffer(ctx: BaseAudioContext, source: BotanicaSource, cloud: BotanicaCloud, midi: number, seconds: number, tune: number): AudioBuffer {
-  let cache = PADS.get(ctx);
-  if (!cache) { cache = new Map(); PADS.set(ctx, cache); }
+  const cache = PADS(ctx);
   const length = Math.round(seconds * 20) / 20;
   const key = `${source}|${cloud}|${midi}|${length}|${tune}`;
   let buf = cache.get(key);
   if (!buf) {
-    if (cache.size > 64) cache.clear();
     const src = sourceOf(ctx, source, midi, tune);
     const rate = padRate(ctx);
     const plan = grainPlan(CLOUDS[cloud], length, src.data.length / rate, mix(tune, midi, source.length, cloud.length));
@@ -246,7 +245,7 @@ export function grainBuffer(ctx: BaseAudioContext, source: BotanicaSource, cloud
 const PAD_LEVEL = 0.3;
 
 /** Play a `grain` note: its pad from the cache (or rendered now), at its velocity. */
-export function playGrain(ctx: BaseAudioContext, out: AudioNode, t: number, midi: number, vel: number, seconds: number, mod: number, tune: number): void {
+export function playGrain(ctx: BaseAudioContext, out: AudioNode, t: number, midi: number, vel: number, seconds: number, mod: number, tune: number): AudioBufferSourceNode {
   const { source, cloud } = readGrain(mod);
   const src = ctx.createBufferSource();
   src.buffer = grainBuffer(ctx, source, cloud, midi, seconds, tune);
@@ -254,4 +253,5 @@ export function playGrain(ctx: BaseAudioContext, out: AudioNode, t: number, midi
   gain.gain.value = PAD_LEVEL * vel;
   src.connect(gain).connect(out);
   src.start(t);
+  return src;
 }

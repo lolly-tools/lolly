@@ -20,6 +20,7 @@
 import { bowSource, bowString, type BowNote } from './lofi-bowed.ts';
 import { bowInstrument, bowedTail, bowedTuning, pluckBass, stringBody, type BowedString } from './lofi-strings-bowed.ts';
 import { STRING_BODIES } from './lofi-string-bodies.ts';
+import { sampleBank } from './lofi-sample-bank.ts';
 import type { VoiceKit } from './lofi-voices.ts';
 
 const mtof = (m: number): number => 440 * 2 ** ((m - 69) / 12);
@@ -187,47 +188,60 @@ export function bowSection(part: SectionPartName, sr: number, f: number, vel: nu
   return part === 'violins' ? mix : stringBody(sr, mix, STRING_BODIES[part]);
 }
 
-/** The worked-out chord tones a context keeps, by part, note, strength, length and take. */
-const KEPT = new WeakMap<BaseAudioContext, Map<string, { data: Float32Array; gain: number }>>();
-const KEEP_MOST = 64;
-/** Two takes of every chord tone, so a chord that repeats is not the same players exactly. */
-const TAKES = 2;
+/** Two takes of each tone. Their parameters describe the samples completely,
+ * including the take, without advancing the live player's random source. */
+export const TAKES = 2;
+const notes = sampleBank(20, 64);
+const levels = new WeakMap<AudioBuffer, number>();
 
-/**
- * The string section's chords (the keys' 'strings'): each chord tone to the part whose
- * range it is in, played by that part's players.
- */
+export interface BowRequest {
+  key: string;
+  rate: number;
+  midi: number;
+  velStep: number;
+  heldStep: number;
+}
+export interface BowSample { data: Float32Array; gain: number }
+
+export function bowRequest(sr: number, midi: number, vel: number, dur: number, take: number): BowRequest {
+  const heldStep = Math.min(6, Math.ceil(Math.max(0.12, dur) / 0.25) * 0.25);
+  const velStep = Math.round(Math.min(1, Math.max(0, vel)) * 10) / 10;
+  const rate = Math.min(sr, Math.max(22050, sr / SECTION.rateDiv));
+  const key = `${partFor(midi)}|${midi}|${velStep}|${heldStep}|${take}`;
+  return { key, rate, midi, velStep, heldStep };
+}
+
+export function renderBow({ key, rate, midi, velStep, heldStep }: BowRequest): BowSample {
+  let h = 2166136261;
+  for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619) >>> 0;
+  const data = bowSection(partFor(midi), rate, mtof(midi), velStep, heldStep, sectionPlayers(mulberry(h)));
+  return { data, gain: heldGain(data, rate, heldStep, 0, 0) };
+}
+
+export function haveBow(ctx: BaseAudioContext, key: string): boolean {
+  return !!notes(ctx).get(key);
+}
+
+export function keepBow(ctx: BaseAudioContext, request: BowRequest, sample: BowSample): AudioBuffer {
+  const buf = ctx.createBuffer(1, sample.data.length, request.rate);
+  buf.getChannelData(0).set(sample.data);
+  levels.set(buf, sample.gain);
+  notes(ctx).set(request.key, buf);
+  return buf;
+}
+
+/** Keep the finished buffer and its level, so replay needs no PCM copy. */
 export function keys(k: VoiceKit, out: AudioNode, t: number, midi: number, vel: number, dur: number): void {
   const { ctx } = k;
   const part = partFor(midi);
   const strength = Math.min(1, Math.max(0, vel));
-  const held = Math.max(0.12, dur);
-  const take = Math.floor(k.rng() * TAKES);
-  // Lengths and strengths in steps, so a repeated chord finds what it played before.
-  const heldStep = Math.min(6, Math.ceil(held / 0.25) * 0.25), velStep = Math.round(strength * 10) / 10;
-  const key = `${part}|${midi}|${velStep}|${heldStep}|${take}`;
-  let kept = KEPT.get(ctx);
-  if (!kept) { kept = new Map(); KEPT.set(ctx, kept); }
-  let note = kept.get(key);
-  // Half the context's rate, but never under 22.05 kHz (the least every browser's buffers take) or the context's own.
-  const rate = Math.min(ctx.sampleRate, Math.max(22050, ctx.sampleRate / SECTION.rateDiv));
-  if (!note) {
-    if (kept.size >= KEEP_MOST) kept.delete(kept.keys().next().value!);
-    let h = 2166136261;
-    for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619) >>> 0;
-    const data = bowSection(part, rate, mtof(midi), velStep, heldStep, sectionPlayers(mulberry(h)));
-    note = { data, gain: heldGain(data, rate, heldStep, 0, 0) };
-    kept.set(key, note);
-  }
-  // The bow lifts when the note ends: a cached take may be held longer than this note.
-  const end = t + held;
-  const { data } = note;
+  const request = bowRequest(ctx.sampleRate, midi, vel, dur, Math.floor(k.rng() * TAKES));
+  const buf = notes(ctx).get(request.key) ?? keepBow(ctx, request, renderBow(request));
+  const end = t + Math.max(0.12, dur);
   const src = ctx.createBufferSource();
-  const buf = ctx.createBuffer(1, data.length, rate);
-  buf.getChannelData(0).set(data);
   src.buffer = buf;
   const g = ctx.createGain();
-  const level = SECTION.level * (0.55 + 0.45 * strength) * note.gain;
+  const level = SECTION.level * (0.55 + 0.45 * strength) * levels.get(buf)!;
   if (!Number.isFinite(level)) return;
   g.gain.setValueAtTime(level, t);
   g.gain.setTargetAtTime(0.0001, end, 0.06);
@@ -236,6 +250,7 @@ export function keys(k: VoiceKit, out: AudioNode, t: number, midi: number, vel: 
   src.connect(g).connect(p).connect(out);
   src.start(t);
   src.stop(end + 0.5);
+  k.sustain?.(src);
 }
 
 // ── the plucked double bass ──────────────────────────────────────────────────
