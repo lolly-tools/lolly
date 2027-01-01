@@ -4,8 +4,10 @@
  *
  * `analyseIsolation` lists the realm-bound globals the hooks reference, which a Worker
  * lacks. `analyseRequires` lists the optional host.* APIs the hooks call without
- * feature-detecting them, which is what a manifest's `requires` must list. Both read
- * text only, so they run on a tool folder that is in no catalog.
+ * feature-detecting them, which is what a manifest's `requires` must list.
+ * `analyseEffects` lists ambient nondeterminism, storage, network and dynamic-code
+ * reaches so checks and future cache locks know whether a tool is statically pure.
+ * All three read text only, so they run on a tool folder that is in no catalog.
  */
 import { HOST_V1_OPTIONAL_APIS, type HostApiName } from '../../core/src/host-v1/apis.ts';
 
@@ -111,4 +113,83 @@ export function analyseRequires(hooksSource: string | null | undefined): Require
     if (guards.some((g) => new RegExp(g, 'm').test(src))) guarded.push(api);
   }
   return { used, guarded, required: used.filter((u) => !guarded.includes(u)) };
+}
+
+export const EFFECT_CATEGORIES = [
+  'clock',
+  'random',
+  'network',
+  'hostNet',
+  'storage',
+  'dynamicCode',
+] as const;
+export type EffectCategory = (typeof EFFECT_CATEGORIES)[number];
+
+export interface EffectHit {
+  category: EffectCategory;
+  name: string;
+  line: number;
+}
+
+export interface EffectsAnalysis {
+  /** Ambient effect reaches found in code (comments and strings excluded). */
+  effects: EffectHit[];
+  /** Unique categories present, in EFFECT_CATEGORIES order. */
+  categories: EffectCategory[];
+  /** Realm-bound globals reported by analyseIsolation. */
+  realmBound: { name: string; line: number }[];
+  /** True when neither ambient effects nor realm-bound globals were found. */
+  pureStatic: boolean;
+}
+
+// `new Date(...)` is flagged conservatively because an optional argument can
+// still read the wall clock; Date.parse and Date.UTC stay pure.
+const EFFECT_PATTERNS: readonly { category: EffectCategory; name: string; re: RegExp }[] = [
+  { category: 'clock', name: 'Date.now', re: /(?<![\w$.])Date\.now\s*\(/ },
+  { category: 'clock', name: 'new Date', re: /\bnew\s+Date\s*\(/ },
+  { category: 'clock', name: 'Date()', re: /(?<![\w$.])Date\s*\(/ },
+  { category: 'clock', name: 'performance.now', re: /(?<![\w$.])performance\.now\s*\(/ },
+  { category: 'random', name: 'Math.random', re: /(?<![\w$.])Math\.random\s*\(/ },
+  { category: 'random', name: 'crypto.randomUUID', re: /(?<![\w$.])crypto\.randomUUID\s*\(/ },
+  { category: 'random', name: 'crypto.getRandomValues', re: /(?<![\w$.])crypto\.getRandomValues\s*\(/ },
+  { category: 'network', name: 'fetch', re: /(?<![\w$.])fetch\s*\(/ },
+  { category: 'network', name: 'XMLHttpRequest', re: /(?<![\w$.])XMLHttpRequest\b/ },
+  { category: 'network', name: 'WebSocket', re: /(?<![\w$.])WebSocket\b/ },
+  { category: 'network', name: 'EventSource', re: /(?<![\w$.])EventSource\b/ },
+  { category: 'hostNet', name: 'host.net', re: /\bhost\.net\s*(?:\?\.|[.([])/ },
+  { category: 'storage', name: 'localStorage', re: /(?<![\w$.])localStorage\b/ },
+  { category: 'storage', name: 'sessionStorage', re: /(?<![\w$.])sessionStorage\b/ },
+  { category: 'storage', name: 'indexedDB', re: /(?<![\w$.])indexedDB\b/ },
+  { category: 'dynamicCode', name: 'eval', re: /(?<![\w$.])eval\s*\(/ },
+  { category: 'dynamicCode', name: 'new Function', re: /\bnew\s+Function\s*\(/ },
+  { category: 'dynamicCode', name: 'import()', re: /(?<![\w$.])import\s*\(/ },
+  { category: 'dynamicCode', name: 'require()', re: /(?<![\w$.])require\s*\(/ },
+];
+
+/**
+ * Static read of one hooks.js for ambient effects (clock, randomness, network,
+ * host.net, browser storage, dynamic code) alongside realm-bound globals.
+ */
+export function analyseEffects(hooksSource: string | null | undefined): EffectsAnalysis {
+  const src = codeOnly(hooksSource ?? '');
+  const effects: EffectHit[] = [];
+  const categorySet = new Set<EffectCategory>();
+  for (const rule of EFFECT_PATTERNS) {
+    const match = rule.re.exec(src);
+    if (!match) continue;
+    categorySet.add(rule.category);
+    effects.push({
+      category: rule.category,
+      name: rule.name,
+      line: src.slice(0, match.index).split('\n').length,
+    });
+  }
+  const isolation = analyseIsolation(hooksSource);
+  const categories = EFFECT_CATEGORIES.filter((cat) => categorySet.has(cat));
+  return {
+    effects,
+    categories,
+    realmBound: isolation.realmBound,
+    pureStatic: categories.length === 0 && isolation.clean,
+  };
 }

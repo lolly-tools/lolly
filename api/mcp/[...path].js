@@ -239188,14 +239188,21 @@ var CORE_TOOL_NAMES = /* @__PURE__ */ new Set([
   "lolly_redact",
   "lolly_verify"
 ]);
+function projectToolSchema(tool, mode3) {
+  if (mode3 !== "compact" || !("outputSchema" in tool)) return tool;
+  const { outputSchema: _omitted, ...rest2 } = tool;
+  return rest2;
+}
 function toolsFor(context) {
-  if (context.workChat) return [chatTool];
-  if (context.invitedLive) return AGENT_TOOLS;
-  if (context.liveOnly) return LIVE_TOOLS;
-  if (context.toolProfile === "draft") return [chatTool];
+  const schemaMode = context.schemaMode ?? (process.env.LOLLY_MCP_SCHEMAS === "compact" ? "compact" : "full");
+  const project = (list3) => list3.map((tool) => projectToolSchema(tool, schemaMode));
+  if (context.workChat) return project([chatTool]);
+  if (context.invitedLive) return project(AGENT_TOOLS);
+  if (context.liveOnly) return project(LIVE_TOOLS);
+  if (context.toolProfile === "draft") return project([chatTool]);
   const profile2 = context.toolProfile ?? (process.env.LOLLY_MCP_PROFILE === "core" ? "core" : "full");
   const base = profile2 === "core" ? TOOL_DEFS.filter((tool) => CORE_TOOL_NAMES.has(tool.name)) : TOOL_DEFS;
-  return [...base, ...context.fileScope ? PRIVATE_FILE_TOOLS : [], ...context.live ? LIVE_TOOLS : []];
+  return project([...base, ...context.fileScope ? PRIVATE_FILE_TOOLS : [], ...context.live ? LIVE_TOOLS : []]);
 }
 async function dispatch(req, context = {}) {
   if (!validRequest(req)) return fail(null, ERR.INVALID_REQUEST, "Invalid JSON-RPC request");
