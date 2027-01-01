@@ -4125,10 +4125,7 @@ html[data-a11y-text="large"] .input-section--dense .input-section-body {
 .export-shutter__layer[class*="--spin"] { rotate: var(--exsh-phase, 0deg); }
 .export-shutter__mark:not(.is-seated) .export-shutter__layer { animation-name: none; }
 .export-shutter__mark:not(.is-spinning) .export-shutter__layer { animation-play-state: paused; }
-/* Shutter-closed flash. Sits ABOVE the swirl and mark so the sealed cover flashes
-   too, not just the artwork behind it. Fast in, long out - over this duration
-   a plain two-stop fade reads as a slow dip rather than a flash, which is why
-   the decay is stepped. Fires only at the end of a close. */
+/* A brief tint at closure. Keep the spinning mark visible throughout. */
 .export-shutter__flash {
   position: absolute;
   inset: 0;
@@ -4137,9 +4134,10 @@ html[data-a11y-text="large"] .input-section--dense .input-section-body {
   opacity: 0;
   background: var(--brand-primary, var(--lolly-tone));
 }
-.export-shutter__flash.is-on { animation: export-shutter-flash 1.05s cubic-bezier(0.16, 0.8, 0.3, 1) both; }
+.export-shutter__flash.is-on { animation: export-shutter-flash 360ms ease-out both; }
 @keyframes export-shutter-flash {
-  0% { opacity: 0; } 6% { opacity: 1; } 22% { opacity: 0.5; } 48% { opacity: 0.18; } 100% { opacity: 0; }
+  0%, 100% { opacity: 0; }
+  18% { opacity: 0.16; }
 }
 
 /* Status block - what is exporting, how far in, how long, and the way out. Above
