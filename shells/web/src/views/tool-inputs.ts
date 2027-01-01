@@ -657,13 +657,13 @@ export function renderInputs(
       managed && pol?.note
         ? `<span class="input-lock-chip" data-tip="${escape(pol.note)}" aria-label="${chipLabel}" tabindex="0">${icon('lock', { size: 12, strokeWidth: 2 })}</span>`
         : '';
-    const labelText = `<span class="input-label-text"${isComposite ? ` id="${labelId}"` : ''}>${escape(input.label ?? input.id)}${valueTag}</span>`;
+    const labelText = `<span class="input-label-text"${isComposite || dataTable ? ` id="${labelId}"` : ''}>${escape(input.label ?? input.id)}${valueTag}</span>`;
     // Unified "Add data" affordance (plan 87): a text/longtext input that declares
     // `dataSource` gets a small button beside its label to fill the field from a file
     // or a catalog text/boilerplate asset. Not on a locked input.
     const dataSrcBtn =
       !locks && input.dataSource && (input.control === 'textarea' || input.control === 'text-input')
-        ? `<button type="button" class="input-data-src" data-data-source="${escape(input.id)}" aria-label="${t('Add data')}">${icon('filePlus', { size: 13, strokeWidth: 2 })} ${t('Add')}</button>`
+        ? `<button type="button" class="input-data-src" data-data-source="${escape(input.id)}" aria-label="${t('Add data')}"${dataTable ? ` data-tip="${t('Add data')}"` : ''}>${dataTable ? icon('filePlus', { size: 18 }) : icon('filePlus', { size: 13, strokeWidth: 2 }) + ' ' + t('Add')}</button>`
         : '';
     const modeToggle = !locks && dataTable ? dataTableModeToggleHtml(input, toolId) : '';
     const label = `<span class="input-label">${labelText}${lockChip}${ht ? ht.button : ''}${dataTable ? '<span class="dts-label-spacer"></span>' : ''}${modeToggle}${dataSrcBtn}</span>`;
