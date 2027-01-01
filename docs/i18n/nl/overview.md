@@ -129,7 +129,7 @@ https://lolly.tools/t/quote-card?quote=Six+voices,+one+room,+no+amplification.&n
 
 Wijzig een parameter en je krijgt een ander bestand. Dit palet bestaat uit één basiskleur, een harmonie en een aantal stappen:
 
-![Negen stappen in vier tinten, allemaal gemaakt van één basiskleur](/t/url-shot?url=%2F%23%2Ftool%2Fcolor-palette%3Fseed%3De0521a%26harmony%3Dtetrad-4%26steps%3D9%26full&width=1440&height=900&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=%23tool-canvas&dark=1&filename=ov2-url-palette)
+![Negen stappen in vier tinten, allemaal gemaakt van één basiskleur](/t/url-shot?url=%2F%23%2Flab%3Fc%3D%2523e0521a&width=1600&height=900&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=.lab-ramp&dark=1&filename=ov2-url-palette)
 
 De CLI bouwt uit zijn argumenten dezelfde URL-status op en doorloopt dezelfde pijplijn, dus de CLI kan niet van de app gaan afwijken. `engine/src/url-mode.ts` leest en schrijft de URL-status. Gereserveerde namen (`format`, `width`, `dpi`, `c2pa`, `z` en andere) worden nooit aan een tool doorgegeven. In [Gereserveerde URL-parameters](/info/url-parameters.html) staan ze allemaal. Assets worden doorgegeven met hun `id` en via `host.assets.get()` opgezocht voordat het sjabloon wordt ingevuld.
 

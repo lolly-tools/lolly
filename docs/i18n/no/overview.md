@@ -129,7 +129,7 @@ https://lolly.tools/t/quote-card?quote=Six+voices,+one+room,+no+amplification.&n
 
 Endre en parameter, så får du en annen fil. Denne paletten består av én utgangsfarge, en harmoni og et antall trinn:
 
-![Ni trinn i fire fargetoner, alle laget av én utgangsfarge](/t/url-shot?url=%2F%23%2Ftool%2Fcolor-palette%3Fseed%3De0521a%26harmony%3Dtetrad-4%26steps%3D9%26full&width=1440&height=900&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=%23tool-canvas&dark=1&filename=ov2-url-palette)
+![Ni trinn i fire fargetoner, alle laget av én utgangsfarge](/t/url-shot?url=%2F%23%2Flab%3Fc%3D%2523e0521a&width=1600&height=900&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=.lab-ramp&dark=1&filename=ov2-url-palette)
 
 CLI-en bygger den samme URL-tilstanden fra argumentene sine og kjører de samme trinnene, så den kan ikke skille lag med appen. `engine/src/url-mode.ts` tolker og skriver URL-tilstanden. Reserverte navn (`format`, `width`, `dpi`, `c2pa`, `z` og andre) sendes aldri videre til et verktøy. [Reserverte URL-parametere](/info/url-parameters.html) lister dem alle. Ressursfelt overføres med `id` og slås opp med `host.assets.get()` før malen fylles ut.
 

@@ -129,7 +129,7 @@ https://lolly.tools/t/quote-card?quote=Six+voices,+one+room,+no+amplification.&n
 
 Schimbă un parametru și obții un fișier diferit. Această paletă înseamnă o culoare de pornire, o armonie și un număr de trepte:
 
-![Nouă trepte în patru nuanțe, toate făcute dintr-o singură culoare de pornire](/t/url-shot?url=%2F%23%2Ftool%2Fcolor-palette%3Fseed%3De0521a%26harmony%3Dtetrad-4%26steps%3D9%26full&width=1440&height=900&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=%23tool-canvas&dark=1&filename=ov2-url-palette)
+![Nouă trepte în patru nuanțe, toate făcute dintr-o singură culoare de pornire](/t/url-shot?url=%2F%23%2Flab%3Fc%3D%2523e0521a&width=1600&height=900&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=.lab-ramp&dark=1&filename=ov2-url-palette)
 
 CLI construiește aceeași stare URL din argumentele sale și rulează același flux, deci nu se poate abate de la aplicație. `engine/src/url-mode.ts` parsează și serializează starea URL. Numele rezervate (`format`, `width`, `dpi`, `c2pa`, `z` și altele) nu ajung niciodată la un instrument. [Parametri URL rezervați](/info/url-parameters.html) le enumeră pe toate. Intrările de resurse se transmit prin `id` și se rezolvă prin `host.assets.get()` înainte de completarea șablonului.
 

@@ -27,9 +27,9 @@ The type sets the control. `showIf` hides an input that does not apply. Here the
 | `file`           | a `FileRef` (the user's own file: `name`/`mime`/`size`/`bytes`) | file picker (on-device utilities) |
 | `table`          | `{ columns: string[], rows: string[][] }` - a user-defined grid where the column headings AND rows are data (unlike `blocks`, whose fields you declare) | minimal grid editor with spreadsheet paste (TSV / Markdown / CSV), copy-out and a pop-out floating window |
 
-The first four inputs of `color-palette` are a `color`, a `select`, a `number` and a `boolean`, so the sidebar shows four different controls. Its other seven sit in the folded **Contrast** and **Output** sections.
+The top four inputs of `multi-page-pdf` are a `boolean`, two `select` menus and a `color`, so the sidebar shows a switch, dropdowns and a swatch trigger right away. Its other controls sit in folded sections below.
 
-![Colour Palette's sidebar - a swatch trigger, a harmony dropdown, a shades slider and a neutrals switch, one control per declared type](/t/url-shot?url=%2F%23%2Ftool%2Fcontrast-check%3Fcolor%3D%25232563eb%26mode%3Dpalette&width=1440&height=900&dpi=192&waitMs=2000&format=svg&cropSelector=%23tool-inputs&walker=1&dark=1&filename=at2-input-types-palette)
+![Multi-Page PDF's sidebar - a logo switch, page size and style dropdowns, and an accent colour trigger](/t/url-shot?url=%2F%23%2Ftool%2Fmulti-page-pdf%3Faccent%3D%25232563eb&width=1440&height=900&dpi=192&waitMs=2000&format=svg&cropSelector=%23tool-inputs&walker=1&dark=1&filename=at2-input-types-palette)
 
 The three moment types (`date`, `time` and `datetime-local`) have their own controls. `certificate` uses a `date`, and `timezone` and the calendar payload of `qr-code` use `datetime-local`.
 

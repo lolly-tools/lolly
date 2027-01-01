@@ -129,7 +129,7 @@ https://lolly.tools/t/quote-card?quote=Six+voices,+one+room,+no+amplification.&n
 
 একটি প্যারামিটার বদলালে অন্য ফাইল পাবেন। এই প্যালেট হলো একটি বীজ রঙ, একটি রঙের সামঞ্জস্য ও ধাপের সংখ্যা:
 
-![চারটি রঙের নয়টি করে ধাপ, সবগুলো একটি মূল রঙ থেকে তৈরি](/t/url-shot?url=%2F%23%2Ftool%2Fcolor-palette%3Fseed%3De0521a%26harmony%3Dtetrad-4%26steps%3D9%26full&width=1440&height=900&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=%23tool-canvas&dark=1&filename=ov2-url-palette)
+![চারটি রঙের নয়টি করে ধাপ, সবগুলো একটি মূল রঙ থেকে তৈরি](/t/url-shot?url=%2F%23%2Flab%3Fc%3D%2523e0521a&width=1600&height=900&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=.lab-ramp&dark=1&filename=ov2-url-palette)
 
 CLI তার আর্গুমেন্ট থেকে একই URL স্টেট তৈরি করে আর একই পাইপলাইন চালায়, তাই CLI ও অ্যাপের ফল আলাদা হতে পারে না। URL স্টেট পড়া ও লেখার কাজ করে `engine/src/url-mode.ts`। সংরক্ষিত নামগুলো (`format`, `width`, `dpi`, `c2pa`, `z` ও অন্যগুলো) কখনো টুলে পাঠানো হয় না। সবগুলোর তালিকা আছে [সংরক্ষিত URL প্যারামিটার](/info/url-parameters.html) পৃষ্ঠায়। অ্যাসেটের ইনপুট `id` দিয়ে পাঠানো হয়, আর টেমপ্লেট পূরণ হওয়ার আগে `host.assets.get()` সেই অ্যাসেট খুঁজে আনে।
 
