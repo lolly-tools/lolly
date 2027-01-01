@@ -6,7 +6,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mountPoseView, poseCamera, poseGaze, poseMatrix, poseModelOf, poseRims, poseTurns } from './pose-view.ts';
+import { mountPoseView, poseCamera, poseGaze, poseLamp, poseMatrix, poseModelOf, poseRims, poseTurns } from './pose-view.ts';
 import type { PoseGaze, PoseLook, PoseModel } from './pose-view.ts';
 
 type V = [number, number, number];
@@ -57,6 +57,21 @@ test('a light set up by the tool keeps where its lamps stand, and one that says 
   assert.deepEqual(poseModelOf(model({ light: { ...LIGHT, strip: null, moon: [1, 1, 1] } }))?.light, LIGHT);
 });
 
+const SKIN = { back: 0.92, room: 0.9, glow: [0.3, 0.8, 0.2, 0.005], edge: [0.55, 1, 0.75], edgeSkin: [0.55, 1, 0.75], sheen: [0.6, 0, 0.3] };
+
+test('a stage light keeps its thin rim, the colour of its room, the shadow it throws and how the room fills that', () => {
+  const own = { ...LIGHT, thin: 5, room: [0.72, 1, 0.98], cast: 0.42, skin: { ...SKIN, pale: 0.55 } };
+  assert.deepEqual(poseModelOf(model({ light: own }))?.light, own);
+  assert.deepEqual(poseModelOf(model({ light: { ...LIGHT, skin: SKIN } }))?.light, { ...LIGHT, skin: SKIN }, 'a tool that says none of it keeps its look');
+});
+
+test('how much shade and side light a spot takes comes along for every corner, or not at all', () => {
+  const lift = Uint8Array.of(0, 223, 0, 255), even = Uint8Array.of(0, 219, 0, 0), m = poseModelOf(model({ lift, even }));
+  assert.deepEqual([m?.lift, m?.even], [lift, even]);
+  const plain = poseModelOf(model());
+  assert.ok(plain && !('lift' in plain) && !('even' in plain));
+});
+
 test('a model that does not add up is refused', () => {
   const bad: Array<[string, unknown]> = [
     ['nothing', null], ['a word', 'model'], ['an empty object', {}],
@@ -74,6 +89,12 @@ test('a model that does not add up is refused', () => {
     ['no middle', model({ at: [0, 6] })], ['a camera in the middle', model({ eye: 0 })],
     ['no light', model({ light: null })], ['a lamp in no direction', model({ light: { key: [0, 0, 0], k: 1, sky: 1, fill: 1, rim: 1, dark: 1, warm: [1, 1, 1] } })],
     ['a side lamp with half a place', model({ light: { ...LIGHT, strip: [1, 0] } })], ['a light behind in no direction', model({ light: { ...LIGHT, behind: [0, 0, 0] } })],
+    ['a rim of no width', model({ light: { ...LIGHT, thin: 0 } })], ['a room in two colors', model({ light: { ...LIGHT, room: [1, 1] } })], ['a shadow darker than dark', model({ light: { ...LIGHT, cast: 1.2 } })],
+    ['a rim too thin for the chip to count', model({ light: { ...LIGHT, thin: 1e-50 } })], ['an edge of a shadow too soft to count', model({ light: { ...LIGHT, sharp: 1e-50 } })],
+    ['a room too bright for the chip to count', model({ light: { ...LIGHT, room: [1e50, 1, 1] } })], ['a lamp too bright to count', model({ light: { ...LIGHT, k: -1e39 } })],
+    ['a skin that glows without end', model({ light: { ...LIGHT, skin: { ...SKIN, glow: [1e39, 0, 0, 0] } } })],
+    ['a skin whose shadows are no shadows', model({ light: { ...LIGHT, skin: { ...SKIN, pale: 1 } } })],
+    ['a short list of lifts', model({ lift: new Uint8Array(3) })], ['plain numbers for the even light', model({ even: [0, 0, 0, 0] })],
     ['a floor of the wrong size', model({ floor: { size: 3, x: 0, z: 0, width: 1, shade: new Uint8Array(4), ink: '#1b2036' } })],
     ['a floor with a strange ink', model({ floor: { size: 2, x: 0, z: 0, width: 1, shade: new Uint8Array(4), ink: 'red' } })],
     ['a part that is not listed', model({ color: new Uint8Array(16).fill(0) })],
@@ -95,6 +116,13 @@ test('parts are kept with the look they were built for', () => {
   const m = poseModelOf(model({ color, from: [11, 8], parts: [{ at: [0, 9, 0] }, { at: [1, 9, 2], look }] }));
   assert.deepEqual(m?.from, [11, 8]);
   assert.deepEqual(m?.parts, [{ at: [0, 9, 0] }, { at: [1, 9, 2], look }]);
+});
+
+test('every lamp has a right and an up of its own, one straight overhead too', () => {
+  for (const key of [[0, 1, 0], [0, 1, 1e-5], [0, -1, 0], [1, 0, 0], [0, 0, 1], [-0.55, 0.78, 0.62]].map(unit)) {
+    const { ku, kv } = poseLamp(key), dots = [[ku, kv], [ku, key], [kv, key]].map(([a, b]) => a![0] * b![0] + a![1] * b![1] + a![2] * b![2]);
+    near([Math.hypot(...ku), Math.hypot(...kv)], [1, 1], 1e-9, `lamp ${key}`); near(dots, [0, 0, 0], 2e-5, `lamp ${key}`);
+  }
 });
 
 const LOOKS: Array<[number, number]> = [[0, 0], [11, 8], [60, 8], [90, 0], [150, 20], [180, 8], [-35, -12], [-120, 45], [270, 60], [12.5, 89], [359, -30], [720.5, 5]];
@@ -215,4 +243,48 @@ test('corners that share a spot move outward together, so a sharp rim never open
   assert.deepEqual(at(2), [0, 0, 127], 'a corner on its own keeps its way');
   assert.deepEqual([at(3), at(4)], [[0, 0, 0], [0, 0, 0]], 'the two faces of a thin sheet stay');
   assert.deepEqual(at(5), [0, 0, 127], 'another part does not pull at it');
+});
+
+/** A graphics chip that only keeps count: what it was asked to make and to let go, and the words of its programs. `fits` says which of the sheets to draw into it can finish. */
+function countingChip(fits: (sheet: number) => boolean = () => true) {
+  const alive = new Map<string, number>(), words: string[] = [];
+  let sheets = 0;
+  const count = (kind: string, by: number): void => { alive.set(kind, (alive.get(kind) ?? 0) + by); };
+  const answers: Record<string, unknown> = {
+    getShaderParameter: () => true, getProgramParameter: () => true, isContextLost: () => false, getError: () => 'NO_ERROR', getExtension: () => null,
+    checkFramebufferStatus: () => (fits(++sheets) ? 'FRAMEBUFFER_COMPLETE' : 'FRAMEBUFFER_UNSUPPORTED'),
+    shaderSource: (_shader: unknown, text: string) => { words.push(text); },
+    getUniformLocation: (_program: unknown, name: string) => name, drawingBufferWidth: 256, drawingBufferHeight: 256,
+  };
+  const gl = new Proxy(answers, { get: (own, name: string) => own[name] ?? (/^[A-Z]/.test(name) ? name
+    : name.startsWith('create') ? () => { count(name.slice(6), 1); return { name }; }
+    : name.startsWith('delete') ? (one: unknown) => { if (one) count(name.slice(6), -1); } : () => undefined) });
+  const canvas = { width: 0, height: 0, getContext: () => gl, addEventListener() {}, removeEventListener() {}, remove() {} };
+  return { doc: { createElement: () => canvas, defaultView: null } as unknown as Document, words, alive: () => Object.fromEntries([...alive].filter(([, n]) => n !== 0).sort()) };
+}
+const STAGE = { ...LIGHT, cast: 0.42, thin: 5 }, VIEWED: PoseLook = { orbit: 0, elevation: 10, k: 20, x: 128, y: 128 };
+
+test('a figure that says nothing new about its light is shaded by the words every figure had before', () => {
+  const chip = countingChip(), view = mountPoseView(chip.doc)!, said = (): number => chip.words.filter((w) => w.includes('#define OWN')).length;
+  assert.ok(view.load(poseModelOf(model())!)); view.draw(VIEWED, 256, 256, 1);
+  assert.deepEqual([chip.words.length, said()], [8, 0]);
+  assert.ok(view.load(poseModelOf(model({ key: 'stage', light: STAGE }))!)); view.draw(VIEWED, 256, 256, 1); view.draw(VIEWED, 256, 256, 1);
+  assert.equal(said(), 4, 'its corners, its skin, its shade and its ground, each made once');
+  for (const text of chip.words) assert.ok(text.startsWith('#version 300 es\n'), 'the version comes first, or no chip takes it');
+  const plain = (text: string): string => text.replace(/#ifdef OWN[\s\S]*?#(?:else|endif)/g, '');
+  for (const text of chip.words.slice(0, 8)) assert.doesNotMatch(plain(text), /\b(?:u_pale|u_thin|u_room|u_tint|u_cast|u_sides|v_lift|v_even)\b/);
+  view.dispose();
+  assert.deepEqual(chip.alive(), {}, 'nothing stays behind');
+});
+
+test('a chip that cannot finish the shadow on the ground lets go of all it had begun, and draws without', () => {
+  for (const broken of [3, 4, 5]) {
+    const chip = countingChip((sheet) => sheet !== broken), view = mountPoseView(chip.doc)!;
+    assert.ok(view.load(poseModelOf(model({ light: STAGE }))!));
+    const before = chip.alive();
+    view.draw(VIEWED, 256, 256, 1); view.draw(VIEWED, 256, 256, 1);
+    assert.deepEqual(chip.alive(), before, `sheet ${broken}`);
+    view.dispose();
+    assert.deepEqual(chip.alive(), {});
+  }
 });
