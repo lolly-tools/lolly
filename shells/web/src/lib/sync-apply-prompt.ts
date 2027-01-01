@@ -6,6 +6,7 @@ import { isTauriShell } from './instance-choice.ts';
 import { navigateTo } from '../nav.ts';
 import { showUndoToast } from './undo-toast.ts';
 import type { ApplyResult } from './sync-service.ts';
+import type { ICloudState } from './icloud-sync.ts';
 
 /** Keep conflict UI available without placing it on the startup path. */
 export function showSyncConflictNotice(): void {
@@ -17,13 +18,18 @@ export function showSyncConflictNotice(): void {
   });
 }
 
-/** Sync is on, but the service asks for a sign-in, which needs a press from the person. */
-export function showSyncSignInNotice(service: string): void {
+/** Lead to the service that paused sync, including builds where sign-in cannot help. */
+export function showSyncSignInNotice(service: string, kind?: string, cloud?: ICloudState): void {
+  const message = cloud === 'unsupported' ? t('This build cannot sync with iCloud')
+    : cloud === 'signed-out' ? t('iCloud is signed out')
+    : cloud === 'unavailable' ? t('iCloud is unavailable')
+    : cloud === 'ready' ? t('iCloud sync is paused')
+    : tRaw('Sign in to {service} to sync', { service });
   showUndoToast({
-    message: tRaw('Sign in to {service} to sync', { service }),
-    actionLabel: t('Settings'),
+    message,
+    actionLabel: cloud === 'signed-out' ? t('How to sign in') : t('Settings'),
     compact: true,
-    undo: () => { navigateTo('#/settings?focus=sync-section'); },
+    undo: () => { navigateTo('#/settings?focus=sync-section' + (kind ? '&service=' + encodeURIComponent(kind) : '')); },
     duration: 15_000,
   });
 }

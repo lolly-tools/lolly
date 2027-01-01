@@ -342,7 +342,7 @@ test('a sync that lost its sign-in says what brings sync back', async () => {
   assert.match(row('dropbox')!.textContent!, /syncs through Dropbox\. Connect again to continue/);
   assert.equal(row('dropbox')!.open, true, 'a sync notice opens this row');
   row('dropbox')!.querySelector<HTMLElement>('[data-pconn-sync-off]')!.click();
-  await until(async () => !(await getSyncConfig()).enabled && state('dropbox') === '', 'sync to turn off');
+  await until(async () => !(await getSyncConfig()).enabled && state('dropbox') === 'Set up', 'sync to turn off');
 });
 
 test('a waiting sync keeps its row where the site no longer approves its address', async () => {
@@ -350,7 +350,64 @@ test('a waiting sync keeps its row where the site no longer approves its address
   await mountConnectionsBody(body, makeHost().host);
   assert.equal(state('webdav'), 'Sync paused');
   assert.ok(row('webdav')!.querySelector('[data-pconn-sync-off]'), 'sync can still be turned off');
+  assert.equal(row('webdav')!.querySelector('input'), null, 'no credentials requested for an unapproved host');
   assert.equal(row('s3'), null);
+});
+
+test('a provider link opens its group and shows the next action before a connection exists', async () => {
+  await mountConnectionsBody(body, makeHost().host, { service: 'gdrive' });
+  assert.equal(state('gdrive'), 'Set up');
+  assert.ok(row('gdrive')!.open);
+  assert.equal(row('gdrive')!.querySelector('[data-pconn-connect]')?.textContent, 'Sign in with Google Drive');
+  assert.equal(row('dropbox')!.open, false);
+  await mountConnectionsBody(body, makeHost().host, { service: 'penpot' });
+  assert.ok(row('penpot')!.open);
+  assert.ok(row('penpot')!.closest<HTMLDetailsElement>('[data-pconn-group]')!.open);
+  await mountConnectionsBody(body, makeHost().host, { service: 's3' });
+  assert.equal(state('s3'), 'Needs approval');
+  assert.equal(row('s3')!.querySelector('input'), null);
+  assert.ok(row('s3')!.querySelector('a[href="#/docs/connector-origins"]'));
+  await mountConnectionsBody(body, makeHost().host, { service: 'icloud' });
+  assert.equal(state('icloud'), 'Unavailable');
+  assert.doesNotMatch(row('icloud')!.textContent!, /sign in|save to files/i);
+});
+
+test('iCloud keeps file exports separate from sync and checks the device after sign-in', async () => {
+  let cloud = 'unsupported';
+  win.__TAURI_INTERNALS__ = g.__TAURI_INTERNALS__ = { invoke: async (cmd: string) => cmd === 'icloud_status' ? cloud : null };
+  Object.defineProperty(globalThis, 'navigator', { value: { userAgent: 'Mozilla/5.0 (iPhone)', language: 'en', languages: ['en'], platform: 'iPhone', maxTouchPoints: 5 }, configurable: true });
+  try {
+    const { host } = makeHost();
+    let summary = '';
+    await saveSyncConfig({ enabled: true, providerKind: 'icloud' });
+    await mountConnectionsBody(body, host, { openSync: true, onSummary: s => { summary = s; } });
+    assert.equal(summary, 'None connected');
+    assert.ok(row('icloud')!.open);
+    assert.equal(state('icloud'), 'Files only');
+    assert.match(row('icloud')!.textContent!, /Save to Files/);
+    assert.doesNotMatch(row('icloud')!.textContent!, /sign in/i);
+    assert.ok(row('icloud')!.querySelector('[data-pconn-sync-off]'));
+    assert.equal(row('icloud')!.querySelector('[data-pconn-icloud-check]'), null);
+    await saveSyncConfig({ enabled: false });
+    cloud = 'signed-out';
+    await mountConnectionsBody(body, host, { service: 'icloud' });
+    assert.equal(state('icloud'), 'Signed out');
+    assert.match(row('icloud')!.textContent!, /Tap Apple Account/);
+    const draft = row('dropbox')!.querySelector<HTMLInputElement>('[data-field="clientId"]')!;
+    draft.value = 'keep my draft';
+    const check = () => row('icloud')!.querySelector<HTMLButtonElement>('[data-pconn-icloud-check]')!.click();
+    cloud = 'unavailable';
+    check();
+    await until(() => state('icloud') === 'Unavailable', 'a temporary iCloud outage');
+    cloud = 'ready';
+    check();
+    await until(() => state('icloud') === 'Ready' && !!entry('icloud')?.querySelector('[data-sync-enabled]'), 'iCloud ready');
+    assert.equal(toggle('icloud').checked, false, 'checking does not enable sync');
+    assert.ok(draft.isConnected && draft.value === 'keep my draft');
+  } finally {
+    Object.defineProperty(globalThis, 'navigator', { value: dom.window.navigator, configurable: true });
+    delete win.__TAURI_INTERNALS__; delete g.__TAURI_INTERNALS__;
+  }
 });
 
 test('a service this site may not contact is named once, not offered as a form', async () => {

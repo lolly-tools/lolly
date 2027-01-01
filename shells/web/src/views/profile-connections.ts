@@ -65,6 +65,15 @@ import type { HostV1, Profile } from '@lolly-tools/core/host-v1';
 
 type ConnHost = HostV1 & SyncHost & { profile: { get(): Promise<Profile>; set(p: Profile): Promise<void> } };
 
+/** Show the registration steps only for a service without a built-in sign-in. */
+function appSetup(label: string, title: string, steps: string[], placeholder = ''): string {
+  return `${field('clientId', label, '', 'text', placeholder)}
+    <details class="pconn-fold">
+      <summary class="pconn-fold-sum"><span>${escape(title)}</span>${COLLAPSE_CHEV}</summary>
+      <ol class="pconn-note">${steps.map(step => `<li>${escape(step)}</li>`).join('')}</ol>
+    </details>`;
+}
+
 const OAUTH_ROWS: Array<{
   kind: string;
   scopesNote: () => string;
@@ -88,9 +97,13 @@ const OAUTH_ROWS: Array<{
     available: () => (isTauriShell() ? driveNativeAvailable() : true),
     connect: (persist) => (isTauriShell() ? connectDriveDesktop(persist) : connectDriveWeb(persist)),
     disconnect: () => (isTauriShell() ? disconnectDriveDesktop() : disconnectDriveWeb()),
-    setup: () => (isTauriShell() || driveAvailable()) ? '' : `
-      ${field('clientId', t('Client ID'), '', 'text', '…apps.googleusercontent.com')}
-      <p class="pconn-note">${t('This site ships no Google app, so connect with your own. In Google Cloud: create a project, turn on the Google Drive API, set the OAuth consent screen to External and add yourself as a test user, then create an OAuth client of type Web application with {origin} as an authorised JavaScript origin and {redirect} as an authorised redirect URI. Paste its Client ID above. It is kept with the connection in this browser.', { origin: location.origin, redirect: `${location.origin}/oauth-return.html` })}</p>`,
+    setup: () => (isTauriShell() || driveAvailable()) ? '' : appSetup(t('Client ID'), t('Get a Google client ID'), [
+      t('In Google Cloud, enable the Google Drive API for your project.'),
+      t('Choose External on the consent screen and add yourself as a test user.'),
+      tRaw('Create a Web application client. Add {origin} as a JavaScript origin.', { origin: location.origin }),
+      tRaw('Add {redirect} as a redirect URI.', { redirect: `${location.origin}/oauth-return.html` }),
+      t('Paste the client ID above. Lolly keeps it with this connection in your browser.'),
+    ], '…apps.googleusercontent.com'),
   },
   {
     kind: 'dropbox',
@@ -104,13 +117,15 @@ const OAUTH_ROWS: Array<{
     available: () => true,
     connect: connectDropbox,
     disconnect: disconnectDropbox,
-    setup: () => dropboxAvailable() ? '' : `
-      ${field('clientId', t('App key'), '', 'text', '')}
-      <p class="pconn-note">${isTauriMobileShell()
-        ? t('This app has no Dropbox app for phones, so connect with your own: create an app in the Dropbox App Console (scoped access, App folder type), add {redirect} as a redirect URI, and paste its App key above. It is kept with the connection on this device.', { redirect: MOBILE_REDIRECT_URI })
-        : isTauriShell()
-        ? t('This build ships no Dropbox app, so connect with your own: create an app in the Dropbox App Console (scoped access, App folder type) and paste its App key above. No redirect URI needs registering - Dropbox allows localhost, which is where this app receives the sign-in. The key is kept with the connection on this device.')
-        : t('This site ships no Dropbox app, so connect with your own: create an app in the Dropbox App Console (scoped access, App folder type), add {redirect} as a redirect URI, and paste its App key above. It is kept with the connection in this browser.', { redirect: `${location.origin}/oauth-return.html` })}</p>`,
+    setup: () => dropboxAvailable() ? '' : appSetup(t('App key'), t('Get a Dropbox app key'), [
+      t('In the Dropbox App Console, create an app with Scoped access and App folder.'),
+      t('Enable files.content.write, files.content.read and account_info.read under Permissions. Submit the changes.'),
+      isTauriShell() && !isTauriMobileShell()
+        ? t('On desktop, leave the redirect URI blank.')
+        : tRaw('Add {redirect} as a redirect URI.', { redirect: isTauriMobileShell() ? MOBILE_REDIRECT_URI : `${location.origin}/oauth-return.html` }),
+      isTauriShell() ? t('Paste the app key above. Lolly keeps it with this connection on this device.')
+        : t('Paste the app key above. Lolly keeps it with this connection in your browser.'),
+    ]),
   },
   {
     kind: 'o365',
@@ -192,7 +207,7 @@ function usesHtml(kind: string, conn: ProviderConnection, on: Standing): string 
 /** The way an export reaches a service this phone app cannot sign in to. */
 const shareUseHtml = (kind: string): string => `<ul class="pconn-uses"><li>${kind === 'icloud'
   ? useHtml('upload', t('Save an export to iCloud Drive'), t('When you export, choose Save to Files, then iCloud Drive.'))
-  : useHtml('upload', t('Send an export to {name}', { name: kindLabel(kind) }), t('When you export, choose {name} in the Share menu. Its app must be on this device.', { name: kindLabel(kind) }))}</li></ul>`;
+  : useHtml('upload', t('Send an export to {name}', { name: kindLabel(kind) }), t('Sign in to the {name} app on this device. When you export, choose {name} in the Share menu.', { name: kindLabel(kind) }))}</li></ul>`;
 
 /** The status a connected service shows when opened: the account, what is remembered,
  *  and what the service does. */
@@ -223,11 +238,12 @@ const valueHtml = (text: string): string => `<span class="profile-row-value">${t
  *  when sync does not run: it waits for the person, or the last try failed. */
 function stateText(kind: string, connected: boolean, sync: SyncConfig, health: SyncHealth): string {
   if (sync.enabled && sync.providerKind === kind) return health === 'on' ? t('Sync on') : health === 'failed' ? t('Not synced') : t('Sync paused');
-  return connected && kind !== 'icloud' ? t('Connected') : '';
+  return connected ? (kind === 'icloud' ? t('Ready') : t('Connected')) : '';
 }
 function stateHtml(kind: string, connected: boolean, { sync, health }: Pick<RowFacts, 'sync' | 'health'>): string {
   const text = stateText(kind, connected, sync, health);
-  return text ? tagHtml(text) : '';
+  if (text) return tagHtml(text);
+  return `<span class="pconn-setup">${escape(t('Set up'))}</span>`;
 }
 
 function oauthBody(kind: string, conn: ProviderConnection | undefined, on: Standing, description: string, setup: string): string {
@@ -236,7 +252,7 @@ function oauthBody(kind: string, conn: ProviderConnection | undefined, on: Stand
   return `${descHtml(description)}
         ${setup ? `<div class="pconn-form">${setup}</div>` : ''}
         ${persistHtml(kind)}
-        <div class="pconn-actions"><button type="button" class="btn" data-pconn-connect="${escape(kind)}">${t('Connect')}</button></div>`;
+        <div class="pconn-actions"><button type="button" class="btn" data-pconn-connect="${escape(kind)}">${escape(t('Sign in with {name}', { name: kindLabel(kind) }))}</button></div>`;
 }
 
 /** A service set up with an address and keys. Once connected, its form folds
@@ -272,13 +288,24 @@ interface RowFacts {
   icloud: ICloudState;
 }
 
-/** iCloud, on an iPhone or iPad. The device is already signed in, so there is nothing to
- *  connect; an app build without iCloud sync still reaches iCloud Drive through Files. */
+/** Apple Account sign-in belongs to the device. Files remains a separate export route. */
 function icloudHtml(facts: RowFacts): string {
-  const { icloud } = facts;
-  if (icloud === 'unsupported') return serviceHtml('icloud', valueHtml(t('Through Share')), shareUseHtml('icloud'));
+  const { icloud, sync } = facts;
   if (icloud !== 'ready') {
-    return serviceHtml('icloud', valueHtml(t('Signed out')), `${descHtml(t('Sign in to iCloud in the Settings app of this device, then come back.'))}${shareUseHtml('icloud')}`);
+    const paused = sync.enabled && sync.providerKind === 'icloud';
+    const unsupported = icloud === 'unsupported';
+    const signedOut = icloud === 'signed-out';
+    const label = unsupported && facts.reach.phone === 'ios' ? t('Files only') : signedOut ? t('Signed out') : t('Unavailable');
+    const hint = unsupported
+      ? t('Automatic iCloud sync is unavailable in this build.')
+      : signedOut
+        ? t('Open Settings on this device. Tap Apple Account at the top and sign in. Then return here and check again.')
+        : t('Lolly could not reach iCloud. Check your connection and try again.');
+    return serviceHtml('icloud', valueHtml(label), `${descHtml(hint)}
+      ${unsupported && !paused ? '' : `<div class="pconn-actions">
+        ${unsupported ? '' : `<button type="button" class="btn" data-pconn-icloud-check>${t('Check again')}</button>`}
+        ${paused ? `<button type="button" class="btn" data-pconn-sync-off>${t('Turn off sync')}</button>` : ''}
+      </div>`}${facts.reach.phone === 'ios' ? shareUseHtml('icloud') : ''}`);
   }
   return serviceHtml('icloud', stateHtml('icloud', true, facts), `${descHtml(t('Uses the Apple Account this device is signed in to. The synced copy is private to Lolly, so it does not show in iCloud Drive or Files.'))}
         <ul class="pconn-uses"><li data-service-sync="icloud"></li></ul>${shareUseHtml('icloud')}`);
@@ -286,7 +313,7 @@ function icloudHtml(facts: RowFacts): string {
 
 /** Every service row this device offers, by kind, and the kinds left out because their
  *  address is not approved in this copy of Lolly. */
-function serviceRows(facts: RowFacts): { rows: Map<string, string>; unapproved: string[] } {
+function serviceRows(facts: RowFacts, requested?: string | null): { rows: Map<string, string>; unapproved: string[] } {
   const { conns, home, sync, reach } = facts;
   const on: Standing = { exports: home, sync: sync.enabled ? sync.providerKind : '' };
   const rows = new Map<string, string>();
@@ -299,15 +326,28 @@ function serviceRows(facts: RowFacts): { rows: Map<string, string>; unapproved: 
   const add = (kind: string, connectBody: string): void => {
     if (!connectorEnabled(kind)) return;
     const body = waits(kind) ? `${waitingHtml(kind)}${connectBody}` : connectBody;
-    const way = conns.has(kind) || waits(kind) ? 'connect' : serviceReach(kind, reach);
+    const way = conns.has(kind) ? 'connect' : serviceReach(kind, reach);
+    const off = waits(kind) ? `<button type="button" class="btn" data-pconn-sync-off>${t('Turn off sync')}</button>` : '';
+    if (way === 'approval' && (waits(kind) || requested === kind)) {
+      rows.set(kind, serviceHtml(kind, valueHtml(waits(kind) ? t('Sync paused') : t('Needs approval')),
+        descHtml(t('Ask your team to allow this service before connecting.')) +
+        `<a href="#/docs/connector-origins">${t('How to set that up')}</a>` + off));
+      return;
+    }
     if (way === 'approval') unapproved.push(kind);
     else if (way === 'browser') rows.set(kind, serviceHtml(kind, valueHtml(t('In a browser')), descHtml(t('Sending to {name} works when Lolly is open in a browser, such as at lolly.tools. Connect there.', { name: kindLabel(kind) }))));
-    else if (way === 'share') rows.set(kind, serviceHtml(kind, valueHtml(t('Through Share')), `${shareUseHtml(kind)}${kind === 'dropbox' ? ownAppHtml(body) : ''}`));
+    else if (way === 'share') rows.set(kind, serviceHtml(kind, valueHtml(t('Through Share')), `${shareUseHtml(kind)}${off}${kind === 'dropbox' ? ownAppHtml(connectBody) : ''}`));
     else rows.set(kind, serviceHtml(kind, stateHtml(kind, conns.has(kind), facts), body));
   };
-  if (reach.phone === 'ios') rows.set('icloud', icloudHtml(facts));
+  if (reach.phone === 'ios' || requested === 'icloud' || (sync.enabled && sync.providerKind === 'icloud')) rows.set('icloud', icloudHtml(facts));
   for (const r of OAUTH_ROWS) {
-    if (!reach.phone && !r.available()) continue;
+    if (!reach.phone && !r.available() && !conns.has(r.kind)) {
+      if (waits(r.kind)) rows.set(r.kind, serviceHtml(r.kind, valueHtml(t('Sync paused')), descHtml(t('Sign-in is unavailable in this build.')) +
+        `<button type="button" class="btn" data-pconn-sync-off>${t('Turn off sync')}</button>`));
+      else if (requested === r.kind && connectorEnabled(r.kind)) rows.set(r.kind, serviceHtml(r.kind, valueHtml(t('Unavailable')),
+        descHtml(t('This build has no sign-in for {name}. Download the file and upload it to {name}.', { name: kindLabel(r.kind) }))));
+      continue;
+    }
     add(r.kind, oauthBody(r.kind, conns.get(r.kind), on, r.scopesNote(), r.setup?.() ?? ''));
   }
 
@@ -359,7 +399,7 @@ function serviceRows(facts: RowFacts): { rows: Map<string, string>; unapproved: 
         <div class="pconn-actions">${disconnectHtml('mastodon')}</div>` : `${descHtml(t('Post to any Mastodon server - no central app, your server issues the sign-in'))}
         <div class="pconn-form">${field('server', t('Your server'), '', 'text', 'mastodon.social')}</div>
         ${persistHtml('mastodon')}
-        <div class="pconn-actions"><button type="button" class="btn" data-pconn-save="mastodon">${t('Connect')}</button></div>`);
+        <div class="pconn-actions"><button type="button" class="btn" data-pconn-save="mastodon">${t('Sign in with Mastodon')}</button></div>`);
 
   const bsky = conns.get('bluesky');
   const bskyCfg = (bsky?.config ?? {}) as Partial<BlueskyConfig>;
@@ -416,13 +456,18 @@ const kindLabel = (kind: string): string => ({
 } as Record<string, string>)[kind] ?? kind;
 
 /** Unfold the service that keeps this device in step and bring that row into view. */
-function openSyncRow(body: HTMLElement, kind: string): void {
+function openServiceRow(body: HTMLElement, kind: string): void {
   const row = kind ? body.querySelector<HTMLDetailsElement>(`[data-pconn="${CSS.escape(kind)}"]`) : null;
   if (!row) return;
   row.closest<HTMLDetailsElement>('[data-pconn-group]')!.open = true;
   row.open = true;
-  row.scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
-  row.querySelector<HTMLElement>('summary')?.focus({ preventScroll: true });
+  const heading = row.querySelector<HTMLElement>('summary');
+  // Run after the parent card's own focus and scroll, including on a cached import.
+  requestAnimationFrame(() => {
+    if (!row.isConnected || !row.open) return;
+    heading?.focus({ preventScroll: true });
+    row.scrollIntoView({ block: 'start', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+  });
 }
 
 /** Disconnecting the service that syncs also stops sync here, so that is said first. */
@@ -445,6 +490,15 @@ export interface ConnectionsOptions {
   onSummary?: (text: string) => void;
   /** Open the service that keeps this device in step: a sync notice led here. */
   openSync?: boolean;
+  /** An explicit service link can also lead here before sync has been set up. */
+  service?: string | null;
+}
+
+/** Only the markup from the service renderers goes into this fragment. */
+function servicesFragment(markup: string): DocumentFragment {
+  const template = document.createElement('template');
+  template.innerHTML = markup;
+  return template.content;
 }
 
 /** Fill the section body and wire its controls. Re-renders itself after every change. */
@@ -454,7 +508,7 @@ export async function mountConnectionsBody(body: HTMLElement, host: ConnHost, op
   ]);
   const health = await syncHealth(sync);
   const conns = new Map(saved.map((c) => [c.kind, c]));
-  const { rows, unapproved } = serviceRows({ conns, home: profile.exportHome, sync, health, reach, icloud });
+  const { rows, unapproved } = serviceRows({ conns, home: profile.exportHome, sync, health, reach, icloud }, options.service);
   // Names what a kill switch is hiding, so a vanished Drive row reads as a choice
   // the user made rather than a missing feature.
   const switchedOff = CONNECTOR_FLAGS.filter((f) => !connectorEnabled(f.connector!));
@@ -471,11 +525,11 @@ export async function mountConnectionsBody(body: HTMLElement, host: ConnHost, op
   const openKey = (d: HTMLDetailsElement): string => d.dataset.pconnGroup ?? `svc:${d.dataset.pconn ?? ''}`;
   const first = !body.querySelector('[data-pconn-group]');
   const wasOpen = new Set(first ? ['storage'] : [...body.querySelectorAll<HTMLDetailsElement>('details[open]')].map(openKey));
-  body.innerHTML = `
-    <p class="storage-hint-text">${t('Connect your own accounts to send exports, make share links and keep your devices in step. No Lolly server keeps your files or your sign-ins.')}</p>
+  body.replaceChildren(servicesFragment(`
+    <p class="storage-hint-text">${t('Choose a service to set up or check its connection.')}</p>
     ${offNote}
     ${groupsHtml(rows, live)}
-    ${approvalNote}`;
+    ${approvalNote}`));
   // The apps on this computer are looked for only when their group opens.
   const design = body.querySelector<HTMLDetailsElement>('[data-pconn-group="design"]');
   design?.addEventListener('toggle', () => {
@@ -494,7 +548,7 @@ export async function mountConnectionsBody(body: HTMLElement, host: ConnHost, op
       slot?.replaceChildren(...(text ? [tag] : []));
     });
     // iCloud has no connection to count, so it counts while it syncs.
-    const names = [...(now.enabled && now.providerKind === 'icloud' && rows.has('icloud') ? ['icloud'] : []), ...live].map(kindLabel);
+    const names = [...(now.enabled && now.providerKind === 'icloud' && body.querySelector('[data-service-sync="icloud"]') ? ['icloud'] : []), ...live].map(kindLabel);
     options.onSummary?.(!names.length ? t('None connected') : names.length === 1 ? names[0]!
       : tRaw('{first} + {n}', { first: names[0]!, n: names.length - 1 }));
   };
@@ -503,7 +557,8 @@ export async function mountConnectionsBody(body: HTMLElement, host: ConnHost, op
     const { mountServiceSync } = await import('./profile-sync.ts');
     await mountServiceSync(body, host, showSync);
   }
-  if (options.openSync) openSyncRow(body, sync.providerKind);
+  if (options.service && rows.has(options.service)) openServiceRow(body, options.service);
+  else if (options.openSync) openServiceRow(body, sync.providerKind);
 
   // The Penpot token the last successful probe listed projects for (memory only,
   // never an attribute): the Connect step compares against it.
@@ -522,6 +577,34 @@ export async function mountConnectionsBody(body: HTMLElement, host: ConnHost, op
 
   body.onclick = async (ev) => {
     const el = ev.target as HTMLElement;
+    const check = el.closest<HTMLButtonElement>('[data-pconn-icloud-check]');
+    if (check) {
+      if (check.disabled) return;
+      check.disabled = true;
+      status('icloud', t('Checking…'));
+      try {
+        const cloud = await readICloud();
+        const now = await currentSyncConfig();
+        const state = await syncHealth(now);
+        const row = check.closest<HTMLDetailsElement>('[data-pconn]');
+        if (!row || !body.contains(row)) return;
+        // Refresh only this row so a draft key in another service survives.
+        const markup = icloudHtml({ conns, home: profile.exportHome, sync: now, health: state, reach, icloud: cloud });
+        const next = servicesFragment(markup).querySelector<HTMLDetailsElement>('[data-pconn]')!;
+        next.open = row.open;
+        row.replaceWith(next);
+        if (cloud === 'ready') {
+          const { mountServiceSync } = await import('./profile-sync.ts');
+          await mountServiceSync(body, host, showSync);
+        } else showSync(now, state);
+        next.querySelector<HTMLElement>('summary')?.focus({ preventScroll: true });
+      } catch {
+        status('icloud', t('Couldn’t check - try again'));
+      } finally {
+        check.disabled = false;
+      }
+      return;
+    }
     // Edit unfolds a connected service's saved settings in place.
     const edit = el.closest<HTMLButtonElement>('[data-pconn-edit]');
     if (edit) {
@@ -547,6 +630,7 @@ export async function mountConnectionsBody(body: HTMLElement, host: ConnHost, op
     if (btn) btn.disabled = true;
     try {
       if (connectKind) {
+        status(connectKind, t('Opening sign-in…'));
         const row = OAUTH_ROWS.find((r) => r.kind === connectKind);
         const persist = el.closest('[data-pconn-stay]') !== null
           || (body.querySelector<HTMLInputElement>(`[data-pconn-persist="${CSS.escape(connectKind)}"]`)?.checked ?? false);
@@ -695,6 +779,8 @@ export async function mountConnectionsBody(body: HTMLElement, host: ConnHost, op
         await connectWebdav(cfg);
       }
       await mountConnectionsBody(body, host, { onSummary: options.onSummary }); // re-render with the new state
+      const changed = connectKind ?? saveKind ?? disconnectKind;
+      if (changed) openServiceRow(body, changed);
     } catch (err) {
       const kind = connectKind ?? disconnectKind ?? saveKind ?? '';
       const msg = String((err as Error)?.message || t('That did not work - try again'));

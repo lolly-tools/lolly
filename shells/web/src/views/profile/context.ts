@@ -60,6 +60,7 @@ export interface ProfileViewCtx {
   focusParam: string | null;
   /** The link named the old sync-section: open the Sync group inside Connected services. */
   focusSync: boolean;
+  focusService: string | null;
   focusFlags: boolean;
   focusUseDetails: boolean;
   focusSectionId: string | null;

@@ -595,7 +595,8 @@ async function showWaiting(why: 'choose' | 'sign-in', kind: string): Promise<voi
   if (noticeShown || typeof document === 'undefined') return;
   noticeShown = true;
   const { showSyncConflictNotice, showSyncSignInNotice } = await import('./sync-apply-prompt.ts');
-  if (why === 'choose') showSyncConflictNotice(); else showSyncSignInNotice(syncProviderLabel(kind));
+  if (why === 'choose') showSyncConflictNotice();
+  else showSyncSignInNotice(syncProviderLabel(kind), kind, kind === 'icloud' ? await readICloud() : undefined);
 }
 
 /** One automatic push, with every outcome recorded for the status line. */

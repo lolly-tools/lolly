@@ -67,6 +67,12 @@ export function showUndoToast(opts: UndoToastOpts): UndoToastHandle {
   btn.type = 'button';
   btn.className = 'undo-toast-btn';
   btn.textContent = opts.actionLabel ?? t('Undo');
+  // A one-action notice reads as a single tap target. Keep one keyboard stop.
+  if (opts.compact && !opts.acceptLabel) {
+    msg.addEventListener('click', () => btn.click());
+    msg.style.cursor = 'pointer';
+    btn.setAttribute('aria-label', btn.textContent + ' ' + opts.message);
+  }
   const bar = document.createElement('span');
   bar.className = 'undo-toast-bar';
   bar.setAttribute('aria-hidden', 'true');

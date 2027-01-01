@@ -17,8 +17,9 @@ export const loadConnections = async (pv: ProfileViewCtx): Promise<void> => {
   if (!body) return;
   const { mountConnectionsBody } = await import('../profile-connections.ts');
   await mountConnectionsBody(body, host as Parameters<typeof mountConnectionsBody>[1],
-    { onSummary: text => pv.summaries.setSummary('connections-section', text), openSync: pv.focusSync });
+    { onSummary: text => pv.summaries.setSummary('connections-section', text), openSync: pv.focusSync, service: pv.focusService });
   pv.focusSync = false;
+  pv.focusService = null;
 };
 /** Load the connected-services card when it is first expanded. */
 export function wireConnectionsToggle(pv: ProfileViewCtx): void {

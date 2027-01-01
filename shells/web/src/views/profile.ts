@@ -120,6 +120,7 @@ export async function mountProfile(viewEl: HTMLElement, host: ProfileHost, param
     // The desktop menu's "Check for updates" named the old instance card.
     : new URLSearchParams(params).get('check') === 'updates' ? 'updates-section' : rawFocus; pv.focusParam = focusParam;
   pv.focusSync = rawFocus === 'sync-section';
+  pv.focusService = focusParam === 'connections-section' ? new URLSearchParams(params).get('service') : null;
   const focusFlags = focusParam === 'feature-flags'; pv.focusFlags = focusFlags;
   const focusUseDetails = focusParam === 'use-details'; pv.focusUseDetails = focusUseDetails;
   // Which SECTION a ?focus= param must leave expanded. Every card is a collapsible

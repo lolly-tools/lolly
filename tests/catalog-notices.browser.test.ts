@@ -7,6 +7,78 @@ import { gotoSettled } from './helpers/shell-settled.ts';
 const origin = process.env.LOLLY_EXPORT_TEST_URL;
 after(closeBrowser);
 
+test('tapping a sync message opens the named sign-in and a blocked popup leaves a retry', {
+  skip: origin ? false : 'set LOLLY_EXPORT_TEST_URL', timeout: 90_000,
+}, async t => {
+  const browser = await getBrowser({ graphics: 'auto' });
+  const page = await browser.newPage({
+    isMobile: true, hasTouch: true, viewport: { width: 375, height: 812 }, serviceWorkers: 'block',
+  });
+  t.after(() => page.close());
+  await gotoSettled(page, `${origin}/#/projects`);
+  await page.evaluate(async () => {
+    const path = '/src/lib/sync-apply-prompt.ts';
+    const sync = await import(path);
+    window.open = () => null;
+    sync.showSyncSignInNotice('Google Drive', 'gdrive');
+  });
+  await page.locator('.notice-row .undo-toast-msg').tap();
+  const row = page.locator('[data-pconn="gdrive"][open]');
+  const signIn = row.getByRole('button', { name: 'Sign in with Google Drive' });
+  await signIn.waitFor();
+  const client = row.locator('[data-field="clientId"]');
+  if (await client.count()) await client.fill('example.apps.googleusercontent.com');
+  await signIn.tap();
+  const status = row.locator('[data-pconn-status]');
+  await status.waitFor();
+  assert.match(await status.innerText(), /popup was blocked/);
+  assert.equal(await signIn.isEnabled(), true);
+  assert.equal(await row.locator('[data-pconn-state]').innerText(), 'Set up');
+  assert.equal(await page.locator('[data-pconn][open]').count(), 1);
+  // Use a local callback and an intercepted identity lookup. No provider traffic.
+  await page.route('https://www.googleapis.com/**', route => route.fulfill({ json: { user: { displayName: 'Test account' } } }));
+  await page.evaluate(() => {
+    window.open = url => {
+      const state = new URL(String(url)).searchParams.get('state');
+      window.postMessage({ source: 'lolly-oauth', hash: `#access_token=fixture&state=${state}` }, location.origin);
+      return window;
+    };
+  });
+  await signIn.tap();
+  await row.locator('[data-pconn-disconnect]').waitFor();
+  assert.equal(await row.locator('[data-pconn-state]').innerText(), 'Connected');
+  assert.match(await row.innerText(), /Test account.*Connected for this session only/s);
+  await row.locator('[data-pconn-disconnect]').tap();
+  await signIn.waitFor();
+  assert.equal(await row.locator('[data-pconn-state]').innerText(), 'Set up');
+});
+
+test('an iOS build without iCloud sync points to Files instead of asking for a sign-in', {
+  skip: origin ? false : 'set LOLLY_EXPORT_TEST_URL', timeout: 90_000,
+}, async t => {
+  const browser = await getBrowser({ graphics: 'auto' });
+  const page = await browser.newPage({
+    isMobile: true, hasTouch: true, viewport: { width: 390, height: 574 }, serviceWorkers: 'block',
+  });
+  t.after(() => page.close());
+  await gotoSettled(page, `${origin}/#/projects`);
+  await page.evaluate(async () => {
+    Object.defineProperty(navigator, 'userAgent', { value: 'iPhone' });
+    Object.assign(window, { __TAURI_INTERNALS__: { invoke: async (cmd: string) => cmd === 'icloud_status' ? 'unsupported' : null } });
+    const path = '/src/lib/sync-apply-prompt.ts';
+    const sync = await import(path);
+    sync.showSyncSignInNotice('iCloud', 'icloud', 'unsupported');
+  });
+  const message = page.locator('.notice-row .undo-toast-msg');
+  assert.match(await message.innerText(), /cannot sync with iCloud/);
+  await message.tap();
+  const row = page.locator('[data-pconn="icloud"][open]');
+  await row.waitFor();
+  assert.match(await row.innerText(), /Files only.*Save to Files/s);
+  assert.doesNotMatch(await row.innerText(), /sign in/i);
+  assert.equal(await row.locator('input, button').count(), 0);
+});
+
 test('catalog review and cloud sign-in stack clear of bottom and side tabs', {
   skip: origin ? false : 'set LOLLY_EXPORT_TEST_URL', timeout: 90_000,
 }, async t => {
@@ -22,7 +94,7 @@ test('catalog review and cloud sign-in stack clear of bottom and side tabs', {
     const trust = await import(trustPath);
     const sync = await import(syncPath);
     document.documentElement.dataset.nativeViewTabs = 'ios';
-    sync.showSyncSignInNotice('iCloud');
+    sync.showSyncSignInNotice('iCloud', 'icloud', 'signed-out');
     trust.noteCatalogIntegrityFailure(new Error('Catalog refused: the catalog offered is older than one already trusted'));
   });
   const review = page.locator('[data-catalog-trust-reset]');

@@ -96,6 +96,7 @@ test('Send names credential requirements and only offers an available download',
   const targets = [{ label: 'Summit', requiresCredential: true }];
   assert.match(sendInformation(targets, true).textContent!, /metadata.*Summit requires a Content Credential.*Download/);
   assert.doesNotMatch(sendInformation(targets, false).textContent!, /Download/);
+  assert.equal(sendInformation(targets, true).querySelector('a')?.getAttribute('href'), '#/settings?focus=connections-section');
 });
 
 test('Automation links to single and multiple AI disclosures or the AI finding', async () => {
