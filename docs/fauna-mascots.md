@@ -4,8 +4,10 @@ Change one part of a design in the tool that drew it, and the rest stays the sam
 
 ## Meet the animals
 
-Choose a koala, quokka, wallaby, spotted quoll, black cat, cavoodle or Tako the octopus. Every animal comes as a 2D drawing and in 3D. Open a card to start from the same pose.
+Choose a koala, quokka, wallaby, spotted quoll, black cat, cavoodle, Australian white ibis or Tako the octopus. Every animal comes as a 2D drawing and in 3D. Open a card to start from the same pose.
 
+- <!--g:light--> ![An Australian white ibis in headphones presenting a tune](/examples/fauna-mascots/ibis-radio.svg) **[Ibis on air in 2D](https://lolly.tools/t/fauna-mascots?animal=ibis&pose=presenting&wear=headphones&accent=music)**
+- <!--g:light--> ![The same ibis in 3D with soft light on the bill and feathers](/examples/fauna-mascots/ibis-radio.webp) **[Ibis on air in 3D](https://lolly.tools/t/fauna-mascots?animal=ibis&pose=presenting&wear=headphones&accent=music&medium=clay&orbit=30&light=soft)**
 - <!--g:light--> ![A laughing quokka holding up a phone for a selfie, with hearts](/examples/fauna-mascots/quokka-selfie.svg) **[Quokka](https://lolly.tools/t/fauna-mascots?animal=quokka&pose=selfie&expression=joyful&accent=hearts)** 2D, taking a selfie
 - <!--g:light--> ![A quokka in 3D holding a sign that says G'day](/examples/fauna-mascots/quokka-sign.webp) **[Quokka](https://lolly.tools/t/fauna-mascots?animal=quokka&medium=clay&orbit=-16&pose=presenting&expression=joyful&prop=sign&signText=G%27day)** 3D, with words on a sign
 - <!--g:light--> ![A wallaby in headphones dancing to music](/examples/fauna-mascots/wallaby-dance.svg) **[Wallaby](https://lolly.tools/t/fauna-mascots?animal=wallaby&pose=dancing&wear=headphones&accent=music)** 2D, dancing
@@ -15,7 +17,7 @@ Choose a koala, quokka, wallaby, spotted quoll, black cat, cavoodle or Tako the 
 - <!--g:light--> ![A cavoodle in a party hat cheering under confetti](/examples/fauna-mascots/cavoodle-party.svg) **[Cavoodle](https://lolly.tools/t/fauna-mascots?animal=cavoodle&pose=celebrating&wear=party-hat&accent=confetti)** 2D, at a party
 - <!--g:light--> ![A cavoodle in 3D sitting down with a present](/examples/fauna-mascots/cavoodle-gift.webp) **[Cavoodle](https://lolly.tools/t/fauna-mascots?animal=cavoodle&medium=clay&orbit=-18&pose=seated&expression=starstruck&prop=gift)** 3D, with a present
 
-An animal and a pose are enough. Change anything else you like:
+Start with an animal and a pose.
 
 - **Pose** and **Expression** set the mood, with 35 poses and 25 expressions. Each pose has a face of its own until you pick another.
 - **Hold** and **Wear** add a phone, a trophy, a party hat, a cape or a sign with your own words.
@@ -24,6 +26,8 @@ An animal and a pose are enough. Change anything else you like:
 - **Framing** shows the full body, a portrait or an animal peeking over the edge.
 
 In 2D, drag an eye to look around, or drag the head, an arm or the tail to turn that part. **Undo** takes back one change.
+
+Open **Ibis on air in 3D** and switch **Lighting** from **Soft** to **Dramatic**. Watch the light catch the bill and wings. Switch **Style** to **2D** to keep the pose as a vector sticker.
 
 In 3D, turn the animal with one finger or the mouse, all the way round. Pinch or scroll to zoom. Move the animal with two fingers, or hold Shift and drag. A double tap goes back to the start. **View** has six ready angles, and **Pose** shows a dot on each part you can drag.
 
@@ -64,7 +68,7 @@ A **2D drawing** is made of vector shapes, so the sticker stays sharp at any siz
 ::: details What to check when a drawing becomes a model
 Start with the silhouette. Turn the model until you can see where the arms meet the body. Can you still tell who is holding the phone? Check that the eyes point together, the microphone clears the smile and the hands stay visible against the body. Shrink the picture to the size people will see on a phone.
 
-We also turned all seven animals, waving, from -14° to 38° and back. The middle view changed and the first and last pictures matched pixel for pixel in our local run. Repeat the check with `verify-camera.mjs` in the download below.
+We also turned all eight animals, waving, from -14° to 38° and back. The middle view changed and the first and last pictures matched pixel for pixel in our local run. Repeat the check with `verify-camera.mjs` in the download below.
 
 For more examples of these decisions, see [how GitHub sculpted the Octocat](https://github.blog/news-insights/company-news/from-sticker-to-sculpture-the-making-of-the-octocat-figurine/), [Pentagram's work on Reddit](https://www.pentagram.com/work/reddit) and [Moth's characters for Discord](https://moth.studio/projects/discord). The examples above are exports from Fauna Mascots.
 :::
@@ -78,7 +82,7 @@ In one local test, **all six SVGs matched byte for byte** when we compared a ser
 [Download the example tool, pictures, print proof, measurements and replay script](https://lolly.tools/examples/fauna-mascots/fauna-mascots.zip)
 
 ::: details How we tested the six exports
-We used Fauna Mascots 1.3.0 with Lolly Demo, Spearmint and an 800 × 800 canvas. We passed saved inputs between steps, rendered each state through Lolly's local MCP server and compared the SVG bytes and decoded pixels with a fresh render. Each step differed from the one before. `results.json` in the download lists the inputs and the time for each render.
+We used Fauna Mascots 1.4.0 with Lolly Demo, Spearmint and an 800 × 800 canvas. We passed saved inputs between steps, rendered each state through Lolly's local MCP server and compared the SVG bytes and decoded pixels with a fresh render. Each step differed from the one before. `results.json` in the download lists the inputs and the time for each render.
 
 The script replays recorded choices. It makes no model calls and measures neither staff time nor tokens saved. The archive includes the inputs and instructions for repeating the test in a Lolly checkout. Different versions, fonts or design systems can change the output.
 :::

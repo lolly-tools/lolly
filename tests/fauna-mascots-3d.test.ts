@@ -156,6 +156,36 @@ test('the 3D picture carries its handles, and none through the back of the head'
   assert.equal(back.querySelectorAll('text').length, 0, 'nor words through the back of a sign');
 });
 
+test('the 3D lights change the shading without moving the drawing or leaking into 2D', async () => {
+  const animal = 'ibis', pose = 'presenting';
+  const art = (light: string, medium = 'clay') => draw({ animal, pose, light, medium });
+  const studio = await art('studio');
+  const soft = await art('soft');
+  const drama = await art('drama');
+  const faces = [studio, soft, drama].map(pictureOf);
+  assert.ok(faces.every(Boolean));
+  assert.equal(new Set(faces).size, 3);
+  assert.equal(await art('unknown'), studio);
+  assert.equal(await art('drama', 'vector'), await art('studio', 'vector'));
+  const alpha = async (data: string) => sharp(Buffer.from(data, 'base64')).extractChannel('alpha').raw().toBuffer();
+  assert.ok((await alpha(faces[0]!)).equals(await alpha(faces[2]!)), 'the same outline and ground shadow');
+});
+
+test('dramatic light faces the animal and stays on that side during a turn and in the live mesh', () => {
+  const { CAST, Page, Stage, Studio, Things } = kit;
+  const q = { W: 800, H: 800, c: Things.tones('#be146d', '#fffdfa', false), words: '', kind: 'speech' };
+  for (const headTurn of [-35, 35]) {
+    const st = Page.stateOf({ ...defaults, animal: 'koala', pose: 'idle', medium: 'clay', light: 'drama', headTurn });
+    const mesh = Stage.figure(CAST.koala, st, q);
+    const key = Studio.LIGHTS[mesh.light].key;
+    assert.equal(Math.sign(key[0]), Math.sign(headTurn));
+    for (const orbit of [-80, 80]) {
+      const shot = Stage.scene(CAST.koala, { ...st, orbit, elevation: 8 }, q);
+      assert.equal(shot.light, mesh.light);
+    }
+  }
+});
+
 test('the same 3D request draws the same bytes, and a new backdrop keeps the pixels', async () => {
   const mine = open();
   const [paintIt, sizes] = [mine.Studio.render, [] as number[]];
