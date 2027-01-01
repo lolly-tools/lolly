@@ -180,26 +180,45 @@ test('hold explains Fit, dragging Export moves the quick bar and close stays rea
   assert.equal(await bar.locator('[data-ctx-title]').isVisible(), false);
   assert.equal(await bar.locator('[data-ctx-scope-badge]').isVisible(), false);
   const session = await page.context().newCDPSession(page);
-  const finger = async (type: 'touchStart' | 'touchMove' | 'touchEnd', box?: { x: number; y: number }) => {
-    await session.send('Input.dispatchTouchEvent', { type, touchPoints: box ? [{ x: box.x + 22, y: box.y + 22 }] : [] });
+  const finger = async (type: 'touchStart' | 'touchMove' | 'touchEnd', point?: { x: number; y: number }) => {
+    await session.send('Input.dispatchTouchEvent', { type, touchPoints: point ? [point] : [] });
+  };
+  // Keep one touch stream through the drag and subsequent taps. Check the
+  // actual hit target after the compositor releases the dragged layer.
+  const press = async (target: typeof fit) => {
+    await target.tap({ trial: true });
+    const centre = await target.evaluate(el => {
+      const rect = el.getBoundingClientRect();
+      const x = rect.left + rect.width / 2, y = rect.top + rect.height / 2;
+      return el.contains(document.elementFromPoint(x, y)) ? { x, y } : null;
+    });
+    assert.ok(centre, String(target));
+    await finger('touchStart', centre);
+    return centre;
   };
   await bar.evaluate(el => el.addEventListener('click', e => {
     if ((e.target as Element).closest('[data-ctx-action]')) el.setAttribute('data-activated', '1');
   }));
-  await finger('touchStart', (await fit.boundingBox())!);
+  await press(fit);
   const tip = page.locator('.lolly-tooltip--action');
   await tip.waitFor();
   assert.equal(await tip.textContent(), 'Fit');
   await finger('touchEnd');
   await tip.waitFor({ state: 'detached' });
-  const start = (await bar.locator('[data-ctx-action="piece-export"]').boundingBox())!;
-  await finger('touchStart', start);
+  const originalY = (await bar.boundingBox())!.y;
+  const start = await press(bar.locator('[data-ctx-action="piece-export"]'));
   for (const dy of [18, 45, 90, 135]) await finger('touchMove', { x: start.x, y: start.y - dy });
   await finger('touchEnd');
-  assert.ok((await bar.boundingBox())!.y < start.y - 80);
+  await page.locator('.ctx-bar.is-dragging').waitFor({ state: 'detached' });
+  assert.ok((await bar.boundingBox())!.y < originalY - 80);
   assert.equal(await bar.getAttribute('data-activated'), null);
-  await bar.locator('[data-ctx-dismiss]').tap();
-  await page.locator('[data-ctx-restore]').tap();
-  await fit.tap();
+  await press(bar.locator('[data-ctx-dismiss]'));
+  await finger('touchEnd');
+  await bar.waitFor({ state: 'hidden' });
+  await press(page.locator('[data-ctx-restore]'));
+  await finger('touchEnd');
+  await press(fit);
+  await finger('touchEnd');
+  await page.locator('.ctx-bar[data-activated]').waitFor();
   assert.equal(await bar.getAttribute('data-activated'), '1');
 });
