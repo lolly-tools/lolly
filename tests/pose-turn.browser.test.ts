@@ -9,6 +9,7 @@ import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { closeBrowser, getBrowser } from '../packages/node-shell/src/browsers.ts';
+import { gotoSettled } from './helpers/shell-settled.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 
@@ -26,15 +27,19 @@ test('a finger turns a 3D mascot, two fingers size it, and Undo takes one step b
   try {
     const context = await browser.newContext({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
     const page = await context.newPage();
-    await page.goto(`${origin}#/tool/fauna-mascots?medium=clay&animal=koala`);
+    await gotoSettled(page, `${origin}#/tool/fauna-mascots?medium=clay&animal=koala`);
     const figure = page.locator('.tool-canvas svg[data-pose-rig][data-pose-view]').first();
     await figure.waitFor({ timeout: 90_000 });
     const look = async (): Promise<number[]> => (await figure.getAttribute('data-pose-view'))!.split(' ').map(Number);
     const bar = page.getByRole('toolbar').filter({ has: page.getByRole('button', { name: 'Zoom in' }) }).last();
     await bar.waitFor();
+    // A figure can be painted under the loading card. The first press has
+    // to reach the canvas, including when the phone sheet has just moved.
     await page.waitForFunction(() => {
-      const r = document.querySelector<SVGElement>('.tool-canvas svg[data-pose-rig][data-pose-view]')?.getBoundingClientRect();
-      return !!r && r.width > 0 && r.height > 0;
+      const canvas = document.querySelector('.tool-canvas');
+      const r = canvas?.querySelector('svg[data-pose-rig][data-pose-view]')?.getBoundingClientRect();
+      return !!r && r.width > 0 && r.height > 0 &&
+        canvas?.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
     }, undefined, { timeout: 60_000 });
     const box = await figure.evaluate((el) => {
       const r = el.getBoundingClientRect();

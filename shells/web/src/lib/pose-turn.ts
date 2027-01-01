@@ -99,7 +99,7 @@ const KEY_ZOOM = 1.15;
 /** Things on the stage that answer their own presses. */
 const ANSWERS = 'button, a[href], input, select, textarea, label, [contenteditable], [role="slider"], [data-stage-gestures="own"], [data-pose-handle]';
 
-interface Contact { x: number; y: number; from: [number, number]; at: number; moves: boolean; slop: number; mouse: boolean; carry: boolean }
+interface Contact { x: number; y: number; at: number; moves: boolean; slop: number; mouse: boolean; carry: boolean }
 
 /** Turn, move and size the figure `canvas` shows. Nothing happens on a canvas without one. */
 export function mountPoseTurn(canvas: HTMLElement, host: PoseTurnHost): PoseTurn {
@@ -378,7 +378,7 @@ export function mountPoseTurn(canvas: HTMLElement, host: PoseTurnHost): PoseTurn
     if (saveTimer) save();
     if (!wires()) return;
     contacts.set(e.pointerId, {
-      x: e.clientX, y: e.clientY, from: [e.clientX, e.clientY], at: now(), moves: false,
+      x: e.clientX, y: e.clientY, at: now(), moves: false,
       slop: touch ? SLOP.touch : SLOP.mouse, mouse: !touch, carry: e.shiftKey || e.button === 1,
     });
     try { canvas.setPointerCapture(e.pointerId); } catch { /* the pointer has gone already */ }
@@ -406,19 +406,22 @@ export function mountPoseTurn(canvas: HTMLElement, host: PoseTurnHost): PoseTurn
   function move(e: PointerEvent): void {
     const c = contacts.get(e.pointerId);
     if (!c) return;
-    const [dx, dy] = [e.clientX - c.x, e.clientY - c.y];
+    let dx = e.clientX - c.x, dy = e.clientY - c.y;
     if (!c.moves) {
-      if (Math.hypot(e.clientX - c.from[0], e.clientY - c.from[1]) < c.slop) return;
+      // Keep the press as the origin until the hand leaves the tap radius.
+      // A busy browser can deliver the whole swipe in this first move.
+      const distance = Math.hypot(dx, dy);
+      if (distance <= c.slop) return;
+      const beyond = 1 - c.slop / distance;
+      dx *= beyond;
+      dy *= beyond;
       c.moves = true;
       dragged = true;
       lastTap = null;
-      [c.x, c.y] = [e.clientX, e.clientY];
       if (!begin()) { contacts.clear(); return; }
       glides = false;
       busyTool(true);
       stage.toggleAttribute('data-pose-turning', true);
-      update();
-      return;
     }
     [c.x, c.y] = [e.clientX, e.clientY];
     if (!hold || !hands || !frame || !rig) return;
@@ -452,7 +455,6 @@ export function mountPoseTurn(canvas: HTMLElement, host: PoseTurnHost): PoseTurn
     if (contacts.size) {
       const [left] = [...contacts.values()] as [Contact];
       left.moves = false;
-      left.from = [left.x, left.y];
       left.slop = SLOP_AFTER_PINCH;
       pinch = null;
       speed = [];

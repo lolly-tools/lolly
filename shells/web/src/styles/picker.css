@@ -1323,9 +1323,8 @@ html[data-a11y-contrast="high"] .asset-picker-panel {
     border-radius: 0;
     padding-top: var(--safe-top);
     padding-bottom: var(--safe-bottom);
-    /* The sheet fills the screen; each side keeps its controls inside that side's inset. */
-    padding-left: var(--safe-left);
-    padding-right: var(--safe-right);
+    left: var(--safe-left);
+    right: var(--safe-right);
   }
   .asset-picker-footer {
     flex-wrap: nowrap;
@@ -1349,8 +1348,8 @@ html[data-a11y-contrast="high"] .asset-picker-panel {
     border-radius: 0;
     padding-top: var(--safe-top);
     padding-bottom: var(--safe-bottom);
-    padding-left: var(--safe-left);
-    padding-right: var(--safe-right);
+    left: var(--safe-left);
+    right: var(--safe-right);
   }
   .asset-picker-header { padding-block: 6px; }
   .asset-picker-tabs { padding-top: 2px; }

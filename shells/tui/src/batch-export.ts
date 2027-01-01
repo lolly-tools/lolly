@@ -287,12 +287,12 @@ async function renderSessionTo(
 ): Promise<BatchMember> {
   const label = session.label || session.toolId;
   try {
-    const { runtime, manifest } = await mountTool(session.toolId, host, session.query, session.data, { savedSession: true });
+    const { runtime, manifest, reserved } = await mountTool(session.toolId, host, session.query, session.data, { savedSession: true });
     const avail = exportableFormats(manifest);
     if (!avail.includes(want)) throw new Error(`This tool does not offer ${want}. Choose one of: ${avail.join(', ')}.`);
     const fmt = want;
     const zipPath = `${relNoExt}.${fmt}`;
-    const bytes = await exportToFile(runtime, dom, manifest, fmt, join(stage, zipPath), dims);
+    const bytes = await exportToFile(runtime, dom, manifest, fmt, join(stage, zipPath), { ...dims, imprint: reserved.imprint });
     if (!existsSync(join(stage, zipPath))) throw new Error('render produced no file');
     return { slot: session.slot, label, zipPath, format: fmt, bytes, ok: true };
   } catch (e) {
@@ -355,12 +355,12 @@ async function renderRowTo(
   // No design-system record, for the reason bulkDims gives: a CSV batch shows none.
   const dims = { width: row.width, height: row.height, unit: row.unit ?? 'px', dpi: row.dpi ?? 300, madeWith: false };
   try {
-    const { runtime, manifest } = await mountTool(row.toolId, host, query);
+    const { runtime, manifest, reserved } = await mountTool(row.toolId, host, query);
     const avail = exportableFormats(manifest);
     if (!avail.includes(want)) throw new Error(`This tool does not offer ${want}. Choose one of: ${avail.join(', ')}.`);
     const fmt = want;
     const zipPath = `${relNoExt}.${fmt}`;
-    const bytes = await exportToFile(runtime, dom, manifest, fmt, join(stage, zipPath), dims);
+    const bytes = await exportToFile(runtime, dom, manifest, fmt, join(stage, zipPath), { ...dims, imprint: reserved.imprint });
     if (!existsSync(join(stage, zipPath))) throw new Error('render produced no file');
     return { slot: relNoExt, label: row.toolId, zipPath, format: fmt, bytes, ok: true };
   } catch (e) {

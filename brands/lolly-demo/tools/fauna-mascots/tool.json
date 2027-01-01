@@ -1,8 +1,8 @@
 {
   "id": "fauna-mascots",
   "name": "Fauna Mascots",
-  "description": "Pose a koala, quokka, wallaby, spotted quoll, black cat, cavoodle or Tako the octopus. Draw a vector sticker, loop an animation or turn the same animal in 3D, in your colours.",
-  "version": "1.3.0",
+  "description": "Pose a koala, quokka, wallaby, spotted quoll, black cat, cavoodle, Australian white ibis or Tako the octopus. Draw a vector sticker, loop an animation or turn the same animal in 3D, in your colours.",
+  "version": "1.4.0",
   "engineVersion": "^1.404.0",
   "status": "official",
   "category": "designer",
@@ -29,7 +29,10 @@
     "3d",
     "koality",
     "koalified",
-    "quoll-tea"
+    "quoll-tea",
+    "ibis",
+    "bin chicken",
+    "bird"
   ],
   "hooks": {
     "onInit": true,
@@ -72,13 +75,25 @@
   },
   "featured": {
     "order": 2,
-    "blurb": "Pose seven animals in 2D or 3D, from a quokka to Tako the octopus.",
+    "blurb": "Pose eight animals in 2D or 3D, from an Australian white ibis to Tako the octopus.",
     "variants": [
       {
         "label": "Koality assured",
         "values": {
           "prop": "lollipop",
           "accent": "stars",
+          "backdropStyle": "tint"
+        }
+      },
+      {
+        "label": "Ibis on air",
+        "values": {
+          "animal": "ibis",
+          "medium": "clay",
+          "pose": "presenting",
+          "wear": "headphones",
+          "accent": "music",
+          "orbit": 30,
           "backdropStyle": "tint"
         }
       },
@@ -197,6 +212,18 @@
             "octopus"
           ],
           "glyph": "M5.5 14.5C4.2 12.8 3.8 11.2 3.8 9.9a8.2 7.4 0 0 1 16.4 0c0 1.3-.4 2.9-1.7 4.6M5.5 14.5c.3 2.2-.6 3.7-2.5 3.9M9.4 15.6c.3 2.7-.8 4.5-2.7 4.9M14.6 15.6c-.3 2.7.8 4.5 2.7 4.9M18.5 14.5c-.3 2.2.6 3.7 2.5 3.9M9 9.8h.01M15 9.8h.01M10.5 12.2Q12 13.5 13.5 12.2"
+        },
+        {
+          "value": "ibis",
+          "label": "Australian white ibis",
+          "glyph": "M3 13C1 7 5 3 10 3c4 0 7 3 7 7 3 2 5 6 5 11-2-4-5-7-10-8-3 3-1 6 0 8-4-1-8-4-9-8ZM11 8h.01",
+          "aliases": [
+            "white ibis",
+            "australian white ibis",
+            "bin chicken",
+            "bin chicken ibis",
+            "bird"
+          ]
         }
       ]
     },
@@ -822,6 +849,35 @@
       ]
     },
     {
+      "id": "light",
+      "label": "Lighting",
+      "section": "3D camera",
+      "type": "select",
+      "display": "segmented",
+      "default": "studio",
+      "options": [
+        {
+          "value": "studio",
+          "label": "Studio"
+        },
+        {
+          "value": "soft",
+          "label": "Soft"
+        },
+        {
+          "value": "drama",
+          "label": "Dramatic",
+          "aliases": [
+            "dramatic",
+            "side light"
+          ]
+        }
+      ],
+      "showIf": {
+        "medium": "clay"
+      }
+    },
+    {
       "id": "orbit",
       "label": "Turn",
       "section": "3D camera",
@@ -1197,6 +1253,10 @@
         {
           "value": "tako",
           "label": "Let's tako about it!"
+        },
+        {
+          "value": "ibis",
+          "label": "Ibis you were here!"
         },
         {
           "value": "welcome",

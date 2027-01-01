@@ -31,6 +31,7 @@
     "./live-v1": "./src/live-v1.ts",
     "./slide-master-v1": "./src/slide-master-v1.ts",
     "./mock-host": "./src/mock-host.ts",
+    "./deterministic-test-host": "./src/deterministic-test-host.ts",
     "./schema/emoji-pack-v1.schema.json": "./schema/emoji-pack-v1.schema.json",
     "./schema/emoji-style-v1.schema.json": "./schema/emoji-style-v1.schema.json",
     "./file-v1": "./src/file-v1.ts",

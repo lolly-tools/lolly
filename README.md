@@ -71,6 +71,7 @@ Then open <http://localhost:5173> in a [browser with WebGPU](docs/supported-envi
 ## Go further
 
 - **Script it:** the [command line](docs/cli.md) and [links that fill in a tool](docs/url-mode.md)
+- **Work with an AI agent:** connect Claude Code with `claude mcp add --transport http lolly https://lolly.tools/api/mcp` (no account needed), or read the [MCP guide](docs/mcp.md) and [measured token benchmark](benchmarks/mcp-tokens.md)
 - **Work as a team:** the [organisation guide](docs/organisation.md) and [Lolly Work](https://github.com/lolly-tools/lolly-work), the optional server
 - **Build a tool:** the [authoring guide](docs/authoring-tools.md), the [architecture](docs/overview.md) and the [glossary](docs/glossary.md)
 

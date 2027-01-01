@@ -263,7 +263,9 @@ Lolly's `/openapi.json` describes the [render URLs](#hot-link-render-urls), whic
 From a checkout, `pnpm run mcp` starts the server over stdio, with no token.
 
 ::: details Fewer tools for a small model, and HTTP
-The local server has 45 tools. `LOLLY_MCP_PROFILE=core` gives 25, and `LOLLY_MCP_PROFILE=draft` gives one, `lolly_chat_edit`. The larger two sets include six `files_*` tools and nine for [an open document](/info/open-document-agents.html).
+The local server exposes 45 tools when both file and open-document bridges are active (30 base tools, 6 `files_*` tools and 9 for [an open document](/info/open-document-agents.html)). `LOLLY_MCP_PROFILE=core` limits the base set to 10 (giving 10 over HTTP without bridges, 19 on local stdio without `fileScope`, and 25 when both bridges are active). `LOLLY_MCP_PROFILE=draft` exposes one tool, `lolly_chat_edit`.
+
+Set `LOLLY_MCP_SCHEMAS=compact` to omit `outputSchema` from `tools/list` when a client has a tight context window (measured on live `TOOL_DEFS`: full 30 tools drop from `239,919 B` to `129,375 B`, core 10 tools from `77,939 B` to `50,783 B`). Clients that validate `structuredContent` against `outputSchema` should keep the default `full` mode.
 
 `pnpm run mcp:http` starts an HTTP server ([Run the server yourself](#run-the-server-yourself)).
 :::

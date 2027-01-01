@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 /**
- * Fauna Mascots: seven animals, drawn flat or sculpted in 3D from the same skeleton.
+ * Fauna Mascots: eight animals, drawn flat or sculpted in 3D from the same skeleton.
  *
  * These drive the tool the way a person or an agent does and read the drawing back.
  * tests/fauna-mascots-3d.test.ts looks at the sculptures.
@@ -50,6 +50,32 @@ test('every name an option answers to is unique within its menu', () => {
 test('the sidebar opens with what everybody changes, and the colourway follows', () => {
   assert.deepEqual(fields.slice(0, 5).map((f) => f.id), ['animal', 'pose', 'medium', 'expression', 'motion']);
   assert.equal((tool.manifest.render as { themeChoicesAfter?: string }).themeChoicesAfter, 'expression');
+});
+
+test('the ibis has a tapered breast, a long level bill and a hinged lower jaw', async () => {
+  const { Page, Rig, CAST, Figure, Sculpt } = kit;
+  const bird = { animal: 'ibis', pose: 'idle' };
+  const figure = (expression: string) => {
+    const st = Page.stateOf({ ...defaults, ...bird, expression });
+    const joints = Rig.solve(CAST.ibis, st);
+    const shapes = Figure.build(joints, '');
+    const bill = shapes.bill.map(({ p }: { p: number[][] }) => p.map((v) => Sculpt.into(joints.head, v)));
+    return { bill, body: shapes.torso[0].p };
+  };
+  const { bill: [jaw, top], body } = figure('friendly');
+  const { bill: [open] } = figure('joyful');
+  const root = top[0], middle = top[Math.floor(top.length / 2)], end = top.at(-1);
+  assert.ok(end[2] - root[2] > 2 * CAST.ibis.a, 'longer than the width of the head');
+  assert.ok(root[1] - middle[1] < 0.25 * (root[1] - end[1]), 'most of the curve comes after halfway');
+  assert.ok(open.at(-1)[1] < jaw.at(-1)[1] - 0.5);
+  assert.ok(Math.hypot(...open[0].map((v: number, i: number) => v - jaw[0][i])) < 0.001);
+  const width = Math.max(...body.map((p: number[]) => p[3]!));
+  assert.ok(width > CAST.ibis.a && body[0][3] < width / 4 && body.at(-1)[3] < width * 0.7);
+  const svg = await draw({ ...bird, motion: 'talk' });
+  const page = parse(svg);
+  for (const name of ['throat', 'plume', 'bill']) assert.ok(page.querySelector('g[id^="' + name + '-"] path'), name);
+  assert.ok(page.querySelector('g[id^="bill-"] animateTransform[type="rotate"]'));
+  assert.ok(checkLoop(svg, Number(defaults.loop), 'talking ibis') > 0);
 });
 
 test('a dancer raises an open hand, never a single finger', () => {

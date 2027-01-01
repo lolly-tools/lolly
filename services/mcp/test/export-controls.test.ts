@@ -88,6 +88,18 @@ test('the two default-on marks only ever write an opt-OUT', async () => {
   assert.equal(off.get('imprint'), '0', 'an explicit opt-out is recorded');
 });
 
+test('a tool that starts without the imprint is the reverse: its link carries the request for the mark', async () => {
+  // prompt-card is an on-device tool, so its exports start without the mark
+  // (engine/src/provenance-defaults.ts). A tool with render.imprint: false gets the
+  // same answer from the same rule.
+  const linked = async (args: Record<string, unknown>): Promise<string | null> => linkQuery(await callTool('lolly_build_url', {
+    toolId: 'prompt-card', inputs: { text: 'Hello' }, format: 'png', ...args,
+  })).get('imprint');
+  assert.equal(await linked({}), null);
+  assert.equal(await linked({ imprint: false }), null, 'the default writes nothing');
+  assert.equal(await linked({ imprint: true }), '1', 'an agent that asks for the mark keeps its request');
+});
+
 test('hdr rides the link as a presence flag, and junk dials fall back to the defaults', async () => {
   const q = linkQuery(await callTool('lolly_build_url', {
     toolId: 'qr-code', inputs: { url: 'https://lolly.tools' }, format: 'png',

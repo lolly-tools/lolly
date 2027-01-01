@@ -189,7 +189,8 @@ export interface ExportDefaults {
   nostage?: boolean;
   c2pa?: { on: boolean; days?: number | null };
   /** Pixel-watermark setting from ?imprint= - on by default (like c2pa) for
-   *  raster exports; false only for an explicit `imprint=0`/`off` link. */
+   *  raster exports; false for an explicit `imprint=0`/`off` link, or for a tool that
+   *  starts without the mark (render.imprint:false) when the link says nothing. */
   imprint?: boolean;
   /** Generator-metadata toggle from ?meta=off - strips the source-attribution field
    *  from formats with no C2PA container (EPS/DXF/EMF; EXR/Radiance via the primitive).
@@ -747,9 +748,12 @@ export function collectExportParams(exportScope: HTMLElement | null): string[] {
   const fullPageEl = exportScope?.querySelector<HTMLInputElement>('[data-action="full-page"]');
   if (fmtEl?.value === 'html' && fullPageEl?.checked) parts.push('nostage');
 
-  // Pixel watermark is ON by default, so only the explicit opt-out travels.
+  // Pixel watermark: only a choice that differs from the tool's own default travels.
+  // That is `imprint=0` for a tool that starts with the mark, and `imprint=1` for one
+  // that starts without (render.imprint:false, on the box as data-starts-off).
   const imprintEl = exportScope?.querySelector<HTMLInputElement>('[data-action="imprint"]');
-  if (imprintEl && !imprintEl.checked) parts.push('imprint=0');
+  const imprintStartsOn = !imprintEl?.hasAttribute('data-starts-off');
+  if (imprintEl && imprintEl.checked !== imprintStartsOn) parts.push(`imprint=${imprintEl.checked ? 1 : 0}`);
 
   // The design-system record (plans/319) is ON by default too: only leaving it out travels.
   const madeWithEl = exportScope?.querySelector<HTMLInputElement>('[data-action="madewith"]');

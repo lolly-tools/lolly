@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-// Fauna Mascots: seven animals, one rig, two mediums.
+// Fauna Mascots: eight animals, one rig, two mediums.
 //
 // A pose is a skeleton worked out in space (Rig), so the flat drawing and the 3D picture are the same animal
 // doing the same thing. Figure turns the skeleton into simple rounds and tubes. Flat, Draw and Things trace those
@@ -1472,6 +1472,14 @@ const Studio = (() => {
       warm: [1.06, 1, 0.9],
     },
   };
+  // Keep the key on the face and the rim behind the head, including in the live mesh.
+  LIGHTS.dramaRight = {
+    ...LIGHTS.drama,
+    key: [0.92, 0.5, 0.2],
+    filler: [-0.9, 0.15, 0.5],
+    behind: [-0.75, 0.55, -0.75],
+    strip: [-0.86, 0.35, -0.12],
+  };
   const PACE = 0.92;
   const FAR = 55; // a long lens: a little perspective, no distortion
 
@@ -1524,11 +1532,11 @@ const Studio = (() => {
       C = [cam.C[0] * cam.m, cam.C[1], cam.C[2]];
     const aim = (v) => unit([v[0] * R[0] + v[2] * F[0], v[1], v[0] * R[2] + v[2] * F[2]]);
     const K = aim(L.key),
-      fillL = aim([0.9, 0.15, 0.5]),
-      rimL = aim([0.75, 0.55, -0.75]);
+      fillL = aim(L.filler || [0.9, 0.15, 0.5]),
+      rimL = aim(L.behind || [0.75, 0.55, -0.75]);
     const ku = unit(Sculpt.cross([0, 1, 0], K)),
       kv = Sculpt.cross(K, ku),
-      ru = aim([0.86, 0.35, -0.12]);
+      ru = aim(L.strip || [0.86, 0.35, -0.12]);
     const O = [C[0] + D[0] * FAR, C[1] + D[1] * FAR, C[2] + D[2] * FAR];
     const { lo, hi } = g,
       id = new Int32Array(n).fill(-1),
@@ -2431,6 +2439,53 @@ const CREAM = '#fff3d9',
 // `feet`: `heel` is the radius of the heel and `back` how far it stands behind the ankle, `step` the instep (half width, half
 // height, half length, forward), each toe is [outwards, forwards, radius] and `ball` the big pad (outwards, forwards, half sizes).
 const CAST = {
+  ibis: {
+    name: 'Australian white ibis',
+    build: 'ibis',
+    bill: true,
+    air: [[3.6, -0.8], [3.4, 1.6]],
+    hat: 1.58,
+    fur: '#fffaf1',
+    dark: '#3c485d',
+    line: '#161929',
+    shade: '#cfdae1',
+    light: '#ffffff',
+    belly: '#fffef6',
+    bellyShade: '#e4e5e1',
+    crown: { fur: '#313449', shade: '#202237', light: '#555c74', dark: '#171b30' },
+    pale: '#eee9de',
+    paw: '#e88a7d',
+    primary: '#34374e',
+    pad: '#bc5a54',
+    hip: 4.78, rp: 2.23, rb: 2.12, rc: 1.29, rn: 0.61,
+    spine: 1.94, neck: 2.62, up: 1.73, sw: 1.34, sh: -0.23, hw: 0.87,
+    arm: { u: 1.9, f: 1.63, r: [0.91, 0.95, 0.54] },
+    hand: 0.92,
+    leg: { t: 2.06, s: 2.56, r: [0.71, 0.25, 0.22] },
+    foot: { l: 2.02, w: 0.78, h: 0.3 },
+    a: 2.06, b: 1.89, c: 1.81, chinY: -1.69,
+    skull: [
+      [0, 0.11, 0, 2.02, 1.83, 1.71],
+      [-0.83, -0.4, 0.18, 1.16, 1.09, 1.18],
+      [0.83, -0.4, 0.18, 1.16, 1.09, 1.18],
+      [0, -0.86, 0.66, 1.13, 0.82, 1.07],
+    ],
+    ears: { kind: 'none', x: 1.92, y: 0, z: 0 },
+    eye: { x: 0.98, y: 0.16, r: 0.63, iris: '#b65b3f', lid: '#42455b' },
+    brow: 0.82,
+    nose: { y: -0.32, w: 0.45, h: 0.35, d: 0.4, kind: 'none' },
+    mouth: { y: -0.94, w: 0.36 },
+    blush: { x: 1.39, y: -0.59, c: '#de8479' },
+    marks: (M) => M.both('cheek', '#454b62', [
+      [0.26, -0.21], [0.79, 0.18], [1.67, 0.02], [1.89, -0.45],
+      [1.29, -1.08], [0.59, -0.93],
+    ]),
+    feet: {
+      heel: 0.27, back: 0.22, sock: 1.77, step: [0.38, 0.29, 0.46, 0.12],
+      toes: [[0.74, 1.17, 0.18, 0.13], [0, 1.8, 0.19, 0.17], [-0.71, 1.23, 0.18, 0.13]],
+      ball: [0, 0.16, 0.3, 0.24],
+    },
+  },
   koala: {
     name: 'Koala',
     build: 'koala',
@@ -3238,6 +3293,13 @@ const Rig = (() => {
   // Arms. `to` is measured from the shoulder in arm lengths: outwards, up, forwards. `at` names a place on
   // the animal instead, with a nudge in units. `up` is the way the hand points and `palm` the way it faces.
   const ARM = {
+    tucked: {
+      to: [0.04, -0.32, -0.89],
+      pole: [0.94, -0.6, 0.1],
+      up: [-0.38, -0.15, -1],
+      palm: [-1, 0.05, 0.1],
+      hand: 'paw',
+    },
     rest: {
       to: [0.3, -0.62, 0.44],
       pole: [1, -0.1, -0.4],
@@ -4217,6 +4279,14 @@ const Rig = (() => {
     ],
   };
   const OWN = {
+    // Lift the bill clear of the offered wing and leave the phone in sight.
+    ibis: {
+      idle: { a: ['tucked', 'tucked'], pel: [3, 23, 0], spine: [-6, -12, 0], head: [1, 0, 4] },
+      presenting: { spine: [3, -4, 0], head: [7, -14, 6] },
+      selfie: { head: [-4, -6, 7] },
+      phone: { head: [-7, 2, -5] },
+      waving: { head: [-6, -4, 4] },
+    },
     wallaby: {
       jumping: TUCK,
       sneaking: PROWL,
@@ -4352,11 +4422,11 @@ const Rig = (() => {
     const turned = frame(J.pelvis, 0, 0, 0, bend[0], bend[1], bend[2]),
       p0 = at(J.pelvis, 0, 0, 0),
       p1 = add(p0, dir(J.pelvis, 0, 1, 0), sp.spine * 0.5),
-      p2 = add(p1, dir(turned, 0, 1, 0), sp.spine * 0.5);
+      p2 = add(p1, dir(turned, 0, 1, sp.bill ? 0.78 : 0), sp.spine * 0.5);
     J.chest = [...turned.slice(0, 9), ...p2];
     J.back = [p0, p1, p2];
     J.sway = sway;
-    const nape = at(J.chest, 0, sp.neck + (P.raise ? -P.raise : 0), 0.12),
+    const nape = at(J.chest, 0, sp.neck + (P.raise ? -P.raise : 0), sp.bill ? 0.91 : 0.12),
       held = P.head || [0, 0, 0],
       // A face that is not the pose's own brings its own way of holding the head.
       bent = (st.face !== P.face && st.mood?.head) || [0, 0, 0],
@@ -4381,7 +4451,8 @@ const Rig = (() => {
       0,
       0,
       -tilt,
-      keep(h[0], st.headTurn || 0, 26),
+      // A slight three-quarter turn shows the arc of a long bill even head on.
+      keep(h[0] + (sp.bill ? (held[0] < -2 ? -14 : 14) : 0), st.headTurn || 0, sp.bill ? 34 : 26),
       keep(h[1], st.headNod || 0, 16)
     );
     const lift = unit(add(dir(skull, 0, 1, 0), dir(J.chest, 0, 1, 0), 0.7));
@@ -5454,6 +5525,17 @@ const Figure = (() => {
           { k: 0.16 }
         ),
       three = [1, 0, -1];
+    // The three outer flight feathers fan out for an open wing, fold for a resting one.
+    if (sp.bill && (kind === 'open' || kind === 'paw')) {
+      const fan = kind === 'open' ? 0.64 : 0.39;
+      return [
+        palm(0, 0.34, 0, [0.55, 0.57, 0.32]),
+        ...three.map((j) => digit(q([
+          [j * 0.23, 0.28, 0, 0.31], [j * fan * 0.83, 0.9, 0, 0.26],
+          [j * fan, 1.64 - Math.abs(j) * 0.32, -0.12, 0.13],
+        ]))),
+      ];
+    }
     if (kind === 'open') {
       return [
         palm(0, 0.44, 0, [0.52, 0.5, 0.28]),
@@ -5925,6 +6007,7 @@ const Figure = (() => {
   /** The bare skin under a foot, in the foot's own frame: [x, z, half width, half length]. The first is the big pad. */
   function soles(sp, d) {
     const { ball, toes } = sp.feet;
+    if (sp.bill) return [];
     return [
       [d * ball[0], ball[1], ball[2], ball[3]],
       ...toes.map(([x, z, r]) => [d * x, z + r * 0.12, r * 0.56, r * 0.62]),
@@ -6406,15 +6489,37 @@ const Figure = (() => {
     out.torso = [
       T(
         [
+          // The ibis has a long taper behind a rounded breast.
+          ...(sp.bill ? on(J.pelvis, [
+            [0, 0.32, -3.83, 0.21], [0, 0.49, -2.78, 1.04], [0, 0.36, -1.62, 1.75],
+          ]) : []),
           [...p0, sp.rp],
           [...p1, sp.rb],
           [...p2, sp.rc],
-          [...collar, sp.rn],
+          ...(sp.bill ? [] : [[...collar, sp.rn]]),
         ],
         'body',
         { k: 0, curl: sp.curl }
       ),
     ];
+    if (sp.bill) {
+      // A slim black neck joins the moving head to the white breast.
+      out.throat = T([
+        [...p2, 0.92],
+        [...at(J.chest, 0, 1.16, 0.57), 0.75],
+        [...at(J.chest, 0, 2.01, 0.3), sp.rn],
+        [...J.nape, sp.rn],
+        [...J.head.slice(9), 0.86],
+      ], 'throat', { k: 0 });
+      // Fan the trailing feathers slightly. Lift them clear of the ground when sitting.
+      const lift = J.P.sit ? 0.8 : 0;
+      out.plume = [-1, 0, 1].map((d) => T(on(J.pelvis, [
+        [d * 0.42, 0.52, -2.32, 0.69],
+        [d * 0.61, lift * 0.4 + 0.51, -3.31, 0.49],
+        [d * 0.77, lift + 0.05, -4.12, 0.32],
+        [d * 0.84, lift - 0.44 + Math.abs(d) * 0.28, -4.52 + Math.abs(d) * 0.24, 0.13],
+      ]), 'plume', { k: 0.1, k1: 0.05 }));
+    }
     if (sp.curl)
       for (const [x, y, z, s] of [
         [-0.55, -0.35, 1.45, 0.62],
@@ -6547,6 +6652,25 @@ const Figure = (() => {
         [1.0, 1.7, -1.2, 1.0],
       ])
         out.locks.push(E(frame(J.head, x, y, z), [s, s * 0.9, s * 0.92], 'fur', { k: 0.14 }));
+    }
+    // The upper and lower bill share the same taper in both media. The lower
+    // half opens about the hinge when the pose calls for an open mouth.
+    if (sp.bill) {
+      const mouth = Draw.mouthOf(sp, J.st.mouth);
+      const gape = J.st.hush || !mouth.open ? 0 : /laugh|roar|yawn/.test(J.st.mouth) ? 0.19 : 0.1;
+      // The shaft runs forward almost level before the last third sweeps down.
+      const arc = (lower) => {
+        const angle = lower ? gape : 0, c = Math.cos(angle), s = Math.sin(angle);
+        const points = Array.from({ length: 15 }, (_, i) => {
+          const t = i / 14, r = 0.105 + 0.34 * (1 - t) ** 1.45;
+          const reach = (lower ? 5.15 : 5.24) * t * (1.22 - 0.22 * t);
+          const hinge = lower ? 1.03 * 0.445 : 0;
+          const drop = 0.08 * t + 2.16 * t ** 2.85 + (lower ? 1.03 * r - hinge : 0);
+          return [0, -0.3 - hinge - drop * c - reach * s, 1.53 + reach * c - drop * s, lower ? 0.79 * r : r];
+        });
+        return T(on(J.head, points), 'bill', { k: 0, k1: 0 });
+      };
+      out.bill = [arc(true), arc(false)];
     }
     out.ears = sp.ears.kind === 'none' ? [] : [-1, 1].map((d) => ({ d, ...ear(sp, J, d) }));
     return out;
@@ -9022,12 +9146,11 @@ const Motion = (() => {
         ]).map(([t, v]) => [t, 0, (i % 2 ? 7 : -9) * e * v])
       );
     // A mouth that talks opens and closes unevenly, so it never looks like a machine.
-    const chatter = (list) =>
-      run(
-        'scale',
-        D,
-        beats(per(0.9), list).map(([t, v]) => [t, 1, 1 - v])
-      );
+    const chatter = (list) => {
+      const track = beats(per(0.9), list);
+      m.hinge = (p, angle) => run('rotate', D, about(p, track.map(([t, v]) => [t, angle * v])));
+      return run('scale', D, track.map(([t, v]) => [t, 1, 1 - v]));
+    };
     m.tail = (p) => run('rotate', D, about(p, swing(per(2.4), 6 * e)));
     // An ear flicks now and then, and a cape is never quite still.
     m.ears = [
@@ -9832,7 +9955,7 @@ const Draw = (() => {
    * and a snout swings further out than the rest of a turned head, or a long face would slide about like a mask.
    */
   function headOf(sp, J, st) {
-    const M = st.hush ? {} : said(sp, st),
+    const M = st.hush || sp.bill ? {} : said(sp, st),
       [, jy, jz, ja, jb, jc] = sp.skull[sp.skull.length - 1],
       far = Math.abs(J.head[6]) * (sp.snout || 0),
       w = sp.mouth.w / 33,
@@ -10051,6 +10174,7 @@ const Draw = (() => {
       F = Figure.build(J, st.prop !== 'none' ? st.prop : ''),
       C = colours(sp, 'fur', dark),
       PAW = colours(sp, 'paw', dark),
+      TIP = sp.primary ? colours({ ...sp, paw: sp.primary }, 'paw', dark) : PAW,
       // An animal that hops moves both hind legs together.
       m =
         J.P.hop && st.motion.leg
@@ -10146,6 +10270,10 @@ const Draw = (() => {
 
     // ── tail ──
     let tailArt = '';
+    if (F.plume) {
+      const dark = (list) => solid(keep(group(list.map(dist2), 3)), sp.crown, { light: [6, 10] }).art;
+      tailArt = layer('plume', st.tag, dark(F.plume)) + layer('throat', st.tag, dark([F.throat]));
+    }
     if (F.tail) {
       const t = keep(group([{ ...F.tail, root: 0 }]));
       tailArt = solid(t, C, { light: [6, 10] }).art;
@@ -10170,19 +10298,20 @@ const Draw = (() => {
       legArt = ['', ''],
       // How far up a leg from its foot, for fur that darkens towards the foot.
       ends = (leg) => [-sp.feet.back, sp.feet.toes[1][1]].map((z) => see(at(leg.foot, 0, 0, z))),
+      sock = sp.feet?.sock ?? sp.feet?.step[0],
       boot = (leg) => {
         const [h, t] = ends(leg),
           v = [t[0] - h[0], t[1] - h[1]],
           l = v[0] * v[0] + v[1] * v[1] || 1;
         return (x, y) => {
           const k = clampT(((x - h[0]) * v[0] + (y - h[1]) * v[1]) / l);
-          return Math.hypot(x - h[0] - v[0] * k, y - h[1] - v[1] * k) / S - sp.feet.step[0];
+          return Math.hypot(x - h[0] - v[0] * k, y - h[1] - v[1] * k) / S - sock;
         };
       },
       boots = (g, leg) =>
         sp.paw
-          ? stain(g, boot(leg), 0.8, sp.paw, 0.38, ends(leg), sp.feet.step[0] + 0.12) +
-            stain(g, boot(leg), 0.42, sp.paw, 1, ends(leg), sp.feet.step[0] + 0.12)
+          ? stain(g, boot(leg), 0.8, sp.paw, 0.38, ends(leg), sock + 0.12) +
+            stain(g, boot(leg), 0.42, sp.paw, 1, ends(leg), sock + 0.12)
           : '',
       legBack = ['', ''];
     F.legs.forEach((leg) => {
@@ -10334,7 +10463,7 @@ const Draw = (() => {
               },
         }
       ).art;
-      if (toCam([-f[3], -f[4], -f[5]]) > 0.3) {
+      if (!sp.bill && toCam([-f[3], -f[4], -f[5]]) > 0.3) {
         // The sole faces us: show the pads.
         const flat = [
           ...f.slice(0, 3),
@@ -10691,7 +10820,7 @@ const Draw = (() => {
     const locks = [...F.locks.filter((q) => !q.cheek && (q.lock || sp.curl)), ...whiskery()],
       headG = keep(group([...F.skull, ...locks].map(dist2), 16)),
       skullG = group(F.skull.map(dist2), 16),
-      HS = solid(headG, C, {
+      HS = solid(headG, sp.crown || C, {
         light: [12, 18],
         lit:
           !sp.curl && locks.length
@@ -10867,7 +10996,29 @@ const Draw = (() => {
           )
         )
       );
-    headArt += layer(
+    if (F.bill) {
+      const [jaw, bill] = F.bill.map((shape) => keep(group([dist2(shape)], 0)));
+      const beak = { ...sp.crown, fur: '#25273a', shade: '#12172b', dark: '#111326' };
+      const ridge = F.bill[1].p.slice(1, -2).map(([x, y, z, r]) => see([x, y + r * 0.47, z]));
+      const pt = ([x, y]) => n1(x) + ' ' + n1(y);
+      let stroke = 'M' + pt(ridge[0]);
+      for (let i = 1; i < ridge.length - 1; i++) {
+        const [x, y] = ridge[i], [u, v] = ridge[i + 1];
+        stroke += 'Q' + pt([x, y]) + ' ' + pt([(x + u) / 2, (y + v) / 2]);
+      }
+      // Rotate the lower mandible about its root, keeping the bill rigid while talking.
+      const pivot = see(F.bill[0].p[0]);
+      const angle = (shape) => {
+        const tip = see(shape.p[shape.p.length - 1]);
+        return Math.atan2(tip[1] - pivot[1], tip[0] - pivot[0]);
+      };
+      const delta = angle(F.bill[1]) - angle(F.bill[0]);
+      const hinge = !st.hush && m.hinge && m.hinge(pivot, Math.sin(delta) * 180 / Math.PI);
+      const lower = solid(jaw, { ...beak, fur: '#b55254' }, { light: [4, 6] }).art;
+      headArt += layer('bill', st.tag,
+        moved(hinge, lower) +
+        solid(bill, beak, { light: [4, 7], edge: 3 }).art + L('#686b81', 3.2, stroke));
+    } else headArt += layer(
       'mouth',
       st.tag,
       within(Flat.lay(face.lay(0, sp.mouth.y, 0.35), mouthArt(sp, st, cc, m)))
@@ -11320,7 +11471,7 @@ const Draw = (() => {
             h = group(mitt),
             // Only the end of the arm is dark, so only that is looked at.
             end = crop(q.box, m[0], m[1], (1.9 * s + 1.4) * S);
-          art += stain({ box: end, at: q.at }, up, 0.78, sp.paw, 0.38, [m], 0.85 * s + 0.12);
+          art += stain({ box: end, at: q.at }, up, 0.78, sp.primary || sp.paw, 0.38, [m], 0.85 * s + 0.12);
           art += solid(
             {
               box: end,
@@ -11330,7 +11481,7 @@ const Draw = (() => {
                 return a2 <= u ? a2 : Math.min(a2, Math.max(q.at(x, y, e2, lit), u));
               },
             },
-            PAW,
+            TIP,
             { edge: 0, light: [5, 8] }
           ).art;
         }
@@ -11348,6 +11499,7 @@ const Draw = (() => {
       let marked = null;
       const marks = () => {
         let art = '';
+        if (sp.bill && (a.kind === 'open' || a.kind === 'paw')) return '';
         if (sp.tako) return cups(F.arms[i].cups, group([limb, ...hand], 9));
         const facing = toCam([f[6], f[7], f[8]]);
         if (a.kind === 'open' && facing > 0.35) {
@@ -11367,7 +11519,7 @@ const Draw = (() => {
         }
         // What closes round a thing is drawn over the thing, further on.
         if (gripped || a.kind === 'clasp') return art;
-        return digits(hand, PAW, PAW.line);
+        return digits(hand, TIP, TIP.line);
       };
       const onHand = sp.spots && group(hand),
         // No spot falls on the hand.
@@ -11424,7 +11576,7 @@ const Draw = (() => {
             : st.prop === 'phone'
               ? draw2([part(beads, 1)], true, false, undefined, false, 1.3 * s) + spotsOn(0.4, 1)
               : '') +
-          (sp.tako ? '' : digits(hand, PAW, PAW.line, true))
+          (sp.tako ? '' : digits(hand, TIP, TIP.line, true))
         );
       };
       // The forearm is drawn a second time only where it passes in front of the face.
@@ -11525,7 +11677,7 @@ const Draw = (() => {
       if (sp.tako) both += F.arms.map((a) => (a.hand[0].front ? wraps(a.hand[0]) : '')).join('');
       else
         both += F.arms
-          .map((a) => (a.kind === 'clasp' ? digits(a.hand, PAW, PAW.line, true) : ''))
+          .map((a) => (a.kind === 'clasp' ? digits(a.hand, TIP, TIP.line, true) : ''))
           .join('');
     }
 
@@ -11947,7 +12099,7 @@ const Clay = (() => {
       );
     // A dark foot runs softly up the leg and fades out where it meets the body. Both are painted from the one measure.
     let sock = null;
-    const pawC = lin(sp.paw || sp.fur);
+    const pawC = lin(sp.paw || sp.fur), tipC = sp.primary ? lin(sp.primary) : pawC;
     const furBody = mat(sp.fur, {
       ...FUR,
       paint(x, y, z, nx, ny, nz, mt, foot) {
@@ -11983,7 +12135,7 @@ const Clay = (() => {
           if (warm) redden(x, y, z, mt);
           tint(
             mt,
-            pawC,
+            tipC,
             1 -
               Math.min(
                 step01(0.1, 0.95, (x - o[0]) * v[0] + (y - o[1]) * v[1] + (z - o[2]) * v[2]),
@@ -12199,7 +12351,7 @@ const Clay = (() => {
         // An octopus has no feet, and no legs to put them on.
         tread = sp.feet || { back: 0, step: [0, 0], toes: [0, [0, 0]] },
         long = tread.toes[1][1] + tread.back,
-        wide = tread.step[0] * 1.35,
+        wide = tread.sock ?? tread.step[0] * 1.35,
         feet = F.legs.map((g) => ({
           heel: at(g.foot, 0, 0, -tread.back),
           way: dir(g.foot, 0, 0, long),
@@ -12275,7 +12427,7 @@ const Clay = (() => {
           );
         if (laid) apart.push([a, s]);
         else for (const e of a.hand) put(e, s);
-        if (sp.tako) return;
+        if (sp.tako || sp.bill) return;
         const f = J0.hand,
           h = sp.hand;
         // A soft pad in the palm and a bean on the end of every finger and the thumb.
@@ -12296,6 +12448,11 @@ const Clay = (() => {
           }
         }
       });
+      if (F.plume) {
+        const dark = mat(sp.crown.fur, FUR);
+        put(F.throat, dark, 0.1);
+        for (const feather of F.plume) put(feather, dark);
+      }
       if (F.tail) {
         const dark = sp.paw && lin(sp.dark),
           end = J.tail[J.tail.length - 1],
@@ -12353,13 +12510,13 @@ const Clay = (() => {
         strong = sp.tako ? 0.9 : 0.62 + 0.33 * (st.mood.blush || 0),
         // On a coat of any colour the blush needs a clean edge, or it turns to mud.
         [b0, b1] = sp.tako ? [0.58, 1.04] : [0.35, 1.05];
-      const open = !st.hush && Draw.mouthOf(sp, st.mouth).open,
+      const open = !sp.bill && !st.hush && Draw.mouthOf(sp, st.mouth).open,
         [, jy, jz, , jb, jk] = sp.skull[sp.skull.length - 1],
         deep = open ? (Math.max(...flatten(open).map((q) => q[1])) * sp.mouth.w * 0.9) / 33 : 0,
         dropped = open && !sp.tako && sp.mouth.y - deep < jy - jb + 0.2,
         // A muzzle patch stretches with the jaw, or a yawn would show a chin of another colour.
         give = dropped ? Math.min(1, (sp.mouth.y - jy + jb) / (deep * 1.24)) : 1;
-      const skinHead = mat(sp.fur, {
+      const skinHead = mat(sp.crown?.fur || sp.fur, {
         ...FUR,
         paint(x, y, z, nx, ny, nz, mt, foot) {
           const q = into(H, [x, y, z]);
@@ -12483,7 +12640,14 @@ const Clay = (() => {
       }
       for (const e of eyes) socket(e, skinHead);
       // The mouth is carved from the last solid made.
-      mouth();
+      if (F.bill) {
+        const jaw = mat('#3b2635', { soft: 0.42, spec: 0.56 });
+        const horn = mat('#222437', { soft: 0.32, spec: 0.85, fill: 0.06 });
+        for (const [i, arc] of F.bill.entries()) {
+          m.solid(0.14);
+          put(arc, i ? horn : jaw);
+        }
+      } else mouth();
       if (sp.ears.kind === 'drop') ears(skinHead);
       nose();
       eyes.forEach(eyeball);
@@ -12815,7 +12979,7 @@ const Clay = (() => {
       // Its middle lies deep, where the way out is the same on all sides, so the skin runs over without a ripple.
       grow(frame(lens, 0, 0, -0.6), skinHead, [r * 1.15, r * 1.1, top + 0.6], { k: 0.4 });
       const crease = mat(
-          sp.whiskers ? '#c9cde6' : sp.spots ? '#f4c39c' : sp.tako ? sp.pale || sp.line : sp.dark,
+          sp.whiskers ? '#c9cde6' : sp.spots ? '#f4c39c' : sp.tako || sp.bill ? sp.pale || sp.line : sp.dark,
           { soft: 0.9, spec: 0.05, fill: sp.whiskers ? 0.4 : sp.spots ? 0.22 : 0 }
         ),
         // Finer where it turns away, or the line would bite a notch out of the profile.
@@ -12907,9 +13071,13 @@ const Clay = (() => {
           near[1] - st.gaze[1] * 0.3,
           special ? 0.14 : most
         ),
+        // Reflect the key light in both eyes, with a larger, softer catchlight for the broad source.
+        source = Studio.LIGHTS[st.light] || Studio.LIGHTS.studio,
         shine = [
-          [-0.27, 0.3, 0.2],
-          [0.25, -0.24, 0.09],
+          source === Studio.LIGHTS.studio
+            ? [-0.27, 0.3, 0.2]
+            : [source.key[0] * 0.46, source.key[1] * 0.39, 0.16 + source.sky * 0.08],
+          [source.filler ? -0.25 : 0.25, -0.24, 0.09],
         ].map(([x, y, q]) => [
           ...held(
             px * 0.9 + x * dot(cR, Lx) + y * dot(cU, Lx),
@@ -12994,7 +13162,7 @@ const Clay = (() => {
       const mask = sheetOf(sp)
         .filter((e) => e.v && readSheet(e.v, sp.eye.x, sp.eye.y + sp.eye.r * 0.6) < 0)
         .pop();
-      return mask ? (sp.spots ? '#94492f' : mask.col) : sp.fur;
+      return mask ? (sp.spots ? '#94492f' : mask.col) : sp.crown?.fur || sp.fur;
     }
     /** One brow, as points along its line in the head's own space. */
     function browLine(i) {
@@ -14686,6 +14854,7 @@ const Page = (() => {
       headTurn: num(v.headTurn, 0) * (flat ? 0.68 : 1),
       headNod: num(v.headNod, 0) * (flat ? 0.75 : 1),
       flat,
+      ...(!flat && { light: v.light === 'soft' || v.light === 'drama' ? v.light : 'studio' }),
       nearAngle: num(v.armNearAngle, 0),
       farAngle: num(v.armFarAngle, 0),
       tail: num(v.tail, 0),
@@ -15222,7 +15391,7 @@ const Page = (() => {
     };
   }
   function paws(sp, st, F, dark, { ledge: y, grip }) {
-    const C = Draw.colours(sp, sp.paw ? 'paw' : 'fur', dark),
+    const C = Draw.colours(sp.primary ? { ...sp, paw: sp.primary } : sp, sp.paw ? 'paw' : 'fur', dark),
       s = (sp.hand || 0.9) * S,
       w = s * 0.4;
     return [-1, 1]
@@ -17216,7 +17385,11 @@ const Stage = (() => {
     if (kept) return kept;
     const from = eyeOn(st, ...HOME, [0, 6, 0]),
       J = Page.solve(sp, st, see(from)),
-      { m, F } = Clay.build(J, { ...st, cam: from }, q.c),
+      // Choose once in the home view so the lamps never swap sides during a turn.
+      nose = from.see(at(J.head, 0, 0, 1)),
+      facesRight = (nose[0] - from.see(J.head.slice(9))[0]) * from.m > 0,
+      light = st.light === 'drama' && facesRight ? 'dramaRight' : st.light,
+      { m, F } = Clay.build(J, { ...st, light, cam: from }, q.c),
       g = Sculpt.compile(m),
       pivot =
         st.framing === 'full' ? [0, 1, 2].map((i) => (g.lo[i] + g.hi[i]) / 2) : J.head.slice(9),
@@ -17237,7 +17410,7 @@ const Stage = (() => {
         },
       };
     if (st.shadow) fig.box = Page.join(fig.box, boxed(Studio.under(m, cam)));
-    const made = { J, pivot, fig };
+    const made = { J, pivot, fig, light };
     if (key) homes.set(key, made);
     if (homes.size > 4) homes.delete(homes.keys().next().value);
     return made;
@@ -17258,16 +17431,16 @@ const Stage = (() => {
   /** Everything about a picture except its pixels. */
   function scene(sp, st, q) {
     const { W, H, c } = q,
-      { J, pivot, fig } = home(sp, st, q),
+      { J, pivot, fig, light } = home(sp, st, q),
       cam = eyeOn(st, st.orbit, st.elevation, pivot),
-      { m, mats, F, eyes, ink } = Clay.build(J, { ...st, cam }, c);
+      { m, mats, F, eyes, ink } = Clay.build(J, { ...st, light, cam }, c);
     if (st.framing === 'peek' && st.edge.some(Boolean)) {
       // Fingers over the edge of the picture, on a board that faces the viewer.
       const y = (MID - fig.ledge) / S,
         s = sp.hand || 0.9,
         w = s * 0.4,
         board = [...cam.R, ...cam.U, ...cam.D, ...J.head.slice(9)],
-        n = mats.push({ c: Studio.lin(sp.paw || sp.fur), soft: 0.55, spec: 0.6, skin: 1 }) - 1,
+        n = mats.push({ c: Studio.lin(sp.primary || sp.paw || sp.fur), soft: 0.55, spec: 0.6, skin: 1 }) - 1,
         near = sp.c + 0.7;
       [-1, 1].forEach((d, i) => {
         if (!st.edge[i]) return;
@@ -17340,6 +17513,7 @@ const Stage = (() => {
         m,
         mats,
         cam,
+        light,
         lay,
         win,
         whole,
@@ -17508,10 +17682,10 @@ const Stage = (() => {
   };
   /** The figure in its own view with nothing on it that depends on where it is seen from. */
   function figure(sp, st, q) {
-    const { J, pivot } = home(sp, st, q),
+    const { J, pivot, light } = home(sp, st, q),
       cam = eyeOn(st, ...HOME, pivot),
-      { m, mats, parts } = Clay.build(J, { ...st, cam, whole: true }, q.c);
-    return { g: Sculpt.compile(m), m, mats, cam, parts };
+      { m, mats, parts } = Clay.build(J, { ...st, light, cam, whole: true }, q.c);
+    return { g: Sculpt.compile(m), m, mats, cam, parts, light };
   }
   /** Triangles as text, which is all a tool can hand its page: a line of JSON, then a line for each list of numbers. */
   function packed(t, key) {
@@ -17729,7 +17903,7 @@ function model(q, sp, st, told) {
     for (const fine of [false, true]) {
       const t = await Mesh.of(scene, alive, {
         shadow: st.shadow,
-        light: 'studio',
+        light: scene.light,
         ink: '#1b2036',
         fine,
       });
@@ -17798,7 +17972,7 @@ async function shoot(now, q, sp, st, waits, limit, hands) {
     paint = (times, more) =>
       Studio.render(scene.g, scene.m, scene.mats, scene.cam, scene.win, times * scene.one, {
         shadow: st.shadow,
-        light: 'studio',
+        light: scene.light,
         ink: '#1b2036',
         whole: scene.whole,
         ...more,
@@ -17913,6 +18087,7 @@ const NAMES = {
   cat: 'Black cat',
   cavoodle: 'Cavoodle',
   tako: 'Tako',
+  ibis: 'Australian white ibis',
 };
 const LINES = {
   koality: 'Koality assured!',
@@ -17924,6 +18099,7 @@ const LINES = {
   purrfect: 'Purrfect!',
   oodles: 'Oodles of love!',
   tako: "Let's tako about it!",
+  ibis: 'Ibis you were here!',
   welcome: 'Welcome aboard!',
   thanks: 'Thank you!',
 };

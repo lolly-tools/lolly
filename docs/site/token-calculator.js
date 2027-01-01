@@ -6,13 +6,13 @@
  */
 
 export const BENCHMARK_SETUP = Object.freeze({
-  fullToolsList: 82210,
-  skillCore: 6707,
-  minimalRenderLoop: 7349,
-  deckComposePair: 11018,
-  deckRebrandPair: 13770,
-  cardSkill: 695,
-  chartSkill: 2025,
+  fullToolsList: 83703,
+  skillCore: 6711,
+  minimalRenderLoop: 7642,
+  deckComposePair: 11040,
+  deckRebrandPair: 13792,
+  cardSkill: 732,
+  chartSkill: 506,
 });
 
 export const ASSET_PROFILES = Object.freeze({

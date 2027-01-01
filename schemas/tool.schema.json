@@ -478,6 +478,11 @@
           "default": true,
           "description": "Whether the Content Credentials (C2PA) toggle is pre-checked in the export panel. Default TRUE - every tool stamps a signed provenance manifest by default (for the C2PA-capable formats it exports). Set FALSE to opt a tool out. Ignored (forced off) for privacy:'on-device' tools, which must never embed provenance into a user's own file. A ?c2pa= link/save value overrides this per export."
         },
+        "imprint": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether the Lolly Imprint toggle (the invisible pixel watermark) is pre-checked in the export panel. Default TRUE - exports carry the mark in every format with pixels to hold one. Set FALSE to start this tool's exports without the mark on every surface: the app, links, the CLI, the terminal app and the MCP server. Content Credentials are separate and keep their own default (c2pa). Ignored (forced off) wherever c2pa is off by default: a tool with c2pa:false and a privacy:'on-device' tool. A ?imprint= link value, the CLI's --imprint and the ticked box override this per export."
+        },
         "liveMaxEdge": {
           "type": "integer",
           "minimum": 1,
@@ -1751,6 +1756,18 @@
             "accept": {
               "type": "string",
               "description": "Override the file-input accept filter (default covers csv/json/txt/md/xlsx)."
+            },
+            "tableView": {
+              "type": "boolean",
+              "description": "Offer a Table / Text mode switcher on a delimited longtext input while keeping the stored value as plain text."
+            },
+            "defaultView": {
+              "type": "string",
+              "enum": [
+                "table",
+                "text"
+              ],
+              "description": "Initial view when tableView is true. Defaults to \"table\"."
             }
           }
         },

@@ -31,7 +31,7 @@ const CALM = { now: () => 0 };
 /** The hooks and the drawing code inside them, as a fresh copy with nothing remembered. `page` is null in isolation. */
 export const open = (host: unknown = {}, clock: unknown = CALM, stream: unknown = CompressionStream, page: unknown = {}): any =>
   new Function('host', 'performance', 'CompressionStream', 'document', `${source}
-return { onInit, onInput, CAST, Rig, MOOD, Things, Marks, Motion, Draw, Page, Stage, Sculpt, Studio };`)(host, clock, stream, page ?? undefined);
+return { onInit, onInput, CAST, Rig, Figure, MOOD, Things, Marks, Motion, Draw, Page, Stage, Sculpt, Studio };`)(host, clock, stream, page ?? undefined);
 export const kit = open();
 export const model = (v: Values): unknown[] => fields.map((f) => ({ id: f.id, value: v[f.id] ?? f.default }));
 export const SMALL = { width: 200, height: 200 };

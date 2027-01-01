@@ -38,6 +38,7 @@
  *
  * Pure until the player at the end, the only part that touches an audio context.
  */
+import { sampleBank } from './lofi-sample-bank.ts';
 import { readWave, WAVE_SWELL } from '../../../../engine/src/lofi-waves-notes.ts';
 import { bedLoop, Biquad, mix, seamless, seeded, swellGain, type Stereo } from './lofi-nature.ts';
 import { sheOaks } from './lofi-sheoaks.ts';
@@ -339,13 +340,11 @@ export const SHORE_LOOP = 20;
 const SHORE_RATE = 0.5;
 
 /** The waves rendered so far, per context: a tune's are kept while it plays, then dropped. */
-const MADE = new WeakMap<BaseAudioContext, Map<string, AudioBuffer>>();
+const MADE = sampleBank(24, 48);
 function made(ctx: BaseAudioContext, key: string, make: () => Stereo, rate = ctx.sampleRate): AudioBuffer {
-  let cache = MADE.get(ctx);
-  if (!cache) { cache = new Map(); MADE.set(ctx, cache); }
+  const cache = MADE(ctx);
   let buf = cache.get(key);
   if (!buf) {
-    if (cache.size > 48) cache.clear();
     const [l, r] = make();
     buf = ctx.createBuffer(2, l.length, rate);
     buf.getChannelData(0).set(l);
@@ -361,7 +360,7 @@ function made(ctx: BaseAudioContext, key: string, make: () => Stereo, rate = ctx
  * lib/lofi-nature.ts): rising slowly, held a moment and falling away to nothing. `tune` is the tune's seed and `take`
  * tells the note from the tune's others.
  */
-export function playWave(ctx: BaseAudioContext, out: AudioNode, t: number, vel: number, seconds: number, mod: number, tune: number, take: number): void {
+export function playWave(ctx: BaseAudioContext, out: AudioNode, t: number, vel: number, seconds: number, mod: number, tune: number, take: number): AudioBufferSourceNode {
   const w = readWave(mod);
   const src = ctx.createBufferSource();
   const gain = ctx.createGain();
@@ -371,7 +370,7 @@ export function playWave(ctx: BaseAudioContext, out: AudioNode, t: number, vel: 
     gain.gain.value = WAVE_LEVEL * vel;
     src.connect(gain).connect(out);
     src.start(t);
-    return;
+    return src;
   }
   if (w.kind === 'cicadas') {
     src.buffer = bedLoop(ctx, 'insects', tune, w.take, 'cicada');
@@ -380,7 +379,7 @@ export function playWave(ctx: BaseAudioContext, out: AudioNode, t: number, vel: 
     src.connect(gain).connect(out);
     src.start(t, ((take * 3571) % 1000) / 1000 * 9.5);
     src.stop(t + Math.max(0.5, seconds) + 0.05);
-    return;
+    return src;
   }
   const rate = Math.round(ctx.sampleRate * SHORE_RATE);
   const dunes = w.kind === 'dunes';
@@ -393,4 +392,5 @@ export function playWave(ctx: BaseAudioContext, out: AudioNode, t: number, vel: 
   src.connect(gain).connect(out);
   src.start(t, (((take * 7919) % 1000) / 1000) * (SHORE_LOOP - 0.1));
   src.stop(t + seconds + 0.05);
+  return src;
 }

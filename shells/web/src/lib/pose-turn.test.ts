@@ -75,6 +75,23 @@ test('one finger turns the figure and lifts once into one saved step', async () 
   } finally { s.end(); }
 });
 
+test('a quick swipe turns just as far when the browser delivers only one move', () => {
+  function swipe(samples: number[]): Record<string, unknown>[] {
+    const s = setUp();
+    try {
+      s.send('pointerdown', 1, 200, 200);
+      for (const x of samples) s.send('pointermove', 1, x, 200);
+      s.send('pointerup', 1, 264, 200);
+      return s.commits;
+    } finally { s.end(); }
+  }
+  const coalesced = swipe([264]);
+  assert.equal(coalesced.length, 1);
+  assert.deepEqual(Object.keys(coalesced[0]!), ['orbit']);
+  assert.notEqual(coalesced[0]!.orbit, 11);
+  assert.deepEqual(coalesced, swipe([202, 208, 216, 224, 240, 264]));
+});
+
 test('two fingers size the figure and do not turn it', async () => {
   const s = setUp();
   try {

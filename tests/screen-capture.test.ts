@@ -78,7 +78,7 @@ test('the sensor capabilities still validate (screen is additive, not a replacem
 
 // ─── version ─────────────────────────────────────────────────────────────────
 
-test('ENGINE_VERSION is 1.415.0', () => {
+test('ENGINE_VERSION is 1.416.0', () => {
   // A literal pin: the screencap surface shipped at 1.54, and tools declare
   // ^1.54.0 to require it. session-record only checks the stamp equals whatever
   // ENGINE_VERSION happens to be (tautological) - this catches an errant bump.
@@ -669,7 +669,8 @@ test('ENGINE_VERSION is 1.415.0', () => {
   // 1.413.0 resolves host-defined choices into a patch for review.
   // 1.414.0 writes PowerPoint Morph for slides whose shapes are named. Capture is unchanged.
   // 1.415.0 lets a tool ask for more time to open. Capture is unchanged.
-  assert.equal(ENGINE_VERSION, '1.415.0');
+  // 1.416.0 lets a tool start its exports without the Lolly Imprint. Capture is unchanged.
+  assert.equal(ENGINE_VERSION, '1.416.0');
 });
 
 // ─── loadTool: a ^1.54.0 tool loads against this engine ───────────────────────

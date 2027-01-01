@@ -45,16 +45,27 @@ export interface DispatchContext {
   liveOnly?: boolean;
   invitedLive?: boolean;
   toolProfile?: 'full' | 'core' | 'draft';
+  /** Omit outputSchema from tools/list when 'compact' (opt-in via LOLLY_MCP_SCHEMAS=compact). */
+  schemaMode?: 'full' | 'compact';
+}
+
+/** Return the advertised definition for a tool without mutating the source array. */
+export function projectToolSchema<T extends object>(tool: T, mode: 'full' | 'compact'): T {
+  if (mode !== 'compact' || !('outputSchema' in tool)) return tool;
+  const { outputSchema: _omitted, ...rest } = tool as T & { outputSchema?: unknown };
+  return rest as T;
 }
 
 function toolsFor(context: DispatchContext) {
-  if (context.workChat) return [chatTool];
-  if (context.invitedLive) return AGENT_TOOLS;
-  if (context.liveOnly) return LIVE_TOOLS;
-  if (context.toolProfile === 'draft') return [chatTool];
+  const schemaMode = context.schemaMode ?? (process.env.LOLLY_MCP_SCHEMAS === 'compact' ? 'compact' : 'full');
+  const project = <T extends object>(list: readonly T[]): T[] => list.map(tool => projectToolSchema(tool, schemaMode));
+  if (context.workChat) return project([chatTool]);
+  if (context.invitedLive) return project(AGENT_TOOLS);
+  if (context.liveOnly) return project(LIVE_TOOLS);
+  if (context.toolProfile === 'draft') return project([chatTool]);
   const profile = context.toolProfile ?? (process.env.LOLLY_MCP_PROFILE === 'core' ? 'core' : 'full');
   const base = profile === 'core' ? TOOL_DEFS.filter(tool => CORE_TOOL_NAMES.has(tool.name)) : TOOL_DEFS;
-  return [...base, ...(context.fileScope ? PRIVATE_FILE_TOOLS : []), ...(context.live ? LIVE_TOOLS : [])];
+  return project([...base, ...(context.fileScope ? PRIVATE_FILE_TOOLS : []), ...(context.live ? LIVE_TOOLS : [])]);
 }
 
 export async function dispatch(req: JsonRpcRequest, context: DispatchContext = {}): Promise<JsonRpcResponse | null> {

@@ -62,6 +62,8 @@ export interface MobileSheetOptions {
    * inset. Read live, because the bar follows the type size. Default 0.
    */
   inset?: () => number;
+  /** The tool panel paints behind the status bar. Its drag height excludes that padding. */
+  excludeTopPadding?: boolean;
 }
 
 export interface MobileSheetHandle {
@@ -201,6 +203,7 @@ export function setupMobileSheet(layoutEl: HTMLElement, sidebarEl: HTMLElement, 
       dragging = true; moved = false; tapMode = tapToggles;
       startY = e.clientY;
       startH = sidebarEl.getBoundingClientRect().height + inset();
+      if (opts.excludeTopPadding) startH -= parseFloat(getComputedStyle(sidebarEl).paddingTop) || 0;
       velocity.reset(e.clientY, e.timeStamp);
       layoutEl.classList.add(names.draggingClass);
       handleEl.setPointerCapture(e.pointerId);

@@ -97,7 +97,7 @@ const gripHits = (page: Page) => page.evaluate(() => {
  * a second only stops that fling and never becomes a click (a plain page does the same).
  * The panel snaps by where it is let go, not by speed, so the pause changes no stop.
  */
-async function touchDrag(cdp: CDPSession, x: number, from: number, to: number, steps = 10): Promise<void> {
+async function touchDrag(cdp: CDPSession, x: number, from: number, to: number, steps = 10, beforeRelease?: () => Promise<void>): Promise<void> {
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: from, id: 1 }] });
   for (let i = 1; i <= steps; i++) {
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: from + (to - from) * (i / steps), id: 1 }] });
@@ -106,6 +106,7 @@ async function touchDrag(cdp: CDPSession, x: number, from: number, to: number, s
     await new Promise(resolve => setTimeout(resolve, 40));
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: to, id: 1 }] });
   }
+  await beforeRelease?.();
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 }
 
@@ -484,5 +485,76 @@ test('a phone sheet closes from its grip or the first outside tap without activa
       }
       await sheet.waitFor({ state: 'hidden' });
     }
+  } finally { await context.close(); await closeBrowser(); }
+});
+
+test('phone panels and their handles leave the canvas visible beside either status column', { skip, timeout: 150000 }, async () => {
+  const browser = await getBrowser();
+  const context = await browser.newContext({
+    viewport: { width: 460, height: 678 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce', serviceWorkers: 'block',
+  });
+  try {
+    const page = await context.newPage();
+    const check = async (...selectors: string[]) => {
+      for (const selector of selectors) await page.locator(selector).waitFor({ state: 'visible' });
+      for (const [left, right] of [[0, 85], [85, 0], [0, 0]]) {
+        const measured = await page.evaluate(({ left, right, selectors }) => {
+          const root = document.documentElement;
+          root.style.setProperty('--safe-left-fb', left + 'px');
+          root.style.setProperty('--safe-right-fb', right + 'px');
+          return selectors.map(selector => {
+            const box = document.querySelector(selector)!.getBoundingClientRect();
+            return [Math.round(box.left), Math.round(innerWidth - box.right)];
+          });
+        }, { left, right, selectors });
+        for (const [i, bounds] of measured.entries()) assert.deepEqual(bounds, [left, right], selectors[i]);
+      }
+    };
+    await gotoSettled(page, `${origin}/t/quote-card?template=blank`);
+    await check('.sidebar', '#sheet-grip');
+    const bottom = async () => page.locator('.sidebar').evaluate(el => el.getBoundingClientRect().bottom);
+    for (const [top, side] of [[54, 0], [20, 85]] as const) {
+      const edges = await page.evaluate(({ top, side }) => {
+        const root = document.documentElement;
+        root.style.setProperty('--safe-top-fb', top + 'px');
+        root.style.setProperty('--safe-right-fb', side + 'px');
+        const sheet = document.querySelector('.sidebar')!.getBoundingClientRect();
+        const header = document.querySelector('.sidebar-header')!.getBoundingClientRect();
+        return { y: sheet.top, right: innerWidth - sheet.right, padding: header.top - top };
+      }, { top, side });
+      assert.equal(edges.y, 0, 'the panel fills the status area');
+      assert.equal(edges.right, side);
+      assert.ok(edges.padding >= 0 && edges.padding <= 1, 'the header clears the inset once');
+    }
+    // Start a real drag. Counting the top padding twice makes the divider jump.
+    const cdp = await context.newCDPSession(page);
+    await page.waitForFunction(() => ['.sidebar', '#sheet-grip'].every(s => document.querySelector(s)!.getAnimations().length === 0));
+    const y = await bottom();
+    assert.equal(await page.evaluate(y => document.elementFromPoint(115, y)?.id, y), 'sheet-grip');
+    await touchDrag(cdp, 115, y, y + 40, 10, async () => {
+      assert.ok(Math.abs(await bottom() - y - 40) < 1, 'the divider follows the finger');
+    });
+    const backdrop = await page.locator('.tool-layout').evaluate(el => getComputedStyle(el).backgroundImage);
+    assert.match(backdrop, /repeating-conic-gradient/, 'one checkerboard continues behind the header');
+    await page.locator('.render-pill-get').tap();
+    await check('.export-open .export-popup');
+    await page.locator('.export-popup [data-export-close]').tap();
+    await page.locator('.export-open .export-popup').waitFor({ state: 'hidden' });
+    await visit(page);
+    for (const tab of ['design_inspect', 'design_layers', 'design_add', 'design_more']) {
+      await page.locator(`.design-compact-actions [data-design-tab="${tab}"]`).tap();
+      const panel = tab === 'design_inspect' || tab === 'design_layers';
+      await check('.design-topbar', ...(panel
+        ? ['.design-phone-panel', '.dpp-sheet-grip']
+        : ['.fc-popover--bottom-sheet:not(.is-leaving)']));
+    }
+    await page.locator('.fc-sheet-close').first().tap();
+    await page.locator('.design-topbar .dtb-primary').tap();
+    await check('.export-open .export-popup');
+    // A native tab forwards a click to the compact button even over the web scrim.
+    // The inspector also owns a close button with the same presentation class.
+    await page.locator('.design-compact-actions [data-design-tab="design_inspect"]').evaluate(el => (el as HTMLElement).click());
+    assert.equal(await page.locator('.tool-layout.export-open').count(), 0, 'the native tab closes Export');
+    await page.locator('.dpp-sheet-grip').waitFor({ state: 'visible' });
   } finally { await context.close(); await closeBrowser(); }
 });
