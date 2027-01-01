@@ -24,53 +24,53 @@ Cross-check against the 10-city Leeds example in [docs/collaborating-with-agents
 
 | File | Bytes | Lines | Tokens (`lolly-regex-v1`) |
 |---|---:|---:|---:|
-| `skills/lolly/SKILL.md` | 21,546 | 319 | 6,707 |
-| `.claude/skills/lolly/SKILL.md` | 21,546 | 319 | 6,707 |
+| `skills/lolly/SKILL.md` | 21,582 | 320 | 6,711 |
+| `.claude/skills/lolly/SKILL.md` | 21,582 | 320 | 6,711 |
 | `skills/lolly/reference/rebrand.md` | 17,555 | 317 | 5,587 |
 | `skills/lolly/reference/recreate.md` | 24,569 | 333 | 7,464 |
 | `skills/lolly/reference/design.md` | 81,739 | 1,307 | 27,117 |
 | `skills/lolly/reference/chart.md` | 18,283 | 283 | 6,859 |
 | `skills/lolly/reference/deck.md` | 3,687 | 116 | 1,281 |
-| `skills/lolly/reference/design-system.md` | 7,623 | 125 | 2,279 |
-| `skills/lolly/reference/surfaces.md` | 27,294 | 376 | 8,873 |
-| `skills/tools/card/SKILL.md` | 2,224 | 56 | 695 |
-| `skills/tools/chart/SKILL.md` | 5,846 | 172 | 2,025 |
-| `skills/tools/deck-studio/SKILL.md` | 1,808 | 40 | 548 |
-| `skills/tools/rebrand-deck/SKILL.md` | 1,683 | 37 | 498 |
+| `skills/lolly/reference/design-system.md` | 7,607 | 125 | 2,272 |
+| `skills/lolly/reference/surfaces.md` | 27,524 | 378 | 8,936 |
+| `skills/tools/card/SKILL.md` | 2,178 | 45 | 732 |
+| `skills/tools/chart/SKILL.md` | 1,528 | 35 | 506 |
+| `skills/tools/deck-studio/SKILL.md` | 1,570 | 35 | 518 |
+| `skills/tools/rebrand-deck/SKILL.md` | 1,736 | 36 | 543 |
 | `community/design/SKILL.md` | 1,088 | 22 | 328 |
 | `community/diagram-builder/SKILL.md` | 1,735 | 31 | 519 |
 
-Across all **75** per-tool `skills/tools/*/SKILL.md` files: total 158,888 bytes (50,009 tokens), median 585 tokens, mean 667 tokens, range 328 (`skills/tools/design/SKILL.md`) to 2,025 (`skills/tools/chart/SKILL.md`).
+Across all **79** per-tool `skills/tools/*/SKILL.md` files: total 153,531 bytes (49,964 tokens), median 638 tokens, mean 632 tokens, range 328 (`skills/tools/design/SKILL.md`) to 1,726 (`skills/tools/3d-studio/SKILL.md`).
 
 ## 2. Live MCP `tools/list` payload
 
-Measured directly from `services/mcp/src/server.ts dispatch({ method: "tools/list" })`: **30 tools**, **235,610 bytes**, **82,210 tokens** (`lolly-regex-v1`).
+Measured directly from `services/mcp/src/server.ts dispatch({ method: "tools/list" })`: **30 tools**, **239,929 bytes**, **83,703 tokens** (`lolly-regex-v1`).
 
 ### Scoped tool subsets vs full `tools/list`
 
 | Subset | Tools | Bytes | Tokens (`lolly-regex-v1`) | Notes |
 |---|---|---:|---:|---|
-| Full `tools/list` | 30 | 235,610 | 82,210 | Default MCP catalog schema surface |
-| `work-chat-single` | 1 | 2,149 | 701 | Single-tool draft editor exposed on workChat invitations |
-| `minimal-render-loop` | 3 | 22,419 | 7,349 | Core discover, describe and render trio |
-| `deck-rebrand-pair` | 2 | 37,934 | 13,770 | Deck renovation plus verification gate |
-| `deck-compose-pair` | 2 | 30,978 | 11,018 | Slide master composition plus verification gate |
-| `batch-bom-pair` | 2 | 23,595 | 8,149 | Campaign BOM batch runner plus verification gate |
+| Full `tools/list` | 30 | 239,929 | 83,703 | Default MCP catalog schema surface |
+| `work-chat-single` | 1 | 3,552 | 1,173 | Single-tool draft editor exposed on workChat invitations |
+| `minimal-render-loop` | 3 | 23,291 | 7,642 | Core discover, describe and render trio |
+| `deck-rebrand-pair` | 2 | 37,988 | 13,792 | Deck renovation plus verification gate |
+| `deck-compose-pair` | 2 | 31,032 | 11,040 | Slide master composition plus verification gate |
+| `batch-bom-pair` | 2 | 23,703 | 8,192 | Campaign BOM batch runner plus verification gate |
 
 ### Top 10 largest MCP tool schemas
 
 | Tool | Bytes | Tokens (`lolly-regex-v1`) | Share of `tools/list` |
 |---|---:|---:|---:|
-| `lolly_rebrand` | 20,002 | 7,541 | 8.5% |
-| `lolly_check` | 17,919 | 6,223 | 7.6% |
-| `lolly_render` | 17,555 | 5,705 | 7.5% |
-| `lolly_compose` | 13,046 | 4,789 | 5.5% |
-| `lolly_read` | 12,568 | 4,631 | 5.3% |
-| `lolly_resolve_intent` | 12,356 | 4,521 | 5.2% |
-| `lolly_package` | 12,042 | 4,208 | 5.1% |
-| `lolly_build_url` | 11,572 | 3,816 | 4.9% |
-| `lolly_measure_text` | 10,878 | 3,817 | 4.6% |
-| `lolly_look` | 8,885 | 2,966 | 3.8% |
+| `lolly_rebrand` | 20,002 | 7,541 | 8.3% |
+| `lolly_render` | 18,071 | 5,883 | 7.5% |
+| `lolly_check` | 17,973 | 6,245 | 7.5% |
+| `lolly_compose` | 13,046 | 4,789 | 5.4% |
+| `lolly_read` | 12,568 | 4,631 | 5.2% |
+| `lolly_resolve_intent` | 12,410 | 4,543 | 5.2% |
+| `lolly_package` | 12,042 | 4,208 | 5% |
+| `lolly_build_url` | 11,572 | 3,816 | 4.8% |
+| `lolly_measure_text` | 10,878 | 3,817 | 4.5% |
+| `lolly_look` | 8,885 | 2,966 | 3.7% |
 
 ## 3. Three representative tasks (payload-only output comparison)
 
