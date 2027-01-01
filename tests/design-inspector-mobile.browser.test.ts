@@ -233,6 +233,8 @@ test('compact editing survives rotation, enlarged text, RTL and returning from i
     await page.waitForSelector('.tool-stage.is-text-editing', { state: 'detached' });
     assert.deepEqual(await selection(page), ['headline']);
     await page.getByRole('button', { name: 'Inspect', exact: true }).click();
+    // Rotate an open inspector. Its phone host releases the column on resize.
+    await page.waitForSelector('.design-phone-panel[data-snap="half"] .fc-insp:not([hidden])');
     await page.setViewportSize({ width: 844, height: 390 });
     await page.waitForFunction(() => document.querySelector('.is-compact-sheet')?.getBoundingClientRect().width === 844);
     await page.setViewportSize({ width: 1024, height: 768 });
