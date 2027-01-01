@@ -129,3 +129,77 @@ test('Help keeps the status area and back button on the app surface over the lig
   }
   for (const sample of samples) assert.deepEqual(sample, samples[0]);
 });
+
+test('photo framing owns the phone action slot until Done', { skip, timeout: 120_000 }, async t => {
+  const browser = await getBrowser({ graphics: 'auto' });
+  const page = await browser.newPage({ viewport: cover, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
+  t.after(() => page.close());
+  await gotoSettled(page, `${origin}/t/quote-card?template=blank&layout=portrait&headshot=lolly%2Fdemo%2Fsample-portrait&backdrop=lolly%2Fdemo%2Fsample-photo&ground=paper`);
+  const photo = page.locator('[data-framing="backdropFraming"]').first();
+  await photo.waitFor();
+  const save = page.locator('#render-save');
+  await save.waitFor();
+  for (const side of ['right', 'left', 'bottom']) {
+    await page.setViewportSize(side === 'bottom' ? { width: 375, height: 812 } : cover);
+    await page.evaluate(side => {
+      const style = document.documentElement.style;
+      for (const edge of ['left', 'right', 'bottom']) style.removeProperty('--safe-' + edge + '-fb');
+      style.setProperty('--safe-' + side + '-fb', side === 'bottom' ? '34px' : '85px');
+    }, side);
+    await photo.dispatchEvent('pointerdown', { pointerType: 'touch', isPrimary: true, button: 0 });
+    const done = page.locator('.framing-btn--done');
+    await done.waitFor();
+    assert.equal(await save.isVisible(), false);
+    const buttons = await page.locator('.framing-btn:visible').evaluateAll(elements => elements.map(el => {
+      const r = el.getBoundingClientRect();
+      const x = r.left + r.width / 2, y = r.top + r.height / 2;
+      return { x, y, left: r.left, right: r.right, height: r.height, hit: el.contains(document.elementFromPoint(x, y)) };
+    }));
+    assert.ok(buttons.length >= 2);
+    for (const button of buttons) {
+      assert.ok(button.hit && button.height >= 44, JSON.stringify(button));
+      assert.ok(button.left >= (side === 'left' ? 85 : 0));
+      assert.ok(button.right <= page.viewportSize()!.width - (side === 'right' ? 85 : 0));
+    }
+    const last = buttons.at(-1)!;
+    await page.touchscreen.tap(last.x, last.y);
+    await save.waitFor();
+    assert.equal(await done.isVisible(), false);
+    assert.equal(await page.locator('.tool-layout.export-open,.export-shutter.is-active').count(), 0);
+  }
+});
+
+test('hold explains Fit, dragging Export moves the quick bar and close stays reachable', { skip, timeout: 120_000 }, async t => {
+  const browser = await getBrowser({ graphics: 'auto' });
+  const page = await browser.newPage({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
+  t.after(() => page.close());
+  await gotoSettled(page, `${origin}/t/design?template=blank`);
+  const bar = page.locator('.ctx-bar');
+  const fit = bar.locator('[data-ctx-action="piece-fit"]');
+  await fit.waitFor();
+  assert.equal(await bar.locator('[data-ctx-title]').isVisible(), false);
+  assert.equal(await bar.locator('[data-ctx-scope-badge]').isVisible(), false);
+  const session = await page.context().newCDPSession(page);
+  const finger = async (type: 'touchStart' | 'touchMove' | 'touchEnd', box?: { x: number; y: number }) => {
+    await session.send('Input.dispatchTouchEvent', { type, touchPoints: box ? [{ x: box.x + 22, y: box.y + 22 }] : [] });
+  };
+  await bar.evaluate(el => el.addEventListener('click', e => {
+    if ((e.target as Element).closest('[data-ctx-action]')) el.setAttribute('data-activated', '1');
+  }));
+  await finger('touchStart', (await fit.boundingBox())!);
+  const tip = page.locator('.lolly-tooltip--action');
+  await tip.waitFor();
+  assert.equal(await tip.textContent(), 'Fit');
+  await finger('touchEnd');
+  await tip.waitFor({ state: 'detached' });
+  const start = (await bar.locator('[data-ctx-action="piece-export"]').boundingBox())!;
+  await finger('touchStart', start);
+  for (const dy of [18, 45, 90, 135]) await finger('touchMove', { x: start.x, y: start.y - dy });
+  await finger('touchEnd');
+  assert.ok((await bar.boundingBox())!.y < start.y - 80);
+  assert.equal(await bar.getAttribute('data-activated'), null);
+  await bar.locator('[data-ctx-dismiss]').tap();
+  await page.locator('[data-ctx-restore]').tap();
+  await fit.tap();
+  assert.equal(await bar.getAttribute('data-activated'), '1');
+});

@@ -3,13 +3,16 @@
 const mounted = new WeakMap<Document, { release(): void; users: number }>();
 /** A panel opened from inside an element with a tip, such as a colour field's popover. A tip inside the panel still works. */
 const PANEL = '[data-tip-boundary]';
-const HOLD_ACTION = 'button[data-bulk],.projects-create-btn,.projects-batch-btn';
+const HOLD_ACTION = [
+  'button[data-bulk]', '.projects-create-btn', '.projects-batch-btn',
+  '.ctx-bar__main button[aria-label]', 'button[data-ctx-restore]',
+].join(',');
 
 // Read the current translated action, including compact labels and the clear
 // button. Desktop hover keeps the longer explanation in the native title.
 function holdLabel(element: HTMLElement): string | undefined {
   if (!element.matches(HOLD_ACTION)) return element.dataset.tip;
-  return element.getAttribute('aria-label') || element.querySelector(':scope > span')?.textContent?.trim();
+  return element.dataset.holdLabel || element.getAttribute('aria-label') || element.querySelector(':scope > span')?.textContent?.trim();
 }
 export function mountTooltips(doc: Document = document): () => void {
   const existing = mounted.get(doc);
