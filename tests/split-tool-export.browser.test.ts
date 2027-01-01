@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { closeBrowser, getBrowser } from '../packages/node-shell/src/browsers.ts';
+import { gotoSettled } from './helpers/shell-settled.ts';
 
 const origin = process.env.LOLLY_EXPORT_TEST_URL;
 
@@ -62,7 +63,7 @@ test('swapping panes leaves the system column clear on both tools and Design', {
       const { left, right } = el.getBoundingClientRect();
       return [Math.round(left), Math.round(right)];
     });
-    await page.goto(`${origin}/t/quote-card?template=blank`);
+    await gotoSettled(page, `${origin}/t/quote-card?template=blank`);
     await swap.tap();
     await page.waitForSelector('html[data-hand="left"] .sidebar');
     const [, hinge] = await edges('.split-divider');
@@ -71,7 +72,7 @@ test('swapping panes leaves the system column clear on both tools and Design', {
     await page.waitForSelector('.export-popup:visible');
     assert.deepEqual(await edges('.export-popup'), [hinge, 867]);
 
-    await page.goto(`${origin}/t/design?template=blank`);
+    await gotoSettled(page, `${origin}/t/design?template=blank`);
     await page.waitForSelector('html[data-hand="left"] .edge-dock');
     await page.waitForSelector('.design-topbar:visible');
     const [left, right] = await edges('.split-divider');
