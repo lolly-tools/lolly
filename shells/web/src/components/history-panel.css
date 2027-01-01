@@ -1099,8 +1099,9 @@
 .revision-history-mobile {
   position: fixed;
   inset: 0 0 0 auto;
-  width: min(100% - var(--safe-left), 380px + var(--safe-right));
-  padding-right: max(var(--ui-space-control-inline), var(--safe-right));
+  right: var(--safe-right);
+  width: min(var(--side-clear-w), 380px);
+  padding-right: var(--ui-space-control-inline);
   z-index: var(--ui-layer-overlay);
   box-shadow: var(--ui-elevation-sheet);
   overscroll-behavior: contain;

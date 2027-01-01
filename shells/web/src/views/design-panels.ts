@@ -125,7 +125,7 @@ export function mountDesignPanels(opts: {
   const closeCompetingExport = (): void => {
     if (!layoutEl?.classList.contains('export-open')) return;
     exportHeld.clear();
-    doc.querySelector<HTMLElement>('.edge-dock .export-popup-close, .export-popup-close')?.click();
+    doc.querySelector<HTMLElement>('.export-popup [data-export-close]')?.click();
   };
   const closeBottomPopover = (onlySheet?: string): boolean => {
     const sel = onlySheet

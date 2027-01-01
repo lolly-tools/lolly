@@ -826,15 +826,13 @@ stroke-width:.81;
     position: fixed;
     /* Longhands, so the mobile-chrome guard can read them: the sheet rides above the
        soft keyboard, and its controls are padded up out of the home-indicator strip. */
-    top: auto; right: 0; bottom: var(--vv-bottom, 0px); left: 0;
+    top: auto; right: var(--safe-right); bottom: var(--vv-bottom, 0px); left: var(--safe-left);
     width: auto;
     max-height: calc(100dvh - 24px - var(--safe-top, 0px) - var(--vv-bottom, 0px));
     z-index: var(--z-top);
     border-radius: 18px 18px 0 0;
     padding: 16px 16px 0;
     padding-bottom: calc(16px + var(--safe-bottom));
-    padding-left: calc(16px + var(--safe-left));
-    padding-right: calc(16px + var(--safe-right));
     box-shadow: 0 -10px 32px hsl(0 0% 0% / 0.32);
     animation: filter-sheet-up var(--dur-2) ease both;
   }
@@ -848,8 +846,8 @@ stroke-width:.81;
     justify-content: flex-end;
     min-height: 44px;
     /* Over the sheet's own padding on both sides, so its ground is the whole strip. */
-    margin: -16px calc(-16px - var(--safe-right)) 0 calc(-16px - var(--safe-left));
-    padding: 0 calc(16px + var(--safe-right)) 0 calc(16px + var(--safe-left));
+    margin: -16px -16px 0;
+    padding: 0 16px;
     background: var(--ui-color-surface-overlay);
     border: 0;
     color: var(--ui-color-text-default);

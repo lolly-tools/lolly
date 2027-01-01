@@ -1651,13 +1651,12 @@ test('the layer flags read as state: a hidden row dims, and a set flag stays vis
   assert.ok(at > 0, 'a set flag is opaque without the pointer on the row');
 });
 
-test('the timeline band spans the whole stage; the docked rail band sits between the bar and it', () => {
-  // It used to be gated on `.has-tl-reserve`, which only means "the RAIL is the column":
-  // with the navigator open the band ran under its rows and clipped the layer names.
+test('the timeline uses the full available width even with a docked rail', () => {
+  // The side columns end at the timeline. Only the system or a zoomed viewport
+  // can move either edge inwards, and both offsets are zero on a plain desktop.
   const body = ruleBody(EDITOR_CSS, '.tool-stage .tl-panel');
-  // Andy, 2026-09-03: "the sequence editor does not enjoy the full width of the viewport" -
-  // the band runs edge to edge and the side columns end at its top instead.
-  assert.match(body, /left:\s*0\b/);
+  assert.match(body, /left:\s*var\(--sheet-left\)/);
+  assert.match(body, /right:\s*var\(--sheet-right\)/);
 });
 
 test('the floating tool rail starts where the navigator ends', () => {

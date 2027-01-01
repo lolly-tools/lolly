@@ -233,8 +233,20 @@ test('compact editing survives rotation, enlarged text, RTL and returning from i
     await page.waitForSelector('.tool-stage.is-text-editing', { state: 'detached' });
     assert.deepEqual(await selection(page), ['headline']);
     await page.getByRole('button', { name: 'Inspect', exact: true }).click();
+    // Rotate an open inspector. Its phone host releases the column on resize.
+    await page.waitForSelector('.design-phone-panel[data-snap="half"] .fc-insp:not([hidden])');
     await page.setViewportSize({ width: 844, height: 390 });
-    await page.waitForFunction(() => document.querySelector('.is-compact-sheet')?.getBoundingClientRect().width === 844);
+    const landscape = page.locator('.fc-insp.is-compact-sheet');
+    await landscape.waitFor({ state: 'visible' });
+    const bounds = () => landscape.evaluate(el => {
+      const { left, right } = el.getBoundingClientRect();
+      return [left, right];
+    });
+    assert.deepEqual(await bounds(), [0, 844], 'the landscape inspector spans the viewport');
+    await page.evaluate(() => document.documentElement.style.setProperty('--safe-right-fb', '85px'));
+    assert.deepEqual(await bounds(), [0, 759], 'the inspector clears a late right rail');
+    await page.evaluate(() => document.documentElement.style.removeProperty('--safe-right-fb'));
+    assert.deepEqual(await bounds(), [0, 844], 'the inspector reclaims the space when the rail leaves');
     await page.setViewportSize({ width: 1024, height: 768 });
     await page.waitForSelector('.is-compact-sheet', { state: 'detached' });
     await page.waitForSelector('.fc-insp:not([hidden])');

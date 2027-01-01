@@ -169,6 +169,9 @@ test('tokens.css derives each chrome inset from its own side only', () => {
   // What is left between the bars, and how far its middle sits from the screen's.
   // The signs matter: a bar on the left moves the middle right, which is a positive translate.
   const flat = (name: string): string => value(name).replace(/\s+/g, '');
+  for (const side of ['left', 'right']) {
+    assert.equal(flat(`--sheet-${side}`), `calc(var(--vv-${side},0px)+var(--safe-${side}))`);
+  }
   assert.equal(flat('--side-clear-w'), 'calc(100vw-var(--safe-left)-var(--safe-right))');
   assert.equal(flat('--side-clear-shift'), 'calc((var(--safe-left)-var(--safe-right))/2)');
 });
@@ -357,6 +360,8 @@ const CHROME_LEFT = /var\(\s*--chrome-inset-left\b/;
 const CHROME_RIGHT = /var\(\s*--chrome-inset-right\b/;
 const SAFE_LEFT = /var\(\s*--safe-left\b/;
 const SAFE_RIGHT = /var\(\s*--safe-right\b/;
+const SHEET_LEFT = /var\(\s*--sheet-left\b/;
+const SHEET_RIGHT = /var\(\s*--sheet-right\b/;
 /** The width between the bars. */
 const CLEAR_W = /var\(\s*--side-clear-w\b/;
 
@@ -383,26 +388,24 @@ const SIDE_SURFACES: Array<{ cls: string; file: string; prop: string; need: RegE
   // Bars that reach the screen edge and pad their controls in.
   { cls: 'gallery-footer',   file: 'styles/parts/gallery.css',    prop: 'padding-left',  need: [SAFE_LEFT],  why: 'the bottom bar' },
   { cls: 'gallery-footer',   file: 'styles/parts/gallery.css',    prop: 'padding-right', need: [SAFE_RIGHT], why: 'the bottom bar' },
-  { cls: 'design-topbar',    file: 'styles/parts/design-topbar.css', prop: 'padding-left',  need: [SAFE_LEFT],  why: "Design's top bar" },
-  { cls: 'design-topbar',    file: 'styles/parts/design-topbar.css', prop: 'padding-right', need: [SAFE_RIGHT], why: "Design's top bar" },
-  { cls: 'design-phone-panel', file: 'styles/parts/design-inspector.css', prop: 'padding-left',  need: [SAFE_LEFT],  why: "Design's phone panel" },
-  { cls: 'design-phone-panel', file: 'styles/parts/design-inspector.css', prop: 'padding-right', need: [SAFE_RIGHT], why: "Design's phone panel" },
+  { cls: 'design-topbar',    file: 'styles/parts/design-topbar.css', prop: 'left',  need: [SAFE_LEFT],  why: "Design's top bar" },
+  { cls: 'design-topbar',    file: 'styles/parts/design-topbar.css', prop: 'right', need: [SAFE_RIGHT], why: "Design's top bar" },
+  { cls: 'design-phone-panel', file: 'styles/parts/design-inspector.css', prop: 'left',  need: [SHEET_LEFT],  why: "Design's phone panel" },
+  { cls: 'design-phone-panel', file: 'styles/parts/design-inspector.css', prop: 'right', need: [SHEET_RIGHT], why: "Design's phone panel" },
   // Cards and toasts that stand in a right corner.
   { cls: 'welcome-hero',     file: 'styles/parts/welcome-hero.css', prop: 'inset-inline-end', need: [SAFE_RIGHT], why: 'the welcome card' },
   { cls: 'welcome-hero',     file: 'styles/parts/welcome-hero.css', prop: 'inset-inline', need: [SAFE_LEFT, SAFE_RIGHT], why: 'the welcome card on a phone' },
   { cls: 'job-toast',        file: 'styles/parts/job-toast.css',  prop: 'right', need: [SAFE_RIGHT], why: 'the job toast' },
   { cls: 'beam-toast',       file: 'components/beam-toast.css',   prop: 'right', need: [SAFE_RIGHT], why: 'the beam toast' },
   { cls: 'userimg-lightbox-close', file: 'styles/parts/storage.css', prop: 'right', need: [SAFE_RIGHT], why: "the lightbox's close button" },
-  // Columns of controls on the right edge: the surface reaches the edge, the column stands in.
-  { cls: 'tr-panel',         file: 'styles/parts/transcript.css', prop: 'padding-right', need: [SAFE_RIGHT], why: 'the transcript panel' },
-  { cls: 'pro-blocks-panel', file: 'pro/pro.css',                 prop: 'padding-right', need: [SAFE_RIGHT], why: "Batch's blocks panel" },
-  { cls: 'revision-history-mobile', file: 'components/history-panel.css', prop: 'padding-right', need: [SAFE_RIGHT], why: 'the History sheet' },
-  { cls: 'app-history-detail', file: 'views/history.css',         prop: 'padding-right', need: [SAFE_RIGHT], why: "History's detail sheet" },
+  // Side panels stop at the inner edge of the system column.
+  { cls: 'tr-panel',         file: 'styles/parts/transcript.css', prop: 'right', need: [SAFE_RIGHT], why: 'the transcript panel' },
+  { cls: 'pro-blocks-panel', file: 'pro/pro.css',                 prop: 'right', need: [SAFE_RIGHT], why: "Batch's blocks panel" },
+  { cls: 'revision-history-mobile', file: 'components/history-panel.css', prop: 'right', need: [SAFE_RIGHT], why: 'the History sheet' },
+  { cls: 'app-history-detail', file: 'views/history.css',         prop: 'right', need: [SAFE_RIGHT], why: "History's detail sheet" },
   // The template chooser on a wide screen (the phone rule is checked below).
   { cls: 'asset-picker-panel', file: 'styles/picker.css', prop: 'left',  need: [SAFE_LEFT],  why: 'the asset picker' },
   { cls: 'asset-picker-panel', file: 'styles/picker.css', prop: 'right', need: [SAFE_RIGHT], why: 'the asset picker' },
-  { cls: 'asset-picker-panel', file: 'styles/picker.css', prop: 'padding-left',  need: [SAFE_LEFT],  why: 'the asset picker on a phone' },
-  { cls: 'asset-picker-panel', file: 'styles/picker.css', prop: 'padding-right', need: [SAFE_RIGHT], why: 'the asset picker on a phone' },
   { cls: 'tmpl-chooser-panel', file: 'styles/template-chooser.css', prop: 'left',  need: [SAFE_LEFT],  why: 'the template chooser' },
   { cls: 'tmpl-chooser-panel', file: 'styles/template-chooser.css', prop: 'right', need: [SAFE_RIGHT], why: 'the template chooser' },
   // The views the shared page rule leaves out: each places its own columns.
@@ -416,16 +419,16 @@ const SIDE_SURFACES: Array<{ cls: string; file: string; prop: string; need: RegE
   { cls: 'docs-reader-grid', file: 'styles/parts/docs.css', prop: 'padding-right', need: [SAFE_RIGHT], why: 'the documentation page' },
   { cls: 'docs-sitemap-slot', file: 'styles/parts/docs.css', prop: 'padding-left',  need: [SAFE_LEFT],  why: 'the documentation site map' },
   { cls: 'docs-sitemap-slot', file: 'styles/parts/docs.css', prop: 'padding-right', need: [SAFE_RIGHT], why: 'the documentation site map' },
-  // Sheets that reach both edges and pad their controls in.
+  // Sheets and menus keep the controls inside both edges.
   { cls: 'fmt-pop',        file: 'styles/parts/export-format-picker.css', prop: 'inset', need: [SAFE_LEFT, SAFE_RIGHT], why: 'the export format sheet' },
-  { cls: 'filter-popover', file: 'styles/parts/gallery.css', prop: 'padding-left',  need: [SAFE_LEFT],  why: 'the filter sheet' },
-  { cls: 'filter-popover', file: 'styles/parts/gallery.css', prop: 'padding-right', need: [SAFE_RIGHT], why: 'the filter sheet' },
+  { cls: 'filter-popover', file: 'styles/parts/gallery.css', prop: 'left',  need: [SAFE_LEFT],  why: 'the filter sheet' },
+  { cls: 'filter-popover', file: 'styles/parts/gallery.css', prop: 'right', need: [SAFE_RIGHT], why: 'the filter sheet' },
   { cls: 'ds-room-nav',    file: 'styles/parts/start-bar.css', prop: 'padding', need: [SAFE_LEFT, SAFE_RIGHT], why: "Design System Setup's room bar" },
-  { cls: 'tl-panel',       file: 'styles/parts/editor.css', prop: 'padding-left',  need: [SAFE_LEFT],  why: "Design's timeline" },
-  { cls: 'tl-panel',       file: 'styles/parts/editor.css', prop: 'padding-right', need: [SAFE_RIGHT], why: "Design's timeline" },
+  { cls: 'tl-panel',       file: 'styles/parts/editor.css', prop: 'left',  need: [SHEET_LEFT],  why: "Design's timeline" },
+  { cls: 'tl-panel',       file: 'styles/parts/editor.css', prop: 'right', need: [SHEET_RIGHT], why: "Design's timeline" },
   { cls: 'ctx-sheet-host', file: 'styles/parts/folders.css', prop: 'padding', need: [SAFE_LEFT, SAFE_RIGHT], why: 'the long-press menu sheet' },
-  { cls: 'tr-panel',         file: 'styles/parts/transcript.css', prop: 'padding-left', need: [SAFE_LEFT], why: 'the transcript panel at full width' },
-  { cls: 'pro-blocks-panel', file: 'pro/pro.css',                 prop: 'padding-left', need: [SAFE_LEFT], why: "Batch's blocks panel at full width" },
+  { cls: 'tr-panel',         file: 'styles/parts/transcript.css', prop: 'left', need: [SAFE_LEFT], why: 'the transcript panel at full width' },
+  { cls: 'pro-blocks-panel', file: 'pro/pro.css',                 prop: 'left', need: [SAFE_LEFT], why: "Batch's blocks panel at full width" },
   // Dialogs and corner cards that state a width of their own, so the base rule's cap is not theirs.
   { cls: 'modal',               file: 'styles/parts/dialogs.css', prop: 'width', need: [CLEAR_W], why: 'the shared dialog' },
   { cls: 'notification-center', file: 'components/notification-center.css', prop: 'width', need: [CLEAR_W], why: 'the notification list' },
@@ -481,23 +484,29 @@ test('the phone sheets keep their controls beside the bar on each side', () => {
   const phoneDecls = (file: string, cls: string, prop: RegExp): string =>
     rules(read(file)).filter((r) => phone(r) && targets(r, cls))
       .flatMap((r) => decls(r.body)).filter(([p]) => prop.test(p)).map(([, v]) => v).join(' ');
-  // The tool view's controls sheet hangs from the top edge at the full width. The
-  // sheet reaches both edges; everything in the sheet is a control, so the column stands in.
-  const sheet = phoneDecls('styles/parts/tool.css', 'sidebar', /^padding-(left|right)$/);
-  assert.match(sheet, SAFE_LEFT, 'the phone .sidebar pads in by --safe-left');
-  assert.match(sheet, SAFE_RIGHT, 'the phone .sidebar pads in by --safe-right');
-  // The template chooser is a modal panel, so the whole panel stands beside the bar.
-  const panel = phoneDecls('styles/template-chooser.css', 'tmpl-chooser-panel', /^inset$/);
-  assert.match(panel, SAFE_LEFT, 'the phone .tmpl-chooser-panel is inset by --safe-left');
-  assert.match(panel, SAFE_RIGHT, 'the phone .tmpl-chooser-panel is inset by --safe-right');
-  // The export sheet rises from the bottom edge at the full width.
-  const body = phoneDecls('styles/parts/tool.css', 'export-popup-body', /^padding$/);
-  assert.match(body, SAFE_LEFT, 'the phone .export-popup-body pads in by --safe-left');
-  assert.match(body, SAFE_RIGHT, 'the phone .export-popup-body pads in by --safe-right');
-  // The History window fills the phone's screen, so its padding holds the whole page in.
-  const history = phoneDecls('views/history.css', 'app-history--window', /^padding$/);
-  assert.match(history, SAFE_LEFT, 'the phone .app-history--window pads in by --safe-left');
-  assert.match(history, SAFE_RIGHT, 'the phone .app-history--window pads in by --safe-right');
+  // Move the surface and its separate hit area together. Insetting the
+  // contents a second time would make the usable width too small.
+  for (const [file, cls] of [
+    ['styles/parts/tool.css', 'sidebar'], ['styles/parts/tool.css', 'sheet-grip'],
+    ['styles/parts/tool.css', 'export-popup'], ['styles/parts/design-inspector.css', 'design-phone-panel'],
+    ['styles/parts/design-inspector.css', 'dpp-sheet-grip'],
+  ] as const) {
+    assert.match(phoneDecls(file, cls, /^left$/), SHEET_LEFT, cls);
+    assert.match(phoneDecls(file, cls, /^right$/), SHEET_RIGHT, cls);
+    assert.doesNotMatch(phoneDecls(file, cls, /^padding/), /--safe-(?:left|right)/, cls);
+  }
+  for (const cls of ['export-popup-head', 'export-popup-body']) {
+    assert.doesNotMatch(phoneDecls('styles/parts/tool.css', cls, /^padding/), /--safe-(?:left|right)/, cls);
+  }
+  for (const [file, cls] of [
+    ['styles/template-chooser.css', 'tmpl-chooser-panel'],
+    ['styles/picker.css', 'asset-picker-panel'],
+    ['views/history.css', 'app-history-window'],
+  ] as const) {
+    const placement = phoneDecls(file, cls, /^(?:left|right|inset)$/);
+    assert.match(placement, SAFE_LEFT, cls);
+    assert.match(placement, SAFE_RIGHT, cls);
+  }
 });
 
 test("Design's upright rail keeps the screen edge", () => {
