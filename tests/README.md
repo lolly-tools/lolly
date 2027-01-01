@@ -80,6 +80,17 @@ state, units, and export parity.
 - **History round trips in the real app:** `history-round-trip.test.ts` runs everywhere (the Node gate, `scripts/tool-history-audit.ts`, over the community pack; its SUSE census case skips without `brands/suse`, and `node scripts/tool-history-audit.ts --all` covers that pack locally). `LOLLY_HISTORY_TEST_URL=http://localhost:5173 node --import ./tests/css-stub.mjs --test tests/history-round-trip.browser.test.ts` adds the browser lane: every document tool left alone for 10 s files nothing, a reload reopens what was stored, and a real upload is kept by id and pin. It runs the app as served, with the enrolment rule of `views/tool-history-adapters.ts`, which the Node gate reads too. About 8 minutes; `LOLLY_HISTORY_AUDIT_ONLY=<id,id>` narrows it and `LOLLY_HISTORY_AUDIT_OUT=<file>` writes the verdicts. `tests/history-adapters.browser.test.ts` (same variable) walks every enrolled community tool through a real edit: the first change files the creation, a checkpoint with its thumbnail appears in History, and a reload reopens what was stored; `LOLLY_HISTORY_ADAPTERS_ONLY=<id,id>` narrows it.
 - **Fuzz env vars:** `FUZZ_ITERS` (soak length, default 300 in `fuzz-regression.test.ts` and 2500 for a standalone `tests/fuzz/run.ts`), `FUZZ_SCRATCH` (where in-flight inputs are written) and `FUZZ_KEEP` (keep the numbered scratch inputs instead of clearing them) tune the fuzz harness; defaults keep the in-suite regression pass fast.
 
+## Fauna Mascots motion review
+
+Run `node --test tests/fauna-mascots-motion.test.ts` for a small sample of each 3D loop.
+For a visual review, run `node tests/helpers/render-fauna-motion.ts ../fauna-review ibis`.
+Omit `ibis` to render all eight, allowing a few minutes per animal. Each shot uses a fixed
+camera and crop. The command writes a transparent 400 px WebP, 72 PNG frames and a
+`review.json` report. It exits nonzero for clipping, detached parts, pinholes, a still or
+abrupt pose, or a seam. Watch the three-second loop at 24 fps as well. Check where limbs
+meet props and whether the eyes and silhouette read clearly through the turn. This offline
+review adds no frames to the app or catalog.
+
 ## Where to look next
 
 Two documents map this suite onto the things it is meant to prove:
