@@ -20,6 +20,7 @@ import { fontLocations, missingFontFailure, missingFonts, missingFontWarning, pa
 import { xlsxFormatter } from '@lolly-tools/node-shell/xlsx-numfmt-node';
 import { xlsxRecalc } from '@lolly-tools/node-shell/gridcraft-calc-node';
 import { checkPdfAccessibility } from '@lolly-tools/node-shell/pdf-a11y-node';
+import { analyseEffects } from '../../../packages/node-shell/src/tool-source-checks.ts';
 import { isFileTransform } from '@lolly-tools/node-shell/transform-tool';
 import { withoutRecordedBrandPage } from '../../../engine/src/brand-page-address.ts';
 import { emfLiveTextRecords } from '../../../engine/src/emf.ts';
@@ -3073,6 +3074,17 @@ export async function showToolInputsCli(toolId: string, opts: { lang?: Lang; jso
   process.stdout.write(`${tool.manifest.name} (${tool.manifest.id} v${tool.manifest.version})\n`);
   process.stdout.write(`Status: ${tool.manifest.status}\n`);
   process.stdout.write(`Formats: ${tool.manifest.render.formats.join(', ')}\n`);
+  const hooksSource = tool.manifest.hooks ? await readToolFile(`${toolId}/hooks.js`).catch(() => undefined) : null;
+  let fxLabel: string;
+  if (hooksSource === undefined) {
+    fxLabel = 'unknown (hooks.js could not be read)';
+  } else {
+    const fx = analyseEffects(hooksSource);
+    fxLabel = fx.pureStatic
+      ? 'pure static (no clock, random, network or realm globals)'
+      : `${[...fx.categories, ...(fx.realmBound.length ? ['realm'] : [])].join(', ')} (not statically pure)`;
+  }
+  process.stdout.write(`Effects: ${fxLabel}\n`);
   const allInputs = tool.manifest.inputs ?? [];
   const exampleInput = allInputs.find(i => i.required)
     ?? allInputs.find(i => !i.showIf && ['url', 'text', 'longtext', 'color', 'number'].includes(i.type));

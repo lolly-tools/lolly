@@ -97,6 +97,8 @@ export const RESERVED_SUBCOMMANDS = [
   'install-browser', 'completion', 'help', 'version',
   // `intent` answers what a piece has to do with a tool per surface (plan 350 W4).
   'intent',
+  // `guide` prints compact offline reference cards (plan 463).
+  'guide',
   // `bom` plans and executes a multi-step Campaign Bill of Materials (plan 396).
   'bom',
   // The on-device model surface (plans/183): `models` owns the one command that

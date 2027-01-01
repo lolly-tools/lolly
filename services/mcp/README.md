@@ -42,6 +42,8 @@ The full profile starts with 30 operations in five groups.
 
 Set `LOLLY_MCP_PROFILE=core` to limit the base operations to ten. Local stdio still adds the file and live operations.
 
+Set `LOLLY_MCP_SCHEMAS=compact` to omit `outputSchema` from `tools/list` when context budget is tight (measured on live `TOOL_DEFS`: full 30 tools `239,919 B -> 129,375 B`, core 10 tools `77,939 B -> 50,783 B`). Keep the default `full` mode for clients that validate `structuredContent` against `outputSchema` and for directory listings.
+
 For a local model with a small context window, set `LOLLY_MCP_PROFILE=draft`
 on the stdio server. This exposes just `lolly_chat_edit` and its preview card.
 It skips the catalog prompts, file tools and live bridge. The model still

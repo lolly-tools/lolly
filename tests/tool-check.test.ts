@@ -161,6 +161,17 @@ test('hooks.realm and hooks.ambient give the line', () => {
   assert.ok(!codes(statics(tool(base({ hooks: { onInit: true }, requires: ['net'] }), { 'hooks.js': 'function onInit({ host }) { return host.net.fetch("https://example.com"); }' }))).includes('hooks.ambient'));
 });
 
+test('hooks.effect.clock and hooks.effect.random warn with line numbers', () => {
+  const hooks = 'function onInit() {\n  const ts = Date.now();\n  return { ts, r: Math.random() };\n}';
+  const findings = statics(tool(base({ hooks: { onInit: true } }), { 'hooks.js': hooks }));
+  const clock = one(findings, 'hooks.effect.clock');
+  const rand = one(findings, 'hooks.effect.random');
+  assert.equal(clock.severity, 'warning');
+  assert.equal(clock.line, 2);
+  assert.equal(rand.severity, 'warning');
+  assert.equal(rand.line, 3);
+});
+
 test('hooks.model: reading an input straight off the model', () => {
   const finding = one(statics(tool(base({ hooks: { onInit: true } }), { 'hooks.js': 'function onInit({ model }) {\n  return { shout: String(model.label).toUpperCase() };\n}' })), 'hooks.model');
   assert.equal(finding.line, 2);

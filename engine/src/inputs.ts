@@ -347,8 +347,10 @@ export interface InputSpec {
   mdPaste?: boolean;
   /** Adds a unified "Add data" affordance: pick a file (csv/json/txt/md/xlsx) or a
    *  catalog text/boilerplate asset, and its content fills the field. See schema
-   *  `dataSource` and plan 87. `tags` selects which catalog text assets to offer. */
-  dataSource?: { tags?: string[]; accept?: string };
+   *  `dataSource` and plan 87. `tags` selects which catalog text assets to offer.
+   *  `tableView` adds a Table / Text switcher on a delimited longtext input while
+   *  keeping the stored value as plain delimited text. */
+  dataSource?: { tags?: string[]; accept?: string; tableView?: boolean; defaultView?: 'table' | 'text' };
   /** Marks a blocks array as the editor-layout canvas (schema `canvas`). */
   canvas?: Record<string, unknown>;
 }
