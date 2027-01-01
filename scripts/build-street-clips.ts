@@ -121,10 +121,10 @@ const CITIES: Record<string, City> = {
   noosa:        { label: 'Noosa',         center: [153.0910, -26.3910],  radiusM: 1100, country: 'AU', region: 'Queensland' }, // Hastings St / Main Beach
 };
 
-// street-map is a plain community tool (never overlaid), so its dir is stable
-// across profiles; resolve it once through the pack resolver instead of the
-// retired repo-root tools/ view.
-const STREET_MAP_DIR = toolDirs().get('street-map')?.dir;
+// The shared city list and starter packs live beside the community renderer.
+// A brand can supply a gallery view without owning those files.
+const streetMap = toolDirs().get('street-map');
+const STREET_MAP_DIR = streetMap?.base ?? streetMap?.dir;
 if (!STREET_MAP_DIR) {
   console.error('build-street-clips: no "street-map" tool in the active profile.');
   process.exit(1);

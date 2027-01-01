@@ -9,7 +9,7 @@
     "headshot": {
       "id": "https://lolly.tools/tool/fauna-mascots.svg?animal=ibis&pose=proud&wear=glasses&expression=happy&framing=portrait&backdropStyle=tint&figure.y=-6&figure.scale=1.04"
     },
-    "ground": "lead",
+    "ground": "paper",
     "layout": "beside",
     "quote": "Great ideas hide in the scraps."
   },

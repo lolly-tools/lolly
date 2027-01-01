@@ -25,7 +25,7 @@
     "yMax": 350,
     "tickCount": 3,
     "palette": "ordered",
-    "transparentBg": false,
+    "transparentBg": true,
     "background": "{color.semantic.surface}",
     "textColor": "{color.semantic.text}",
     "labelWeight": 600

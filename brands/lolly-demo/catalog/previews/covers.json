@@ -419,11 +419,11 @@
    "version": "0.8.0",
    "light": {
     "templateId": "city-poster",
-    "file": "/catalog/previews/covers/street-map.light.svg"
+    "file": "/catalog/previews/covers/street-map.light.webp"
    },
    "dark": {
     "templateId": "city-poster",
-    "file": "/catalog/previews/covers/street-map.dark.svg"
+    "file": "/catalog/previews/covers/street-map.dark.webp"
    }
   },
   "work-avatar": {

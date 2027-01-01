@@ -30,7 +30,7 @@
     "curve": "monotone",
     "fillOpacity": 100,
     "palette": "ordered",
-    "transparentBg": false,
+    "transparentBg": true,
     "background": "{color.semantic.surface}",
     "textColor": "{color.semantic.text}",
     "labelWeight": 600

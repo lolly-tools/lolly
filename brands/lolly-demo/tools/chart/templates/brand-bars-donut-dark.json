@@ -25,7 +25,7 @@
     "sliceGap": 3,
     "cornerRadius": 0,
     "palette": "ordered",
-    "transparentBg": false,
+    "transparentBg": true,
     "background": "{color.semantic.text}",
     "textColor": "{color.semantic.surface}",
     "labelWeight": 600,

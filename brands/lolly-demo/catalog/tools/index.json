@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2027-01-01T23:15:57.505Z",
+  "generatedAt": "2027-01-01T23:31:10.196Z",
   "tools": [
     {
       "id": "3d-studio",
@@ -10615,9 +10615,9 @@
       "templates": [
         {
           "id": "city-poster",
-          "name": "City poster",
+          "name": "Noosa coast",
           "category": "Poster",
-          "description": "A bold ink-on-paper print of one city, made for framing.",
+          "description": "Follow the coast from Noosa North Shore past the headland to Peregian Beach.",
           "galleryCover": true
         },
         {

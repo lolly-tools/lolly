@@ -40,6 +40,18 @@ test('both themes open the demo template behind each mascot cover', async () => 
   }
 });
 
+test('the gallery shows through the free-standing artwork in both themes', async () => {
+  for (const id of ['chart', 'frame', 'snippet', 'fauna-mascots', 'work-avatar']) {
+    for (const theme of ['light', 'dark']) {
+      const { file } = covers[id][theme];
+      const path = catalogFile(file.replace(/^\/catalog\//, ''), roots);
+      const alpha = await sharp(path).resize(48, 48).ensureAlpha().extractChannel('alpha').raw().toBuffer();
+      assert.equal(alpha[0], 0, file);
+      assert.ok(alpha.some(a => a > 127), `${file} still has visible artwork`);
+    }
+  }
+});
+
 test('poster, avatar and recording open from full-size stills with editable 3D recipes', async () => {
   for (const [id, animal, boxId] of [
     ['design', 'quokka', 'picture'], ['work-avatar', 'cavoodle', null], ['record', 'wallaby', 'iPhoto'],

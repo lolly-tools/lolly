@@ -18,7 +18,7 @@
     "size": "4x6in",
     "eventLook": "orbit",
     "status": "staff",
-    "background": "{color.semantic.surface}",
+    "background": "{color.brand.pandanus}",
     "showQr": false,
     "nameWeight": 750,
     "eventWeight": 650,

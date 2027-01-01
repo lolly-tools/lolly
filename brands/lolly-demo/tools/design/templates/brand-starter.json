@@ -14,7 +14,7 @@
         "h": 1200,
         "rot": 0,
         "shape": "rect",
-        "bg": "var(--brand-primary, #1e293b)",
+        "bg": "#008657",
         "clipChildren": true,
         "name": "Poster"
       },

@@ -57,6 +57,22 @@ test('a city is found by name, in other languages, and with its region or countr
   assert.ok(map.matchPlaces(places, 'Springfield').length >= 5, 'every Springfield is on offer');
 });
 
+test('the Noosa poster frames North Shore, the headland and Peregian Beach with map credit', () => {
+  const path = '../brands/lolly-demo/tools/street-map/templates/city-poster.json';
+  const { values } = JSON.parse(readFileSync(join(import.meta.dirname, path), 'utf8'));
+  const noosa = map.matchPlaces(places, values.city)[0]!;
+  assert.equal(noosa.name, 'Noosa');
+  assert.equal(values.showCredit, true);
+  assert.equal(values.showWater, true);
+  const frame = map.frameFor(noosa, 900, 900);
+  const view = map.decodeView(values.view, frame);
+  assert.ok(view);
+  for (const [lon, lat] of [[153.0511, -26.2733], [153.112, -26.377], [153.088, -26.471]] as const) {
+    const [x, y] = map.project(frame, view, ...map.toWorld(lon, lat));
+    assert.ok(x > 0 && x < frame.W && y > 0 && y < frame.H, `${lon}, ${lat} is in the map`);
+  }
+});
+
 test('half a name matches nothing, so typing does not download, and is met with suggestions', () => {
   assert.deepEqual(map.matchPlaces(places, 'Kyot'), []);
   assert.equal(map.suggestPlaces(places, 'Kyot', 6)[0]!.name, 'Kyoto');
