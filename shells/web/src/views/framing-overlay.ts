@@ -209,7 +209,7 @@ export function setupFramingOverlay({
   doneBtn.style.padding = '6px 14px';
   doneBtn.style.fontWeight = '600';
   doneBtn.style.background = 'var(--ui-color-action-primary)';
-  doneBtn.style.color = 'var(--ui-color-action-primary-text)';
+  doneBtn.style.color = 'var(--ui-color-action-on-primary)';
   doneBtn.style.borderColor = 'transparent';
   bar.append(resetBtn, bakeBtn, doneBtn);
   layer.append(rotateHandle, bar);

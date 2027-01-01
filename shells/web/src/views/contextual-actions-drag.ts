@@ -55,6 +55,9 @@ export function attachCtxBarDrag(opts: CtxBarDragOpts): CtxBarDragHandle {
   let offsetY = 0;
   let moved = false;
   let dragging = false;
+  let swallowClick = false;
+  let captureTarget = barEl;
+  const strip = barEl.querySelector<HTMLElement>('.ctx-bar__strip');
   let activePointerId: number | null = null;
   let startClientX = 0;
   let startClientY = 0;
@@ -113,10 +116,13 @@ export function attachCtxBarDrag(opts: CtxBarDragOpts): CtxBarDragHandle {
     const safeRight = readPxProp(styles, '--safe-right', 0);
     const vvBottom = readPxProp(styles, '--vv-bottom', 0);
 
-    const minLeft = stageRect.left + reserveLeft + safeLeft + EDGE_PAD;
-    const maxLeft = stageRect.right - reserveRight - safeRight - EDGE_PAD - w;
-    const minTop = stageRect.top + reserveTop + safeTop + EDGE_PAD;
-    const maxTop = stageRect.bottom - reserveBottom - safeBottom - vvBottom - EDGE_PAD - h;
+    // The resolved insets include max(env(...), fallback), the editor tabs
+    // and the keyboard. Custom properties alone can still contain CSS math.
+    const style = win?.getComputedStyle(barEl);
+    const minLeft = stageRect.left + Math.max(readPxProp([style ?? null], 'left'), reserveLeft + safeLeft + EDGE_PAD);
+    const maxLeft = stageRect.right - Math.max(readPxProp([style ?? null], 'right'), reserveRight + safeRight + EDGE_PAD) - w;
+    const minTop = stageRect.top + reserveTop + Math.max(safeTop, readPxProp(styles, '--safe-top-fb')) + EDGE_PAD;
+    const maxTop = stageRect.bottom - Math.max(readPxProp([style ?? null], 'bottom'), reserveBottom + safeBottom + vvBottom + EDGE_PAD) - h;
 
     const clampedLeft = clampValue(natLeft + rawX, minLeft, maxLeft);
     const clampedTop = clampValue(natTop + rawY, minTop, maxTop);
@@ -127,7 +133,9 @@ export function attachCtxBarDrag(opts: CtxBarDragOpts): CtxBarDragHandle {
   };
 
   const clampCurrent = (): void => {
-    if (destroyed || !moved || barEl.hidden || isInline()) return;
+    if (destroyed || barEl.hidden || isInline()) return;
+    if (strip) strip.toggleAttribute('data-overflow', strip.scrollWidth > strip.clientWidth + 1);
+    if (!moved) return;
     const barRect = barEl.getBoundingClientRect();
     const natLeft = barRect.left - offsetX;
     const natTop = barRect.top - offsetY;
@@ -135,44 +143,52 @@ export function attachCtxBarDrag(opts: CtxBarDragOpts): CtxBarDragHandle {
     applyOffset(clamped.x, clamped.y, true);
   };
 
-  const reset = (): void => {
-    dragging = false;
+  const endDrag = (e?: PointerEvent): void => {
+    const id = activePointerId;
+    if (id === null || (e && e.pointerId !== id)) return;
     activePointerId = null;
+    dragging = false;
     barEl.classList.remove('is-dragging');
+    if (captureTarget.hasPointerCapture?.(id)) captureTarget.releasePointerCapture(id);
+  };
+
+  const reset = (): void => {
+    endDrag();
     applyOffset(0, 0, false);
     opts.onReset?.();
   };
 
-  const endDrag = (e?: PointerEvent): void => {
-    if (!dragging) return;
-    if (e && activePointerId !== null && e.pointerId !== activePointerId) return;
-    dragging = false;
-    if (activePointerId !== null) {
-      try {
-        gripEl.releasePointerCapture?.(activePointerId);
-      } catch {
-        /* capture already released */
-      }
+  const startDrag = (e: PointerEvent): void => {
+    dragging = true;
+    barEl.classList.add('is-dragging');
+    try {
+      captureTarget.setPointerCapture?.(e.pointerId);
+    } catch {
+      /* Synthetic events have no active pointer. */
     }
-    activePointerId = null;
-    barEl.classList.remove('is-dragging');
   };
 
   const onPointerMove = (e: PointerEvent): void => {
-    if (!dragging) return;
-    if (activePointerId !== null && e.pointerId !== activePointerId) return;
-    e.preventDefault();
+    if (activePointerId === null || e.pointerId !== activePointerId) return;
     const dx = e.clientX - startClientX;
     const dy = e.clientY - startClientY;
+    if (!dragging) {
+      if (Math.hypot(dx, dy) <= 9) return;
+      // Let the native scroller take horizontal swipes across a long row.
+      if (e.pointerType === 'touch' && strip?.hasAttribute('data-overflow') && Math.abs(dx) > Math.abs(dy)) return;
+      startDrag(e);
+    }
+    swallowClick = true;
+    e.preventDefault();
     const clamped = clampToStage(startOffsetX + dx, startOffsetY + dy, naturalLeft, naturalTop, barW, barH);
     applyOffset(clamped.x, clamped.y, true);
   };
 
   const onPointerDown = (e: PointerEvent): void => {
-    if (destroyed || isInline() || e.button !== 0 || e.isPrimary === false) return;
-    // Ignore secondary pointers while a drag is already active.
-    if (dragging && activePointerId !== null) return;
-    e.preventDefault();
+    if (destroyed || isInline() || e.button !== 0 || e.isPrimary === false || activePointerId !== null) return;
+    swallowClick = false;
+    const target = e.target as Element;
+    if (target.closest('input, textarea, select, [contenteditable], .ctx-bar__details, .ctx-bar__warnings')) return;
     e.stopPropagation();
     const barRect = barEl.getBoundingClientRect();
     naturalLeft = barRect.left - offsetX;
@@ -183,14 +199,19 @@ export function attachCtxBarDrag(opts: CtxBarDragOpts): CtxBarDragHandle {
     startClientY = e.clientY;
     startOffsetX = offsetX;
     startOffsetY = offsetY;
-    dragging = true;
     activePointerId = e.pointerId;
-    barEl.classList.add('is-dragging');
-    try {
-      gripEl.setPointerCapture?.(e.pointerId);
-    } catch {
-      /* jsdom or synthetic event */
+    captureTarget = gripEl.contains(target) ? gripEl : barEl;
+    if (captureTarget === gripEl) {
+      e.preventDefault();
+      startDrag(e);
     }
+  };
+
+  const onClick = (e: MouseEvent): void => {
+    if (!swallowClick || !e.detail) return;
+    swallowClick = false;
+    e.preventDefault();
+    e.stopPropagation();
   };
 
   const onDoubleClick = (e: MouseEvent): void => {
@@ -228,6 +249,11 @@ export function attachCtxBarDrag(opts: CtxBarDragOpts): CtxBarDragHandle {
     applyOffset(clamped.x, clamped.y, true);
   };
 
+  // Touch implicitly captures on the pressed button. Its lost capture
+  // bubbles when a drag transfers ownership to the bar.
+  const onCaptureLost = (e: PointerEvent): void => {
+    if (e.target === captureTarget) endDrag(e);
+  };
   const onResize = (): void => {
     clampCurrent();
   };
@@ -240,10 +266,12 @@ export function attachCtxBarDrag(opts: CtxBarDragOpts): CtxBarDragHandle {
     });
     resizeObserver.observe(stageEl);
     resizeObserver.observe(barEl);
+    if (strip) resizeObserver.observe(strip);
   }
 
-  gripEl.addEventListener('pointerdown', onPointerDown);
-  gripEl.addEventListener('lostpointercapture', endDrag);
+  barEl.addEventListener('pointerdown', onPointerDown);
+  barEl.addEventListener('click', onClick, true);
+  barEl.addEventListener('lostpointercapture', onCaptureLost);
   gripEl.addEventListener('dblclick', onDoubleClick);
   gripEl.addEventListener('keydown', onGripKeyDown);
   stageEl.addEventListener('canvas-resize', onResize, true);
@@ -263,8 +291,9 @@ export function attachCtxBarDrag(opts: CtxBarDragOpts): CtxBarDragHandle {
       endDrag();
       resizeObserver?.disconnect();
       resizeObserver = null;
-      gripEl.removeEventListener('pointerdown', onPointerDown);
-      gripEl.removeEventListener('lostpointercapture', endDrag);
+      barEl.removeEventListener('pointerdown', onPointerDown);
+      barEl.removeEventListener('click', onClick, true);
+      barEl.removeEventListener('lostpointercapture', onCaptureLost);
       gripEl.removeEventListener('dblclick', onDoubleClick);
       gripEl.removeEventListener('keydown', onGripKeyDown);
       stageEl.removeEventListener('canvas-resize', onResize, true);

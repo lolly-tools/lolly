@@ -3869,6 +3869,32 @@ html[data-a11y-text="large"] .input-section--dense .input-section-body {
 }
 .framing-btn:hover { background: hsl(var(--muted)); }
 
+/* While a photo is armed the editing controls own the phone's action slot.
+   Keep the stage size unchanged so finishing a crop never shifts the artwork. */
+@media (max-width: 640px) {
+  .tool-layout:has(.framing-layer:not([hidden])) .render-pill { display: none; }
+  .framing-bar {
+    position: fixed;
+    top: auto;
+    bottom: calc(8px + var(--safe-bottom) + var(--vv-bottom, 0px));
+    left: calc(var(--safe-left) + 8px);
+    right: calc(var(--safe-right) + 8px);
+    width: fit-content;
+    max-width: calc(var(--side-clear-w) - 16px);
+    margin-inline: auto;
+    transform: none;
+    white-space: normal;
+    border-radius: var(--ui-radius-control);
+    background: var(--ui-color-surface-raised);
+    box-shadow: var(--ui-elevation-floating);
+  }
+  .framing-btn {
+    min-width: 44px;
+    overflow-wrap: anywhere;
+    border-radius: var(--ui-radius-control);
+  }
+}
+
 /* The screen clip is offered in the same post-capture bar as a voice take, but the
    player is a <video>, not <audio> - give it the same full-width, letterboxed frame. */
 .canvas-audio-dl video {

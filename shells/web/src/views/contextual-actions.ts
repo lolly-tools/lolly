@@ -274,7 +274,11 @@ function makeActionButton(ca: ContextualActionsCtx, item: EvaluatedAction, prima
   }
   const textSpan = ca.doc.createElement('span');
   textSpan.className = 'ctx-btn__label';
-  textSpan.textContent = record.label;
+  const shortLabel = record.id === 'piece-export' ? t('Export')
+    : record.id === 'piece-fit' || record.id === 'selection-fit' ? t('Fit')
+    : record.label;
+  textSpan.textContent = shortLabel;
+  btn.dataset.holdLabel = shortLabel;
   btn.appendChild(textSpan);
 
   if (!availability.available) {
@@ -544,7 +548,11 @@ function setBarDismissed(
     if (opts.restoreFocus !== false) ca.restoreBtn.focus({ preventScroll: true });
     safeAnnounce(t('Quick bar dismissed. Use Show quick bar to bring it back.'));
   } else {
-    if (opts.restoreFocus !== false) ca.collapseBtn.focus({ preventScroll: true });
+    if (opts.restoreFocus !== false) {
+      const target = ca.doc.defaultView?.getComputedStyle(ca.collapseBtn).display === 'none'
+        ? ca.dismissBtn : ca.collapseBtn;
+      target.focus({ preventScroll: true });
+    }
     safeAnnounce(t('Quick bar restored.'));
   }
 }
@@ -633,6 +641,7 @@ export function mountContextualActions(opts: ContextualActionsOpts): ContextualA
   dragBtn.className = 'btn--icon ctx-bar__drag';
   dragBtn.setAttribute('data-ctx-drag', '');
   dragBtn.setAttribute('aria-label', t('Move quick bar (drag or use arrow keys; press Home to reset)'));
+  dragBtn.dataset.holdLabel = t('Move');
   dragBtn.title = t('Drag or use arrow keys to move. Double-click or press Home to reset.');
   const gripGlyph = iconNode(doc, 'grip', { size: 14, filled: true });
   if (gripGlyph) dragBtn.appendChild(gripGlyph);
@@ -715,12 +724,17 @@ export function mountContextualActions(opts: ContextualActionsOpts): ContextualA
   dismissBtn.className = 'btn--icon ctx-bar__dismiss';
   dismissBtn.setAttribute('data-ctx-dismiss', '');
   dismissBtn.setAttribute('aria-label', t('Dismiss quick bar'));
+  dismissBtn.dataset.holdLabel = t('Close');
   dismissBtn.title = t('Dismiss quick bar');
   const dismissIcon = iconNode(doc, 'close', { size: 14 });
   if (dismissIcon) dismissBtn.appendChild(dismissIcon);
 
   chromeGroup.append(collapseBtn, dismissBtn);
-  mainRow.append(dragBtn, identityGroup, primaryRowEl, sepEl, utilityGroup, chromeGroup);
+  // Only the actions scroll. Keep the grip and the way out in reach at both ends.
+  const strip = doc.createElement('div');
+  strip.className = 'ctx-bar__strip';
+  strip.append(identityGroup, primaryRowEl, sepEl, utilityGroup);
+  mainRow.append(dragBtn, strip, chromeGroup);
 
   const noticeEl = doc.createElement('p');
   noticeEl.className = 'ctx-bar__notice';
@@ -753,7 +767,7 @@ export function mountContextualActions(opts: ContextualActionsOpts): ContextualA
   restoreBtn.setAttribute('data-canvas-keys', 'off');
   restoreBtn.setAttribute('aria-label', t('Show quick bar'));
   restoreBtn.title = t('Show quick bar');
-  const restoreIcon = iconNode(doc, 'sparkle', { size: 15 });
+  const restoreIcon = iconNode(doc, 'grip', { size: 18, filled: true });
   if (restoreIcon) restoreBtn.appendChild(restoreIcon);
   restoreBtn.hidden = !initialDismissed;
 
@@ -938,10 +952,12 @@ export function mountContextualActions(opts: ContextualActionsOpts): ContextualA
     // Allow app-wide modifier shortcuts (Cmd/Ctrl+Z, Cmd/Ctrl+E, Cmd/Ctrl+K, Alt+1/2/3) to travel.
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === 'Escape') {
-      if (ca.detailsExpanded && target && ca.detailsRowEl.contains(target)) {
+      if (ca.detailsExpanded || !ca.barCollapsed) {
         e.preventDefault();
         e.stopPropagation();
-        setDetailsExpanded(ca, false, { restoreFocus: true, persist: true });
+        if (ca.detailsExpanded) setDetailsExpanded(ca, false, { restoreFocus: true, persist: true });
+        else if (root.dataset.ctxDock === 'inline') setBarCollapsed(ca, true, { persist: true });
+        else setBarDismissed(ca, true, { persist: true });
       }
       return;
     }

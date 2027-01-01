@@ -88,24 +88,78 @@
     box-shadow: var(--ui-edge-faint);
   }
 
-  /* A short window or a touch screen keeps the bar to one row that scrolls, so the bar
-     never covers the artwork with a stack of rows. */
-  @media (max-height: 440px), (pointer: coarse) {
+  .ctx-bar__strip {
+    display: contents;
+  }
+
+  /* The tool name is already in the header. Keep selection pins in the strip. */
+  .ctx-bar:is([data-ctx-scope="none"], [data-ctx-scope="utility"]) .ctx-bar__identity {
+    display: contents;
+  }
+  .ctx-bar:is([data-ctx-scope="none"], [data-ctx-scope="utility"]) :is(.ctx-bar__badge, .ctx-bar__title) {
+    display: none;
+  }
+
+  .ctx-bar:not([data-ctx-dock="inline"]) {
+    border-radius: var(--ui-radius-pill);
+  }
+  .ctx-bar:not([data-ctx-dock="inline"]):has(:is(.ctx-bar__details, .ctx-bar__warnings, .ctx-bar__notice):not([hidden])) {
+    border-radius: var(--ui-radius-control);
+  }
+  .ctx-bar:not([data-ctx-dock="inline"]) .ctx-bar__main {
+    -webkit-user-select: none;
+    user-select: none;
+    cursor: grab;
+  }
+
+  /* The ends stay fixed. Drag anywhere on a short bar, or swipe a longer
+     strip sideways to reach more actions and up or down to move the bar. */
+  @media (max-width: 640px), (max-height: 440px), (pointer: coarse) {
     .ctx-bar:not([data-ctx-dock="inline"]) .ctx-bar__main {
       flex-wrap: nowrap;
+      gap: 0;
+    }
+    .ctx-bar:not([data-ctx-dock="inline"]) .ctx-bar__strip {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-1);
+      min-inline-size: 0;
       overflow-x: auto;
       scrollbar-width: none;
+      overscroll-behavior-inline: contain;
+      touch-action: none;
     }
-
-    .ctx-bar:not([data-ctx-dock="inline"]) .ctx-bar__main > * {
-      flex: 0 0 auto;
+    .ctx-bar:not([data-ctx-dock="inline"]) .ctx-bar__main:not(:has([data-overflow])) {
+      touch-action: none;
     }
-
-    .ctx-bar:not([data-ctx-dock="inline"]) .ctx-bar__actions,
-    .ctx-bar:not([data-ctx-dock="inline"]) .ctx-bar__pins,
-    .ctx-bar:not([data-ctx-dock="inline"]) .ctx-bar__utility {
+    .ctx-bar:not([data-ctx-dock="inline"]) .ctx-bar__strip[data-overflow] {
+      touch-action: pan-x;
+    }
+    .ctx-bar:not([data-ctx-dock="inline"]) :is(.ctx-bar__drag, .ctx-bar__chrome, .ctx-bar__strip > *, .ctx-bar__pins) {
+      flex: none;
       flex-wrap: nowrap;
-      flex: 0 0 auto;
+    }
+    .ctx-bar:not([data-ctx-dock="inline"]) .ctx-bar__chrome {
+      touch-action: none;
+    }
+    .ctx-bar:not([data-ctx-dock="inline"], [data-ctx-collapsed]) .ctx-bar__collapse,
+    .ctx-bar:is([data-ctx-dock="inline"], [data-ctx-collapsed]) .ctx-bar__dismiss {
+      display: none;
+    }
+    .ctx-bar__main .ctx-btn:has(svg) {
+      min-inline-size: var(--ui-size-target);
+      padding-inline: var(--sp-2);
+    }
+    .ctx-bar__main .ctx-btn:has(svg) .ctx-btn__label {
+      display: none;
+    }
+    .ctx-bar__main .ctx-btn svg,
+    .ctx-bar__main .btn--icon svg {
+      inline-size: 18px;
+      block-size: 18px;
+    }
+    .ctx-bar[data-ctx-dock="inline"] .ctx-bar__main {
+      justify-content: center;
     }
   }
 
