@@ -4111,14 +4111,17 @@ html[data-a11y-text="large"] .input-section--dense .input-section-body {
     top: var(--vv-top, 0px);
     left: var(--sheet-left); right: var(--sheet-right);
     width: auto !important; /* override the desktop inline width */
+    /* The status area can arrive after mount. Keep that padding outside the
+       animated height, or a late inset briefly shrinks the scrolling controls. */
+    box-sizing: content-box;
     padding-top: var(--safe-top, 0px);
-    height: calc(var(--sheet-h) + var(--safe-top, 0px));
-    max-height: calc(92dvh + var(--safe-top, 0px));
+    height: calc(var(--sheet-h) - 1px); /* bottom hairline */
+    max-height: calc(92dvh - 1px);
     display: flex;
     flex-direction: column;
     /* Follow both bottom corners. The top meets the edge of the display. */
     border: 1px solid hsl(var(--border));
-    border-top-color: transparent;
+    border-top-width: 0;
     border-radius: 0 0 var(--ui-radius-panel) var(--ui-radius-panel);
     box-shadow: var(--shadow-3);
     transition: height var(--sheet-settle); /* confident, decelerating settle */

@@ -152,6 +152,7 @@ html[data-layout="split"] .tool-layout:not(.is-editor) > .sidebar {
   grid-area: control;
   position: relative;
   inset: auto;
+  box-sizing: border-box;
   width: auto !important;
   min-width: 0;
   margin-left: var(--pane-safe-left, 0px);

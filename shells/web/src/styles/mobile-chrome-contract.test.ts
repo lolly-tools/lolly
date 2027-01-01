@@ -286,7 +286,8 @@ test('the top sheet fills the status area and both sets of controls clear the no
       if (cls === 'sidebar') {
         assert.match(value, /^var\(--vv-top,\s*0px\)$/, 'the panel starts at the visible top edge');
         assert.match(decl(rule, 'padding-top') ?? '', SAFE_TOP, 'the first row clears the status area');
-        assert.match(decl(rule, 'height') ?? '', SAFE_TOP, 'the inset leaves the grip at the same height');
+        assert.equal(decl(rule, 'box-sizing'), 'content-box', 'status padding stays outside the animated height');
+        assert.doesNotMatch(decl(rule, 'height') ?? '', SAFE_TOP, 'the sheet does not animate the status inset twice');
         continue;
       }
       assert.match(value, SAFE_TOP,
