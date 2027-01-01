@@ -7,12 +7,12 @@
  *   • the Lolly Imprint (the pixel watermark, engine/src/pixel-watermark.ts).
  *
  * Why it lives in the engine: both answers are read off the tool MANIFEST
- * (`render.c2pa`, `privacy`), which is engine territory: the same declaration
- * `schemas/tool.schema.json` documents as "Default TRUE … Ignored (forced off)
- * for privacy:'on-device' tools". Before this module the web shell owned the
- * policy privately (shells/web/src/lib/c2pa-policy.ts) and the CLI simply never
- * asked, so a file made in the app and the same file made from the terminal
- * carried different provenance. plans/73-cli-ga-contract.md section 12 O2 (decided by
+ * (`render.c2pa`, `render.imprint`, `privacy`), which is engine territory: the
+ * same declarations `schemas/tool.schema.json` documents as "Default TRUE …
+ * Ignored (forced off) for privacy:'on-device' tools". Before this module the
+ * web shell owned the policy privately (shells/web/src/lib/c2pa-policy.ts) and
+ * the CLI simply never asked, so a file made in the app and the same file made
+ * from the terminal carried different provenance. plans/73-cli-ga-contract.md section 12 O2 (decided by
  * Andy, 2026-08-01) closed that: the CLI matches the web shell, and the policy
  * has exactly one implementation so the two cannot drift again.
  *
@@ -25,7 +25,7 @@
 /** The manifest surface these policies read. `ToolManifest` satisfies it
  *  structurally, so adopting this never forces a type migration on a caller. */
 export interface ProvenanceManifest {
-  render: { c2pa?: boolean; formats?: string[] };
+  render: { c2pa?: boolean; imprint?: boolean; formats?: string[] };
   privacy?: string;
 }
 
@@ -45,14 +45,18 @@ export function c2paDefaultOn(manifest: ProvenanceManifest): boolean {
 /**
  * Does this tool embed the Lolly Imprint when the caller said nothing?
  *
- * Same gates as `c2paDefaultOn`. The two marks are complements (a credential
- * dies to any container change; the imprint survives a screenshot), and a tool
- * that has opted out of declaring "made with Lolly" must not have it asserted in
- * the pixels either. The web shell's export sheet pre-checks the Imprint toggle
- * for any imprint-capable format, and never shows it for an on-device utility.
+ * Off wherever `c2paDefaultOn` is off, and in one case more:
+ *  • `render.imprint: false` (engine 1.416): the tool's exports start without the
+ *    pixel mark. Content Credentials keep their own default, so the file is still
+ *    signed.
+ *
+ * The two marks are complements (a credential dies to any container change; the
+ * imprint survives a screenshot), so a tool that has opted out of declaring "made
+ * with Lolly" must not have it asserted in the pixels either. `render.imprint: true`
+ * never turns the mark on for a tool whose credential is off.
  */
 export function imprintDefaultOn(manifest: ProvenanceManifest): boolean {
-  return c2paDefaultOn(manifest);
+  return c2paDefaultOn(manifest) && manifest.render.imprint !== false;
 }
 
 /**

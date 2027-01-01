@@ -160,7 +160,7 @@ For the print formats, a named condition such as `fogra51` goes into the PDF's o
 | Param | Where | What it does |
 |---|---|---|
 | `c2pa` | web + CLI (on by default) | Content Credentials. `c2pa=off` turns them off for one export; `c2pa=7`, `30`, `90` or `365` sets the certificate lifetime in days. [Content Credentials](/info/content-credentials-identity.html) |
-| `imprint` | web + CLI (on by default) | The Lolly Imprint, a pixel watermark on raster art Lolly rendered. `imprint=0` or `imprint=off` turns it off. [Exporting](/info/exporting.html#provenance-watermark) |
+| `imprint` | web + CLI (on by default) | The Lolly Imprint, a pixel watermark on raster art Lolly rendered. `imprint=0` or `imprint=off` turns it off, and `imprint=1` turns it on for a tool that starts without the mark. [Exporting](/info/exporting.html#provenance-watermark) |
 | `durable` | web (off by default) | A Durable Content Credential: a TrustMark-format watermark that survives a metadata strip. `durable=1` turns it on. |
 | `meta` | web + CLI (on by default) | The plain generator field (`Lolly lolly.tools`) in formats that have one. `meta=off` (or `meta=0`) leaves it out. |
 | `_madewith` | web + CLI (`--no-madewith`) + MCP (`madeWith: false`) | The design-system record: which design system, version and colourway drew the file, plus the brand page address when its publisher opted in. On by default; `_madewith=0` leaves it out. [Exporting](/info/exporting.html#the-design-system-record) |
@@ -175,7 +175,7 @@ A tool opts out with `render.c2pa: false`, and an on-device privacy utility neve
 ::: details More on imprint
 The imprint marks raster exports (`png`, `jpg`/`jpeg`, `webp`, `avif` and the RGB `tiff`, not Print TIFF). It also marks raster content Lolly rendered inside a `pdf`, `pdf-cmyk` or `pptx` export, such as a composed tool render, a gradient or filter fallback and an SVG illustration walked to pixels. In a `zip`, each member that qualifies is marked. It never marks your own uploaded image, only art Lolly rasterised.
 
-`imprint=1`, or a bare `?imprint`, still works for older links. The CLI marks by default too; its browser-free resvg PNG path embeds the mark itself without moving to the browser tier. A render below the watermark's detection floor is reported and written unmarked.
+A tool can start with the imprint off by setting `render.imprint: false`; its Content Credentials stay on. `imprint=1`, or a bare `?imprint`, turns the mark on for a tool that starts without the mark and changes nothing for a tool that starts with one. The CLI reads the same default; its browser-free resvg PNG path embeds the mark itself without moving to the browser tier. A render below the watermark's detection floor is reported and written unmarked.
 
 A credential is stored in a metadata container and is lost in any re-save or strip. The imprint survives metadata stripping, recompression down to about JPEG quality 50 and a crop aligned to 8 pixels. TIFF is lossless and keeps the mark exactly. AVIF applies the mark before encoding, but how well the mark survives the AV1 encode is not yet measured. The imprint does not survive an arbitrary resize, and its detector key is public, so it is an integrity hint, not a hardened claim. [Lolly Verify](/#/verify) detects the imprint on the device. For `pdf`, `pdf-cmyk` and `pptx` files it scans the embedded rasters Lolly rendered, not the whole page or slide.
 :::

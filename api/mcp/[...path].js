@@ -555,6 +555,11 @@ var init_tool_schema = __esm({
               default: true,
               description: "Whether the Content Credentials (C2PA) toggle is pre-checked in the export panel. Default TRUE - every tool stamps a signed provenance manifest by default (for the C2PA-capable formats it exports). Set FALSE to opt a tool out. Ignored (forced off) for privacy:'on-device' tools, which must never embed provenance into a user's own file. A ?c2pa= link/save value overrides this per export."
             },
+            imprint: {
+              type: "boolean",
+              default: true,
+              description: "Whether the Lolly Imprint toggle (the invisible pixel watermark) is pre-checked in the export panel. Default TRUE - exports carry the mark in every format with pixels to hold one. Set FALSE to start this tool's exports without the mark on every surface: the app, links, the CLI, the terminal app and the MCP server. Content Credentials are separate and keep their own default (c2pa). Ignored (forced off) wherever c2pa is off by default: a tool with c2pa:false and a privacy:'on-device' tool. A ?imprint= link value, the CLI's --imprint and the ticked box override this per export."
+            },
             liveMaxEdge: {
               type: "integer",
               minimum: 1,
@@ -6794,7 +6799,7 @@ var ENGINE_VERSION;
 var init_version = __esm({
   "engine/src/version.ts"() {
     "use strict";
-    ENGINE_VERSION = "1.415.0";
+    ENGINE_VERSION = "1.416.0";
   }
 });
 
@@ -63513,7 +63518,9 @@ function serializeUrlState(model2, opts = {}) {
   if (opts.marks) params2.set("marks", opts.marks);
   if (opts.c2pa === false) params2.set("c2pa", "off");
   else if (opts.c2pa) params2.set("c2pa", [7, 30, 90, 365].includes(Number(opts.c2paDays)) ? String(opts.c2paDays) : "1");
-  if (opts.imprint === false) params2.set("imprint", "0");
+  if (typeof opts.imprint === "boolean" && opts.imprint !== (opts.imprintDefault ?? true)) {
+    params2.set("imprint", opts.imprint ? "1" : "0");
+  }
   if (opts.metadata === false) params2.set("meta", "off");
   if (opts.madeWith === false) params2.set("_madewith", "0");
   if (parseSpots(opts.spots ?? null)) params2.set("_spots", "process");
@@ -112055,7 +112062,7 @@ function c2paDefaultOn(manifest) {
   return manifest.render.c2pa !== false && manifest.privacy !== "on-device";
 }
 function imprintDefaultOn(manifest) {
-  return c2paDefaultOn(manifest);
+  return c2paDefaultOn(manifest) && manifest.render.imprint !== false;
 }
 function isImprintFormat(format) {
   return !!format && IMPRINT_FORMATS.includes(format.toLowerCase());
@@ -237086,7 +237093,7 @@ var EXPORT_ARGS = {
   bleed: { type: "string", description: "Print bleed, e.g. '3mm'. Grows the page past the trim so a trim that drifts still lands on artwork." },
   marks: { type: "string", description: "Printer's marks to draw, comma-separated (e.g. 'crop,registration,colorbar,info')." },
   cuts: { type: "number", description: "Emit N frames of a timed tool as a contact sheet instead of the single playhead frame." },
-  imprint: { type: "boolean", description: "Lolly's own pixel watermark on raster exports. ON by default - pass false to opt out." },
+  imprint: { type: "boolean", description: "Lolly's own pixel watermark on raster exports. ON by default unless the tool starts without it - pass false to leave it out, true to ask for it." },
   durable: { type: "boolean", description: "Embed the durable Content Credential that survives re-encoding (opt-in, off by default)." },
   madeWith: {
     type: "boolean",
@@ -237171,8 +237178,8 @@ function exportSettings(args) {
     ...args.bleed ? { bleed: String(args.bleed) } : {},
     ...args.marks ? { marks: String(args.marks) } : {},
     ...cuts !== void 0 ? { cuts } : {},
-    // Only an explicit false is an opt-out; absent means the default (on).
-    ...args.imprint === false ? { imprint: false } : {},
+    // Either answer is a choice; absent means the tool's own default (imprintDefaultOn).
+    ...typeof args.imprint === "boolean" ? { imprint: args.imprint } : {},
     ...args.durable === true ? { durable: true } : {},
     // The design-system record is default-on too, so only the opt-out travels.
     ...args.madeWith === false ? { madeWith: false } : {},
@@ -237647,6 +237654,7 @@ function buildLinks(manifest, inputs, o) {
     // engine-side opts, so the link carries "HDR on" and the render carries how.
     hdr: o.hdr ? "1" : null,
     imprint: o.imprint,
+    imprintDefault: imprintDefaultOn(manifest),
     durable: o.durable,
     ...o.madeWith === false ? { madeWith: false } : {},
     // Spot inks as process rides the link like the press setup above, and the browser

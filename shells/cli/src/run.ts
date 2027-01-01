@@ -1014,7 +1014,7 @@ async function runToolCliCandidate({ onTextReport, requestedSize, toolId, inputV
     const omitted = includePersonal ? [] : personalShareFields(runtime.getModel());
     if (omitted.length) note(`Share link omits personal fields: ${omitted.map(field => field.id).join(', ')}. Review them before using --include-personal.`);
     const serialize = includePersonal ? serializeUrlState : shareUrlState;
-    const q = serialize(runtime.getModel(), { format: format ?? paramFormat, width, height, unit, dpi, bleed, marks: new URLSearchParams(rawQuery).get('marks'), profile: pressProfileParam, c2pa: c2pa?.on, c2paDays: c2pa?.days, imprint: imprint ?? undefined, durable: durable ?? undefined, cuts, sampleTimes, motionBlur, sequenceRange, ...video, vq: video.quality, tokenSelection: runtime.tokenSelection, communication: runtime.communication, member: runtime.member, ...(madeWithOff ? { madeWith: false } : {}), ...(spotsAsProcess ? { spots: 'process' as const } : {}), ...(artworkFinish ? { finish: artworkFinish } : {}) });
+    const q = serialize(runtime.getModel(), { format: format ?? paramFormat, width, height, unit, dpi, bleed, marks: new URLSearchParams(rawQuery).get('marks'), profile: pressProfileParam, c2pa: c2pa?.on, c2paDays: c2pa?.days, imprint: imprint ?? undefined, imprintDefault: imprintDefaultOn(tool.manifest), durable: durable ?? undefined, cuts, sampleTimes, motionBlur, sequenceRange, ...video, vq: video.quality, tokenSelection: runtime.tokenSelection, communication: runtime.communication, member: runtime.member, ...(madeWithOff ? { madeWith: false } : {}), ...(spotsAsProcess ? { spots: 'process' as const } : {}), ...(artworkFinish ? { finish: artworkFinish } : {}) });
     const sharedParams = new URLSearchParams(q);
     if (filename) sharedParams.set('filename', filename);
     const sharedQuery = sharedParams.toString();
@@ -1320,7 +1320,8 @@ async function runToolCliCandidate({ onTextReport, requestedSize, toolId, inputV
   // Both defaults are read off the tool's MANIFEST through the engine's one policy
   // module (c2paDefaultOn / imprintDefaultOn), which is also what the web shell's
   // export sheet reads - so `render.c2pa:false` and `privacy:'on-device'` opt a tool
-  // out on every surface at once, and the two surfaces cannot drift.
+  // out on every surface at once (`render.imprint:false` out of the Imprint alone), and
+  // the two surfaces cannot drift.
   //
   // THE COST, STATED RATHER THAN DISCOVERED: both marks embed a fresh timestamp, so
   // two identical invocations no longer produce identical bytes. `--no-provenance` is

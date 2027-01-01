@@ -462,8 +462,9 @@ export function ToolView({ toolId, query, values, fromLink = false, session, bri
         linkC2paOff.current = rv.c2pa?.on === false;
         // Imprint is the same "absent means the policy" rule as C2PA: a link's explicit
         // imprint=0/1 wins, otherwise the engine's default-on policy decides (off only
-        // for render.c2pa:false and on-device privacy tools). Read from the manifest so
-        // the terminal matches the web shell and CLI rather than defaulting on its own.
+        // for render.imprint:false, render.c2pa:false and on-device privacy tools). Read
+        // from the manifest so the terminal matches the web shell and CLI rather than
+        // defaulting on its own.
         setImprintOn(rv.imprint ?? imprintDefaultOn(m.manifest as unknown as ProvenanceManifest));
         // `_madewith=0` in a link leaves the design-system record out; absent records the system.
         setMadeWithOn(rv.madeWith !== false);
@@ -972,6 +973,8 @@ export function ToolView({ toolId, query, values, fromLink = false, session, bri
     const positive = (raw: string) => { const n = Number(raw); return Number.isFinite(n) && n > 0 ? n : undefined; };
     return { format: fmt, width: positive(width), height: positive(height), unit, dpi: positive(dpi),
       filename, c2pa: !!C2PA_DAYS[c2paIdx], c2paDays: C2PA_DAYS[c2paIdx], imprint: imprintOn, madeWith: madeWithOn,
+      // A link and a CLI recipe state the Imprint only when it differs from the tool's default.
+      imprintDefault: manifest ? imprintDefaultOn(manifest as unknown as ProvenanceManifest) : undefined,
       durable: durableOn, ...linkPrint, profile: linkPrint.pressProfile, ...(spotsProcess ? { spots: 'process' as const } : {}) };
   }
   const snapshotQuery = runtime ? currentQuery(runtime, documentOptions()) : '';

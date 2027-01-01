@@ -16,6 +16,7 @@ import { canBatchTool } from '../../capabilities.ts';
 import { helpTip } from '../../components/help-tip.js';
 import { t, tRaw } from '../../i18n.ts';
 import { getAudioTake, onAudioTakeChange, saveTakeMp3, saveTakeNative, takeNameFrom, takeNativeExt, takesAudioInput } from '../../lib/audio-take.ts';
+import { imprintDefaultOn } from '../../lib/c2pa-policy.ts';
 import { exportAffordance, getExportPolicy } from '../../lib/export-policy.ts';
 import { icon } from '../../lib/icons.ts';
 import { isTauriMobileShell } from '../../lib/native-shell.ts';
@@ -286,9 +287,10 @@ export function buildFormatOptions(ta: ActionsCtx): void {
   // imperceptible mark mixed into the exported pixels. It completes the provenance
   // story next to the C2PA card above - the credential is strippable, the pixel
   // mark survives re-encodes/screenshots, and /verify detects both. On by default,
-  // like C2PA; `?imprint=0` unchecks it, and the toggle round-trips back into the
-  // URL (see views/tool.ts syncUrl) - unchecking sets imprint=0, checking (the
-  // default) drops the param entirely so a plain link stays clean.
+  // like C2PA, unless the tool declares render.imprint:false; `?imprint=` sets it
+  // either way. The toggle round-trips back into the URL (tool/shared.ts
+  // collectExportParams), which states it only when it differs from the tool's own
+  // default, so a plain link stays clean. `data-starts-off` tells it that default.
   const imprintFmts = formats.filter(isImprintFmt); ta.imprintFmts = imprintFmts;
   // A .pptx / .pdf is a CONTAINER: the Imprint can only ride raster images it
   // embeds, never the native vector slides/shapes or byte-faithful user uploads.
@@ -317,7 +319,7 @@ export function buildFormatOptions(ta: ActionsCtx): void {
     ? `
       <div class="section-card export-c2pa export-imprint" data-imprint-only style="display:${isImprintFmt(initialFmt) || initialFmt === 'zip' ? 'flex' : 'none'}">
         <label class="c2pa-enable field-toggle help-tip-host">
-          <input type="checkbox" class="field-check" data-action="imprint" ${exportDefaults.imprint !== false ? 'checked' : ''}>
+          <input type="checkbox" class="field-check" data-action="imprint"${imprintDefaultOn(manifest) ? '' : ' data-starts-off'} ${exportDefaults.imprint !== false ? 'checked' : ''}>
           <span class="c2pa-head">${icon('imprint', { className: 'c2pa-icon' })}<span>${t('Lolly Imprint')}</span></span>
           ${imprintTip!.button}
           ${imprintTip!.pop}
