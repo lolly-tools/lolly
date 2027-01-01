@@ -23,15 +23,13 @@ Lives at `shells/tauri-mobile/` in the [`lolly`](https://github.com/lolly-tools/
 
 ## iCloud sync
 
-`src/icloud.rs` and `ICloudBridge.swift` keep device sync in the person's own iCloud account: CloudKit's private database, one record for each stored copy. `shells/web/src/lib/icloud-sync.ts` is the page's half. A build without the `LOLLY_ICLOUD` condition has no CloudKit code: App Review Guideline 2.3.1 allows no dormant feature, and CloudKit stops an app that asks without the entitlement. Such a build does not mention iCloud.
+The iOS app uses `iCloud.tools.lolly.mobile` and the Apple Account on the device. The user turns on **Keep my devices in step** in **Connected services → iCloud**. The first device saves a copy to the private CloudKit database. A second device on the same account can bring that copy into Lolly. Saving an export to iCloud Drive through Files is separate.
 
-To turn iCloud sync on, in this order:
+Keep `LOLLY_ICLOUD`, `LollyICloudContainer` and the CloudKit entitlements together in the app target and in `project.yml`. Only the app needs them. The Swift bridge omits CloudKit when built without the condition. A provisioning profile alone does not enable sync. Inspect the app signature after export.
 
-1. In the Apple developer portal, enable **iCloud** (with CloudKit) for the App ID `tools.lolly.mobile` and tick the container `iCloud.tools.lolly.mobile`, which exists since 30 December 2026. This retires the current provisioning profiles, so do not do it in the middle of a release.
-2. In `gen/apple/lolly-mobile_iOS/lolly-mobile_iOS.entitlements`, add `com.apple.developer.icloud-container-identifiers` with that container and `com.apple.developer.icloud-services` with `CloudKit`. An App Store export also needs `com.apple.developer.icloud-container-environment` set to `Production`.
-3. In `Info.plist` and `project.yml`, add `LollyICloudContainer` with the container's name, and add `LOLLY_ICLOUD` to `SWIFT_ACTIVE_COMPILATION_CONDITIONS` for the app target.
-4. Run a development build on a device and sync once, so CloudKit makes the `SyncObject` record type (`body` asset, `size` integer). Then deploy the schema to production in the CloudKit console. Without that step a TestFlight or App Store build cannot save.
-5. Update `docs/sync.md`, which lists iCloud as planned, and the App Store privacy answers.
+1. For device testing, export with development signing and `iCloudContainerEnvironment` set to `Development`. Verify the app identity, CloudKit service, container and environment in the signed entitlements. Keep the previous packaged catalog as the upgrade baseline.
+2. On the first device, enable sync with a test project and check the last sync time. On the second, choose **Bring it to this device** when offered the existing copy. Verify a change in each direction, offline recovery and a competing edit. The record type is `SyncObject` with a `body` asset and an integer `size`.
+3. Before TestFlight or App Store distribution, confirm the development schema and deploy the reviewed schema to production in CloudKit Console. Check the privacy answers and verify that the distribution signature uses `Production`. Development records stay in the development environment.
 
 ## Entry point
 

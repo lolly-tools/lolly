@@ -294,18 +294,17 @@ function icloudHtml(facts: RowFacts): string {
   if (icloud !== 'ready') {
     const paused = sync.enabled && sync.providerKind === 'icloud';
     const unsupported = icloud === 'unsupported';
-    const signedOut = icloud === 'signed-out';
-    const label = unsupported && facts.reach.phone === 'ios' ? t('Files only') : signedOut ? t('Signed out') : t('Unavailable');
-    const hint = unsupported
-      ? t('Automatic iCloud sync is unavailable in this build.')
-      : signedOut
-        ? t('Open Settings on this device. Tap Apple Account at the top and sign in. Then return here and check again.')
-        : t('Lolly could not reach iCloud. Check your connection and try again.');
+    const [label, hint] = ({
+      unsupported: [facts.reach.phone === 'ios' ? t('Files only') : t('Unavailable'), t('Automatic iCloud sync is unavailable in this build.')],
+      'signed-out': [t('Signed out'), t('Open Settings on this device. Tap Apple Account at the top and sign in. Then return here and check again.')],
+      restricted: [t('Restricted'), t('Check iCloud restrictions in Settings or ask your administrator.')],
+      unavailable: [t('Unavailable'), t('Lolly could not reach iCloud. Check your connection and try again.')],
+    } as const)[icloud];
     return serviceHtml('icloud', valueHtml(label), `${descHtml(hint)}
       ${unsupported && !paused ? '' : `<div class="pconn-actions">
         ${unsupported ? '' : `<button type="button" class="btn" data-pconn-icloud-check>${t('Check again')}</button>`}
         ${paused ? `<button type="button" class="btn" data-pconn-sync-off>${t('Turn off sync')}</button>` : ''}
-      </div>`}${facts.reach.phone === 'ios' ? shareUseHtml('icloud') : ''}`);
+      </div>`}${facts.reach.phone === 'ios' && icloud !== 'restricted' ? shareUseHtml('icloud') : ''}`);
   }
   return serviceHtml('icloud', stateHtml('icloud', true, facts), `${descHtml(t('Uses the Apple Account this device is signed in to. The synced copy is private to Lolly, so it does not show in iCloud Drive or Files.'))}
         <ul class="pconn-uses"><li data-service-sync="icloud"></li></ul>${shareUseHtml('icloud')}`);

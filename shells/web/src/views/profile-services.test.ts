@@ -396,6 +396,11 @@ test('iCloud keeps file exports separate from sync and checks the device after s
     const draft = row('dropbox')!.querySelector<HTMLInputElement>('[data-field="clientId"]')!;
     draft.value = 'keep my draft';
     const check = () => row('icloud')!.querySelector<HTMLButtonElement>('[data-pconn-icloud-check]')!.click();
+    cloud = 'restricted';
+    check();
+    await until(() => state('icloud') === 'Restricted', 'managed account restriction');
+    assert.match(row('icloud')!.textContent!, /administrator/);
+    assert.doesNotMatch(row('icloud')!.textContent!, /sign in|save to files/i);
     cloud = 'unavailable';
     check();
     await until(() => state('icloud') === 'Unavailable', 'a temporary iCloud outage');

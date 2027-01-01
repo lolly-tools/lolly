@@ -590,6 +590,8 @@
 	<string>1.1.3</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>LollyICloudContainer</key>
+	<string>iCloud.tools.lolly.mobile</string>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>

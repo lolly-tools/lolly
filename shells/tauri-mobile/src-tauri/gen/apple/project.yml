@@ -56,6 +56,7 @@ targets:
       path: lolly-mobile_iOS/Info.plist
       properties:
         LSRequiresIPhoneOS: true
+        LollyICloudContainer: iCloud.tools.lolly.mobile
         UILaunchStoryboardName: LaunchScreen
         UIRequiredDeviceCapabilities: [arm64, metal]
         # plans/132 wave 1. THIS block is the durable source - xcodegen
@@ -123,6 +124,10 @@ targets:
     entitlements:
       path: lolly-mobile_iOS/lolly-mobile_iOS.entitlements
       properties:
+        com.apple.developer.icloud-container-identifiers:
+          - iCloud.tools.lolly.mobile
+        com.apple.developer.icloud-services:
+          - CloudKit
         com.apple.security.application-groups:
           - group.tools.lolly.mobile
     scheme:
@@ -143,6 +148,7 @@ targets:
         LIBRARY_SEARCH_PATHS[arch=x86_64]: $(inherited) $(PROJECT_DIR)/Externals/x86_64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)
         LIBRARY_SEARCH_PATHS[arch=arm64]: $(inherited) $(PROJECT_DIR)/Externals/arm64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)
         ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES: true
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) LOLLY_ICLOUD"
         SWIFT_VERSION: "5.0"
         EXCLUDED_ARCHS[sdk=iphoneos*]: x86_64
       groups: [app]
