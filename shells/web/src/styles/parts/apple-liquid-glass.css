@@ -96,7 +96,7 @@ html:not([data-liquid-glass="off"]):is([data-apple-glass="1"], [data-native-view
 /* Compact / mobile Design bottom action bar (<= 640px & narrow Mac windows):
    floats as a rounded Apple Liquid Glass capsule matching .gallery-footer-views. */
 html:not([data-liquid-glass="off"]):is([data-apple-glass="1"], [data-native-view-tabs]) .design-compact-actions {
-  inset-inline: max(10px, var(--safe-left)) max(10px, var(--safe-right));
+  left: max(10px, var(--safe-left)); right: max(10px, var(--safe-right));
   bottom: calc(var(--design-viewport-inset, 0px) + max(6px, var(--safe-bottom, 0px)));
   height: 52px;
   padding: 4px;

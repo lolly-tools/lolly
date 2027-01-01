@@ -3,7 +3,7 @@
  * The TUI's export panel must open with Content Credentials ON, reading the engine's
  * one policy rather than a default of its own.
  *
- * This is a SOURCE scan, not a behaviour test, because the panel lives in a .tsx view
+ * The panel is a SOURCE scan, not a behaviour test, because it lives in a .tsx view
  * and this suite runs under Node type-stripping, which does not transform JSX (see
  * tests/README.md). What it pins is the thing that actually regressed: the panel used
  * to seed `c2paIdx` to 0 unconditionally, so "nobody said" resolved to OFF and the TUI
@@ -14,7 +14,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { JSDOM } from 'jsdom';
+import { createRuntime, detectWatermark, loadTool } from '@lolly/engine';
+import { decodeBmp } from '../../../engine/src/bmp.ts';
+import { createCliBridge } from '../../cli/src/bridge.ts';
+import { exportToFile } from './engine-render.ts';
 
 const SRC = readFileSync(fileURLToPath(new URL('./views/ToolView.tsx', import.meta.url)), 'utf8');
 
@@ -54,6 +62,45 @@ test('the resolved imprint boolean is forwarded explicitly, never left undefined
   // An undefined would let the Tier-B web shell re-default it on and override an opt-out.
   assert.match(SRC, /imprint: isImprintFormat\(fmt\) \? imprintOn : undefined/,
     'send an explicit boolean so every tier agrees, gated to formats that carry pixels');
+});
+
+test('a link and a CLI recipe learn the tool\'s own Imprint default, so a row turned on is not lost', () => {
+  assert.match(SRC, /imprintDefault: manifest \? imprintDefaultOn\(/,
+    'a tool that starts without the mark needs imprint=1 written when the row is on');
+});
+
+/** Whether a BMP of a textured drawing carries the mark. BMP is the raster the terminal draws with no browser. */
+async function bmpHasImprint(render: Record<string, unknown>, dims: { imprint?: boolean } = {}): Promise<boolean> {
+  let shapes = '';
+  for (let i = 0; i < 60; i++) {
+    shapes += `<rect x="${(i * 37) % 200}" y="${(i * 53) % 140}" width="${20 + (i % 13)}" height="${12 + (i % 9)}" fill="hsl(${(i * 17) % 360} 60% ${30 + (i % 5) * 10}%)"/>`;
+  }
+  const manifest = {
+    id: 'mark-fixture', name: 'Mark fixture', status: 'community', version: '1.0.0', engineVersion: '^1.0.0',
+    inputs: [], render: { width: 240, height: 160, formats: ['png'], ...render },
+  };
+  const dir = await mkdtemp(join(tmpdir(), 'lolly-tui-imprint-'));
+  const dom = new JSDOM('<!doctype html><div id="canvas"></div>');
+  try {
+    const tool = await loadTool(manifest.id, async (path) => (path.endsWith('tool.json') ? JSON.stringify(manifest)
+      : path.endsWith('template.html') ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" width="240" height="160"><rect width="240" height="160" fill="#ffffff"/>${shapes}</svg>` : ''));
+    const runtime = await createRuntime(tool, await createCliBridge({ dom, catalogAssets: [] }), {});
+    const out = join(dir, 'mark.bmp');
+    await exportToFile(runtime, dom, tool.manifest, 'bmp', out, { width: 768, height: 512, allowBrowserFree: true, ...dims });
+    runtime.destroy();
+    const { rgba, width, height } = decodeBmp(new Uint8Array(await readFile(out)));
+    return detectWatermark(rgba, { width, height }).present;
+  } finally {
+    dom.window.close();
+    await rm(dir, { recursive: true, force: true });
+  }
+}
+
+test('a BMP follows the Imprint row, and the tool\'s own default when nobody chose', async () => {
+  assert.equal(await bmpHasImprint({}), true, 'on by default');
+  assert.equal(await bmpHasImprint({}, { imprint: false }), false, 'the row turned off');
+  assert.equal(await bmpHasImprint({ imprint: false }), false, 'a tool that starts without the mark, exported from a folder or a CSV');
+  assert.equal(await bmpHasImprint({ imprint: false }, { imprint: true }), true, 'the row turned on for that tool');
 });
 
 test('the design-system record is an export row that shows its words and forwards its switch (plans/319)', () => {

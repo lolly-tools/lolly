@@ -57,8 +57,8 @@ test('each toggle the Share link reads is guarded on the control existing', () =
   // `.checked` off a missing control yields undefined, which for an ON-BY-DEFAULT
   // setting like imprint looks like a deliberate opt-out - and would stamp
   // `imprint=0` onto every link from a format that has no imprint at all.
-  assert.match(body, /const imprintEl = [^;]+;\s*\n\s*if \(imprintEl && !imprintEl\.checked\)/,
-    'the imprint opt-out must check the control EXISTS before treating it as unchecked');
+  assert.match(body, /const imprintEl = [^;]+;\s*\n\s*const imprintStartsOn = [^;]+;\s*\n\s*if \(imprintEl && imprintEl\.checked !== imprintStartsOn\)/,
+    'the imprint choice must check the control EXISTS before reading it as a choice');
   // The design-system record (plans/319) is default-on the same way: no card (an
   // on-device utility, nothing to record) must never read as `_madewith=0`.
   assert.match(body, /const madeWithEl = [^;]+;\s*\n\s*if \(madeWithEl && !madeWithEl\.checked\) parts\.push\('_madewith=0'\)/,

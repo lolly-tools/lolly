@@ -1163,6 +1163,7 @@ export async function wireCanvas(tview: ToolViewCtx): Promise<void> {
     // fitCanvas no-ops if the user has zoomed/panned, so this only fires at Fit.
     // Wait out the 0.34s height settle so it measures the final sheet position.
     const sheet = setupMobileSheet(layout, sidebarEl, sheetGrip, {
+      excludeTopPadding: true,
       onChange: (snap) => {
         // A paged or web-page surface scrolls under the sheet's edge, so it follows every snap.
         if (snap === 'peek' || tview.pagedDoc) setTimeout(tview.stageLayout.fitCanvas, 360);

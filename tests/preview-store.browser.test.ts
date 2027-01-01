@@ -394,3 +394,49 @@ test('an SVG-first session: its .lolly thumbnail is a PNG the Linux thumbnailer 
     }
   } finally { rmSync(dir, { recursive: true, force: true }); await context.close(); await closeBrowser(); }
 });
+
+test('a project picture keeps one shutter through any SVG fallback', { skip, timeout: 90_000 }, async () => {
+  const { context, page } = await blankPage();
+  try {
+    const result = await page.evaluate(async png => {
+      const { capturePreview, captureThumbnail } = await import(String('/src/views/tool-action-helpers.ts'));
+      const manifest = { id: 'quote-card', render: { width: 1600, height: 900, formats: ['svg', 'png'] } };
+      const run = async (mode: 'small' | 'large' | 'unsupported' | 'failed' | 'history' | 'gallery') => {
+        const events: string[] = [];
+        const runtime = {
+          async export(_node: unknown, format: string, options: { width: number; height: number }) {
+            events.push(format + ' ' + options.width + 'x' + options.height);
+            if (mode === 'failed' || (mode === 'unsupported' && format === 'svg')) throw new Error('No picture');
+            if (format === 'png') return new Blob([Uint8Array.from(atob(png), c => c.charCodeAt(0))], { type: 'image/png' });
+            const photo = mode === 'small' ? '' : 'x'.repeat(1_600_000);
+            return new Blob(['<svg xmlns="http://www.w3.org/2000/svg"><desc>', photo, '</desc></svg>'], { type: 'image/svg+xml' });
+          },
+        };
+        const capture = async (draw: () => Promise<unknown>, opts: { shutter: boolean }) => {
+          events.push(opts.shutter ? 'close' : 'silent');
+          try { return await draw(); }
+          finally { events.push('restore'); }
+        };
+        if (mode === 'gallery') {
+          const url = await captureThumbnail(manifest, null, runtime, capture, 'svg');
+          return { events, type: url?.split(';')[0] };
+        }
+        const picture = await capturePreview(manifest, null, runtime, capture, mode !== 'history');
+        return { events, type: picture?.ref.type ?? null };
+      };
+      return {
+        small: await run('small'), large: await run('large'), unsupported: await run('unsupported'),
+        failed: await run('failed'), history: await run('history'), gallery: await run('gallery'),
+      };
+    }, PNG);
+    assert.deepEqual(result.small, { events: ['close', 'svg 1600x900', 'restore'], type: 'image/svg+xml' });
+    const fallback = ['close', 'svg 1600x900', 'png 720x405', 'restore'];
+    for (const shot of [result.large, result.unsupported]) {
+      assert.deepEqual(shot.events, fallback);
+      assert.match(shot.type ?? '', /^image\/(png|webp)$/);
+    }
+    assert.deepEqual(result.failed, { events: fallback, type: null });
+    assert.deepEqual(result.history.events, ['silent', ...fallback.slice(1)]);
+    assert.deepEqual(result.gallery, { events: fallback, type: 'data:image/png' });
+  } finally { await context.close(); await closeBrowser(); }
+});

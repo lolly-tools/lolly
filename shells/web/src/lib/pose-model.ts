@@ -5,11 +5,11 @@
  * A tool can only give its page text, so the figure arrives as one string in the tool's
  * `poseMesh` value: a line of JSON, then one line of base64 for each list of numbers.
  *
- *   { v: 1, key, at, eye, flip, yaw, step, light, floor, finish, parts }
+ *   { v: 1, key, at, eye, flip, yaw, step, light, floor, finish, lift, even, parts }
  *   places     three 16-bit whole numbers a corner, in steps of `step` units
  *   facing     four signed bytes a corner: the way it faces, then the room light there
  *   colour     red, green, blue and the part, a byte each
- *   finish     one byte a corner, a row of the header's `finish` table
+ *   finish     one byte a corner, a row of the header's `finish` table, and of its `lift` and `even` lists if it has them
  *   triangles  three corners each: 16 bits a corner up to 65,535 corners, otherwise 32
  *   shade      the soft shadow on the ground, when the header has a floor
  *
@@ -70,7 +70,12 @@ export function readPoseText(text: string, win: { atob(text: string): string } =
       if (!Array.isArray(row) || row.length !== 4) return null;
       rows.set(row.map((v) => Math.max(0, Math.min(255, Math.round(Number(v) || 0)))), i * 4);
     }
-    const looks = new Uint8Array(n * 4);
+    const looks = new Uint8Array(n * 4), perCorner = (list: unknown): Uint8Array | undefined => {
+      if (!Array.isArray(list) || list.length !== table.length || !list.every((v) => typeof v === 'number')) return undefined;
+      const values = Uint8Array.from(list as number[], (v) => Math.max(0, Math.min(255, Math.round(v))));
+      return finish!.map((row) => values[row] ?? 0);
+    };
+    const lift = perCorner(head.lift), even = perCorner(head.even);
     for (let i = 0; i < n; i++) {
       const at = finish![i]! * 4;
       if (at + 4 > rows.length) return null;
@@ -87,7 +92,7 @@ export function readPoseText(text: string, win: { atob(text: string): string } =
         position,
         normal: new Int8Array(facing!.buffer, facing!.byteOffset, facing!.byteLength),
         color: colour!,
-        finish: looks,
+        finish: looks, lift, even,
         index: corners instanceof Uint32Array ? corners : Uint32Array.from(corners),
       } satisfies Record<keyof PoseModel | 'from' | 'parts', unknown>,
     };

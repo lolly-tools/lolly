@@ -4,10 +4,11 @@
  * mountTool → createRuntime; renderSvg turns the current state into an SVG string
  * (for the terminal preview); exportToFile writes a real file via the Node bridge.
  */
-import { loadTool, createRuntime, canvasSizeOf, parseUrlState, serializeUrlState, expandQuery, normalizeLang, hasEncryptedState, unpackEncrypted, ENC_PARAM, tokenRestoreRefsOf, embedC2pa, C2PA_FORMATS, extractC2paStore, readFileDesignRecord, parseToolUrl } from '@lolly/engine';
+import { loadTool, createRuntime, canvasSizeOf, parseUrlState, serializeUrlState, imprintDefaultOn, isImprintFormat, expandQuery, normalizeLang, hasEncryptedState, unpackEncrypted, ENC_PARAM, tokenRestoreRefsOf, embedC2pa, C2PA_FORMATS, extractC2paStore, readFileDesignRecord, parseToolUrl } from '@lolly/engine';
 import { shareUrlState } from '../../../engine/src/share-privacy.ts';
 import type { SessionEmojiStamp } from '../../../engine/src/session-record.ts';
 import type { UrlState } from '../../../engine/src/url-mode.ts';
+import type { ProvenanceManifest } from '../../../engine/src/provenance-defaults.ts';
 import { writeFile, mkdir } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { assertFormatBytes } from '@lolly-tools/node-shell/format-sniff';
@@ -493,11 +494,13 @@ export async function exportToFile(
     const qual = (v: number | undefined): string | number | undefined =>
       (typeof v === 'number' && v > 0 ? (u !== 'px' ? `${v}${u}` : v) : undefined);
     const drawn: DrawnHere = { pictures: [], route: null };
-    const opts: { width?: string | number; height?: string | number; dpi?: number; spotsAsProcess?: boolean; toolStyles?: string | null; resvgTool?: ToolRouteFact; ingredientSink: IngredientCredential[]; onExportRoute: (record: DesignExportRouteRecord) => void } = {
+    const opts: { width?: string | number; height?: string | number; dpi?: number; spotsAsProcess?: boolean; imprint?: boolean; toolStyles?: string | null; resvgTool?: ToolRouteFact; ingredientSink: IngredientCredential[]; onExportRoute: (record: DesignExportRouteRecord) => void } = {
       width: qual(dims.width), height: qual(dims.height), ingredientSink: drawn.pictures, onExportRoute: (record) => { drawn.route = record; },
     };
     // eps-cmyk: the choice means one thing in every CMYK sink (EPS has no named plates, so its bytes do not move).
     if (dims.spotsAsProcess) opts.spotsAsProcess = true;
+    // For BMP and JPEG XL, the panel, saved session or CSV row can override the tool default.
+    if (isImprintFormat(fmt)) opts.imprint = dims.imprint ?? imprintDefaultOn(manifest as unknown as ProvenanceManifest);
     // The browser-free raster formats read the drawing's layout with the tool's stylesheet (resvg-admission.ts).
     if (['bmp', 'jxl', 'jxl-lossless', 'exr', 'hdr'].includes(fmt)) {
       Object.assign(opts, {

@@ -61,6 +61,7 @@ export function chorusInput(k: VoiceKit, out: AudioNode): GainNode {
     depth.gain.value = 0.0028;
     sway.connect(depth).connect(delay.delayTime);
     sway.start(ctx.currentTime);
+    k.sustain?.(sway);
     const side = ctx.createStereoPanner();
     side.pan.value = pan;
     const wet = ctx.createGain();

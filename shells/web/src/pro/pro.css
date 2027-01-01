@@ -779,10 +779,8 @@ body.pro-row-dragging, body.pro-row-dragging * { cursor: grabbing !important; us
 
 /* Right-docked, non-modal panel - the grid stays visible beside it (no dim). */
 .pro-blocks-panel {
-  position: fixed; top: 0; right: 0; bottom: 0; z-index: 10000;
-  /* The side term holds the controls inside a side the system has claimed. */
-  width: calc(clamp(320px, 33vw, 460px) + var(--safe-right));
-  padding-right: var(--safe-right);
+  position: fixed; top: 0; right: var(--safe-right); bottom: 0; z-index: 10000;
+  width: min(var(--side-clear-w), clamp(320px, 33vw, 460px));
   display: flex; flex-direction: column;
   background: hsl(var(--popover)); color: hsl(var(--popover-foreground));
   border-left: 1px solid hsl(var(--border));
@@ -794,7 +792,7 @@ body.pro-row-dragging, body.pro-row-dragging * { cursor: grabbing !important; us
 @keyframes pro-blk-slide { from { transform: translateX(100%); } to { transform: translateX(0); } }
 /* 561-640px windows fall between this and the clamp() floor above, otherwise left
    with a 320px slab pinned over the grid instead of the full width. */
-@media (max-width: 640px) { .pro-blocks-panel { width: 100%; padding-left: var(--safe-left); } }
+@media (max-width: 640px) { .pro-blocks-panel { left: var(--safe-left); width: auto; } }
 @media (prefers-reduced-motion: reduce) { .pro-blocks-panel { animation: none; } }
 
 /* Drag the left edge to resize; the chosen width sticks for the session. */

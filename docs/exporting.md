@@ -358,7 +358,7 @@ Each record, its default and its link parameter.
 
 **DRAFT stamp.** An experimental tool prints a visible stamp. Untick **Include DRAFT stamp** to leave the stamp out.
 
-**Lolly Imprint.** This invisible watermark is on by default in PNG, JPG, JPEG XL, WebP, AVIF, TIFF and BMP, and in the pictures Lolly draws into a PDF or PowerPoint file. It is never added to a picture of yours. It survives recompression, so [Lolly Verify](/#/verify) can still recognise a copy. It is a hint and does not prove where a picture came from. It has no personal data. Untick **Lolly Imprint**, or use `imprint=0`. Its survival in a re-encoded AVIF has not been measured. [How the Imprint works](/info/what-verify-checks.html#the-lolly-imprint)
+**Lolly Imprint.** This invisible watermark is on by default in PNG, JPG, JPEG XL, WebP, AVIF, TIFF and BMP, and in the pictures Lolly draws into a PDF or PowerPoint file. It is never added to a picture of yours. It survives recompression, so [Lolly Verify](/#/verify) can still recognise a copy. It is a hint and does not prove where a picture came from. It has no personal data. Untick **Lolly Imprint**, or use `imprint=0`. Some tools start with the box unticked; tick the box, or use `imprint=1`, to add the mark. Its survival in a re-encoded AVIF has not been measured. [How the Imprint works](/info/what-verify-checks.html#the-lolly-imprint)
 
 **Durable credential.** This second watermark uses the TrustMark format, which other tools can read. It is off by default, because it downloads a model once and makes each export slower. It works for PNG, JPG, WebP, AVIF and TIFF in the web app. Use `durable=1` in a link.
 :::

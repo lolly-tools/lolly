@@ -13,6 +13,7 @@ import { readFileSync } from 'node:fs';
 import { validateManifest } from '../engine/src/validate.ts';
 import { parseUrlState, serializeUrlState, serializeHdr, RESERVED, CUTS_MAX, cutTime, parseVideoParams, hasVideoParams, VIDEO_CODEC_STRINGS, readPartnerKitAttachment, formatPartnerKitParam } from '../engine/src/url-mode.ts';
 import type { DepthSetting } from '../engine/src/url-mode.ts';
+import { imprintDefaultOn, isImprintFormat } from '../engine/src/provenance-defaults.ts';
 import { parseFrameAddress, selectFramePage } from '../engine/src/frame-address.ts';
 import { buildInputModel, updateInput, modelToValues, tokenBindingsOf } from '../engine/src/inputs.ts';
 import { hydrate, annotateTemplate, resolvePaintBindings } from '../engine/src/template.ts';
@@ -557,22 +558,12 @@ test('url-mode: c2pa param serialize round-trip', () => {
 });
 
 test('url-mode: imprint param - default-on parse/serialize round-trip', () => {
-  // Mirrors export.ts's imprintCapable / tool-actions.ts's isImprintFmt - the
-  // raster formats the Lolly pixel watermark actually survives. Kept as an
-  // inline list (like the RESERVED test above) so a drift in either real gate
-  // has to be a deliberate, visible edit here too.
-  const IMPRINT_FORMATS = ['png', 'jpg', 'jpeg', 'webp', 'avif', 'tiff', 'bmp'];
   const tool = { inputs: [], render: {} };
-  // What the web shell's exportDefaults/headless-export logic does with the
-  // parsed value: false ⇒ explicit opt-out; true/null (absent) ⇒ applied for
-  // an imprint-capable format (see views/tool.ts).
-  const applied = (urlImprint: boolean | null, fmt: string): boolean =>
-    urlImprint !== false && IMPRINT_FORMATS.includes(fmt);
 
   // Invariant 1: no `imprint` param → parses as null (absent), and a raster
   // export applies the mark by default.
   assert.equal(parseUrlState('', tool).imprint, null);
-  assert.equal(applied(parseUrlState('', tool).imprint, 'png'), true);
+  assert.equal(imprintDefaultOn(tool), true);
 
   // Invariant 2: `imprint=0` / `imprint=off` → explicit OFF, and it survives a
   // serialize → parse round trip (unlike c2pa's own off value, imprint has no
@@ -582,7 +573,6 @@ test('url-mode: imprint param - default-on parse/serialize round-trip', () => {
   const qsOff = serializeUrlState([], { imprint: false });
   assert.equal(qsOff, 'imprint=0');
   assert.equal(parseUrlState(qsOff, tool).imprint, false);
-  assert.equal(applied(false, 'png'), false);
 
   // Invariant 3: existing `imprint=1`/`on`/empty links still read as ON - and
   // because ON is now the default, serializing the on state omits the param
@@ -593,11 +583,22 @@ test('url-mode: imprint param - default-on parse/serialize round-trip', () => {
   assert.equal(serializeUrlState([], { imprint: true }), '');
   assert.equal(serializeUrlState([], {}), '');
 
-  // Invariant 4: non-raster formats are never imprint-capable, regardless of
-  // the param - vector/print/animation/data formats stay excluded.
-  for (const fmt of ['svg', 'pdf', 'pdf-cmyk', 'cmyk-tiff', 'html', 'gif', 'apng', 'mp4', 'webm', 'zip', 'eps', 'dxf', 'json', 'csv']) {
-    assert.equal(IMPRINT_FORMATS.includes(fmt), false, `${fmt} must not be imprint-capable`);
-    assert.equal(applied(null, fmt), false, `${fmt} must never be imprinted even when absent defaults to on`);
+  // A tool that starts without the mark (`render.imprint: false`) is the reverse: asking
+  // for the mark is the choice a link has to state, and leaving it out is the default.
+  const qsOn = serializeUrlState([], { imprint: true, imprintDefault: false });
+  assert.equal(qsOn, 'imprint=1');
+  assert.equal(parseUrlState(qsOn, tool).imprint, true);
+  assert.equal(serializeUrlState([], { imprint: false, imprintDefault: false }), '');
+  assert.equal(serializeUrlState([], { imprintDefault: false }), '', 'nobody said, so the link says nothing');
+  assert.equal(serializeUrlState([], { imprint: false, imprintDefault: true }), 'imprint=0');
+  assert.equal(serializeUrlState([], { imprint: true, imprintDefault: true }), '');
+
+  // PDF and PPTX can carry the mark in embedded images. ZIP only forwards the choice to its members.
+  for (const fmt of ['png', 'jpg', 'jpeg', 'webp', 'avif', 'tiff', 'bmp', 'jxl', 'jxl-lossless', 'pdf', 'pdf-cmyk', 'pptx']) {
+    assert.equal(isImprintFormat(fmt), true, `${fmt} can carry the Imprint`);
+  }
+  for (const fmt of ['svg', 'cmyk-tiff', 'html', 'gif', 'apng', 'mp4', 'webm', 'zip', 'eps', 'dxf', 'json', 'csv']) {
+    assert.equal(isImprintFormat(fmt), false, `${fmt} must not be imprint-capable`);
   }
 
   // imprint is reserved - never mistaken for a tool input.

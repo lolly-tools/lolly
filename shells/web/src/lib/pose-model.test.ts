@@ -27,6 +27,16 @@ test('the text a tool hands over becomes a model the viewer takes', () => {
   assert.deepEqual([...model.finish.subarray(0, 4)], [128, 40, 0, 0]);
 });
 
+test('what a row of the finish table says about shade and side light reaches every corner of that row', () => {
+  const rows = { finish: [[128, 40, 0, 0], [20, 180, 0, 0]] }, own = { 4: base64(Uint8Array.from([0, 1, 0])) };
+  const model = poseModelOf(readPoseText(text({ ...rows, lift: [0, 223], even: [0, 219.4] }, own))!.model)!;
+  assert.deepEqual([[...model.lift!], [...model.even!]], [[0, 223, 0], [0, 219, 0]]);
+  for (const lists of [{}, { lift: null, even: 'all' }, { lift: [1], even: [1, 2, 3] }, { lift: ['Infinity', 0], even: [[255], null] }]) {
+    const plain = poseModelOf(readPoseText(text({ ...rows, ...lists }, own))!.model)!;
+    assert.deepEqual([plain.lift, plain.even], [undefined, undefined], 'an older tool says nothing of the kind, and a list that does not fit the table says nothing either');
+  }
+});
+
 test('a text that does not add up is no model, and never an error', () => {
   for (const [why, bad] of Object.entries({
     empty: '', words: 'hello', 'no key': text({ key: '' }), 'another version': text({ v: 2 }), 'no step': text({ step: 0 }), 'no table': text({ finish: null }),

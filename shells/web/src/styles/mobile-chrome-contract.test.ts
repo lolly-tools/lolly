@@ -273,7 +273,7 @@ test('the surfaces reachable while a field is focused ride var(--vv-bottom)', ()
 
 // ── 3. Safe-area top ─────────────────────────────────────────────────────────
 
-test('the two top-anchored fixed surfaces clear the notch', () => {
+test('the top sheet fills the status area and both sets of controls clear the notch', () => {
   const tops = [
     { cls: 'sidebar', file: 'styles/parts/tool.css', what: 'the mobile controls sheet' },
     { cls: 'userimg-lightbox-close', file: 'styles/parts/storage.css', what: "the image lightbox's only close button" },
@@ -283,6 +283,13 @@ test('the two top-anchored fixed surfaces clear the notch', () => {
     assert.ok(anchored.length > 0, `${file}: no rule anchors .${cls} with a \`top\` offset any more - update the table in this test rather than dropping the surface`);
     for (const rule of anchored) {
       const value = decl(rule, 'top')!;
+      if (cls === 'sidebar') {
+        assert.match(value, /^var\(--vv-top,\s*0px\)$/, 'the panel starts at the visible top edge');
+        assert.match(decl(rule, 'padding-top') ?? '', SAFE_TOP, 'the first row clears the status area');
+        assert.equal(decl(rule, 'box-sizing'), 'content-box', 'status padding stays outside the animated height');
+        assert.doesNotMatch(decl(rule, 'height') ?? '', SAFE_TOP, 'the sheet does not animate the status inset twice');
+        continue;
+      }
       assert.match(value, SAFE_TOP,
         `${file}:${rule.line}: "${rule.selector}" sets top: ${value} without var(--safe-top) - ${what} then sits under the notch / Dynamic Island on a cover-fit viewport (plans/132)`);
     }

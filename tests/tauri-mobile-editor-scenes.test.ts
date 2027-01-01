@@ -47,6 +47,13 @@ test('each iOS editor owns its glass controls and reserves the edge UIKit choose
   for (const edge of ['left', 'right']) {
     assert.ok(glass.includes(`'--safe-${edge}-fb'`));
     assert.ok(tokens.includes(`var(--safe-${edge}-fb, 0px)`));
-    assert.ok(inspector.includes(`padding-${edge}: var(--safe-${edge})`));
+    assert.ok(tokens.includes(`--sheet-${edge}: calc(var(--vv-${edge}, 0px) + var(--safe-${edge}))`));
+    // Keep the surface itself, including its grip, clear of the native rail.
+    for (const selector of ['.fc-insp.is-compact-sheet', '.design-phone-panel', '.dpp-sheet-grip']) {
+      const rule = inspector.split(`${selector} {`).slice(1)
+        .map(block => block.split('}')[0]).find(block => block?.includes('position: fixed')) ?? '';
+      assert.ok(rule.includes(`${edge}: var(--sheet-${edge})`), `${selector} clears the ${edge} rail`);
+      assert.ok(!rule.includes(`padding-${edge}: var(--safe-${edge})`), `${selector} counts the rail once`);
+    }
   }
 });

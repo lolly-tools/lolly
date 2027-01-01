@@ -275,6 +275,7 @@ function tremoloOut(k: VoiceKit, out: AudioNode): GainNode {
   depth.gain.value = 0.25;
   lfo.connect(depth).connect(trem.gain);
   lfo.start(ctx.currentTime);
+  k.sustain?.(lfo);
   trem.connect(out);
   TREMOLOS.set(out, trem);
   return trem;

@@ -555,6 +555,11 @@ var init_tool_schema = __esm({
               default: true,
               description: "Whether the Content Credentials (C2PA) toggle is pre-checked in the export panel. Default TRUE - every tool stamps a signed provenance manifest by default (for the C2PA-capable formats it exports). Set FALSE to opt a tool out. Ignored (forced off) for privacy:'on-device' tools, which must never embed provenance into a user's own file. A ?c2pa= link/save value overrides this per export."
             },
+            imprint: {
+              type: "boolean",
+              default: true,
+              description: "Whether the Lolly Imprint toggle (the invisible pixel watermark) is pre-checked in the export panel. Default TRUE - exports carry the mark in every format with pixels to hold one. Set FALSE to start this tool's exports without the mark on every surface: the app, links, the CLI, the terminal app and the MCP server. Content Credentials are separate and keep their own default (c2pa). Ignored (forced off) wherever c2pa is off by default: a tool with c2pa:false and a privacy:'on-device' tool. A ?imprint= link value, the CLI's --imprint and the ticked box override this per export."
+            },
             liveMaxEdge: {
               type: "integer",
               minimum: 1,
@@ -6794,7 +6799,7 @@ var ENGINE_VERSION;
 var init_version = __esm({
   "engine/src/version.ts"() {
     "use strict";
-    ENGINE_VERSION = "1.415.0";
+    ENGINE_VERSION = "1.416.0";
   }
 });
 
@@ -63513,7 +63518,9 @@ function serializeUrlState(model2, opts = {}) {
   if (opts.marks) params2.set("marks", opts.marks);
   if (opts.c2pa === false) params2.set("c2pa", "off");
   else if (opts.c2pa) params2.set("c2pa", [7, 30, 90, 365].includes(Number(opts.c2paDays)) ? String(opts.c2paDays) : "1");
-  if (opts.imprint === false) params2.set("imprint", "0");
+  if (typeof opts.imprint === "boolean" && opts.imprint !== (opts.imprintDefault ?? true)) {
+    params2.set("imprint", opts.imprint ? "1" : "0");
+  }
   if (opts.metadata === false) params2.set("meta", "off");
   if (opts.madeWith === false) params2.set("_madewith", "0");
   if (parseSpots(opts.spots ?? null)) params2.set("_spots", "process");
@@ -112055,7 +112062,7 @@ function c2paDefaultOn(manifest) {
   return manifest.render.c2pa !== false && manifest.privacy !== "on-device";
 }
 function imprintDefaultOn(manifest) {
-  return c2paDefaultOn(manifest);
+  return c2paDefaultOn(manifest) && manifest.render.imprint !== false;
 }
 function isImprintFormat(format) {
   return !!format && IMPRINT_FORMATS.includes(format.toLowerCase());
@@ -232045,6 +232052,58 @@ function analyseRequires(hooksSource) {
   }
   return { used, guarded: guarded2, required: used.filter((u) => !guarded2.includes(u)) };
 }
+var EFFECT_CATEGORIES = [
+  "clock",
+  "random",
+  "network",
+  "hostNet",
+  "storage",
+  "dynamicCode"
+];
+var EFFECT_PATTERNS = [
+  { category: "clock", name: "Date.now", re: /(?<![\w$.])Date\.now\s*\(/ },
+  { category: "clock", name: "new Date", re: /\bnew\s+Date\s*\(/ },
+  { category: "clock", name: "Date()", re: /(?<![\w$.])Date\s*\(/ },
+  { category: "clock", name: "performance.now", re: /(?<![\w$.])performance\.now\s*\(/ },
+  { category: "random", name: "Math.random", re: /(?<![\w$.])Math\.random\s*\(/ },
+  { category: "random", name: "crypto.randomUUID", re: /(?<![\w$.])crypto\.randomUUID\s*\(/ },
+  { category: "random", name: "crypto.getRandomValues", re: /(?<![\w$.])crypto\.getRandomValues\s*\(/ },
+  { category: "network", name: "fetch", re: /(?<![\w$.])fetch\s*\(/ },
+  { category: "network", name: "XMLHttpRequest", re: /(?<![\w$.])XMLHttpRequest\b/ },
+  { category: "network", name: "WebSocket", re: /(?<![\w$.])WebSocket\b/ },
+  { category: "network", name: "EventSource", re: /(?<![\w$.])EventSource\b/ },
+  { category: "hostNet", name: "host.net", re: /\bhost\.net\s*(?:\?\.|[.([])/ },
+  { category: "storage", name: "localStorage", re: /(?<![\w$.])localStorage\b/ },
+  { category: "storage", name: "sessionStorage", re: /(?<![\w$.])sessionStorage\b/ },
+  { category: "storage", name: "indexedDB", re: /(?<![\w$.])indexedDB\b/ },
+  { category: "dynamicCode", name: "eval", re: /(?<![\w$.])eval\s*\(/ },
+  { category: "dynamicCode", name: "new Function", re: /\bnew\s+Function\s*\(/ },
+  { category: "dynamicCode", name: "import()", re: /(?<![\w$.])import\s*\(/ },
+  { category: "dynamicCode", name: "require()", re: /(?<![\w$.])require\s*\(/ }
+];
+function analyseEffects(hooksSource) {
+  const src = codeOnly(hooksSource ?? "");
+  const effects = [];
+  const categorySet = /* @__PURE__ */ new Set();
+  for (const rule of EFFECT_PATTERNS) {
+    const match = rule.re.exec(src);
+    if (!match) continue;
+    categorySet.add(rule.category);
+    effects.push({
+      category: rule.category,
+      name: rule.name,
+      line: src.slice(0, match.index).split("\n").length
+    });
+  }
+  const isolation = analyseIsolation(hooksSource);
+  const categories = EFFECT_CATEGORIES.filter((cat) => categorySet.has(cat));
+  return {
+    effects,
+    categories,
+    realmBound: isolation.realmBound,
+    pureStatic: categories.length === 0 && isolation.clean
+  };
+}
 
 // packages/node-shell/src/tool-check.ts
 var PERSONAL_TOOL_PREFIX = "my-";
@@ -232067,6 +232126,8 @@ var TOOL_FINDING_CODES = [
   "hooks.realm",
   "hooks.ambient",
   "hooks.model",
+  "hooks.effect.clock",
+  "hooks.effect.random",
   "requires.missing",
   "requires.unused",
   "tool.load",
@@ -232175,17 +232236,18 @@ function lineOf2(lines, pointer3) {
 }
 var lineAt2 = (source, index2) => source.slice(0, index2).split("\n").length;
 var escapeRe3 = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-var AMBIENT = [
-  { name: "fetch", re: /(?<![\w$.])fetch\s*\(/, use: "host.net.fetch, with the host declared in the manifest" },
-  { name: "XMLHttpRequest", re: /(?<![\w$.])XMLHttpRequest\b/, use: "host.net.fetch, with the host declared in the manifest" },
-  { name: "WebSocket", re: /(?<![\w$.])WebSocket\b/, use: "host.net, or remove the connection" },
-  { name: "indexedDB", re: /(?<![\w$.])indexedDB\b/, use: "host.state" },
-  { name: "eval", re: /(?<![\w$.])eval\s*\(/, use: "plain code" },
-  { name: "new Function", re: /\bnew\s+Function\s*\(/, use: "plain code" },
-  { name: "import()", re: /(?<![\w$.])import\s*\(/, use: "code written in hooks.js itself" },
-  { name: "require()", re: /(?<![\w$.])require\s*\(/, use: "code written in hooks.js itself" },
-  { name: "process", re: /(?<![\w$.])process\./, use: "the tool's inputs" }
-];
+var AMBIENT_FIX = {
+  fetch: "host.net.fetch, with the host declared in the manifest",
+  XMLHttpRequest: "host.net.fetch, with the host declared in the manifest",
+  WebSocket: "host.net, or remove the connection",
+  EventSource: "host.net, or remove the connection",
+  indexedDB: "host.state",
+  eval: "plain code",
+  "new Function": "plain code",
+  "import()": "code written in hooks.js itself",
+  "require()": "code written in hooks.js itself"
+};
+var NODE_AMBIENT_RE = /(?<![\w$.])process\./;
 var DIMENSIONAL_IDS = /* @__PURE__ */ new Set(["width", "height", "w", "h", "unit", "dpi"]);
 var TEMPLATE_BUILTINS = /* @__PURE__ */ new Set(["this", "else", "true", "false", "null", "undefined"]);
 function showIfKeys(inputs) {
@@ -232260,13 +232322,23 @@ function checkToolStatic(tool, opts = {}) {
   if (hooksDeclared && hooksText === null) add5({ code: "hooks.missing", severity: "error", file: "hooks.js", message: "The manifest declares hooks and the tool has no hooks.js.", fix: 'Add hooks.js, or remove "hooks" from tool.json.' });
   if (!hooksDeclared && hooksText !== null) add5({ code: "hooks.undeclared", severity: "warning", file: "tool.json", message: "The tool has a hooks.js that the manifest does not declare, so it never runs.", fix: 'Add "hooks" to tool.json naming the hooks the file defines, or delete hooks.js.' });
   if (hooksText !== null) {
-    for (const hit of analyseIsolation(hooksText).realmBound) {
+    const effects = analyseEffects(hooksText);
+    for (const hit of effects.realmBound) {
       add5({ code: "hooks.realm", severity: "error", file: "hooks.js", line: hit.line, message: `hooks.js uses "${hit.name}", which does not exist where a shared tool's hooks run.`, fix: `Remove the use of ${hit.name} and work from the values and the host bridge the hook is given.` });
     }
+    for (const hit of effects.effects) {
+      if (hit.category === "clock") {
+        add5({ code: "hooks.effect.clock", severity: "warning", file: "hooks.js", line: hit.line, message: `hooks.js reads wall-clock time via "${hit.name}", so output can drift between runs.`, fix: `Pass a date or timestamp input when repeatable output matters, or keep "${hit.name}" only for live previews.` });
+      } else if (hit.category === "random") {
+        add5({ code: "hooks.effect.random", severity: "warning", file: "hooks.js", line: hit.line, message: `hooks.js calls "${hit.name}", so output can vary between runs.`, fix: "Take an explicit seed input and run a seeded PRNG instead of ambient randomness." });
+      } else if (hit.name in AMBIENT_FIX) {
+        add5({ code: "hooks.ambient", severity: "error", file: "hooks.js", line: hit.line, message: `hooks.js reaches "${hit.name}", which a shared tool's hooks are refused.`, fix: `Use ${AMBIENT_FIX[hit.name]}.` });
+      }
+    }
     const code = hooksText.replace(/\/\*[\s\S]*?\*\//g, (m2) => m2.replace(/[^\n]/g, " ")).replace(/(^|[^:\\])\/\/[^\n]*/g, (_m, pre) => pre).replace(/'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`/g, (m2) => m2.replace(/[^\n]/g, " "));
-    for (const ambient of AMBIENT) {
-      const m2 = ambient.re.exec(code);
-      if (m2) add5({ code: "hooks.ambient", severity: "error", file: "hooks.js", line: lineAt2(code, m2.index), message: `hooks.js reaches "${ambient.name}", which a shared tool's hooks are refused.`, fix: `Use ${ambient.use}.` });
+    const procHit = NODE_AMBIENT_RE.exec(code);
+    if (procHit) {
+      add5({ code: "hooks.ambient", severity: "error", file: "hooks.js", line: lineAt2(code, procHit.index), message: `hooks.js reaches "process", which a shared tool's hooks are refused.`, fix: "Use the tool's inputs." });
     }
     for (const input of inputs) {
       const id5 = input.id;
@@ -237021,7 +237093,7 @@ var EXPORT_ARGS = {
   bleed: { type: "string", description: "Print bleed, e.g. '3mm'. Grows the page past the trim so a trim that drifts still lands on artwork." },
   marks: { type: "string", description: "Printer's marks to draw, comma-separated (e.g. 'crop,registration,colorbar,info')." },
   cuts: { type: "number", description: "Emit N frames of a timed tool as a contact sheet instead of the single playhead frame." },
-  imprint: { type: "boolean", description: "Lolly's own pixel watermark on raster exports. ON by default - pass false to opt out." },
+  imprint: { type: "boolean", description: "Lolly's own pixel watermark on raster exports. ON by default unless the tool starts without it - pass false to leave it out, true to ask for it." },
   durable: { type: "boolean", description: "Embed the durable Content Credential that survives re-encoding (opt-in, off by default)." },
   madeWith: {
     type: "boolean",
@@ -237106,8 +237178,8 @@ function exportSettings(args) {
     ...args.bleed ? { bleed: String(args.bleed) } : {},
     ...args.marks ? { marks: String(args.marks) } : {},
     ...cuts !== void 0 ? { cuts } : {},
-    // Only an explicit false is an opt-out; absent means the default (on).
-    ...args.imprint === false ? { imprint: false } : {},
+    // Either answer is a choice; absent means the tool's own default (imprintDefaultOn).
+    ...typeof args.imprint === "boolean" ? { imprint: args.imprint } : {},
     ...args.durable === true ? { durable: true } : {},
     // The design-system record is default-on too, so only the opt-out travels.
     ...args.madeWith === false ? { madeWith: false } : {},
@@ -237582,6 +237654,7 @@ function buildLinks(manifest, inputs, o) {
     // engine-side opts, so the link carries "HDR on" and the render carries how.
     hdr: o.hdr ? "1" : null,
     imprint: o.imprint,
+    imprintDefault: imprintDefaultOn(manifest),
     durable: o.durable,
     ...o.madeWith === false ? { madeWith: false } : {},
     // Spot inks as process rides the link like the press setup above, and the browser

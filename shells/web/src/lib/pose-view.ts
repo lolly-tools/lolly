@@ -41,6 +41,10 @@ export interface PoseModel {
   color: Uint8Array;
   /** Four numbers of the material: spec (x128), soft (x255), skin (x255), fill (x255). */
   finish: Uint8Array;
+  /** One number a vertex (x255): how little notice the shade takes of it, such as the inside of a mouth that stays bright. */
+  lift?: Uint8Array;
+  /** One number a vertex (x255): how evenly light falls there, whichever way it faces, so what is painted shows as painted. */
+  even?: Uint8Array;
   /** Triangles. */
   index: Uint32Array;
   light: PoseLight;
@@ -86,6 +90,12 @@ export interface PoseLight {
   turned?: boolean;
   /** Where the long lamp in a shine, the even light from the side and the light behind come from, for a set-up of the tool's own: right, up and front. */
   strip?: number[]; filler?: number[]; behind?: number[];
+  /** How closely the light behind keeps to the edge of a thing: the higher, the thinner its line. */
+  thin?: number;
+  /** Red, green and blue shares of the light the room gives back. */
+  room?: number[];
+  /** How dark the shadow is that falls away from the lamp over the ground, 0 to 1. Without this there is only the soft shade underneath. */
+  cast?: number;
   /** For a tool whose folds are darker and whose skin colours the light in them. Without this the numbers of the first mascots serve. */
   skin?: PoseSkin;
 }
@@ -103,6 +113,8 @@ export interface PoseSkin {
   edgeSkin: number[];
   /** How much of a mirrored light skin keeps back in the shade. */
   sheen: number[];
+  /** How much of a shadow the room fills again where the thing that throws it stands well away, 0 to 1. With this a shadow is also darker the further in a spot lies. */
+  pale?: number;
 }
 
 /** How to look at the model: angles in degrees; k picture pixels to a unit; x, y the place of the point `at` in the picture, y down. */
@@ -134,6 +146,15 @@ const LAMP = 1024;
 const SHADE = 512;
 /** How sharp the edge of a shadow is when the tool does not say. */
 const SHARP = 3.6;
+/** The ground seen from the lamp, the sheet its shadow is worked out on, and over how many units of the picture that fades at the sides. */
+const UNDER = 512;
+const CAST = 128;
+const RAYS = 24;
+const AWAY = 3;
+/** The darkest the ground gets. */
+const DARKEST = 0.72;
+/** The colour of the light a room gives back when the tool does not say. */
+const ROOM: Vec3 = [0.97, 1, 1.05];
 /** The biggest canvas worth filling while something moves. */
 const MAX_PIXELS = 6_000_000;
 /** A chip that has been away this long (in milliseconds), or this many times, is not waited for again. */
@@ -145,17 +166,23 @@ const MAX_LOSSES = 3;
 const HEX = /^#[0-9a-f]{6}$/i;
 const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 const numbers = (v: unknown, n: number): v is number[] => Array.isArray(v) && v.length === n && v.every(finite);
+/** A share or a place in a light. The chip counts in smaller numbers than the page, and one past its end would spoil every colour it touches. */
+const amount = (v: unknown): v is number => finite(v) && Math.abs(v) < 1e4;
+const amounts = (v: unknown, n: number): v is number[] => numbers(v, n) && v.every(amount);
+/** A number the shading divides by or raises to. */
+const measure = (v: unknown): v is number => amount(v) && v >= 1e-3;
 
 /** A model that is safe to draw, or null. Everything a tool says is checked: lengths, ranges, sizes and every index. */
 export function poseModelOf(value: unknown): PoseModel | null {
   if (typeof value !== 'object' || value === null) return null;
   const v = value as Partial<Record<keyof PoseModel, unknown>>;
-  const { position, normal, color, finish, index } = v;
+  const { position, normal, color, finish, index, lift, even } = v;
   if (!(position instanceof Float32Array) || !(normal instanceof Int8Array) || !(color instanceof Uint8Array)
     || !(finish instanceof Uint8Array) || !(index instanceof Uint32Array)) return null;
   const n = position.length / 3;
   if (!Number.isInteger(n) || n < 3 || n > MAX_VERTICES) return null;
   if (normal.length !== n * 4 || color.length !== n * 4 || finish.length !== n * 4) return null;
+  for (const list of [lift, even]) if (list != null && !(list instanceof Uint8Array && list.length === n)) return null;
   if (index.length % 3 !== 0 || index.length < 3 || index.length > MAX_TRIANGLES * 3) return null;
   for (const i of index) if (i >= n) return null;
   for (const p of position) if (!(Math.abs(p) < 1e4)) return null;
@@ -169,7 +196,7 @@ export function poseModelOf(value: unknown): PoseModel | null {
   for (let i = 3; i < color.length; i += 4) if (color[i] !== BODY && color[i]! >= parts.length) return null;
   return {
     key: typeof v.key === 'string' ? v.key : '', at: v.at.slice() as Vec3, eye: v.eye, flip: v.flip === true,
-    position, normal, color, finish, index, light, floor,
+    position, normal, color, finish, index, light, floor, ...(lift instanceof Uint8Array ? { lift } : {}), ...(even instanceof Uint8Array ? { even } : {}),
     ...(numbers(from, 2) && parts.length > 0 ? { from: [from[0]!, from[1]!] as [number, number], parts } : {}),
   };
 }
@@ -205,14 +232,15 @@ function partsOf(value: unknown): PosePart[] | null {
 
 function lightOf(value: unknown): PoseLight | null {
   if (typeof value !== 'object' || value === null) return null;
-  const { key, k, sky, fill, rim, dark, warm, sharp, turned, strip, filler, behind, skin } = value as Partial<Record<keyof PoseLight, unknown>>;
-  if (!numbers(key, 3) || !numbers(warm, 3) || !finite(k) || !finite(sky) || !finite(fill) || !finite(rim) || !finite(dark)) return null;
+  const { key, k, sky, fill, rim, dark, warm, sharp, turned, strip, filler, behind, thin, room, cast, skin } = value as Partial<Record<keyof PoseLight, unknown>>;
+  if (!amounts(key, 3) || !amounts(warm, 3) || !amount(k) || !amount(sky) || !amount(fill) || !amount(rim) || !amount(dark)) return null;
   const own = skin == null ? undefined : skinOf(skin);
-  if (!(Math.hypot(...key) > 1e-6) || (sharp != null && !(finite(sharp) && sharp > 0)) || own === null) return null;
-  const others: Partial<Pick<PoseLight, 'strip' | 'filler' | 'behind'>> = {};
+  if (!(Math.hypot(...key) > 1e-6) || (sharp != null && !measure(sharp)) || own === null) return null;
+  if ((thin != null && !measure(thin)) || (room != null && !amounts(room, 3)) || (cast != null && !(finite(cast) && cast >= 0 && cast <= 1))) return null;
+  const others: Partial<Pick<PoseLight, 'strip' | 'filler' | 'behind' | 'thin' | 'room' | 'cast'>> = { ...(measure(thin) ? { thin } : {}), ...(amounts(room, 3) ? { room } : {}), ...(finite(cast) ? { cast } : {}) };
   for (const [name, from] of [['strip', strip], ['filler', filler], ['behind', behind]] as const) {
     if (from == null) continue;
-    if (!numbers(from, 3) || !(Math.hypot(...from) > 1e-6)) return null;
+    if (!amounts(from, 3) || !(Math.hypot(...from) > 1e-6)) return null;
     others[name] = from;
   }
   return { key, k, sky, fill, rim, dark, warm, ...(finite(sharp) ? { sharp } : {}), ...(turned === true ? { turned } : {}), ...others, ...(own ? { skin: own } : {}) };
@@ -220,8 +248,9 @@ function lightOf(value: unknown): PoseLight | null {
 
 function skinOf(value: unknown): PoseSkin | null {
   if (typeof value !== 'object') return null;
-  const { back, room, glow, edge, edgeSkin, sheen } = value as Partial<Record<keyof PoseSkin, unknown>>;
-  return finite(back) && back < 1 && finite(room) && numbers(glow, 4) && numbers(edge, 3) && numbers(edgeSkin, 3) && numbers(sheen, 3) ? { back, room, glow, edge, edgeSkin, sheen } : null;
+  const { back, room, glow, edge, edgeSkin, sheen, pale } = value as Partial<Record<keyof PoseSkin, unknown>>;
+  if (pale != null && !(finite(pale) && pale >= 0 && pale < 1)) return null;
+  return amount(back) && back < 1 && amount(room) && amounts(glow, 4) && amounts(edge, 3) && amounts(edgeSkin, 3) && amounts(sheen, 3) ? { back, room, glow, edge, edgeSkin, sheen, ...(finite(pale) ? { pale } : {}) } : null;
 }
 
 /** Undefined when there is a floor and it is broken. */
@@ -238,6 +267,12 @@ function floorOf(value: unknown): PoseModel['floor'] | undefined {
 const dot = (a: Vec3, b: Vec3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const cross = (a: Vec3, b: Vec3): Vec3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const unit = (a: Vec3): Vec3 => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+
+/** What is right and what is up for a lamp that shines from `key`. Straight overhead it has no side of its own, and takes that of the world. */
+export function poseLamp(key: Vec3): { ku: Vec3; kv: Vec3 } {
+  const ku: Vec3 = Math.hypot(key[0], key[2]) > 1e-4 ? unit(cross([0, 1, 0], key)) : [1, 0, 0];
+  return { ku, kv: cross(key, ku) };
+}
 
 /** The tool's camera: right, up and towards the viewer, the way the figure's room faces, and the point it all turns about. */
 export interface PoseCamera { right: Vec3; up: Vec3; back: Vec3; front: Vec3; at: Vec3 }
@@ -347,6 +382,11 @@ precision highp float;
 precision highp int;
 precision highp sampler2D;
 `;
+/**
+ * A program in full. What only some figures ask for stands between `#ifdef OWN` and is left out for the others. So those are
+ * drawn by the words they always had: a chip rounds differently as soon as a sum is written in another way.
+ */
+const told = (words: string, own: boolean): string => HEAD + (own ? '#define OWN\n' : '') + words;
 
 // Heights towards the lamp travel in two bytes: a texture of whole bytes can be drawn into everywhere.
 const PACK = `
@@ -409,15 +449,23 @@ void main() { vec2 p = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4.0 - 1.0; gl_P
 // side than NEAR in the way. `to` runs from where the way begins to that spot, across, up and towards the lamp.
 const WAY = `
 const float NEAR = 0.36;
+#ifdef OWN
+uniform float u_pale;        // how much of a shadow the room fills again where what throws it stands well away
+float fills(float t) { return u_pale * smoothstep(1.0, 3.4, t); }
+float filled(float w, float t) { return w < 1.0 ? w + (1.0 - w) * fills(t) : w; }
+#define FILLED(w, t) filled(w, t)
+#else
+#define FILLED(w, t) w
+#endif
 float way(vec3 to, vec2 cell, float own) {
   if (to.z <= 0.0) return 1e4;
   vec2 g = max(abs(to.xy) - 0.5 * cell, 0.0); float e = dot(g, g), t = max(0.1, (e + to.z * to.z) / to.z), d = sqrt(e + (t - to.z) * (t - to.z));
-  return max(d / (t * own), smoothstep(0.0, NEAR, d));
+  return FILLED(max(d / (t * own), smoothstep(0.0, NEAR, d)), t);
 }`;
 
 // For every spot the lamp sees: which other spot stands most in the way of the lamp. How much that is, every pixel
 // of the picture then works out for itself, from where it really is.
-const SHADE_FRAG = `${HEAD}${PACK}${WAY}
+const SHADE_FRAG = `${PACK}${WAY}
 const int STEP = ${LAMP / SHADE};
 uniform sampler2D u_lamp;
 uniform vec3 u_span;
@@ -452,18 +500,68 @@ uniform vec3 u_sheet;        // corner x, corner z, width
 out vec2 v_uv;
 void main() { v_uv = vec2(gl_VertexID & 1, gl_VertexID >> 1); gl_Position = u_see * vec4(u_sheet.x + v_uv.x * u_sheet.z, 0.0, u_sheet.y + v_uv.y * u_sheet.z, 1.0); }`;
 
-const FLOOR_FRAG = `${HEAD}
+// The shadow that falls away from the lamp. The figure is seen once more from there, and the lowest and the highest skin
+// is kept for every spot, because what throws a shadow is often under something else.
+const UNDER_FRAG = `${HEAD}${PACK}
+in float v_h;
+out vec4 o;
+void main() { o = vec4(pack(v_h), pack(v_h)); }`;
+
+const CAST_FRAG = `${HEAD}${PACK}
+uniform sampler2D u_under;
+uniform vec3 u_ku, u_kv, u_key, u_lo, u_span, u_sheet;
+uniform float u_cone;
+out vec4 o;
+void main() {
+  vec2 spot = u_sheet.xy + (gl_FragCoord.xy - 0.5) / ${CAST - 1}.0 * u_sheet.z, size = vec2(textureSize(u_under, 0)); vec3 at = vec3(spot.x, 0.01, spot.y);
+  vec3 p = vec3(dot(at, u_ku), dot(at, u_kv), dot(at, u_key)) - u_lo; float dark = 0.0, turn = 6.2831853 * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+  // Rays to every part of a lamp that is as wide as the edge of its shadow is soft. Each ends at the first thing in the
+  // way, and the further off that is, the more the room has filled the shadow again.
+  for (int e = 0; e < ${RAYS}; e++) {
+    float a = turn + float(e) * 2.39996323, from = 0.06; vec2 lean = u_cone * sqrt((float(e) + 0.5) / ${RAYS}.0) * vec2(cos(a), sin(a));
+    for (int k = 0; k < 15; k++) {
+      float to = from * 1.4; vec2 q = (p.xy + lean * 0.5 * (from + to)) / u_span.xy;
+      vec4 c = all(equal(q, clamp(q, 0.0, 0.9999))) ? texelFetch(u_under, ivec2(q * size), 0) : vec4(0.0);
+      float low = open(c.xy) * u_span.z - p.z;
+      if (c.z + c.w > 0.0 && low <= to && open(c.zw) * u_span.z - p.z >= from) { dark += 1.0 - smoothstep(0.0, 1.0, smoothstep(0.5, 9.0, max(from, low))); break; }
+      from = to;
+    }
+  }
+  o = vec4(vec3(dark / ${RAYS}.0), 1.0);
+}`;
+
+const SOFTEN_FRAG = `${HEAD}
+uniform sampler2D u_from;
+out vec4 o;
+void main() {
+  ivec2 at = ivec2(gl_FragCoord.xy), end = textureSize(u_from, 0) - 1; float w[4] = float[4](20.0, 15.0, 6.0, 1.0), sum = 0.0;
+  for (int y = -3; y <= 3; y++) for (int x = -3; x <= 3; x++) sum += w[abs(x)] * w[abs(y)] * texelFetch(u_from, clamp(at + ivec2(x, y), ivec2(0), end), 0).r;
+  o = vec4(vec3(sum / 4096.0), 1.0);
+}`;
+
+const FLOOR_FRAG = `
 in vec2 v_uv;
 uniform sampler2D u_sheetShade;
 uniform vec4 u_ink;
+#ifdef OWN
+uniform sampler2D u_castShade;
+uniform vec2 u_cast;         // how dark the lamp's shadow is, and the darkest there is
+uniform vec2 u_sides;        // how wide the picture is, and how long before its sides the shade fades
+float under(float a) {
+  return min(a + u_cast.x * texture(u_castShade, (v_uv * ${CAST - 1}.0 + 0.5) / ${CAST}.0).r, u_cast.y) * smoothstep(0.0, u_sides.y, min(gl_FragCoord.x, u_sides.x - gl_FragCoord.x));
+}
+#define UNDER(a) under(a)
+#else
+#define UNDER(a) a
+#endif
 out vec4 o;
 void main() {
   float n = float(textureSize(u_sheetShade, 0).x), edge = min(min(v_uv.x, v_uv.y), min(1.0 - v_uv.x, 1.0 - v_uv.y));
-  float a = texture(u_sheetShade, (v_uv * (n - 1.0) + 0.5) / n).r * smoothstep(0.0, 0.12, edge) * u_ink.a;
+  float a = UNDER(texture(u_sheetShade, (v_uv * (n - 1.0) + 0.5) / n).r) * smoothstep(0.0, 0.12, edge) * u_ink.a;
   o = vec4(u_ink.rgb * a, a);
 }`;
 
-const SKIN_VERT = `${HEAD}${PART}
+const SKIN_VERT = `${PART}
 layout(location = 3) in vec4 a_stuff;
 layout(location = 4) in vec4 a_rim;   // the way this spot moves outward, the same for every corner that sits there
 uniform mat4 u_see;
@@ -472,15 +570,23 @@ out vec3 v_at, v_way, v_ink;
 out float v_room;
 out vec4 v_stuff;
 out vec4 v_edge;
+#ifdef OWN
+layout(location = 5) in float a_lift;
+layout(location = 6) in float a_even;
+out float v_lift, v_even;
+#endif
 void main() {
   place();
+#ifdef OWN
+  v_lift = a_lift; v_even = a_even;
+#endif
   v_edge = edge; v_at = at; v_way = way; v_room = abs(a_way.w); v_stuff = vec4(a_stuff.x * 255.0 / 128.0, a_stuff.yzw);
   v_ink = mix(a_ink.rgb / 12.92, pow((a_ink.rgb + 0.055) / 1.055, vec3(2.4)), step(0.04045, a_ink.rgb));
   gl_Position = u_see * vec4(at + turned(a_rim.xyz) * u_edge, 1.0);
 }`;
 
 // The tool's own shade(), line for line, but for the shadow, which comes out of the lamp's view.
-const SKIN_FRAG = `${HEAD}${PACK}${WAY}
+const SKIN_FRAG = `${PACK}${WAY}
 const int STEP = ${LAMP / SHADE};
 in vec3 v_at, v_way, v_ink;
 in float v_room;
@@ -493,6 +599,26 @@ uniform float u_back, u_roomRed;
 uniform vec4 u_glow;
 uniform vec3 u_edgeOf, u_edgeSkin, u_sheen;
 uniform sampler2D u_lamp, u_shade;
+#ifdef OWN
+in float v_lift, v_even;
+uniform float u_thin;
+uniform vec3 u_room, u_tint; // the colour of the light the room gives back, and how far that is from the usual one
+#define LIT(s) mix(s, 1.0, v_lift)
+#define EVEN(v, all) mix(v, all, v_even)
+#define TINT(v) v * u_tint
+#define ROOM_R u_room.r
+#define ROOM_G u_room.g
+#define ROOM_B u_room.b
+#define THIN u_thin
+#else
+#define LIT(s) s
+#define EVEN(v, all) v
+#define TINT(v) v
+#define ROOM_R 0.97
+#define ROOM_G 1.0
+#define ROOM_B 1.05
+#define THIN 2.6
+#endif
 uniform float u_cone;
 out vec4 o;
 /** The clearest way there is past the spots noted down round one place of the lamp's view. */
@@ -522,6 +648,38 @@ float brush(vec3 p, vec2 cell, float own) {
   }
   return res;
 }
+#ifdef OWN
+/**
+ * What is left of the lamp at a spot that things further off stand over or beside. Seen from there the lamp is a disc. In sixteen
+ * directions across it the spots of the lamp's view are walked, the edges of what stands in the way are closed in on, and each
+ * stretch hides its share of the disc: the higher up it is, the smaller that share. So nothing jumps, however small a gap is.
+ */
+float veil(vec3 p, vec2 cell, float own) {
+  const float RING[9] = float[9](0.03, 0.065, 0.11, 0.17, 0.25, 0.36, 0.52, 0.75, 1.05);
+  ivec2 end = textureSize(u_lamp, 0) - 1; float over = open(texelFetch(u_lamp, clamp(ivec2(floor(p.xy / cell)), ivec2(0), end), 0).xy) * u_span.z - p.z, hid = 0.0, pale = 0.0;
+  for (int e = 0; e < 16; e++) {
+    float a = float(e) * 0.39269908, last = 0.0, was = over, done = 0.0; vec2 v = vec2(cos(a), sin(a));
+    for (int k = 0; k < 9; k++) {
+      float r = RING[k], h = open(texelFetch(u_lamp, clamp(ivec2(floor((p.xy + v * r) / cell)), ivec2(0), end), 0).xy) * u_span.z - p.z;
+      if (max(h, was) > 0.3) {
+        vec2 from = vec2(last, was), to = vec2(r, h);
+        if (min(h, was) <= 0.3) {
+          for (int j = 0; j < 4; j++) {
+            float mid = 0.5 * (from.x + to.x), q = open(texelFetch(u_lamp, clamp(ivec2(floor((p.xy + v * mid) / cell)), ivec2(0), end), 0).xy) * u_span.z - p.z;
+            if ((q > 0.3) == (was > 0.3)) from = vec2(mid, q); else to = vec2(mid, q);
+          }
+          float edge = 0.5 * (from.x + to.x); if (was > 0.3) { to = vec2(edge, from.y); from = vec2(last, was); } else { from = vec2(edge, to.y); to = vec2(r, h); }
+        }
+        float one = from.x / (own * from.y), two = to.x / (own * to.y), low = max(done, min(one, two)), up = min(1.0, max(one, two));
+        if (up > low) { float part = up * up - low * low; hid += part; pale += part * fills(0.5 * (from.y + to.y)); done = up; }
+      }
+      last = r; was = h;
+    }
+  }
+  if (hid < 1e-4) return 1e4;
+  float clear = -2.0 * sin(asin(clamp(hid / 8.0 - 1.0, -1.0, 1.0)) / 3.0); return clear + (1.0 - clear) * pale / hid;
+}
+#endif
 float lamp(vec3 n, float kd) {
   ivec2 end = textureSize(u_lamp, 0) - 1; vec2 cell = u_span.xy / vec2(end + 1); float own = max(0.04, min(kd, u_cone));
   vec3 at = v_at + 0.03 * n, p = vec3(dot(at, u_ku), dot(at, u_kv), dot(at, u_key)) - u_lo;
@@ -535,6 +693,9 @@ float lamp(vec3 n, float kd) {
   }
   if (u_folds) {
     // This tool's shadows start from half of the lamp, and are soft from there on.
+#ifdef OWN
+    if (u_pale > 0.0) res = max(-1.0, min(res, veil(p, cell, own))); else
+#endif
     if (kd < 0.5 && res > 0.0) res = min(res, brush(p, cell, own));
     res = 0.5 + 0.5 * res;
   }
@@ -550,10 +711,10 @@ void main() {
   vec3 n = normalize(v_way), d = normalize(v_at - u_eye), paint = mix(v_ink, v_edge.rgb, v_edge.a * (1.0 - smoothstep(0.05, 0.6, -dot(n, d))));
   float spec = v_stuff.x, soft = v_stuff.y, skin = v_stuff.z, glowing = v_stuff.w, occ = v_room;
   float ndv = clamp(-dot(n, d), 0.0, 1.0), kd = dot(n, u_key), wrap = skin > 0.002 ? 0.22 : 0.08;
-  float sh = kd > -wrap ? lamp(n, kd) : 0.0, lam = clamp((kd + wrap) / (1.0 + wrap), 0.0, 1.0), key = lam * mix(sh, 1.0, skin > 0.002 ? 0.06 : 0.0);
+  float sh = kd > -wrap ? LIT(lamp(n, kd)) : 0.0, lam = clamp((kd + wrap) / (1.0 + wrap), 0.0, 1.0), key = lam * mix(sh, 1.0, skin > 0.002 ? 0.06 : 0.0);
   float up = 0.5 + 0.5 * n.y, ground = clamp(1.0 - v_at.y / 6.0, 0.0, 1.0) * clamp(-n.y, 0.0, 1.0);
-  float sky = u_power.y * occ * mix(0.52, 1.12, up);
-  float fil = u_power.z * occ * clamp(0.5 + 0.5 * dot(n, u_fillAt), 0.0, 1.0) + 0.05 * ground * occ + glowing * mix(0.5, 1.0, occ);
+  float sky = EVEN(u_power.y * occ * mix(0.52, 1.12, up), 0.5);
+  float fil = EVEN(u_power.z * occ * clamp(0.5 + 0.5 * dot(n, u_fillAt), 0.0, 1.0) + 0.05 * ground * occ + glowing * mix(0.5, 1.0, occ), 0.0);
   float e = u_power.x * key, fres = pow(1.0 - ndv, 4.0); vec3 c;
   // Light that has been inside the skin comes out warmer where the shade begins.
   float glow = skin * (0.10 * smoothstep(-0.35, 0.25, kd) * (1.0 - smoothstep(0.2, 0.8, kd)) * (0.35 + 0.65 * sh) + 0.05 * fres);
@@ -562,14 +723,14 @@ void main() {
     // Down in a fold only a sliver of the lamp can be seen, and the light in there takes on the colour of the skin.
     float deep = smoothstep(0.28, 0.85, occ), see = sh * smoothstep(-0.05, 0.3, kd), shy = skin * (1.0 - see);
     float mirror = spec * (0.04 + 0.96 * fres * (1.0 - soft * 0.75)) * re * (0.35 + 0.65 * max(see, 0.1)) * mix(0.2, 1.0, occ * deep);
-    float halo = u_power.w * spec * pow(1.0 - ndv, 2.6) * clamp(0.25 + dot(n, u_rimAt), 0.0, 1.0) * occ * deep * 0.55;
+    float halo = u_power.w * spec * pow(1.0 - ndv, THIN) * clamp(0.25 + dot(n, u_rimAt), 0.0, 1.0) * occ * deep * 0.55;
     vec3 back = 1.0 / (1.0 - u_back * min(paint, 1.0) * (1.0 - occ)), warm = vec3(u_warm.x, 1.0, u_warm.z);
-    c = paint * (e * mix(0.25, 1.0, deep) * u_warm + sky * vec3(0.97 * (skin > 0.002 ? u_roomRed : 1.0), 1.0, 1.05) * back + fil)
+    c = paint * (EVEN(e * mix(0.25, 1.0, deep), 0.36) * u_warm + sky * vec3(ROOM_R * (skin > 0.002 ? u_roomRed : 1.0), ROOM_G, ROOM_B) * back + TINT(fil))
       + paint * glow * u_glow.rgb + vec3(glow * u_glow.a, 0.0, 0.0) + (mirror * (1.0 - u_sheen * shy) + halo * mix(u_edgeOf, u_edgeSkin, skin)) * warm;
   } else {
     float sp = spec * (0.04 + 0.96 * fres * (1.0 - soft * 0.75)) * re * (0.35 + 0.65 * max(sh * smoothstep(-0.05, 0.3, kd), 0.1)) * mix(0.25, 1.0, occ * occ);
-    float rim = u_power.w * spec * pow(1.0 - ndv, 2.6) * clamp(0.25 + dot(n, u_rimAt), 0.0, 1.0) * occ * 0.55;
-    c = v_ink * (e * u_warm + sky * vec3(0.97, 1.0, 1.05) + fil) + v_ink * glow * vec3(1.5, 0.9, 0.55) + vec3((sp + rim * 0.82) * u_warm.x, sp + rim * 0.88, (sp + rim) * u_warm.z);
+    float rim = u_power.w * spec * pow(1.0 - ndv, THIN) * clamp(0.25 + dot(n, u_rimAt), 0.0, 1.0) * occ * 0.55;
+    c = v_ink * (EVEN(e, 0.36) * u_warm + sky * vec3(ROOM_R, ROOM_G, ROOM_B) + TINT(fil)) + v_ink * glow * vec3(1.5, 0.9, 0.55) + vec3((sp + rim * 0.82) * u_warm.x, sp + rim * 0.88, (sp + rim) * u_warm.z);
   }
   c = mix(c, 0.72 + 0.28 * (1.0 - exp(-(c - 0.72) / 0.28)), step(0.72, c));
   o = vec4(mix(12.92 * c, 1.055 * pow(max(c, 1e-5), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)), 1.0);
@@ -588,10 +749,10 @@ interface Program { use(): void; at(name: string): WebGLUniformLocation | null; 
 
 function program(gl: WebGL2RenderingContext, vert: string, frag: string): Program | null {
   const vs = compile(gl, gl.VERTEX_SHADER, vert), fs = compile(gl, gl.FRAGMENT_SHADER, frag), prog = gl.createProgram();
-  if (!vs || !fs || !prog) return null;
+  if (!vs || !fs || !prog) { gl.deleteShader(vs); gl.deleteShader(fs); gl.deleteProgram(prog); return null; }
   gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
   gl.deleteShader(vs); gl.deleteShader(fs);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { gl.deleteProgram(prog); return null; }
   const known = new Map<string, WebGLUniformLocation | null>();
   return {
     use: () => gl.useProgram(prog),
@@ -607,7 +768,8 @@ function program(gl: WebGL2RenderingContext, vert: string, frag: string): Progra
 /** A square picture to draw into. */
 function target(gl: WebGL2RenderingContext, size: number, deep: boolean): { tex: WebGLTexture; buf: WebGLFramebuffer; drop(): void } | null {
   const tex = gl.createTexture(), buf = gl.createFramebuffer(), depth = deep ? gl.createRenderbuffer() : null;
-  if (!tex || !buf) return null;
+  const drop = (): void => { gl.deleteTexture(tex); gl.deleteFramebuffer(buf); gl.deleteRenderbuffer(depth); };
+  if (!tex || !buf || (deep && !depth)) { drop(); return null; }
   gl.bindTexture(gl.TEXTURE_2D, tex);
   gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, size, size);
   still(gl, gl.NEAREST);
@@ -620,8 +782,11 @@ function target(gl: WebGL2RenderingContext, size: number, deep: boolean): { tex:
   }
   const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-  return ok ? { tex, buf, drop: () => { gl.deleteTexture(tex); gl.deleteFramebuffer(buf); gl.deleteRenderbuffer(depth); } } : null;
+  if (!ok) { drop(); return null; }
+  return { tex, buf, drop };
 }
+
+type Target = NonNullable<ReturnType<typeof target>>;
 
 function still(gl: WebGL2RenderingContext, filter: number): void {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
@@ -690,13 +855,40 @@ interface Chip {
 }
 
 function chip(gl: WebGL2RenderingContext): Chip | null {
-  const lampSide = program(gl, LAMP_VERT, LAMP_FRAG), shading = program(gl, WHOLE_VERT, SHADE_FRAG), ground = program(gl, FLOOR_VERT, FLOOR_FRAG), skin = program(gl, SKIN_VERT, SKIN_FRAG);
+  const pair = (own: boolean): { shading: Program; skin: Program } | null => {
+    const shading = program(gl, WHOLE_VERT, told(SHADE_FRAG, own)), skin = program(gl, told(SKIN_VERT, own), told(SKIN_FRAG, own));
+    if (shading && skin) return { shading, skin };
+    shading?.drop(); skin?.drop();
+    return null;
+  };
+  const lampSide = program(gl, LAMP_VERT, LAMP_FRAG), ground = program(gl, FLOOR_VERT, told(FLOOR_FRAG, false)), usual = pair(false);
   const seen = target(gl, LAMP, true), lit = target(gl, SHADE, false);
-  if (!lampSide || !shading || !ground || !skin || !seen || !lit) return null;
-  const body = gl.createVertexArray(), empty = gl.createVertexArray(), sheet = gl.createTexture(), turns = gl.createTexture(), indexBuffer = gl.createBuffer(), buffers = [0, 1, 2, 3, 4].map(() => gl.createBuffer());
+  if (!lampSide || !ground || !usual || !seen || !lit) return null;
+  // Made when the first figure comes that says more about its light.
+  let special: typeof usual | null | undefined, shaders = usual;
+  const body = gl.createVertexArray(), empty = gl.createVertexArray(), sheet = gl.createTexture(), turns = gl.createTexture(), indexBuffer = gl.createBuffer(), buffers = [0, 1, 2, 3, 4, 5, 6].map(() => gl.createBuffer());
   let count = 0, box: Vec3[] = [], reach = 1;
+  // What the lamp's shadow on the ground needs is made when a light first asks for one. A chip that cannot make it goes without.
+  let caster: { under: Program; rays: Program; soften: Program; ground: Program; seen: Target; raw: Target; soft: Target } | null | undefined;
+  const castKit = (): NonNullable<typeof caster> | null => {
+    if (caster !== undefined) return caster;
+    gl.activeTexture(gl.TEXTURE0); // the rows of the parts stay where they are
+    const under = program(gl, LAMP_VERT, UNDER_FRAG), rays = program(gl, WHOLE_VERT, CAST_FRAG), soften = program(gl, WHOLE_VERT, SOFTEN_FRAG), sheetToo = program(gl, FLOOR_VERT, told(FLOOR_FRAG, true)), low = target(gl, UNDER, true), raw = target(gl, CAST, false), soft = target(gl, CAST, false);
+    if (under && rays && soften && sheetToo && low && raw && soft) {
+      gl.bindTexture(gl.TEXTURE_2D, soft.tex); still(gl, gl.LINEAR); caster = { under, rays, soften, ground: sheetToo, seen: low, raw, soft };
+    } else {
+      for (const made of [under, rays, soften, sheetToo, low, raw, soft]) made?.drop();
+      caster = null;
+    }
+    return caster;
+  };
 
   const load = (m: PoseModel): boolean => {
+    const { thin, room, skin } = m.light, own = !!(m.lift || m.even || thin || room || skin?.pale);
+    if (own) special ??= pair(true);
+    const now = own ? special : usual;
+    if (!now) return false;
+    shaders = now;
     gl.getError();
     gl.bindVertexArray(body);
     const put = (i: number, data: ArrayBufferView, size: number, type: number, even: boolean): void => {
@@ -704,6 +896,7 @@ function chip(gl: WebGL2RenderingContext): Chip | null {
       gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, size, type, even, 0, 0);
     };
     put(0, m.position, 3, gl.FLOAT, false); put(1, m.normal, 4, gl.BYTE, true); put(2, m.color, 4, gl.UNSIGNED_BYTE, true); put(3, m.finish, 4, gl.UNSIGNED_BYTE, true); put(4, poseRims(m), 4, gl.BYTE, true);
+    for (const [at, list] of [[5, m.lift], [6, m.even]] as const) if (list) put(at, list, 1, gl.UNSIGNED_BYTE, true); else { gl.disableVertexAttribArray(at); gl.vertexAttrib1f(at, 0); }
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.index, gl.STATIC_DRAW);
     gl.bindVertexArray(null);
     count = m.index.length; box = corners(m); reach = 1;
@@ -723,9 +916,9 @@ function chip(gl: WebGL2RenderingContext): Chip | null {
   };
 
   const draw = (m: PoseModel, look: PoseLook, width: number, height: number, ratio: number, bare: boolean): void => {
-    const cam = poseCamera(m, look), { right: R, front: F, back: D, at } = cam, L = m.light, side = m.flip && L.turned ? -1 : 1;
+    const { shading, skin } = shaders, cam = poseCamera(m, look), { right: R, front: F, back: D, at } = cam, L = m.light, side = m.flip && L.turned ? -1 : 1;
     const aim = (v: number[]): Vec3 => unit([side * v[0]! * R[0] + v[2]! * F[0], v[1]!, side * v[0]! * R[2] + v[2]! * F[2]]);
-    const key = aim(L.key), ku = unit(cross([0, 1, 0], key)), kv = cross(key, ku);
+    const key = aim(L.key), { ku, kv } = poseLamp(key);
     const lo: Vec3 = [Infinity, Infinity, Infinity], hi: Vec3 = [-Infinity, -Infinity, -Infinity];
     for (const c of box) for (const [i, a] of [ku, kv, key].entries()) { const q = dot(c, a); if (q < lo[i]!) lo[i] = q; if (q > hi[i]!) hi[i] = q; }
     // Both sides of the view are the same length, so its pixels are square.
@@ -743,33 +936,62 @@ function chip(gl: WebGL2RenderingContext): Chip | null {
     gl.uniform3fv(lampSide.at('u_lo'), lo); gl.uniform3fv(lampSide.at('u_span'), span); gl.uniform2f(lampSide.at('u_cell'), wide / LAMP, wide / LAMP);
     gl.bindVertexArray(body); gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, 0);
 
+    const grounded = m.floor && !bare && D[1] > -0.02 ? m.floor : null, thrown = grounded && L.cast ? castKit() : null;
+    if (grounded && thrown) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, thrown.seen.buf); gl.viewport(0, 0, UNDER, UNDER); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.CULL_FACE);
+      thrown.under.use(); gl.uniform1i(thrown.under.at('u_parts'), 2);
+      gl.uniform3fv(thrown.under.at('u_ku'), ku); gl.uniform3fv(thrown.under.at('u_kv'), kv); gl.uniform3fv(thrown.under.at('u_key'), key);
+      gl.uniform3fv(thrown.under.at('u_lo'), lo); gl.uniform3fv(thrown.under.at('u_span'), span);
+      for (const low of [false, true]) {
+        gl.colorMask(low, low, !low, !low); gl.depthFunc(low ? gl.GREATER : gl.LESS); gl.clearDepth(low ? 0 : 1);
+        gl.clear(gl.DEPTH_BUFFER_BIT); gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, 0);
+      }
+      gl.colorMask(true, true, true, true); gl.depthFunc(gl.LESS); gl.clearDepth(1);
+    }
+
     gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
     gl.bindFramebuffer(gl.FRAMEBUFFER, lit.buf); gl.viewport(0, 0, SHADE, SHADE);
     shading.use(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, seen.tex);
-    gl.uniform1i(shading.at('u_lamp'), 0); gl.uniform3fv(shading.at('u_span'), span); gl.uniform2f(shading.at('u_cell'), wide / LAMP, wide / LAMP); gl.uniform1f(shading.at('u_cone'), 1 / (L.sharp ?? SHARP));
+    gl.uniform1i(shading.at('u_lamp'), 0); gl.uniform3fv(shading.at('u_span'), span); gl.uniform2f(shading.at('u_cell'), wide / LAMP, wide / LAMP); gl.uniform1f(shading.at('u_cone'), 1 / (L.sharp ?? SHARP)); gl.uniform1f(shading.at('u_pale'), L.skin?.pale ?? 0);
     gl.bindVertexArray(empty); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (grounded && thrown) {
+      const { rays, soften } = thrown;
+      gl.viewport(0, 0, CAST, CAST); gl.bindFramebuffer(gl.FRAMEBUFFER, thrown.raw.buf);
+      rays.use(); gl.bindTexture(gl.TEXTURE_2D, thrown.seen.tex); gl.uniform1i(rays.at('u_under'), 0); gl.uniform1f(rays.at('u_cone'), 1 / (L.sharp ?? SHARP));
+      gl.uniform3fv(rays.at('u_ku'), ku); gl.uniform3fv(rays.at('u_kv'), kv); gl.uniform3fv(rays.at('u_key'), key); gl.uniform3fv(rays.at('u_lo'), lo); gl.uniform3fv(rays.at('u_span'), span);
+      gl.uniform3f(rays.at('u_sheet'), grounded.x, grounded.z, grounded.width); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, thrown.soft.buf);
+      soften.use(); gl.bindTexture(gl.TEXTURE_2D, thrown.raw.tex); gl.uniform1i(soften.at('u_from'), 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     const see = poseMatrix(cam, m.eye, look, width, height, reach);
-    if (m.floor && !bare && D[1] > -0.02) {
-      const { x, z, width: w, ink } = m.floor, part = (i: number): number => parseInt(ink.slice(i, i + 2), 16) / 255, rise = Math.min(1, Math.max(0, (D[1] + 0.02) / 0.12));
+    if (grounded) {
+      const { x, z, width: w, ink } = grounded, part = (i: number): number => parseInt(ink.slice(i, i + 2), 16) / 255, rise = Math.min(1, Math.max(0, (D[1] + 0.02) / 0.12));
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      ground.use(); gl.bindTexture(gl.TEXTURE_2D, sheet);
-      gl.uniform1i(ground.at('u_sheetShade'), 0); gl.uniformMatrix4fv(ground.at('u_see'), false, see); gl.uniform3f(ground.at('u_sheet'), x, z, w);
-      gl.uniform4f(ground.at('u_ink'), part(1), part(3), part(5), rise * rise * (3 - 2 * rise));
+      const on = thrown ? thrown.ground : ground;
+      on.use();
+      if (thrown) {
+        gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, thrown.soft.tex); gl.uniform1i(on.at('u_castShade'), 1); gl.uniform2f(on.at('u_cast'), L.cast! * L.dark, DARKEST * L.dark);
+        gl.uniform2f(on.at('u_sides'), width * ratio, Math.min(AWAY * look.k, 0.3 * width) * ratio); // looked at closely, the middle keeps its shade
+      }
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, sheet);
+      gl.uniform1i(on.at('u_sheetShade'), 0); gl.uniformMatrix4fv(on.at('u_see'), false, see); gl.uniform3f(on.at('u_sheet'), x, z, w);
+      gl.uniform4f(on.at('u_ink'), part(1), part(3), part(5), rise * rise * (3 - 2 * rise));
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       gl.disable(gl.BLEND);
     }
     gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.frontFace(m.flip ? gl.CW : gl.CCW);
     skin.use(); gl.bindTexture(gl.TEXTURE_2D, lit.tex); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, seen.tex);
-    gl.uniform1i(skin.at('u_shade'), 0); gl.uniform1i(skin.at('u_parts'), 2); gl.uniform1i(skin.at('u_lamp'), 1); gl.uniform1f(skin.at('u_cone'), 1 / (L.sharp ?? SHARP)); gl.uniformMatrix4fv(skin.at('u_see'), false, see);
+    gl.uniform1i(skin.at('u_shade'), 0); gl.uniform1i(skin.at('u_parts'), 2); gl.uniform1i(skin.at('u_lamp'), 1); gl.uniform1f(skin.at('u_cone'), 1 / (L.sharp ?? SHARP)); gl.uniform1f(skin.at('u_pale'), L.skin?.pale ?? 0); gl.uniformMatrix4fv(skin.at('u_see'), false, see);
     gl.uniform1f(skin.at('u_edge'), 0.9 / (look.k * ratio));
     gl.uniform3f(skin.at('u_eye'), at[0] + D[0] * m.eye, at[1] + D[1] * m.eye, at[2] + D[2] * m.eye);
     gl.uniform3fv(skin.at('u_ku'), ku); gl.uniform3fv(skin.at('u_kv'), kv); gl.uniform3fv(skin.at('u_key'), key);
     gl.uniform3fv(skin.at('u_lo'), lo); gl.uniform3fv(skin.at('u_span'), span);
     gl.uniform3fv(skin.at('u_strip'), aim(L.strip ?? [0.86, 0.35, -0.12])); gl.uniform3fv(skin.at('u_fillAt'), aim(L.filler ?? [0.9, 0.15, 0.5])); gl.uniform3fv(skin.at('u_rimAt'), aim(L.behind ?? [0.75, 0.55, -0.75]));
     gl.uniform3fv(skin.at('u_warm'), L.warm); gl.uniform4f(skin.at('u_power'), L.k, L.sky, L.fill, L.rim);
+    gl.uniform1f(skin.at('u_thin'), L.thin ?? 2.6); gl.uniform3fv(skin.at('u_room'), L.room ?? ROOM); gl.uniform3fv(skin.at('u_tint'), L.room ? L.room.map((v, i) => v / ROOM[i]!) : [1, 1, 1]);
     gl.uniform1i(skin.at('u_folds'), L.skin ? 1 : 0);
     if (L.skin) {
       const { back, room, glow, edge, edgeSkin, sheen } = L.skin;
@@ -783,7 +1005,8 @@ function chip(gl: WebGL2RenderingContext): Chip | null {
   return {
     load, draw,
     drop: () => {
-      for (const p of [lampSide, shading, ground, skin, seen, lit]) p.drop();
+      for (const p of [lampSide, ground, usual.shading, usual.skin, special?.shading, special?.skin, seen, lit]) p?.drop();
+      if (caster) for (const p of Object.values(caster)) p.drop();
       for (const b of [...buffers, indexBuffer]) gl.deleteBuffer(b);
       gl.deleteVertexArray(body); gl.deleteVertexArray(empty); gl.deleteTexture(sheet); gl.deleteTexture(turns);
     },

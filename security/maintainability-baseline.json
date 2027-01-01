@@ -127,7 +127,7 @@
     },
     "shells/web/src/views/music-studio.ts": {
       "lines": 1530,
-      "largestFunctionLines": 1644,
+      "largestFunctionLines": 1588,
       "importFanIn": 1,
       "importFanOut": 47,
       "typeEscapes": 0

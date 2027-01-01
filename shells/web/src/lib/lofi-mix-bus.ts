@@ -319,6 +319,17 @@ export class ElectroMixBus {
     return this.active;
   }
 
+  /** A seek cancels both the old kick dips and any scheduled section changes. */
+  reset(at: number): void {
+    for (const node of [this.keysPump, this.bassPump, this.leadPump, this.fxPump]) {
+      node.gain.cancelScheduledValues(at);
+      node.gain.setTargetAtTime(1, at, 0.006);
+    }
+    for (const node of [this._drumDry, this._drumWet, this.ott?.dry, this.ott?.wet]) {
+      node?.gain.cancelScheduledValues(at);
+    }
+  }
+
   /** Reconfigure active mode and pump curve when mood changes. */
   setMood(mood: LofiMood, at: number): void {
     this.active = usesElectroMixBus(mood);

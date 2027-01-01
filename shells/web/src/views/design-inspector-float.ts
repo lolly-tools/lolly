@@ -162,9 +162,9 @@ export function wireDesignInspectorFloat(
     const actionsHeight = compactActionsHeight();
     const available = Math.max(120, height - top - actionsHeight);
     const wanted = Math.min(available, Math.max(160, available * 0.52));
-    panel.style.left = `${viewport?.offsetLeft ?? 0}px`;
+    // The sheet and its controls follow the same physical edges as Add and More.
+    panel.style.left = panel.style.width = '';
     panel.style.top = `${(viewport?.offsetTop ?? 0) + height - actionsHeight - wanted}px`;
-    panel.style.width = `${viewport?.width ?? vw()}px`;
     panel.style.height = `${Math.round(wanted + actionsHeight)}px`;
     opts.onSheetHeight?.(Math.round(wanted));
     const focused = document.activeElement;
