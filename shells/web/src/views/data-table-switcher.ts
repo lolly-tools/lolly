@@ -15,6 +15,7 @@ import { announce } from '../a11y.ts';
 import { t } from '../i18n.ts';
 import { closeButton, closeButtonHtml } from '../lib/close-button.ts';
 import { popOut, type FloatPanel } from '../lib/float-panel.ts';
+import { iconNode } from '../lib/icon-node.ts';
 import { icon } from '../lib/icons.ts';
 import { htmlTableToTsv, installTablePaste } from '../lib/table-paste.ts';
 import {
@@ -138,8 +139,12 @@ export function dataTableModeToggleHtml(input: InputModelItem, toolId?: string):
       ` data-dts-mode="${target}" data-dts-for="${id}"` +
       ` aria-selected="${on ? 'true' : 'false'}" tabindex="${on ? '0' : '-1'}">${esc(label)}</button>`;
   };
+  const expandLabel = esc(t('Expand table'));
+  const expand = mode === 'table'
+    ? `<button type="button" class="btn--icon dts-pop-btn" data-dts-pop data-tip="${expandLabel}" aria-expanded="false" aria-label="${expandLabel}">${icon('expand', { size: 18 })}</button>`
+    : '';
   return `<span class="dts-seg" role="tablist" aria-label="${esc(t('Data view'))}">` +
-    `${btn('table', t('Table'))}${btn('text', t('Text'))}</span>`;
+    `${btn('table', t('Table'))}${btn('text', t('Text'))}</span>${expand}`;
 }
 
 export function dataTableSwitcherHtml(
@@ -166,6 +171,7 @@ export function dataTableSwitcherHtml(
     parsed.syntheticHeaders,
   );
 
+  const count = `<p class="table-count dts-count${parsed.raggedRows || parsed.syntheticHeaders ? '' : ' visually-hidden'}">${esc(status)}</p>`;
   if (mode === 'text') {
     return `<div class="dts-wrap" data-dts-wrap="${id}" data-dts-active="text">` +
       `<textarea class="field-input dts-textarea" data-input-id="${id}" rows="${Math.max(input.rows ?? 4, 6)}" spellcheck="false" maxlength="${input.maxLength ?? ''}" placeholder="${esc(input.placeholder ?? ' ')}">${esc(raw)}</textarea>` +
@@ -175,7 +181,7 @@ export function dataTableSwitcherHtml(
       `<span class="table-toolbar-gap"></span>` +
       `<button type="button" class="table-btn" data-dts-copy${raw.trim() ? '' : ' disabled'}>${esc(t('Copy'))}</button>` +
       `</div>` +
-      `<p class="table-count dts-count">${esc(status)}</p>` +
+      count +
       `</div>`;
   }
 
@@ -186,10 +192,10 @@ export function dataTableSwitcherHtml(
     `<button type="button" class="table-btn" data-dts-add-row${parsed.table.columns.length ? '' : ' disabled'}>+ ${esc(t('Row'))}</button>` +
     `${parsed.syntheticHeaders ? '' : `<button type="button" class="table-btn" data-dts-add-col>+ ${esc(t('Column'))}</button>`}` +
     `<span class="table-toolbar-gap"></span>` +
-    `<button type="button" class="table-btn" data-dts-copy${parsed.table.rows.length ? '' : ' disabled'} title="${esc(t('Copy as a table for Sheets, Excel or Docs'))}">${esc(t('Copy'))}</button>` +
-    `<button type="button" class="table-btn dts-pop-btn" data-dts-pop title="${esc(t('Pop out into a wider window'))}" aria-label="${esc(t('Pop out into a wider window'))}">${icon('expand', { size: 13, strokeWidth: 2 })}</button>` +
+    `${parsed.table.columns.length ? `<button type="button" class="table-btn" data-dts-remove aria-pressed="false" title="${esc(t('Remove rows or columns'))}">${esc(t('Remove'))}</button>` : ''}` +
+    `<button type="button" class="table-btn" data-dts-copy data-tip="${esc(t('Copy table'))}"${parsed.table.rows.length ? '' : ' disabled'} aria-label="${esc(t('Copy table'))}">${icon('duplicate', { size: 18 })}</button>` +
     `</div>` +
-    `<p class="table-count dts-count">${esc(status)}</p>` +
+    count +
     `</div>`;
 }
 
@@ -332,7 +338,7 @@ export function wireDataTableSwitchers(opts: WireDataTableOpts): void {
     // Table mode: resize cells softly, update live on every edit without rebuilding
     // the whole sidebar, promote the ghost row directly on input, and preserve
     // numeric alignment cues on the fly.
-    wrap.querySelectorAll<HTMLTextAreaElement>('textarea.dts-cell').forEach((ta) => {
+    const wireCell = (ta: HTMLTextAreaElement): void => {
       autoSizeTextarea(ta);
       ta.addEventListener('input', () => {
         autoSizeTextarea(ta);
@@ -381,6 +387,7 @@ export function wireDataTableSwitchers(opts: WireDataTableOpts): void {
               cell.dataset.dtsCol = String(ci);
               cell.placeholder = '–';
               cell.setAttribute('aria-label', `${col || `Column ${ci + 1}`}, row ${nextGhostIdx + 1}`);
+              wireCell(cell);
               td.appendChild(cell);
               ghostTr.appendChild(td);
             });
@@ -388,8 +395,6 @@ export function wireDataTableSwitchers(opts: WireDataTableOpts): void {
             ctlTd.className = 'table-rowctl';
             ghostTr.appendChild(ctlTd);
             tbody.appendChild(ghostTr);
-            // Re-wire only if user moves into the new ghost row via rerender on blur/add.
-            ghostTr.addEventListener('focusin', () => rerender(), { once: true });
           }
         }
       });
@@ -402,7 +407,8 @@ export function wireDataTableSwitchers(opts: WireDataTableOpts): void {
           wrap.querySelector<HTMLElement>(`[data-field-id="${CSS.escape(`${id}:d:${nextRow}:${col}`)}"]`)?.focus();
         }
       });
-    });
+    };
+    wrap.querySelectorAll<HTMLTextAreaElement>('textarea.dts-cell').forEach(wireCell);
 
     wrap.querySelectorAll<HTMLInputElement>('thead input.table-cell').forEach((inp) => {
       inp.addEventListener('input', () => {
@@ -433,13 +439,30 @@ export function wireDataTableSwitchers(opts: WireDataTableOpts): void {
       announce(t('Pasted {r} rows', { r: String(parsed.table.rows.length) }));
     });
 
+    // Separate structural deletion from ordinary taps and horizontal swipes.
+    // A structural edit rebuilds the grid and returns to normal entry.
+    const remove = wrap.querySelector<HTMLButtonElement>('[data-dts-remove]');
+    if (remove) {
+      const removing = (active: boolean) => {
+        wrap.toggleAttribute('data-removing', active);
+        remove.setAttribute('aria-pressed', String(active));
+        remove.textContent = active ? t('Done') : t('Remove');
+        remove.title = active ? t('Done') : t('Remove rows or columns');
+      };
+      remove.addEventListener('click', () => removing(!wrap.hasAttribute('data-removing')));
+      wrap.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape' || !wrap.hasAttribute('data-removing')) return;
+        e.preventDefault();
+        e.stopPropagation();
+        removing(false);
+        remove.focus();
+      });
+    }
+
     wrap.querySelector('[data-dts-add-row]')?.addEventListener('click', () => {
-      const table = readGridFromDom(wrap);
-      if (!table.columns.length) return;
-      table.rows.push(table.columns.map(() => ''));
-      commitTable(table, true);
-      const targetRow = table.rows.length - 1;
-      el.querySelector<HTMLElement>(`[data-field-id="${CSS.escape(`${id}:d:${targetRow}:0`)}"]`)?.focus();
+      // Start typing in the waiting row without committing a blank line or
+      // replacing the focused control while the phone keyboard opens.
+      wrap.querySelector<HTMLTextAreaElement>('[data-table-ghost] textarea')?.focus();
     });
 
     wrap.querySelector('[data-dts-add-col]')?.addEventListener('click', () => {
@@ -475,6 +498,7 @@ export function wireDataTableSwitchers(opts: WireDataTableOpts): void {
       void copyTable(table, getRaw());
     });
 
+    const expand = wrap.closest('.input-row--data-table')?.querySelector<HTMLButtonElement>('[data-dts-pop]');
     const openPanel = (geom?: Partial<CSSStyleDeclaration>): void => {
       const inp = panelModel.find((i) => i.id === id);
       const curTable = readGridFromDom(wrap);
@@ -487,9 +511,24 @@ export function wireDataTableSwitchers(opts: WireDataTableOpts): void {
         mount: (el.closest('.tool-layout') as HTMLElement | null) ?? undefined,
         onClose: () => {
           if (openPops.get(key) === panel) openPops.delete(key);
+          expand?.setAttribute('aria-expanded', 'false');
+          if (expand?.isConnected) expand.focus({ preventScroll: true });
         },
       });
       if (!panel) return;
+      panel.root.classList.add('dts-panel');
+      const close = panel.root.querySelector<HTMLButtonElement>('[data-floatp-close]');
+      if (close) {
+        close.setAttribute('aria-label', t('Close table'));
+        const glyph = iconNode('close', close.ownerDocument);
+        if (glyph) {
+          glyph.setAttribute('width', '18');
+          glyph.setAttribute('height', '18');
+          close.replaceChildren(glyph);
+        }
+      }
+      expand?.setAttribute('aria-expanded', 'true');
+      if (!geom) close?.focus({ preventScroll: true });
       if (geom) Object.assign(panel.root.style, geom);
       openPops.set(key, panel);
     };
@@ -502,7 +541,7 @@ export function wireDataTableSwitchers(opts: WireDataTableOpts): void {
       openPanel(geom);
     }
 
-    wrap.querySelector('[data-dts-pop]')?.addEventListener('click', () => {
+    expand?.addEventListener('click', () => {
       const existing = openPops.get(key);
       if (existing) { existing.close(); return; }
       openPanel();

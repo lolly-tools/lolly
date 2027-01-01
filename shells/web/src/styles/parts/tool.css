@@ -1876,63 +1876,39 @@ html[data-a11y-text="large"] .input-section--dense .input-section-body {
 }
 .table-count { margin: 0; color: hsl(var(--muted-foreground)); font-size: var(--fs-xs); }
 
-/* ── Delimited Table / Text switcher (dataSource.tableView) ──────────────────
-   Cohesive with .badge-select--segmented and .table-input so Chart's data
-   control feels native to the sidebar in both light and dark themes. */
+/* The view switch, import and edits belong to one data editor. */
+.input-row--data-table:has(.dts-wrap, .floatp-slot) {
+  gap: var(--sp-1);
+  padding: var(--sp-1);
+  background: color-mix(in oklab, var(--ui-color-surface-raised) 40%, transparent);
+  border-radius: var(--radius);
+  box-shadow: var(--ui-edge-faint);
+}
 .input-row--data-table > .input-label {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 3px;
-  min-height: 26px;
+  gap: var(--sp-1);
+  padding-inline: var(--sp-2);
 }
-.input-row--data-table > .input-label > .input-label-text {
-  flex: 0 0 auto;
-  white-space: nowrap;
-}
-.input-row--data-table > .input-label > .help-tip-btn {
-  flex: 0 0 18px;
-  min-width: 18px;
-  width: 18px;
-  height: 18px;
-}
-.input-row--data-table > .input-label > :is(.input-rule-actions, .tool-input-comment-pin) {
-  flex: 0 0 18px;
-  min-width: 18px;
-  width: 18px;
-  height: 18px;
-  padding: 0;
-  margin: 0;
-}
-.input-row--data-table > .input-label > .dts-label-spacer {
-  flex: 1 1 0;
-  min-width: 0;
-}
-.input-row--data-table > .input-label > .input-data-src {
-  width: auto;
-  flex: 0 0 auto;
+.input-row--data-table > .input-label > .dts-label-spacer { flex: 1; }
+.input-row--data-table > .input-label > :is(.input-data-src, .dts-pop-btn) {
   display: inline-flex;
+  width: var(--ui-size-target);
+  flex: none;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  padding: 0 7px;
-  height: 24px;
-  min-width: 0;
-  border: 1px solid hsl(var(--border));
-  border-radius: var(--radius);
-  background: transparent;
-  color: hsl(var(--muted-foreground));
-  font-size: var(--fs-xs);
-  font-weight: 500;
-  line-height: 1;
-  white-space: nowrap;
+  margin: 0;
+  padding: 0;
+  min-width: var(--ui-size-target);
+  min-height: var(--ui-size-target);
+  border-radius: var(--ui-radius-control);
+  color: var(--ui-color-text-default);
   opacity: 1;
 }
 .input-row--data-table > .input-label > .input-data-src:hover,
-.input-row--data-table > .input-label > .input-data-src:focus-visible {
-  border-color: hsl(var(--ring));
-  color: hsl(var(--foreground));
-  background: hsl(var(--muted, var(--border)) / 0.25);
+.dts-toolbar .table-btn:hover:not(:disabled) {
+  background: var(--ui-color-surface-muted);
 }
 .dts-seg {
   display: inline-flex;
@@ -2027,20 +2003,38 @@ html[data-a11y-text="large"] .input-section--dense .input-section-body {
   background: hsl(var(--ring) / 0.08);
 }
 .dts-grid .table-cell--head {
-  font-size: var(--fs-xs);
-  letter-spacing: 0.01em;
-  color: hsl(var(--muted-foreground));
-  padding-right: var(--sp-3);
+  font-size: var(--fs-sm);
+  color: var(--ui-color-text-default);
 }
-.dts-grid th:hover .table-cell--head,
-.dts-grid th:focus-within .table-cell--head {
-  padding-right: 22px;
+.dts-wrap:not([data-removing]) :is(.table-rowctl, .table-del-col),
+.dts-wrap[data-removing] tr[data-table-ghost] {
+  display: none;
+}
+.dts-wrap[data-removing] .table-cell--head {
+  min-width: 8rem;
+  padding-right: calc(var(--ui-size-target) + var(--sp-1));
 }
 .dts-grid .table-rowctl {
-  width: 24px;
-  min-width: 24px;
-  padding: 0;
-  text-align: center;
+  position: sticky;
+  right: 0;
+  z-index: 1;
+  min-width: var(--ui-size-target);
+  background: var(--ui-color-surface-raised);
+}
+.dts-grid :is(.table-del-row, .table-del-col) {
+  opacity: 1;
+  width: var(--ui-size-target);
+  height: var(--ui-size-target);
+}
+.dts-grid .table-del-col { right: 0; }
+.dts-grid .table-del-row::before { content: none; }
+.dts-scroll {
+  scroll-padding-top: var(--ui-size-target);
+  scroll-padding-left: 6rem;
+}
+.dts-grid .table-cell {
+  min-height: var(--ui-size-target);
+  padding-block: var(--sp-2);
 }
 .dts-grid .dts-cell--num {
   text-align: right;
@@ -2064,22 +2058,28 @@ html[data-a11y-text="large"] .input-section--dense .input-section-body {
   box-sizing: border-box;
 }
 .dts-toolbar {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
+  flex: none;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
 }
 .dts-toolbar .table-btn {
-  padding: 4px 9px;
-  font-size: var(--fs-xs);
-  min-height: 26px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  padding: var(--sp-1) var(--sp-3);
+  min-height: var(--ui-size-target);
+  min-width: var(--ui-size-target);
+  font-size: var(--fs-sm);
+  border: none;
+  background: transparent;
+  color: var(--ui-color-text-default);
 }
-.dts-pop-btn {
-  width: 26px;
-  padding: 0;
+.dts-toolbar [aria-pressed="true"] {
+  background: var(--ui-color-selection-surface);
 }
+.dts-wrap[data-removing] :is([data-dts-add-row], [data-dts-add-col]) { display: none; }
+.dts-panel .dts-wrap { max-height: 100%; }
+.dts-panel .dts-scroll { min-height: 0; max-height: none; }
 .dts-warning {
   margin: 0;
   padding: var(--sp-2) var(--sp-3);
@@ -2090,10 +2090,34 @@ html[data-a11y-text="large"] .input-section--dense .input-section-body {
   font-size: var(--fs-xs);
 }
 @media (pointer: coarse) {
-  .dts-seg .dts-seg-btn { min-block-size: 32px; padding-inline: 11px; }
-  .input-row--data-table > .input-label > .input-data-src { height: 32px; margin: 0; padding: 0 var(--sp-3); }
-  .dts-toolbar .table-btn { min-height: 36px; padding-inline: var(--sp-3); }
-  .dts-pop-btn { width: 36px; }
+  .dts-seg .dts-seg-btn {
+    min-block-size: 40px;
+    padding-inline: var(--sp-4);
+    font-size: var(--fs-sm);
+  }
+  .dts-grid .table-cell, .dts-wrap .dts-textarea {
+    font-size: max(16px, var(--fs-sm));
+  }
+}
+
+/* On a phone the expanded grid fills the usable screen. Only its cells
+   scroll, so the close button and row actions stay above the keyboard. */
+@media (max-width: 640px), (pointer: coarse) and (max-height: 500px) {
+  .floatp.dts-panel {
+    top: calc(max(var(--safe-top), var(--vv-top, 0px)) + var(--sp-2)) !important;
+    bottom: calc(max(var(--safe-bottom), var(--vv-bottom, 0px)) + var(--sp-2)) !important;
+    left: calc(var(--safe-left) + var(--sp-2)) !important;
+    right: calc(var(--safe-right) + var(--sp-2)) !important;
+    width: auto !important;
+    height: auto !important;
+  }
+  .dts-panel :is([data-floatp-full], .panel-grip) { display: none; }
+  .dts-panel .floatp-bar { cursor: default; padding-block: 0; pointer-events: none; }
+  .dts-panel [data-floatp-close] { pointer-events: auto; }
+  .dts-panel .floatp-btn { width: 44px; height: 44px; font-size: var(--fs-md); }
+  .dts-panel .floatp-body { padding: var(--sp-2); }
+  .dts-panel .dts-wrap { height: 100%; }
+  .dts-panel .dts-scroll { flex: 1; }
 }
 
 /* Drop-to-add: a blocks input that declares `dropToAdd` (e.g. logo-wall) becomes

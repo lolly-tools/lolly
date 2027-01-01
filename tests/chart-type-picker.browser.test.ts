@@ -55,3 +55,60 @@ test('the chart type picker chooses Line from the keyboard', { skip: !origin, ti
     await closeBrowser();
   }
 });
+
+test('phone table keeps edits, dismissal and row controls above the keyboard', {
+  skip: !origin, timeout: 120_000,
+}, async () => {
+  const browser = await getBrowser({ graphics: 'auto' });
+  const page = await browser.newPage({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
+  try {
+    await page.goto(`${origin}/t/chart?template=blank`);
+    const expand = page.locator('[data-dts-pop]');
+    await expand.waitFor({ timeout: 60_000 });
+    const cell = (row: number, col: number) => page.locator(`[data-field-id="data:d:${row}:${col}"]`);
+    assert.equal(await page.locator('[data-dts-del-col]:visible').count(), 0);
+    assert.ok((await expand.boundingBox())!.y < (await cell(0, 0).boundingBox())!.y);
+    await expand.tap();
+    const panel = page.locator('.dts-panel');
+    await panel.waitFor();
+    const close = panel.getByRole('button', { name: 'Close table', exact: true });
+    assert.ok(await close.locator('svg').isVisible());
+    await cell(1, 2).fill('27');
+    for (const side of ['bottom', 'left', 'right']) {
+      await page.setViewportSize(side === 'bottom' ? { width: 375, height: 812 } : { width: 466, height: 678 });
+      const buttons = await panel.evaluate((el, side) => {
+        const style = document.documentElement.style;
+        style.setProperty('--safe-top-fb', side === 'bottom' ? '50px' : '20px');
+        style.setProperty('--safe-right-fb', side === 'right' ? '85px' : '0px');
+        style.setProperty('--safe-left-fb', side === 'left' ? '85px' : '0px');
+        style.setProperty('--vv-bottom', '310px');
+        return [...el.querySelectorAll<HTMLElement>('[data-floatp-close], [data-dts-add-row], [data-dts-remove]')].map(b => {
+          const r = b.getBoundingClientRect();
+          const x = r.left + r.width / 2, y = r.top + r.height / 2;
+          return b.contains(document.elementFromPoint(x, y)) && r.bottom <= innerHeight - 310
+            && r.right <= innerWidth - (side === 'right' ? 85 : 0) && r.left >= (side === 'left' ? 85 : 0);
+        });
+      }, side);
+      assert.deepEqual(buttons, [true, true, true]);
+    }
+    for (const label of ['Q5', 'Q6']) {
+      await panel.locator('[data-dts-add-row]').tap();
+      await page.keyboard.insertText(label);
+    }
+    assert.equal(await cell(5, 0).inputValue(), 'Q6');
+    await panel.locator('[data-dts-remove]').tap();
+    await panel.locator('[data-dts-del-row="5"]').tap();
+    await page.evaluate(() => document.documentElement.style.removeProperty('--vv-bottom'));
+    await close.tap();
+    await page.locator('[data-dts-mode="text"]').tap();
+    const raw = await page.locator('.dts-textarea').inputValue();
+    assert.match(raw, /Q2,49,27,18/);
+    assert.match(raw, /Q5,,,/);
+    assert.doesNotMatch(raw, /Q6/);
+    await page.locator('[data-dts-mode="table"]').tap();
+    assert.equal(await cell(1, 2).inputValue(), '27');
+  } finally {
+    await page.close();
+    await closeBrowser();
+  }
+});
