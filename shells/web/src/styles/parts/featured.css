@@ -363,7 +363,7 @@ html[data-ui-depth="flat"] .ftile-img { filter: none; }
 @keyframes ftile-kenburns { from { transform: scale(1); } to { transform: scale(1.03); } }
 /* Held still while the shell's WebGPU startup check runs (lib/startup-motion.ts), and
    carried on from the same frame once the check settles. */
-html[data-webgpu-pending] .featured:not(.featured--static) .ftile-img.is-active { animation-play-state: paused; }
+html[data-webgpu-pending] .featured:not(.featured--static, .featured--coverflow) .ftile-img.is-active { animation-play-state: paused; }
 /* Mobile: the Ken Burns scale continuously re-rasterises each active image's
    drop-shadow (the filter shape changes as it scales), and with several tiles live
    at once that per-frame filter work is the main cause of choppy left/right swiping
@@ -371,12 +371,12 @@ html[data-webgpu-pending] .featured:not(.featured--static) .ftile-img.is-active 
    composites buttery; desktop keeps the breathing. (The cross-fade is likewise paused
    mid-swipe - see `touching` in featured-row.ts.) */
 @media (max-width: 640px) {
-  .featured:not(.featured--static) .ftile-img.is-active { animation: none; }
+  .featured:not(.featured--static, .featured--coverflow) .ftile-img.is-active { animation: none; }
 }
 /* Parked: the strip is scrolled right out of view (featured-row.ts toggles .is-parked
    from the same observer that stops the drift and the cross-fade), so hold the Ken
    Burns scale where it is. It picks up from that frame when the strip comes back. */
-.featured.is-parked:not(.featured--static) .ftile-img.is-active { animation-play-state: paused; }
+.featured.is-parked:not(.featured--static, .featured--coverflow) .ftile-img.is-active { animation-play-state: paused; }
 
 /* Centered caption, resting just under the floating art + its shadow. Theme-coloured
    (it sits over the studio backdrop now, not over the art), so it reads in light,

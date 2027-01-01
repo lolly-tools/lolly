@@ -21,7 +21,7 @@ function recipe(url: string) {
 }
 
 test('both themes open the demo template behind each mascot cover', async () => {
-  for (const id of ['design', 'work-avatar', 'filter', 'fauna-mascots', 'quote-card']) {
+  for (const id of ['design', 'work-avatar', 'filter', 'fauna-mascots', 'quote-card', 'record']) {
     const cover = covers[id];
     const template = JSON.parse(await read(`${id}/templates/${cover.light.templateId}.json`));
     assert.equal(template.galleryCover, true);
@@ -40,10 +40,12 @@ test('both themes open the demo template behind each mascot cover', async () => 
   }
 });
 
-test('the poster and avatar open from full-size stills with editable 3D recipes', async () => {
-  for (const [id, animal] of [['design', 'quokka'], ['work-avatar', 'cavoodle']] as const) {
-    const { values } = JSON.parse(await read(`${id}/templates/brand-starter.json`));
-    const ref = id === 'design' ? values.boxes.find((box: { id: string }) => box.id === 'picture').image : values.photo;
+test('poster, avatar and recording open from full-size stills with editable 3D recipes', async () => {
+  for (const [id, animal, boxId] of [
+    ['design', 'quokka', 'picture'], ['work-avatar', 'cavoodle', null], ['record', 'wallaby', 'iPhoto'],
+  ] as const) {
+    const { values } = JSON.parse(await read(`${id}/templates/${covers[id].light.templateId}.json`));
+    const ref = boxId ? values.boxes.find((box: { id: string }) => box.id === boxId).image : values.photo;
     assert.ok(isBakedRef(ref));
     assert.equal(ref.meta.toolUrl, undefined);
     assert.match(ref.url, /^data:image\/webp;base64,/);
@@ -56,13 +58,30 @@ test('the poster and avatar open from full-size stills with editable 3D recipes'
   }
 });
 
-test('the filter, quote and tea pages keep their live vector inputs', async () => {
-  const filter = JSON.parse(await read('filter/templates/colour-scanlines.json'));
+test('Filter starts in primary-colour halftone and keeps scanlines as a second look', async () => {
+  const { values } = JSON.parse(await read(`filter/templates/${covers.filter.light.templateId}.json`));
+  const alternate = JSON.parse(await read('filter/templates/colour-scanlines.json'));
+  assert.equal(recipe(values.image.id).animal, 'tako');
+  assert.equal(values.effect, 'halftone');
+  assert.equal(values.ht_colorSource, 'solid');
+  assert.equal(values.blendMode, 'color');
+  assert.equal(values.treatmentColor, '{color.semantic.primary}');
+  assert.equal(values.treatmentIntensity, 100);
+  for (const theme of ['light', 'dark']) {
+    const path = covers.filter[theme].file.replace(/^\/catalog\//, '');
+    const svg = readFileSync(catalogFile(path, roots), 'utf8');
+    const dots = svg.match(/<circle\b/g)?.length ?? 0;
+    assert.ok(dots > 0 && dots <= 1600, `${theme} halftone has ${dots} dots at thumbnail size`);
+  }
+  assert.equal(alternate.values.effect, 'scanline');
+  assert.equal(alternate.values.image.id, values.image.id);
+});
+
+test('the quote and tea pages keep their live vector inputs', async () => {
   const quote = JSON.parse(await read('quote-card/templates/speaker.json'));
   const slides = JSON.parse(await read('design/templates/carousel.json'));
   const drawings = slides.values.boxes.flatMap((box: { image?: { id: string } }) =>
     box.image ? [recipe(box.image.id).animal] : []);
   assert.deepEqual(drawings, ['quoll', 'quoll', 'quoll']);
-  assert.equal(recipe(filter.values.image.id).animal, 'tako');
   assert.equal(recipe(quote.values.headshot.id).animal, 'ibis');
 });

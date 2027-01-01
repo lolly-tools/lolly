@@ -1,0 +1,48 @@
+{
+  "id": "brand-starter",
+  "name": "Business cards",
+  "category": "Brand",
+  "description": "Four card faces for a second-hand bookshop, eight up on A4.",
+  "values": {
+    "sheet": "a4",
+    "rows": 4,
+    "cols": 2,
+    "gap": 18,
+    "margin": 11,
+    "ticks": true,
+    "tickShape": "rect",
+    "markStyle": "corner",
+    "fill": "repeat",
+    "cells": [
+      {
+        "art": {
+          "source": "remote",
+          "id": "https://lolly.tools/tool/design.svg?boxes=%5B%7B%22id%22%3A%22page%22%2C%22kind%22%3A%22frame%22%2C%22x%22%3A0%2C%22y%22%3A0%2C%22w%22%3A850%2C%22h%22%3A552%2C%22shape%22%3A%22rect%22%2C%22bg%22%3A%22var%28--brand-primary%29%22%2C%22clipChildren%22%3Atrue%7D%2C%7B%22id%22%3A%22l1%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A40%2C%22y%22%3A8%2C%22w%22%3A900%2C%22h%22%3A250%2C%22text%22%3A%22Burrow%22%2C%22fontSize%22%3A236%2C%22fg%22%3A%22var%28--brand-on-primary%29%22%2C%22pad%22%3A0%2C%22font%22%3A%22display%22%2C%22weight%22%3A800%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22lineHeight%22%3A1%2C%22tracking%22%3A-9%7D%2C%7B%22id%22%3A%22l2%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22box%22%2C%22x%22%3A428%2C%22y%22%3A190%2C%22w%22%3A415%2C%22h%22%3A415%2C%22shape%22%3A%22rect%22%2C%22bg%22%3A%22transparent%22%2C%22image%22%3A%7B%22id%22%3A%22https%3A%2F%2Flolly.tools%2Ftool%2Ffauna-mascots.svg%3Fanimal%3Dquoll%26pose%3Dreading%26expression%3Dcontent%26wear%3Dglasses%22%7D%2C%22fit%22%3A%22contain%22%7D%2C%7B%22id%22%3A%22l3%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A48%2C%22y%22%3A410%2C%22w%22%3A380%2C%22h%22%3A96%2C%22text%22%3A%22Second-hand+books%5Cn14+Quay+Street%22%2C%22fontSize%22%3A32%2C%22fg%22%3A%22var%28--brand-on-primary%29%22%2C%22pad%22%3A0%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22bottom%22%2C%22weight%22%3A600%2C%22lineHeight%22%3A1.25%7D%5D&width=850&height=552",
+          "_unresolved": true
+        }
+      },
+      {
+        "art": {
+          "source": "remote",
+          "id": "https://lolly.tools/tool/design.svg?boxes=%5B%7B%22id%22%3A%22page%22%2C%22kind%22%3A%22frame%22%2C%22x%22%3A0%2C%22y%22%3A0%2C%22w%22%3A850%2C%22h%22%3A552%2C%22shape%22%3A%22rect%22%2C%22bg%22%3A%22var%28--brand-surface%29%22%2C%22clipChildren%22%3Atrue%7D%2C%7B%22id%22%3A%22l1%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A44%2C%22y%22%3A26%2C%22w%22%3A780%2C%22h%22%3A300%2C%22text%22%3A%22Imogen%5CnVale%22%2C%22fontSize%22%3A168%2C%22fg%22%3A%22var%28--brand-text%29%22%2C%22pad%22%3A0%2C%22font%22%3A%22display%22%2C%22weight%22%3A800%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22lineHeight%22%3A0.88%2C%22tracking%22%3A-5%7D%2C%7B%22id%22%3A%22l2%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A48%2C%22y%22%3A376%2C%22w%22%3A240%2C%22h%22%3A44%2C%22text%22%3A%22Owner%22%2C%22fontSize%22%3A32%2C%22fg%22%3A%22var%28--brand-primary%29%22%2C%22pad%22%3A0%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22weight%22%3A700%7D%2C%7B%22id%22%3A%22l3%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A330%2C%22y%22%3A376%2C%22w%22%3A480%2C%22h%22%3A100%2C%22text%22%3A%2207700+900142%5Cnimogen%40burrowbooks.example%22%2C%22fontSize%22%3A32%2C%22fg%22%3A%22var%28--brand-text%29%22%2C%22pad%22%3A0%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22weight%22%3A500%2C%22lineHeight%22%3A1.3%7D%5D&width=850&height=552",
+          "_unresolved": true
+        }
+      },
+      {
+        "art": {
+          "source": "remote",
+          "id": "https://lolly.tools/tool/design.svg?boxes=%5B%7B%22id%22%3A%22page%22%2C%22kind%22%3A%22frame%22%2C%22x%22%3A0%2C%22y%22%3A0%2C%22w%22%3A850%2C%22h%22%3A552%2C%22shape%22%3A%22rect%22%2C%22bg%22%3A%22var%28--brand-text%29%22%2C%22clipChildren%22%3Atrue%7D%2C%7B%22id%22%3A%22l1%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A34%2C%22y%22%3A4%2C%22w%22%3A900%2C%22h%22%3A290%2C%22text%22%3A%229+to+6%22%2C%22fontSize%22%3A282%2C%22fg%22%3A%22var%28--brand-surface%29%22%2C%22pad%22%3A0%2C%22font%22%3A%22display%22%2C%22weight%22%3A800%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22lineHeight%22%3A0.95%2C%22tracking%22%3A-14%7D%2C%7B%22id%22%3A%22l2%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A48%2C%22y%22%3A410%2C%22w%22%3A560%2C%22h%22%3A96%2C%22text%22%3A%22Open+every+day%5CnBooks+bought+on+Mondays%22%2C%22fontSize%22%3A32%2C%22fg%22%3A%22var%28--brand-surface%29%22%2C%22pad%22%3A0%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22bottom%22%2C%22weight%22%3A600%2C%22lineHeight%22%3A1.25%7D%5D&width=850&height=552",
+          "_unresolved": true
+        }
+      },
+      {
+        "art": {
+          "source": "remote",
+          "id": "https://lolly.tools/tool/design.svg?boxes=%5B%7B%22id%22%3A%22page%22%2C%22kind%22%3A%22frame%22%2C%22x%22%3A0%2C%22y%22%3A0%2C%22w%22%3A850%2C%22h%22%3A552%2C%22shape%22%3A%22rect%22%2C%22bg%22%3A%22var%28--brand-secondary%29%22%2C%22clipChildren%22%3Atrue%7D%2C%7B%22id%22%3A%22l1%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22box%22%2C%22x%22%3A106%2C%22y%22%3A12%2C%22w%22%3A630%2C%22h%22%3A630%2C%22shape%22%3A%22rect%22%2C%22bg%22%3A%22transparent%22%2C%22image%22%3A%7B%22id%22%3A%22https%3A%2F%2Flolly.tools%2Ftool%2Ffauna-mascots.svg%3Fanimal%3Dquoll%26pose%3Dproud%26wear%3Dglasses%26framing%3Dportrait%22%7D%2C%22fit%22%3A%22contain%22%7D%5D&width=850&height=552",
+          "_unresolved": true
+        }
+      }
+    ]
+  },
+  "galleryCover": true
+}

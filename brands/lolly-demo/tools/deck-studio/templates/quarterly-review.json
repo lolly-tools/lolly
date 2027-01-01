@@ -1,0 +1,92 @@
+{
+  "id": "quarterly-review",
+  "name": "Quarterly review",
+  "category": "Slides",
+  "description": "One season at a small cinema in eight slides, with a chart.",
+  "values": {
+    "mode": "deck",
+    "size": "wide",
+    "brandLogo": false,
+    "footerText": "Quarry Lane Cinema, spring 2027",
+    "deck": [
+      {
+        "layout": "full-image",
+        "heading": "Spring at Quarry Lane Cinema",
+        "subtitle": "April to June 2027",
+        "body": "",
+        "visual": {
+          "source": "remote",
+          "id": "https://lolly.tools/tool/design.svg?boxes=%5B%7B%22id%22%3A%22page%22%2C%22kind%22%3A%22frame%22%2C%22x%22%3A0%2C%22y%22%3A0%2C%22w%22%3A1280%2C%22h%22%3A720%2C%22shape%22%3A%22rect%22%2C%22bg%22%3A%22var%28--brand-primary%29%22%2C%22clipChildren%22%3Atrue%7D%2C%7B%22id%22%3A%22l1%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A44%2C%22y%22%3A6%2C%22w%22%3A1300%2C%22h%22%3A620%2C%22text%22%3A%22Full%5Cnhouse%22%2C%22fontSize%22%3A316%2C%22fg%22%3A%22var%28--brand-on-primary%29%22%2C%22pad%22%3A0%2C%22font%22%3A%22display%22%2C%22weight%22%3A800%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22lineHeight%22%3A0.84%2C%22tracking%22%3A-12%7D%2C%7B%22id%22%3A%22l2%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22box%22%2C%22x%22%3A680%2C%22y%22%3A10%2C%22w%22%3A620%2C%22h%22%3A620%2C%22shape%22%3A%22rect%22%2C%22bg%22%3A%22transparent%22%2C%22image%22%3A%7B%22id%22%3A%22https%3A%2F%2Flolly.tools%2Ftool%2Ffauna-mascots.svg%3Fanimal%3Dibis%26pose%3Dcheering%26wear%3Dsunglasses%26expression%3Djoyful%26accent%3Dstars%22%7D%2C%22fit%22%3A%22contain%22%7D%5D&width=1280&height=720",
+          "_unresolved": true
+        },
+        "notes": "Thank the volunteers who ran the box office on both bank holidays."
+      },
+      {
+        "layout": "big-number",
+        "heading": "4,312",
+        "subtitle": "",
+        "body": "tickets sold in thirteen weeks, up from 3,740 in winter",
+        "notes": "That is 15 per cent more than the winter quarter. We ran 80 showings and filled 56 per cent of the seats."
+      },
+      {
+        "layout": "visual",
+        "heading": "June had the busiest weeks",
+        "subtitle": "",
+        "body": "",
+        "visual": {
+          "source": "remote",
+          "id": "https://lolly.tools/tool/chart.svg?chartType=bar&data=Week%2CTickets%0A1%2C286%0A2%2C301%0A3%2C274%0A4%2C318%0A5%2C342%0A6%2C365%0A7%2C331%0A8%2C298%0A9%2C349%0A10%2C372%0A11%2C381%0A12%2C340%0A13%2C355&showAxes=true&showGrid=false&showLegend=false&showValues=true&labelSize=24&valueSize=24&barPadding=0.14&cornerRadius=0&xTitle=Week+of+the+quarter&width=1192&height=504",
+          "_unresolved": true
+        },
+        "notes": "Week 11 was our best week, with 381 tickets. Week 3 was the Easter break."
+      },
+      {
+        "layout": "table",
+        "heading": "Four films sold most of the tickets",
+        "subtitle": "",
+        "body": "",
+        "data": "Film,Showings,Tickets,Average house\nSalt Road,18,1024,57\nTwo Left Feet,15,893,60\nThe Tin Orchard,12,771,64\nA Goose in March,11,668,61\nThe Night Ferry,9,351,39\nPaper Moths,7,297,42\nSmall Hours Choir,8,308,39",
+        "notes": "The screen seats 96. The Tin Orchard had the best average."
+      },
+      {
+        "layout": "split",
+        "heading": "Saturday mornings are full",
+        "subtitle": "",
+        "body": "We added a **10 am** family showing in May\nSeven of the eight sold out\nHalf the families had not been before\nThe second projector stays until September",
+        "visual": {
+          "source": "remote",
+          "id": "https://lolly.tools/tool/design.svg?boxes=%5B%7B%22id%22%3A%22page%22%2C%22kind%22%3A%22frame%22%2C%22x%22%3A0%2C%22y%22%3A0%2C%22w%22%3A620%2C%22h%22%3A560%2C%22shape%22%3A%22rect%22%2C%22bg%22%3A%22var%28--brand-secondary%29%22%2C%22clipChildren%22%3Atrue%7D%2C%7B%22id%22%3A%22l1%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22box%22%2C%22x%22%3A15%2C%22y%22%3A4%2C%22w%22%3A590%2C%22h%22%3A590%2C%22shape%22%3A%22rect%22%2C%22bg%22%3A%22transparent%22%2C%22image%22%3A%7B%22id%22%3A%22https%3A%2F%2Flolly.tools%2Ftool%2Ffauna-mascots.svg%3Fanimal%3Dcavoodle%26pose%3Dproud%26wear%3Dglasses%26expression%3Dhappy%26framing%3Dportrait%22%7D%2C%22fit%22%3A%22contain%22%7D%5D&width=620&height=560",
+          "_unresolved": true
+        },
+        "notes": "Tickets are £4 for everyone at the morning showing."
+      },
+      {
+        "layout": "main-point",
+        "heading": "“I came for the film and stayed to help stack the chairs. Now I run the kiosk on Fridays.”",
+        "subtitle": "Bea Lomax, volunteer since April",
+        "body": "",
+        "notes": "Six people joined as volunteers this quarter."
+      },
+      {
+        "layout": "big-number",
+        "heading": "£6,200",
+        "subtitle": "",
+        "body": "to mend the foyer roof. Members vote on Monday 5 July 2027.",
+        "notes": "The quote is from Hale and Dunn and holds until the end of July. We have £4,100 set aside."
+      },
+      {
+        "layout": "split",
+        "heading": "Dates for summer",
+        "subtitle": "",
+        "body": "**2 July**, Salt Road returns for a week\n**17 July**, open day and projector tour\n**6 August**, outdoor showing in the yard\n**6 September**, volunteers meet at 7 pm",
+        "visual": {
+          "source": "remote",
+          "id": "https://lolly.tools/tool/design.svg?boxes=%5B%7B%22id%22%3A%22page%22%2C%22kind%22%3A%22frame%22%2C%22x%22%3A0%2C%22y%22%3A0%2C%22w%22%3A1460%2C%22h%22%3A1238%2C%22shape%22%3A%22rect%22%2C%22bg%22%3A%22var%28--brand-primary%29%22%2C%22clipChildren%22%3Atrue%7D%2C%7B%22id%22%3A%22l1%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A60%2C%22y%22%3A10%2C%22w%22%3A1500%2C%22h%22%3A900%2C%22text%22%3A%22Out-%5Cndoors%22%2C%22fontSize%22%3A430%2C%22fg%22%3A%22var%28--brand-on-primary%29%22%2C%22pad%22%3A0%2C%22font%22%3A%22display%22%2C%22weight%22%3A800%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22lineHeight%22%3A0.86%2C%22tracking%22%3A-16%7D%2C%7B%22id%22%3A%22l2%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22box%22%2C%22x%22%3A388%2C%22y%22%3A330%2C%22w%22%3A1030%2C%22h%22%3A1030%2C%22shape%22%3A%22rect%22%2C%22bg%22%3A%22transparent%22%2C%22image%22%3A%7B%22id%22%3A%22https%3A%2F%2Flolly.tools%2Ftool%2Ffauna-mascots.svg%3Fanimal%3Dwallaby%26pose%3Dleaping%26expression%3Djoyful%26wear%3Dcap%22%7D%2C%22fit%22%3A%22contain%22%7D%5D&width=1460&height=1238",
+          "_unresolved": true
+        },
+        "notes": "We need twelve people to carry chairs for the outdoor showing."
+      }
+    ]
+  },
+  "galleryCover": true
+}

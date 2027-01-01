@@ -1,0 +1,30 @@
+{
+  "id": "brand-starter",
+  "name": "Stage pass",
+  "category": "Badges",
+  "description": "A stage pass for the festival crew.",
+  "galleryCover": true,
+  "gallerySize": {
+    "width": 1200,
+    "height": 1800
+  },
+  "values": {
+    "piece": "badge",
+    "firstname": "Mina",
+    "lastname": "Park",
+    "jobTitle": "Stage manager",
+    "company": "Riverstage",
+    "eventName": "Wild Beats",
+    "size": "4x6in",
+    "eventLook": "orbit",
+    "status": "staff",
+    "background": "{color.semantic.surface}",
+    "showQr": false,
+    "nameWeight": 750,
+    "eventWeight": 650,
+    "__export_width": "101.6",
+    "__export_height": "152.4",
+    "__export_unit": "mm",
+    "url": "https://lolly.tools/"
+  }
+}

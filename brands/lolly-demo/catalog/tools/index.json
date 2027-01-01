@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2027-01-01T22:40:48.361Z",
+  "generatedAt": "2027-01-01T23:15:57.505Z",
   "tools": [
     {
       "id": "3d-studio",
@@ -2143,21 +2143,21 @@
           "id": "brand-bars-areas-dark",
           "name": "Stacked areas, dark",
           "category": "Brand",
-          "description": "The same three layers on a dark ground.",
+          "description": "Three stages over five hours at Wild Beats.",
           "galleryTheme": "dark"
         },
         {
           "id": "brand-bars-areas",
           "name": "Stacked areas",
           "category": "Brand",
-          "description": "Swimmers a day through one summer, split by time of day.",
+          "description": "Three stages over five hours at Wild Beats.",
           "galleryTheme": "light"
         },
         {
           "id": "brand-bars-dark",
           "name": "Bars, dark",
           "category": "Brand",
-          "description": "The same five bars on a dark ground.",
+          "description": "Five genres and 1,000 votes at Wild Beats.",
           "galleryCover": true,
           "galleryTheme": "dark"
         },
@@ -2165,21 +2165,21 @@
           "id": "brand-bars-donut-dark",
           "name": "Donut, dark",
           "category": "Brand",
-          "description": "The same four shares on a dark ground, with percentages in the legend.",
+          "description": "How 1,000 votes split across four festival stages.",
           "galleryTheme": "dark"
         },
         {
           "id": "brand-bars-donut",
           "name": "Donut",
           "category": "Brand",
-          "description": "Four shares with a legend: how people reach their allotments.",
+          "description": "How 1,000 votes split across four festival stages.",
           "galleryTheme": "light"
         },
         {
           "id": "brand-bars",
           "name": "Bars",
           "category": "Brand",
-          "description": "Five labelled bars: bowls of soup sold in a month.",
+          "description": "Five genres and 1,000 votes at Wild Beats.",
           "galleryCover": true,
           "galleryTheme": "light"
         },
@@ -5246,16 +5246,16 @@
         },
         {
           "id": "brand-starter",
-          "name": "Colour halftone",
+          "name": "Tako in ink",
           "category": "Print",
-          "description": "Halftone dots that keep the colours of the picture."
+          "description": "A two-tone halftone in the active primary colour.",
+          "galleryCover": true
         },
         {
           "id": "colour-scanlines",
           "name": "Tako TV",
           "category": "Screen",
-          "description": "A close-up of Tako in colour scanlines.",
-          "galleryCover": true
+          "description": "A close-up of Tako in colour scanlines."
         },
         {
           "id": "poster-steps",
@@ -9182,7 +9182,7 @@
           "id": "landscape-intro",
           "name": "Landscape clip",
           "category": "Brand",
-          "description": "A wide top card with a portrait and a name, a name strap for your clip and a tail card.",
+          "description": "A sound check, a name strap and an end card.",
           "galleryCover": true
         }
       ],
@@ -10045,9 +10045,9 @@
         },
         {
           "id": "brand-starter",
-          "name": "Hello, open world",
+          "name": "Festival lineup",
           "category": "Brand",
-          "description": "A small, readable code window on transparency.",
+          "description": "A JavaScript object for a concert listing.",
           "galleryCover": true
         },
         {
@@ -15859,9 +15859,9 @@
         },
         {
           "id": "event-poster",
-          "name": "Night market",
+          "name": "Nightfall",
           "category": "Event",
-          "description": "A tall poster with the type as the hero, a picture and the facts along the foot.",
+          "description": "A live show with a flowing colour field.",
           "galleryCover": true
         },
         {
@@ -16139,9 +16139,9 @@
         },
         {
           "id": "brand-starter",
-          "name": "Speaker badge",
+          "name": "Stage pass",
           "category": "Badges",
-          "description": "The name first, then the role in its colour.",
+          "description": "A stage pass for the festival crew.",
           "galleryCover": true
         },
         {

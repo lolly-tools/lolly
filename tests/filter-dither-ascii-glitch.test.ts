@@ -702,6 +702,10 @@ function fakeSvg(nodeCount: number, viewBox = '0 0 1000 1000'): Record<string, u
       return n;
     },
   };
+  childNodes.forEach((child, i) => {
+    child.parentNode = svg;
+    child.nextSibling = childNodes[i + 1] ?? null;
+  });
   return svg;
 }
 // A tool-canvas node whose querySelector('svg') yields the fake base.
@@ -759,6 +763,25 @@ test('freeze: a big dither PNG freezes the vector base to one <image> (the hang 
     // afterExport restores the vector base (removes the raster image).
     hooks.afterExport({ format: 'png', node: freezeNode(svg), host });
     assert.ok(!baseWasFrozen(svg), 'afterExport removes the frozen raster and restores the vectors');
+  });
+});
+
+test('freeze: a fine halftone keeps its ink through repeat PNG exports and stays vector in SVG', async () => {
+  await withFreezeDom(async () => {
+    const { host } = makeHost();
+    const hooks = loadFreeze(host);
+    await hooks.onInit({ model: model({ effect: 'halftone' }), host });
+    const svg = fakeSvg(5929);
+    const children = svg.childNodes as unknown[];
+    const original = children.slice();
+    for (const format of ['png', 'png', 'svg']) {
+      const ctx = { format, node: freezeNode(svg), opts: {}, host };
+      await hooks.beforeExport(ctx);
+      assert.equal(baseWasFrozen(svg), format === 'png');
+      hooks.afterExport(ctx);
+      assert.equal(children.length, original.length);
+      assert.ok(children.every((node, i) => node === original[i]), 'background, dots and overlay retain paint order');
+    }
   });
 });
 

@@ -184873,9 +184873,12 @@ function topLevelExtendsKeyOffset(raw) {
   }
   return -1;
 }
-function stripExtendsField(raw) {
+function overlayManifest(raw, id5, base) {
   const manifest = JSON.parse(raw);
   if (!("extends" in manifest)) return raw;
+  if (manifest.extends === BASE_PACK && manifest.id === id5 && Object.keys(manifest).length === 2) {
+    return readFileSync(join3(base, "tool.json"), "utf8");
+  }
   delete manifest.extends;
   const keyAt = topLevelExtendsKeyOffset(raw);
   if (keyAt !== -1) {
@@ -184892,7 +184895,7 @@ function stripExtendsField(raw) {
 function readToolManifestText(id5, r5) {
   const { dir, base } = entry(id5, r5);
   const raw = readFileSync(join3(dir, "tool.json"), "utf8");
-  return base ? stripExtendsField(raw) : raw;
+  return base ? overlayManifest(raw, id5, base) : raw;
 }
 function readToolManifest(id5, r5) {
   return JSON.parse(readToolManifestText(id5, r5));

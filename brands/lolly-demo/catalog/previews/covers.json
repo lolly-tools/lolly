@@ -56,11 +56,11 @@
    "version": "1.4.0",
    "light": {
     "templateId": "annual-report",
-    "file": "/catalog/previews/covers/multi-page-pdf.light.webp"
+    "file": "/catalog/previews/covers/multi-page-pdf.light.svg"
    },
    "dark": {
     "templateId": "annual-report",
-    "file": "/catalog/previews/covers/multi-page-pdf.dark.webp"
+    "file": "/catalog/previews/covers/multi-page-pdf.dark.svg"
    }
   },
   "booth-studio": {
@@ -89,11 +89,11 @@
    "version": "1.1.0",
    "light": {
     "templateId": "brand-starter",
-    "file": "/catalog/previews/covers/card.light.webp"
+    "file": "/catalog/previews/covers/card.light.svg"
    },
    "dark": {
     "templateId": "brand-starter",
-    "file": "/catalog/previews/covers/card.dark.webp"
+    "file": "/catalog/previews/covers/card.dark.svg"
    }
   },
   "card-deck": {
@@ -209,12 +209,12 @@
   "filter": {
    "version": "1.8.0",
    "light": {
-    "templateId": "colour-scanlines",
-    "file": "/catalog/previews/covers/filter.light.webp"
+    "templateId": "brand-starter",
+    "file": "/catalog/previews/covers/filter.light.svg"
    },
    "dark": {
-    "templateId": "colour-scanlines",
-    "file": "/catalog/previews/covers/filter.dark.webp"
+    "templateId": "brand-starter",
+    "file": "/catalog/previews/covers/filter.dark.svg"
    }
   },
   "finish-preview": {
@@ -243,11 +243,11 @@
    "version": "1.2.0",
    "light": {
     "templateId": "brand-starter",
-    "file": "/catalog/previews/covers/frame.light.webp"
+    "file": "/catalog/previews/covers/frame.light.svg"
    },
    "dark": {
     "templateId": "brand-starter",
-    "file": "/catalog/previews/covers/frame.dark.webp"
+    "file": "/catalog/previews/covers/frame.dark.svg"
    }
   },
   "gradient": {

@@ -1,0 +1,67 @@
+{
+  "id": "brand-starter",
+  "name": "Proposal",
+  "category": "Brand",
+  "description": "Fields of colour that slide into place as you move through the argument.",
+  "galleryCover": true,
+  "values": {
+    "look": "fields",
+    "size": "wide",
+    "transition": "match",
+    "transitionSpeed": 0.9,
+    "slideDuration": 3.5,
+    "pageNumbers": true,
+    "brandLogo": true,
+    "deck": [
+      {
+        "layout": "title",
+        "content": "# A better way to plan the week\n\nProposal for the operations team",
+        "theme": "auto"
+      },
+      {
+        "layout": "auto",
+        "content": "# What gets in the way\n\n- **Three calendars.** Shifts, leave and deliveries each live somewhere else\n- **Late changes.** A swap on Friday reaches the floor on Monday\n- **No history.** We cannot see which weeks ran well",
+        "theme": "auto"
+      },
+      {
+        "layout": "section",
+        "content": "# One plan everyone can see\n\nShifts, leave and deliveries on a single page, open to the whole team.",
+        "theme": "auto"
+      },
+      {
+        "layout": "hero",
+        "content": "# Start with one site\n\nSix weeks at the smallest depot, with the people who run it.",
+        "theme": "auto",
+        "media1": {
+          "id": "https://lolly.tools/tool/fauna-mascots.svg?animal=wallaby&pose=pointing&wear=glasses&framing=portrait&backdropStyle=tint"
+        }
+      },
+      {
+        "layout": "bignum",
+        "content": "# 6 hours\n\nThe time each planner spends every week copying between calendars.",
+        "theme": "auto"
+      },
+      {
+        "layout": "split",
+        "content": "# Before and after\n\nThe same Monday, planned twice.",
+        "theme": "auto",
+        "text1": "## Today\n\nThree tools, eleven messages and a printed sheet by the door.",
+        "text2": "## With one plan\n\nOne page that updates itself, on every phone."
+      },
+      {
+        "layout": "quote",
+        "content": "> I would like to know on Thursday what I am doing on Monday.\n\nShift lead, north depot",
+        "theme": "auto"
+      },
+      {
+        "layout": "mainpoint",
+        "content": "# Say yes to six weeks at one site\n\nWe report back with the numbers in March.",
+        "theme": "auto"
+      }
+    ]
+  },
+  "gallerySize": {
+    "width": 1920,
+    "height": 1080
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "brand-starter",
+  "name": "Season card",
+  "category": "Brand",
+  "description": "A square card for a jazz season, with a picture band and dates.",
+  "galleryCover": true,
+  "values": {
+    "kind": "message",
+    "size": "square",
+    "ground": "lead",
+    "ornament": "plain",
+    "brandLogo": false,
+    "eyebrow": "",
+    "heading": "Thursdays at the Boathouse",
+    "subheading": "From 4 February 2027, doors at 7 pm",
+    "body": "The Ida Quill Trio open the season. Slow Boat Five follow on 11 February. Tickets $9 at the door.",
+    "image": {
+      "source": "remote",
+      "id": "https://lolly.tools/tool/design.svg?boxes=%5B%7B%22id%22%3A%22page%22%2C%22kind%22%3A%22frame%22%2C%22x%22%3A0%2C%22y%22%3A0%2C%22w%22%3A1080%2C%22h%22%3A475%2C%22shape%22%3A%22rect%22%2C%22bg%22%3A%22var%28--brand-on-primary%29%22%2C%22clipChildren%22%3Atrue%7D%2C%7B%22id%22%3A%22l1%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22text%22%2C%22x%22%3A26%2C%22y%22%3A-6%2C%22w%22%3A720%2C%22h%22%3A445%2C%22text%22%3A%22Jazz%22%2C%22fontSize%22%3A392%2C%22fg%22%3A%22var%28--brand-primary%29%22%2C%22pad%22%3A0%2C%22font%22%3A%22display%22%2C%22weight%22%3A800%2C%22align%22%3A%22left%22%2C%22valign%22%3A%22top%22%2C%22lineHeight%22%3A1%2C%22tracking%22%3A-18%7D%2C%7B%22id%22%3A%22l2%22%2C%22frame%22%3A%22page%22%2C%22kind%22%3A%22box%22%2C%22x%22%3A677%2C%22y%22%3A65%2C%22w%22%3A410%2C%22h%22%3A410%2C%22shape%22%3A%22rect%22%2C%22bg%22%3A%22transparent%22%2C%22image%22%3A%7B%22id%22%3A%22https%3A%2F%2Flolly.tools%2Ftool%2Ffauna-mascots.svg%3Fanimal%3Dcat%26pose%3Dlistening%26wear%3Dheadphones%26expression%3Dcontent%26framing%3Dportrait%26headTilt%3D9%22%7D%2C%22fit%22%3A%22contain%22%7D%5D&width=1080&height=475",
+      "_unresolved": true
+    }
+  },
+  "gallerySize": {
+    "width": 1080,
+    "height": 1080
+  }
+}

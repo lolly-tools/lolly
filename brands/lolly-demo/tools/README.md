@@ -12,10 +12,14 @@ then change just the words to "Thank you!". Save each step as SVG to compare.
 
 ## Gallery artwork
 
-The Wild Beats poster, Tako TV filter, quote and avatar use Fauna Mascots
-links. Lolly resolves each link against the installed tool, so you can change
-the pose or replace the picture. The gallery ships small previews in both
-themes so opening Tools does not have to draw the 3D scenes.
+Try **Tako in ink** in Filter. The dots take their hue from the primary
+colour of the active design system. **Tako TV** shows the same pose in
+pink scanlines.
+
+The Wild Beats poster, avatar and Mic check recording start with 3D stills.
+Each keeps a Fauna Mascots link so you can reopen the pose. The gallery
+ships small previews in both themes so opening Tools does not have to
+draw the 3D scenes.
 
 To customise a community tool's starting points, give its folder a
 `tool.json` containing only its `id` and `"extends": "community"`. The pack

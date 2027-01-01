@@ -912,9 +912,10 @@ var _STILL_RASTER_FORMATS = { png: 1, jpg: 1, jpeg: 1, webp: 1, avif: 1, tiff: 1
 // every export that already works is byte-identical. The floor sits ABOVE ascii's hard
 // cap (its MAX_CELLS = 6000 <text> glyphs) so ASCII stills - the one vector base whose
 // glyphs resolve their font through dom-to-image's foreignObject - never freeze and so
-// never risk a fallback font; dither/halftone/scanline/posterize/voronoi cross it only
-// when genuinely huge (where the un-frozen path would have hung anyway).
+// never risk a fallback font. Halftone needs an earlier cutover. At a 14px
+// pitch on a 1080px square, dom-to-image can silently drop all 5900 dots.
 var _STILL_FREEZE_MIN_NODES = 8000;
+var _HALFTONE_FREEZE_MIN_NODES = 2500;
 var _VECTOR_EFFECTS = { halftone: 1, scanline: 1, posterize: 1, voronoi: 1, dither: 1, ascii: 1 };
 var _baseRaster = null; // { svg, removed:[{node,next}], image } - for afterExport restore
 
@@ -971,7 +972,8 @@ function _freezeBaseForExport(ctx) {
   // A still only freezes a base heavy enough to stall dom-to-image; a small one keeps
   // its crisp per-node vector rasterisation unchanged. Motion always freezes (it pays
   // the per-node cost once PER FRAME, so even a modest base is worth collapsing).
-  if (still && svg.getElementsByTagName('*').length < _STILL_FREEZE_MIN_NODES) return;
+  var floor = _activeEffect === 'halftone' ? _HALFTONE_FREEZE_MIN_NODES : _STILL_FREEZE_MIN_NODES;
+  if (still && svg.getElementsByTagName('*').length < floor) return;
   var vb = (svg.getAttribute('viewBox') || '').split(/[\s,]+/).map(Number);
   var W = vb[2] || +svg.getAttribute('width') || VIEW;
   var H = vb[3] || +svg.getAttribute('height') || VIEW;
@@ -1031,7 +1033,9 @@ function _restoreBaseRaster() {
   if (!st) return;
   try {
     if (st.image && st.image.parentNode) st.image.parentNode.removeChild(st.image);
-    st.removed.forEach(function (r) {
+    // Restore each next sibling before the node that points at it. Otherwise
+    // the background can land on top of the dots after the first export.
+    st.removed.reverse().forEach(function (r) {
       var ref = (r.next && r.next.parentNode === st.svg) ? r.next : null;
       st.svg.insertBefore(r.node, ref);
     });

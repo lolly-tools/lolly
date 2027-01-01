@@ -35,7 +35,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { BANDS } from './lib/browser-free/compare.ts';
 import { BROWSER_FREE_FILE, BROWSER_FREE_RECORD_VERSION, browserFreeStatus, readBrowserFreeRecord, toolSourceDigest, type BrowserFreeRecordV1 } from '../packages/node-shell/src/browser-free-record.ts';
-import { toolFile } from '../packages/node-shell/src/content-roots.ts';
+import { readToolManifest, toolFile } from '../packages/node-shell/src/content-roots.ts';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const CASES_FILE = join(ROOT, 'scripts', 'data', 'browser-free-cases.json');
@@ -156,7 +156,7 @@ export async function verifyCases(cases: readonly BrowserFreeCase[], out: string
       const placement = existsSync(`${svgFile}.placement.json`) ? JSON.parse(readFileSync(`${svgFile}.placement.json`, 'utf8')) : { kind: 'fill' };
       const { width, height } = await sharp(resvgPng).metadata();
       const regions = existsSync(svgFile) ? await layoutRegions(page, readFileSync(svgFile, 'utf8'), width, height, placement, join(out, 'svg', `${c.name}.sized.svg`)) : null;
-      const manifest = JSON.parse(readFileSync(toolFile(c.tool, 'tool.json')!, 'utf8')) as { render?: { width?: number } };
+      const manifest = readToolManifest(c.tool) as { render?: { width?: number } };
       const result = await compareCase({
         sharp, browserPng, resvgPng, regions, svgFile: existsSync(svgFile) ? svgFile : null, placement, renderWidth: manifest.render?.width ?? width,
         drawWithoutWords: (svg, w, h, p) => rasterizeSvgToRgba(svg, w, h, { placement: p }),
@@ -231,7 +231,7 @@ export async function run(argv = process.argv.slice(2)): Promise<number> {
   for (const id of [...new Set(cases.map((c) => c.tool))].sort()) {
     const manifestPath = toolFile(id, 'tool.json');
     if (!manifestPath) { console.log(`  ${id.padEnd(24)} not in this profile`); continue; }
-    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as { id: string; version: string };
+    const manifest = readToolManifest(id) as { id: string; version: string };
     const digest = toolSourceDigest(id);
     const current = readBrowserFreeRecord(id);
     const status = current && 'record' in current ? browserFreeStatus(current.record, { id, version: manifest.version, digest }) : null;
