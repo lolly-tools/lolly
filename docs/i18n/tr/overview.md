@@ -129,7 +129,7 @@ https://lolly.tools/t/quote-card?quote=Six+voices,+one+room,+no+amplification.&n
 
 Bir parametreyi değiştir, farklı bir dosya elde edersin. Bu palet bir başlangıç rengi, bir uyum ve bir adım sayısından oluşur:
 
-![Hepsi tek bir başlangıç renginden üretilmiş, dört tonda dokuz basamak](/t/url-shot?url=%2F%23%2Ftool%2Fcolor-palette%3Fseed%3De0521a%26harmony%3Dtetrad-4%26steps%3D9%26full&width=1440&height=900&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=%23tool-canvas&dark=1&filename=ov2-url-palette)
+![Hepsi tek bir başlangıç renginden üretilmiş, dört tonda dokuz basamak](/t/url-shot?url=%2F%23%2Flab%3Fc%3D%2523e0521a&width=1600&height=900&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=.lab-ramp&dark=1&filename=ov2-url-palette)
 
 CLI, argümanlarından aynı URL durumunu kurar ve aynı işlem hattını çalıştırır, bu yüzden uygulamadan farklı davranamaz. `engine/src/url-mode.ts` URL durumunu ayrıştırır ve serileştirir. Ayrılmış adlar (`format`, `width`, `dpi`, `c2pa`, `z` ve diğerleri) asla araca iletilmez. [Ayrılmış URL parametreleri](/info/url-parameters.html) hepsini listeler. Varlık girdileri `id` ile iletilir ve şablon doldurulmadan önce `host.assets.get()` üzerinden çözümlenir.
 

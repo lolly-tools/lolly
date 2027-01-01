@@ -129,7 +129,7 @@ https://lolly.tools/t/quote-card?quote=Six+voices,+one+room,+no+amplification.&n
 
 매개변수를 바꾸면 다른 파일이 나와요. 이 팔레트는 기준 색상 하나, 색상 조화, 단계 수로 이뤄져요:
 
-![시드 색상 하나로 만든 네 가지 색조의 아홉 단계](/t/url-shot?url=%2F%23%2Ftool%2Fcolor-palette%3Fseed%3De0521a%26harmony%3Dtetrad-4%26steps%3D9%26full&width=1440&height=900&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=%23tool-canvas&dark=1&filename=ov2-url-palette)
+![시드 색상 하나로 만든 네 가지 색조의 아홉 단계](/t/url-shot?url=%2F%23%2Flab%3Fc%3D%2523e0521a&width=1600&height=900&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=.lab-ramp&dark=1&filename=ov2-url-palette)
 
 CLI는 인수로 같은 URL 상태를 만들고 같은 파이프라인을 실행하므로 앱과 어긋날 수 없어요. `engine/src/url-mode.ts`가 URL 상태를 파싱하고 직렬화해요. 예약된 이름(`format`, `width`, `dpi`, `c2pa`, `z` 등)은 도구에 절대 전달되지 않아요. 전체 목록은 [예약된 URL 매개변수](/info/url-parameters.html)에 있어요. 애셋 입력은 `id`로 전달되고, 템플릿이 채워지기 전에 `host.assets.get()`으로 해석돼요.
 

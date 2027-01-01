@@ -129,7 +129,7 @@ https://lolly.tools/t/quote-card?quote=Six+voices,+one+room,+no+amplification.&n
 
 更改一個參數，就會得到不同的檔案。這個色盤由一個種子色、一種調和方式與一個階數組成：
 
-![橫跨四種色相的九個色階，全都由一個種子色產生](/t/url-shot?url=%2F%23%2Ftool%2Fcolor-palette%3Fseed%3De0521a%26harmony%3Dtetrad-4%26steps%3D9%26full&width=1440&height=900&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=%23tool-canvas&dark=1&filename=ov2-url-palette)
+![橫跨四種色相的九個色階，全都由一個種子色產生](/t/url-shot?url=%2F%23%2Flab%3Fc%3D%2523e0521a&width=1600&height=900&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=.lab-ramp&dark=1&filename=ov2-url-palette)
 
 CLI 從引數建立相同的 URL 狀態，並執行相同的處理流程，因此 CLI 的行為不會偏離應用程式。`engine/src/url-mode.ts` 解析與序列化 URL 狀態。保留名稱（`format`、`width`、`dpi`、`c2pa`、`z` 等）絕不會傳給工具。[保留的 URL 參數](/info/url-parameters.html)列出所有名稱。素材輸入以 `id` 傳遞，並在填入範本前透過 `host.assets.get()` 解析。
 

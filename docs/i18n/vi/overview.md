@@ -129,7 +129,7 @@ https://lolly.tools/t/quote-card?quote=Six+voices,+one+room,+no+amplification.&n
 
 Đổi một tham số và bạn có một tệp khác. Bảng màu này gồm một màu gốc, một cách phối màu và một số bước:
 
-![Chín bậc trên bốn sắc màu, tất cả tạo từ một màu gốc](/t/url-shot?url=%2F%23%2Ftool%2Fcolor-palette%3Fseed%3De0521a%26harmony%3Dtetrad-4%26steps%3D9%26full&width=1440&height=900&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=%23tool-canvas&dark=1&filename=ov2-url-palette)
+![Chín bậc trên bốn sắc màu, tất cả tạo từ một màu gốc](/t/url-shot?url=%2F%23%2Flab%3Fc%3D%2523e0521a&width=1600&height=900&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=.lab-ramp&dark=1&filename=ov2-url-palette)
 
 CLI dựng cùng trạng thái URL từ các đối số của mình và chạy cùng quy trình, nên CLI không thể lệch khỏi ứng dụng. `engine/src/url-mode.ts` phân tích và tuần tự hóa trạng thái URL. Các tên dành riêng (`format`, `width`, `dpi`, `c2pa`, `z` và các tên khác) không bao giờ được truyền cho công cụ. [Tham số URL dành riêng](/info/url-parameters.html) liệt kê tất cả. Đầu vào là tài nguyên được truyền bằng `id` và được tìm qua `host.assets.get()` trước khi mẫu được điền.
 

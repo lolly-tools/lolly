@@ -129,7 +129,7 @@ https://lolly.tools/t/quote-card?quote=Six+voices,+one+room,+no+amplification.&n
 
 पैरामीटर बदलें और अलग फ़ाइल मिलेगी। इस पैलेट में एक शुरुआती रंग, रंगों का सामंजस्य और चरणों की संख्या है:
 
-![चार रंगतों में नौ शेड, सब एक ही शुरुआती रंग से बने](/t/url-shot?url=%2F%23%2Ftool%2Fcolor-palette%3Fseed%3De0521a%26harmony%3Dtetrad-4%26steps%3D9%26full&width=1440&height=900&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=%23tool-canvas&dark=1&filename=ov2-url-palette)
+![चार रंगतों में नौ शेड, सब एक ही शुरुआती रंग से बने](/t/url-shot?url=%2F%23%2Flab%3Fc%3D%2523e0521a&width=1600&height=900&dpi=192&waitMs=2000&walker=1&format=svg&cropSelector=.lab-ramp&dark=1&filename=ov2-url-palette)
 
 CLI अपने आर्ग्युमेंट से वही URL स्थिति बनाता है और वही पाइपलाइन चलाता है, इसलिए CLI ऐप से अलग नहीं हो सकता। `engine/src/url-mode.ts` URL स्थिति को पार्स और सीरियलाइज़ करता है। आरक्षित नाम (`format`, `width`, `dpi`, `c2pa`, `z` और दूसरे) टूल को कभी नहीं दिए जाते। पूरी सूची [आरक्षित URL पैरामीटर](/info/url-parameters.html) में है। एसेट इनपुट `id` से दिए जाते हैं और टेम्पलेट भरने से पहले `host.assets.get()` से मिलते हैं।
 
