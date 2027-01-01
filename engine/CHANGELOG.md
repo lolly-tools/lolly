@@ -6,6 +6,11 @@ minors, never removed or signature-changed without a major bump.
 
 Moved verbatim from the comment block that used to live in `src/index.ts`.
 
+## 1.416.0
+
+- A tool can start its exports without the Lolly Imprint, the invisible pixel watermark. `render.imprint: false` in the manifest keeps the mark out until someone asks: the ticked box, `imprint=1` in a link, `--imprint` on the command line or `imprint: true` over MCP. Unset means on, as before, and Content Credentials (`render.c2pa`) keep their own default. `imprintDefaultOn(manifest)` is the one answer every shell reads.
+- `serializeUrlState` accepts `imprintDefault`, the tool's own default, and writes `imprint` only for a choice that differs from that default. Without the option a link is written as before. HostV1 is unchanged.
+
 ## 1.415.0
 
 - A tool with heavy work can ask for more time to open. `onInit` receives `ctx.extend(ms)`, which answers with how long the host will wait: never less than the usual 5 seconds and never more than the new `createRuntime` option `initWaitMs`. The command line, the MCP server, a link that exports and a batch pass `UNATTENDED_INIT_WAIT_MS` (45 seconds; 10 on the hosted server), a composed tool gets `COMPOSED_INIT_WAIT_MS` (7 seconds) and a view on screen keeps to 5. A hook that never asks is timed as before, so a stalled request holds a render no longer than it did. Absent in a worker, whose hooks stop at their own limit.

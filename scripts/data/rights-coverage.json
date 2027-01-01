@@ -427,6 +427,7 @@
       "code": [
         "shells/web/src/views/data.ts",
         "shells/web/src/views/table-file-io.ts",
+        "shells/web/src/views/data-table-switcher.ts",
         "shells/web/src/views/table-workbench.ts",
         "shells/web/src/views/medium-adaptation.ts"
       ],

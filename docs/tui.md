@@ -153,7 +153,7 @@ The Export panel has **Format · Width · Height · Unit · DPI · Filename · F
 - **Password** locks a rendered PDF or zip.
 - **Spot inks** prints a design system's spot inks with the four process inks in a CMYK export, as `--spots=process` does on the CLI ([Preflight an export](/info/cli-automation.html#preflight-an-export-lolly-preflight)). A finish keeps its own plate. Off by default.
 
-**C2PA** and **Imprint** start on, as in the app and the CLI, and the same tool declarations turn them off: a tool that sets `render.c2pa:false`, and any on-device privacy utility, opens with both off and keeps them off. All three surfaces read one policy in the engine. **Durable** starts off because it is a neural encode and a model download. Turn both C2PA and Imprint off for byte-reproducible output. The terminal exports through the same engine path, so the measured cost of leaving them on in [what provenance costs](/info/cli-automation.html#what-provenance-costs) applies here.
+**C2PA** and **Imprint** start on, as in the app and the CLI, and the same tool declarations turn them off: a tool that sets `render.c2pa:false`, and any on-device privacy utility, opens with both off and keeps them off. A tool that sets `render.imprint:false` opens with only **Imprint** off, and you can turn the row on. All three surfaces read one policy in the engine. **Durable** starts off because it is a neural encode and a model download. Turn both C2PA and Imprint off for byte-reproducible output. The terminal exports through the same engine path, so the measured cost of leaving them on in [what provenance costs](/info/cli-automation.html#what-provenance-costs) applies here.
 
 ### What it can render
 

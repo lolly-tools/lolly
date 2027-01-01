@@ -238,9 +238,7 @@ html:has(.tool-view.is-chrome-hidden) .edge-dock-drop { display: none !important
    reserve for the canvas is unchanged - the band is the same height either way. */
 .tool-layout.is-editor .tool-stage .tl-panel {
   position: fixed;
-  left: 0; right: 0;
-  /* The band reaches the screen's edges; its bar and its tracks stand between the side bars. */
-  padding-left: var(--safe-left); padding-right: var(--safe-right);
+  left: var(--sheet-left); right: var(--sheet-right);
   /* A fixed bottom anchor honours the notch inset and the soft keyboard (mobile-chrome
      contract): both are 0px on desktop. */
   bottom: calc(0px + var(--safe-bottom) + var(--vv-bottom, 0px));

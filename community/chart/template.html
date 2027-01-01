@@ -1518,7 +1518,7 @@
        category now at position k, so category colours stay pinned to the legend. */
     var order = d3.range(api.cats.length);
     if (cfg.sort === 'desc' || cfg.sort === 'asc') {
-      var total = function (i) { return d3.sum(series, function (s) { return isFinite(s.values[i]) ? +s.values[i] : 0; }); };
+      var total = function (i) { return d3.sum(series, function (s) { var raw = s.values[i]; return raw != null && raw !== '' && isFinite(+raw) ? +raw : 0; }); };
       order.sort(function (a, b) { return cfg.sort === 'desc' ? total(b) - total(a) : total(a) - total(b); });
     } else if (cfg.sort === 'alpha') {
       order.sort(function (a, b) { return String(api.cats[a]).localeCompare(String(api.cats[b])); });
@@ -1530,12 +1530,12 @@
     api.errorsOrdered = api.errors ? order.map(function (i) { return api.errors[i]; }) : null;
 
     /* Rows keyed by series for d3.stack. */
-    var rows = cats.map(function (c, i) { var o = { _c: c }; series.forEach(function (s) { o[s.name] = +s.values[i] || 0; }); return o; });
+    var rows = cats.map(function (c, i) { var o = { _c: c }; series.forEach(function (s) { var raw = s.values[i]; o[s.name] = raw != null && raw !== '' && isFinite(+raw) ? +raw : 0; }); return o; });
     var keys = series.map(function (s) { return s.name; });
 
     if (mode === 'grouped') {
-      var maxV = d3.max(series, function (s) { return d3.max(s.values, function (v) { return +v || 0; }); }) || 1;
-      var minV = Math.min(0, d3.min(series, function (s) { return d3.min(s.values, function (v) { return +v || 0; }); }) || 0);
+      var maxV = d3.max(series, function (s) { return d3.max(s.values, function (v) { return v != null && v !== '' && isFinite(+v) ? +v : 0; }); }) || 1;
+      var minV = Math.min(0, d3.min(series, function (s) { return d3.min(s.values, function (v) { return v != null && v !== '' && isFinite(+v) ? +v : 0; }); }) || 0);
       if (cfg.animExtent) { maxV = cfg.animExtent[1]; minV = cfg.animExtent[0]; }   // fixed axis while animating
       var dom = [cfg.yZero ? Math.min(0, minV) : minV, cfg.yMax > 0 ? cfg.yMax : maxV];
       layoutGroupedBars(api, plot, horizontal, cats, series, dom, colorFor, rx, stroke);
@@ -1590,7 +1590,8 @@
            data for - absent (null) or ~empty - so blanks don't clutter as '0 0 0 0'.
            Gated on animExtent so a static chart's genuine zeros are unaffected. */
         if (cfg.animExtent) { var eps = Math.max(1e-9, (cfg.animExtent[1] - cfg.animExtent[0]) * 0.002); if (raw == null || !isFinite(v) || Math.abs(v) < eps) return; }
-        if (!isFinite(v)) return;
+        /* Missing/blank cells arrive as null or ''; never let +null coerce them to a plotted 0. */
+        if (raw == null || raw === '' || !isFinite(v)) return;
         var pv = val(v); if (!isFinite(pv)) return;               // log(≤0) etc.
         var texIdx = api.barByCat ? ci : si;
         var col = api.override(c, legible(colorFor(si, ci), api.guardBg));

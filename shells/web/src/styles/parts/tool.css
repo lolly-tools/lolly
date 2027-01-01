@@ -9,6 +9,7 @@
   display: flex;
   min-height: 100vh ;
   min-height: 100dvh ;
+  --stage-checks: repeating-conic-gradient(rgba(255,255,255,.025) 0% 25%, rgba(0,0,0,.025) 0% 50%) 50% / 2em 2em;
 }
 
 /* ─── Sidebar ───────────────────────────────────────────────────────────── */
@@ -331,8 +332,8 @@
 }
 
 /* The docked sidebar reaches the top of the screen, so where the system holds a status
-   bar there (an iPad) its first row starts below that. The phone sheet is placed below
-   the inset as a whole and keeps the plain padding. */
+   bar there (an iPad) its first row starts below that. The phone sheet carries
+   this padding on the panel so the measured header stays the same height. */
 @media (min-width: 641px) {
   .sidebar-header { padding-top: calc(8px + var(--safe-top)); }
 }
@@ -1875,6 +1876,226 @@ html[data-a11y-text="large"] .input-section--dense .input-section-body {
 }
 .table-count { margin: 0; color: hsl(var(--muted-foreground)); font-size: var(--fs-xs); }
 
+/* ── Delimited Table / Text switcher (dataSource.tableView) ──────────────────
+   Cohesive with .badge-select--segmented and .table-input so Chart's data
+   control feels native to the sidebar in both light and dark themes. */
+.input-row--data-table > .input-label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px;
+  min-height: 26px;
+}
+.input-row--data-table > .input-label > .input-label-text {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.input-row--data-table > .input-label > .help-tip-btn {
+  flex: 0 0 18px;
+  min-width: 18px;
+  width: 18px;
+  height: 18px;
+}
+.input-row--data-table > .input-label > :is(.input-rule-actions, .tool-input-comment-pin) {
+  flex: 0 0 18px;
+  min-width: 18px;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  margin: 0;
+}
+.input-row--data-table > .input-label > .dts-label-spacer {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.input-row--data-table > .input-label > .input-data-src {
+  width: auto;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 0 7px;
+  height: 24px;
+  min-width: 0;
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius);
+  background: transparent;
+  color: hsl(var(--muted-foreground));
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  opacity: 1;
+}
+.input-row--data-table > .input-label > .input-data-src:hover,
+.input-row--data-table > .input-label > .input-data-src:focus-visible {
+  border-color: hsl(var(--ring));
+  color: hsl(var(--foreground));
+  background: hsl(var(--muted, var(--border)) / 0.25);
+}
+.dts-seg {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  width: auto;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius-pill, var(--radius));
+  background: hsl(var(--muted, var(--border)) / 0.35);
+}
+.dts-seg .dts-seg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 0;
+  min-block-size: 20px;
+  padding: 0 8px;
+  margin: 0;
+  border: none;
+  border-radius: var(--radius-pill, calc(var(--radius) - 2px));
+  background: transparent;
+  color: hsl(var(--muted-foreground));
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: none;
+  transition: background var(--dur-1) ease, color var(--dur-1) ease, box-shadow var(--dur-1) ease;
+}
+.dts-seg .dts-seg-btn:hover:not(.is-on) {
+  color: hsl(var(--foreground));
+}
+.dts-seg .dts-seg-btn.is-on {
+  background: var(--ui-color-surface-raised, hsl(var(--background)));
+  color: hsl(var(--foreground));
+  font-weight: 600;
+  box-shadow: var(--ui-elevation-control);
+}
+.dts-seg .dts-seg-btn:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 1px;
+}
+.dts-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  width: 100%;
+  min-width: 0;
+}
+.dts-scroll {
+  max-height: min(320px, 42vh);
+  overflow: auto;
+  background: color-mix(in oklab, var(--ui-color-surface-canvas) 45%, var(--ui-color-surface-overlay));
+}
+.floatp .dts-scroll {
+  max-height: min(68vh, 560px);
+}
+.dts-grid thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--ui-color-surface-panel, hsl(var(--background)));
+  border-bottom: 1px solid hsl(var(--border));
+}
+.dts-grid .dts-col-sticky {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: color-mix(in oklab, var(--ui-color-surface-canvas) 45%, var(--ui-color-surface-overlay));
+  border-right: 1px solid hsl(var(--border) / 0.65);
+}
+.dts-grid thead .dts-col-sticky {
+  z-index: 3;
+  background: var(--ui-color-surface-panel, hsl(var(--background)));
+}
+.dts-grid .table-cell {
+  min-width: 60px;
+  padding: 5px var(--sp-3);
+  font-size: var(--fs-sm);
+  line-height: 1.35;
+}
+.dts-grid .table-cell:focus,
+.dts-grid .table-cell:focus-visible {
+  outline: 1.5px solid hsl(var(--ring) / 0.55);
+  outline-offset: -1.5px;
+  background: hsl(var(--ring) / 0.08);
+}
+.dts-grid .table-cell--head {
+  font-size: var(--fs-xs);
+  letter-spacing: 0.01em;
+  color: hsl(var(--muted-foreground));
+  padding-right: var(--sp-3);
+}
+.dts-grid th:hover .table-cell--head,
+.dts-grid th:focus-within .table-cell--head {
+  padding-right: 22px;
+}
+.dts-grid .table-rowctl {
+  width: 24px;
+  min-width: 24px;
+  padding: 0;
+  text-align: center;
+}
+.dts-grid .dts-cell--num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.dts-grid .dts-cell.is-blank::placeholder,
+.dts-grid tr[data-table-ghost] .dts-cell::placeholder {
+  color: hsl(var(--muted-foreground) / 0.45);
+}
+.dts-grid .dts-cell::placeholder {
+  color: hsl(var(--muted-foreground) / 0.4);
+}
+.dts-textarea {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+  overflow-x: auto;
+  width: 100%;
+  box-sizing: border-box;
+}
+.dts-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.dts-toolbar .table-btn {
+  padding: 4px 9px;
+  font-size: var(--fs-xs);
+  min-height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.dts-pop-btn {
+  width: 26px;
+  padding: 0;
+}
+.dts-warning {
+  margin: 0;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--radius);
+  border: 1px solid hsl(var(--border));
+  background: color-mix(in oklab, var(--brand-warn, hsl(var(--muted-foreground))) 10%, transparent);
+  color: hsl(var(--foreground));
+  font-size: var(--fs-xs);
+}
+@media (pointer: coarse) {
+  .dts-seg .dts-seg-btn { min-block-size: 32px; padding-inline: 11px; }
+  .input-row--data-table > .input-label > .input-data-src { height: 32px; margin: 0; padding: 0 var(--sp-3); }
+  .dts-toolbar .table-btn { min-height: 36px; padding-inline: var(--sp-3); }
+  .dts-pop-btn { width: 36px; }
+}
+
 /* Drop-to-add: a blocks input that declares `dropToAdd` (e.g. logo-wall) becomes
    a drop zone. The empty-state prompt doubles as a "choose files" button; the
    whole list highlights while files are dragged over it. */
@@ -2848,11 +3069,7 @@ html[data-a11y-text="large"] .input-section--dense .input-section-body {
   height:100vh;
   height:100dvh;
 
-    background:
-    repeating-conic-gradient(
-      rgba(255,255,255,.025) 0% 25%,
-      rgba(0,0,0,.025) 0% 50%)
-     50% / 2em 2em;
+  background: var(--stage-checks);
 }
 
 /* Full-bleed utility (is-bare, hideSidebar tools like the sandbox): reserve the
@@ -3934,10 +4151,7 @@ html[data-a11y-text="large"] .input-section--dense .input-section-body {
 .export-shutter__layer[class*="--spin"] { rotate: var(--exsh-phase, 0deg); }
 .export-shutter__mark:not(.is-seated) .export-shutter__layer { animation-name: none; }
 .export-shutter__mark:not(.is-spinning) .export-shutter__layer { animation-play-state: paused; }
-/* Shutter-closed flash. Sits ABOVE the swirl and mark so the sealed cover flashes
-   too, not just the artwork behind it. Fast in, long out - over this duration
-   a plain two-stop fade reads as a slow dip rather than a flash, which is why
-   the decay is stepped. Fires only at the end of a close. */
+/* A brief tint at closure. Keep the spinning mark visible throughout. */
 .export-shutter__flash {
   position: absolute;
   inset: 0;
@@ -3946,9 +4160,10 @@ html[data-a11y-text="large"] .input-section--dense .input-section-body {
   opacity: 0;
   background: var(--brand-primary, var(--lolly-tone));
 }
-.export-shutter__flash.is-on { animation: export-shutter-flash 1.05s cubic-bezier(0.16, 0.8, 0.3, 1) both; }
+.export-shutter__flash.is-on { animation: export-shutter-flash 360ms ease-out both; }
 @keyframes export-shutter-flash {
-  0% { opacity: 0; } 6% { opacity: 1; } 22% { opacity: 0.5; } 48% { opacity: 0.18; } 100% { opacity: 0; }
+  0%, 100% { opacity: 0; }
+  18% { opacity: 0.16; }
 }
 
 /* Status block - what is exporting, how far in, how long, and the way out. Above
@@ -4094,9 +4309,7 @@ html[data-a11y-text="large"] .input-section--dense .input-section-body {
        hasn't landed (first paint, or setupMobileSheet not yet run) and at 1.2× that
        is shorter than the header it is meant to clear - the peek sheet would crop
        its own title row and the preview would start underneath it. Leads with
-       --safe-top (0px on an unnotched device) since the sheet itself now starts
-       that far down (see .sidebar's `top` below) - without it the preview would
-       start under the peek bar's true bottom edge instead of clear of it. */
+       --safe-top because the measured header starts below the status area. */
     --preview-top: calc(var(--safe-top, 0px) + var(--peek-h, calc(56px * var(--a11y-fs))) + 0dvh);
     /* The two open stops and the settle, named once. Design's phone panel
        (views/design-phone-panel.ts, parts/design-inspector.css) is the same sheet on the
@@ -4135,23 +4348,24 @@ html[data-a11y-text="large"] .input-section--dense .input-section-body {
   /* Controls panel - anchored at the top, grip on its bottom edge. The --vv-*
      offsets (set by the VisualViewport shim in main.js) keep it pinned to the
      VISIBLE area while the page is pinch-zoomed; they're 0px when not zoomed.
-     --safe-top clears the notch/status-bar inset on top of that (0px on a
-     device with no inset, so this is a no-op there). */
+     Paint right to the top. Only the controls clear the status area.
+     --sheet-h and the grip still measure from the start of the controls. */
   .sidebar {
     position: fixed;
-    top: calc(var(--vv-top, 0px) + var(--safe-top, 0px)); left: var(--vv-left, 0px); right: auto;
-    width: 100% !important;           /* override the desktop inline width */
-    /* The sheet reaches both screen edges; its controls stand inside a side the system
-       holds (a status column reported as a safe-area inset, 0px where there is none). */
-    padding-left: var(--safe-left);
-    padding-right: var(--safe-right);
-    height: var(--sheet-h);
-    max-height: 92dvh;
+    top: var(--vv-top, 0px);
+    left: var(--sheet-left); right: var(--sheet-right);
+    width: auto !important; /* override the desktop inline width */
+    /* The status area can arrive after mount. Keep that padding outside the
+       animated height, or a late inset briefly shrinks the scrolling controls. */
+    box-sizing: content-box;
+    padding-top: var(--safe-top, 0px);
+    height: calc(var(--sheet-h) - 1px); /* bottom hairline */
+    max-height: calc(92dvh - 1px);
     display: flex;
     flex-direction: column;
-    /* A full hairline, never the bottom edge alone: a one-sided border would
-       taper away round the rounded bottom corners. */
+    /* Follow both bottom corners. The top meets the edge of the display. */
     border: 1px solid hsl(var(--border));
+    border-top-width: 0;
     border-radius: 0 0 var(--ui-radius-panel) var(--ui-radius-panel);
     box-shadow: var(--shadow-3);
     transition: height var(--sheet-settle); /* confident, decelerating settle */
@@ -4179,7 +4393,7 @@ html[data-a11y-text="large"] .input-section--dense .input-section-body {
   .sheet-grip {
     display: flex;
     position: fixed;
-    left: var(--vv-left, 0px); right: auto; width: 100%;
+    left: var(--sheet-left); right: var(--sheet-right); width: auto;
     /* Tracks the sheet, the visible-area offset and the notch, and straddles the divider
        by the two reaches set on .tool-layout above. The pill sits on the divider itself,
        whatever the two reaches are. */
@@ -4252,6 +4466,14 @@ html[data-a11y-text="large"] .input-section--dense .input-section-body {
     box-shadow: none;
   }
 
+  /* Paint one continuous canvas under the exposed sides of the header and
+     sheet. Keep the stage rect below the header so Fit and hit testing stay put. */
+  .tool-layout:not(.is-editor):has(> .sidebar) {
+    background: var(--stage-checks);
+    background-position: 50% calc(50% + var(--preview-top) / 2);
+  }
+  .tool-layout:not(.is-editor):has(> .sidebar) .tool-stage { background-image: none; }
+
   /* Preview - a static backdrop offset below the top bar. The controls sheet
      slides over it (it doesn't rescale on half/full), and Fit fits to this region
      since fitCanvas reads the stage rect. Collapse to peek and it re-fits to fill
@@ -4287,7 +4509,7 @@ html[data-a11y-text="large"] .input-section--dense .input-section-body {
      tool's name and the controls beside the name: a sidebar closed on a wide screen
      is remembered, and on a phone that left a blank row under Home. */
   .tool-layout[data-sidebar="closed"] :is(.sidebar-body, .sidebar-title-wrap) { opacity: 1 !important; pointer-events: auto !important; }
-  /* The sheet is full-width; don't pin the body to the desktop open width. */
+  /* The sheet follows the available width. Do not pin the body to the desktop open width. */
   .sidebar-body { min-width: 0; }
 
   /* At peek/half the sheet crops its last control mid-control (a slider thumb can
@@ -4358,7 +4580,7 @@ html[data-a11y-text="large"] .input-section--dense .input-section-body {
   .export-overlay-scrim { position: absolute; inset: 0; background: hsl(0 0% 0% / 0.45); }
   .export-popup {
     position: absolute;
-    left: 0; right: 0; bottom: 0;
+    left: var(--sheet-left); right: var(--sheet-right); bottom: 0;
     max-height: 85dvh;
     display: flex;
     flex-direction: column;
@@ -4388,14 +4610,12 @@ html[data-a11y-text="large"] .input-section--dense .input-section-body {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    /* A tall sheet's head reaches the status column the system may hold on a side,
-       so the title and the close stand inside that side. */
-    padding: var(--sp-7) calc(var(--sp-7) + var(--safe-right)) var(--sp-6) calc(var(--sp-7) + var(--safe-left));
+    padding: var(--sp-7) var(--sp-7) var(--sp-6);
     border-bottom: 0;
     flex-shrink: 0;
   }
   /* .export-popup-title/-close: hoisted out of both breakpoints, near the top of this file. */
-  .export-popup-body { overflow-y: auto; padding: 0 calc(var(--sp-7) + var(--safe-right)) var(--sp-7) calc(var(--sp-7) + var(--safe-left)); }
+  .export-popup-body { overflow-y: auto; padding: 0 var(--sp-7) var(--sp-7); }
   /* Drop the sidebar-specific spacing now that the panel lives in the popup. */
   .export-popup-body .tool-actions { margin: 0; padding: 0; border-top: none; }
 }

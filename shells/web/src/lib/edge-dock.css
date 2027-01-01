@@ -161,7 +161,11 @@ html[dir="rtl"] .edge-dock { --dock-safe-left: var(--safe-left); }
    hand, and the split divider replaces its own grip. Unlayered like the rest of
    this sheet. Every rule is gated on html[data-layout="split"], absent elsewhere. */
 html[data-layout="split"] .edge-dock {
-  width: var(--dock-pane-w, var(--dock-w, 340px));
+  /* Keep the divider and stage reserve unchanged when the outer side is held. */
+  width: calc(var(--dock-pane-w, var(--dock-w, 340px)) - var(--dock-safe-left, 0px) - var(--dock-safe-right, 0px));
+  margin-left: var(--dock-safe-left, 0px);
+  margin-right: var(--dock-safe-right, 0px);
+  padding-inline: 0;
   box-shadow: var(--ui-elevation-sidebar);
 }
 html[data-layout="split"]:not([data-hand="left"]) .edge-dock { inset-inline-end: auto; inset-inline-start: 0; }

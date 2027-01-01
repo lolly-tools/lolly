@@ -15,7 +15,7 @@ import { lstatSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { RESERVED, validateManifest } from '@lolly/engine';
 import { bundledToolFiles, readLollyFile } from './lolly-file.ts';
-import { analyseIsolation, analyseRequires, stripComments } from './tool-source-checks.ts';
+import { analyseEffects, analyseRequires, stripComments } from './tool-source-checks.ts';
 
 /** Ids for a person's own tools start here, and a catalog tool may not. */
 export const PERSONAL_TOOL_PREFIX = 'my-';
@@ -30,6 +30,7 @@ export const TOOL_FINDING_CODES = [
   'id.catalog', 'id.namespace',
   'input.unused', 'input.reserved', 'template.undeclared',
   'hooks.missing', 'hooks.undeclared', 'hooks.module', 'hooks.realm', 'hooks.ambient', 'hooks.model',
+  'hooks.effect.clock', 'hooks.effect.random',
   'requires.missing', 'requires.unused',
   'tool.load', 'render.failed', 'render.skipped',
 ] as const;
@@ -229,18 +230,19 @@ function lineOf(lines: Map<string, number>, pointer: string): number | undefined
 const lineAt = (source: string, index: number): number => source.slice(0, index).split('\n').length;
 const escapeRe = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-/** Ambient reach a hook has no need for: the host bridge is the path, and the strict executor refuses the rest. */
-const AMBIENT = [
-  { name: 'fetch', re: /(?<![\w$.])fetch\s*\(/, use: 'host.net.fetch, with the host declared in the manifest' },
-  { name: 'XMLHttpRequest', re: /(?<![\w$.])XMLHttpRequest\b/, use: 'host.net.fetch, with the host declared in the manifest' },
-  { name: 'WebSocket', re: /(?<![\w$.])WebSocket\b/, use: 'host.net, or remove the connection' },
-  { name: 'indexedDB', re: /(?<![\w$.])indexedDB\b/, use: 'host.state' },
-  { name: 'eval', re: /(?<![\w$.])eval\s*\(/, use: 'plain code' },
-  { name: 'new Function', re: /\bnew\s+Function\s*\(/, use: 'plain code' },
-  { name: 'import()', re: /(?<![\w$.])import\s*\(/, use: 'code written in hooks.js itself' },
-  { name: 'require()', re: /(?<![\w$.])require\s*\(/, use: 'code written in hooks.js itself' },
-  { name: 'process', re: /(?<![\w$.])process\./, use: 'the tool\'s inputs' },
-] as const;
+/** Remedies for ambient reaches reported by analyseEffects, keeping tool-check single-sourced. */
+const AMBIENT_FIX: Record<string, string> = {
+  fetch: 'host.net.fetch, with the host declared in the manifest',
+  XMLHttpRequest: 'host.net.fetch, with the host declared in the manifest',
+  WebSocket: 'host.net, or remove the connection',
+  EventSource: 'host.net, or remove the connection',
+  indexedDB: 'host.state',
+  eval: 'plain code',
+  'new Function': 'plain code',
+  'import()': 'code written in hooks.js itself',
+  'require()': 'code written in hooks.js itself',
+};
+const NODE_AMBIENT_RE = /(?<![\w$.])process\./;
 
 /** Inputs that pair with the reserved size parameters on purpose, as the catalog validator allows. */
 const DIMENSIONAL_IDS = new Set(['width', 'height', 'w', 'h', 'unit', 'dpi']);
@@ -358,16 +360,26 @@ export function checkToolStatic(tool: LooseTool, opts: StaticCheckOptions = {}):
   if (!hooksDeclared && hooksText !== null) add({ code: 'hooks.undeclared', severity: 'warning', file: 'tool.json', message: 'The tool has a hooks.js that the manifest does not declare, so it never runs.', fix: 'Add "hooks" to tool.json naming the hooks the file defines, or delete hooks.js.' });
 
   if (hooksText !== null) {
-    for (const hit of analyseIsolation(hooksText).realmBound) {
+    const effects = analyseEffects(hooksText);
+    for (const hit of effects.realmBound) {
       add({ code: 'hooks.realm', severity: 'error', file: 'hooks.js', line: hit.line, message: `hooks.js uses "${hit.name}", which does not exist where a shared tool's hooks run.`, fix: `Remove the use of ${hit.name} and work from the values and the host bridge the hook is given.` });
+    }
+    for (const hit of effects.effects) {
+      if (hit.category === 'clock') {
+        add({ code: 'hooks.effect.clock', severity: 'warning', file: 'hooks.js', line: hit.line, message: `hooks.js reads wall-clock time via "${hit.name}", so output can drift between runs.`, fix: `Pass a date or timestamp input when repeatable output matters, or keep "${hit.name}" only for live previews.` });
+      } else if (hit.category === 'random') {
+        add({ code: 'hooks.effect.random', severity: 'warning', file: 'hooks.js', line: hit.line, message: `hooks.js calls "${hit.name}", so output can vary between runs.`, fix: 'Take an explicit seed input and run a seeded PRNG instead of ambient randomness.' });
+      } else if (hit.name in AMBIENT_FIX) {
+        add({ code: 'hooks.ambient', severity: 'error', file: 'hooks.js', line: hit.line, message: `hooks.js reaches "${hit.name}", which a shared tool's hooks are refused.`, fix: `Use ${AMBIENT_FIX[hit.name]!}.` });
+      }
     }
     const code = hooksText
       .replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' '))
       .replace(/(^|[^:\\])\/\/[^\n]*/g, (_m, pre: string) => pre)
       .replace(/'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`/g, m => m.replace(/[^\n]/g, ' '));
-    for (const ambient of AMBIENT) {
-      const m = ambient.re.exec(code);
-      if (m) add({ code: 'hooks.ambient', severity: 'error', file: 'hooks.js', line: lineAt(code, m.index), message: `hooks.js reaches "${ambient.name}", which a shared tool's hooks are refused.`, fix: `Use ${ambient.use}.` });
+    const procHit = NODE_AMBIENT_RE.exec(code);
+    if (procHit) {
+      add({ code: 'hooks.ambient', severity: 'error', file: 'hooks.js', line: lineAt(code, procHit.index), message: 'hooks.js reaches "process", which a shared tool\'s hooks are refused.', fix: "Use the tool's inputs." });
     }
     // The model a hook receives is a list of inputs, so `model.<input id>` reads nothing.
     for (const input of inputs) {

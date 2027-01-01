@@ -4,7 +4,8 @@
  * Content Credentials (C2PA) and the Lolly Imprint watermark when the caller
  * (URL mode, CLI flags) said nothing. Before this module the web shell and
  * CLI could answer differently for the same tool; these tests pin the two
- * gates (`render.c2pa: false`, `privacy: 'on-device'`) and the format lists
+ * gates both marks share (`render.c2pa: false`, `privacy: 'on-device'`), the
+ * one that is the Imprint's alone (`render.imprint: false`) and the format lists
  * so that guarantee cannot silently regress in either direction.
  *
  * Run with: node --test tests/provenance-defaults.test.ts
@@ -43,7 +44,7 @@ test('c2paDefaultOn stays on when render.c2pa is explicitly true', () => {
   assert.equal(c2paDefaultOn(manifest({ render: { c2pa: true } })), true);
 });
 
-test('imprintDefaultOn is the same gate as c2paDefaultOn (the two marks are complements)', () => {
+test('imprintDefaultOn follows c2paDefaultOn for a tool that says nothing about the Imprint', () => {
   for (const m of [
     manifest(),
     manifest({ privacy: 'on-device' }),
@@ -52,6 +53,19 @@ test('imprintDefaultOn is the same gate as c2paDefaultOn (the two marks are comp
   ]) {
     assert.equal(imprintDefaultOn(m), c2paDefaultOn(m));
   }
+});
+
+test('render.imprint: false turns off the Imprint alone, and the file is still signed', () => {
+  for (const render of [{ imprint: false }, { imprint: false, c2pa: true }]) {
+    assert.equal(imprintDefaultOn(manifest({ render })), false);
+    assert.equal(c2paDefaultOn(manifest({ render })), true, 'Content Credentials keep their own default');
+  }
+  assert.equal(imprintDefaultOn(manifest({ render: { imprint: true } })), true);
+});
+
+test('render.imprint: true cannot mark the pixels of a tool whose credential is off', () => {
+  assert.equal(imprintDefaultOn(manifest({ render: { c2pa: false, imprint: true } })), false);
+  assert.equal(imprintDefaultOn(manifest({ privacy: 'on-device', render: { imprint: true } })), false);
 });
 
 test('IMPRINT_FORMATS lists exactly the raster formats plus the three container formats', () => {

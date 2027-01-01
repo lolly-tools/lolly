@@ -47,6 +47,7 @@ import * as C from './lofi-chop.ts';
 import * as SF from './lofi-surf.ts';
 import * as CO from './lofi-combo.ts';
 import * as S from './lofi-string-section.ts';
+import { StringLookahead } from './lofi-lookahead.ts';
 import { ownOnly } from './lofi-lead-art.ts';
 import { composerMod } from './lofi-flutes.ts';
 import * as LP from './lofi-latin-perc.ts';
@@ -99,6 +100,8 @@ export interface LofiSettings {
   repeat?: boolean;
   /** Start this many bars in (the music generator's seek): the bars before are composed, not played. */
   startBar?: number;
+  /** The generator's already composed and shaped score, including the fitted outro. */
+  score?: readonly LofiBar[];
   /** Stop after this many bars from the start of the stream (the music generator's length). */
   bars?: number;
   /** Change each bar before it plays (the music generator's per-section instruments). Must be pure. */
@@ -314,7 +317,7 @@ export class LofiStation {
   /** The travelling bass's last note, for the next note to glide from. */
   private lastTravel = { end: -1, midi: 0 };
   /** Straya's didgeridoo: one player, carrying on from note to note (lib/lofi-didge-player.ts). */
-  private readonly didge = new DidgePlayer();
+  private didge = new DidgePlayer();
   /** Each tune's drum kit, drawn once from its seed (lib/lofi-drums.ts). */
   private kits = new Map<string, D.DrumKit>();
 
@@ -346,6 +349,13 @@ export class LofiStation {
   /** Playing live (set before the first tick, so the very first bar is announced too). */
   private running = false;
   private sources: AudioScheduledSourceNode[] = [];
+  private readonly sustained = new Set<AudioScheduledSourceNode>();
+  private readonly announcements = new Set<ReturnType<typeof setTimeout>>();
+  private retired: { timer: ReturnType<typeof setTimeout>; lanes: Lanes } | null = null;
+  private stopped = false;
+  private ahead: StringLookahead | null = null;
+  /** The audio clock's exact cue, even if preparing the first notes took time. */
+  startedAt = 0;
   private colour = PLAIN;
 
   private readonly out: GainNode;
@@ -405,8 +415,7 @@ export class LofiStation {
     this.settings = { ...settings };
     this.mix = { ...mix };
     this.seed = seed;
-    this.stream = this.open(seed);
-    for (let i = 0; i < (settings.startBar ?? 0); i++) { this.stream.next(); this.taken++; }
+    this.stream = this.open(seed, settings.startBar);
     const noise = noiseBuffer(ctx, 2, mulberry32(seed ^ 0x51));
     this.kit = { ctx, noise, rng: mulberry32(seed ^ 0x5eed), hq: settings.quality === 'high' };
 
@@ -637,15 +646,19 @@ export class LofiStation {
 
   /** Start playing on a live AudioContext. */
   start(): void {
-    if (this.timer) return;
+    if (this.timer || this.stopped) return;
     this.running = true;
-    this.nextBarAt = this.ctx.currentTime + 0.1;
+    this.kit.sustain = source => this.sustain(source);
+    this.nextBarAt = this.startedAt = this.ctx.currentTime + 0.1;
     this.tick();
     this.timer = setInterval(() => this.tick(), 25);
   }
 
   /** Fade out and stop. The station can't be started again; make a new one. */
   stop(fade = 0.4): void {
+    if (this.stopped) return;
+    this.stopped = true;
+    this.ahead?.stop();
     if (this.timer) clearInterval(this.timer);
     this.timer = null;
     this.running = false;
@@ -653,9 +666,139 @@ export class LofiStation {
     this.out.gain.cancelScheduledValues(now);
     this.out.gain.setValueAtTime(this.out.gain.value, now);
     this.out.gain.linearRampToValueAtTime(0, now + fade);
-    for (const s of this.sources) { try { s.stop(now + fade + 0.05); } catch { /* already stopped */ } }
+    this.clearPending();
+    // Use the audio clock, including when a device suspends during the fade.
+    // A zero gain alone leaves the old convolvers and feedback loops connected.
+    const disconnect = (): void => {
+      this.out.disconnect();
+      for (const delay of this.echoTimes) delay.disconnect();
+      this.repeater?.disconnect();
+      this.releaseRetired();
+      for (const lane of Object.values(this.lanes)) lane.disconnect();
+      for (const source of this.sources) source.disconnect();
+      this.sources = [];
+    };
+    const suspended = this.ctx.state !== 'running';
+    if (suspended) fade = 0;
+    else this.sources[0]!.onended = disconnect;
+    for (const s of this.sources) s.stop(now + fade + 0.01);
+    if (suspended) disconnect();
+    this.endSustained(now + fade);
+  }
+
+  private sustain(source: AudioScheduledSourceNode): void {
+    if (!this.running) return;
+    this.sustained.add(source);
+    source.onended = () => { this.sustained.delete(source); };
+  }
+
+  private endSustained(at: number): void {
+    for (const source of this.sustained) {
+      source.onended = null;
+      source.stop(at);
+    }
+    this.sustained.clear();
+  }
+
+  private clearPending(): void {
     this.queue = [];
     this.marks = [];
+    for (const timer of this.announcements) clearTimeout(timer);
+    this.announcements.clear();
+  }
+
+  private releaseRetired(): void {
+    if (!this.retired) return;
+    clearTimeout(this.retired.timer);
+    for (const lane of Object.values(this.retired.lanes)) lane.disconnect();
+    this.retired = null;
+  }
+
+  private changeLanes(now: number, fade: number): void {
+    this.releaseRetired();
+    const lanes = this.lanes;
+    for (const g of Object.values(lanes)) {
+      g.gain.cancelScheduledValues(now);
+      g.gain.setTargetAtTime(0, now, fade);
+    }
+    this.endSustained(now + 6 * fade);
+    this.retired = { lanes, timer: setTimeout(() => this.releaseRetired(), Math.ceil(8000 * fade)) };
+    this.lanes = this.newLanes();
+    this.clearPending();
+    this.lungs = newLungs();
+    this.lastLead = { end: -1, midi: 0, voice: '', carry: false };
+    this.lastTravel = { end: -1, midi: 0 };
+    this.didge = new DidgePlayer();
+    this.buildBars = 0;
+    this.dropCount = 0;
+    this.lastSection = '';
+    this.breathGate.gain.cancelScheduledValues(now);
+    this.breathGate.gain.setTargetAtTime(1, now, 0.01);
+  }
+
+  /** Preserve the old passage until a cold chord at the destination is ready. */
+  beforeCue(score: readonly LofiBar[], start: number, ready: () => void): void {
+    if (!this.ahead) { ready(); return; }
+    this.ahead.beforeCue(score, start, VARIANT.keys.strings, PAD_LEVEL, ready);
+  }
+
+  /** Leave the playhead alone if an edit only affects bars outside the queued passage. */
+  updateScore(next: readonly LofiBar[]): boolean {
+    const old = this.settings.score;
+    if (!this.running || !old || next.length !== old.length) return false;
+    const from = this.current ? this.currentPos : this.settings.startBar ?? 0;
+    for (let i = from; i < this.taken; i++) if (old[i] !== next[i]) return false;
+    this.settings.score = next;
+    this.prepareNext();
+    return true;
+  }
+
+  /**
+   * Jump on the same record. Keep its seeded textures, two rooms, compressors
+   * and clock. The new lanes get fresh players. No automation from a discarded
+   * bar may close the output or stop the tape after the jump.
+   */
+  recue(seed: number, settings: LofiSettings, mix: LofiMix): boolean {
+    if (!this.running || this.seed !== seed || this.settings.mood !== settings.mood
+      || !settings.score?.length || !this.settings.score || this.settings.quality !== settings.quality) return false;
+    const now = this.ctx.currentTime;
+    this.changeLanes(now, 0.015);
+    this.current = null;
+    this.currentPos = settings.startBar ?? 0;
+    this.settings = { ...settings };
+    this.mix = { ...mix };
+    this.stream = this.open(seed, settings.startBar);
+    this.kit.rng = mulberry32(seed ^ 0x5eed);
+    this.styled = false;
+    this.lastOpen = 1;
+    this.sectionRoom = 1;
+    this.electroBus.reset(now);
+    for (const param of [this.sweep.frequency, this.music.gain, this.tone.frequency, this.drumTone.frequency,
+      this.reverbSend.gain, this.drumRoom.gain, this.echoSend.gain, this.echoHp.frequency,
+      this.echoDarken.frequency, this.dry.gain, this.crunch.gain, ...this.echoTimes.map(d => d.delayTime)]) {
+      param.cancelScheduledValues(now);
+    }
+    this.hall?.send.gain.cancelScheduledValues(now);
+    this.sweep.frequency.setValueAtTime(20, now);
+    this.music.gain.setTargetAtTime(1, now, 0.008);
+    this.echoSend.gain.setTargetAtTime(0, now, 0.008);
+    if (this.tape) {
+      this.wow.disconnect(this.tape);
+      this.tape.disconnect();
+      this.tape = null;
+      this.wow.connect(this.tone);
+    }
+    if (this.repeater) {
+      this.repeater.disconnect();
+      this.repeater = null;
+      this.mixed.connect(this.shaper);
+    }
+    this.out.gain.cancelScheduledValues(now);
+    this.setVolume(1);
+    this.applyMix();
+    this.nextBarAt = this.startedAt = now + 0.04;
+    this.tick();
+    return true;
   }
 
   /** One gain per lead instrument on a tune's lead lane, set to the instrument's trim and the genre's seat. */
@@ -682,33 +825,38 @@ export class LofiStation {
    * The bars to play from `seed`: the endless stream, or a generator track's fitted bars,
    * the same ones the generator composes (lofiTrack), ending with the last tune's outro.
    */
-  private open(seed: number): LofiStream {
-    const { mood, style, repeat, bars, tag, blend } = this.settings;
-    if (bars === undefined) return lofiStream(seed, { mood, style, repeat });
+  private open(seed: number, start = 0): LofiStream {
+    const { mood, style, repeat, bars, tag, blend, score } = this.settings;
+    this.taken = start;
+    if (score?.length) {
+      this.trackBars = score.length;
+      // Guitar hand position and trumpet phrasing follow the identity of a
+      // tune. A cached score must start with fresh players on each seek.
+      const players = new WeakMap<LofiTuneInfo, LofiTuneInfo>();
+      return { next: () => {
+        const bar = this.settings.score![this.taken]!;
+        let tune = players.get(bar.tune);
+        if (!tune) { tune = { ...bar.tune }; players.set(bar.tune, tune); }
+        return { ...bar, tune };
+      } };
+    }
+    if (bars === undefined) {
+      const stream = lofiStream(seed, { mood, style, repeat });
+      for (let i = 0; i < start; i++) stream.next();
+      return stream;
+    }
     const track = lofiTrack(seed, { mood, style, tag, blend }, bars);
     this.trackBars = track.length;
-    let at = 0;
-    return { next: () => track[Math.min(at++, track.length - 1)]! };
+    return { next: () => track[this.taken]! };
   }
 
   /** Start a new tune now, from `seed`, fading out whatever is still ringing. */
   skip(seed: number): void {
-    const old = this.lanes;
     const now = this.ctx.currentTime;
-    for (const g of Object.values(old)) g.gain.setTargetAtTime(0, now, 0.06);
-    if (typeof setTimeout === 'function') setTimeout(() => { for (const g of Object.values(old)) g.disconnect(); }, 800);
-    this.lanes = this.newLanes();
+    this.changeLanes(now, 0.06);
     this.seed = seed;
+    this.settings.score = undefined;
     this.stream = this.open(seed);
-    this.lungs = newLungs();
-    this.lastLead = { end: -1, midi: 0, voice: '', carry: false };
-    this.buildBars = 0;
-    this.breathGate.gain.cancelScheduledValues(now);
-    this.breathGate.gain.setTargetAtTime(1, now, 0.01);
-    this.dropCount = 0;
-    this.lastSection = '';
-    this.queue = [];
-    this.marks = [];
     this.nextBarAt = now + 0.15;
   }
 
@@ -739,7 +887,12 @@ export class LofiStation {
 
   setVolume(v: number): void { this.out.gain.setTargetAtTime(MASTER * Math.max(0, Math.min(1, v)), this.ctx.currentTime, 0.05); }
 
-  setMix(mix: Partial<LofiMix>): void { Object.assign(this.mix, mix); this.applyMix(); this.applyTexture(0.05); }
+  setMix(mix: Partial<LofiMix>): void {
+    const texture = this.mix.texture;
+    Object.assign(this.mix, mix);
+    this.applyMix();
+    if (this.mix.texture !== texture) this.applyTexture(0.05);
+  }
 
   // ── offline ───────────────────────────────────────────────────────────────
 
@@ -772,10 +925,16 @@ export class LofiStation {
     SC.warm(this.ctx);
   }
 
+  private prepareNext(): void {
+    if (!this.running || !this.settings.score) return;
+    this.ahead ??= new StringLookahead(this.ctx);
+    this.ahead.prepare(this.settings.score, this.taken, VARIANT.keys.strings, PAD_LEVEL);
+  }
+
   /** Queue whole bars until the next one starts after `until`. */
   private fill(until: number): void {
     while (this.nextBarAt < until) {
-      if (this.settings.bars !== undefined && this.taken >= this.trackBars) {
+      if (this.trackBars && this.taken >= this.trackBars) {
         if (!this.settings.repeat) return;
         // A saved generator track repeats from its top, wherever it was started (a seek).
         this.stream = this.open(this.seed);
@@ -801,6 +960,7 @@ export class LofiStation {
       BK.prepare(this.ctx, bar.tune);
       SC.prepare(this.ctx, bar);
       this.nextBarAt = at + lofiBarBeats(bar.tune) * spb;
+      this.prepareNext();
     }
   }
 
@@ -826,7 +986,14 @@ export class LofiStation {
         this.drumTone.frequency.setTargetAtTime(drumCutoff(this.cutoff(m.bar.open)), Math.max(m.at, now), 0.5);
       }
       if (this.running && typeof setTimeout === 'function') {
-        setTimeout(() => { this.current = m.bar; this.currentAt = m.at; this.currentPos = m.pos; this.onBar?.(m.bar); }, Math.max(0, (m.at - now) * 1000));
+        const timer = setTimeout(() => {
+          this.announcements.delete(timer);
+          this.current = m.bar;
+          this.currentAt = m.at;
+          this.currentPos = m.pos;
+          this.onBar?.(m.bar);
+        }, Math.max(0, (m.at - this.ctx.currentTime) * 1000));
+        this.announcements.add(timer);
       }
     }
   }
@@ -1116,10 +1283,10 @@ export class LofiStation {
       // The coast's birds (lib/lofi-coast-birds.ts): a whipbird pair calling, rainbow lorikeets.
       case 'whipbird': playWhipbird(this.ctx, lanes.fx, t, note.midi, vel, note.mod ?? 0, bar.tune.seed); break;
       case 'lorikeet': playLorikeets(this.ctx, lanes.fx, t, note.midi, vel, len, note.mod ?? 0, bar.tune.seed); break;
-      case 'nature': playNature(this.ctx, lanes.nature, t, note.midi, vel, len, note.mod ?? 0, bar.tune.seed, bar.index * 64 + Math.round(note.beat * 8)); break;
+      case 'nature': this.sustain(playNature(this.ctx, lanes.nature, t, note.midi, vel, len, note.mod ?? 0, bar.tune.seed, bar.index * 64 + Math.round(note.beat * 8))); break;
       // The sea on the shore (lib/lofi-waves.ts), with the place's sounds after the tone filter, as a field recording would be.
-      case 'wave': playWave(this.ctx, lanes.nature, t, vel, len, note.mod ?? 0, bar.tune.seed, bar.index * 64 + Math.round(note.beat * 8)); break;
-      case 'grain': playGrain(this.ctx, lanes.fx, t, note.midi, vel, len, note.mod ?? 0, bar.tune.seed); break;
+      case 'wave': this.sustain(playWave(this.ctx, lanes.nature, t, vel, len, note.mod ?? 0, bar.tune.seed, bar.index * 64 + Math.round(note.beat * 8))); break;
+      case 'grain': this.sustain(playGrain(this.ctx, lanes.fx, t, note.midi, vel, len, note.mod ?? 0, bar.tune.seed)); break;
       case 'glitch':
         if (readGlitch(note.mod ?? 0).kind === 'repeat') {
           this.repeater ??= new BeatRepeat(this.ctx, this.mixed, this.shaper);
@@ -1501,6 +1668,16 @@ export class LofiStation {
     s.start(0, offset);
     this.sources.push(s);
   }
+}
+
+/** Share a live mixer across bar jumps and quick switches in the instrument browser. */
+export function cueTrack(previous: LofiStation | null, ctx: BaseAudioContext, dest: AudioNode,
+  seed: number, settings: LofiSettings, mix: LofiMix): LofiStation {
+  if (previous?.ctx === ctx && previous.recue(seed, settings, mix)) return previous;
+  const next = new LofiStation(ctx, dest, seed, settings, mix);
+  next.start();
+  previous?.stop(0.12);
+  return next;
 }
 
 /** Render `seconds` of the station offline, the same bytes every time for the same inputs. */

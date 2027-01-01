@@ -68,16 +68,18 @@ test('planAffected flags shared contract edits as fullRecommended', () => {
   }
 });
 
-test('computeVerdictKey changes whenever input file content changes', () => {
+test('computeVerdictKey changes whenever input or transitively imported file changes', () => {
   const repo = fixtureRepo();
   try {
-    const plan = planAffected(['packages/node-shell/src/a.ts'], repo, {
+    const plan = planAffected(['packages/node-shell/src/b.ts'], repo, {
       testFiles: ['packages/node-shell/test/b.test.ts'],
       reverseGraph: new Map(),
     });
+    assert.deepEqual(plan.tsconfigs, ['packages/node-shell']);
     const k1 = computeVerdictKey(plan, repo);
     const k2 = computeVerdictKey(plan, repo);
     assert.equal(k1, k2);
+    // Editing `a.ts` (imported by `b.ts`, not listed in changedFiles) must move the key.
     writeFileSync(path.join(repo, 'packages/node-shell/src/a.ts'), 'export const a = 2;\n');
     const k3 = computeVerdictKey(plan, repo);
     assert.notEqual(k1, k3);

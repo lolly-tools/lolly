@@ -30,8 +30,8 @@
     "shells/web/src/bridge/export.ts": {
       "lines": 3564,
       "largestFunctionLines": 619,
-      "importFanIn": 28,
-      "importFanOut": 86,
+      "importFanIn": 29,
+      "importFanOut": 87,
       "typeEscapes": 37
     },
     "shells/web/src/bridge/sequence-render.ts": {
@@ -127,7 +127,7 @@
     },
     "shells/web/src/views/music-studio.ts": {
       "lines": 1530,
-      "largestFunctionLines": 1644,
+      "largestFunctionLines": 1588,
       "importFanIn": 1,
       "importFanOut": 47,
       "typeEscapes": 0
@@ -154,11 +154,11 @@
       "typeEscapes": 8
     },
     "shells/web/src/views/tool-inputs.ts": {
-      "lines": 2764,
-      "largestFunctionLines": 2006,
+      "lines": 2763,
+      "largestFunctionLines": 1990,
       "importFanIn": 9,
       "importFanOut": 54,
-      "typeEscapes": 5
+      "typeEscapes": 4
     },
     "shells/web/src/views/tool/session.ts": {
       "lines": 1813,
@@ -464,7 +464,7 @@
     "shells/web/src/views/tool-actions/wiring.ts": 6,
     "shells/web/src/views/tool-collab.ts": 1,
     "shells/web/src/views/tool-design-system-context.ts": 1,
-    "shells/web/src/views/tool-inputs.ts": 5,
+    "shells/web/src/views/tool-inputs.ts": 4,
     "shells/web/src/views/tool-lolly-vehicle.ts": 3,
     "shells/web/src/views/tool-revision-history.ts": 1,
     "shells/web/src/views/tool/render.ts": 2,

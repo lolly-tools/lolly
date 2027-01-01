@@ -216,6 +216,10 @@ export interface RenderSpec {
    *  it the runtime only records the size. */
   followsCanvasSize?: boolean;
   c2pa?: boolean;
+  /** `false` starts this tool's exports without the Lolly Imprint, the invisible
+   *  pixel watermark (engine 1.416). Unset means on. Someone can still ask for the
+   *  mark on one export, and Content Credentials (`c2pa`) are not affected. */
+  imprint?: boolean;
   /** Marks a device-recording tool (requires `host.recorder` + the matching
    *  `'microphone'`/`'camera'` capability): which record affordance the shell
    *  mounts. `'screen'` is display capture via `host.recorder`. */

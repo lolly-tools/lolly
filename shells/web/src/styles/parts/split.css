@@ -128,8 +128,7 @@ html.is-split-dragging .sidebar { transition: none; }
 
 /* ── Tool view: the sidebar is the control pane, the stage the canvas pane ────
    A grid replaces both the desktop flex row and the phone's fixed sheet. The
-   sidebar's own width (an inline px value on a desk, 100% on a phone) is made
-   100% of its column, so the column decides. */
+   sidebar stretches to its column after the system's side margin. */
 html[data-layout="split"] .tool-layout:not(.is-editor):not([data-sidebar="hidden"]) {
   display: grid;
   grid-template-columns: var(--split-control, calc((100% - var(--split-gutter, 16px)) / 2)) var(--split-gutter, 16px) minmax(0, 1fr);
@@ -153,7 +152,11 @@ html[data-layout="split"] .tool-layout:not(.is-editor) > .sidebar {
   grid-area: control;
   position: relative;
   inset: auto;
-  width: 100% !important;
+  box-sizing: border-box;
+  width: auto !important;
+  min-width: 0;
+  margin-left: var(--pane-safe-left, 0px);
+  margin-right: var(--pane-safe-right, 0px);
   height: 100%;
   max-height: none;
   border: 0;
@@ -286,12 +289,11 @@ html[data-layout="split"][data-posture="tabletop"] .tool-layout:not(.is-editor) 
 
 /* ── A side the system holds ─────────────────────────────────────────────────
    Some devices keep a status column on one side edge for the whole session and
-   report the column as a left or right safe-area inset. The control pane reaches
-   that edge and its controls stand inside the column; so does the export panel
-   that rises in the pane. Physical sides, chosen as the rail's are at the foot of
-   this sheet: the pane is on the left for a right hand in a left-to-right
-   language. On a tabletop the pane spans the width, so each side reads its own. */
-html[data-layout="split"] .tool-layout:not(.is-editor) > .sidebar,
+   report the column as a left or right safe-area inset. The control pane leaves
+   that margin outside its surface. Export has a transparent wrapper the size
+   of the pane, so padding puts its surface on the same edges. The pane is on
+   the left for a right hand in a left-to-right language. On a tabletop the
+   pane spans the width, so each side reads its own. */
 html[data-layout="split"] .tool-layout:not(.is-editor) .export-overlay {
   padding-left: var(--pane-safe-left, 0px);
   padding-right: var(--pane-safe-right, 0px);
@@ -304,6 +306,18 @@ html[data-layout="split"][data-posture="tabletop"] .tool-layout:not(.is-editor) 
   --pane-safe-left: var(--safe-left);
   --pane-safe-right: var(--safe-right);
 }
+
+/* A single canvas ground spans the divider and the gap beside either
+   control pane. The separate stage still defines the artwork's fit. */
+html[data-layout="split"] .tool-layout:is(.is-editor, :has(> .sidebar))::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: var(--stage-checks);
+}
+html[data-layout="split"] .tool-layout:is(.is-editor, :has(> .sidebar)),
+html[data-layout="split"] .tool-layout:is(.is-editor, :has(> .sidebar)) > .tool-stage { background-image: none; }
 
 /* ── Design (the editor layout) ──────────────────────────────────────────────
    The right-hand column (lib/edge-dock.ts) is the control pane, styled in
@@ -320,6 +334,11 @@ html[data-layout="split"] .tool-layout.is-editor > .tool-stage {
   min-width: 0;
   height: 100%;
 }
+/* The edge facing the dock is at the hinge. Only the outer edge of the
+   canvas can meet the status column. On a tabletop the two panes are stacked. */
+html[data-layout="split"][data-edge-dock]:not([data-posture="tabletop"]):not([data-hand="left"]) .design-topbar { inset-inline-start: 0; }
+html[data-layout="split"][data-edge-dock]:not([data-posture="tabletop"])[data-hand="left"] .design-topbar { inset-inline-end: 0; }
+
 /* Design's tool rail. In two columns it stands upright on the canvas pane's OUTER
    edge, the side of the dominant hand: the right edge for a right hand, mirrored
    for a left hand and in a right-to-left language. The pane is tall, that edge is

@@ -31,7 +31,7 @@ test('every file the guide prints is the fixture, byte for byte', () => {
 });
 
 test('the codes table lists every finding code, and no other', () => {
-  const listed = [...doc.matchAll(/^\| `([a-z]+\.[a-z]+)` \| (error|warning) \|/gm)].map(m => m[1]);
+  const listed = [...doc.matchAll(/^\| `([a-z]+(?:\.[a-z]+)+)` \| (error|warning) \|/gm)].map(m => m[1]);
   assert.deepEqual([...listed].sort(), [...TOOL_FINDING_CODES].sort());
 });
 

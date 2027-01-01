@@ -72,6 +72,10 @@
      physical, so one value serves both reading directions). With no side bar they are
      100vw and 0. */
   --side-clear-w: calc(100vw - var(--safe-left) - var(--safe-right));
+  /* Fixed sheets and their grips share the visible edges, even when zoomed.
+     Physical sides follow the device when the writing direction changes. */
+  --sheet-left: calc(var(--vv-left, 0px) + var(--safe-left));
+  --sheet-right: calc(var(--vv-right, 0px) + var(--safe-right));
   --side-clear-shift: calc((var(--safe-left) - var(--safe-right)) / 2);
 }
 

@@ -21,7 +21,7 @@
      BELOW this bar (it reads --design-topbar-h from <html>), so the bar never sits under
      it and never has to reach past the stage: a negative inline-end inset to "cover" the
      dock overflowed the overflow-hidden stage and scrolled the whole editor 30px left. */
-  inset-inline: 0;
+  left: var(--safe-left); right: var(--safe-right);
   top: 0;
   z-index: 22;                       /* above the canvas + frame labels, below .fc-popover (24) */
   box-sizing: border-box;
@@ -29,11 +29,8 @@
   display: flex;
   align-items: center;
   gap: var(--sp-3);
-  padding: var(--sp-3) var(--sp-5);
+  padding: var(--sp-3) var(--dtb-pad, var(--sp-5));
   padding-top: calc(var(--sp-3) + var(--safe-top));
-  /* The bar reaches the screen edge; its controls stand inside a side the system holds. */
-  padding-left: calc(var(--dtb-pad, var(--sp-5)) + var(--safe-left));
-  padding-right: calc(var(--dtb-pad, var(--sp-5)) + var(--safe-right));
   background: color-mix(in oklab, var(--ui-color-surface-muted) 60%, var(--ui-color-surface-raised));
   -webkit-backdrop-filter: blur(16px) saturate(1.3);
   backdrop-filter: blur(16px) saturate(1.3);
@@ -313,7 +310,7 @@
 .design-topbar[data-density="compact"],
 .design-topbar[data-density="min"] { gap: var(--sp-2); --dtb-pad: var(--sp-4); }
 /* A compact header keeps the document name, Undo, Redo, Export and the profile queue reachable. */
-.design-topbar[data-density="phone"] { gap: 2px; padding-left: max(4px, var(--safe-left)); padding-right: max(4px, var(--safe-right)); }
+.design-topbar[data-density="phone"] { gap: 2px; --dtb-pad: 4px; }
 .design-topbar[data-density="phone"] :is(.chrome-topleft, [data-topbar="file"], .dtb-intent, .dtb-split, .dtb-search, .dtb-assets) { display: none; }
 .design-topbar[data-density="phone"] .dtb-tool-title { flex: 1 1 auto; }
 .design-topbar[data-density="phone"] .dtb-right { flex: none; gap: 2px; }

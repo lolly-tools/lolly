@@ -420,8 +420,8 @@
           "bytes": 1528
         },
         "reference/inputs.json": {
-          "sha256": "f0a83afdbece92f48c6b747501997246b22b9ca6c339a2d7276bb3d9732db90b",
-          "bytes": 102935
+          "sha256": "b4ced4a98f25c034ff4e02b2ba4b796c4c5e458ff0982719df589d2dc30695cf",
+          "bytes": 102994
         },
         "reference/examples.json": {
           "sha256": "26d6b0db78d804d937735d3833cdfbdae13b963cbaab104368376e922929dda2",

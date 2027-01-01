@@ -53,6 +53,7 @@
  *   a second; cicadas: band 4.40 against 4.72 kHz, 82 against 76 pulses and 5.8 against 5.3
  *   bursts a second; bees: hum 447 against 447 Hz.
  */
+import { sampleBank } from './lofi-sample-bank.ts';
 import { BOTANICA_BIRDS, BOTANICA_INSECTS, readNature, type BotanicaBird, type BotanicaInsect, type BotanicaNature } from '../../../../engine/src/lofi-botanica.ts';
 import { magpie } from './lofi-bush-birds.ts';
 
@@ -647,14 +648,12 @@ export const BED_LOOP = 10;
 const BED_LEVEL: Record<string, number> = { wind: 0.5, leaves: 0.7, stream: 0.55, drip: 0.5, rain: 0.55, insects: 0.45, bird: 0.42, twig: 0.45, droplet: 0.45 };
 
 /** The loops and the phrases rendered so far, per context. */
-const LOOPS = new WeakMap<BaseAudioContext, Map<string, AudioBuffer>>();
+const LOOPS = sampleBank(20, 160);
 
 function cached(ctx: BaseAudioContext, key: string, make: () => Stereo | Float32Array, rate = ctx.sampleRate): AudioBuffer {
-  let cache = LOOPS.get(ctx);
-  if (!cache) { cache = new Map(); LOOPS.set(ctx, cache); }
+  const cache = LOOPS(ctx);
   let buf = cache.get(key);
   if (!buf) {
-    if (cache.size > 160) cache.clear();
     const made = make();
     const chans = made instanceof Float32Array ? [made] : made;
     buf = ctx.createBuffer(chans.length, chans[0]!.length, rate);
@@ -700,7 +699,7 @@ const BOTANICA_NATURE_SALT = 0x9a7e;
  * tune's loop, a bird's phrase from a side of the stage, or a twig or a droplet as percussion.
  * `tune` is the tune's seed, `take` tells this note from the tune's others.
  */
-export function playNature(ctx: BaseAudioContext, out: AudioNode, t: number, midi: number, vel: number, seconds: number, mod: number, tune: number, take: number): void {
+export function playNature(ctx: BaseAudioContext, out: AudioNode, t: number, midi: number, vel: number, seconds: number, mod: number, tune: number, take: number): AudioBufferSourceNode {
   const { kind, variant } = readNature(mod);
   const gain = ctx.createGain();
   const level = (BED_LEVEL[kind] ?? 0.5) * vel;
@@ -714,7 +713,7 @@ export function playNature(ctx: BaseAudioContext, out: AudioNode, t: number, mid
     pan.pan.value = ((mix(tune, song, 7) % 1000) / 1000) * 1.4 - 0.7;
     src.connect(gain).connect(pan).connect(out);
     src.start(t);
-    return;
+    return src;
   }
   if (kind === 'twig' || kind === 'droplet') {
     const which = variant % 12;
@@ -724,7 +723,7 @@ export function playNature(ctx: BaseAudioContext, out: AudioNode, t: number, mid
     pan.pan.value = ((which * 37) % 100) / 100 * 1.2 - 0.6;
     src.connect(gain).connect(pan).connect(out);
     src.start(t);
-    return;
+    return src;
   }
   const insect: BotanicaInsect = BOTANICA_INSECTS[variant % 8] ?? 'cricket';
   const buf = bedLoop(ctx, kind, tune, kind === 'insects' ? variant >> 3 : variant, insect);
@@ -735,4 +734,5 @@ export function playNature(ctx: BaseAudioContext, out: AudioNode, t: number, mid
   src.connect(gain).connect(out);
   src.start(t, (((take * 7919) % 1000) / 1000) * (BED_LOOP - 0.1));
   src.stop(t + seconds + 0.05);
+  return src;
 }

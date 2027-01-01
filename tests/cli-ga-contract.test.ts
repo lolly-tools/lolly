@@ -140,6 +140,8 @@ const TOOLS: Array<[string, string, string]> = [
   })],
   // Its render size is its drawing's, so the browser-free route places it as the page does (resvg-admission.ts).
   ['busy-tool', BUSY_TEMPLATE, manifest('busy-tool', { render: { width: 240, height: 160, formats: ['svg', 'png'] } })],
+  // The same drawing from a tool that starts its exports without the Imprint (engine 1.416).
+  ['unmarked-tool', BUSY_TEMPLATE, manifest('unmarked-tool', { render: { width: 240, height: 160, formats: ['svg', 'png'], imprint: false } })],
   // A PAGED document - three [data-pdf-page] frames with real ids - for the `s=`
   // still-export slide filter (plan 112 section 10). Each page is its own <svg>, so a
   // filtered export has a CLI-native vector path while the unfiltered whole (three
@@ -180,7 +182,7 @@ await writeFile(join(root, 'tools', 'xform-tool', 'hooks.js'),
 
 // The fixtures whose PNGs these assertions check carry the record that admits them to the
 // browser-free route, written last so the digest is over their final files.
-for (const id of ['vec-tool', 'busy-tool', 'text-tool']) writeBrowserFreeFixture(join(root, 'tools', id));
+for (const id of ['vec-tool', 'busy-tool', 'unmarked-tool', 'text-tool']) writeBrowserFreeFixture(join(root, 'tools', id));
 process.env.LOLLY_ROOT = root;
 process.env.LOLLY_WEB_DIST = join(root, 'no-such-dist');
 delete process.env.LOLLY_WEB_BASE;
@@ -1129,12 +1131,8 @@ test('section 12 O3: `validate` keeps its name beside the document `inspect` ver
     'document inspection is a separate verb; it does not rename file validation');
 });
 
-test('section 12 O2: a default PNG carries a REAL Lolly Imprint, embedded without a browser', async () => {
-  // The default-on Imprint is only honest if the Node tier can actually apply it: this
-  // fixture has no built web shell and no Chromium (LOLLY_WEB_DIST points at nothing),
-  // so a mark found here was embedded by resvg + the engine's watermark maths alone.
-  // Decoded from the PNG rather than inferred from the byte count, because "the file got
-  // bigger" is not evidence that a watermark is present and detectable.
+/** Look for the Lolly Imprint in a PNG file, from its decoded pixels. */
+async function imprintIn(path: string): Promise<{ present: boolean; score: number }> {
   const { unfilterPng, detectWatermark } = await import('@lolly/engine');
   const { inflateSync } = await import('node:zlib');
 
@@ -1166,7 +1164,16 @@ test('section 12 O2: a default PNG carries a REAL Lolly Imprint, embedded withou
     }
     return { data: rgba, width, height };
   };
+  const { data, width, height } = rgbaOf(await readFile(path));
+  return detectWatermark(data, { width, height });
+}
 
+test('section 12 O2: a default PNG carries a REAL Lolly Imprint, embedded without a browser', async () => {
+  // The default-on Imprint is only honest if the Node tier can actually apply it: this
+  // fixture has no built web shell and no Chromium (LOLLY_WEB_DIST points at nothing),
+  // so a mark found here was embedded by resvg + the engine's watermark maths alone.
+  // Decoded from the PNG rather than inferred from the byte count, because "the file got
+  // bigger" is not evidence that a watermark is present and detectable.
   const marked = join(root, 'imprinted.png');
   const bare = join(root, 'bare.png');
   const size = ['--width=768', '--height=512'];
@@ -1175,12 +1182,36 @@ test('section 12 O2: a default PNG carries a REAL Lolly Imprint, embedded withou
   const r2 = await cli(['run', 'busy-tool', '--export=png', ...size, '--no-provenance', `--output=${bare}`]);
   assert.equal(r2.code, EXIT.OK, r2.stderr);
 
-  const hit = rgbaOf(await readFile(marked));
-  const miss = rgbaOf(await readFile(bare));
-  const on = detectWatermark(hit.data, { width: hit.width, height: hit.height });
-  const off = detectWatermark(miss.data, { width: miss.width, height: miss.height });
+  const on = await imprintIn(marked);
+  const off = await imprintIn(bare);
   assert.equal(on.present, true, `the default render carried no detectable Imprint (score ${on.score})`);
   assert.equal(off.present, false, `--no-provenance left a mark behind (score ${off.score})`);
+});
+
+test('section 12 O2: a tool with render.imprint:false is signed and unmarked until --imprint asks for the mark', async () => {
+  const quiet = join(root, 'unmarked.png');
+  const asked = join(root, 'asked.png');
+  const args = ['run', 'unmarked-tool', '--export=png', '--width=768', '--height=512'];
+  const r1 = await cli([...args, `--output=${quiet}`]);
+  assert.equal(r1.code, EXIT.OK, r1.stderr);
+  const r2 = await cli([...args, '--imprint', `--output=${asked}`]);
+  assert.equal(r2.code, EXIT.OK, r2.stderr);
+
+  const off = await imprintIn(quiet);
+  const on = await imprintIn(asked);
+  assert.equal(off.present, false, `the tool starts without the Imprint and got one (score ${off.score})`);
+  assert.equal(on.present, true, `--imprint was asked for and is not in the pixels (score ${on.score})`);
+  assert.ok((await readFile(quiet)).includes(Buffer.from('c2pa')), 'Content Credentials keep their own default');
+
+  // A link states only what differs from the tool's default, so here it is the request.
+  const linked = async (...flags: string[]): Promise<string | null> => {
+    const r = await cli(['run', 'unmarked-tool', '--share', ...flags]);
+    assert.equal(r.code, EXIT.OK, r.stderr);
+    return new URLSearchParams(r.stdout.toString().trim().split('?')[1] ?? '').get('imprint');
+  };
+  assert.equal(await linked(), null);
+  assert.equal(await linked('--imprint=0'), null);
+  assert.equal(await linked('--imprint'), '1');
 });
 
 

@@ -114,8 +114,10 @@
  *                  `avif`/`tiff`). On by default, like `c2pa` - an imperceptible,
  *                  on-device DCT spread-spectrum mark that survives metadata
  *                  stripping and recompression (see engine/src/pixel-watermark.ts)
- *                  is embedded unless explicitly disabled. `imprint=0`/`off` turns
- *                  it off; absent/`1`/`on`/empty leaves it on. A durable provenance
+ *                  is embedded unless the link or the tool says otherwise.
+ *                  `imprint=0`/`off` turns it off and `1`/`on`/empty turns it on;
+ *                  absent follows the tool's `render.imprint` default, which is on
+ *                  unless the tool declares `false`. A durable provenance
  *                  signal COMPLEMENTING the C2PA credential, not a hardened one
  *                  (security-through-obscurity; the key is public).
  *   - `durable` - OPT-IN durable Content Credential for raster exports: a neural
@@ -401,10 +403,10 @@ export interface UrlState {
   bleed: string | null;
   marks: PrintMarksFlags | null;
   c2pa: C2paSetting | null;
-  /** Pixel-watermark setting (the `imprint` param). null ⇒ absent - caller
-   *  applies the default-on behaviour; false ⇒ explicit `imprint=0` opt-out;
-   *  true ⇒ explicit opt-in (redundant with the default, kept for back-compat
-   *  with existing `imprint=1`/`on` links). */
+  /** Pixel-watermark setting (the `imprint` param). null ⇒ absent - the caller
+   *  applies the tool's default (`imprintDefaultOn`, on unless the tool says
+   *  otherwise); false ⇒ explicit `imprint=0` opt-out; true ⇒ explicit opt-in,
+   *  which a tool that starts without the mark needs. */
   imprint: boolean | null;
   /** Durable Content Credential toggle (the `durable` param) - an opt-in neural
    *  TrustMark-format watermark carrying Lolly's id (raster only). Off by default,
@@ -531,10 +533,15 @@ export interface SerializeUrlOpts {
   /** false = force off; truthy = on (lifetime from c2paDays, else default). */
   c2pa?: boolean;
   c2paDays?: number | null;
-  /** Lolly pixel watermark for raster exports. On by default like `c2pa` -
-   *  false ⇒ explicit opt-out, written as `imprint=0`; true/undefined ⇒ the
-   *  default, so the param is omitted (nothing to override). */
+  /** Lolly pixel watermark for raster exports. Written only when it differs from
+   *  the tool's own default (`imprintDefault`): `imprint=0` leaves the mark out of a
+   *  tool that starts with it, `imprint=1` asks for it on a tool that starts
+   *  without. undefined ⇒ nobody said, so the param is omitted. */
   imprint?: boolean;
+  /** What this tool does when a link says nothing about the Imprint: pass
+   *  `imprintDefaultOn(manifest)`. Omitted ⇒ true, the answer for a tool that
+   *  declares nothing. */
+  imprintDefault?: boolean;
   /** Generator-metadata toggle (the `meta` param). Default-on like `imprint`:
    *  false ⇒ `meta=off` (strip the source field); true/undefined ⇒ omitted. */
   metadata?: boolean;
@@ -693,7 +700,7 @@ function parseC2pa(raw: string | null): C2paSetting | null {
 }
 
 // Parse the `imprint` param (pixel-watermark opt-in/out). null when absent -
-// the caller applies the default-on behaviour; false for an explicit
+// the caller applies the tool's default (imprintDefaultOn); false for an explicit
 // `imprint=0`/`off`; true for on. Empty value (`?imprint`) reads as on.
 function parseImprint(raw: string | null): boolean | null {
   if (raw == null) return null;
@@ -1020,9 +1027,12 @@ export function serializeUrlState(model: UrlSerializableInput[], opts: Serialize
   if (opts.marks) params.set('marks', opts.marks);
   if (opts.c2pa === false) params.set('c2pa', 'off');
   else if (opts.c2pa) params.set('c2pa', [7, 30, 90, 365].includes(Number(opts.c2paDays)) ? String(opts.c2paDays) : '1');
-  // Default-on, like c2pa: only an explicit opt-out needs a param - writing
-  // `imprint=1` for the default state would just be noise on every link.
-  if (opts.imprint === false) params.set('imprint', '0');
+  // A link states only what differs from the tool's own default. The mark is on unless
+  // the tool declares `render.imprint: false`, so for most tools that is the opt-out, and
+  // `imprint=1` would just be noise. A tool that starts without the mark is the reverse.
+  if (typeof opts.imprint === 'boolean' && opts.imprint !== (opts.imprintDefault ?? true)) {
+    params.set('imprint', opts.imprint ? '1' : '0');
+  }
   // Default-on like imprint: only an explicit strip writes the param.
   if (opts.metadata === false) params.set('meta', 'off');
   // Default-on as well: only leaving the design-system record out travels.
