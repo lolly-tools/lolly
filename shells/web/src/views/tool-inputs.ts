@@ -40,6 +40,12 @@ import { wireTableWorkbench } from './table-workbench-launcher.ts';
 import { wireTableFileIo } from './table-file-io.ts';
 import { tableInputHtml, tableGhostCells } from './table-input-html.ts';
 import { readTableCells, tablePasteHandler, wireTableNavigation, wireTableRowMoves } from './table-input-dom.ts';
+import {
+  dataTableModeToggleHtml,
+  dataTableSwitcherHtml,
+  isDataTableInput,
+  wireDataTableAndSources,
+} from './data-table-switcher.ts';
 import { inputTableValue, inheritTableSources, tableInputValue, parseInputTable } from './block-table.ts';
 import { createToolRuntime as createRuntime } from '../lib/mount-runtime.ts';
 import { escape } from '../utils.ts';
@@ -627,7 +633,8 @@ export function renderInputs(
       ['blocks', 'vector', 'asset-picker', 'file-picker', 'color-picker', 'palette-picker', 'table'].includes(
         input.control
       );
-    const cls = `input-row${isCheckbox ? ' input-row--checkbox' : ''}${isPill ? ' input-row--pill' : ''}${isStaticLabel ? ' input-row--static-label' : ''}${input.control === 'textarea' ? ' input-row--multiline' : ''}${isSubControl(input, prev) ? ' input-row--sub' : ''}`;
+    const dataTable = isDataTableInput(input);
+    const cls = `input-row${isCheckbox ? ' input-row--checkbox' : ''}${isPill ? ' input-row--pill' : ''}${isStaticLabel ? ' input-row--static-label' : ''}${input.control === 'textarea' ? ' input-row--multiline' : ''}${dataTable ? ' input-row--data-table' : ''}${isSubControl(input, prev) ? ' input-row--sub' : ''}`;
     const valueTag =
       input.control === 'slider'
         ? ` <span class="input-value">${parseFloat(String(flattenValue(input.value) ?? 0))}</span>`
@@ -658,7 +665,8 @@ export function renderInputs(
       !locks && input.dataSource && (input.control === 'textarea' || input.control === 'text-input')
         ? `<button type="button" class="input-data-src" data-data-source="${escape(input.id)}" aria-label="${t('Add data')}">${icon('filePlus', { size: 13, strokeWidth: 2 })} ${t('Add')}</button>`
         : '';
-    const label = `<span class="input-label">${labelText}${lockChip}${ht ? ht.button : ''}${dataSrcBtn}</span>`;
+    const modeToggle = !locks && dataTable ? dataTableModeToggleHtml(input, toolId) : '';
+    const label = `<span class="input-label">${labelText}${lockChip}${ht ? ht.button : ''}${dataTable ? '<span class="dts-label-spacer"></span>' : ''}${modeToggle}${dataSrcBtn}</span>`;
     const notice = inputNoticeHtml(input, policyNote);
     // A locked input displays the policy VALUE (when one is given) in place of the
     // model's stored value - a render-only substitution, so the model is untouched.
@@ -676,7 +684,9 @@ export function renderInputs(
     // settings hierarchy. Every other control still gets the generic .input-attached
     // flex row, agnostic about what it wraps.
     const isAssetSlot = renderInput.control === 'asset-picker';
-    const fieldHtml = controlHtml(renderInput, modelValues, pol, isAssetSlot ? lead : '', toolId);
+    const fieldHtml = !locks && dataTable
+      ? dataTableSwitcherHtml(renderInput, panelModel, toolId)
+      : controlHtml(renderInput, modelValues, pol, isAssetSlot ? lead : '', toolId);
     const rawControl = lead && !isAssetSlot
       ? `<div class="input-attached">${lead}${fieldHtml}</div>`
       : fieldHtml;
@@ -689,7 +699,7 @@ export function renderInputs(
       : rawControl;
     const help = ht ? ht.pop : '';
     if (isCheckbox) return `<label class="${cls}">${control}${label}${notice}${help}</label>`;
-    if (isComposite)
+    if (isComposite || dataTable)
       return `<div class="${cls}" role="group" aria-labelledby="${labelId}">${label}${notice}${control}${help}</div>`;
     return `<label class="${cls}">${label}${notice}${control}${help}</label>`;
   };
@@ -1353,6 +1363,7 @@ export function renderInputs(
   // the panel rebuild (like block fields), so the closure's model snapshot can
   // lag behind edits made since the last repaint.
   el.querySelectorAll<HTMLElement>('.table-input').forEach((wrap) => {
+    if (wrap.hasAttribute('data-data-table-switcher')) return;
     const tid = wrap.dataset.tableId!;
     if (wireTableWorkbench(wrap, tid, runtime, onDirty, host)) return;
     // The virtualized data-grid mount (present only past TABLE_VIRTUALIZE_ROWS). When
@@ -1869,35 +1880,14 @@ export function renderInputs(
     });
   });
 
-  // Unified "Add data" affordance (plan 87): a text/longtext input with `dataSource`
-  // fills its field from a picked file (csv/json/txt/md/xlsx) or a catalog text asset.
-  // The value is written through the control's own `input` event, so it syncs to the
-  // runtime exactly like typing (no direct model poke). Lazy chunk - the picker loads
-  // only on first use.
-  el.querySelectorAll<HTMLButtonElement>('[data-data-source]').forEach((btn) => {
-    const id = btn.dataset.dataSource!;
-    const inp = panelModel.find((i) => i.id === id);
-    if (!inp) return;
-    btn.addEventListener('click', async () => {
-      const { openDataSource } = await import('../lib/data-source.ts');
-      await openDataSource(host, {
-        tags: inp.dataSource?.tags,
-        accept: inp.dataSource?.accept,
-        announce: (m, o) => announce(m, o),
-        onText: (text) => {
-          const ctl = el.querySelector<HTMLElement>(`[data-input-id="${CSS.escape(id)}"]`);
-          if (!ctl) return;
-          (ctl as unknown as { value: string }).value = text;
-          // The runtime listener binds to the INNER shadow control for a jelly field
-          // (its `input` is composed:false and never bubbles to the host) and to the
-          // control itself for a native field - fire `input` where the listener is.
-          // Line 812 reads the HOST value, which we set above, so either target works.
-          const inner = ctl.shadowRoot?.querySelector<HTMLElement>('input, textarea');
-          (inner ?? ctl).dispatchEvent(new Event('input', { bubbles: true }));
-          onDirty?.(id);
-        },
-      });
-    });
+  wireDataTableAndSources({
+    el,
+    runtime,
+    panelModel,
+    onDirty,
+    toolId,
+    host,
+    rerender: () => renderInputs(el, runtime.getModel(), runtime, host, onDirty, toolId),
   });
 
   // Drop-to-add: a blocks input that declares `dropToAdd` turns its list into a
