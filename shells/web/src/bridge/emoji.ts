@@ -101,8 +101,17 @@ export function createEmojiAPI(assets: EmojiAssets, options: EmojiAPIOptions = {
   let holding: string[] = [];
   let holdQueued = false;
   let packsQueued = false;
-  let codeWarmed = false;
+  let codeWarmed: Promise<unknown> | null = null;
   const held = new Set<string>();
+  const warmCodeOnce = (): Promise<unknown> => {
+    if (codeWarmed) return codeWarmed;
+    if (globalThis.navigator?.onLine === false) return Promise.resolve();
+    const result = options.warmCode
+      ? options.warmCode()
+      : import('./offline-code.ts').then(code => code.warmOfflineCode());
+    codeWarmed = Promise.resolve(result);
+    return codeWarmed;
+  };
 
   async function entries(): Promise<Entry[]> {
     const refs = [...await userEmojiRefs(assets), ...await assets.query({ tags: [EMOJI_PACK_TAG] })];
@@ -176,9 +185,7 @@ export function createEmojiAPI(assets: EmojiAssets, options: EmojiAPIOptions = {
       holdQueued = true;
       (options.whenIdle ?? afterFirstPaint)(() => {
         holdQueued = false;
-        if (globalThis.navigator?.onLine === false || codeWarmed) return;
-        codeWarmed = true;
-        void (options.warmCode ? options.warmCode() : import('./offline-code.ts').then(code => code.warmOfflineCode()));
+        void warmCodeOnce();
       });
     }
     if (packsQueued) return;
@@ -187,6 +194,10 @@ export function createEmojiAPI(assets: EmojiAssets, options: EmojiAPIOptions = {
       packsQueued = false;
       if (globalThis.navigator?.onLine === false || spareConnection()) return;
       void (async () => {
+        // If engagement fires before the idle timer, warm the offline emoji
+        // chunks before marking the pack present so going offline right after
+        // the pack arrives never misses a lazy chunk.
+        await warmCodeOnce();
         for (const id of holding) {
           if (held.has(id)) continue;
           held.add(id);

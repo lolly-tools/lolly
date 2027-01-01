@@ -200,6 +200,26 @@ test('the code a first offline emoji needs is brought in once, later, with the s
   assert.equal(idle.codeWarms, 1, 'and only once');
 });
 
+test('engagement before the idle timer still warms offline emoji code before storing the pack', async () => {
+  const d = device();
+  const order: string[] = [];
+  const engaged: (() => void)[] = [];
+  const idle: (() => void)[] = [];
+  const api = createEmojiAPI(d.assets, {
+    whenIdle: (run) => { idle.push(run); },
+    whenEngaged: (run) => { engaged.push(run); },
+    warmCode: () => { order.push('code'); },
+  });
+  await api.dependencies!([pin]);
+  for (const run of engaged.splice(0)) run();
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.deepEqual(order, ['code']);
+  assert.deepEqual(d.seen.downloads, [entry.id]);
+  for (const run of idle.splice(0)) run();
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.deepEqual(order, ['code'], 'idle timer does not warm a second time');
+});
+
 test('the code list covers every module the runtime\'s emoji pass imports', () => {
   // A new dynamic import in the pass is a new chunk nothing fetches until it is too late.
   const runtime = readFileSync(fileURLToPath(new URL('engine/src/runtime.ts', repo)), 'utf8');
