@@ -203,6 +203,37 @@ function previewTarget(manifest: ToolManifest, canvasEl: HTMLElement | null): { 
   return { node, width: node?.offsetWidth || manifest.render.width || 600, height: node?.offsetHeight || manifest.render.height || 600 };
 }
 
+/** Every attempt for one picture shares the same canvas, scale and shutter.
+ * Keep the iris closed if a large or unsupported SVG needs a raster instead.
+ * The caller can encode that raster after the canvas is back at its normal size. */
+function capturePicture<T>(
+  target: ReturnType<typeof previewTarget>,
+  runtime: Runtime,
+  exportUnscaled: ExportUnscaled,
+  shutter: boolean,
+  tile: { width: number; height: number },
+  vector?: (blob: Blob) => Promise<T | null>,
+): Promise<{ svg: T } | { png: Blob }> {
+  const { node, width, height } = target;
+  return exportUnscaled(async () => {
+    if (vector) {
+      try {
+        const source = await runtime.export(exportTargetNode(node), 'svg', { width, height, embedMeta: false, thumbnail: true });
+        const svg = await vector(source);
+        if (svg != null) return { svg };
+      } catch { /* Try the same picture as a raster. */ }
+    }
+    const scale = Math.min(tile.width / width, tile.height / height);
+    const png = await runtime.export(exportTargetNode(node), 'png', {
+      width: Math.max(1, Math.round(width * scale)),
+      height: Math.max(1, Math.round(height * scale)),
+      embedMeta: false,
+      thumbnail: true,
+    });
+    return { png };
+  }, { shutter });
+}
+
 /**
  * The picture a save keeps (plan 373): the preview writer's live source. One rule
  * for every tool, whatever export format is selected: the tool's own SVG export
@@ -221,7 +252,8 @@ export async function capturePreview(
 ): Promise<PreparedPicture | null> {
   try {
     const writer = await import('../lib/preview-writer.ts');
-    const { node, width: nw, height: nh } = previewTarget(manifest, canvasEl);
+    const target = previewTarget(manifest, canvasEl);
+    const { node } = target;
     if (manifest.id === '3d-studio' && node) {
       try {
         const { captureStudioCanvas } = await import('../lib/studio3d/mount.ts');
@@ -229,30 +261,14 @@ export async function capturePreview(
         if (canvas) return await (await import('../lib/preview-encode.ts')).writeRaster(canvas);
       } catch { /* the ordinary export below */ }
     }
-    const formats = manifest.render.formats ?? [];
-    if (formats.includes('svg')) {
-      try {
-        const blob = await exportUnscaled(
-          () => runtime.export(exportTargetNode(node), 'svg', { width: nw, height: nh, embedMeta: false, thumbnail: true }),
-          { shutter }
-        );
-        const picture = await writer.svgPicture(blob);
-        if (picture) return picture;
-      } catch { /* the raster below */ }
-    }
-    const { PREVIEW_TILE } = await import('../../../../engine/src/session-preview.ts');
-    // Rendered at the tile's size by the export path itself (a re-render, so vector
-    // content stays sharp), then encoded by the writer.
-    const scale = Math.min(PREVIEW_TILE.width / nw, PREVIEW_TILE.height / nh);
-    const tw = Math.max(1, Math.round(nw * scale));
-    const th = Math.max(1, Math.round(nh * scale));
-    const png = await exportUnscaled(
-      () => runtime.export(exportTargetNode(node), 'png', { width: tw, height: th, embedMeta: false, thumbnail: true }),
-      { shutter }
-    );
-    // Encoded off the main thread where the browser can (lib/preview-encode.ts); a
-    // save's picture goes at once, ahead of any background picture.
-    return await (await import('../lib/preview-encode.ts')).writeRaster(png);
+    const { PREVIEW_TILE, PREVIEW_MAX_BYTES } = await import('../../../../engine/src/session-preview.ts');
+    // Reject an oversized photo by byte count before copying the blob into memory.
+    const picture = await capturePicture(target, runtime, exportUnscaled, shutter, PREVIEW_TILE,
+      manifest.render.formats?.includes('svg')
+        ? async blob => blob.size > PREVIEW_MAX_BYTES ? null : writer.svgPicture(blob)
+        : undefined);
+    if ('svg' in picture) return picture.svg;
+    return await (await import('../lib/preview-encode.ts')).writeRaster(picture.png);
   } catch {
     return null;
   }
@@ -282,103 +298,28 @@ export async function captureThumbnail(
   format = '',
   shutter = true
 ): Promise<string | null> {
-  // Capture at the canvas's ACTUAL laid-out aspect, not the manifest default. A reflow tool
-  // (e.g. color-block) sizes its canvas to the ?width/height it was loaded with, so a wide /
-  // tall / banner look must be captured at THAT aspect - exporting it into the default square
-  // scales it non-uniformly and it comes out stretched. offsetWidth/Height are transform-
-  // independent (unaffected by the editor's zoom), the same basis the paged-page capture and
-  // the offscreen renderVariantAt dims use; the manifest is the fallback when the node has no
-  // box yet. For a default-size session this equals the manifest, so nothing else changes.
-  // A paged tool's canvas is EVERY page stacked (battlecards' four cards make a
-  // 1:3 strip) - as a tile that squashes into an unrecognisable ribbon. The
-  // thumbnail should be what one card/page looks like, so capture the FIRST
-  // [data-pdf-page] box at its own laid-out size instead of the whole document.
-  const firstPage =
-    manifest.render.paged === true
-      ? (canvasEl?.querySelector<HTMLElement>('[data-pdf-page]') ?? null)
-      : null;
-  if (firstPage) canvasEl = firstPage;
-  else {
-    // A framed doc's thumbnail is its ACTIVE artboard for the same reason - the whole
-    // canvas is pasteboard + scattered boards, squashed and half-empty as a tile
-    // (plans/142 WP-C). No frames, no export-root → flatExportNode returns canvasEl.
-    const flat = flatExportNode(canvasEl);
-    if (flat && flat !== canvasEl) canvasEl = flat;
-  }
-
-  if (manifest.id === '3d-studio' && canvasEl) {
+  const target = previewTarget(manifest, canvasEl);
+  const { node } = target;
+  if (manifest.id === '3d-studio' && node) {
     try {
       const { captureStudioThumbnail } = await import('../lib/studio3d/mount.ts');
-      const thumbnail = captureStudioThumbnail(canvasEl);
+      const thumbnail = captureStudioThumbnail(node);
       if (thumbnail) return thumbnail;
     } catch { /* A missing preview still gets the ordinary export fallback. */ }
   }
 
-  const nw = canvasEl?.offsetWidth || manifest.render.width || 600;
-  const nh = canvasEl?.offsetHeight || manifest.render.height || 600;
-
-  // Vector thumbnail: when the effective export format is SVG (the user picked it,
-  // or it's the tool's default), capture an SVG data-URL instead of a PNG. SVG is
-  // resolution-independent - it renders in the gallery's <img> and stays crisp at
-  // any card size. renderSvg() inlines blob-URLs and vector tools outline their
-  // text, so the SVG is self-contained and safe in an <img> sandbox. Falls through
-  // to the raster path on failure or if the SVG is pathologically large.
-  //
-  // A gallery tile is just a screenshot, and a *vector* screenshot stays crisp at any
-  // size - so preview generation (scripts/build-previews.ts) sets __lollyForceVectorThumb
-  // to take this branch for ANY tool, even one that doesn't offer SVG *export*. The
-  // walker (renderSvgFromHtml) vectorises any HTML/CSS canvas; a hiccup or an oversized
-  // (dense) result falls through to the pixel-faithful raster path below. Real user
-  // saves never set the flag, so their thumbnail still tracks the chosen export format.
-  const forceVector = !!(globalThis as { __lollyForceVectorThumb?: boolean })
-    .__lollyForceVectorThumb;
-  if (format === 'svg' || forceVector) {
-    try {
-      const blob = await exportUnscaled(
-        () =>
-          runtime.export(exportTargetNode(canvasEl), 'svg', {
-            width: nw,
-            height: nh,
-            embedMeta: false,
-            thumbnail: true,
-          }),
-        { shutter }
-      );
-      const svg = await blob.text();
-      // The preview generator downsamples embedded map/photo rasters and applies
-      // its own size budget next. Preserve the vector text until that pass; a
-      // large retina canvas alone must not flatten the entire gallery card.
-      if (svg && (forceVector || svg.length <= SVG_THUMB_MAX_BYTES)) {
-        return `data:image/svg+xml,${encodeURIComponent(svg)}`;
-      }
-    } catch {
-      /* fall through to the raster path */
-    }
-  }
-
-  // Raster thumbnail (default): a PNG sized for the gallery's preview-forward hero
-  // (shown up to a full card column wide, at 2× for retina). Storage isn't a
-  // concern for the single most-recent session per tool.
+  // The gallery build does its own downsampling and size check. Keep the SVG
+  // until then, even for large artwork and tools without a public SVG export.
+  const forceVector = !!(globalThis as { __lollyForceVectorThumb?: boolean }).__lollyForceVectorThumb;
   try {
-    const maxW = 720;
-    const maxH = 560;
-    const scale = Math.min(maxW / nw, maxH / nh);
-    const tw = Math.max(1, Math.round(nw * scale));
-    const th = Math.max(1, Math.round(nh * scale));
-    // Mask the brief full-res resize with the shutter - the thumbnail is a fast
-    // single PNG frame, so the shutter fully covers it for every tool.
-    const blob = await exportUnscaled(
-      // thumbnail:true lets expensive hooks (e.g. url-shot's capture) reuse the
-      // last render on the canvas instead of re-running a slow capture.
-      () =>
-        runtime.export(exportTargetNode(canvasEl), 'png', {
-          width: tw,
-          height: th,
-          embedMeta: false,
-          thumbnail: true,
-        }),
-      { shutter }
-    );
+    const picture = await capturePicture(target, runtime, exportUnscaled, shutter, { width: 720, height: 560 },
+      format === 'svg' || forceVector ? async blob => {
+        const svg = await blob.text();
+        return svg && (forceVector || svg.length <= SVG_THUMB_MAX_BYTES)
+          ? `data:image/svg+xml,${encodeURIComponent(svg)}` : null;
+      } : undefined);
+    if ('svg' in picture) return picture.svg;
+    const blob = picture.png;
     return await new Promise<string | null>((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = () => resolve(reader.result as string);
