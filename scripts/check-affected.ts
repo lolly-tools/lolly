@@ -41,6 +41,7 @@ export interface AffectedPlan {
   tests: string[];
   checks: string[][];
   toolIds: string[];
+  tsconfigs: string[];
   fullRecommended: boolean;
   fullReasons: string[];
 }
@@ -178,17 +179,85 @@ export function planAffected(
     tests: [...selectedTests].sort(),
     checks: [...checkKeys.values()],
     toolIds: [...toolIds].sort(),
+    tsconfigs: mapAffectedTsconfigs([...normalized, ...selectedTests]),
     fullRecommended: fullReasons.length > 0,
     fullReasons: fullReasons.sort(),
   };
 }
 
-export function computeVerdictKey(plan: AffectedPlan, repo = REPO): string {
+const TSCONFIG_MAP: readonly { prefix: RegExp; tsconfig: string }[] = [
+  { prefix: /^packages\/core\//, tsconfig: 'packages/core' },
+  { prefix: /^packages\/node-shell\//, tsconfig: 'packages/node-shell' },
+  { prefix: /^packages\/n8n-nodes-lolly\//, tsconfig: 'packages/n8n-nodes-lolly' },
+  { prefix: /^engine\//, tsconfig: 'engine' },
+  { prefix: /^shells\/web\//, tsconfig: 'shells/web' },
+  { prefix: /^shells\/cli\//, tsconfig: 'shells/cli' },
+  { prefix: /^shells\/tui\//, tsconfig: 'shells/tui' },
+  { prefix: /^shells\/tauri-shared\//, tsconfig: 'shells/tauri-shared' },
+  { prefix: /^services\/mcp\//, tsconfig: 'services/mcp' },
+  { prefix: /^tests\//, tsconfig: 'tests' },
+  { prefix: /^scripts\//, tsconfig: 'scripts' },
+];
+
+export function mapAffectedTsconfigs(files: readonly string[]): string[] {
+  const out = new Set<string>();
+  for (const file of files) {
+    for (const rule of TSCONFIG_MAP) {
+      if (rule.prefix.test(file)) out.add(rule.tsconfig);
+    }
+  }
+  return [...out].sort();
+}
+
+export function buildForwardImportGraph(repo = REPO): Map<string, string[]> {
+  const files: string[] = [];
+  for (const root of GRAPH_ROOTS) walkFiles(path.join(repo, root), repo, files);
+  const known = new Set(files);
+  const forward = new Map<string, string[]>();
+  for (const file of files) {
+    const abs = path.join(repo, file);
+    let src: string;
+    try { src = readFileSync(abs, 'utf8'); } catch { continue; }
+    const deps = new Set<string>();
+    for (const m of src.matchAll(IMPORT_RE)) {
+      const spec = m[1] ?? m[2];
+      if (!spec) continue;
+      const target = resolveImport(file, spec, known);
+      if (target) deps.add(target);
+    }
+    forward.set(file, [...deps].sort());
+  }
+  return forward;
+}
+
+export function computeVerdictKey(
+  plan: AffectedPlan,
+  repo = REPO,
+  forwardGraph?: Map<string, string[]>,
+  maxTransitiveDepth = 5,
+): string {
   const hash = createHash('sha256');
   hash.update(`node:${process.version}\n`);
-  hash.update(JSON.stringify({ tests: plan.tests, checks: plan.checks }) + '\n');
-  const files = [...new Set([...plan.changedFiles, ...plan.tests])].sort();
-  for (const file of files) {
+  hash.update(JSON.stringify({ tests: plan.tests, checks: plan.checks, tsconfigs: plan.tsconfigs }) + '\n');
+  const forward = forwardGraph ?? buildForwardImportGraph(repo);
+  const visited = new Set<string>();
+  const queue: Array<{ file: string; depth: number }> = [];
+  for (const f of [...plan.changedFiles, ...plan.tests]) {
+    if (!visited.has(f)) {
+      visited.add(f);
+      queue.push({ file: f, depth: 0 });
+    }
+  }
+  while (queue.length > 0) {
+    const cur = queue.shift()!;
+    if (cur.depth >= maxTransitiveDepth) continue;
+    for (const dep of forward.get(cur.file) ?? []) {
+      if (visited.has(dep)) continue;
+      visited.add(dep);
+      queue.push({ file: dep, depth: cur.depth + 1 });
+    }
+  }
+  for (const file of [...visited].sort()) {
     hash.update(`FILE:${file}\n`);
     const abs = path.join(repo, file);
     if (existsSync(abs) && statSync(abs).isFile()) {
