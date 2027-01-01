@@ -1023,6 +1023,14 @@ const Studio = (() => {
       warm: [1.06, 1, 0.9],
     },
   };
+  // Keep the key on the face and the rim behind the head, including in the live mesh.
+  LIGHTS.dramaRight = {
+    ...LIGHTS.drama,
+    key: [0.92, 0.5, 0.2],
+    filler: [-0.9, 0.15, 0.5],
+    behind: [-0.75, 0.55, -0.75],
+    strip: [-0.86, 0.35, -0.12],
+  };
   const PACE = 0.92;
   const FAR = 55; // a long lens: a little perspective, no distortion
 
@@ -1075,11 +1083,11 @@ const Studio = (() => {
       C = [cam.C[0] * cam.m, cam.C[1], cam.C[2]];
     const aim = (v) => unit([v[0] * R[0] + v[2] * F[0], v[1], v[0] * R[2] + v[2] * F[2]]);
     const K = aim(L.key),
-      fillL = aim([0.9, 0.15, 0.5]),
-      rimL = aim([0.75, 0.55, -0.75]);
+      fillL = aim(L.filler || [0.9, 0.15, 0.5]),
+      rimL = aim(L.behind || [0.75, 0.55, -0.75]);
     const ku = unit(Sculpt.cross([0, 1, 0], K)),
       kv = Sculpt.cross(K, ku),
-      ru = aim([0.86, 0.35, -0.12]);
+      ru = aim(L.strip || [0.86, 0.35, -0.12]);
     const O = [C[0] + D[0] * FAR, C[1] + D[1] * FAR, C[2] + D[2] * FAR];
     const { lo, hi } = g,
       id = new Int32Array(n).fill(-1),
