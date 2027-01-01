@@ -21,7 +21,11 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bassVariant, LofiStation } from './lofi-station.ts';
+import { bassVariant, cueTrack, LofiStation, LOFI_MIX } from './lofi-station.ts';
+import { composeTrack, createScoreEditor, parseMusicState, trackSettings } from './music-state.ts';
+import { bowRequest, keepBow, keys as strings, renderBow } from './lofi-string-section.ts';
+import { StringLookahead } from './lofi-lookahead.ts';
+import { sampleBank } from './lofi-sample-bank.ts';
 import type { LofiSettings } from './lofi-station.ts';
 import { STACKS } from './lofi-bass-stack.ts';
 import {
@@ -72,6 +76,7 @@ class FakeNode {
 }
 class FakeGain extends FakeNode { gain = new FakeParam('gain'); }
 class FakeOsc extends FakeNode {
+  onended: (() => void) | null = null;
   type = 'sine';
   frequency = new FakeParam('osc.frequency');
   detune = new FakeParam('osc.detune');
@@ -95,7 +100,9 @@ class FakeSource extends FakeNode {
   stop(): void { /* ends */ }
 }
 class FakeCtx {
+  state = 'running';
   currentTime = 0;
+  rooms = 0;
   sampleRate = 4000;   // small, so the station's seeded buffers are cheap to fill
   destination = new FakeNode();
   oscs: FakeOsc[] = [];
@@ -108,13 +115,13 @@ class FakeCtx {
   createChannelSplitter(): FakeNode { return new FakeNode(); }
   createChannelMerger(): FakeNode { return new FakeNode(); }
   createBufferSource(): FakeSource { const n = new FakeSource(); this.sources.push(n); return n; }
-  createBuffer(channels: number, n: number): { getChannelData: (c: number) => Float32Array; length: number } {
+  createBuffer(channels: number, n: number): { getChannelData: (c: number) => Float32Array; length: number; numberOfChannels: number } {
     const data = Array.from({ length: channels }, () => new Float32Array(n));
-    return { getChannelData: (c: number) => data[c]!, length: n };
+    return { getChannelData: (c: number) => data[c]!, length: n, numberOfChannels: channels };
   }
   delays: Array<FakeNode & { delayTime: FakeParam }> = [];
   createDelay(): FakeNode & { delayTime: FakeParam } { const d = Object.assign(new FakeNode(), { delayTime: new FakeParam('delayTime') }); this.delays.push(d); return d; }
-  createConvolver(): FakeNode & { buffer: unknown } { return Object.assign(new FakeNode(), { buffer: null }); }
+  createConvolver(): FakeNode & { buffer: unknown } { this.rooms++; return Object.assign(new FakeNode(), { buffer: null }); }
   createWaveShaper(): FakeNode & { curve: unknown; oversample: string } { return Object.assign(new FakeNode(), { curve: null, oversample: 'none' }); }
   createDynamicsCompressor(): FakeNode & Record<'threshold' | 'knee' | 'ratio' | 'attack' | 'release', FakeParam> {
     return Object.assign(new FakeNode(), {
@@ -276,4 +283,145 @@ test('the two electronic singers schedule complete songs with a master pause bef
     assert.ok(events[2]![2] - events[1]![2] > 0.19);
     assert.ok(events[6]![2] - events[5]![2] > 0.3);
   }
+});
+
+test('a section edit reuses the rest of the score and still agrees with a fresh render', () => {
+  const edit = createScoreEditor();
+  const state = parseMusicState('style=botanica&seed=439730&bars=64&waves=1');
+  const original = edit(state);
+  const first = original[0]!.section;
+  const later = original.findIndex(b => b.section !== first);
+  assert.ok(later > 0);
+  state.mix.keys = 0.25;
+  assert.ok(edit(state).every((bar, i) => bar === original[i]));
+  state.sections[first] = { bass: 'synth' };
+  const changed = edit(state);
+  assert.deepEqual(changed, composeTrack(state));
+  assert.equal(changed[later], original[later]);
+  state.sections[first]!.bass = 'upright';
+  assert.deepEqual(edit(state), composeTrack(state));
+  delete state.sections[first];
+  assert.deepEqual(edit(state), original);
+  state.transpose = 2;
+  assert.deepEqual(edit(state), composeTrack(state));
+  state.seed++;
+  assert.deepEqual(edit(state), composeTrack(state));
+});
+
+test('rapid cues share the rooms, announce only the last bar and disconnect on Stop', t => {
+  t.mock.timers.enable({ apis: ['setInterval', 'setTimeout'] });
+  const ctx = new FakeCtx();
+  const audio = ctx as unknown as BaseAudioContext;
+  const state = parseMusicState('style=botanica&seed=439730&bars=64');
+  const score = composeTrack(state);
+  const cue = (pos: number, last: LofiStation | null) => cueTrack(last, audio, audio.destination,
+    state.seed, trackSettings(state, pos, score), LOFI_MIX);
+  const station = cue(0, null);
+  const output = ctx.gains.find(g => g.outs.includes(ctx.destination))!;
+  const rooms = ctx.rooms;
+  assert.ok(rooms > 0);
+  const announced: LofiBar[] = [];
+  station.onBar = bar => { announced.push(bar); };
+  for (const pos of [7, 1, 5, 0, 3]) assert.equal(cue(pos, station), station);
+  assert.equal(ctx.rooms, rooms);
+  const later = score.slice();
+  later[7] = { ...later[7]! };
+  assert.equal(station.updateScore(later), true);
+  const audible = later.slice();
+  audible[3] = { ...audible[3]! };
+  assert.equal(station.updateScore(audible), false);
+  t.mock.timers.tick(150);
+  assert.deepEqual(announced, [score[3]]);
+  assert.equal(station.currentPos, 3);
+  assert.equal(station.recue(state.seed + 1, trackSettings(state, 0, score), LOFI_MIX), false);
+  cue(1, station);
+  station.stop();
+  station.stop();
+  ctx.oscs[0]!.onended?.();
+  t.mock.timers.tick(500);
+  assert.equal(output.outs.length, 0);
+  assert.equal(announced.length, 1);
+});
+
+test('sample banks evict by recency, stereo byte cost and count, separately per context', () => {
+  const bank = sampleBank(1, 2);
+  const audio = new FakeCtx() as unknown as BaseAudioContext;
+  const samples = bank(audio);
+  const small = audio.createBuffer(1, 65536, 4000);
+  const large = audio.createBuffer(2, 131072, 4000);
+  samples.set('a', small);
+  samples.set('b', small);
+  assert.equal(samples.get('a'), small);
+  samples.set('c', small);
+  assert.equal(samples.get('b'), undefined);
+  assert.equal(samples.get('a'), small);
+  samples.set('d', large);
+  assert.equal(samples.get('c'), undefined);
+  assert.equal(samples.get('a'), undefined);
+  samples.set('e', audio.createBuffer(2, 131073, 4000));
+  assert.equal(samples.get('e'), undefined);
+  assert.equal(samples.get('d'), large);
+  assert.equal(bank(new FakeCtx() as unknown as BaseAudioContext).get('d'), undefined);
+});
+
+test('a prepared string note plays identical samples and reuses the audio buffer', () => {
+  function strike(ctx: FakeCtx): AudioBuffer {
+    const audio = ctx as unknown as BaseAudioContext;
+    strings({ ctx: audio, rng: () => 0, noise: {} as AudioBuffer }, audio.destination, 0, 60, 0.65, 0.5);
+    return ctx.sources.at(-1)!.buffer as AudioBuffer;
+  }
+  const ctx = new FakeCtx();
+  const req = bowRequest(ctx.sampleRate, 60, 0.65, 0.5, 0);
+  const prepared = keepBow(ctx as unknown as BaseAudioContext, req, renderBow(req));
+  assert.equal(strike(ctx), prepared);
+  assert.deepEqual(strike(new FakeCtx()).getChannelData(0), prepared.getChannelData(0));
+});
+
+test('a cold jump waits for both takes, the last tap wins and Stop cancels the worker', t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'Worker');
+  const work: Array<() => void> = [];
+  let stopped = false;
+  class WorkerStub {
+    onmessage?: (event: { data: ReturnType<typeof renderBow> }) => void;
+    postMessage(request: ReturnType<typeof bowRequest>): void {
+      work.push(() => this.onmessage?.({ data: renderBow(request) }));
+    }
+    terminate(): void { stopped = true; }
+  }
+  Object.defineProperty(globalThis, 'Worker', { value: WorkerStub, configurable: true });
+  t.after(() => {
+    if (previous) Object.defineProperty(globalThis, 'Worker', previous);
+    else Reflect.deleteProperty(globalThis, 'Worker');
+  });
+  const audio = new FakeCtx() as unknown as BaseAudioContext;
+  const warm = new StringLookahead(audio);
+  const bar = composeTrack(parseMusicState('style=botanica&seed=439730'))[0]!;
+  const score: LofiBar[] = [60, 64, 68].map(midi => ({
+    ...bar, voices: { keys: 'strings' }, notes: [{ voice: 'keys', midi, beat: 0, vel: 0.8, dur: 1 }],
+  }));
+  const heard: number[] = [];
+  const tap = (pos: number) => warm.beforeCue(score, pos, 1, 1, () => { heard.push(pos); });
+  tap(0);
+  tap(1);
+  assert.equal(work.length, 1);
+  work.shift()!(); // The superseded note.
+  work.shift()!(); // First take at the destination.
+  assert.equal(heard.length, 0);
+  work.shift()!();
+  assert.deepEqual(heard, [1]);
+  tap(1);
+  assert.deepEqual(heard, [1, 1]);
+  tap(2);
+  warm.stop();
+  work.shift()!();
+  t.mock.timers.tick(5000);
+  assert.equal(stopped, true);
+  assert.deepEqual(heard, [1, 1]);
+
+  const stalled = new StringLookahead(audio);
+  stalled.beforeCue(score, 2, 1, 1, () => { heard.push(2); });
+  t.mock.timers.tick(5000);
+  work.shift()!();
+  assert.deepEqual(heard, [1, 1, 2]);
 });

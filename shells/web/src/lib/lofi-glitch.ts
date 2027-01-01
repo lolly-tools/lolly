@@ -217,7 +217,9 @@ export class BeatRepeat {
   private readonly loop: GainNode;
   private readonly wet: GainNode;
   private readonly delay: DelayNode;
+  private readonly from: AudioNode;
   constructor(ctx: BaseAudioContext, from: AudioNode, to: AudioNode) {
+    this.from = from;
     from.disconnect(to);
     this.gate = ctx.createGain();
     this.feed = ctx.createGain();
@@ -230,6 +232,17 @@ export class BeatRepeat {
     from.connect(this.feed).connect(this.delay);
     this.delay.connect(this.wet).connect(to);
     this.delay.connect(this.loop).connect(this.delay);
+  }
+
+  /** Unwire the feedback loop when a seek leaves a repeat behind. */
+  disconnect(): void {
+    this.from.disconnect(this.gate);
+    this.from.disconnect(this.feed);
+    this.gate.disconnect();
+    this.feed.disconnect();
+    this.wet.disconnect();
+    this.loop.disconnect();
+    this.delay.disconnect();
   }
 
   /** Loop the mix's last `slice` seconds from `t` for `seconds`. */

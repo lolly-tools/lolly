@@ -71,6 +71,8 @@ export interface VoiceKit {
   rng: () => number;
   /** A render worked out ahead of playing (render and play): spend more on quality than live playing can. */
   hq?: boolean;
+  /** Stop sustained samples and continuously running pedals when the lane retires. */
+  sustain?: (source: AudioScheduledSourceNode) => void;
 }
 
 export const EPS = 0.0001;

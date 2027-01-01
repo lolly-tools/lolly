@@ -307,8 +307,39 @@ function onDidge(bar: LofiBar, out: LofiBar): LofiBar {
  * ending as a song does, with its outro (see lofiTrack).
  */
 export function composeTrack(s: MusicState): LofiBar[] {
-  const shape = shapeBar(s);
-  return lofiTrack(s.seed, { mood: s.mood, style: fixedStyle(s), tag: s.tag, blend: s.blend }, s.bars).map(shape);
+  return lofiTrack(s.seed, composition(s), s.bars).map(shapeBar(s));
+}
+
+function composition(s: MusicState) {
+  return { mood: s.mood, style: fixedStyle(s), tag: s.tag, blend: s.blend };
+}
+
+/**
+ * One score per open editor. Keep the composer's bars separate from the performed
+ * ones. A section edit only reshapes that section. Snapshots of the inputs matter
+ * here because the editor changes its state in place.
+ */
+export function createScoreEditor(): (s: MusicState) => LofiBar[] {
+  let key = '';
+  let raw: LofiBar[] = [];
+  let shaped: LofiBar[] = [];
+  let sections = new Map<string, string>();
+  let arrangement = '';
+  return s => {
+    const options = composition(s);
+    const next = JSON.stringify([s.seed, options, s.bars]);
+    const shapeKey = JSON.stringify([s.bpm, s.transpose, s.quiet, s.birds, s.waves]);
+    const all = next !== key || shapeKey !== arrangement;
+    if (next !== key) raw = lofiTrack(s.seed, options, s.bars);
+    const choices = new Map(Object.entries(s.sections).map(([name, voices]) => [name, JSON.stringify(voices)]));
+    const shape = shapeBar(s);
+    shaped = raw.map((bar, i) => all || sections.get(bar.section) !== choices.get(bar.section)
+      ? shape(bar) : shaped[i]!);
+    sections = choices;
+    arrangement = shapeKey;
+    key = next;
+    return shaped;
+  };
 }
 
 /** Where each bar starts, in seconds, and the whole track's length. */
@@ -325,6 +356,7 @@ export function trackSeconds(s: MusicState): number {
 }
 
 /** The station settings that play a track exactly as the generator made it (a saved tune, a render). */
-export function trackSettings(s: MusicState, startBar = 0): LofiSettings {
-  return { mood: s.mood, blend: s.blend, drums: s.drums, texture: s.texture, style: fixedStyle(s), startBar, bars: s.bars, shape: shapeBar(s), kit: s.kit, tag: s.tag };
+export function trackSettings(s: MusicState, startBar = 0, score?: readonly LofiBar[]): LofiSettings {
+  return { mood: s.mood, blend: s.blend, drums: s.drums, texture: s.texture, style: fixedStyle(s), startBar, bars: s.bars,
+    ...(score ? { score } : { shape: shapeBar(s) }), kit: s.kit, tag: s.tag };
 }

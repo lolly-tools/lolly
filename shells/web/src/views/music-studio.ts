@@ -71,9 +71,10 @@ import {
   type LofiBar,
 } from '../../../../engine/src/lofi-compose.ts';
 import { foundRow, FOUND_PERCUSSION, type FoundKind } from '../../../../engine/src/lofi-percussive.ts';
-import { LofiStation, renderStation, type LofiMix } from '../lib/lofi-station.ts';
+import { cueTrack, LofiStation, renderStation, type LofiMix } from '../lib/lofi-station.ts';
 import { LOFI_KEYS_NAME, LOFI_LEAD_NAME, LOFI_BASS_NAME } from '../lib/lofi-names.ts';
 import { encodeWav, encodeM4a, pcmFromAudioBuffer } from '../lib/audio-encode.ts';
+import { replaceRouteUrl, settledWrite } from '../lib/url-state.ts';
 import { attachScrub } from '../lib/scrub.ts';
 import { isAppleMobile, isIosAppStoreShell, setPlaybackAudioSession } from '../lib/native-shell.ts';
 import { showTooltipToast } from '../lib/tooltips.ts';
@@ -82,7 +83,7 @@ import { prefersReducedMotion } from '../lib/a11y-prefs.ts';
 import { instrumentIcon, iconPath, musicIconNode, musicIconBody, strokeSvg } from '../lib/instrument-icons.ts';
 import { DIDGE_LEAD, readDidge } from '../../../../engine/src/lofi-straya.ts';
 import { TUNE_CREDIT } from '../../../../engine/src/tune-provenance.ts';
-import { MIX_KEYS, BPM_RANGE, TRANSPOSE_RANGE, FX_FAMILIES, TAG_CHOICES, linkLocksGenre, withGenreLock, parseMusicState, musicStateParams, trackSettings, composeTrack, barTimes, fxOn, toggleFx, type FxFamily, type MusicState, type SectionVoices } from '../lib/music-state.ts';
+import { MIX_KEYS, BPM_RANGE, TRANSPOSE_RANGE, FX_FAMILIES, TAG_CHOICES, linkLocksGenre, withGenreLock, parseMusicState, musicStateParams, trackSettings, composeTrack, createScoreEditor, barTimes, fxOn, toggleFx, type FxFamily, type MusicState, type SectionVoices } from '../lib/music-state.ts';
 import { LOFI_KITS, LOFI_KIT_NAME } from '../lib/lofi-drums.ts';
 import { shuffleMusic } from '../lib/music-shuffle.ts';
 import { pillSliderHtml, showPillSlider } from '../components/pill-slider.ts';
@@ -247,7 +248,7 @@ function playbackIndicator(q: <T extends Element>(selector: string) => T): (on: 
   let dismissSoundHint: (() => void) | undefined;
   return (on) => {
     playIcon.hidden = on; stopIcon.hidden = !on;
-    setPlaybackAudioSession(on);
+    if (playBtn.getAttribute('aria-pressed') !== String(on)) setPlaybackAudioSession(on);
     playBtn.setAttribute('aria-label', on ? t('Stop') : t('Play'));
     playBtn.setAttribute('aria-pressed', String(on));
     if (!on) {
@@ -291,7 +292,8 @@ export function mountMusicStudio(view: HTMLElement & { _cleanup?: () => void }, 
   let touched = false;
   /** Where the generator put an instrument in place of a blocked one (swapKey), taken back for the next new tune. */
   const swapped = new Set<string>();
-  let bars = composeTrack(state);
+  const score = createScoreEditor();
+  let bars = score(state);
   let times = barTimes(bars);
   let selected = 0;
   let pxPerBeat = 9;
@@ -907,24 +909,26 @@ export function mountMusicStudio(view: HTMLElement & { _cleanup?: () => void }, 
   let soundDisposed = false;
   /** Editing a use for the Sound room (lib/sound-edit-handoff.ts): the address keeps saying so, through a reload. */
   const soundEditing = isSoundEditLink(params) && !!readSoundEdit();
-  function writeLink(): void {
+  function writeLink(): boolean {
     const next = `#/music?${withGenreLock(musicStateParams(state), !shuffleGenres)}${projectSlot ? `&slot=${encodeURIComponent(projectSlot)}` : ''}${soundEditing ? `&${SOUND_EDIT_PARAM}` : ''}`;
-    if (location.hash !== next) history.replaceState(history.state, '', next);
+    return location.hash === next || replaceRouteUrl(next);
   }
-  function recompose(): void {
+  // A slider can generate hundreds of changes in one drag. The mix changes
+  // live, but the address only needs the last value (and WebKit limits writes).
+  const sliderLink = settledWrite(writeLink, 180);
+  function recompose(sectionEdit = false): void {
     soundProfile?.refresh();
     touched = true;
-    bars = composeTrack(state);
+    bars = score(state);
     paintVersion++;
     times = barTimes(bars);
     selected = Math.min(selected, bars.length - 1);
-    // A render under way is of the track as it was: let it go.
-    rendering++;
-    renderedBuffer = null; rendered = 0;
-    renderBtn.showRendered(false);
+    invalidateRender();
     paintStage();
     writeLink(); meta(); paintSummaries(); seekBar?.paintMap(); draw();
-    if (station || renderedSrc) play(Math.max(0, Math.min(playheadBar, bars.length - 1)));
+    if (renderedSrc || (station && !(sectionEdit && pendingBar === null && station.updateScore(bars)))) {
+      play(Math.max(0, Math.min(pendingBar ?? playheadBar, bars.length - 1)));
+    }
     browser?.refresh();
   }
 
@@ -933,6 +937,7 @@ export function mountMusicStudio(view: HTMLElement & { _cleanup?: () => void }, 
   let master: GainNode | null = null;
   let analyser: AnalyserNode | null = null;
   let station: LofiStation | null = null;
+  let pendingBar: number | null = null;
   let startedAt = 0;
   let startedBar = 0;
   let raf = 0;
@@ -962,18 +967,44 @@ export function mountMusicStudio(view: HTMLElement & { _cleanup?: () => void }, 
   }
   /** A rendered track playing (render and play), instead of the live station. */
   let renderedSrc: AudioBufferSourceNode | null = null;
+  let renderedGain: GainNode | null = null;
+  function releaseRendered(): void {
+    const src = renderedSrc;
+    const gain = renderedGain;
+    if (!src || !gain) return;
+    renderedSrc = null;
+    renderedGain = null;
+    const now = src.context.currentTime;
+    const disconnect = (): void => { src.disconnect(); gain.disconnect(); };
+    src.onended = disconnect;
+    gain.gain.cancelScheduledValues(now);
+    gain.gain.setTargetAtTime(0, now, 0.003);
+    src.stop(now + 0.02);
+    if (src.context.state !== 'running') disconnect();
+  }
   function stopPlayback(): void {
+    pendingBar = null;
     station?.stop(0.15);
     station = null;
-    if (renderedSrc) { renderedSrc.onended = null; try { renderedSrc.stop(); } catch { /* not started */ } }
-    renderedSrc = null;
+    releaseRendered();
     cancelAnimationFrame(raf);
     showPlaying(false);
+  }
+  // A phone call or another app can pause the audio clock without stopping
+  // the song. Keep the cue and let the next Play gesture resume that clock.
+  function audioStateChanged(): void {
+    if (ctx && (station || renderedSrc)) showPlaying(ctx.state === 'running');
+  }
+  function togglePlayback(): void {
+    if (!station && !renderedSrc) play(selected);
+    else if (ctx && ctx.state !== 'running') ensureAudio();
+    else stopPlayback();
   }
   /** The audio graph, made on first play: the master, and the analyser the visualisers read. */
   function ensureAudio(): AudioContext {
     if (!ctx) {
       ctx = new AudioContext();
+      ctx.addEventListener('statechange', audioStateChanged);
       master = ctx.createGain();
       analyser = ctx.createAnalyser();
       analyser.fftSize = 2048;
@@ -981,20 +1012,23 @@ export function mountMusicStudio(view: HTMLElement & { _cleanup?: () => void }, 
       master.connect(analyser);
       viz.audioReady();
     }
-    void ctx.resume();
+    if (ctx.state !== 'running') void ctx.resume().catch(() => say(t('Tap Play to resume audio.')));
     return ctx;
   }
   function play(fromBar: number): void {
     browser?.stopPreview();
     audition?.stop();
-    station?.stop(0.08);
-    if (renderedSrc) stopPlayback();
+    releaseRendered();
     const c = ensureAudio();
-    station = new LofiStation(c, master ?? c.destination, state.seed, trackSettings(state, fromBar), effectiveMix());
-    station.setVolume(1);
-    station.start();
-    follow(fromBar, 0.1);
-    rememberGenre();
+    const start = (): void => {
+      pendingBar = null;
+      station = cueTrack(station, c, master ?? c.destination, state.seed, trackSettings(state, fromBar, bars), effectiveMix());
+      follow(fromBar, station.startedAt);
+      rememberGenre();
+    };
+    if (!station) { start(); return; }
+    pendingBar = fromBar;
+    station.beforeCue(bars, fromBar, start);
   }
   /**
    * Play the rendered track from `fromBar`: render and play's second half. The live station stops; a change to the track goes back to live playing,
@@ -1003,25 +1037,46 @@ export function mountMusicStudio(view: HTMLElement & { _cleanup?: () => void }, 
   function playRendered(fromBar: number): void {
     if (!renderedBuffer) return;
     browser?.stopPreview();
-    stopPlayback();
+    audition?.stop();
+    pendingBar = null;
+    station?.stop(0.04);
+    station = null;
+    releaseRendered();
     const c = ensureAudio();
     const src = c.createBufferSource();
     src.buffer = renderedBuffer;
-    src.connect(master ?? c.destination);
-    src.start(c.currentTime + 0.05, times.starts[fromBar] ?? 0);
-    src.onended = () => { if (renderedSrc === src) { stopPlayback(); playheadBar = -1; paintStage(); meta(); draw(); } };
+    const gain = c.createGain();
+    src.connect(gain).connect(master ?? c.destination);
+    const at = c.currentTime + 0.01;
+    gain.gain.value = 0;
+    gain.gain.setTargetAtTime(1, at, 0.003);
+    renderedGain = gain;
+    src.start(at, times.starts[fromBar] ?? 0);
+    src.onended = () => {
+      src.disconnect(); gain.disconnect();
+      if (renderedSrc !== src) return;
+      renderedGain = null; renderedSrc = null;
+      stopPlayback(); playheadBar = -1; paintStage(); meta(); draw();
+    };
     renderedSrc = src;
-    follow(fromBar, 0.05);
+    follow(fromBar, at);
   }
-  /** Move the playhead with whatever is playing, from `fromBar`, starting `lead` seconds from now. */
-  function follow(fromBar: number, lead: number): void {
-    const c = ensureAudio();
-    startedAt = c.currentTime + lead;
+  /** Keep the display on the exact start time handed to the audio clock. */
+  function follow(fromBar: number, cue: number): void {
+    startedAt = cue;
+    playheadBar = fromBar;
+    playheadBeat = 0;
     startedBar = fromBar;
     showPlaying(true);
     cancelAnimationFrame(raf);
     const tick = (): void => {
       if (!ctx || (!station && !renderedSrc)) return;
+      if (pendingBar !== null) {
+        seekBar?.paint();
+        viz.frame();
+        raf = requestAnimationFrame(tick);
+        return;
+      }
       const at = times.starts[startedBar]! + Math.max(0, ctx.currentTime - startedAt);
       if (at >= times.total + 1.5) { stopPlayback(); playheadBar = -1; paintStage(); meta(); draw(); return; }
       let b = startedBar;
@@ -1047,7 +1102,8 @@ export function mountMusicStudio(view: HTMLElement & { _cleanup?: () => void }, 
     sections: sectionsNow,
     colour: (sec) => sectionColour.get(sec) ?? trackColour.fx,
     label: sectionLabel,
-    playing: () => (ctx && (station || renderedSrc) ? times.starts[startedBar]! + Math.max(0, ctx.currentTime - startedAt) : null),
+    playing: () => pendingBar !== null ? times.starts[pendingBar]! :
+      (ctx && (station || renderedSrc) ? times.starts[startedBar]! + Math.max(0, ctx.currentTime - startedAt) : null),
     selected: () => selected,
     seek: (bar) => {
       selected = bar;
@@ -1068,6 +1124,23 @@ export function mountMusicStudio(view: HTMLElement & { _cleanup?: () => void }, 
   // ── making the track ─────────────────────────────────────────────────────────
   let renderedBuffer: AudioBuffer | null = null;
   let rendering = 0;
+
+  function invalidateRender(): void {
+    rendering++;
+    renderedBuffer = null;
+    rendered = 0;
+    renderBtn.showRendered(false);
+  }
+
+  // A bounced mix includes the faders, texture and mute/solo state. Editing
+  // any of those must also retire the cached download and return to live audio.
+  function mixChanged(): void {
+    if (!renderedBuffer && !renderCard) return;
+    invalidateRender();
+    if (renderedSrc) play(Math.max(0, Math.min(playheadBar, bars.length - 1)));
+    else paintStage();
+  }
+
   /** Render the track, at full quality (a render can take longer than the track: it is not live). True if it finished. */
   async function render(onProgress?: (done: number) => void): Promise<boolean> {
     const job = ++rendering;
@@ -1210,7 +1283,7 @@ export function mountMusicStudio(view: HTMLElement & { _cleanup?: () => void }, 
     }
     // The composer's own choice still leaves out what the person blocked.
     const note = id === undefined ? avoid() : '';
-    recompose();
+    recompose(!!section && !!id && track !== 'drums');
     step(track === 'drums' ? t('Drum kit') : tRaw('{track} instrument', { track: partName(track) }));
     if (note) say(note);
   }
@@ -1220,12 +1293,12 @@ export function mountMusicStudio(view: HTMLElement & { _cleanup?: () => void }, 
     if (!v.snare) delete v.snare;
     if (!v.hats) delete v.hats;
     if (Object.keys(v).length) state.sections[section] = v; else delete state.sections[section];
-    recompose();
+    recompose(true);
     step(which === 'snare' ? t('Snare') : t('Cymbals'));
   }
   function setDrums(on: boolean): void {
     state.drums = on;
-    station?.setDrums(on); writeLink(); paintSummaries(); paintSilent(); draw();
+    station?.setDrums(on); mixChanged(); writeLink(); paintSummaries(); paintSilent(); draw();
     browser?.refresh();
     step(on ? t('Drums on') : t('Drums off'));
   }
@@ -1316,7 +1389,7 @@ export function mountMusicStudio(view: HTMLElement & { _cleanup?: () => void }, 
   const listen = <K extends keyof HTMLElementEventMap>(sel: string, type: K, fn: (e: HTMLElementEventMap[K], el: HTMLElement) => void): void => {
     for (const el of page.querySelectorAll<HTMLElement>(sel)) el.addEventListener(type, e => fn(e, el));
   };
-  listen('[data-play]', 'click', () => { if (station || renderedSrc) stopPlayback(); else play(selected); });
+  listen('[data-play]', 'click', togglePlayback);
 
   // ── undo and redo (views/music-studio/studio-history.ts) ─────────────────────
   // A step is the whole studio before and after a change: the settings, mute and solo,
@@ -1340,7 +1413,7 @@ export function mountMusicStudio(view: HTMLElement & { _cleanup?: () => void }, 
     if (tuneOf(state) !== before.tune) {
       recompose();
       if (state.mood !== before.mood || state.bars !== before.bars) fit();
-    } else { writeLink(); paintSummaries(); draw(); browser?.refresh(); }
+    } else { mixChanged(); writeLink(); paintSummaries(); draw(); browser?.refresh(); }
   }
   const studioHistory = createStudioHistory({ read: snapshot, write: applySnapshot });
   /** The studio changed: one step to undo, and the buttons' tips name the step. */
@@ -1525,7 +1598,7 @@ export function mountMusicStudio(view: HTMLElement & { _cleanup?: () => void }, 
     if (set.has(tr)) set.delete(tr); else set.add(tr);
     for (const el of page.querySelectorAll<HTMLElement>(`[data-${attr}="${tr}"]`)) el.setAttribute('aria-pressed', String(set.has(tr)));
     paintSilent();
-    station?.setMix(effectiveMix()); draw();
+    station?.setMix(effectiveMix()); mixChanged(); draw();
     step(attr === 'mute' ? tRaw('Mute: {track}', { track: partName(tr) }) : tRaw('Solo: {track}', { track: partName(tr) }));
   };
   listen('[data-mute]', 'click', (_e, el) => { const tr = TRACKS.find(x => x === el.dataset.mute); if (tr) toggle(muted, 'mute', tr); });
@@ -1578,7 +1651,8 @@ export function mountMusicStudio(view: HTMLElement & { _cleanup?: () => void }, 
     const mixKey = MIX_KEYS.find(k => k === id);
     if (mixKey && mixKey !== 'texture') { state.mix[mixKey] = v; station?.setMix(effectiveMix()); }
     if (id === 'texture') { state.texture = v; station?.setTexture(v); }
-    writeLink();
+    if (mixKey) mixChanged();
+    sliderLink.schedule();
   });
   // Brightness and drive change the tune's colour, so they recompose when let go.
   listen('[data-slider="bright"]', 'change', (_e, el) => { if (el instanceof HTMLInputElement) { state.bright = Number(el.value); recompose(); } });
@@ -1632,7 +1706,7 @@ export function mountMusicStudio(view: HTMLElement & { _cleanup?: () => void }, 
       // The ruler plays from the start of the section.
       let start = selected;
       while (start > 0 && bars[start - 1]!.section === bar.section) start--;
-      selected = start; play(start); return;
+      selected = start; if (renderedSrc) playRendered(start); else play(start); return;
     }
     if ((hit === 'lead' || hit === 'keys' || hit === 'bass' || hit === 'drums') && bar.section !== 'rest') {
       // The popup grows out of the point clicked, beside a narrow slice of the lane there.
@@ -1827,7 +1901,7 @@ export function mountMusicStudio(view: HTMLElement & { _cleanup?: () => void }, 
       return;
     }
     if (e.target instanceof Element && e.target.closest('input, select, textarea, button, summary, a[href], [role="slider"], [contenteditable]')) return;
-    if (e.key === ' ') { e.preventDefault(); if (station || renderedSrc) stopPlayback(); else play(selected); }
+    if (e.key === ' ') { e.preventDefault(); togglePlayback(); }
     else if (e.key === 'ArrowRight' && e.shiftKey) setSeed(state.seed + 1, 'seed-key');
     else if (e.key === 'ArrowLeft' && e.shiftKey) setSeed(state.seed - 1, 'seed-key');
   };
@@ -1840,13 +1914,13 @@ export function mountMusicStudio(view: HTMLElement & { _cleanup?: () => void }, 
   // slides, only the picture follows; letting go plays and links the seed it stopped on.
   const detachScrub = attachScrub(page, {
     selector: '[data-seed]', min: 0, max: 4294967295, unitPerPx: 1, touch: true,
-    onDrag: (_el, value) => { state.seed = Math.round(value); sizeSeed(); bars = composeTrack(state); paintVersion++; times = barTimes(bars); meta(); draw(); },
+    onDrag: (_el, value) => { state.seed = Math.round(value); sizeSeed(); bars = score(state); paintVersion++; times = barTimes(bars); meta(); draw(); },
     onCommit: (el) => setSeed(Math.floor(Number(el.value) || 0)),
   });
   // The tempo slides too: a beat a minute for every few pixels, the length following as it goes.
   const detachTempoScrub = attachScrub(page, {
     selector: '[data-bpm]', min: BPM_RANGE[0], max: BPM_RANGE[1], unitPerPx: 0.25, touch: true,
-    onDrag: (_el, value) => { state.bpm = Math.round(value); bars = composeTrack(state); paintVersion++; times = barTimes(bars); meta(); draw(); },
+    onDrag: (_el, value) => { state.bpm = Math.round(value); bars = score(state); paintVersion++; times = barTimes(bars); meta(); draw(); },
     onCommit: (el) => setBpm(Number(el.value)),
   });
 
@@ -1880,6 +1954,7 @@ export function mountMusicStudio(view: HTMLElement & { _cleanup?: () => void }, 
     }).catch(() => { if (!soundDisposed) { soundProfile?.failed(); say(t('This project could not be opened.')); } });
   }
   view._cleanup = () => {
+    sliderLink.cancel();
     soundDisposed = true; soundProfile?.teardown();
     renderBtn.reset(); saveAct.reset();
     renderBtn.close();
@@ -1903,6 +1978,7 @@ export function mountMusicStudio(view: HTMLElement & { _cleanup?: () => void }, 
     window.removeEventListener('pointerup', endHold);
     window.removeEventListener('pointercancel', endHold);
     window.removeEventListener('resize', onResize);
+    ctx?.removeEventListener('statechange', audioStateChanged);
     void ctx?.close();
   };
 }
