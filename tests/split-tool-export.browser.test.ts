@@ -47,3 +47,42 @@ test('an unfolded tool can export with a saved floating panel position', { skip:
     await closeBrowser();
   }
 });
+
+test('swapping panes leaves the system column clear on both tools and Design', { skip: !origin, timeout: 120_000 }, async () => {
+  const browser = await getBrowser();
+  try {
+    const page = await browser.newPage({ viewport: { width: 951, height: 669 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
+    await page.addInitScript(() => {
+      localStorage.setItem('lolly-personalize-dismissed', '1');
+      localStorage.setItem('lolly-privacy-ack', '1');
+      document.addEventListener('DOMContentLoaded', () => document.documentElement.style.setProperty('--safe-right-fb', '84px'));
+    });
+    const swap = page.locator('.split-swap:visible').first();
+    const edges = (selector: string) => page.locator(selector).evaluate(el => {
+      const { left, right } = el.getBoundingClientRect();
+      return [Math.round(left), Math.round(right)];
+    });
+    await page.goto(`${origin}/t/quote-card?template=blank`);
+    await swap.tap();
+    await page.waitForSelector('html[data-hand="left"] .sidebar');
+    const [, hinge] = await edges('.split-divider');
+    assert.deepEqual(await edges('.sidebar'), [hinge, 867]);
+    await page.getByRole('button', { name: 'Export options' }).tap();
+    await page.waitForSelector('.export-popup:visible');
+    assert.deepEqual(await edges('.export-popup'), [hinge, 867]);
+
+    await page.goto(`${origin}/t/design?template=blank`);
+    await page.waitForSelector('html[data-hand="left"] .edge-dock');
+    await page.waitForSelector('.design-topbar:visible');
+    const [left, right] = await edges('.split-divider');
+    assert.deepEqual(await edges('.edge-dock'), [right, 867]);
+    assert.deepEqual(await edges('.design-topbar'), [0, left]);
+    await swap.tap();
+    await page.waitForSelector('html:not([data-hand="left"]) .edge-dock');
+    const [start, end] = await edges('.split-divider');
+    assert.deepEqual(await edges('.edge-dock'), [0, start]);
+    assert.deepEqual(await edges('.design-topbar'), [end, 867]);
+  } finally {
+    await closeBrowser();
+  }
+});
