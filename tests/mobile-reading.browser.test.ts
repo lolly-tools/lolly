@@ -208,6 +208,13 @@ test('hold explains Fit, dragging Export moves the quick bar and close stays rea
   const originalY = (await bar.boundingBox())!.y;
   const start = await press(bar.locator('[data-ctx-action="piece-export"]'));
   for (const dy of [18, 45, 90, 135]) await finger('touchMove', { x: start.x, y: start.y - dy });
+  // Stop the finger before lifting, as in design-phone-panels.browser.test.ts.
+  // Linux Chromium treats a moving release as a fling and consumes the next
+  // tap to stop it, even over touch-action: none.
+  for (let i = 0; i < 4; i++) {
+    await new Promise(resolve => setTimeout(resolve, 40));
+    await finger('touchMove', { x: start.x, y: start.y - 135 });
+  }
   await finger('touchEnd');
   await page.locator('.ctx-bar.is-dragging').waitFor({ state: 'detached' });
   assert.ok((await bar.boundingBox())!.y < originalY - 80);
