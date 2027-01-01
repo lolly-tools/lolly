@@ -332,8 +332,8 @@
 }
 
 /* The docked sidebar reaches the top of the screen, so where the system holds a status
-   bar there (an iPad) its first row starts below that. The phone sheet is placed below
-   the inset as a whole and keeps the plain padding. */
+   bar there (an iPad) its first row starts below that. The phone sheet carries
+   this padding on the panel so the measured header stays the same height. */
 @media (min-width: 641px) {
   .sidebar-header { padding-top: calc(8px + var(--safe-top)); }
 }
@@ -4065,9 +4065,7 @@ html[data-a11y-text="large"] .input-section--dense .input-section-body {
        hasn't landed (first paint, or setupMobileSheet not yet run) and at 1.2× that
        is shorter than the header it is meant to clear - the peek sheet would crop
        its own title row and the preview would start underneath it. Leads with
-       --safe-top (0px on an unnotched device) since the sheet itself now starts
-       that far down (see .sidebar's `top` below) - without it the preview would
-       start under the peek bar's true bottom edge instead of clear of it. */
+       --safe-top because the measured header starts below the status area. */
     --preview-top: calc(var(--safe-top, 0px) + var(--peek-h, calc(56px * var(--a11y-fs))) + 0dvh);
     /* The two open stops and the settle, named once. Design's phone panel
        (views/design-phone-panel.ts, parts/design-inspector.css) is the same sheet on the
@@ -4106,20 +4104,21 @@ html[data-a11y-text="large"] .input-section--dense .input-section-body {
   /* Controls panel - anchored at the top, grip on its bottom edge. The --vv-*
      offsets (set by the VisualViewport shim in main.js) keep it pinned to the
      VISIBLE area while the page is pinch-zoomed; they're 0px when not zoomed.
-     --safe-top clears the notch/status-bar inset on top of that (0px on a
-     device with no inset, so this is a no-op there). */
+     Paint right to the top. Only the controls clear the status area.
+     --sheet-h and the grip still measure from the start of the controls. */
   .sidebar {
     position: fixed;
-    top: calc(var(--vv-top, 0px) + var(--safe-top, 0px));
+    top: var(--vv-top, 0px);
     left: var(--sheet-left); right: var(--sheet-right);
     width: auto !important; /* override the desktop inline width */
-    height: var(--sheet-h);
-    max-height: 92dvh;
+    padding-top: var(--safe-top, 0px);
+    height: calc(var(--sheet-h) + var(--safe-top, 0px));
+    max-height: calc(92dvh + var(--safe-top, 0px));
     display: flex;
     flex-direction: column;
-    /* A full hairline, never the bottom edge alone: a one-sided border would
-       taper away round the rounded bottom corners. */
+    /* Follow both bottom corners. The top meets the edge of the display. */
     border: 1px solid hsl(var(--border));
+    border-top-color: transparent;
     border-radius: 0 0 var(--ui-radius-panel) var(--ui-radius-panel);
     box-shadow: var(--shadow-3);
     transition: height var(--sheet-settle); /* confident, decelerating settle */

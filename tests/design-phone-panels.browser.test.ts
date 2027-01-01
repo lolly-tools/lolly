@@ -97,7 +97,7 @@ const gripHits = (page: Page) => page.evaluate(() => {
  * a second only stops that fling and never becomes a click (a plain page does the same).
  * The panel snaps by where it is let go, not by speed, so the pause changes no stop.
  */
-async function touchDrag(cdp: CDPSession, x: number, from: number, to: number, steps = 10): Promise<void> {
+async function touchDrag(cdp: CDPSession, x: number, from: number, to: number, steps = 10, beforeRelease?: () => Promise<void>): Promise<void> {
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: from, id: 1 }] });
   for (let i = 1; i <= steps; i++) {
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: from + (to - from) * (i / steps), id: 1 }] });
@@ -106,6 +106,7 @@ async function touchDrag(cdp: CDPSession, x: number, from: number, to: number, s
     await new Promise(resolve => setTimeout(resolve, 40));
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: to, id: 1 }] });
   }
+  await beforeRelease?.();
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 }
 
@@ -511,6 +512,28 @@ test('phone panels and their handles leave the canvas visible beside either stat
     };
     await gotoSettled(page, `${origin}/t/quote-card?template=blank`);
     await check('.sidebar', '#sheet-grip');
+    const bottom = async () => page.locator('.sidebar').evaluate(el => el.getBoundingClientRect().bottom);
+    for (const [top, side] of [[54, 0], [20, 85]] as const) {
+      const edges = await page.evaluate(({ top, side }) => {
+        const root = document.documentElement;
+        root.style.setProperty('--safe-top-fb', top + 'px');
+        root.style.setProperty('--safe-right-fb', side + 'px');
+        const sheet = document.querySelector('.sidebar')!.getBoundingClientRect();
+        const header = document.querySelector('.sidebar-header')!.getBoundingClientRect();
+        return { y: sheet.top, right: innerWidth - sheet.right, padding: header.top - top };
+      }, { top, side });
+      assert.equal(edges.y, 0, 'the panel fills the status area');
+      assert.equal(edges.right, side);
+      assert.ok(edges.padding >= 0 && edges.padding <= 1, 'the header clears the inset once');
+    }
+    // Start a real drag. Counting the top padding twice makes the divider jump.
+    const cdp = await context.newCDPSession(page);
+    await page.waitForFunction(() => ['.sidebar', '#sheet-grip'].every(s => document.querySelector(s)!.getAnimations().length === 0));
+    const y = await bottom();
+    assert.equal(await page.evaluate(y => document.elementFromPoint(115, y)?.id, y), 'sheet-grip');
+    await touchDrag(cdp, 115, y, y + 40, 10, async () => {
+      assert.ok(Math.abs(await bottom() - y - 40) < 1, 'the divider follows the finger');
+    });
     const backdrop = await page.locator('.tool-layout').evaluate(el => getComputedStyle(el).backgroundImage);
     assert.match(backdrop, /repeating-conic-gradient/, 'one checkerboard continues behind the header');
     await page.locator('.render-pill-get').tap();
