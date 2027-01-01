@@ -198,10 +198,12 @@
   "fauna-mascots": {
    "version": "1.4.0",
    "light": {
-    "file": "/catalog/previews/covers/fauna-mascots.light.svg"
+    "templateId": "koality",
+    "file": "/catalog/previews/covers/fauna-mascots.light.webp"
    },
    "dark": {
-    "file": "/catalog/previews/covers/fauna-mascots.dark.svg"
+    "templateId": "koality",
+    "file": "/catalog/previews/covers/fauna-mascots.dark.webp"
    }
   },
   "filter": {
@@ -219,11 +221,11 @@
    "version": "1.2.0",
    "light": {
     "templateId": "brand-starter",
-    "file": "/catalog/previews/covers/finish-preview.light.svg"
+    "file": "/catalog/previews/covers/finish-preview.light.webp"
    },
    "dark": {
     "templateId": "brand-starter",
-    "file": "/catalog/previews/covers/finish-preview.dark.svg"
+    "file": "/catalog/previews/covers/finish-preview.dark.webp"
    }
   },
   "flythrough": {
@@ -351,11 +353,11 @@
    "version": "1.4.0",
    "light": {
     "templateId": "speaker",
-    "file": "/catalog/previews/covers/quote-card.light.webp"
+    "file": "/catalog/previews/covers/quote-card.light.svg"
    },
    "dark": {
     "templateId": "speaker",
-    "file": "/catalog/previews/covers/quote-card.dark.webp"
+    "file": "/catalog/previews/covers/quote-card.dark.svg"
    }
   },
   "record": {

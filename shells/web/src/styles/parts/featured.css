@@ -133,7 +133,7 @@ html[data-ui-depth="flat"] .ftile-img { filter: none; }
 /* Wider, the strip opens the gallery under the floating navigation, so its covers
    start below the bar while the band itself runs behind the bar. */
 @media (min-width: 641px) and (min-height: 501px) {
-  .gallery.has-featured > .featured { --featured-top-space: calc(var(--chrome-top) + var(--chrome-h)); }
+  .gallery.has-featured > .featured-mount > .featured { --featured-top-space: calc(var(--chrome-top) + var(--chrome-h)); }
 }
 
 .ftile {
@@ -354,9 +354,9 @@ html[data-ui-depth="flat"] .ftile-img { filter: none; }
 }
 .featured--coverflow .ftile--icon .ftile-iconname { font-size: calc(clamp(14px, 1.7vw, 19px) * var(--a11y-fs)); }
 
-/* Ken Burns - a still tile still breathes. Scales from the base so the object stays
-   planted on its floor shadow. Gentle; restarts on each cross-fade. Motion only. */
-.featured:not(.featured--static) .ftile-img.is-active {
+/* Keep the filmstrip's gentle zoom. Cover Flow already moves in perspective
+   and the extra scale blurs small type on its centred preview. */
+.featured:not(.featured--static, .featured--coverflow) .ftile-img.is-active {
   transform-origin: center bottom;
   animation: ftile-kenburns 12s ease-in-out infinite alternate;
 }
@@ -698,14 +698,8 @@ html[data-a11y-motion="reduce"] .featured--coverflow .featured-go { transition: 
   }
 }
 
-/* Desktop, while the fan moves (.is-moving, set by featured-row.ts from the first
-   frame of a drag, glide or trackpad follow until it rests): the same per-frame paint
-   the phone block above removes for good, removed here only for the motion. Every
-   cover is re-posed each frame, so the frost (backdrop-filter), the soft shadows, the
-   art's drop-shadow and the Ken Burns scale under it would be re-rasterised every
-   frame; the Open button's blur re-samples the covers sliding beneath it. The
-   brightness dimming stays, as it does on phones: it carries the depth. Everything
-   returns as the fan rests, and the Ken Burns carries on from the frame it held. */
+/* On desktop, suspend the frost and shadows while the fan moves so they
+   need no per-frame repaint. Dimming still gives the side covers depth. */
 .featured--coverflow.is-moving .ftile {
   -webkit-backdrop-filter: none;
           backdrop-filter: none;
@@ -714,7 +708,6 @@ html[data-a11y-motion="reduce"] .featured--coverflow .featured-go { transition: 
 .featured--coverflow.is-moving .ftile.is-centred .ftile-link { box-shadow: none; }
 /* .ftile-link .ftile-img ties the hover lift's specificity and comes later, so it wins. */
 .featured--coverflow.is-moving .ftile-link .ftile-img { filter: none; }
-.featured--coverflow.is-moving .ftile-img.is-active { animation-play-state: paused; }
 .featured--coverflow.is-moving .featured-go {
   -webkit-backdrop-filter: none;
           backdrop-filter: none;

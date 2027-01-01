@@ -1654,8 +1654,8 @@ function wireDocumentAgents(tview: ToolViewCtx, ports: DocumentAgentsPorts): {
           // Picking a Lolly link / saved session for a box image opens its inputs
           // first (configure → insert), same as the sidebar asset slots. The picker
           // passes mode 'edit' when re-opening the box's current Lolly render.
-          editTool: (toolUrl: string, mode = 'insert') =>
-            openEmbedEditor(tview.host, { editUrl: toolUrl, slotLabel: t('image'), mode }),
+          editTool: (toolUrl: string, mode = 'insert', rebake = false) =>
+            openEmbedEditor(tview.host, { editUrl: toolUrl, slotLabel: t('image'), mode, rebake }),
           // The editor is chromeless (no sidebar header), so the free-canvas rail
           // hosts a pair of visible undo/redo buttons. Since plan 179 M1 the design
           // top bar hosts a second pair, so `registerHistory` fans the single-slot

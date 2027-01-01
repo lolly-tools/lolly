@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2027-01-01T02:43:43.949Z",
+  "generatedAt": "2027-01-01T22:40:48.361Z",
   "tools": [
     {
       "id": "3d-studio",
@@ -3828,16 +3828,16 @@
       "templates": [
         {
           "id": "brand-starter",
-          "name": "Launch poster",
+          "name": "Wild Beats",
           "category": "Posters",
-          "description": "A headline across the whole sheet with a large photograph above.",
+          "description": "A live music poster with an editable headline and a dancing quokka.",
           "galleryCover": true
         },
         {
           "id": "carousel",
-          "name": "Carousel",
+          "name": "Iced tea for two",
           "category": "Social",
-          "description": "Three portrait cards with one picture that runs across them."
+          "description": "A three-card recipe with a spotted quoll as your guide."
         },
         {
           "id": "event-kit",
@@ -5252,9 +5252,9 @@
         },
         {
           "id": "colour-scanlines",
-          "name": "Colour scanlines",
+          "name": "Tako TV",
           "category": "Screen",
-          "description": "Fine lines that keep the colours of the picture.",
+          "description": "A close-up of Tako in colour scanlines.",
           "galleryCover": true
         },
         {
@@ -15592,7 +15592,30 @@
             }
           }
         ]
-      }
+      },
+      "templates": [
+        {
+          "id": "afternoon-tea",
+          "name": "Quoll tea",
+          "category": "Characters"
+        },
+        {
+          "id": "bin-day",
+          "name": "Bin day",
+          "category": "Characters"
+        },
+        {
+          "id": "hello",
+          "name": "Hello there",
+          "category": "Characters"
+        },
+        {
+          "id": "koality",
+          "name": "Koality time",
+          "category": "Characters",
+          "galleryCover": true
+        }
+      ]
     },
     {
       "id": "deck-builder",

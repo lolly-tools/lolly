@@ -1,0 +1,22 @@
+{
+  "id": "brand-starter",
+  "name": "Colour halftone",
+  "category": "Print",
+  "description": "Halftone dots that keep the colours of the picture.",
+  "values": {
+    "effect": "halftone",
+    "ht_shape": "circle",
+    "ht_colorSource": "image",
+    "ht_gridSize": 14,
+    "ht_dotScale": 1,
+    "ht_fit": "cover",
+    "ht_transparentBg": false,
+    "ht_bgColor": "{color.semantic.text}",
+    "width": 1200,
+    "height": 1450,
+    "image": {
+      "id": "https://lolly.tools/tool/fauna-mascots.svg?animal=cat&pose=proud&wear=bow-tie&expression=happy&framing=portrait&backdropStyle=tint"
+    },
+    "ht_invert": true
+  }
+}

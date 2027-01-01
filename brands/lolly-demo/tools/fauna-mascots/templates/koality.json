@@ -1,0 +1,19 @@
+{
+  "id": "koality",
+  "category": "Characters",
+  "values": {
+    "animal": "koala",
+    "pose": "waving",
+    "wear": "cap",
+    "prop": "lollipop",
+    "accent": "stars",
+    "expression": "happy",
+    "backdropStyle": "transparent",
+    "medium": "clay",
+    "light": "studio",
+    "orbit": 18,
+    "elevation": 4
+  },
+  "name": "Koality time",
+  "galleryCover": true
+}

@@ -39,6 +39,7 @@
  * filename collision, recursing one level into subdirs (i18n/, assets/), with the
  * `extends` marker stripped from the manifest so consumers see a plain tool. A
  * declared overlay whose base is missing is an error, never a silent partial tool.
+ * A marker with only id and extends inherits the base manifest byte for byte.
  *
  * Two caveats a consumer has to know:
  *
@@ -624,9 +625,14 @@ function topLevelExtendsKeyOffset(raw: string): number {
  *  with no trailing comma), the stringify-equality guard rejects the strip and
  *  we fall back to a canonical re-serialise - still correct JSON, just
  *  reformatted. */
-function stripExtendsField(raw: string): string {
+function overlayManifest(raw: string, id: string, base: string): string {
   const manifest = JSON.parse(raw) as Record<string, unknown>;
   if (!('extends' in manifest)) return raw;
+  // A pack can supply just the starting templates. Keep the original manifest
+  // and its input contract in sync with the hooks without copying either.
+  if (manifest.extends === BASE_PACK && manifest.id === id && Object.keys(manifest).length === 2) {
+    return readFileSync(join(base, 'tool.json'), 'utf8');
+  }
   delete manifest.extends;
   const keyAt = topLevelExtendsKeyOffset(raw);
   if (keyAt !== -1) {
@@ -654,7 +660,7 @@ function stripExtendsField(raw: string): string {
 export function readToolManifestText(id: string, r?: ContentRoots): string {
   const { dir, base } = entry(id, r);
   const raw = readFileSync(join(dir, 'tool.json'), 'utf8');
-  return base ? stripExtendsField(raw) : raw;
+  return base ? overlayManifest(raw, id, base) : raw;
 }
 
 /** The tool's manifest with the `extends` marker stripped, as consumers see it today. */

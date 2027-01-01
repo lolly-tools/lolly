@@ -1,0 +1,22 @@
+{
+  "id": "bin-day",
+  "category": "Characters",
+  "values": {
+    "animal": "ibis",
+    "pose": "proud",
+    "wear": "cap",
+    "expression": "cheeky",
+    "backdropStyle": "tint",
+    "framing": "portrait",
+    "medium": "clay",
+    "light": "soft",
+    "orbit": 30,
+    "elevation": 4,
+    "figure": {
+      "scale": 1.09,
+      "x": 0,
+      "y": -7
+    }
+  },
+  "name": "Bin day"
+}

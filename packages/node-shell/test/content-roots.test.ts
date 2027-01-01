@@ -11,8 +11,7 @@
  * is not coverage, and the contracts they pinned are the ones the fixture cases below
  * state directly.
  *
- * Overlay composition has no live example in the mounted profiles (lolly-start
- * carries no brand tools, and brands/suse is private), so the extends rules get a
+ * Lolly Demo supplies starting templates. The full overlay rules also get a
  * purpose-built fixture tree: union, overlay-wins, one level of recursion, the
  * byte-preserving `extends` strip, and the fail-closed missing-base error.
  */
@@ -178,6 +177,30 @@ test('materialized content roots expose each logical tool once beside its physic
     assert.equal(toolFile('alpha', 'template.html', roots), join(target, 'tools/alpha/template.html'));
   } finally {
     rmSync(source, { recursive: true, force: true }); rmSync(target, { recursive: true, force: true });
+  }
+});
+
+test('a marker-only overlay follows the base manifest and ships its own templates', async () => {
+  const root = fixtureRoot();
+  const dest = mkdtempSync(join(tmpdir(), 'lolly-templates-'));
+  try {
+    const roots = contentRoots({ root, profile: 'brand-x' });
+    const base = join(root, 'community/beta');
+    const overlay = join(root, 'brands/x/tools/beta');
+    write(join(overlay, 'tool.json'), '{"id":"beta","extends":"community"}\n');
+    write(join(base, 'templates/one.json'), '{"name":"Original"}\n');
+    write(join(overlay, 'templates/one.json'), '{"name":"Local"}\n');
+    assert.equal(await readToolText('beta/templates/one.json', roots), '{"name":"Local"}\n');
+    const original = readFileSync(join(base, 'tool.json'), 'utf8');
+    assert.equal(await readToolText('beta/tool.json', roots), original);
+    const updated = '{"id": "beta", "version": "2.1.0"}\n';
+    write(join(base, 'tool.json'), updated);
+    materializeInto(dest, roots);
+    assert.equal(readFileSync(join(dest, 'tools/beta/tool.json'), 'utf8'), updated);
+    assert.equal(readFileSync(join(dest, 'tools/beta/templates/one.json'), 'utf8'), '{"name":"Local"}\n');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+    rmSync(dest, { recursive: true, force: true });
   }
 });
 

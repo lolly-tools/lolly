@@ -126,6 +126,7 @@ test('the frame loop runs only while the fan moves, and the performance toggle f
   f.settle();
   assert.equal(f.frames.size, 0, 'and it stops again at rest');
   assert.ok(!section.classList.contains('is-moving'));
+  assert.equal(f.mount.querySelector<HTMLElement>('.ftile.is-centred')?.style.transform, 'translateZ(0px)');
   f.viewport.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
   setFlagMirror('perf-ui', true); applyPerfUi(true);
   f.frame();
@@ -692,7 +693,7 @@ test('a moving desktop fan drops its blurs, shadows and filters until it rests',
     /\.featured--coverflow\.is-moving \.ftile \{[^}]*backdrop-filter: none/,
     /\.featured--coverflow\.is-moving \.ftile-link,\s*\.featured--coverflow\.is-moving \.ftile\.is-centred \.ftile-link \{ box-shadow: none; \}/,
     /\.featured--coverflow\.is-moving \.ftile-link \.ftile-img \{ filter: none; \}/,
-    /\.featured--coverflow\.is-moving \.ftile-img\.is-active \{ animation-play-state: paused; \}/,
+    /\.featured:not\(\.featured--static, \.featured--coverflow\) \.ftile-img\.is-active \{[^}]*animation: ftile-kenburns/,
     /\.featured--coverflow\.is-moving \.featured-go \{[^}]*backdrop-filter: none/,
   ]) assert.match(css, rule);
 });
