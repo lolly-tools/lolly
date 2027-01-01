@@ -381,7 +381,10 @@ html[data-layout="split"] .fc-insp-scroll { container: insp / inline-size; }
 .fc-insp.is-compact-sheet {
   background: var(--ui-color-surface-raised);
   position: fixed;
-  left: var(--sheet-left); right: var(--sheet-right); width: auto;
+  /* Rotation moves this column out of the phone panel and into the stage.
+     Size against the viewport even while the stage has its own containing block. */
+  left: var(--sheet-left); right: var(--sheet-right);
+  width: calc(100vw - var(--sheet-left) - var(--sheet-right));
   z-index: 80;
   border: 0;
   border-radius: var(--ui-radius-panel) var(--ui-radius-panel) 0 0;
