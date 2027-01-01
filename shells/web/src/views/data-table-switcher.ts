@@ -15,6 +15,7 @@ import { announce } from '../a11y.ts';
 import { t } from '../i18n.ts';
 import { closeButton, closeButtonHtml } from '../lib/close-button.ts';
 import { popOut, type FloatPanel } from '../lib/float-panel.ts';
+import { iconNode } from '../lib/icon-node.ts';
 import { icon } from '../lib/icons.ts';
 import { htmlTableToTsv, installTablePaste } from '../lib/table-paste.ts';
 import {
@@ -519,7 +520,12 @@ export function wireDataTableSwitchers(opts: WireDataTableOpts): void {
       const close = panel.root.querySelector<HTMLButtonElement>('[data-floatp-close]');
       if (close) {
         close.setAttribute('aria-label', t('Close table'));
-        close.innerHTML = icon('close', { size: 18 });
+        const glyph = iconNode('close', close.ownerDocument);
+        if (glyph) {
+          glyph.setAttribute('width', '18');
+          glyph.setAttribute('height', '18');
+          close.replaceChildren(glyph);
+        }
       }
       expand?.setAttribute('aria-expanded', 'true');
       if (!geom) close?.focus({ preventScroll: true });

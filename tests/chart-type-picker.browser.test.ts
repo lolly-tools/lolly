@@ -71,6 +71,8 @@ test('phone table keeps edits, dismissal and row controls above the keyboard', {
     await expand.tap();
     const panel = page.locator('.dts-panel');
     await panel.waitFor();
+    const close = panel.getByRole('button', { name: 'Close table', exact: true });
+    assert.ok(await close.locator('svg').isVisible());
     await cell(1, 2).fill('27');
     for (const side of ['bottom', 'left', 'right']) {
       await page.setViewportSize(side === 'bottom' ? { width: 375, height: 812 } : { width: 466, height: 678 });
@@ -97,7 +99,7 @@ test('phone table keeps edits, dismissal and row controls above the keyboard', {
     await panel.locator('[data-dts-remove]').tap();
     await panel.locator('[data-dts-del-row="5"]').tap();
     await page.evaluate(() => document.documentElement.style.removeProperty('--vv-bottom'));
-    await panel.locator('[data-floatp-close]').tap();
+    await close.tap();
     await page.locator('[data-dts-mode="text"]').tap();
     const raw = await page.locator('.dts-textarea').inputValue();
     assert.match(raw, /Q2,49,27,18/);
