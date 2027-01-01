@@ -490,7 +490,7 @@ test('the phone sheets keep their controls beside the bar on each side', () => {
     ['styles/parts/tool.css', 'sidebar'], ['styles/parts/tool.css', 'sheet-grip'],
     ['styles/parts/tool.css', 'export-popup'], ['styles/parts/design-inspector.css', 'design-phone-panel'],
     ['styles/parts/design-inspector.css', 'dpp-sheet-grip'],
-  ]) {
+  ] as const) {
     assert.match(phoneDecls(file, cls, /^left$/), SHEET_LEFT, cls);
     assert.match(phoneDecls(file, cls, /^right$/), SHEET_RIGHT, cls);
     assert.doesNotMatch(phoneDecls(file, cls, /^padding/), /--safe-(?:left|right)/, cls);
@@ -502,7 +502,7 @@ test('the phone sheets keep their controls beside the bar on each side', () => {
     ['styles/template-chooser.css', 'tmpl-chooser-panel'],
     ['styles/picker.css', 'asset-picker-panel'],
     ['views/history.css', 'app-history-window'],
-  ]) {
+  ] as const) {
     const placement = phoneDecls(file, cls, /^(?:left|right|inset)$/);
     assert.match(placement, SAFE_LEFT, cls);
     assert.match(placement, SAFE_RIGHT, cls);
