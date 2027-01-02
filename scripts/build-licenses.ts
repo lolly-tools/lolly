@@ -961,7 +961,17 @@ const MANIFEST: {
       copyright: '© OpenStreetMap contributors',
       files: 'tools/street-map/lib/starters/*.bin.gz (12 cities)',
       text: OSM_ODBL_TEXT,
-      note: 'Road and water geometry fetched from the public Overpass API by scripts/build-street-clips.ts and clipped around each city centre. The extract date and the Overpass data timestamp were not recorded. The geometry is as it was first committed on 2026-06-22, the day the script was written; on 2026-12-26 it was packed onto a grid of about 0.3 m and cut from 53 cities to 12. Other places are not redistributed: the tool downloads them from OpenFreeMap when someone views them and draws the credit in the map.',
+      note: 'Road and water geometry fetched from the public Overpass API by scripts/build-street-clips.ts and clipped around each city centre. The extract date and the Overpass data timestamp were not recorded. The geometry was first committed on 2026-06-22. On 2026-12-26 the pack moved to a grid of about 0.3 m and went from 53 cities to 12.',
+      where: 'web',
+    },
+    {
+      name: 'Noosa coast vector map (Street Map)',
+      version: 'OpenFreeMap 20261227_080001_pt',
+      spdx: 'ODbL-1.0',
+      copyright: 'OpenFreeMap © OpenMapTiles © OpenStreetMap contributors',
+      files: 'tools/street-map/lib/regions/noosa.bin.gz',
+      text: OSM_ODBL_TEXT,
+      note: 'Vector geometry from https://openfreemap.org using the OpenMapTiles schema (https://openmaptiles.org). Packed by scripts/build-street-clips.ts --region=noosa at zoom 13, columns 7576 to 7582, rows 4715 to 4721.',
       where: 'web',
     },
     {

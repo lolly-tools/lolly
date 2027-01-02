@@ -93,8 +93,8 @@ function cfgOf(rt: { getHydratedString(s: string): unknown }): Record<string, an
   return JSON.parse(decodeURIComponent(String(rt.getHydratedString('{{_cfg}}'))));
 }
 
-test('version bumped to 0.8.0 with progressive disclosure hints', { skip: SKIP }, () => {
-  assert.equal(tool.manifest.version, '0.8.0');
+test('version 0.8.1 keeps the progressive disclosure hints', { skip: SKIP }, () => {
+  assert.equal(tool.manifest.version, '0.8.1');
   const render = tool.manifest.render as {
     sectionIcons?: Record<string, string>;
     denseSections?: string[];

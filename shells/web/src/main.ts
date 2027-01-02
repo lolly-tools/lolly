@@ -97,6 +97,18 @@ import { startWebGpuCheck, webGpuChecked } from './lib/webgpu/device.ts';
 import { STARTUP_PENDING_ATTRIBUTE } from './lib/startup-motion.ts';
 import { takeViewInput } from './lib/view-input.ts';
 import { createLateGate } from './lib/late-gate.ts';
+import { setPinCodeLoader } from './lib/offline-pins.ts';
+
+// A first gallery can load more than 250 files before a service worker
+// controls the page. Keep the addresses for the first offline pin.
+if (import.meta.env?.PROD && !isTauriShell() && 'serviceWorker' in navigator) {
+  performance.setResourceTimingBufferSize?.(1500);
+  setPinCodeLoader(async manifest => {
+    if (!navigator.serviceWorker.controller) return;
+    const { warmPinnedTool } = await import('./views/pinned-tool-code.ts');
+    await warmPinnedTool(manifest.render?.layout, manifest.isolate);
+  });
+}
 
 // The collab + nearby wiring, installed once the critical load is done rather than at
 // module scope. All five are REGISTRATIONS - a Share-dialog row, the opener that row

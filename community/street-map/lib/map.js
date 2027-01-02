@@ -3,10 +3,11 @@
  * Street Map: finds a place, loads its map and draws it.
  *
  * The template loads this file once and calls `window.__smMap.mount(root, cfg)` on
- * every render. Three sources feed one drawing:
+ * every render. These sources feed one drawing:
  *
  *   lib/starters/<key>.bin.gz  a dozen city centres that ship with the tool, so it
  *                              draws with no connection.
+ *   lib/regions/<key>.bin.gz  a single zoom level of a wider area, including parks.
  *   lib/places.txt.gz          the city list, searched on the device.
  *   OpenFreeMap                vector map tiles made from OpenStreetMap data, for every
  *                              other place and for wider views. Only the tiles in view
@@ -39,6 +40,10 @@
     capetown: { name: 'Cape Town', country: 'ZA', lon: 18.4241, lat: -33.9249 },
   };
   var STARTER_REACH_M = 1100;  /* how far their data runs from the centre */
+  /* Inclusive tile bounds. The clip builder reads the same table. */
+  var REGIONS = [
+    { key: 'noosa', z: 13, x0: 7576, x1: 7582, y0: 4715, y1: 4721 },
+  ];
 
   var TILE_ORIGIN = 'https://tiles.openfreemap.org';
   var TILE_INDEX = TILE_ORIGIN + '/planet';
@@ -203,7 +208,8 @@
     return [lon / 360 + 0.5, 0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)];
   }
 
-  function decodePack(bytes, center) {
+  function decodePack(bytes, center, grid) {
+    grid = grid || PACK_GRID;
     var at = 0, shapes = [];
     function next() {
       var value = 0, scale = 1, b;
@@ -214,8 +220,8 @@
       var kind = next(), count = next(), x = 0, y = 0, line = new Float64Array(count * 2);
       for (var i = 0; i < count; i++) {
         x += next(); y += next();
-        line[i * 2] = center[0] + x / PACK_GRID;
-        line[i * 2 + 1] = center[1] + y / PACK_GRID;
+        line[i * 2] = center[0] + x / grid;
+        line[i * 2 + 1] = center[1] + y / grid;
       }
       shapes.push(shape(kind, [line]));
     }
@@ -440,6 +446,26 @@
   }
 
   var tiles = new Map(); /* decoded, newest last */
+  /* Keep the region packed. Each tile is one length-prefixed starter pack at
+     the source resolution. Decode just the tiles in view, including empty sea. */
+  function regionTiles(region, bytes) {
+    var reader = new Reader(bytes), blocks = {};
+    for (var x = region.x0; x <= region.x1; x++) {
+      for (var y = region.y0; y <= region.y1; y++) blocks[x + '/' + y] = reader.bytes();
+    }
+    if (reader.at !== bytes.length) throw new Error('Unexpected map data');
+    return blocks;
+  }
+  function regionTile(region, x, y) {
+    return once('region:' + region.key, function () {
+      return readGzip(LIB + 'regions/' + region.key + '.bin.gz').then(function (bytes) {
+        return regionTiles(region, bytes);
+      });
+    }).then(function (blocks) {
+      var size = Math.pow(2, region.z);
+      return decodePack(blocks[x + '/' + y], [x / size, y / size], size * 4096);
+    });
+  }
   function rememberTile(key, shapes) {
     tiles.set(key, shapes);
     if (tiles.size > 256) tiles.delete(tiles.keys().next().value);
@@ -449,6 +475,13 @@
     var key = z + '/' + x + '/' + y;
     wanted[key] = inView;
     return once('tile:' + key, function () {
+      var region = REGIONS.find(function (r) { return z === r.z && x >= r.x0 && x <= r.x1 && y >= r.y0 && y <= r.y1; });
+      if (region) return regionTile(region, x, y).catch(download);
+      return download();
+    }).then(function (shapes) { return rememberTile(key, shapes); })
+      .finally(function () { delete loads['tile:' + key]; delete wanted[key]; });
+
+    function download() {
       return readSaved(key).then(function (saved) {
         if (saved) return saved;
         if (navigator.onLine === false) throw new Error('You are offline');
@@ -461,8 +494,8 @@
             return r.arrayBuffer().then(function (b) { return new Uint8Array(b); });
           });
         }).then(function (bytes) { save(key, bytes); return bytes; });
-      }).then(function (bytes) { return rememberTile(key, decodeTile(bytes, z, x, y)); });
-    }).finally(function () { delete loads['tile:' + key]; delete wanted[key]; });
+      }).then(function (bytes) { return decodeTile(bytes, z, x, y); });
+    }
   }
 
   /* ── The view ───────────────────────────────────────────────────────────────── */
@@ -1147,6 +1180,7 @@
     mount: mount,
     /* The parts with an answer to check, for tests/street-map.test.ts. */
     parts: {
+      REGIONS: REGIONS, regionTiles: regionTiles,
       STARTERS: STARTERS, PALETTES: PALETTES, parsePlaces: parsePlaces, matchPlaces: matchPlaces, suggestPlaces: suggestPlaces,
       parseCoordinates: parseCoordinates, decodePack: decodePack, decodeTile: decodeTile, toWorld: toWorld, frameFor: frameFor,
       project: project, tilesFor: tilesFor, starterCovers: starterCovers, encodeView: encodeView, decodeView: decodeView, fitRoute: fitRoute,
