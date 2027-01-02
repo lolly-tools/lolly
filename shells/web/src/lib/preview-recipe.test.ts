@@ -101,3 +101,27 @@ test('color.chrome.* and lolly.ui.* edits leave the cover context hash unchanged
     assert.notEqual(nextDigest, baseDigest, `${label} edit must move the cover context hash`);
   }
 });
+
+test('brand theme shares the dark preview context digest while light stays distinct', async (t) => {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'document');
+  const dataset: Record<string, string> = {};
+  Object.defineProperty(globalThis, 'document', {
+    configurable: true,
+    value: { documentElement: { dataset } },
+  });
+  t.after(() => {
+    if (previous) Object.defineProperty(globalThis, 'document', previous);
+    else Reflect.deleteProperty(globalThis, 'document');
+  });
+
+  const h = host([{ path: 'color.brand.lead', type: 'color', value: '#30ba78' }]);
+  dataset.theme = 'dark';
+  const darkDigest = await recipe.previewContextDigest(h);
+  const darkSig = await recipe.previewContextSignature(h);
+  dataset.theme = 'brand';
+  assert.equal(await recipe.previewContextDigest(h), darkDigest);
+  assert.equal(await recipe.previewContextSignature(h), darkSig);
+  assert.equal(await recipe.previewContextDigest(h, 'brand'), darkDigest);
+  dataset.theme = 'light';
+  assert.notEqual(await recipe.previewContextDigest(h), darkDigest);
+});

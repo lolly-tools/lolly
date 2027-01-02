@@ -223,3 +223,29 @@ test('only a grid stand-in can bridge a theme change, with the same brand and pr
   resetPreviews();
   assert.equal(await borrow(), null);
 });
+
+test('switching between dark and brand keeps exact held looks including theme-specific ink', async t => {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'document');
+  const dom = new JSDOM();
+  Object.defineProperty(globalThis, 'document', { configurable: true, value: dom.window.document });
+  t.after(() => {
+    resetPreviews();
+    if (previous) Object.defineProperty(globalThis, 'document', previous);
+    else Reflect.deleteProperty(globalThis, 'document');
+    dom.window.close();
+  });
+  const host = {
+    profile: { get: async () => ({}) },
+    tokens: { active: async () => ({ id: 'brand-pack' }), get: async () => undefined },
+  } as unknown as Parameters<typeof storedGalleryLook>[0];
+  const inkDark = { values: {}, theme: 'dark' as const };
+  const theme = document.documentElement.dataset;
+  theme.theme = 'dark';
+  t.mock.method(previewSeams, 'cached', async () => 'night.svg');
+  await storedGalleryLook(host, entry, 0, inkDark, true);
+  theme.theme = 'brand';
+  assert.equal(await heldGalleryLook(host, entry, 0, inkDark), 'night.svg');
+  assert.equal(await storedGalleryLook(host, entry, 0, inkDark, true), 'night.svg');
+  theme.theme = 'light';
+  assert.equal(await heldGalleryLook(host, entry, 0, inkDark), null);
+});

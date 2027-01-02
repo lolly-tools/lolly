@@ -5,7 +5,7 @@ import type { FeaturedVariant } from '../components/featured-row.ts';
 import { instanceFetch, instancePath } from './instance.ts';
 import { coverFormats, lookStoreEmpty, renderFeaturedVariant, storedFeaturedVariant } from './featured-render.ts';
 import { onPreviewReset, previewGeneration } from './preview-scope.ts';
-import { previewContextDigest } from './preview-recipe.ts';
+import { normalizePreviewTheme, previewContextDigest } from './preview-recipe.ts';
 import { newWorkTokenSelection } from './colourway-seed.ts';
 import { forgetPreviewUrl, srcStillLive } from './preview-urls.ts';
 import { parseTemplateMotion, type TemplateMotion } from './template-motion.ts';
@@ -137,7 +137,8 @@ function lookId(tool: GalleryPreviewSource, index: number, look: FeaturedVariant
 }
 
 function uiTheme(): string {
-  return typeof document === 'undefined' ? '' : document.documentElement.dataset.theme ?? '';
+  const raw = typeof document === 'undefined' ? '' : document.documentElement.dataset.theme ?? '';
+  return normalizePreviewTheme(raw);
 }
 
 async function heldContext(host: HostV1, theme: string): Promise<string> {
