@@ -50,7 +50,7 @@ import { showUndoToast, flushUndoToasts } from '../lib/undo-toast.ts';
 import { livePalette } from '../lib/live-palette.ts';
 import { MULTI_EDIT_MIN, MULTI_EDIT_MAX } from '../lib/multi-edit-limits.ts';
 import {
-  actionTile, assetPicture, sessionTile, imageTile, FOLDER_ICON, MENU_ICON,
+  actionTile, assetPicture, sessionTile, FOLDER_ICON, MENU_ICON,
   isBatchSlot, BATCH_SLOT_PREFIX, fmtBytes, installTileErrorFallback,
   type MemberPreview, type FolderTileOpts,
 } from '../folder-tiles.ts';
@@ -100,7 +100,7 @@ import type { ProjectAssetHost } from './projects-drop-assets.ts';
 import { chooseFiles } from '../lib/drop-file-picker.ts';
 import { LIBRARY_UPLOAD_ACCEPT } from '../lib/upload-types.ts';
 import { importIntoFolder, type ProjectsDropContext, projectsDropDoor, settleFolder, wireProjectFolderTargets, wireProjectDragSources } from './projects-drop.ts';
-import { buildFolderCoverDataUrl, collectFolderMosaicPreviews, resolveFolderImages, resolveVisualMemberPreview } from './projects-folder-previews.ts';
+import { mountProjectAudio, projectFileTiles, buildFolderCoverDataUrl, collectFolderMosaicPreviews, resolveFolderImages, resolveVisualMemberPreview } from './projects-folder-previews.ts';
 import { showDuplicatedSessionToast, showProjectMoveToast, showProjectOutputsToast, snapshotMoveOrigins } from './projects-move-toast.ts';
 import { onTeamMoveClick, promptMoveLocalItemsToTeam, teamMoveButtonHtml, wireLocalTeamDrops, type LocalProjectItem, type TeamTransferDeps } from './projects-team-transfer.ts';
 import { applyTileStates, approvalInfoRows, readSessionApprovals } from './projects-tile-state.ts';
@@ -562,7 +562,7 @@ export async function mountProjects(
     // drag-into-folder, select, rename, render, and open all work by delegation
     // (see wire()/wireDrag()). Newest first (the default sort) so a fresh add lands top-left.
     const looseTiles = loose.map(e => sessionTile(e, sessionTileOpts(e))).join('');
-    const looseFiles = projectImageTiles(looseProjectAssets, null);
+    const looseFiles = projectFileTiles(looseProjectAssets, null, imageRefs, isSelected);
     const nothingSaved = !topFolders.length && !loose.length && !looseFiles;
     const invite = nothingSaved
       ? `<p class="projects-empty">${t('Add files or save a creation to see your projects here.')}</p>`
@@ -641,16 +641,6 @@ export async function mountProjects(
 
   const listCreateBtns = (isUncat = false): string => createButtonsHtml(isUncat, templates.length > 0, !!currentFolderTarget());
 
-  function projectImageTiles(refs: string[], parent: string | null): string {
-    return refs.map(id => {
-      const a = imageRefs.get(id);
-      return a ? imageTile(a, {
-        selectable: true, selected: isSelected(id), href: localProjectAssetHref(parent, id),
-        sub: a.type === 'audio' ? t('Audio') : id.startsWith('user/') ? t('Image') : t('Catalog image'),
-      }) : '';
-    }).join('');
-  }
-
   function folderHtml(id: string): string {
     const isUncat = id === UNCAT;
     const folder = isUncat ? null : folders.find(f => f.id === id);
@@ -704,7 +694,7 @@ export async function mountProjects(
     const tiles = [
       ...subfolders.map(f => shared.folderTile(f, folderTileOpts(f))),
       ...sessions.map(e => sessionTile(e, sessionTileOpts(e))),
-      projectImageTiles(images, id),
+      projectFileTiles(images, id, imageRefs, isSelected),
     ].join('');
 
     // While a search is active the folder's own actions (rename / render whole folder)
@@ -1138,23 +1128,7 @@ export async function mountProjects(
     if (folderId === TEMPLATES) tpl.wire(root, query);   // chips, the Hidden reveal, lazy previews
     mountUncatRibbon(root);
     mountFavStrip(root);
-    if (!sharedFolder && root.querySelector('.song-cover')) {
-      const current = () => mounted && root.isConnected;
-      void import('./picker.ts').then(({ mountAudioThumbs }) => {
-        if (!current()) return;
-        // Ordinary audio files need no generator. Load the recipe reader only
-        // when a saved song is in view, and share one lookup across its tiles.
-        let songs: Promise<(slot: string) => Promise<AssetRef | undefined>> | undefined;
-        audioThumbs = mountAudioThumbs(root, host, id => imageRefs.get(id), current, async slot => {
-          if (!entryMap.has(slot)) return;
-          songs ??= import('./projects-audio.ts').then(({ projectSongs }) => projectSongs({
-            load: key => host.state.load(key),
-            tunes: async () => (host as ProjectsHost).assets._listUserAssets('user/tune/'),
-          }));
-          return (await songs)(slot);
-        });
-      }).catch(() => { /* Keep the audio glyph when offline without the analyser. */ });
-    }
+    if (!sharedFolder) audioThumbs = mountProjectAudio(root, host as ProjectsHost, imageRefs, entryMap, () => mounted);
     syncBulkBar();   // reflect a selection that survived this re-render
     applyTileStates(root, sessionApprovals);
     tileSelect.syncRoving();   // one Tab stop for the grid (WP-13)

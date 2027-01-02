@@ -119,21 +119,21 @@
       "typeEscapes": 0
     },
     "shells/web/src/views/gallery.ts": {
-      "lines": 1999,
-      "largestFunctionLines": 1489,
+      "lines": 1997,
+      "largestFunctionLines": 1487,
       "importFanIn": 1,
       "importFanOut": 86,
       "typeEscapes": 8
     },
     "shells/web/src/views/music-studio.ts": {
       "lines": 1530,
-      "largestFunctionLines": 1588,
+      "largestFunctionLines": 1542,
       "importFanIn": 1,
       "importFanOut": 47,
       "typeEscapes": 0
     },
     "shells/web/src/views/picker.ts": {
-      "lines": 2276,
+      "lines": 2142,
       "largestFunctionLines": 1964,
       "importFanIn": 35,
       "importFanOut": 79,
@@ -147,15 +147,15 @@
       "typeEscapes": 0
     },
     "shells/web/src/views/projects.ts": {
-      "lines": 1925,
-      "largestFunctionLines": 2493,
+      "lines": 1919,
+      "largestFunctionLines": 2486,
       "importFanIn": 1,
       "importFanOut": 72,
       "typeEscapes": 8
     },
     "shells/web/src/views/tool-inputs.ts": {
       "lines": 2758,
-      "largestFunctionLines": 1990,
+      "largestFunctionLines": 1988,
       "importFanIn": 9,
       "importFanOut": 55,
       "typeEscapes": 4

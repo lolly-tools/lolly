@@ -29,3 +29,22 @@ export function musicPalette(colours: readonly string[], want: number): string[]
   for (let n = 1; picked.length < want; n++) picked.push([(base[0] + n * 137.5) % 360, Math.max(0.5, base[1]), Math.min(0.55, Math.max(0.42, base[2]))]);
   return picked.slice(0, want).map(([h, sat, l]) => `hsl(${Math.round(h)} ${Math.round(sat * 100)}% ${Math.round(l * 100)}%)`);
 }
+
+/** The kinds of section, in the order their colours are given out. */
+export const SECTION_ORDER = ['drop', 'verse', 'build', 'break', 'intro', 'outro', 'bridge', 'feature', 'groove', 'drums'];
+
+/**
+ * A track colour's shade for one instrument, so the notes change colour where the
+ * instrument changes: the hue turned and the lightness moved a little, the same for the
+ * same instrument every time. Colours that are not hsl() are kept as they are.
+ */
+export function instrumentShade(colour: string, instrument: string): string {
+  const m = /^hsl\(\s*([\d.]+)\s+([\d.]+)%\s+([\d.]+)%\s*\)$/.exec(colour.trim());
+  if (!m) return colour;
+  let h = 0;
+  for (let i = 0; i < instrument.length; i++) h = (h * 31 + instrument.charCodeAt(i)) >>> 0;
+  const turn = [-28, -14, 0, 14, 28][h % 5]!;
+  const light = [-7, 0, 7][(h >>> 3) % 3]!;
+  const hue = ((Number(m[1]) + turn) % 360 + 360) % 360;
+  return `hsl(${Math.round(hue)} ${m[2]}% ${Math.max(28, Math.min(68, Number(m[3]) + light))}%)`;
+}

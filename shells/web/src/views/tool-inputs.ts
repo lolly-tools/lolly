@@ -2430,10 +2430,8 @@ export function renderInputs(
   // in-flight decodes, and a panel re-render must not leave a previous one measuring
   // into a detached node.
   el._audioThumbs?.destroy();
-  // The enhancer lives with the asset picker, so the picker loads only for a panel that
-  // shows an audio slot. The handle is live at once: destroy() before the import
-  // resolves stops the mount from happening at all.
-  el._audioThumbs = el.querySelector('[data-audio-thumb]') ? deferredHandle(import('./picker.ts').then(({ mountAudioThumbs }) => mountAudioThumbs(
+  // Load the waveform renderer only for a panel with an audio slot.
+  el._audioThumbs = el.querySelector('[data-audio-thumb]') ? deferredHandle(import('./audio-thumbs.ts').then(({ mountAudioThumbs }) => mountAudioThumbs(
     el,
     host,
     // The slot already HAS its resolved ref, so the enhancer never reaches a catalog.

@@ -89,8 +89,8 @@ import { shuffleMusic } from '../lib/music-shuffle.ts';
 import { pillSliderHtml, showPillSlider } from '../components/pill-slider.ts';
 import { mountModal, type ModalHandle } from '../components/modal.ts';
 import { fullTitle, genreTitle, shuffleIconSvg } from '../lib/genre-icons.ts';
-import { musicPalette } from './music-studio/palette.ts';
-export { musicPalette };
+import { instrumentShade, musicPalette, SECTION_ORDER } from './music-studio/palette.ts';
+export { instrumentShade, musicPalette };
 import { openGenrePicker } from './music-studio/genre-picker.ts';
 import { genreHeroHtml, lockLine, wireGenreHero, wireGenreLock } from './music-studio/genre-hero.ts';
 import { lofiFlavoursHtml, wireLofiFlavours } from './music-studio/lofi-flavours.ts';
@@ -171,25 +171,6 @@ export function drumRow(voice: string, mod = 0, stroke = 0): 0 | 1 | 2 {
   if (kind === 'congas' && (stroke >= 16 || stroke % 8 === 4 || stroke % 8 === 6)) return 2;
   if (kind === 'bongoBell' || kind === 'mamboBell' || kind === 'clave' || kind === 'guiro' || kind === 'maracas' || (kind === 'timbales' && stroke === 3)) return 0;
   return 1;
-}
-
-/** The kinds of section, in the order their colours are given out. */
-const SECTION_ORDER = ['drop', 'verse', 'build', 'break', 'intro', 'outro', 'bridge', 'feature', 'groove', 'drums'];
-
-/**
- * A track colour's shade for one instrument, so the notes change colour where the
- * instrument changes: the hue turned and the lightness moved a little, the same for the
- * same instrument every time. Colours that are not hsl() are kept as they are.
- */
-export function instrumentShade(colour: string, instrument: string): string {
-  const m = /^hsl\(\s*([\d.]+)\s+([\d.]+)%\s+([\d.]+)%\s*\)$/.exec(colour.trim());
-  if (!m) return colour;
-  let h = 0;
-  for (let i = 0; i < instrument.length; i++) h = (h * 31 + instrument.charCodeAt(i)) >>> 0;
-  const turn = [-28, -14, 0, 14, 28][h % 5]!;
-  const light = [-7, 0, 7][(h >>> 3) % 3]!;
-  const hue = ((Number(m[1]) + turn) % 360 + 360) % 360;
-  return `hsl(${Math.round(hue)} ${m[2]}% ${Math.max(28, Math.min(68, Number(m[3]) + light))}%)`;
 }
 
 /** Play the shuffle button's pop from the start, however fast the presses come. */

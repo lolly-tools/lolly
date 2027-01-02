@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 /**
- * The audio tiles' late repaint (views/picker.ts mountAudioThumbs). A tile painted before
+ * The audio tiles' late repaint (views/audio-thumbs.ts mountAudioThumbs). A tile painted before
  * the colour pool arrived is painted again once the pool is there. The repaint walked the
  * live set of painted tiles while paint() added a new entry for the tile just painted, so
  * the walk reached that entry, painted again, and never ended. The page froze and memory
@@ -15,7 +15,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const source = readFileSync(new URL('./picker.ts', import.meta.url), 'utf8');
+const source = readFileSync(new URL('./audio-thumbs.ts', import.meta.url), 'utf8');
 const mount = source.slice(source.indexOf('export function mountAudioThumbs('));
 
 test('the repaint takes the list and empties it before painting, so the walk is finite', () => {
