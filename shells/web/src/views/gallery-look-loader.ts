@@ -41,6 +41,9 @@ function previousBaked(key: string, url: string, doc: Document): HTMLImageElemen
 /** Maximum concurrent baked-cover reads per document so cold signed fetches do not stall in the connection pool. */
 export const MAX_CONCURRENT_BAKED_COVERS = 4;
 
+/** Safety deadline for one active baked-cover read so a stalled image cannot hold a pool slot. */
+export const BAKED_COVER_TIMEOUT_MS = 15_000;
+
 interface ActiveBakedLoad {
   valid: () => boolean;
   img: HTMLImageElement;
@@ -179,6 +182,7 @@ export function placeBakedCover(
   onMissing: () => void,
   cacheKey?: string,
   restoreOnly = false,
+  timeoutMs = BAKED_COVER_TIMEOUT_MS,
 ): boolean {
   const valid = currentPoster(gcar, slide);
   const img = targetSlide(slide).querySelector<HTMLImageElement>('.gcar-img');
@@ -210,8 +214,6 @@ export function placeBakedCover(
   imageRequest.set(img, request);
   pendingBaked.add(img);
   const highPriority = img.getAttribute('fetchpriority') === 'high';
-  // A card far down the page fetches its file when the page gets there, not on arrival.
-  if (!highPriority && candidate === img) candidate.loading = 'lazy';
   candidate.decoding = 'async';
 
   const cancel = (): void => {
@@ -224,7 +226,9 @@ export function placeBakedCover(
       cancel();
       return false;
     }
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const cleanup = (): void => {
+      if (timer !== undefined) { clearTimeout(timer); timer = undefined; }
       pendingBaked.delete(img);
       candidate.removeEventListener('load', loaded);
       candidate.removeEventListener('error', failed);
@@ -250,12 +254,19 @@ export function placeBakedCover(
     const failed = (): void => {
       stop();
       if (!valid() || imageRequest.get(img) !== request) return;
+      delete candidate.dataset.instanceSrc;
       candidate.removeAttribute('src');
       onMissing();
     };
     pool.active.set(request, { valid, img, cleanup });
+    // The gallery observer already gates cover starts to cards near the screen.
+    // Leaving loading="lazy" inside a 4-slot pool lets offscreen cards hold all
+    // slots without firing load or error (instance-image.ts uses 200px vs 250px).
+    candidate.loading = 'eager';
     candidate.addEventListener('load', loaded);
     candidate.addEventListener('error', failed);
+    timer = setTimeout(failed, timeoutMs);
+    (timer as { unref?: () => void }).unref?.();
     setInstanceImage(candidate, url);
     if (candidate.complete && candidate.naturalWidth && pictureAddress(candidate) === url) loaded();
     return true;

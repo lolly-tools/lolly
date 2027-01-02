@@ -114,3 +114,30 @@ test('one context read and one manifest serve every cover of a gallery paint', a
   assert.equal(await bakedCoverSet(baked), null);
   assert.equal(globalThis.__lollyCoverContext, hash);
 });
+
+test('a transient covers.json failure is not cached forever', async (t) => {
+  const { resetPreviews } = await import('./preview-scope.ts');
+  resetPreviews();
+  const baked = visitor('retry-pack');
+  const hash = await coverContextHash(await previewContextSignature(baked));
+  let calls = 0;
+  const realFetch = globalThis.fetch;
+  const hadImage = 'Image' in globalThis;
+  if (!hadImage) Object.assign(globalThis, { Image: class {} });
+  globalThis.fetch = (async () => {
+    calls += 1;
+    if (calls === 1) return new Response('nope', { status: 503 });
+    return new Response(JSON.stringify({ ...manifest, contexts: { [hash]: 'light' } }), { status: 200, headers: { 'content-type': 'application/json' } });
+  }) as typeof fetch;
+  t.after(() => {
+    globalThis.fetch = realFetch;
+    if (!hadImage) delete (globalThis as { Image?: unknown }).Image;
+    resetPreviews();
+  });
+
+  assert.equal(await bakedCoverSet(baked), null);
+  await Promise.resolve();
+  const set = await bakedCoverSet(baked);
+  assert.ok(set, 'next gallery paint retries after transient failure');
+  assert.equal(calls, 2);
+});
