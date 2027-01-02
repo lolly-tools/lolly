@@ -7292,6 +7292,25 @@ ${opening}
     // English page that is not generated), so a reader or an agent can find the same
     // content without a DOM.
     + (lang === 'en' && !page.generated ? `\n<link rel="alternate" type="text/markdown" href="${esc(`${SITE_URL}/info/${pathSlug(page.slug)}.md`)}">` : '');
+  const ogLocales: Record<string, string> = {
+    en: 'en_US', es: 'es_ES', de: 'de_DE', fr: 'fr_FR', zh: 'zh_CN', ja: 'ja_JP',
+    vi: 'vi_VN', pt: 'pt_BR', 'zh-hant': 'zh_TW', cs: 'cs_CZ', nl: 'nl_NL', tl: 'tl_PH',
+    sv: 'sv_SE', ms: 'ms_MY', ro: 'ro_RO', hi: 'hi_IN', bn: 'bn_BD', ur: 'ur_PK',
+    id: 'id_ID', ar: 'ar_SA', bg: 'bg_BG', tr: 'tr_TR', uk: 'uk_UA', pl: 'pl_PL',
+    it: 'it_IT', no: 'nb_NO', ko: 'ko_KR',
+  };
+  const currentOgLocale = ogLocales[lang] ?? 'en_US';
+  const ogLocaleTags = [
+    `<meta property="og:locale" content="${currentOgLocale}">`,
+    ...languages
+      .filter(l => l !== lang && ogLocales[l])
+      .map(l => `<meta property="og:locale:alternate" content="${ogLocales[l]}">`),
+  ].join('\n');
+  const verificationTags = [
+    process.env.BING_SITE_VERIFICATION ? `<meta name="msvalidate.01" content="${escAttr(process.env.BING_SITE_VERIFICATION)}">` : '',
+    process.env.NAVER_SITE_VERIFICATION ? `<meta name="naver-site-verification" content="${escAttr(process.env.NAVER_SITE_VERIFICATION)}">` : '',
+    process.env.SEZNAM_SITE_VERIFICATION ? `<meta name="seznam-wmt" content="${escAttr(process.env.SEZNAM_SITE_VERIFICATION)}">` : '',
+  ].filter(Boolean).join('\n');
   // The page's OWN Content Credential, C2PA 2.4 section A.7.1.2's external form: one
   // stable link, the store beside it at /info/<slug>.c2pa, signed after this
   // string has been written to disk (docs/page-seal.ts explains the ordering).
@@ -7318,11 +7337,12 @@ ${opening}
 <meta name="robots" content="${robots}">
 <meta name="description" content="${esc(description)}">
 ${page.author ? `<meta name="author" content="${esc(page.author)}">` : ''}
-<link rel="canonical" href="${esc(localeUrl)}">
+${verificationTags ? `${verificationTags}\n` : ''}<link rel="canonical" href="${esc(localeUrl)}">
 <link rel="license" href="${CONTENT_LICENSE_URL}">
 ${alternates}${seal}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Lolly">
+${ogLocaleTags}
 <meta property="og:title" content="${esc(pageTitle)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${esc(shareUrl)}">
