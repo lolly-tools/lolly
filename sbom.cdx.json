@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:fea5d28e-2b44-459e-8144-6a8e319d4d5e",
+  "serialNumber": "urn:uuid:0cd5101b-7b8d-4410-83e0-37de92f8bac8",
   "version": 1,
   "metadata": {
-    "timestamp": "2027-01-01T03:21:42.914Z",
+    "timestamp": "2027-01-02T03:43:45.192Z",
     "tools": [
       {
         "vendor": "lolly",
@@ -25032,6 +25032,33 @@
         {
           "alg": "SHA-512",
           "content": "f57c80dd5dee604a8637e2b15ac6b97c59c4e8e35a6fdfa7932854cc93510ccc59735dc51e8a0e418a09e3553f836ae5428787a0e106824daa874551291f7d4c"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/clipper2-ts@3.0.1",
+      "name": "clipper2-ts",
+      "version": "3.0.1",
+      "purl": "pkg:npm/clipper2-ts@3.0.1",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSL-1.0"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "0ed9508dd44687b7b2dbc69f0468208c668c3cfe621e86b8f0616c6cdf1c342f4fa289ae48354cf017bfebafe772415d05cd81162ba93aa5629443a75f905a1c"
+        }
+      ],
+      "properties": [
+        {
+          "name": "lolly:vendored",
+          "value": "community/street-map/lib/cutout.min.js"
         }
       ]
     },

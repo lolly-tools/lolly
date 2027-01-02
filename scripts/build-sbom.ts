@@ -240,6 +240,12 @@ const VENDORED_LIBS = [
     license: 'MIT',
     files: ['community/chart/lib/three-chart.min.js', 'community/timezone/lib/renderer.min.js'],
   },
+  {
+    name: 'clipper2-ts',
+    version: '3.0.1',
+    license: 'BSL-1.0',
+    files: ['community/street-map/lib/cutout.min.js'],
+  },
   // The D3 modules scripts/build-timezone.ts bundles into the Timezone hooks and
   // renderer, at the versions that reproduce both files byte for byte.
   {

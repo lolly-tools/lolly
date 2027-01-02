@@ -281,6 +281,7 @@
   "cli-boxes@4.0.1": "MIT",
   "cli-cursor@4.0.0": "MIT",
   "cli-truncate@6.2.1": "MIT",
+  "clipper2-ts@3.0.1": "BSL-1.0",
   "code-excerpt@4.0.0": "MIT",
   "commander@11.1.0": "MIT",
   "commander@15.1.0": "MIT",
