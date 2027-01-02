@@ -36,6 +36,8 @@ npm run demo
 
 The demo defaults to the enclosing checkout, the `lolly-start` profile and the `chrome` channel. Override these with `LOLLY_ROOT`, `LOLLY_PROFILE` and `LOLLY_BROWSER_CHANNEL`. The chart and PDF exports allow a fallback font when the selected catalog lacks Inter.
 
+`package.json` overrides `echarts` to `^6.1.0` to drop the moderate XSS advisory from the lockfile. `vue 2.7.16` remains as a peer of `@gitlab/ui@147.1.1` because Vue 2 has no newer release; the demo scripts only read static token JSON files and never execute Vue or ECharts.
+
 ## Reading the results
 
 The demo writes the four exports and `output/verification.json` locally. Each artifact records the exit code of `lolly check`. A successful render can still need review. The deck and booklet can trigger wording warnings, and reading the PNG text requires OCR. The SVG uses features outside the passive SVG subset, so verification reports a failure for that file. The separate contrast check compares 12 token pairs.
