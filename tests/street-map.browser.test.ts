@@ -58,7 +58,8 @@ test('a fresh Lolly Demo pin opens the editable coast after an offline reload', 
     context.on('request', r => { if (new URL(r.url()).hostname === 'tiles.openfreemap.org') requests.push(r.url()); });
     const page = await context.newPage();
     page.setDefaultTimeout(30_000);
-    await page.goto(`${production}/#/?sort=az`);
+    const gallery = `${production}/#/?sort=az`;
+    await page.goto(gallery);
     await page.waitForFunction(() => !!navigator.serviceWorker.controller && !!window.__toolIndex);
     const card = page.locator('.gtile[data-tool-id="street-map"]');
     // The signed index can replace the first, provisional gallery. Wait
@@ -68,13 +69,24 @@ test('a fresh Lolly Demo pin opens the editable coast after an offline reload', 
     await card.click({ button: 'right' });
     await page.getByText('Available offline', { exact: true }).last().click();
     await page.getByText('Street Map is available offline', { exact: true }).first().waitFor({ state: 'attached' });
+    // Disconnect immediately, then unload the online gallery. Its pending
+    // previews can fail during navigation. Count every missing script from
+    // the cold offline visit and the later reload of the edited document.
+    await context.setOffline(true);
+    await page.goto('about:blank');
     const missingCode: string[] = [];
-    context.on('requestfailed', request => {
+    // The worker can finish a fetch for the old gallery even after unload.
+    // Observe the new page's requests, including offline responses from the
+    // worker. A missing cached module reaches the page as HTTP 503.
+    page.on('requestfailed', request => {
       const path = new URL(request.url()).pathname;
       if (path.startsWith('/_app/') && path.endsWith('.js')) missingCode.push(path);
     });
-    await context.setOffline(true);
-    await page.reload({ waitUntil: 'load' });
+    page.on('response', response => {
+      const path = new URL(response.url()).pathname;
+      if (response.status() >= 400 && path.startsWith('/_app/') && path.endsWith('.js')) missingCode.push(path);
+    });
+    await page.goto(gallery, { waitUntil: 'load' });
     await card.locator('a[href*="city-poster"]').first().click();
     await credit(page, /OpenFreeMap © OpenMapTiles © OpenStreetMap contributors/);
     assert.equal(await value(page, 'city'), 'Noosa');
