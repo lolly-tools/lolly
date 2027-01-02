@@ -75,7 +75,10 @@ test('a fresh Lolly Demo pin opens the editable coast after an offline reload', 
     await context.setOffline(true);
     await page.goto('about:blank');
     const missingCode: string[] = [];
-    context.on('requestfailed', request => {
+    // The worker can finish a fetch for the old gallery even after unload.
+    // Observe the new page's requests, including offline responses from the
+    // worker. A missing cached module reaches the page as HTTP 503.
+    page.on('requestfailed', request => {
       const path = new URL(request.url()).pathname;
       if (path.startsWith('/_app/') && path.endsWith('.js')) missingCode.push(path);
     });
