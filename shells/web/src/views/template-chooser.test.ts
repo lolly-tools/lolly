@@ -206,6 +206,23 @@ test('openTemplateChooser: eagerly renders a preview for every non-blank templat
   document.querySelector<HTMLButtonElement>('.tmpl-chooser-close')?.click();
 });
 
+test('openTemplateChooser: a later cache hit paints before drawing the first missing thumbnail', async () => {
+  document.body.replaceChildren();
+  const templates = parseTemplates([
+    { id: 'cold', name: 'Cold', values: { text: 'a' } },
+    { id: 'warm', name: 'Warm', values: { text: 'b' } },
+  ]);
+  const cached = await keyOf('demo', { text: 'b' });
+  const keys = stubStore(key => key === cached ? THUMB : null);
+  void openTemplateChooser({ toolName: 'Demo', toolId: 'demo', templates, host: {} as never, formats: ['svg'] });
+  const src = () => document.querySelector<HTMLImageElement>('.tmpl-chooser-tile[data-template-id="warm"] img')?.src;
+  for (let i = 0; i < 100 && !src(); i++) await new Promise(r => setTimeout(r, 3));
+  const painted = src();
+  document.querySelector<HTMLButtonElement>('.tmpl-chooser-close')?.click();
+  assert.equal(painted, THUMB);
+  assert.equal(keys[1], cached, 'the second read comes before the first live draw');
+});
+
 test('openTemplateChooser: refreshes previews when the mounted brand scope arrives late', async () => {
   document.body.innerHTML = '<div id="tool-content"></div>';
   const brandRoot = document.getElementById('tool-content')!;

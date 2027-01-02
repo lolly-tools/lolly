@@ -25,7 +25,8 @@ import { escape as escapeHtml } from '../utils.ts';
 import { icon } from '../lib/icons.ts';
 import { menuItemHtml } from '../lib/context-menu.ts';
 import { loadHiddenTemplates } from '../lib/hidden-templates.ts';
-import { previewDeadline } from '../lib/preview-deadline.ts';
+import { hydrateTemplatePreviews } from '../lib/template-thumbnails.ts';
+export { hydrateTemplatePreviews } from '../lib/template-thumbnails.ts';
 import { loadTemplateStart } from '../lib/template-start.ts';
 import { resolveTemplateSeed, shippedTemplateRef, userTemplateRef } from '../lib/template-ref.ts';
 import { createUserTemplateStore, type UserTemplate } from '../lib/user-templates.ts';
@@ -63,6 +64,7 @@ export interface TemplatesToolInfo {
   templates?: ReadonlyArray<{
     id: string; name: string; description?: string; category?: string;
     motion?: { posterMs?: number };
+    thumb?: string;
   }>;
 }
 
@@ -84,6 +86,7 @@ export interface TemplateItem {
   galleryArt?: 'render' | 'icon';
   /** A motion template's poster time, so its preview freezes where the author asked. */
   posterMs?: number;
+  thumb?: string;
   /** Own templates carry their seed inline; a shipped one is fetched when it paints. */
   values?: Record<string, unknown>;
 }
@@ -118,7 +121,7 @@ export function buildTemplatesModel(input: {
       withAny.add(tool.id);
       items.push({
         ref, own: false, toolId: tool.id, toolName: toolName(tool.id), id: meta.id,
-        name: meta.name, description: meta.description,
+        name: meta.name, description: meta.description, thumb: meta.thumb,
         hidden: hidden.has(ref), startsHere: startOf(tool.id) === ref,
         formats: tool.formats, galleryArt: tool.galleryArt, posterMs: meta.motion?.posterMs,
       });
@@ -671,96 +674,5 @@ export function createTemplatesCollection(ctx: TemplatesCtx): TemplatesCollectio
     addSeedChoices,
     seedForRef,
     destroy: () => { stopPreviews?.(); stopPreviews = null; },
-  };
-}
-
-// ── previews ─────────────────────────────────────────────────────────────────
-
-/**
- * Paint each tile's preview through the SAME `template:<toolId>:<tid>` cache the in-tool
- * chooser and the gallery's info dialog use, so a template either surface has rendered
- * resolves instantly. Lazy (an IntersectionObserver where there is one) and serial: a
- * render is an offscreen mount, so a screenful of them must not start at once.
- */
-export function hydrateTemplatePreviews(
-  root: HTMLElement,
-  host: TemplateActionHost,
-  items: readonly TemplateItem[],
-): () => void {
-  const byRef = new Map(items.map(i => [i.ref, i]));
-  const queue: HTMLImageElement[] = [];
-  let running = false;
-  let stopped = false;
-
-  function failed(img: HTMLImageElement): void {
-    if (stopped || !img.isConnected) return;
-    img.hidden = true;
-    img.removeAttribute('src');
-    const card = img.closest<HTMLElement>('[data-template-ref], [data-kind="template"]');
-    card?.classList.add('no-preview');
-    const fallback = card?.querySelector<HTMLElement>('[data-tpl-fallback]');
-    if (fallback) fallback.hidden = false;
-    img.dataset.previewState = 'failed';
-  }
-
-  async function pump(): Promise<void> {
-    if (running) return;
-    running = true;
-    while (queue.length && !stopped) {
-      const img = queue.shift()!;
-      const item = byRef.get(img.dataset.tplPreview ?? '');
-      if (!item || !img.isConnected || img.getAttribute('src')) continue;
-      try {
-        const thumb = await previewDeadline((async () => {
-          const { coverFormats, renderFeaturedVariant } = await import('../lib/featured-render.ts');
-          const { fetchTemplateFile } = await import('../lib/template-source.ts');
-          let values = item.values;
-          let posterMs = item.posterMs;
-          if (!values) {
-            const file = await fetchTemplateFile(item.toolId, item.id);
-            if (!file) throw new Error('Template unavailable');
-            values = file.values as Record<string, unknown>;
-            posterMs = posterMs ?? file.motion?.posterMs;
-          }
-          return renderFeaturedVariant(host, item.toolId, coverFormats(item), item.id, values, 'template', posterMs);
-        })());
-        if (!thumb) throw new Error('Preview unavailable');
-        if (img.isConnected && !stopped) {
-          img.onload = () => {
-            if (stopped || !img.isConnected) return;
-            img.hidden = false;
-            img.dataset.previewState = 'ready';
-            img.closest('[data-template-ref]')?.classList.remove('no-preview');
-          };
-          img.onerror = () => failed(img);
-          img.src = thumb;
-        }
-      } catch { failed(img); }
-    }
-    running = false;
-  }
-
-  const imgs = [...root.querySelectorAll<HTMLImageElement>('img[data-tpl-preview]')];
-  let observer: IntersectionObserver | null = null;
-  if (typeof IntersectionObserver === 'function') {
-    observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        observer?.unobserve(entry.target);
-        const img = entry.target instanceof HTMLImageElement ? entry.target : entry.target.querySelector<HTMLImageElement>('img[data-tpl-preview]');
-        if (img) queue.push(img);
-      }
-      void pump();
-    }, { rootMargin: '200px' });
-    for (const img of imgs) observer.observe(img.parentElement ?? img);
-  } else {
-    queue.push(...imgs);
-    void pump();
-  }
-  return () => {
-    stopped = true;
-    queue.length = 0;
-    observer?.disconnect();
-    for (const img of imgs) { img.onload = null; img.onerror = null; }
   };
 }

@@ -107,6 +107,10 @@ test('a store with no look at all answers a read at once, without looking anythi
     checkLookStore();
     await storedFeaturedVariant(host, 'demo', ['svg'], { headline: 'later visit' });
     assert.equal(store.calls.cached, 1, 'a store with looks in it is read');
+    previewSeams.empty = async () => true;
+    checkLookStore();
+    const first = await renderFeaturedVariant(host, 'demo', ['svg'], 0, VALUES);
+    assert.equal(await storedFeaturedVariant(host, 'demo', ['svg'], VALUES), first, 'a write ends the cold start without a remount');
   } finally { previewSeams.empty = async () => false; checkLookStore(); previewSeams.empty = real; store.restore(); }
 });
 

@@ -80,6 +80,8 @@ declare global {
 
 /** The baked files that fit one visitor's context, read once for a whole gallery paint. */
 export interface BakedCoverSet {
+  /** Neutral artwork for this same pack while a personal picture is pending. */
+  standIn?: boolean;
   /** The address of this look's baked file, or null to render the look live. */
   fileFor(tool: { id: string; version?: string }, index: number, templateId?: string): string | null;
 }
@@ -87,21 +89,30 @@ export interface BakedCoverSet {
 /**
  * Resolve the visitor's context once: one token read, one hash and one manifest. A gallery
  * paint asks this before it queues any render, so a baked cover is a plain image the
- * browser loads by itself and never waits its turn behind a live render. Null means this
- * visitor gets no baked file at all (a colourway of their own, another design system, a
- * bake that is out of date), and every cover is rendered live.
+ * browser loads by itself and never waits its turn behind a live render. A gallery may
+ * also ask for a temporary cover. Only personal details and the user's choice of
+ * colourway may differ. The design system, its tokens and the theme must still match.
+ * A recipe lookup never opts in, so the stand-in cannot become a final cache entry.
  */
-export async function bakedCoverSet(host: Pick<HostV1, 'tokens' | 'profile'>): Promise<BakedCoverSet | null> {
+export async function bakedCoverSet(host: Pick<HostV1, 'tokens' | 'profile'>, allowStandIn = false): Promise<BakedCoverSet | null> {
   if (typeof Image === 'undefined' || typeof crypto === 'undefined' || !crypto.subtle) return null;
   try {
-    if (await newWorkTokenSelection(host as ColourwaySeedHost)) return null;
+    const colourway = await newWorkTokenSelection(host as ColourwaySeedHost);
+    if (colourway && !allowStandIn) return null;
     // The same digest the preview store keys live renders by (lib/preview-recipe.ts),
     // computed once per token set: coverContextHash(previewContextSignature(host)).
-    const hash = await previewContextDigest(host);
+    let hash = await previewContextDigest(host);
     if (globalThis.__lollyBakeCovers) { globalThis.__lollyCoverContext = hash; return null; }
     const manifest = await loadManifest();
-    if (manifest?.v !== 1 || !manifest.contexts?.[hash]) return null;
+    if (manifest?.v !== 1) return null;
+    const standIn = !!colourway || !manifest.contexts?.[hash];
+    if (standIn) {
+      if (!allowStandIn) return null;
+      hash = await previewContextDigest({ tokens: host.tokens });
+      if (!manifest.contexts?.[hash]) return null;
+    }
     return {
+      standIn,
       fileFor(tool, index, templateId) {
         const file = pickBakedCover(manifest, hash, tool, index, templateId);
         return file ? instancePath(file) : null;
