@@ -17,7 +17,12 @@ import {
 } from './helpers/fauna-mascots.ts';
 
 type Point = [number, number, number];
-interface Scene { g: { lo: Point; hi: Point }; m: unknown; mats: unknown; cam: unknown; win: { x: number; y: number; w: number; h: number } }
+interface Scene {
+  g: { lo: Point; hi: Point }; m: unknown; mats: unknown; cam: unknown;
+  win: { x: number; y: number; w: number; h: number };
+  lay: { x: number; y: number; k: number }; spot: { x: number; y: number };
+  one: number; hold: string;
+}
 interface Shot { data: Uint8ClampedArray; width: number; height: number }
 function scene(v: Values, W = 800, H = 800): Scene {
   const { CAST, Draw, Page, Stage, Things } = kit;
@@ -154,6 +159,37 @@ test('the 3D picture carries its handles, and none through the back of the head'
   const back = parse(await draw({ medium: 'clay', animal: 'wallaby', orbit: 180, prop: 'sign', signText: 'Hello' }));
   assert.equal(back.querySelectorAll('[data-pose-gaze],[data-pose-joint]').length, 0);
   assert.equal(back.querySelectorAll('text').length, 0, 'nor words through the back of a sign');
+});
+
+test('each open eye retains a pupil and a catchlight when turned', async () => {
+  for (const [i, animal] of ANIMALS.entries()) {
+    const orbit = i % 2 ? 24 : -22;
+    const s = scene({ animal, pose: 'waving', expression: 'happy', orbit, elevation: orbit / 2 });
+    const scale = 23 / s.one;
+    const { data, width, height } = await paint(s, 23, { shadow: false });
+    const eyes = parse(`<svg xmlns="http://www.w3.org/2000/svg">${s.hold}</svg>`).querySelectorAll('[data-pose-pupil] circle');
+    assert.equal(eyes.length, 2, animal);
+    // The rig locates each eye in artwork coordinates. Measure the painted
+    // pixels inside that handle, well away from brows, fur and background.
+    for (const circle of eyes) {
+      const unit = (attr: string) => Number(circle.getAttribute(attr)) * s.lay.k;
+      const cx = (unit('cx') + s.lay.x - s.spot.x) * scale;
+      const cy = (unit('cy') + s.lay.y - s.spot.y) * scale;
+      const radius = unit('r') * scale * 0.9;
+      let dark = 0, glints = 0;
+      for (let y = Math.max(0, Math.floor(cy - radius)); y < Math.min(height, cy + radius); y++) {
+        for (let x = Math.max(0, Math.floor(cx - radius)); x < Math.min(width, cx + radius); x++) {
+          if ((x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2 > radius ** 2) continue;
+          const p = (y * width + x) * 4;
+          if (data[p + 3]! < 230) continue;
+          const rgb = data.subarray(p, p + 3);
+          if (Math.max(...rgb) < 96) dark++;
+          if (Math.min(...rgb) > 228) glints++;
+        }
+      }
+      assert.ok(dark > 0.12 * Math.PI * radius ** 2 && glints >= 3, `${animal} at ${orbit}: ${dark} dark pixels, ${glints} bright`);
+    }
+  }
 });
 
 test('the 3D lights change the shading without moving the drawing or leaking into 2D', async () => {
