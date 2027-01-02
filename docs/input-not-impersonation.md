@@ -21,7 +21,7 @@ That restraint is the point. Pixels can imitate anything: a brand, a style, a de
 
 Magritte's other lesson is about accountability. You cannot stuff the painted pipe, and you cannot hold the picture to account as though it had been smoked. Neither can you hold a model to account as though it were a person. Accountability, like the pipe you can actually smoke, lives elsewhere: with the person the record leads back to. Provenance is how the record gets there.
 
-> We strive for honesty amongst the infinite. - Andy Fitzsimon, Lolly Contributor
+> We strive for honesty amongst the infinite. - [Andy Fitzsimon](https://andyfitzsimon.com/), Lolly Contributor
 
 <!--i:eti-pen-tool-->
 ## The line

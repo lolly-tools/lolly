@@ -6343,7 +6343,8 @@ function footerSitemap(lang: Lang): string {
   return `<div role="navigation" class="footer-sitemap" aria-label="${label}" data-nosnippet>${body}</div>`;
 }
 
-const FOOTER = (lang: Lang, page?: Page) => `<footer data-nosnippet>${footerSitemap(lang)}<p>Lolly - <a href="${REPO_URL}">${esc(t('Open Source'))}</a> · <a href="${localeHref(lang, 'privacy')}">${esc(t('Privacy Policy'))}</a> · <a href="${localeHref(lang, 'inclusive-design')}">${esc(t('Inclusive Design'))}</a> · <a href="${localeHref(lang, 'shoulders-of-giants')}">${esc(t('Provenance'))}</a> · <a href="${localeHref(lang, 'faq')}">${esc(t('FAQ'))}</a></p><p>${esc(t('Questions? Contact Andy Fitzsimon -'))} <a href="mailto:fitzy@suse.com">fitzy@suse.com</a></p>${page?.isLanding ? '' : FOUNDED_BY}<p class="docs-license">${esc(t('Code'))} (<a href="${CODE_LICENSE_URL}">MPL 2.0</a>) · ${esc(t('Content'))} (<a rel="license" href="${page?.contentLicense === 'MPL-2.0' ? CODE_LICENSE_URL : CONTENT_LICENSE_URL}">${page?.contentLicense === 'MPL-2.0' ? 'MPL 2.0' : 'CC BY-SA 4.0'}</a>) · <a href="${SITE_URL}">lolly.tools</a></p></footer>`;
+const ANDY_SITE_URL = 'https://andyfitzsimon.com/';
+const FOOTER = (lang: Lang, page?: Page) => `<footer data-nosnippet>${footerSitemap(lang)}<p>Lolly - <a href="${REPO_URL}">${esc(t('Open Source'))}</a> · <a href="${localeHref(lang, 'privacy')}">${esc(t('Privacy Policy'))}</a> · <a href="${localeHref(lang, 'inclusive-design')}">${esc(t('Inclusive Design'))}</a> · <a href="${localeHref(lang, 'shoulders-of-giants')}">${esc(t('Provenance'))}</a> · <a href="${localeHref(lang, 'faq')}">${esc(t('FAQ'))}</a></p><p>${esc(t('Questions? Contact Andy Fitzsimon -')).replace(/Andy(?:ho)? Fitzsimon(?:a)?/, (m) => `<a href="${ANDY_SITE_URL}">${m}</a>`)} <a href="mailto:fitzy@suse.com">fitzy@suse.com</a></p>${page?.isLanding ? '' : FOUNDED_BY}<p class="docs-license">${esc(t('Code'))} (<a href="${CODE_LICENSE_URL}">MPL 2.0</a>) · ${esc(t('Content'))} (<a rel="license" href="${page?.contentLicense === 'MPL-2.0' ? CODE_LICENSE_URL : CONTENT_LICENSE_URL}">${page?.contentLicense === 'MPL-2.0' ? 'MPL 2.0' : 'CC BY-SA 4.0'}</a>) · <a href="${SITE_URL}">lolly.tools</a></p></footer>`;
 
 // Docs sidebar for a page, driven by its pathway. Falls back to the builders
 // sidebar for any non-landing page without an explicit pathway.
@@ -7273,7 +7274,9 @@ ${opening}
           headline: canonicalLang === 'en' ? page.title : t(page.title),
           url: localeUrl, inLanguage: LANG_META[canonicalLang].htmlLang, description,
           ...(dateModified ? { dateModified } : {}),
-          author: page.author ? { '@type': 'Person', name: page.author } : { '@type': 'Organization', name: 'Lolly Tools', url: SITE_URL },
+          author: page.author
+            ? { '@type': 'Person', name: page.author, ...(page.author === 'Andy Fitzsimon' ? { url: ANDY_SITE_URL } : {}) }
+            : { '@type': 'Organization', name: 'Lolly Tools', url: SITE_URL },
           publisher: organizationLd(),
           about: page.slug.startsWith('work-') ? workApplicationLd()
             : { '@type': 'SoftwareApplication', '@id': `${SITE_URL}/#software`, name: 'Lolly Tools', url: publicPageUrl('en', 'index') },
