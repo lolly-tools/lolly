@@ -2908,6 +2908,13 @@
       "owner": "tests"
     },
     {
+      "file": "tests/street-map.browser.test.ts",
+      "fullName": "a fresh Lolly Demo pin opens the editable coast after an offline reload",
+      "reason": "set LOLLY_PRODUCTION_TEST_URL to the built Lolly Demo shell",
+      "capability": "environment",
+      "owner": "tests"
+    },
+    {
       "file": "tests/studio3d-geometry-fixtures.test.ts",
       "fullName": "private SUSE icons keep a bevel on every shape",
       "reason": "STUDIO_SUSE is not set; private SUSE fixtures are opt-in.",
