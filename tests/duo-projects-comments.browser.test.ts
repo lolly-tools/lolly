@@ -172,7 +172,7 @@ test('a song in Projects uses the waveform, shape and ink chosen in Assets', opt
   assert.ok(['localhost', '127.0.0.1'].includes(new URL(origin!).hostname));
   const browser = await getBrowser();
   try {
-    const page = await browser.newPage({ ...phone, serviceWorkers: 'block' });
+    const page = await browser.newPage({ ...phone, serviceWorkers: 'block', colorScheme: 'light' });
     await page.goto(origin + '/#/music?style=botanica&seed=439730&bars=8', { waitUntil: 'domcontentloaded' });
     for (const target of ['assets', 'projects']) {
       await page.locator('.ms-save').tap();
@@ -184,7 +184,7 @@ test('a song in Projects uses the waveform, shape and ink chosen in Assets', opt
       const { saveAudioCover } = await import('/src/lib/audio-covers.ts' as string);
       const host = await createBridge();
       const [asset] = await host.assets._listUserAssets('user/tune/');
-      await saveAudioCover(host, await host.profile.get(), asset.id, { shape: 'ring', colour: 1 });
+      await saveAudioCover(host, await host.profile.get() ?? {}, asset.id, { shape: 'ring', colour: 1 });
       return asset.id;
     });
     async function readCover(selector: string) {
@@ -200,8 +200,23 @@ test('a song in Projects uses the waveform, shape and ink chosen in Assets', opt
     const project = await readCover('.folder-tile .song-cover');
     assert.equal(await song.getAttribute('data-audio-thumb'), id);
     assert.ok(project.drawing.length);
+    const expected = await page.evaluate(async id => {
+      const { applyTheme } = await import('/src/theme.ts' as string);
+      const { createBridge } = await import('/src/bridge/index.ts' as string);
+      const { audioThumbPool, audioThumbLeads } = await import('/src/lib/audio-thumb-colour.ts' as string);
+      const { livePalette } = await import('/src/lib/live-palette.ts' as string);
+      const { resolveAudioLook, loadAudioCovers } = await import('/src/lib/audio-covers.ts' as string);
+      applyTheme('dark', false);
+      const host = await createBridge();
+      const pool = audioThumbPool(await livePalette(host), host, 'dark', await audioThumbLeads(host, 'dark'));
+      return resolveAudioLook(id, pool, loadAudioCovers(await host.profile.get())).ink?.hex ?? '';
+    }, id);
+    await page.waitForFunction(ink => document.querySelector<HTMLElement>('.folder-tile .song-cover')
+      ?.style.getPropertyValue('--audio-thumb-ink') === ink, expected);
+    const dark = await readCover('.folder-tile .song-cover');
+    assert.deepEqual(dark.drawing, project.drawing);
     await page.goto(origin + '/#/a');
-    assert.deepEqual(await readCover('[data-audio-thumb^="user/tune/"]'), project);
+    assert.deepEqual(await readCover('[data-audio-thumb^="user/tune/"]'), dark);
   } finally { await closeBrowser(); }
 });
 

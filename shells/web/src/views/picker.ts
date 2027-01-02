@@ -2319,7 +2319,7 @@ export function mountAudioThumbs(
   const done = new WeakSet<HTMLElement>();
   let workers = 0;
 
-  // The brand's colour pool, resolved ONCE per mount and shared by every tile - a
+  // The brand's colour pool, resolved once per theme change and shared by every tile - a
   // per-tile resolve would re-read the tokens doc dozens of times for one grid. Starts
   // empty so the first paints are simply uncoloured (inheriting currentColor, exactly
   // as before) rather than deferred; the fill lands well within a scroll.
@@ -2345,8 +2345,12 @@ export function mountAudioThumbs(
   };
 
   const measuredTheme = () => audioThumbTheme(root);
-
-  if (els.length) void (async () => {
+  const savedCovers = els.length ? (async () => {
+    try { return loadAudioCovers(await (host as { profile?: HostV1['profile'] }).profile?.get()); }
+    catch { return new Map<string, AudioCover>(); }
+  })() : undefined;
+  let activeTheme: ReturnType<typeof measuredTheme> | undefined;
+  const refreshColours = async (): Promise<void> => {
     // The pool is theme-dependent: a colour is judged against the surface it will
     // actually sit on, so the light and dark pools legitimately differ.
     // The app has THREE themes - light, dark and `brand` - so `=== 'dark'` was wrong: it
@@ -2354,17 +2358,23 @@ export function mountAudioThumbs(
     // WHITE, i.e. near-black maroons on a dark tile. Measure the real surface instead of
     // inferring it from a name; a future theme then needs no change here.
     const theme = measuredTheme();
-    // `host` is `unknown` here on purpose - this helper is called from three views with
-    // three different host shapes. Both callees take a narrow structural slice and
-    // feature-detect what they read, so the assertion asserts nothing they do not check.
+    if (!live || theme === activeTheme) return;
+    activeTheme = theme;
+    // Each view supplies a different host shape. The palette helpers check
+    // which of the optional methods they can use.
     const h = host as Parameters<typeof livePalette>[0] & Parameters<typeof audioThumbPool>[1];
-    try { pool = audioThumbPool(await livePalette(h), h, theme, await audioThumbLeads(h, theme)); } catch { pool = []; }
-    try { covers = loadAudioCovers(await (h as { profile?: { get(): Promise<unknown> } }).profile?.get() as never); } catch { covers = new Map(); }
+    let colours: string[] = [];
+    try { colours = audioThumbPool(await livePalette(h), h, theme, await audioThumbLeads(h, theme)); } catch { /* inherit text ink */ }
+    const saved = await savedCovers;
+    if (!live || activeTheme !== theme) return;
+    if (saved) covers = saved;
+    pool = colours;
     // The pool arrives AFTER the first tiles have painted, and a tile painted without it
     // silently inherits `--muted-foreground` - the grey tiles sitting among coloured ones.
     // Repaint what already landed rather than leaving a half-coloured grid.
     repaintPainted();
-  })();
+  };
+  if (els.length) void refreshColours();
 
   const paint = (el: HTMLElement, peaks: Float32Array | number[]): void => {
     if (!live || !isCurrent() || !el.isConnected) return;
@@ -2377,6 +2387,7 @@ export function mountAudioThumbs(
     // common case is untouched.
     const look = resolveAudioLook(id, pool, covers);
     if (look.ink) el.style.setProperty('--audio-thumb-ink', look.ink.hex);
+    else el.style.removeProperty('--audio-thumb-ink');
     // A MilkDrop cover is the one look that cannot be drawn here - it needs a GL context
     // and a grid cannot hold one per tile. Its BAKE is fetched instead; until that lands
     // (or if it never does - no WebGL2, an evicted cache, a fresh device) the tile shows
@@ -2393,10 +2404,11 @@ export function mountAudioThumbs(
    *  preset and brand. A pure cache read - never renders, so a grid can never trigger a
    *  GL mount. Missing simply means the waveform underneath stays. */
   const paintBakedCover = async (el: HTMLElement, id: string, presetId: string): Promise<void> => {
+    const colours = pool;
     try {
       const { cachedBake, bakeKey, brandKeyFor } = await import('../lib/audio-cover-bake.ts');
-      const blob = await cachedBake(bakeKey(id, presetId, brandKeyFor(pool)));
-      if (!blob || !live || !isCurrent() || !el.isConnected) return;
+      const blob = await cachedBake(bakeKey(id, presetId, brandKeyFor(colours)));
+      if (!blob || !live || colours !== pool || !isCurrent() || !el.isConnected) return;
       const url = URL.createObjectURL(blob);
       const img = new Image();
       img.alt = '';
@@ -2477,11 +2489,14 @@ export function mountAudioThumbs(
     }
   }, { rootMargin: '200px' });
   for (const el of els) io.observe(el);
+  const themes = new MutationObserver(() => { void refreshColours(); });
+  themes.observe(root.ownerDocument.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   return {
     destroy() {
       live = false;
       queue.length = 0;
       io.disconnect();
+      themes.disconnect();
     },
   };
 }
