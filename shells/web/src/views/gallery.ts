@@ -780,6 +780,7 @@ function createGalleryPosters(ctx: {
         carouselObserver.observe(changed);
       } else placeNearby([changed]);
     }
+    if (masonry) placeNearby(galleryCarousels(masonry, tileById.values()));
     previewQueue.wake();
   }
 

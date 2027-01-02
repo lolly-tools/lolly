@@ -74,8 +74,18 @@ function filterCoverColors(colors: unknown): unknown {
   });
 }
 
+/**
+ * Map UI themes to the preview bake polarity. The gallery treats `brand` as a
+ * dark theme (views/gallery.ts), and covers are baked for `light` and `dark`
+ * only, so `brand` shares the `dark` digest, baked covers and stored renders.
+ */
+export function normalizePreviewTheme(theme: string): string {
+  return theme === 'brand' ? 'dark' : theme;
+}
+
 function currentTheme(): string {
-  return typeof document === 'undefined' ? '' : document.documentElement.dataset.theme ?? '';
+  const raw = typeof document === 'undefined' ? '' : document.documentElement.dataset.theme ?? '';
+  return normalizePreviewTheme(raw);
 }
 
 function signatureOf(set: TokenSet | undefined, active: { id?: string } | null | undefined, profile: Profile | null | undefined, colors: unknown, theme = currentTheme()): string {
@@ -114,7 +124,7 @@ export async function previewContextDigest(host: Partial<Pick<HostV1, 'tokens' |
   const [set, active, profile, colors] = await Promise.all([
     host.tokens?.get(), host.tokens?.active?.(), host.profile?.get(), host.tokens?.colors?.(),
   ]);
-  const theme = compareTheme ?? currentTheme();
+  const theme = normalizePreviewTheme(compareTheme ?? currentTheme());
   const filteredColors = filterCoverColors(colors);
   const around = JSON.stringify([active?.id ?? null, filteredColors, theme, profileSignature(profile)]);
   const holder = (set && typeof set === 'object' ? set : digests) as object;
