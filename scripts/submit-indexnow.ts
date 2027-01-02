@@ -3,13 +3,11 @@
 /**
  * Diff a generated sitemap.xml and submit changed canonical URLs to IndexNow.
  *
- * IndexNow partners (Bing, Seznam, Naver, Yep and Yandex) automatically share
- * every submitted URL across all participating engines, whichever endpoint
- * receives the POST. Because Yandex is included in that co-sharing, keep
- * --execute strictly opt-in until you want active submission to every partner.
- * DuckDuckGo, Ecosia, Qwant, Yahoo! Japan and Startpage read Bing/Google/open
- * crawls directly via sitemap.xml, hreflang and og:locale without IndexNow.
- * Google Search does not support IndexNow.
+ * IndexNow notifies Bing (which also feeds DuckDuckGo, Ecosia, Qwant, Yahoo!
+ * Japan, Copilot and ChatGPT Search), Seznam, Naver and Yep via the shared
+ * neutral api.indexnow.org endpoint. Participating engines co-share submissions
+ * under the protocol (including Yandex); Lolly does not add Yandex-specific
+ * verification or target Yandex directly. Google Search does not support IndexNow.
  *
  * Usage:
  *   node scripts/submit-indexnow.ts --sitemap shells/web/public/info/sitemap.xml --dry-run
