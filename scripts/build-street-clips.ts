@@ -6,12 +6,15 @@
  *   node scripts/build-street-clips.ts               # rebuild the city list (no network)
  *   node scripts/build-street-clips.ts nuremberg     # fetch one starter city (or several)
  *   node scripts/build-street-clips.ts --starters    # fetch every starter city
+ *   node scripts/build-street-clips.ts --region=noosa # one OpenFreeMap view
  *
- * Two outputs, both in the tool's lib/ directory:
+ * Outputs in the tool's lib/ directory:
  *
  *   starters/<key>.bin.gz  roads and water around a starter city's centre, so the tool
  *                          draws with no connection. Fetched from OpenStreetMap through
  *                          the public Overpass API and packed by lib/street-map-pack.ts.
+ *   regions/<key>.bin.gz   one view's vector tiles. To rebuild from saved z-x-y.pbf
+ *                          files, append --tiles=<directory>.
  *   places.txt.gz          the city list the tool searches on the device: the cities in
  *                          CITIES with their hand-picked centres and their names in
  *                          other languages, then the Time Zone tool's city list.
@@ -23,10 +26,11 @@
 
 import { mkdirSync, writeFileSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { runInNewContext } from 'node:vm';
 import { gzipSync } from 'node:zlib';
 
 import { toolDirs } from '@lolly-tools/node-shell/content-roots';
-import { packFeatures } from './lib/street-map-pack.ts';
+import { appendTile, packFeatures, type TileShape } from './lib/street-map-pack.ts';
 import { packPlaces } from './lib/street-map-places.ts';
 import type { CatalogCity } from './lib/street-map-places.ts';
 
@@ -121,10 +125,10 @@ const CITIES: Record<string, City> = {
   noosa:        { label: 'Noosa',         center: [153.0910, -26.3910],  radiusM: 1100, country: 'AU', region: 'Queensland' }, // Hastings St / Main Beach
 };
 
-// street-map is a plain community tool (never overlaid), so its dir is stable
-// across profiles; resolve it once through the pack resolver instead of the
-// retired repo-root tools/ view.
-const STREET_MAP_DIR = toolDirs().get('street-map')?.dir;
+// The shared city list and starter packs live beside the community renderer.
+// A brand can supply a gallery view without owning those files.
+const streetMap = toolDirs().get('street-map');
+const STREET_MAP_DIR = streetMap?.base ?? streetMap?.dir;
 if (!STREET_MAP_DIR) {
   console.error('build-street-clips: no "street-map" tool in the active profile.');
   process.exit(1);
@@ -457,8 +461,55 @@ function buildPlaces(): void {
   console.log(`${text.split('\n').length} places → places.txt.gz (${(statSync(file).size / 1024).toFixed(0)} KB)`);
 }
 
+/** Decode with the tool itself so the clip has the same layers as a live map. */
+async function buildRegion(key: string, tiles?: string): Promise<void> {
+  type Region = { key: string; z: number; x0: number; x1: number; y0: number; y1: number };
+  const source = readFileSync(join(LIB_DIR, 'map.js'), 'utf8');
+  const map: {
+    REGIONS: Region[];
+    decodeTile(tile: Uint8Array, z: number, x: number, y: number): TileShape[];
+  } = runInNewContext(source + '\nwindow.__smMap.parts', { window: {}, TextDecoder });
+  const region = map.REGIONS.find(r => r.key === key);
+  if (!region) throw new Error(`Unknown region: ${key}`);
+  const { z, x0, x1, y0, y1 } = region;
+  if ((x1 - x0 + 1) * (y1 - y0 + 1) > 64) throw new Error('A clip must fit in one map view');
+  const headers = { 'User-Agent': 'Lolly-Street-Map (https://lolly.tools)' };
+  const origin = 'https://tiles.openfreemap.org/planet';
+  let url = '';
+  if (!tiles) {
+    const index = await fetch(origin, { headers });
+    if (!index.ok) throw new Error(`Map index: HTTP ${index.status}`);
+    url = (await index.json()).tiles[0];
+    if (!url.startsWith(origin + '/')) throw new Error('Unexpected map source');
+    console.log(url);
+  }
+  const out: number[] = [];
+  let received = 0;
+  for (let x = x0; x <= x1; x++) {
+    for (let y = y0; y <= y1; y++) {
+      let bytes: Uint8Array;
+      if (tiles) bytes = readFileSync(join(tiles, `${z}-${x}-${y}.pbf`));
+      else {
+        const address = url.replace('{z}', String(z)).replace('{x}', String(x)).replace('{y}', String(y));
+        const response = await fetch(address, { headers });
+        if (!response.ok && response.status !== 404) throw new Error(`${address}: HTTP ${response.status}`);
+        bytes = response.status === 404 ? new Uint8Array() : new Uint8Array(await response.arrayBuffer());
+      }
+      received += bytes.length;
+      if (received > 50_000_000) throw new Error('Region exceeds the offline download limit');
+      appendTile(out, map.decodeTile(bytes, z, x, y), z, x, y);
+    }
+  }
+  const file = join(LIB_DIR, 'regions', key + '.bin.gz');
+  mkdirSync(join(LIB_DIR, 'regions'), { recursive: true });
+  writeFileSync(file, gzipSync(Uint8Array.from(out), { level: 9 }));
+  console.log(`[${key}] ${received} bytes to ${statSync(file).size} bytes`);
+}
+
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
+  const region = args.find(a => a.startsWith('--region='));
+  if (region) return buildRegion(region.slice(9), args.find(a => a.startsWith('--tiles='))?.slice(8));
   const keys = args.includes('--starters') ? Object.keys(CITIES).filter((k) => CITIES[k]!.starter) : args;
   const failed: string[] = [];
   for (let i = 0; i < keys.length; i++) {

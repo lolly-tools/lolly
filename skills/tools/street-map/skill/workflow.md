@@ -77,7 +77,9 @@ GPX tracks (such as home-anchored running routes) in public URL query strings.
 
 1. **Offline starter coverage**: Amsterdam, Berlin, Brisbane, Cape Town,
    London, New York, Nuremberg, Paris, São Paulo, Singapore, Sydney, and Tokyo
-   ship roads and water for roughly `1100` m from center. Zooming out below
+   ship roads and water for roughly `1100` m from center. The Noosa coast
+   poster has its own offline area at tile zoom 13, including parks. Keep
+   its saved framing. Outside that area and zoom level, zooming out below
    `view.k = 0.3`, panning outside starter coverage, choosing any other city,
    or enabling `showBuildings`, `showParks`, or `showRail` fetches vector tiles
    from `https://tiles.openfreemap.org` (cached in IndexedDB, up to 1500 tiles,

@@ -1,0 +1,24 @@
+{
+  "id": "colour-scanlines",
+  "name": "Tako TV",
+  "category": "Screen",
+  "description": "A close-up of Tako in colour scanlines.",
+  "values": {
+    "effect": "scanline",
+    "sc_colorSource": "tones",
+    "sc_lineSize": 16,
+    "sc_gapSize": 4,
+    "sc_fit": "cover",
+    "sc_background": "#391845",
+    "width": 1080,
+    "height": 1080,
+    "image": {
+      "id": "https://lolly.tools/tool/fauna-mascots.svg?animal=tako&pose=waving&wear=sunglasses&expression=joyful&framing=portrait&figure.scale=1.39&figure.y=0&backdropStyle=tint&_themes=%7B%22colourway%22%3A%22morning%22%7D"
+    },
+    "sc_highlight": "#f39dbd",
+    "sc_light": "#fdec9e",
+    "sc_mid": "#da1889",
+    "sc_shade": "#462456",
+    "sc_shadow": "#1d0c28"
+  }
+}

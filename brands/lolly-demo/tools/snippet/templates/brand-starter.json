@@ -1,0 +1,18 @@
+{
+  "id": "brand-starter",
+  "name": "Festival lineup",
+  "category": "Brand",
+  "description": "A JavaScript object for a concert listing.",
+  "galleryCover": true,
+  "values": {
+    "code": "const gig = {\n  act: 'Ida Quill',\n  stage: 'River',\n  doors: '16:00'\n};",
+    "language": "javascript",
+    "transparentBg": true,
+    "lineNumbers": false,
+    "shadow": true,
+    "scale": 185,
+    "lineHeight": 1.36,
+    "fileName": "lineup.js",
+    "windowStyle": "cupertino"
+  }
+}

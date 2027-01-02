@@ -440,7 +440,7 @@ export interface InitFreeCanvasOpts {
   /** Active Design page; absent keeps the complete canvas interactive. */
   getActivePage?(): string | undefined;
   getDesignPages?(): import('@lolly/engine').DesignPage[];
-  editTool?(url: string, mode?: string): Promise<any>;
+  editTool?(url: string, mode?: string, rebake?: boolean): Promise<any>;
   setCanvasSize?(w: number, h: number, unit?: string): void;
   /** Keeps Design's persisted document unit/DPI and the export bar in lockstep. */
   setDocumentSettings?(settings: {

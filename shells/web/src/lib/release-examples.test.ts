@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { contentRoots, toolFile } from '../../../../packages/node-shell/src/content-roots.ts';
+import { contentRoots, readToolManifestText } from '../../../../packages/node-shell/src/content-roots.ts';
 import { expandQuery } from '../../../../engine/src/url-pack.ts';
 import { exampleUrl, releaseExamples, type Example } from './release-examples.ts';
 import { landscapes } from './landscape-gallery.ts';
@@ -22,9 +21,7 @@ test('release examples reopen only declared controls and the recorded document l
     assert.ok(url.href.length < 2048, id);
     const query = await expandQuery(url.search.slice(1));
     assert.deepEqual(Object.fromEntries(new URLSearchParams(query)), values);
-    const file = toolFile(tool, 'tool.json', demo);
-    assert.ok(file, tool);
-    const manifest = JSON.parse(readFileSync(file, 'utf8'));
+    const manifest = JSON.parse(readToolManifestText(tool, demo));
     for (const [key, value] of Object.entries(values)) {
       if (key === '_themes') {
         const themes: Record<string, string> = { mascot: 'spearmint', chart: 'spring', conference: 'afternoon' };

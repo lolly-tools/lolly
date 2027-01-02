@@ -1,0 +1,52 @@
+{
+  "id": "city-poster",
+  "name": "Noosa coast",
+  "category": "Poster",
+  "description": "Follow the coast from Noosa North Shore past the headland to Peregian Beach.",
+  "values": {
+    "city": "Noosa",
+    "view": "0.0269231,493.11,487.98,900,900",
+    "theme": "light",
+    "frame": "bleed",
+    "background": "{color.brand.beach}",
+    "roadColor": "{color.brand.spearmint}",
+    "waterColor": "{color.brand.reef}",
+    "showParks": true,
+    "parkColor": "{color.brand.pandanus}",
+    "showWater": true,
+    "showCredit": true,
+    "waterWeight": 4,
+    "majorRoadWeight": 7,
+    "minorRoadWeight": 2.8
+  },
+  "presets": [
+    {
+      "id": "paris",
+      "name": "Paris",
+      "description": "The classic ink poster city.",
+      "values": {
+        "city": "Paris"
+      },
+      "kind": "retired"
+    },
+    {
+      "id": "new-york",
+      "name": "New York",
+      "description": "A dense grid that fills the frame.",
+      "values": {
+        "city": "New York"
+      },
+      "kind": "retired"
+    },
+    {
+      "id": "rome",
+      "name": "Rome",
+      "description": "Winding old streets around the river.",
+      "values": {
+        "city": "Rome"
+      },
+      "kind": "retired"
+    }
+  ],
+  "galleryCover": true
+}

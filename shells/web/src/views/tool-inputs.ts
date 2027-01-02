@@ -5,6 +5,7 @@ import { isPhoneLayout } from '../lib/layout-posture.ts';
 import { keepRebuildPlace } from '../lib/keep-place.ts';
 import { closeOptionPicker, drawsAsButtons, optionPickerHtml, wireOptionPicker } from '../lib/option-picker.ts';
 import { shareUrlState } from '../lib/share-privacy.ts';
+import { createEmbedPreview } from './embed-preview.ts';
 import { prepareInputPanel } from './tool-input-model.ts';
 import { sliderBounds } from '../lib/canvas-pose.ts';
 import { flattenValue } from '../../../../engine/src/inputs.ts';
@@ -3504,34 +3505,13 @@ async function openEmbedEditor(
     overlay.querySelector<HTMLElement>('.embed-editor-close')?.focus();
 
     let pending: AssetRef | null = null; // the AssetRef "Re-apply" will commit
-    let renderSeq = 0; // drop a stale render when controls change again
     let prevModel: InputModelItem[] | undefined;
 
-    // Re-serialise the child's inputs to a canonical embed URL and re-render the
-    // preview. width/height/unit/dpi ride in opts (not the query). We use the engine's
-    // LOSSLESS serializeUrlState - NOT buildShareParams, which is the share-LINK
-    // serialiser and silently drops scalars >150 chars, user/ assets and big block
-    // arrays. The original paste keeps the query verbatim, so the edit flow must too,
-    // or a long input (e.g. a QR `url`) would revert to default on re-apply and corrupt
-    // the asset. Reserved width/height inputs that serializeUrlState emits are skipped
-    // on re-parse; the effective size is carried via the opts below. renderUrl mints the id.
-    const renderPreview = async () => {
-      const seq = ++renderSeq;
+    const preview = createEmbedPreview((url, opts) => host.compose!.renderUrl!(url, opts), () => {
       pending = null;
       applyBtn.disabled = true;
       previewEl.innerHTML = `<div class="asset-picker-loading">Rendering…</div>`;
-      const url = emojiStyle.embedUrlWithEmoji(shareUrlState(child.getModel()), child.emoji.style,
-        (query) => buildEmbedUrl({ toolId: parsed.toolId, format: fmtSel.value, query }));
-      const ref = url
-        ? await host.compose!.renderUrl!(url, {
-            format: fmtSel.value,
-            width: parseInt(wEl.value, 10) || undefined,
-            height: parseInt(hEl.value, 10) || undefined,
-            unit: desc!.unit ?? undefined,
-            dpi: desc!.dpi ?? undefined,
-          } as Parameters<NonNullable<ComposeAPI['renderUrl']>>[1]).catch(() => null)
-        : null;
-      if (seq !== renderSeq) return; // a newer change supersedes this render
+    }, ref => {
       if (!ref) {
         previewEl.innerHTML = `<p class="asset-picker-error">Couldn't render this - the inputs may be too large to re-apply as a link.</p>`;
         return;
@@ -3539,18 +3519,26 @@ async function openEmbedEditor(
       pending = ref;
       previewEl.innerHTML = `<img class="asset-picker-toolcard-img" src="${escape(ref.url)}" alt="Preview of the ${escape(desc!.name)} render">`;
       applyBtn.disabled = false;
-    };
+    });
 
-    let debounce: ReturnType<typeof setTimeout> | undefined;
+    // Keep long values in the canonical embed URL. The effective size rides
+    // in the options because width and height are reserved in the URL.
     const schedulePreview = () => {
-      clearTimeout(debounce);
-      debounce = setTimeout(renderPreview, 300);
+      const url = emojiStyle.embedUrlWithEmoji(shareUrlState(child.getModel()), child.emoji.style,
+        (query) => buildEmbedUrl({ toolId: parsed.toolId, format: fmtSel.value, query }));
+      preview.request(url, {
+        format: fmtSel.value,
+        width: parseInt(wEl.value, 10) || undefined,
+        height: parseInt(hEl.value, 10) || undefined,
+        unit: desc!.unit ?? undefined,
+        dpi: desc!.dpi ?? undefined,
+      } as Parameters<NonNullable<ComposeAPI['renderUrl']>>[1]);
     };
 
     // The child runtime drives the source tool's input panel (the very same
     // renderInputs/syncInputs path as the main sidebar). subscribe fires once
     // immediately (initial render + first preview) and on every later change.
-    child.subscribe(({ model }) => {
+    const offInputs = child.subscribe(({ model }) => {
       // The child's own tool id, so a governed instance's policy for the source
       // tool reaches this panel too (the registry is keyed per tool).
       if (!_sliderDragging)
@@ -3567,13 +3555,14 @@ async function openEmbedEditor(
     const close = (value: AssetRef | null): void => {
       if (closed) return;
       closed = true;
-      clearTimeout(debounce);
-      renderSeq++; // invalidate any in-flight preview render so it can't write to the detached overlay
+      preview.cancel();
+      offInputs();
       // Everything renderInputs parked outside the panel's subtree - the document-
       // level capture dismissers + the child flatpickrs' body-level calendars -
       // in one aggregate call (mirrors mountTool's _cleanup).
       inputsEl._inputsDispose?.();
       offEmoji();
+      child.destroy();
       modal.close();
       overlay.remove();
       if (opener instanceof HTMLElement) opener.focus();
@@ -3600,7 +3589,7 @@ async function openEmbedEditor(
         pending = null;
       }
     });
-    fmtSel.addEventListener('change', renderPreview);
+    fmtSel.addEventListener('change', schedulePreview);
     wEl.addEventListener('input', schedulePreview);
     hEl.addEventListener('input', schedulePreview);
   });

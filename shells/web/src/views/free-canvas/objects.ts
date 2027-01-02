@@ -17,6 +17,7 @@ import type { ToolSettingsHandle } from '../design-ports.ts';
 import type { InputValue } from '../../../../../engine/src/inputs.ts';
 import { designSceneDecode, designSceneEncode } from '../../../../../engine/src/design-scene.ts';
 import { buildEmbedUrl, parseToolUrl } from '../../../../../engine/src/tool-url.ts';
+import { isBakedRef } from '../../../../../engine/src/bake.ts';
 import { ensureSceneManifest, setSceneManifest, SCENE_TOOL_ID } from '../../bridge/asset-dependencies.ts';
 import { showErrorToast } from '../../lib/error-toast.ts';
 import { announce } from '../../a11y.ts';
@@ -43,11 +44,15 @@ export async function pickImage(fc: FcCtx, pickOpts?: {
   const first: Box = boxes0[fc.select.selIndices(boxes0)[0]!] || {};
   // The box's current image, viewed as an asset ref (the image field holds one).
   const curImg = first[cfg.imageField] as
-    | { id?: string; meta?: { toolUrl?: string; name?: string } }
+    | { id?: string; meta?: { toolUrl?: string; name?: string; bakedFrom?: string } }
     | undefined;
   // A box already filled by a live Lolly render: ask edit-or-replace before
   // opening the picker (same choice-first flow as the sidebar image slots).
   const curToolUrl = curImg?.meta?.toolUrl;
+  // Frozen artwork stays still on the board. The picker can explicitly
+  // reopen its recipe and freeze the result again, just like a sidebar slot.
+  const source = curImg?.meta?.bakedFrom;
+  const bakedUrl = isBakedRef(curImg) && source && parseToolUrl(source) ? source : undefined;
   // With an inspector beside the board, a placed tool's inputs live in its Tool section
   // (design-inspector.ts), so "edit" opens that section beside the board rather than a
   // modal that covers the board. The modal stays for a host without an inspector.
@@ -102,14 +107,17 @@ export async function pickImage(fc: FcCtx, pickOpts?: {
       // A box image that's already a Lolly render surfaces the picker's
       // edit-the-current-tool banner (inputs pre-filled) - the box's only
       // route back into the source tool, since boxes have no Edit badge.
-      currentToolUrl: curImg?.meta?.toolUrl,
+      currentToolUrl: curToolUrl ?? bakedUrl,
       currentToolName: curImg?.meta?.name,
       // Choosing a Lolly link or a saved creation opens its inputs first so the
       // user can set values (configure → insert), reusing the sidebar's editor.
       // With an inspector beside the board, a tool chosen from the Tools pane is instead
       // placed at once with its own defaults (placeTool) and tuned in the inspector, with
       // the board in view; editing the box's current render still opens the editor.
-      editTool: inlineTool && editTool ? (url: string, mode?: string) => (mode === 'edit' ? editTool(url, mode) : placeTool(fc, url, first)) : editTool,
+      editTool: editTool && ((url: string, mode?: string) => {
+        if (mode === 'edit' && url === bakedUrl) return editTool(url, mode, true);
+        return inlineTool && mode !== 'edit' ? placeTool(fc, url, first) : editTool(url, mode);
+      }),
     });
     if (!ref) return;
     if (ref.type === 'lottie') ref = await (await import('../lottie-import.ts')).chooseLottieAsset(ref);

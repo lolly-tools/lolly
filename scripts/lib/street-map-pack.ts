@@ -26,10 +26,39 @@ export function toWorld([lon, lat]: PackCoord): PackCoord {
   return [lon / 360 + 0.5, 0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)];
 }
 
-function pushInt(out: number[], value: number): void {
-  let n = value >= 0 ? value * 2 : -value * 2 - 1;
+function pushUint(out: number[], n: number): void {
   while (n > 127) { out.push((n % 128) | 128); n = Math.floor(n / 128); }
   out.push(n);
+}
+
+function pushInt(out: number[], value: number): void {
+  pushUint(out, value >= 0 ? value * 2 : -value * 2 - 1);
+}
+
+export type TileShape = { kind: number; lines: Float64Array[] };
+
+/** A length-prefixed pack relative to the tile's top left. Keep only geometry
+ *  used by the renderer, on the original 4096-step grid. An empty tile still
+ *  has a length, so offshore water never triggers another request. */
+export function appendTile(out: number[], shapes: TileShape[], z: number, x: number, y: number): void {
+  const block: number[] = [];
+  const scale = 2 ** z * 4096;
+  for (const { kind, lines } of shapes) {
+    for (const line of lines) {
+      pushInt(block, kind);
+      pushInt(block, line.length / 2);
+      let px = x * 4096, py = y * 4096;
+      for (let i = 0; i < line.length; i += 2) {
+        const nx = Math.round(line[i]! * scale), ny = Math.round(line[i + 1]! * scale);
+        pushInt(block, nx - px);
+        pushInt(block, ny - py);
+        px = nx;
+        py = ny;
+      }
+    }
+  }
+  pushUint(out, block.length);
+  for (const byte of block) out.push(byte);
 }
 
 export function packFeatures(features: readonly PackFeature[], center: PackCoord): Uint8Array {

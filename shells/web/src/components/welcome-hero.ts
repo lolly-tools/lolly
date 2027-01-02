@@ -7,7 +7,7 @@
  *                  the title are how (Andy, 2026-11-27: the card was saying and
  *                  doing too much).
  *   One action     chosen by who is visiting: on a shipped design system (Lolly
- *                  Demo, lolly.tools) "Open sample poster" opens Design on the lorikeet
+ *                  Demo, lolly.tools) "Open sample poster" opens Design on the pack's
  *                  poster (its brand-starter template), under a row of colours and
  *                  beside a live mini poster specimen; on a blank install the row of
  *                  colours is the whole action, because there the brand is the point.

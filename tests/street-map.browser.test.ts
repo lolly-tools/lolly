@@ -5,6 +5,7 @@
  * service is played by tests/helpers/mvt.ts, so nothing here reaches the network.
  */
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import type { BrowserContext, Page } from 'playwright-core';
 
@@ -14,6 +15,40 @@ import type { CanvasCommitEl } from '../shells/web/src/lib/canvas-commit.ts';
 
 const origin = process.env.LOLLY_EXPORT_TEST_URL;
 const skip = origin ? false : 'set LOLLY_EXPORT_TEST_URL';
+const production = process.env.LOLLY_PRODUCTION_TEST_URL;
+
+test('a fresh Lolly Demo pin opens the editable coast after an offline reload', {
+  skip: production ? false : 'set LOLLY_PRODUCTION_TEST_URL to the built Lolly Demo shell',
+  timeout: 120_000,
+}, async () => {
+  const browser = await getBrowser({ graphics: 'auto' });
+  const context = await browser.newContext({ viewport: { width: 1360, height: 925 }, locale: 'en-AU' });
+  try {
+    const requests: string[] = [];
+    context.on('request', r => { if (new URL(r.url()).hostname === 'tiles.openfreemap.org') requests.push(r.url()); });
+    const page = await context.newPage();
+    page.setDefaultTimeout(30_000);
+    await page.goto(`${production}/#/?sort=az`);
+    await page.waitForFunction(() => !!navigator.serviceWorker.controller && !!window.__toolIndex);
+    const card = page.locator('.gtile[data-tool-id="street-map"]');
+    await card.click({ button: 'right' });
+    await page.getByText('Available offline', { exact: true }).last().click();
+    await page.getByText('Street Map is available offline', { exact: true }).first().waitFor({ state: 'attached' });
+    await context.setOffline(true);
+    await page.reload({ waitUntil: 'load' });
+    await card.locator('a[href*="city-poster"]').first().click();
+    await credit(page, /OpenFreeMap © OpenMapTiles © OpenStreetMap contributors/);
+    assert.equal(await value(page, 'city'), 'Noosa');
+    const colours = await paints(page);
+    assert.ok(colours.includes('#25c2c2') && colours.includes('#ace1ad'));
+    await page.locator('[data-kit-action="view-zoom-in"]').first().click();
+    await page.waitForFunction(() => {
+      const canvas = document.getElementById('tool-canvas') as CanvasCommitEl;
+      return String(canvas.__lollyModel!().find(input => input.id === 'view')!.value).startsWith('0.043');
+    });
+    assert.deepEqual(requests, []);
+  } finally { await context.close(); await closeBrowser(); }
+});
 
 /** One pattern repeated across the tile, because a default view shows only a part of one. */
 const CELLS = Array.from({ length: 64 }, (_, i) => [(i % 8) * 512, Math.floor(i / 8) * 512] as const);
@@ -66,6 +101,16 @@ test('Street Map draws bundled cities offline, downloads others once and keeps t
     assert.deepEqual(service.asked, [], 'a bundled city asks for nothing');
 
     const look = 'roadColor=%23112233&waterColor=%23445566&buildingColor=%23778899&parkColor=%23aabbcc&railColor=%23ddeeff';
+    const poster = new URL('../brands/lolly-demo/tools/street-map/templates/city-poster.json', import.meta.url);
+    const { city, view } = JSON.parse(readFileSync(poster, 'utf8')).values;
+    service.down = true;
+    await open(`${new URLSearchParams({ city, view })}&${look}&showParks=true`);
+    await credit(page, /OpenFreeMap © OpenMapTiles © OpenStreetMap contributors/);
+    const colours = await paints(page);
+    for (const paint of ['#112233', '#445566', '#aabbcc']) assert.ok(colours.includes(paint));
+    assert.deepEqual(service.asked, [], 'the poster with custom colours needs no index or tile download');
+    service.down = false;
+
     await open(`city=Kyoto&${look}&showBuildings=true&showParks=true&showRail=true`);
     await credit(page, /OpenFreeMap © OpenMapTiles © OpenStreetMap contributors/);
     await page.waitForFunction(() => document.querySelectorAll('#tool-canvas .sm-map-g path').length >= 6);

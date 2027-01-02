@@ -144,7 +144,9 @@ export function mountCoverflow(
       }
       if (cover.el.style.visibility) cover.el.style.visibility = '';
       const pose = coverflowPose(distance, cover.width);
-      cover.el.style.transform = pose.transform;
+      // A small depth offset softens the lettering on an upright cover.
+      // Scroll positions can round to the nearest pixel at the snap point.
+      cover.el.style.transform = Math.abs(cover.center - focus) <= 0.5 ? 'translateZ(0px)' : pose.transform;
       cover.el.style.zIndex = pose.zIndex;
       cover.drawnCenter = cover.center + pose.tuck;
     });

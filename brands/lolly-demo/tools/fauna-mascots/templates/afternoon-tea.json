@@ -1,0 +1,11 @@
+{
+  "id": "afternoon-tea",
+  "category": "Characters",
+  "values": {
+    "animal": "quoll",
+    "pose": "tea",
+    "expression": "content",
+    "accent": "hearts"
+  },
+  "name": "Quoll tea"
+}

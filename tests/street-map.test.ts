@@ -10,7 +10,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { join } from 'node:path';
 
-import { packFeatures } from '../scripts/lib/street-map-pack.ts';
+import { appendTile, packFeatures } from '../scripts/lib/street-map-pack.ts';
 import { packPlaces } from '../scripts/lib/street-map-places.ts';
 import { encodeTile } from './helpers/mvt.ts';
 
@@ -21,13 +21,16 @@ type Place = { key: string; name: string; region?: string; country?: string; lon
 type Shape = { kind: number; lines: Float64Array[]; box: number[] };
 type Frame = { cx: number; cy: number; W: number; H: number; size: number };
 type View = { k: number; x: number; y: number };
+type Region = { key: string; z: number; x0: number; x1: number; y0: number; y1: number };
 interface Parts {
+  REGIONS: Region[];
+  regionTiles(region: Region, bytes: Uint8Array): Record<string, Uint8Array>;
   STARTERS: Record<string, { name: string; lon: number; lat: number }>;
   parsePlaces(text: string): Place[];
   matchPlaces(places: Place[], text: string): Place[];
   suggestPlaces(places: Place[], text: string, limit: number): Place[];
   parseCoordinates(text: string): Place | null;
-  decodePack(bytes: Uint8Array, center: number[]): Shape[];
+  decodePack(bytes: Uint8Array, center: number[], grid?: number): Shape[];
   decodeTile(bytes: Uint8Array, z: number, x: number, y: number): Shape[];
   toWorld(lon: number, lat: number): [number, number];
   frameFor(place: { lon: number; lat: number }, W: number, H: number): Frame;
@@ -55,6 +58,50 @@ test('a city is found by name, in other languages, and with its region or countr
   assert.equal(first('Queenstown, New Zealand'), 'Queenstown/Otago/NZ');
   assert.equal(first('Queenstown, AU'), 'Queenstown/Tasmania/AU');
   assert.ok(map.matchPlaces(places, 'Springfield').length >= 5, 'every Springfield is on offer');
+});
+
+test('the Noosa poster frames North Shore, the headland and Peregian Beach with map credit', () => {
+  const path = '../brands/lolly-demo/tools/street-map/templates/city-poster.json';
+  const { values } = JSON.parse(readFileSync(join(import.meta.dirname, path), 'utf8'));
+  const noosa = map.matchPlaces(places, values.city)[0]!;
+  assert.equal(noosa.name, 'Noosa');
+  assert.equal(values.showCredit, true);
+  assert.equal(values.showWater, true);
+  const frame = map.frameFor(noosa, 900, 900);
+  const view = map.decodeView(values.view, frame);
+  assert.ok(view);
+  const region = map.REGIONS.find(r => r.key === 'noosa')!;
+  const file = 'regions/noosa.bin.gz';
+  assert.ok(readFileSync(join(LIB, '../template.html'), 'utf8').includes('/tools/street-map/lib/' + file));
+  const blocks = map.regionTiles(region, gunzipSync(readFileSync(join(LIB, file))));
+  const needed = map.tilesFor(frame, view);
+  assert.equal(Object.keys(blocks).length, needed.length, 'only the view in the poster ships');
+  const kinds = new Set<number>();
+  for (const { z, x, y } of needed) {
+    assert.equal(z, region.z);
+    const bytes = blocks[`${x}/${y}`];
+    assert.ok(bytes, `missing poster tile ${x}/${y}`);
+    const size = 2 ** z;
+    for (const shape of map.decodePack(bytes, [x / size, y / size], size * 4096)) kinds.add(shape.kind);
+  }
+  assert.ok(kinds.has(2) && kinds.has(6) && kinds.has(10), 'streets, water and parks are editable offline');
+  for (const [lon, lat] of [[153.0511, -26.2733], [153.112, -26.377], [153.088, -26.471]] as const) {
+    const [x, y] = map.project(frame, view, ...map.toWorld(lon, lat));
+    assert.ok(x > 0 && x < frame.W && y > 0 && y < frame.H, `${lon}, ${lat} is in the map`);
+  }
+});
+
+test('a regional pack keeps empty tiles, polygon rings and tile origins', () => {
+  const region = { key: 'test', z: 2, x0: 1, x1: 2, y0: 3, y1: 3 };
+  const out: number[] = [];
+  appendTile(out, [], 2, 1, 3);
+  const rings = [[0.5, 0.75, 0.75, 0.75, 0.75, 1], [0.625, 0.875, 0.625, 0.9375, 0.6875, 0.875]];
+  appendTile(out, [{ kind: 6, lines: rings.map(line => new Float64Array(line)) }], 2, 2, 3);
+  const blocks = map.regionTiles(region, Uint8Array.from(out));
+  assert.equal(blocks['1/3']!.length, 0);
+  const shapes = map.decodePack(blocks['2/3']!, [0.5, 0.75], 4 * 4096);
+  assert.deepEqual(shapes.map(s => [...s.lines[0]!]), rings);
+  assert.throws(() => map.regionTiles(region, Uint8Array.from(out.slice(0, -1))), /cut short/);
 });
 
 test('half a name matches nothing, so typing does not download, and is met with suggestions', () => {

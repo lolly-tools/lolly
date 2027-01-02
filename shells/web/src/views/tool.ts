@@ -168,8 +168,8 @@ export async function mountTool(
  * entry here is imported again, unconditionally, by the mount itself; nothing is
  * awaited, and a failure is left for that later import to report.
  */
-function warmMountModules(): void {
-  void Promise.all([
+export async function warmMountModules(): Promise<void> {
+  await Promise.all([
     import('../lib/installed-tools.ts'),
     import('../lib/template-source.ts'),
     import('../lib/template-ref.ts'),
@@ -185,7 +185,7 @@ function warmMountModules(): void {
     import('../lib/rules-entrypoints.ts'),
     import('./session-rules.ts'),
     import('../lib/rules-launch.ts'),
-  ]).catch(() => { /* the mount's own import reports a failure */ });
+  ]);
 }
 
 async function mountToolInto(
@@ -196,7 +196,7 @@ async function mountToolInto(
   urlParams: string | null | undefined
 ): Promise<void> {
   tview.openCard = null;
-  warmMountModules();
+  void warmMountModules().catch(() => { /* the mount's own import reports a failure */ });
   tview.history = historyOps(tview);
   tview.designSystem = designSystemOps(tview);
   tview.stageLayout = stageLayoutOps(tview);

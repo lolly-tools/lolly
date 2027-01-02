@@ -1,0 +1,11 @@
+{
+  "id": "hello",
+  "category": "Characters",
+  "values": {
+    "animal": "wallaby",
+    "pose": "waving",
+    "wear": "bandana",
+    "expression": "happy"
+  },
+  "name": "Hello there"
+}

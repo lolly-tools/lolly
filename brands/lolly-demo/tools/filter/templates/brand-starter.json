@@ -1,0 +1,29 @@
+{
+  "id": "brand-starter",
+  "name": "Tako in ink",
+  "category": "Print",
+  "description": "A two-tone halftone in the active primary colour.",
+  "galleryCover": true,
+  "values": {
+    "image": {
+      "id": "https://lolly.tools/tool/fauna-mascots.svg?animal=tako&pose=waving&wear=sunglasses&expression=joyful&framing=portrait&figure.scale=1.39&figure.y=0&backdropStyle=tint&_themes=%7B%22colourway%22%3A%22morning%22%7D"
+    },
+    "effect": "halftone",
+    "width": 1080,
+    "height": 1080,
+    "ht_gridSize": 30,
+    "ht_shape": "circle",
+    "ht_dotScale": 1.34,
+    "ht_gamma": 1.12,
+    "ht_smoothing": 0,
+    "ht_colorSource": "solid",
+    "ht_fgColor": "#262626",
+    "ht_transparentBg": false,
+    "ht_bgColor": "#dedede",
+    "ht_invert": false,
+    "ht_fit": "cover",
+    "treatmentColor": "{color.semantic.primary}",
+    "blendMode": "color",
+    "treatmentIntensity": 100
+  }
+}

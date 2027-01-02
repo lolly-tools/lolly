@@ -1,0 +1,31 @@
+{
+  "id": "event-poster",
+  "name": "Nightfall",
+  "category": "Event",
+  "description": "A live show with a flowing colour field.",
+  "galleryCover": true,
+  "gallerySize": {
+    "width": 1080,
+    "height": 1350
+  },
+  "values": {
+    "arrangement": "poster",
+    "theme": "ink",
+    "heading": "Nightfall",
+    "subheading": "Ida Quill Trio, live by the river.",
+    "body": "",
+    "detail": "6 April, 8 pm\nRiverstage, Brisbane",
+    "cta": "Find tickets",
+    "logo": "auto",
+    "bgImage": {
+      "id": "https://lolly.tools/tool/gradient.svg?mode=flow&color1=321449&color2=da1889&color3=fdec9e&color4=8551c8&count=4&flowSpeed=24&waveScale=86&waveAmp=82&angle=26&seed=32&grain=0&width=1400&height=750"
+    },
+    "motion": "build",
+    "__export_width": "1080",
+    "__export_height": "1350",
+    "__export_unit": "px",
+    "imageFit": "cover",
+    "headingFontWeight": 800,
+    "headingFontSize": 1
+  }
+}

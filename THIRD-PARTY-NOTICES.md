@@ -71675,7 +71675,20 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 - SPDX-License-Identifier: `ODbL-1.0`
 - Files: `tools/street-map/lib/starters/*.bin.gz (12 cities)`
 - Copyright: © OpenStreetMap contributors
-- Road and water geometry fetched from the public Overpass API by scripts/build-street-clips.ts and clipped around each city centre. The extract date and the Overpass data timestamp were not recorded. The geometry is as it was first committed on 2026-06-22, the day the script was written; on 2026-12-26 it was packed onto a grid of about 0.3 m and cut from 53 cities to 12. Other places are not redistributed: the tool downloads them from OpenFreeMap when someone views them and draws the credit in the map.
+- Road and water geometry fetched from the public Overpass API by scripts/build-street-clips.ts and clipped around each city centre. The extract date and the Overpass data timestamp were not recorded. The geometry was first committed on 2026-06-22. On 2026-12-26 the pack moved to a grid of about 0.3 m and went from 53 cities to 12.
+
+```text
+Map data © OpenStreetMap contributors (https://www.openstreetmap.org/copyright).
+This derived data is available under the Open Data Commons Open Database
+License 1.0 (ODbL): https://opendatacommons.org/licenses/odbl/1-0/
+```
+
+### Noosa coast vector map (Street Map) OpenFreeMap 20261227_080001_pt
+
+- SPDX-License-Identifier: `ODbL-1.0`
+- Files: `tools/street-map/lib/regions/noosa.bin.gz`
+- Copyright: OpenFreeMap © OpenMapTiles © OpenStreetMap contributors
+- Vector geometry from https://openfreemap.org using the OpenMapTiles schema (https://openmaptiles.org). Packed by scripts/build-street-clips.ts --region=noosa at zoom 13, columns 7576 to 7582, rows 4715 to 4721.
 
 ```text
 Map data © OpenStreetMap contributors (https://www.openstreetmap.org/copyright).

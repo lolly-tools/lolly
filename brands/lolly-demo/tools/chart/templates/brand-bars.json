@@ -1,0 +1,74 @@
+{
+  "id": "brand-bars",
+  "name": "Bars",
+  "category": "Brand",
+  "description": "Five genres and 1,000 votes at Wild Beats.",
+  "values": {
+    "renderMode": "vector",
+    "chartType": "bar",
+    "chartStyle": "technical",
+    "data": "Genre,Votes\nSoul,312\nHouse,246\nPop,194\nJazz,153\nFolk,95",
+    "colorBy": "category",
+    "heading": "The encore vote",
+    "subheading": "1,000 fans chose one genre",
+    "titleSize": 70,
+    "titleWeight": 800,
+    "labelSize": 38,
+    "differentiate": "colour",
+    "showAxes": true,
+    "showGrid": false,
+    "showLegend": false,
+    "showValues": true,
+    "valueSize": 45,
+    "cornerRadius": 10,
+    "barPadding": 0.12,
+    "yMax": 350,
+    "tickCount": 3,
+    "palette": "ordered",
+    "transparentBg": true,
+    "background": "{color.semantic.surface}",
+    "textColor": "{color.semantic.text}",
+    "labelWeight": 600
+  },
+  "presets": [
+    {
+      "id": "donut",
+      "name": "Donut",
+      "values": {
+        "chartType": "donut",
+        "donutRadius": 0.62,
+        "sliceGap": 2,
+        "colorBy": "category",
+        "showLegend": true,
+        "legendPosition": "rc",
+        "labelSize": 24
+      },
+      "kind": "retired"
+    },
+    {
+      "id": "areas",
+      "name": "Area",
+      "values": {
+        "chartType": "area",
+        "showPoints": false,
+        "data": "Hour,River,Grove,Pier\n4 pm,46,40,34\n5 pm,124,82,95\n6 pm,151,122,168\n7 pm,258,192,143\n8 pm,155,144,138",
+        "heading": "The rush at seven",
+        "subheading": "Arrivals per hour at each stage",
+        "timeAxis": "off",
+        "yMax": 600
+      },
+      "kind": "retired"
+    },
+    {
+      "id": "annotated",
+      "name": "With labels",
+      "values": {
+        "showAxes": true,
+        "showValues": true
+      },
+      "kind": "retired"
+    }
+  ],
+  "galleryCover": true,
+  "galleryTheme": "light"
+}

@@ -183,7 +183,10 @@ for (const theme of THEMES) {
       if (!src.startsWith('data:')) continue;
       let webp: string | null = null;
       try {
-        const scale = Math.min(1, cardWidth / img.naturalWidth, (cardWidth * 0.75) / img.naturalHeight) || 1;
+        // A responsive SVG can report a 150px intrinsic size even when it
+        // contains a high resolution render. Draw it at the card's full size.
+        const limit = src.startsWith('data:image/svg+xml') ? Infinity : 1;
+        const scale = Math.min(limit, cardWidth / img.naturalWidth, (cardWidth * 0.75) / img.naturalHeight) || 1;
         const canvas = document.createElement('canvas');
         canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
         canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
@@ -204,9 +207,13 @@ for (const theme of THEMES) {
     const svg = head.startsWith('data:image/svg+xml')
       ? (head.endsWith(';base64') ? Buffer.from(body, 'base64') : Buffer.from(decodeURIComponent(body)))
       : null;
-    const hasDeadBlob = svg ? svg.toString('utf8').includes('blob:') : false;
-    const useSvg = !hasDeadBlob && (svg?.length ?? Infinity) <= MAX_SVG_BYTES;
-    const data = useSvg ? svg! : cover.webp ? Buffer.from(cover.webp.split(',')[1]!, 'base64') : null;
+    // A cover with a full-size photo inside the SVG can duplicate the
+    // original asset on every first visit. Keep small vector artwork intact.
+    const embeddedRaster = svg && /data:image\/(?:webp|png|jpe?g);base64,/i.test(svg.toString('utf8'));
+    const webp = cover.webp ? Buffer.from(cover.webp.split(',')[1]!, 'base64') : null;
+    const useSvg = svg && !svg.includes('blob:') && svg.length <= MAX_SVG_BYTES
+      && !(embeddedRaster && webp && svg.length > 2 * webp.length);
+    const data = useSvg ? svg : webp;
     if (!data) continue;
     const name = `${cover.id}.${theme}.${useSvg ? 'svg' : 'webp'}`;
     const target = join(out, name);

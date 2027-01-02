@@ -7,7 +7,7 @@
  * turns that into a per-tool guarantee:
  *
  *   1. Tool FILES - tool.json, template.html, styles.css, hooks.js, sibling
- *      text templates (template.ics/.vcf/.csv/.md), the active language's
+ *      text templates (template.ics/.vcf/.csv/.md), the gallery preset, the active language's
  *      i18n sidecar, plus any tool-local /tools/<id>/assets/… files referenced
  *      literally from the template/hooks - are fetched into a dedicated
  *      UNVERSIONED Cache Storage bucket (PIN_CACHE). sw.js consults it as the
@@ -48,6 +48,12 @@ const PIN_SYNC_KEY = 'offline-pins-synced';
 
 /** Sibling text templates the loader fetches per declared data format. */
 const TEXT_TEMPLATE_EXTS = ['ics', 'vcf', 'csv', 'md'] as const;
+
+/** The web shell loads the editor chunks before a pin reports success.
+ *  Native shells already include them. */
+type PinCodeLoader = (manifest: ToolManifest) => Promise<void>;
+let loadPinCode: PinCodeLoader | undefined;
+export function setPinCodeLoader(load: PinCodeLoader): void { loadPinCode = load; }
 
 export interface PinRecord {
   /** ISO timestamp of the last (re)pin. */
@@ -186,6 +192,21 @@ export function localAssetPaths(toolId: string, sources: Array<string | null>): 
   return [...found];
 }
 
+/** A baked cover is just a picture. Pin the editable starting point behind
+ *  the first card in each theme, even if the tool has never been opened. */
+export function galleryPinPaths(templates: unknown): string[] {
+  if (!Array.isArray(templates)) return [];
+  const paths = new Set<string>();
+  for (const theme of ['light', 'dark']) {
+    const visible = templates.filter(t => t?.id && (!t.galleryTheme || t.galleryTheme === theme));
+    const cover = visible.find(t => t.galleryCover === true) ?? visible[0];
+    if (typeof cover?.id === 'string' && /^[a-zA-Z0-9_-]+$/.test(cover.id) && !cover.values) {
+      paths.add(`templates/${cover.id}.json`);
+    }
+  }
+  return [...paths];
+}
+
 /**
  * Pin one tool: cache its files (see module comment for the exact set) and
  * prefetch its manifest-declared catalog assets, then record the pin. Re-pinning
@@ -222,6 +243,8 @@ export async function pinTool(toolId: string, prefetchAssets?: PrefetchAssets): 
   }
   if (lang !== 'en') wants.push([`i18n/${lang}.json`, false]);
 
+  const templates = window.__toolIndex?.tools.find(t => t.id === toolId)?.templates;
+  for (const path of galleryPinPaths(templates)) wants.push([path, true]);
   const sizes = await Promise.all(wants.map(([path, required]) => pinFile(cache, `${base}/${path}`, required)));
   let bytes = manifestBlob.size + sizes.reduce((n, s) => n + s, 0);
   let files = 1 + sizes.filter(s => s > 0).length;
@@ -256,6 +279,7 @@ export async function pinTool(toolId: string, prefetchAssets?: PrefetchAssets): 
   const assetIds = collectManifestAssetIds(manifest);
   if (assetIds.length && prefetchAssets) await prefetchAssets(assetIds);
 
+  await loadPinCode?.(manifest);
   const pins = await readPins();
   pins[toolId] = { at: new Date().toISOString(), bytes, files, assetIds };
   await writePins(pins);

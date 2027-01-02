@@ -154,10 +154,10 @@
       "typeEscapes": 8
     },
     "shells/web/src/views/tool-inputs.ts": {
-      "lines": 2763,
+      "lines": 2758,
       "largestFunctionLines": 1990,
       "importFanIn": 9,
-      "importFanOut": 54,
+      "importFanOut": 55,
       "typeEscapes": 4
     },
     "shells/web/src/views/tool/session.ts": {

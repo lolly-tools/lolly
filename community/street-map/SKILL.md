@@ -27,6 +27,8 @@ defaults.
 - **12 starter cities work offline** (roads and water only, ~1100 m from
   center): Amsterdam, Berlin, Brisbane, Cape Town, London, New York, Nuremberg,
   Paris, São Paulo, Singapore, Sydney, Tokyo.
+- The **Noosa coast** poster also ships offline, including parks. Keep its
+  saved view. Entering Noosa alone opens a closer view that needs other tiles.
 - **Network and privacy**: other cities, coordinates, zoomed-out views, or
   enabling `showBuildings`, `showParks`, or `showRail` download tiles from
   `https://tiles.openfreemap.org` (which sees the requested area and IP).
