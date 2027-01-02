@@ -2,6 +2,7 @@
 import type { CatalogSignatureEnvelope } from '../../../../engine/src/catalog-integrity.ts';
 import { getToolIntegrity, catalogVerificationRequired, getCatalogSnapshot } from './integrity.ts';
 import { instancePath, instanceFetch } from '../lib/instance.ts';
+import { PIN_CACHE } from '../lib/offline-pins.ts';
 
 const MAX_BYTES = 32 * 1024 * 1024;
 /** Reads in progress at once, and how many more may wait for a turn. */
@@ -9,6 +10,7 @@ const MAX_READS = 8;
 const MAX_WAITING_READS = 1024;
 export interface ToolByteIO {
   fetch: typeof fetch;
+  pinned?: (address: string) => Promise<Response | undefined>;
   envelope: () => Promise<CatalogSignatureEnvelope | null>;
   root: () => string;
   base: () => string;
@@ -108,7 +110,18 @@ export function createVerifiedToolFetch(io: ToolByteIO): typeof fetch {
     await turns.take(requestSignal);
     try {
       const signal = requestSignal ? AbortSignal.any([requestSignal, AbortSignal.timeout(15000)]) : AbortSignal.timeout(15000);
-      const response = await io.fetch(source instanceof Request ? new Request(new Request(url, source), { method: 'GET', redirect: 'error' }) : url.href, { ...init, method: 'GET', redirect: 'error', signal });
+      let response = await io.fetch(source instanceof Request ? new Request(new Request(url, source), { method: 'GET', redirect: 'error' }) : url.href, { ...init, method: 'GET', redirect: 'error', signal });
+      // A first offline open can miss the signed directory URL in the service
+      // worker. Pins use the stable path. Check those bytes against the same
+      // signed file below, without aliasing revisions in the worker cache.
+      if (response.status === 503 && io.pinned && leaf && path.startsWith(`/tools/${leaf.id}@`) &&
+          !url.search && url.origin === new URL(io.base()).origin) {
+        const pinned = await io.pinned(`${root.origin}${prefix}/tools/${leaf.id}/${leaf.file}`);
+        if (pinned) {
+          await response.body?.cancel();
+          response = pinned;
+        }
+      }
       if (signal.aborted) { await response.body?.cancel(); throw new Error('The signed resource read timed out.'); }
       const bytes = await boundedBytes(response);
       const { verifyToolFile, sha256Hex } = await import('../../../../engine/src/catalog-integrity.ts');
@@ -124,6 +137,9 @@ export function createVerifiedToolFetch(io: ToolByteIO): typeof fetch {
   };
 }
 let resourceFallback: typeof fetch | undefined;
+async function pinnedFile(address: string): Promise<Response | undefined> {
+  return globalThis.caches?.match(address, { cacheName: PIN_CACHE });
+}
 function instanceResourceFetch(source: Parameters<typeof fetch>[0], init?: RequestInit): Promise<Response> {
   const url = source instanceof Request ? source.url : source;
   const request = source instanceof Request ? { headers: source.headers, credentials: source.credentials, cache: source.cache, signal: source.signal, ...init } : init;
@@ -136,6 +152,7 @@ export function installToolByteVerification(): void {
   const fallback = globalThis.fetch.bind(globalThis);
   resourceFallback = fallback;
   const guarded = createVerifiedToolFetch({ fetch: (source, init) => isCatalogResourceURL(source instanceof Request ? source.url : String(source)) ? instanceResourceFetch(source, init) : fallback(source, init),
+    pinned: pinnedFile,
     envelope: async () => { const accepted = await getToolIntegrity(); if (!accepted) throw new Error('The resource has no verified catalog identity.'); return accepted.envelope; },
     root: () => instancePath('/tools/'), base: () => globalThis.location?.href ?? 'https://lolly.tools/' });
   guards.add(guarded); globalThis.fetch = guarded;
@@ -213,7 +230,7 @@ async function resourceURL(raw: string, ancestors: Set<string>): Promise<string>
     const leaf = signedToolLeaf(absolute, integrity.envelope, instancePath('/tools/'), base);
     let bytes: Uint8Array, mime: string;
     if (leaf || integrity.envelope.resources?.[logicalPath(new URL(absolute), new URL(instancePath('/tools/'), base))]) {
-      const guarded = createVerifiedToolFetch({ fetch: instanceResourceFetch, envelope: async () => integrity.envelope, root: () => instancePath('/tools/'), base: () => base });
+      const guarded = createVerifiedToolFetch({ fetch: instanceResourceFetch, pinned: pinnedFile, envelope: async () => integrity.envelope, root: () => instancePath('/tools/'), base: () => base });
       const response = await guarded(absolute); bytes = new Uint8Array(await response.arrayBuffer()); mime = response.headers.get('content-type') ?? '';
     } else {
       const snapshot = await getCatalogSnapshot();
