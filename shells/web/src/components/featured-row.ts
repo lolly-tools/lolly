@@ -26,6 +26,8 @@
  */
 
 import { hasPicture, previewImg, type PictureSource } from './preview-image.ts';
+import { isMusicSlot } from '../lib/batch-slots.ts';
+import { songCover } from './song-cover.ts';
 import { CoverflowGesture, CoverflowMotion, coverflowEventTime, coverflowHaptics, coverflowWheel, type CoverflowGrid } from '../lib/coverflow-motion.ts';
 import { mountCoverflow, type CoverflowHandle } from './coverflow.ts';
 import { showOpenAtRest } from '../lib/coverflow-open-rest.ts';
@@ -188,7 +190,8 @@ function tileMarkup(entry: FeaturedEntry, eager = false, menu = false): string {
   // priority - `loading="lazy"` on the hero delays LCP (the browser defers the very
   // image LCP measures). Off-screen tiles (index > 0) keep lazy.
   const loadAttrs = eager ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
-  const base = hasPicture(entry.picture)
+  const song = isMusicSlot(entry.picture?.slot) ? entry.picture.slot : undefined;
+  const base = song ? songCover(song, 'ftile-img is-active') : hasPicture(entry.picture)
     ? previewImg(entry.picture, `class="ftile-img is-active" data-base alt="" aria-hidden="true" draggable="false" ${loadAttrs}`)
     : entry.preview
       ? `<img class="ftile-img is-active" data-base src="${escape(entry.preview)}" alt="" aria-hidden="true" draggable="false" ${loadAttrs}>`
@@ -205,7 +208,7 @@ function tileMarkup(entry: FeaturedEntry, eager = false, menu = false): string {
   // (large, bold, brand-hued) instead of the faint loading ghost, and pairs it
   // with the name in a pill so icon + title read as ONE centred object: for a
   // utility the name identifies it faster than the glyph does.
-  const iconHero = !entry.preview && !hasPicture(entry.picture) && resolveExamples(entry).length === 0;
+  const iconHero = !song && !entry.preview && !hasPicture(entry.picture) && resolveExamples(entry).length === 0;
   // The pill lives inside the (aria-hidden) stage, so it's decoration - the
   // link's aria-label still carries the name, and nothing is announced twice.
   // Its visible twin in .ftile-meta is hidden by CSS on these tiles.

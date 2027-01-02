@@ -970,10 +970,12 @@ export function createAssetsAPI(db: AssetsDb, opts: AssetsApiOptions = {}) {
      *  and cannot meaningfully act on them. They still COUNT toward
      *  _userAssetsSize for storage honesty, and the Versions panel reports
      *  their total separately. */
-    async _listUserAssets(): Promise<AssetRef[]> {
+    async _listUserAssets(prefix?: 'user/tune/'): Promise<AssetRef[]> {
       // Trashed uploads (plan 277 P3) are hidden like frozen rows: the Trash
       // lists them through _listTrashedUserAssets, and their bytes still count.
-      const all = (await db.getAll('user-assets')).map(restoreAssetRecord).filter(r => !String(r.id).startsWith(FROZEN_PREFIX) && !r.trashedAt);
+      // A music project looks up its saved tune without fetching every upload.
+      const range = prefix ? IDBKeyRange.bound(prefix, prefix + '\uffff') : undefined;
+      const all = (await db.getAll('user-assets', range)).map(restoreAssetRecord).filter(r => !String(r.id).startsWith(FROZEN_PREFIX) && !r.trashedAt);
       // Only older records (pre-dating the persisted flag) need the provenance
       // reader; when none do, the whole c2pa cluster is never fetched.
       const needsRead = all.some(r => r.aiGenerated === undefined && r.credential && r.credentialFormat);

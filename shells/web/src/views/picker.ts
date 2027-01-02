@@ -64,7 +64,7 @@ import type { ModalHandle } from '../components/modal.ts';
 import { embeddedPickerRoot, focusMoved, framePicker } from './picker-frame.ts';
 import { invalidateNeurospicyTracks } from '../lib/neurospicy.ts';
 import { audioThumbSvg } from '../lib/audio-thumb.ts';
-import { audioThumbPool, audioThumbLeads, type ThumbTheme } from '../lib/audio-thumb-colour.ts';
+import { audioThumbPool, audioThumbLeads, audioThumbTheme } from '../lib/audio-thumb-colour.ts';
 import { mountTextThumbs } from '../lib/text-thumbs.ts';
 import { observeFontTiles } from '../lib/font-tiles.ts';
 import { loadAudioCovers, resolveAudioLook, type AudioCover } from '../lib/audio-covers.ts';
@@ -2311,6 +2311,7 @@ export function mountAudioThumbs(
   host: unknown,
   lookup: (id: string) => AssetRef | undefined,
   isCurrent: () => boolean,
+  resolveSong?: (slot: string) => Promise<AssetRef | undefined>,
 ): { destroy(): void } {
   const els = Array.from(root.querySelectorAll<HTMLElement>('[data-audio-thumb]'));
   let live = true;
@@ -2343,23 +2344,7 @@ export function mountAudioThumbs(
     }
   };
 
-  /** Which tile surface we are actually on, MEASURED rather than named - the theme
-   *  attribute has three values and a `brand` theme can be either. */
-  const measuredTheme = (): ThumbTheme => {
-    try {
-      const bg = getComputedStyle(root as Element).backgroundColor
-        || getComputedStyle(document.body).backgroundColor;
-      const m = /rgba?\(([^)]+)\)/.exec(bg);
-      if (m) {
-        const [r, g, b] = m[1]!.split(',').map(v => Number.parseFloat(v));
-        if (Number.isFinite(r!) && Number.isFinite(g!) && Number.isFinite(b!)) {
-          // Rec.601 luma is ample for a light/dark decision.
-          return (0.299 * r! + 0.587 * g! + 0.114 * b!) < 128 ? 'dark' : 'light';
-        }
-      }
-    } catch { /* fall through to the attribute */ }
-    return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
-  };
+  const measuredTheme = () => audioThumbTheme(root);
 
   if (els.length) void (async () => {
     // The pool is theme-dependent: a colour is judged against the surface it will
@@ -2436,11 +2421,15 @@ export function mountAudioThumbs(
         if (!el) break;
         if (!el.isConnected || done.has(el)) continue;
         const id = el.dataset.audioThumb;
-        const ref = id ? lookup(id) : undefined;
-        if (!id || !ref) continue;
+        if (!id) continue;
         done.add(el);
         try {
-          const res = await derivePeaks(host, ref, id);
+          // A project slot is editable. Resolve the current recipe only once
+          // visible, and key the peaks by the sound, never by the slot.
+          const ref = el.dataset.musicSlot && resolveSong ? await resolveSong(el.dataset.musicSlot) : lookup(id);
+          if (!ref || !live || !el.isConnected || !isCurrent()) continue;
+          el.dataset.audioThumb = ref.id;
+          const res = await derivePeaks(host, ref, ref.id);
           if (res) paint(el, res.peaks);
         } catch { /* no peaks: the honest glyph stays, which is the correct answer */ }
       }
@@ -2453,6 +2442,11 @@ export function mountAudioThumbs(
     if (done.has(el)) return;
     const id = el.dataset.audioThumb;
     if (!id) return;
+    if (el.dataset.musicSlot && resolveSong) {
+      if (!queue.includes(el)) queue.push(el);
+      void drain();
+      return;
+    }
     void cachedPeaks(id, el.dataset.audioFp ?? '').then((hit) => {
       if (!live || done.has(el)) return;
       if (hit) { done.add(el); paint(el, hit.peaks); return; }

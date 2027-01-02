@@ -65,6 +65,20 @@ const MIN_LC = 25;
 export const THUMB_SURFACE = { light: '#ffffff', dark: '#12141a' } as const;
 export type ThumbTheme = keyof typeof THUMB_SURFACE;
 
+/** Transparent panels take their contrast from the surface behind them. */
+export function audioThumbTheme(root: Element): ThumbTheme {
+  const theme = root.ownerDocument.documentElement.dataset.theme;
+  if (theme === 'light' || theme === 'dark') return theme;
+  for (let el: Element | null = root; el; el = el.parentElement) {
+    const match = /^rgba?\(([^)]+)\)/.exec(el.ownerDocument.defaultView?.getComputedStyle(el).backgroundColor ?? '');
+    if (!match) continue;
+    const [r, g, b, alpha = 1] = match[1]!.split(',').map(Number);
+    if (alpha < 1 || r == null || g == null || b == null || !Number.isFinite(r + g + b)) continue;
+    return (0.299 * r + 0.587 * g + 0.114 * b) < 128 ? 'dark' : 'light';
+  }
+  return 'dark';
+}
+
 /** Ceiling on the pool. More than this and neighbouring tiles stop being tellable
  *  apart anyway, so the extra colours buy nothing and only dilute the memory hook. */
 const MAX_POOL = 8;

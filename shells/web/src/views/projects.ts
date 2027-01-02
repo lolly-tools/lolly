@@ -117,7 +117,7 @@ import type { BatchFile } from '../pro/batch.ts';
 interface ProjectsHost extends HostV1 {
   state: WebStateAPI;
   assets: HostV1['assets'] & {
-    _listUserAssets(): Promise<readonly AssetRef[]>;
+    _listUserAssets(prefix?: 'user/tune/'): Promise<readonly AssetRef[]>;
     _deleteUserAsset(id: string): Promise<void>;
   };
   profile: HostV1['profile'] & { set(profile: object): Promise<unknown> };
@@ -520,6 +520,7 @@ export async function mountProjects(
   // ── render ───────────────────────────────────────────────────────────────
   let disposeAssetPreview: (() => void) | undefined;
   let clearRootToolbar: (() => void) | undefined;
+  let audioThumbs: { destroy(): void } | undefined;
   function render(): void {
     clearRootToolbar?.(); clearRootToolbar = undefined;
     disposeAssetPreview?.(); disposeAssetPreview = undefined;
@@ -532,6 +533,7 @@ export async function mountProjects(
     shared.beforeRender();
     const titleName = setProjectViewTitle(folderId, folders, sharedFolder ? t('Team project') : folderId === UNCAT ? t('Uncategorised') : folderId === TEMPLATES ? t('Templates') : undefined);
     featuredHandle?.destroy(); featuredHandle = null;  // stop the prior ribbon's rAF loop + listeners before its DOM is wiped
+    audioThumbs?.destroy(); audioThumbs = undefined;
     searchCache = null;   // recompute matches once for this render (sort/data may have changed); the two callers below then share it
     pruneSelection();     // forget refs that vanished since the last render
     viewEl.innerHTML = sharedFolder ? shell(titleName, 'projects', '<div data-shared-folder></div>', { inFolder: true }) : folderId == null ? rootHtml() : folderId === TEMPLATES ? shell(t('Templates'), 'projects', tpl.html(query), { inFolder: true }) : folderHtml(folderId);
@@ -644,7 +646,7 @@ export async function mountProjects(
       const a = imageRefs.get(id);
       return a ? imageTile(a, {
         selectable: true, selected: isSelected(id), href: localProjectAssetHref(parent, id),
-        sub: id.startsWith('user/') ? t('Image') : t('Catalog image'),
+        sub: a.type === 'audio' ? t('Audio') : id.startsWith('user/') ? t('Image') : t('Catalog image'),
       }) : '';
     }).join('');
   }
@@ -1136,6 +1138,23 @@ export async function mountProjects(
     if (folderId === TEMPLATES) tpl.wire(root, query);   // chips, the Hidden reveal, lazy previews
     mountUncatRibbon(root);
     mountFavStrip(root);
+    if (!sharedFolder && root.querySelector('.song-cover')) {
+      const current = () => mounted && root.isConnected;
+      void import('./picker.ts').then(({ mountAudioThumbs }) => {
+        if (!current()) return;
+        // Ordinary audio files need no generator. Load the recipe reader only
+        // when a saved song is in view, and share one lookup across its tiles.
+        let songs: Promise<(slot: string) => Promise<AssetRef | undefined>> | undefined;
+        audioThumbs = mountAudioThumbs(root, host, id => imageRefs.get(id), current, async slot => {
+          if (!entryMap.has(slot)) return;
+          songs ??= import('./projects-audio.ts').then(({ projectSongs }) => projectSongs({
+            load: key => host.state.load(key),
+            tunes: async () => (host as ProjectsHost).assets._listUserAssets('user/tune/'),
+          }));
+          return (await songs)(slot);
+        });
+      }).catch(() => { /* Keep the audio glyph when offline without the analyser. */ });
+    }
     syncBulkBar();   // reflect a selection that survived this re-render
     applyTileStates(root, sessionApprovals);
     tileSelect.syncRoving();   // one Tab stop for the grid (WP-13)
@@ -2692,7 +2711,7 @@ export async function mountProjects(
     render();
   });
   (viewEl as HTMLElement & { _cleanup?: () => void })._cleanup = () => { mounted = false; attachDrops.stop(); stopWatching?.(); clearRootToolbar?.(); disposeAssetPreview?.(); shared.dispose(); window.removeEventListener('lolly:trash-changed', onTrashChanged); scenePreviews.destroy(); flushUndoToasts(); cancelArrivalAah(); tileSelect.destroy(); tileMenu.destroy(); unwireEscape(); featuredHandle?.destroy(); featuredHandle = null; tpl.destroy(); closeMenu(); closeConfirmDialogs(); closeNewFile?.();
-    overlayModal?.close(); releaseSearch?.(); };
+    audioThumbs?.destroy(); overlayModal?.close(); releaseSearch?.(); };
   await initialLoad;
   if (!mounted) return;
   void sweepTrash();   // age out trash entries past the 30-day retention (silent)

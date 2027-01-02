@@ -22,6 +22,7 @@ import { resolveExamples } from '../components/featured-row.ts';
 import { coverFormats, displayFormatOf } from '../lib/featured-render.ts';
 import { selectToggle } from '../folder-tiles.ts';
 import { isProgrammeMember } from '../lib/workspace-templates.ts';
+import { musicCover } from './music-cover.ts';
 import { carouselDotsMarkup } from './gallery-carousel.ts';
 import type { StateEntry } from '@lolly-tools/core/host-v1';
 import type { FeaturedVariant } from '../components/featured-row.ts';
@@ -140,22 +141,6 @@ function detailCells(ref: string, cells: ReadonlyArray<readonly [col: string, va
     const sep = value && filled++ ? '<span class="visually-hidden">, </span>' : '';
     return `<span class="tile-col" data-col="${col}">${value ? `${sep}<bdi>${escapeHtml(value)}</bdi>` : ''}</span>`;
   }).join('')}</span>`;
-}
-
-function musicCover(): string {
-  // The record and waveform take their colours from the active design system.
-  return `<a href="#/music" class="gtile-tile gtile-music-cover" tabindex="-1" aria-hidden="true">
-    <svg viewBox="0 0 240 180" width="100%" height="100%" fill="currentColor">
-      <circle cx="120" cy="90" r="74"/>
-      <g fill="none" stroke="var(--ui-color-surface-raised)" opacity=".28">
-        <circle cx="120" cy="90" r="64"/><circle cx="120" cy="90" r="59"/>
-        <circle cx="120" cy="90" r="54"/><circle cx="120" cy="90" r="49"/>
-      </g>
-      <circle cx="120" cy="90" r="36" fill="hsl(var(--primary))"/>
-      <path d="M96 86v8m8-16v24m8-20v16m8-29v42m8-33v24m8-18v12m8-9v6"
-        fill="none" stroke="hsl(var(--primary-foreground))" stroke-width="4" stroke-linecap="round"/>
-    </svg>
-  </a>`;
 }
 
 export function viewCardMarkup(v: UtilityView): string {

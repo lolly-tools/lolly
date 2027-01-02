@@ -42,6 +42,7 @@ import { isAccountScopeAuthorised, onAccountScopeChange } from '../lib/account-s
 import { galleryTemplates, templateChip, templateSearchTerms, templateMotionPreviews, infoTemplates, NO_INFO_TEMPLATES, type InfoTemplates } from './gallery-templates.ts';
 import { CAR_WANTED_ATTR, activeExampleIndex, markLookFailed, stripCarouselNav, wantLooks, wireCarousel, wireLookInterest } from './gallery-carousel.ts';
 import { cardMarkup, catLabel, fmtLabel, galleryExampleLooks, statusLabel, viewCardMarkup, viewFavKey, type SavedEntry } from './gallery-tiles.ts';
+import { tintMusicCover } from './music-cover.ts';
 import { registerGalleryUpgrader, upgradeMountedGallery } from './gallery-upgrade.ts';
 export { upgradeMountedGallery };
 import { compareGalleryTools, copyGalleryTileLink, galleryPillsHtml, gallerySortKeys, hasSavedLauncherOrder, matchesGalleryFilter, mountGalleryLauncher, openGalleryCopiesDialog, readGallerySort, resolveGalleryLauncherItemMeta, runGalleryPinSelection, syncUtilityViewCards, toggleOneGalleryPin, type GalleryLauncherController, type GallerySortKey } from './gallery-filter.ts';
@@ -1213,6 +1214,11 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
 
   const pillbar    = viewEl.querySelector<HTMLElement>('.filter-pop-pills'); // category pills now live in the filter popover
   const masonry    = viewEl.querySelector<HTMLElement>('.tool-masonry');
+  if (masonry && galleryViews.some(view => view.id === 'music')) {
+    void host.tokens?.colors().then(colours => {
+      tintMusicCover(masonry, colours.map(c => c.value));
+    }).catch(() => { /* Keep the theme inks when the token document is unavailable. */ });
+  }
   const gallery = masonry?.closest<HTMLElement>('.gallery');
 
   const { cleanups, previewQueue } = createGalleryLifecycle(viewEl);

@@ -313,6 +313,23 @@ html[data-a11y-contrast="high"] {
 .projects-grid:not(.projects-list) .folder-tile--folder { contain-intrinsic-size: auto 216px; }
 /* Trash uses the same action card as New folder and New asset. */
 .folder-tile--trash .tile-cover svg { opacity: 0.45; }
+.projects .song-cover {
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  color: var(--audio-thumb-ink, var(--ui-color-text-accent));
+}
+.projects .song-cover > svg, .projects .song-cover > img {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.projects .song-cover > svg:not([data-audio-shape]) {
+  width: 25%;
+  height: 25%;
+  opacity: .65;
+}
 
 /* Mobile: the fixed 180px columns drop to a SINGLE column below ~376px (a 360px
    phone can't fit two 180px tiles + gap). Force two equal fractional columns on

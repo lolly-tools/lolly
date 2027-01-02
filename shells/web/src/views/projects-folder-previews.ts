@@ -7,6 +7,7 @@
  */
 import type { AssetRef } from '@lolly-tools/core/host-v1';
 import { hasPicture } from '../components/preview-image.ts';
+import { isMusicSlot } from '../lib/batch-slots.ts';
 import { descendantFolderIds, type Folder } from '../folders.ts';
 import { assetPicture, isBatchSlot, type MemberPreview, type SessionEntry } from '../folder-tiles.ts';
 import { svgDataUrl } from '../lib/format.ts';
@@ -21,11 +22,13 @@ export function resolveVisualMemberPreview(
   const e = entryMap.get(ref);
   if (e) {
     if (isBatchSlot(e.slot)) return { batch: true };
+    if (isMusicSlot(e.slot)) return { audioId: e.slot };
     if (hasPicture(e)) return { thumb: e.thumb || null, preview: e.preview ?? null, slot: e.slot };
     return null;
   }
   const img = imageRefs.get(ref);
   const url = img && assetPicture(img);
+  if (!url && img?.type === 'audio') return { audioId: img.id };
   return url ? { url } : null;
 }
 

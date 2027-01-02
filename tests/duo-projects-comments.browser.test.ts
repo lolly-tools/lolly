@@ -137,6 +137,9 @@ test('Projects and both galleries clear the rail, with Music generator only in T
         assert.equal(await music.getAttribute('data-select-ref'), 'view:music');
         assert.equal(await music.locator('.gtile-name').getAttribute('href'), '#/music');
         assert.equal(await music.locator('.gtile-music-cover svg').count(), 1);
+        assert.equal(await music.locator('.music-cover-head').count(), 1);
+        assert.equal(await music.locator('.gtile-music-cover audio, .gtile-music-cover img').count(), 0);
+        assert.equal(await music.locator('.gtile-music-cover svg').evaluate(el => el.getAnimations({ subtree: true }).length), 0);
       } else assert.equal(await music.count(), 0);
     }
   } finally { await closeBrowser(); }
@@ -162,6 +165,43 @@ test('the first tap on Music generator opens the tool without showing the keyboa
     await page.goBack();
     await page.locator('.gtile-music-cover').waitFor();
     assert.equal(await page.locator('.play-strip:visible').count(), 0);
+  } finally { await closeBrowser(); }
+});
+
+test('a song in Projects uses the waveform, shape and ink chosen in Assets', options, async () => {
+  assert.ok(['localhost', '127.0.0.1'].includes(new URL(origin!).hostname));
+  const browser = await getBrowser();
+  try {
+    const page = await browser.newPage({ ...phone, serviceWorkers: 'block' });
+    await page.goto(origin + '/#/music?style=botanica&seed=439730&bars=8', { waitUntil: 'domcontentloaded' });
+    for (const target of ['assets', 'projects']) {
+      await page.locator('.ms-save').tap();
+      await page.getByText('Save to ' + target, { exact: true }).last().tap();
+      await page.getByText('Saved to ' + target, { exact: true }).first().waitFor({ state: 'attached' });
+    }
+    const id = await page.evaluate(async () => {
+      const { createBridge } = await import('/src/bridge/index.ts' as string);
+      const { saveAudioCover } = await import('/src/lib/audio-covers.ts' as string);
+      const host = await createBridge();
+      const [asset] = await host.assets._listUserAssets('user/tune/');
+      await saveAudioCover(host, await host.profile.get(), asset.id, { shape: 'ring', colour: 1 });
+      return asset.id;
+    });
+    async function readCover(selector: string) {
+      const art = page.locator(selector).locator('svg[data-audio-shape="ring"]').first();
+      await art.waitFor();
+      return art.evaluate(svg => ({
+        ink: getComputedStyle(svg).color,
+        drawing: Array.from(svg.children).filter(el => el.localName !== 'title').map(el => el.outerHTML),
+      }));
+    }
+    await page.goto(origin + '/#/p');
+    const song = page.locator('.folder-tile .song-cover').first();
+    const project = await readCover('.folder-tile .song-cover');
+    assert.equal(await song.getAttribute('data-audio-thumb'), id);
+    assert.ok(project.drawing.length);
+    await page.goto(origin + '/#/a');
+    assert.deepEqual(await readCover('[data-audio-thumb^="user/tune/"]'), project);
   } finally { await closeBrowser(); }
 });
 

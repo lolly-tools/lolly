@@ -89,6 +89,8 @@ import { shuffleMusic } from '../lib/music-shuffle.ts';
 import { pillSliderHtml, showPillSlider } from '../components/pill-slider.ts';
 import { mountModal, type ModalHandle } from '../components/modal.ts';
 import { fullTitle, genreTitle, shuffleIconSvg } from '../lib/genre-icons.ts';
+import { musicPalette } from './music-studio/palette.ts';
+export { musicPalette };
 import { openGenrePicker } from './music-studio/genre-picker.ts';
 import { genreHeroHtml, lockLine, wireGenreHero, wireGenreLock } from './music-studio/genre-hero.ts';
 import { lofiFlavoursHtml, wireLofiFlavours } from './music-studio/lofi-flavours.ts';
@@ -173,37 +175,6 @@ export function drumRow(voice: string, mod = 0, stroke = 0): 0 | 1 | 2 {
 
 /** The kinds of section, in the order their colours are given out. */
 const SECTION_ORDER = ['drop', 'verse', 'build', 'break', 'intro', 'outro', 'bridge', 'feature', 'groove', 'drums'];
-
-/** A colour's hue, saturation and lightness (0..360, 0..1, 0..1), or null when it is not a hex colour. */
-function hslOf(colour: string): [number, number, number] | null {
-  const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(colour.trim());
-  if (!m) return null;
-  const hex = m[1]!.length === 3 ? [...m[1]!].map(c => c + c).join('') : m[1]!;
-  const [r, g, b] = [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16) / 255) as [number, number, number];
-  const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, d = max - min;
-  if (d === 0) return [0, 0, l];
-  const sat = d / (1 - Math.abs(2 * l - 1));
-  const h = max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
-  return [h * 60, sat, l];
-}
-
-/**
- * The editor's colours from the brand's palette: its vivid colours, one hue apart, in
- * the palette's order. A palette with fewer than `want` gets more by turning the hue of
- * its first colour, so every track and section still has its own colour.
- */
-export function musicPalette(colours: readonly string[], want: number): string[] {
-  const picked: Array<[number, number, number]> = [];
-  for (const c of colours) {
-    const hsl = hslOf(c);
-    if (!hsl || hsl[1] < 0.3 || hsl[2] < 0.22 || hsl[2] > 0.8) continue;
-    if (picked.some(p => Math.min(Math.abs(p[0] - hsl[0]), 360 - Math.abs(p[0] - hsl[0])) < 24)) continue;
-    picked.push(hsl);
-  }
-  const base = picked[0] ?? [330, 0.7, 0.5];
-  for (let n = 1; picked.length < want; n++) picked.push([(base[0] + n * 137.5) % 360, Math.max(0.5, base[1]), Math.min(0.55, Math.max(0.42, base[2]))]);
-  return picked.slice(0, want).map(([h, sat, l]) => `hsl(${Math.round(h)} ${Math.round(sat * 100)}% ${Math.round(l * 100)}%)`);
-}
 
 /**
  * A track colour's shade for one instrument, so the notes change colour where the
@@ -1823,8 +1794,8 @@ export function mountMusicStudio(view: HTMLElement & { _cleanup?: () => void }, 
       return `#/a?asset=${encodeURIComponent(id)}`;
   }
   /**
-   * Projects: every setting kept as a project (lib/music-project.ts), with a picture of
-   * the tune for its tile. A tune opened from a project, or saved to one already, updates
+   * Projects: every setting kept as a project (lib/music-project.ts), with the waveform
+   * resolved by Projects on demand. Saving again updates
    * that project in place. Answers where Projects opens.
    */
   async function saveToProject(): Promise<string> {
@@ -1833,58 +1804,12 @@ export function mountMusicStudio(view: HTMLElement & { _cleanup?: () => void }, 
     const kept = projectSlot ? await host.state.load(projectSlot).catch(() => null) : null;
     const named = kept && typeof (kept as { __label?: unknown }).__label === 'string' ? (kept as { __label: string }).__label : '';
     const record = musicProjectRecord(state, named || musicProjectTitle(state), await soundProfile?.retained());
-    const save = host.state.save.bind(host.state) as (slot: string, data: object, thumb?: string | null) => Promise<void>;
-    await save(slot, record, coverImage());
+    await host.state.save(slot, record);
     projectSlot = slot;
     writeLink();
     void import('../lib/sync-service.ts').then(m => m.markSyncDirty()).catch(() => { /* device sync is off */ });
     say(t('Saved to projects: it opens here again with every setting, from Projects.'));
     return '#/p';
-  }
-  /**
-   * The tune's picture for its project tile: the sections as bands in their colours and
-   * the notes of each part across them, the timeline at a glance. Null when the browser
-   * cannot draw one; the tile then shows its plain cover.
-   */
-  function coverImage(): string | null {
-    try {
-      const W = 480, H = 270;
-      const c = document.createElement('canvas');
-      c.width = W; c.height = H;
-      const cx = c.getContext('2d');
-      if (!cx) return null;
-      const css = getComputedStyle(page);
-      cx.fillStyle = css.getPropertyValue('--ms-surface').trim() || '#fff';
-      cx.fillRect(0, 0, W, H);
-      const bw = W / Math.max(1, bars.length);
-      bars.forEach((b, i) => {
-        const colour = sectionColour.get(b.section);
-        if (!colour || b.section === 'rest') return;
-        cx.globalAlpha = 0.18;
-        cx.fillStyle = colour;
-        cx.fillRect(i * bw, 0, Math.ceil(bw), H);
-      });
-      // Each part in a band of its own: the pitched parts by pitch, the drums and the effects as ticks.
-      const band: Record<Track, [number, number]> = { lead: [0.06, 0.3], keys: [0.32, 0.54], bass: [0.56, 0.76], drums: [0.8, 0.9], fx: [0.92, 0.97] };
-      const pitch: Record<Pitched, [number, number]> = { lead: [52, 96], keys: [48, 80], bass: [24, 64] };
-      bars.forEach((b, i) => {
-        for (const n of b.notes) {
-          const tr = trackOf(n);
-          const [top, bottom] = band[tr];
-          // The drums and the effects stay light: a steady pulse would fill their band.
-          cx.globalAlpha = tr === 'drums' || tr === 'fx' ? 0.2 + n.vel * 0.2 : 0.55 + n.vel * 0.45;
-          cx.fillStyle = trackColour[tr];
-          const x = (i + n.beat / lofiBarBeats(b.tune)) * bw;
-          if (tr === 'lead' || tr === 'keys' || tr === 'bass') {
-            const [lo, hi] = pitch[tr];
-            const y = (top + (1 - (Math.min(hi, Math.max(lo, n.midi)) - lo) / (hi - lo)) * (bottom - top)) * H;
-            cx.fillRect(x, y, Math.max(1.5, (n.dur / lofiBarBeats(b.tune)) * bw), 2.5);
-          } else cx.fillRect(x, top * H, 1.5, (bottom - top) * H);
-        }
-      });
-      cx.globalAlpha = 1;
-      return c.toDataURL('image/jpeg', 0.82);
-    } catch { return null; }
   }
   listen('[data-link]', 'click', () => {
     void navigator.clipboard.writeText(`${location.origin}${location.pathname}#/music?${withGenreLock(musicStateParams(state), !shuffleGenres)}`)
