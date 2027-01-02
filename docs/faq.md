@@ -134,7 +134,7 @@ This list does not include models vendored into Lolly.
 
 **Human claims:**
 - **Ideation, review and feedback:** Ravan Naidoo, Matthias Eckermann, Kelly Andrews, Ryan Kleeman, Peter Chamalian, the Penpot Community, Tim Hildred (list not exhaustive)
-- **Architecture, art direction & slop janitor:** Andy Fitzsimon
+- **Architecture, art direction & slop janitor:** [Andy Fitzsimon](https://andyfitzsimon.com/)
 
 ## Where did the SUSE-branded tools go?
 
@@ -144,7 +144,7 @@ They are in a private repository, because they contain SUSE's trademarks. A publ
 
 Lime, mint or apple, depending on who you ask.
 
-[The Lolly mark](/info/lolly-demo.html#the-mark) · Hand crafted by Andy Fitzsimon, permutations built with AI.
+[The Lolly mark](/info/lolly-demo.html#the-mark) · Hand crafted by [Andy Fitzsimon](https://andyfitzsimon.com/), permutations built with AI.
 
 ## What does Lolly mean by content sovereignty?
 

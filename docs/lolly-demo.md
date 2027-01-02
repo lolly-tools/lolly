@@ -34,7 +34,7 @@ Outfit for headings, SUSE for text, SUSE Mono for code.
 
 ## The mark
 
-Hand crafted by Andy Fitzsimon, permutations built with AI. [How to use the mark](/brand#mark-terms).
+Hand crafted by [Andy Fitzsimon](https://andyfitzsimon.com/), permutations built with AI. [How to use the mark](/brand#mark-terms).
 
 - <!--g:light--> ![The Lolly mark, primary version, on Sugar](/icon-primary.svg) Primary
 - <!--g:dark--> ![The reverse mark on Liquorice](/icon-reverse.svg) Reverse

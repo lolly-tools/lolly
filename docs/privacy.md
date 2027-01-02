@@ -428,6 +428,6 @@ The **data controller** for lolly.tools is:
 
 SUSE has appointed a **Data Protection Officer**, reachable at [privacy@suse.com](mailto:privacy@suse.com). Use that address for any formal request under "Your rights" above.
 
-For anything about Lolly itself, such as how it works, why something is the way it is or a correction to this document, contact **Andy Fitzsimon**, [fitzy@suse.com](mailto:fitzy@suse.com).
+For anything about Lolly itself, such as how it works, why something is the way it is or a correction to this document, contact **[Andy Fitzsimon](https://andyfitzsimon.com/)**, [fitzy@suse.com](mailto:fitzy@suse.com).
 
 For a self-hosted or enterprise Lolly instance, contact whoever operates it instead: the operator is the controller for their own deployment. SUSE and the Lolly open source project hold no data for deployments they do not run.
