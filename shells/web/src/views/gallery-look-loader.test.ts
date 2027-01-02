@@ -118,6 +118,37 @@ test('a baked cover replaces a cover held from before a repaint', async () => {
   s.dom.window.close();
 });
 
+test('a temporary cover never blocks a personal draw or replaces it when the file is late', async () => {
+  for (const early of [true, false]) {
+    const { dom, gcar, slide } = bakedStrip();
+    let release!: () => void;
+    const pending = new Promise<void>(resolve => { release = resolve; });
+    dom.window.HTMLImageElement.prototype.decode = function () {
+      return this.getAttribute('src') === '/neutral.webp' ? pending : Promise.resolve();
+    };
+    const start = () => placeBakedCovers(
+      { standIn: true, fileFor: () => '/neutral.webp' }, [gcar],
+      () => ({ tool: { id: 'card' }, index: 0, look: {} }), async () => '#card',
+      () => assert.fail(), new WeakSet(),
+    );
+    assert.equal(start(), 1);
+    assert.equal(start(), 0, 'one pending request per card');
+    if (early) {
+      release();
+      await new Promise(resolve => setImmediate(resolve));
+      assert.equal(slide.querySelector('img')?.dataset.held, '');
+    }
+    assert.equal(slideFinished(slide), false);
+    await loadGalleryLook(gcar, slide, async () => ({ thumb: 'mine.svg', href: '#personal' }));
+    release();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(slide.querySelector('img')?.getAttribute('src'), 'mine.svg');
+    assert.equal(slide.querySelector('a')?.getAttribute('href'), '#personal');
+    assert.equal(slideFinished(slide), true);
+    dom.window.close();
+  }
+});
+
 test('a held cover shows at once and the new render replaces the held picture', async () => {
   const { showHeldLook } = await import('./gallery-look-loader.ts');
   const dom = new JSDOM(`<div class="gcar"><ol class="gcar-track"><li class="gcar-slide"><a href="#old"><img class="gcar-img"></a></li></ol>${carouselDotsMarkup(1)}</div>`);
@@ -329,35 +360,4 @@ test('a verified eager cover can return from a retired grid without waiting for 
   assert.equal(next.querySelector('a')?.getAttribute('href'), '#return');
   assert.ok(next.querySelector('.is-loaded'));
   s.dom.window.close();
-});
-
-test('a temporary cover never blocks a personal draw or replaces it when the file is late', async () => {
-  for (const early of [true, false]) {
-    const { dom, gcar, slide } = bakedStrip();
-    let release!: () => void;
-    const pending = new Promise<void>(resolve => { release = resolve; });
-    dom.window.HTMLImageElement.prototype.decode = function () {
-      return this.getAttribute('src') === '/neutral.webp' ? pending : Promise.resolve();
-    };
-    const start = () => placeBakedCovers(
-      { standIn: true, fileFor: () => '/neutral.webp' }, [gcar],
-      () => ({ tool: { id: 'card' }, index: 0, look: {} }), async () => '#card',
-      () => assert.fail(), new WeakSet(),
-    );
-    assert.equal(start(), 1);
-    assert.equal(start(), 0, 'one pending request per card');
-    if (early) {
-      release();
-      await new Promise(resolve => setImmediate(resolve));
-      assert.equal(slide.querySelector('img')?.dataset.held, '');
-    }
-    assert.equal(slideFinished(slide), false);
-    await loadGalleryLook(gcar, slide, async () => ({ thumb: 'mine.svg', href: '#personal' }));
-    release();
-    await new Promise(resolve => setImmediate(resolve));
-    assert.equal(slide.querySelector('img')?.getAttribute('src'), 'mine.svg');
-    assert.equal(slide.querySelector('a')?.getAttribute('href'), '#personal');
-    assert.equal(slideFinished(slide), true);
-    dom.window.close();
-  }
 });
