@@ -19,8 +19,8 @@ const production = process.env.LOLLY_PRODUCTION_TEST_URL;
 
 // A render succeeds before the delayed draft and checkpoint writes. Wait for
 // the edited document itself so a missing offline writer cannot pass unnoticed.
-async function storedMap(page: Page, style: 'land' | 'cutout') {
-  await page.waitForFunction(expected => new Promise<boolean>((resolve, reject) => {
+async function storedMap(page: Page, target: { style: string; checkpointView?: string }) {
+  const saved = () => page.evaluate(expected => new Promise<boolean>((resolve, reject) => {
     const slot = history.state?.lollyHistory?.slot;
     if (!slot) return resolve(false);
     const open = indexedDB.open('lolly');
@@ -29,13 +29,22 @@ async function storedMap(page: Page, style: 'land' | 'cutout') {
       const db = open.result;
       const tx = db.transaction(['state', 'revision-documents']);
       const record = tx.objectStore('state').get(slot);
-      const document = tx.objectStore('revision-documents').get(slot);
+      const revision = tx.objectStore('revision-documents').get(slot);
       tx.onabort = () => reject(tx.error);
-      tx.oncomplete = () => resolve(record.result?.data?.mapStyle === expected &&
-        (expected === 'land' || (!!document.result?.head && String(record.result.data.view).startsWith('0.043'))));
+      tx.oncomplete = () => {
+        const data = record.result?.data;
+        const ready = !expected.checkpointView || (revision.result?.head && data?.view === expected.checkpointView);
+        resolve(data?.mapStyle === expected.style && !!ready);
+      };
       db.close();
     };
-  }), style, { polling: 200, timeout: 15_000 });
+  }), target);
+  // Poll the resolved database result. A promise itself is always truthy.
+  for (let attempt = 0; attempt < 75; attempt++) {
+    if (await saved()) return;
+    await page.waitForTimeout(200);
+  }
+  assert.fail(`No offline ${target.style} map stored for the current document`);
 }
 
 test('a fresh Lolly Demo pin opens the editable coast after an offline reload', {
@@ -74,7 +83,7 @@ test('a fresh Lolly Demo pin opens the editable coast after an offline reload', 
     assert.equal(await value(page, 'mapStyle'), 'cutout');
     await page.locator('[role="radio"][data-badge-value="land"]').click();
     await page.locator('#tool-canvas .sm-map-g > .sm-land:only-child').waitFor({ state: 'attached' });
-    await storedMap(page, 'land');
+    await storedMap(page, { style: 'land' });
     await page.locator('.history-btn[aria-label="Undo"]').click();
     await page.locator('#tool-canvas .sm-map-g > path:nth-of-type(2)').waitFor({ state: 'attached' });
     assert.equal(await value(page, 'mapStyle'), 'cutout');
@@ -83,7 +92,16 @@ test('a fresh Lolly Demo pin opens the editable coast after an offline reload', 
       const canvas = document.getElementById('tool-canvas') as CanvasCommitEl;
       return String(canvas.__lollyModel!().find(input => input.id === 'view')!.value).startsWith('0.043');
     });
-    await storedMap(page, 'cutout');
+    const zoomed = String(await value(page, 'view'));
+    await storedMap(page, { style: 'cutout', checkpointView: zoomed });
+    await page.reload({ waitUntil: 'load' });
+    await credit(page, /OpenStreetMap contributors/);
+    // The preset can paint before the editor applies the saved framing.
+    await page.waitForFunction(expected => {
+      const canvas = document.getElementById('tool-canvas') as CanvasCommitEl;
+      return canvas?.__lollyModel?.().find(input => input.id === 'view')?.value === expected;
+    }, zoomed);
+    assert.equal(await value(page, 'mapStyle'), 'cutout');
     assert.deepEqual(missingCode, []);
     assert.deepEqual(requests, []);
   } finally { await context.close(); await closeBrowser(); }

@@ -29,6 +29,8 @@ export async function warmPinnedTool(layout?: string, isolated = false): Promise
     import('../bridge/revision-recovery-write.ts'),
     import('../bridge/revision-commit.ts'),
     import('../lib/undo-toast.ts'),
+    // Reopening a saved document can reveal the delayed progress dialog.
+    import('../styles/parts/job-toast.css'),
     import('../bridge/asset-checksum.ts'),
     import('../bridge/page-fallback-fonts.ts'),
     import('../bridge/geometry-host.ts').then(m => m.loadDefaultWebGeometryHost()),
