@@ -150,9 +150,11 @@ test('the chooser yields the main thread around every preview render', () => {
   // this change exists to let through, and hold a tile click behind the whole queue.
   assert.match(CHOOSER, /function whenIdle\(/, 'the yield helper exists');
   const drain = bodyAfter(CHOOSER, 'const drain = async ()');
-  assert.match(drain, /await whenIdle\(\)[\s\S]*await import\('\.\.\/lib\/featured-render\.ts'\)/,
+  assert.match(drain, /await whenIdle\(80\)[\s\S]*await import\('\.\.\/lib\/featured-render\.ts'\)/,
     'yield BEFORE the render-engine chunk is even requested');
-  assert.equal((drain.match(/await whenIdle\(\)/g) ?? []).length, 2,
+  assert.match(drain, /await whenIdle\(queue\.length \? 80 : 1000\)/,
+    'cache reads get a short idle gap and live renders keep the full idle gap');
+  assert.equal((drain.match(/await whenIdle\(/g) ?? []).length, 2,
     'exactly two yields: once before the chunk, once between renders');
 });
 
