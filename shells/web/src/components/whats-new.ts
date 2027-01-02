@@ -36,7 +36,7 @@ export function openWhatsNew(trigger: HTMLElement): void {
   heading.className = 'modal-title';
   heading.textContent = title;
   const version = document.createElement('bdi');
-  version.textContent = '2.0.0';
+  version.textContent = '2.0.2';
   const close = document.createElement('button');
   close.type = 'button';
   close.className = 'btn';
@@ -81,12 +81,12 @@ export function openWhatsNew(trigger: HTMLElement): void {
     };
     grid.append(button);
   }
-  card('scenery', tRaw('41 landscapes'));
-  card('conference', tRaw('Conference opener'));
   card('mascot');
   card('music', tRaw('Music generator'));
+  card('destination');
   card('chart', tRaw('Chart'));
-  card('destination', tRaw('Destination campaign'));
+  card('scenery', tRaw('41 landscapes'));
+  card('conference', tRaw('Conference opener'));
   if (!grid.childElementCount) status.textContent = tRaw('No tools to show.');
   const credit = document.createElement('a');
   credit.href = 'https://www.openstreetmap.org/copyright';
@@ -95,7 +95,7 @@ export function openWhatsNew(trigger: HTMLElement): void {
   credit.rel = 'noopener noreferrer';
   const footer = document.createElement('footer');
   const notes = document.createElement('a');
-  notes.href = 'https://github.com/lolly-tools/lolly/blob/main/releases/2.0.0.md';
+  notes.href = 'https://github.com/lolly-tools/lolly/blob/main/releases/2.0.2.md';
   notes.target = '_blank';
   notes.rel = 'noopener noreferrer';
   notes.textContent = tRaw('Release notes');
