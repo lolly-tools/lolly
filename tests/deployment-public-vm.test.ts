@@ -18,19 +18,15 @@ const vercel = JSON.parse(read('vercel.json')) as {
 test('public VM preserves every fixed static alias in the public route contract', () => {
   for (const { source, destination } of vercel.rewrites) {
     if (
-      !destination.startsWith('/view/') &&
-      ![
-        '/design',
-        '/docs',
-        '/agents.md',
-        '/llms.txt',
-        '/llms-full.txt',
-        '/openapi.json',
-        '/.well-known/lolly.json',
-        '/robots.txt',
-      ].includes(source)
+      !destination.startsWith('/') ||
+      destination.startsWith('/api/') ||
+      source.includes(':') ||
+      source.includes('(')
     )
       continue;
+    if (source.startsWith('/.well-known/')) {
+      assert.ok(caddy.includes(`rewrite ${source} ${destination}\n`), source);
+    }
     const escaped = source.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const location = nginx.match(new RegExp(`location = ${escaped} \\{([^}]+)\\}`));
     assert.ok(location, `Missing fixed alias ${source}`);

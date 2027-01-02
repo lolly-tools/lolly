@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { contentRoots, readToolManifestText } from '../../../../packages/node-shell/src/content-roots.ts';
+import { contentRoots, readToolManifestText, toolFile } from '../../../../packages/node-shell/src/content-roots.ts';
 import { expandQuery } from '../../../../engine/src/url-pack.ts';
 import { exampleUrl, releaseExamples, type Example } from './release-examples.ts';
 import { landscapes } from './landscape-gallery.ts';
@@ -24,7 +25,7 @@ test('release examples reopen only declared controls and the recorded document l
     const manifest = JSON.parse(readToolManifestText(tool, demo));
     for (const [key, value] of Object.entries(values)) {
       if (key === '_themes') {
-        const themes: Record<string, string> = { mascot: 'spearmint', chart: 'spring', conference: 'afternoon' };
+        const themes: Record<string, string> = { chart: 'spring', conference: 'afternoon' };
         assert.ok(themes[id]);
         assert.deepEqual(JSON.parse(value), { '': 'dark', colourway: themes[id] });
         continue;
@@ -48,6 +49,18 @@ test('release examples reopen only declared controls and the recorded document l
         );
     }
   }
+});
+
+test('the coast example opens the bundled poster area with credit and transparent water', () => {
+  const demo = contentRoots({ profile: 'lolly-demo' });
+  const file = toolFile('street-map', 'templates/city-poster.json', demo);
+  assert.ok(file);
+  const { values } = JSON.parse(readFileSync(file, 'utf8'));
+  const example = releaseExamples.destination.values;
+  assert.equal(example.city, values.city);
+  assert.equal(example.view, values.view);
+  assert.equal(example.mapStyle, 'cutout');
+  assert.equal(example.showCredit, 'true');
 });
 
 test('the leave warning follows edits, export, the next edit and editor teardown', () => {

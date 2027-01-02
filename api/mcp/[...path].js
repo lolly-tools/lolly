@@ -214445,7 +214445,7 @@ function fail(id5, code, message2, data) {
 // services/mcp/package.json
 var package_default = {
   name: "@lolly/mcp-server",
-  version: "2.0.0",
+  version: "2.0.2",
   private: true,
   description: "Lolly MCP server - exposes the on-brand tool catalog + render path to AI agents over the Model Context Protocol. Runtime deps: node:http + jsdom + @resvg/resvg-js + playwright-core (Tier B, Chromium via `pnpm run install:browser`) + @lolly/engine.",
   license: "MPL-2.0",
@@ -214618,7 +214618,7 @@ var server_default = {
     source: "github",
     subfolder: "services/mcp"
   },
-  version: "2.0.0",
+  version: "2.0.2",
   remotes: [
     {
       type: "streamable-http",

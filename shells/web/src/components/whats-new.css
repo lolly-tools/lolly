@@ -59,15 +59,15 @@
   .release-caption svg { width: 1em; height: 1em; flex-shrink: 0; }
   .release-caption:dir(rtl) svg { transform: scaleX(-1); }
   [data-example=mascot] .release-picture {
-    background: url('/examples/fauna-mascots/tako-phone.svg') left 6% center / 48% auto no-repeat,
-      url('/examples/fauna-mascots/tako-clay-spearmint.png') right 6% center / 48% auto no-repeat,
-      linear-gradient(125deg, #f1e6ff, #d6ecfc);
+    background: url('/examples/fauna-mascots/ibis-radio.svg') left 6% center / 48% auto no-repeat,
+      url('/examples/fauna-mascots/ibis-radio.webp') right 6% center / 48% auto no-repeat,
+      #f39dbd;
   }
   [data-example=music] .release-picture { background-image: url('../../../../releases/2.0.0/music-studio.svg'); }
   [data-example=chart] .release-picture { background-image: url('../../../../releases/2.0.0/ticket-sales-line.svg'); background-size: contain; background-color: #081419; }
   [data-example=scenery] .release-picture { background-image: url('./whats-new-scenery.webp'); }
   [data-example=conference] .release-picture { background-image: url('../../../../releases/2.0.0/afternoon-slide.svg'); }
-  [data-example=destination] .release-picture { background-image: url('./whats-new-destination.webp'); background-position: center 89%; }
+  [data-example=destination] .release-picture { background: #cfefeb url('./whats-new-destination.webp') center / cover no-repeat; }
   .release-grid button:is(:hover,:focus-visible) .release-picture {
     outline: 2px solid var(--ui-color-text-accent);
     outline-offset: 2px;
