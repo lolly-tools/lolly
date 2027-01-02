@@ -17,6 +17,36 @@ const origin = process.env.LOLLY_EXPORT_TEST_URL;
 const skip = origin ? false : 'set LOLLY_EXPORT_TEST_URL';
 const production = process.env.LOLLY_PRODUCTION_TEST_URL;
 
+// A render succeeds before the delayed draft and checkpoint writes. Wait for
+// the edited document itself so a missing offline writer cannot pass unnoticed.
+async function storedMap(page: Page, target: { style: string; checkpointView?: string }) {
+  const saved = () => page.evaluate(expected => new Promise<boolean>((resolve, reject) => {
+    const slot = history.state?.lollyHistory?.slot;
+    if (!slot) return resolve(false);
+    const open = indexedDB.open('lolly');
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+      const db = open.result;
+      const tx = db.transaction(['state', 'revision-documents']);
+      const record = tx.objectStore('state').get(slot);
+      const revision = tx.objectStore('revision-documents').get(slot);
+      tx.onabort = () => reject(tx.error);
+      tx.oncomplete = () => {
+        const data = record.result?.data;
+        const ready = !expected.checkpointView || (revision.result?.head && data?.view === expected.checkpointView);
+        resolve(data?.mapStyle === expected.style && !!ready);
+      };
+      db.close();
+    };
+  }), target);
+  // Poll the resolved database result. A promise itself is always truthy.
+  for (let attempt = 0; attempt < 75; attempt++) {
+    if (await saved()) return;
+    await page.waitForTimeout(200);
+  }
+  assert.fail(`No offline ${target.style} map stored for the current document`);
+}
+
 test('a fresh Lolly Demo pin opens the editable coast after an offline reload', {
   skip: production ? false : 'set LOLLY_PRODUCTION_TEST_URL to the built Lolly Demo shell',
   timeout: 120_000,
@@ -38,6 +68,11 @@ test('a fresh Lolly Demo pin opens the editable coast after an offline reload', 
     await card.click({ button: 'right' });
     await page.getByText('Available offline', { exact: true }).last().click();
     await page.getByText('Street Map is available offline', { exact: true }).first().waitFor({ state: 'attached' });
+    const missingCode: string[] = [];
+    context.on('requestfailed', request => {
+      const path = new URL(request.url()).pathname;
+      if (path.startsWith('/_app/') && path.endsWith('.js')) missingCode.push(path);
+    });
     await context.setOffline(true);
     await page.reload({ waitUntil: 'load' });
     await card.locator('a[href*="city-poster"]').first().click();
@@ -46,11 +81,28 @@ test('a fresh Lolly Demo pin opens the editable coast after an offline reload', 
     const colours = await paints(page);
     for (const ink of ['#f39dbd', '#da1889', '#ace1ad', '#f9f7ef']) assert.ok(colours.includes(ink), ink);
     assert.equal(await value(page, 'mapStyle'), 'cutout');
+    await page.locator('[role="radio"][data-badge-value="land"]').click();
+    await page.locator('#tool-canvas .sm-map-g > .sm-land:only-child').waitFor({ state: 'attached' });
+    await storedMap(page, { style: 'land' });
+    await page.locator('.history-btn[aria-label="Undo"]').click();
+    await page.locator('#tool-canvas .sm-map-g > path:nth-of-type(2)').waitFor({ state: 'attached' });
+    assert.equal(await value(page, 'mapStyle'), 'cutout');
     await page.locator('[data-kit-action="view-zoom-in"]').first().click();
     await page.waitForFunction(() => {
       const canvas = document.getElementById('tool-canvas') as CanvasCommitEl;
       return String(canvas.__lollyModel!().find(input => input.id === 'view')!.value).startsWith('0.043');
     });
+    const zoomed = String(await value(page, 'view'));
+    await storedMap(page, { style: 'cutout', checkpointView: zoomed });
+    await page.reload({ waitUntil: 'load' });
+    await credit(page, /OpenStreetMap contributors/);
+    // The preset can paint before the editor applies the saved framing.
+    await page.waitForFunction(expected => {
+      const canvas = document.getElementById('tool-canvas') as CanvasCommitEl;
+      return canvas?.__lollyModel?.().find(input => input.id === 'view')?.value === expected;
+    }, zoomed);
+    assert.equal(await value(page, 'mapStyle'), 'cutout');
+    assert.deepEqual(missingCode, []);
     assert.deepEqual(requests, []);
   } finally { await context.close(); await closeBrowser(); }
 });
