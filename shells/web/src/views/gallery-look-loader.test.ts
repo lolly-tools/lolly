@@ -49,7 +49,7 @@ test('a baked cover goes on as a plain file and is ready when the browser has lo
   let missing = 0;
   assert.equal(placeBakedCover(s.gcar, s.slide, '/catalog/previews/covers/demo.light.webp', Promise.resolve('#/tool/demo?template=cover'), () => { missing += 1; }), true);
   assert.equal(s.img.getAttribute('src'), '/catalog/previews/covers/demo.light.webp');
-  assert.equal(s.img.loading, 'lazy', 'a card with no priority fetches its file when the page gets there');
+  assert.equal(s.img.loading, 'eager', 'a pooled, observer-gated cover must fetch once it acquires a slot');
   assert.equal(s.slide.classList.contains('is-loaded'), false, 'not ready until the file has loaded');
   s.fire('load');
   await new Promise(resolve => setImmediate(resolve));
@@ -328,5 +328,34 @@ test('a verified eager cover can return from a retired grid without waiting for 
   assert.equal(next.querySelector('img'), s.img);
   assert.equal(next.querySelector('a')?.getAttribute('href'), '#return');
   assert.ok(next.querySelector('.is-loaded'));
+  s.dom.window.close();
+});
+
+test('a stalled baked cover times out, clears its src, calls onMissing, and frees the pool slot', async () => {
+  const s = bakedStrip();
+  const doc = s.dom.window.document;
+  const cards = Array.from({ length: MAX_CONCURRENT_BAKED_COVERS + 1 }, (_, idx) => {
+    const card = s.gcar.cloneNode(true) as HTMLElement;
+    card.dataset.tool = `stall-${idx}`;
+    doc.body.append(card);
+    return {
+      card,
+      slide: card.querySelector<HTMLElement>('.gcar-slide')!,
+      img: card.querySelector<HTMLImageElement>('.gcar-img')!,
+    };
+  });
+  const missing: string[] = [];
+  for (let i = 0; i < MAX_CONCURRENT_BAKED_COVERS; i += 1) {
+    assert.equal(placeBakedCover(cards[i]!.card, cards[i]!.slide, `/cover/${i}`, Promise.resolve('#t'), () => { missing.push(`stall-${i}`); }, undefined, false, i === 0 ? 15 : 5_000), true);
+  }
+  assert.equal(placeBakedCover(cards[4]!.card, cards[4]!.slide, '/cover/4', Promise.resolve('#t'), () => { missing.push('stall-4'); }, undefined, false, 5_000), true);
+  assert.equal(cards[4]!.img.hasAttribute('src'), false, 'queued while all 4 slots are active');
+
+  await new Promise(resolve => setTimeout(resolve, 40));
+  assert.deepEqual(missing, ['stall-0']);
+  assert.equal(cards[0]!.img.hasAttribute('src'), false);
+  assert.equal(cards[4]!.img.getAttribute('src'), '/cover/4', 'freed slot drains the waiting card');
+  for (let i = 1; i <= 4; i += 1) cards[i]!.img.dispatchEvent(new s.dom.window.Event('load'));
+  await new Promise(resolve => setImmediate(resolve));
   s.dom.window.close();
 });

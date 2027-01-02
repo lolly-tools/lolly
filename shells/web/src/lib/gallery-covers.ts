@@ -12,6 +12,7 @@ import { onPreviewReset } from './preview-scope.ts';
 import type { HostV1 } from '@lolly-tools/core/host-v1';
 import { instanceFetch, instancePath } from './instance.ts';
 import { decodeInstanceImage } from './instance-image.ts';
+import { previewDeadline } from './preview-deadline.ts';
 import { previewContextDigest } from './preview-recipe.ts';
 import { newWorkTokenSelection, type ColourwaySeedHost } from './colourway-seed.ts';
 
@@ -55,16 +56,22 @@ export async function coverContextHash(signature: string): Promise<string> {
 let manifestPromise: Promise<BakedCoverManifest | null> | null = null;
 onPreviewReset(() => { manifestPromise = null; });
 function loadManifest(): Promise<BakedCoverManifest | null> {
-  manifestPromise ??= instanceFetch(instancePath(COVERS_MANIFEST_PATH))
-    .then((r) => (r.ok ? r.json() as Promise<BakedCoverManifest> : null))
-    .catch(() => null);
+  if (!manifestPromise) {
+    const attempt = instanceFetch(instancePath(COVERS_MANIFEST_PATH))
+      .then((r) => (r.ok ? r.json() as Promise<BakedCoverManifest> : null))
+      .catch(() => null);
+    manifestPromise = attempt;
+    void attempt.then((value) => {
+      if (!value && manifestPromise === attempt) manifestPromise = null;
+    });
+  }
   return manifestPromise;
 }
 
 /** Decoded before it is offered, so a missing file falls back to a live render. */
 async function decodes(url: string): Promise<boolean> {
   try {
-    await decodeInstanceImage(new Image(), url);
+    await previewDeadline(decodeInstanceImage(new Image(), url), 15_000);
     return true;
   } catch {
     return false;
