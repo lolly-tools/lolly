@@ -31,6 +31,10 @@ test('a fresh Lolly Demo pin opens the editable coast after an offline reload', 
     await page.goto(`${production}/#/?sort=az`);
     await page.waitForFunction(() => !!navigator.serviceWorker.controller && !!window.__toolIndex);
     const card = page.locator('.gtile[data-tool-id="street-map"]');
+    // The signed index can replace the first, provisional gallery. Wait
+    // for its lazy cover before opening the context menu.
+    await card.scrollIntoViewIfNeeded();
+    await card.locator('.gcar.has-art img[src]:not([src=""])').first().waitFor({ state: 'attached' });
     await card.click({ button: 'right' });
     await page.getByText('Available offline', { exact: true }).last().click();
     await page.getByText('Street Map is available offline', { exact: true }).first().waitFor({ state: 'attached' });

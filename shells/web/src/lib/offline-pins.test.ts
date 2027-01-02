@@ -2,7 +2,7 @@
 import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { galleryPinPaths, localAssetPaths } from './offline-pins.ts';
+import { galleryPinPaths, localAssetPaths } from './offline-pin-files.ts';
 
 test('a pin saves the gallery starting point for both themes, once per file', () => {
   assert.deepEqual(galleryPinPaths([

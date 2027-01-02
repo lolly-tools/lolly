@@ -6,7 +6,7 @@ import { getToolIntegrity } from '../catalog/integrity.ts';
 import { instanceFetch, instancePath } from './instance.ts';
 import { INSTALLED_CACHE, isToolInstalled, getInstalledToolVersion } from './installed-tools.ts';
 import { looksLikeHtmlDocument, looksLikeHtmlDocumentBytes } from '../bridge/tool-file-guard.ts';
-import { localAssetPaths } from './offline-pins.ts';
+import { localAssetPaths } from './offline-pin-files.ts';
 import type { LollyToolBundle, LollyToolTrust } from './lolly-pack.ts';
 const TOOL_TEXT_FILE = /\.(html|css|js|json|ics|vcf|csv|md|txt|svg)$/i;
 

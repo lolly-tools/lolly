@@ -3,7 +3,7 @@
  *  for the same lazy modules as opening the tool, without mounting a canvas. */
 export async function warmPinnedTool(layout?: string, isolated = false): Promise<void> {
   await Promise.all([
-    pinBootCode(),
+    import('../catalog/tool-references.ts'),
     import('../lib/mount-runtime.ts'),
     import('./tool.ts').then(m => m.warmMountModules()),
     import('../bridge/emoji.ts'),
@@ -45,6 +45,9 @@ export async function warmPinnedTool(layout?: string, isolated = false): Promise
       : layout === 'document' ? import('./doc-editor.ts')
       : layout === 'deck' ? import('./deck-editor.ts') : undefined,
   ]);
+  // Include modules that started loading before the worker took control
+  // and finished while the pin was waiting for the editor.
+  await pinBootCode();
 }
 
 // The first gallery can import more modules before the service worker takes

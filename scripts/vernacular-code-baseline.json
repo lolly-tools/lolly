@@ -870,7 +870,6 @@
   "shells/web/src/lib/ocr-job.ts": 4,
   "shells/web/src/lib/offline-manager.test.ts": 2,
   "shells/web/src/lib/offline-manager.ts": 11,
-  "shells/web/src/lib/offline-pins.ts": 2,
   "shells/web/src/lib/offline-run.ts": 2,
   "shells/web/src/lib/oklch-slice-dom.test.ts": 7,
   "shells/web/src/lib/oklch-slice-geom.ts": 1,

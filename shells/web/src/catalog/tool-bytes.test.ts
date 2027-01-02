@@ -39,6 +39,41 @@ test('unlisted files, other revisions, writes and missing public resource proofs
   assert.deepEqual(calls, []);
   assert.equal(signedToolLeaf('https://other.example.test/tools/demo/assets/model.glb', envelope, base + 'tools/', base), null);
 });
+test('a signed offline open verifies the stable pin under the same deployment root', async () => {
+  const address = base + 'demo/tools/demo@' + 'a'.repeat(16) + '/lib/loader.js';
+  const pins: string[] = [];
+  let bytes = 'library fixture';
+  const guarded = createVerifiedToolFetch({
+    fetch: async () => new Response('Offline', { status: 503 }),
+    pinned: async url => { pins.push(url); return new Response(bytes); },
+    envelope: async () => envelope, base: () => base, root: () => base + 'demo/tools/',
+  });
+  const response = await guarded(address);
+  assert.equal(response.url, address);
+  assert.equal(await response.text(), bytes);
+  assert.deepEqual(pins, [base + 'demo/tools/demo/lib/loader.js']);
+  bytes = 'stale or damaged';
+  await assert.rejects(guarded(address), /does not match/);
+});
+test('signed pins cannot override denials, other origins, unknown revisions or live bytes', async () => {
+  let reads = 0;
+  const directory = base + 'tools/demo@' + 'a'.repeat(16);
+  const url = directory + '/lib/loader.js';
+  const read = (status: number, page = base) => createVerifiedToolFetch({
+    fetch: async () => new Response('changed', { status }),
+    pinned: async () => { reads++; return new Response('library fixture'); },
+    envelope: async () => envelope, base: () => page, root: () => base + 'tools/',
+  });
+  for (const code of [401, 403, 404]) await assert.rejects(read(code)(url), /could not be read/);
+  await assert.rejects(read(200)(url), /does not match/);
+  await assert.rejects(read(503, 'https://app.example.test/')(url), /could not be read/);
+  await assert.rejects(read(503)(url.replace('@a', '@b')), /different catalog revision/);
+  await assert.rejects(read(503)(url + '?variant=2'), /could not be read/);
+  await assert.rejects(read(503)(base + 'tools/demo/lib/loader.js'), /could not be read/);
+  await assert.rejects(read(503)(directory + '/unknown'), /absent/);
+  await assert.rejects(read(503)(base + 'catalog/previews/demo.svg'), /could not be read/);
+  assert.equal(reads, 0);
+});
 test('bounded child streams cancel before returning oversized bytes', async () => {
   let canceled = false;
   const guarded = createVerifiedToolFetch({ fetch: async () => new Response(new ReadableStream({ start(controller) { controller.enqueue(new Uint8Array(32 * 1024 * 1024 + 1)); }, cancel() { canceled = true; } })),
