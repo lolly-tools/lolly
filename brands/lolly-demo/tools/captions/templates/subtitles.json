@@ -1,0 +1,44 @@
+{
+  "id": "subtitles",
+  "name": "Subtitles",
+  "category": "Captions",
+  "description": "A single line across the foot of the frame.",
+  "values": {
+    "style": "bar",
+    "position": "bottom",
+    "fontSize": 112,
+    "color": "{color.semantic.on-primary}",
+    "background": "{color.semantic.primary}",
+    "maxLines": 1,
+    "showTimecodes": false,
+    "burnIn": true,
+    "time": 1,
+    "media": {
+      "id": "https://lolly.tools/tool/fauna-mascots.svg?animal=tako&pose=phone&wear=headphones&expression=happy&motion=talk&loop=4&backdropStyle=tint&figure.scale=0.65&figure.y=1"
+    },
+    "transcript": "1\n00:00:00,000 --> 00:00:02,400\nYou’re on mute, Tako.\n\n2\n00:00:02,500 --> 00:00:05,000\nCan you hear me now?"
+  },
+  "presets": [
+    {
+      "id": "outline",
+      "name": "Outline",
+      "description": "No plate. The words carry their own edge, so the picture stays whole.",
+      "values": {
+        "style": "outline",
+        "fontSize": 60
+      },
+      "kind": "retired"
+    },
+    {
+      "id": "box",
+      "name": "Boxed",
+      "description": "A rounded plate that hugs the words rather than the frame.",
+      "values": {
+        "style": "box",
+        "fontSize": 52
+      },
+      "kind": "retired"
+    }
+  ],
+  "galleryCover": true
+}

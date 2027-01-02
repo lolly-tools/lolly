@@ -35,6 +35,10 @@
       "type": "string",
       "description": "Shown in the tool gallery."
     },
+    "startInEditor": {
+      "type": "boolean",
+      "description": "Open the editor with the tool defaults on a fresh start. A saved starting point, an explicit template request or a managed template policy takes precedence."
+    },
     "galleryArt": {
       "type": "string",
       "enum": [

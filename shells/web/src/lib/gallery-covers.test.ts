@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { bakedCover, bakedCoverSet, coverContextHash, pickBakedCover, type BakedCoverManifest } from './gallery-covers.ts';
 import { previewContextSignature } from './preview-recipe.ts';
@@ -90,6 +91,21 @@ test('one context read and one manifest serve every cover of a gallery paint', a
   assert.equal(baked.reads.tokens, 1, 'looking a cover up reads nothing');
 
   assert.equal(await bakedCoverSet(visitor('another-design-system')), null, 'a visitor outside the baked context gets nothing baked');
+  assert.equal(await bakedCoverSet(visitor('another-design-system'), true), null, 'even a temporary cover must match the brand');
+  const personal = { ...baked, profile: { get: async () => ({ useDetails: true, firstname: 'Kit' }) } } as typeof baked;
+  assert.equal(await bakedCoverSet(personal), null, 'no shared file as a final personal picture');
+  const demo = JSON.parse(readFileSync(new URL('../../../../brands/lolly-demo/catalog/assets/lolly/tokens/demo.json', import.meta.url), 'utf8'));
+  const spring = {
+    ...baked, tokens: { ...baked.tokens, snapshot: async () => ({ document: demo }) },
+    profile: { get: async () => ({ colourways: { pack: 'spring' } }) },
+  } as unknown as typeof baked;
+  assert.equal(await bakedCoverSet(spring), null, 'a chosen colourway still needs its own render');
+  assert.equal((await bakedCoverSet(spring, true))?.standIn, true, 'show same-pack art during the colourway render');
+  const neutral = await bakedCoverSet(personal, true);
+  assert.equal(neutral?.standIn, true);
+  assert.equal(neutral?.fileFor(design, 0, 'cover'), '/catalog/previews/covers/design.light.webp');
+  assert.equal(neutral?.fileFor(design, 0, 'cover-dark'), null);
+  assert.equal(neutral?.fileFor({ ...design, version: '2' }, 0, 'cover'), null);
   assert.equal(fetched, 1, 'the manifest is fetched once');
   assert.equal(await bakedCover(baked, design, 0, 'cover'), null, 'the per-look path still refuses a file that does not decode');
 

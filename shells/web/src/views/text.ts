@@ -60,6 +60,7 @@ export async function mountTextWorkspace(options: {
   const { container, runtime, host } = options;
   const root = document.createElement('section');
   root.className = 'text-workspace';
+  root.dataset.previewSurface = '';
   container.append(root);
   const abort = new AbortController();
   const value = (id: string): string =>

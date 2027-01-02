@@ -37,6 +37,8 @@ With at least one template, a blank fresh open of your tool shows the **Start ch
 
 ![The Templates collection filtered to the Certificate tool, with five starting points](/t/url-shot?url=%2F%23%2Fp%2F__templates__%3Ftool%3Dcertificate&width=1240&height=620&dpi=192&waitMs=1600&waitSelector=.tpl-sec%3Anot%28%3Ahas%28img%5Bdata-tpl-preview%5D%3Anot%28%5Bdata-preview-state%3D%22ready%22%5D%29%29%29&walker=1&format=svg&dark=1&rasterDpi=144&css=.gallery-topbar%7Bdisplay%3Anone%21important%7D&filename=templates-collection)
 
+Set `"startInEditor": true` in `tool.json` when the default design is ready to edit. People can still pick **New from template**. A personal starting point or a managed template policy takes precedence.
+
 ### The gallery cover
 
 Set `"galleryCover": true` on one template to make that template the tool's first gallery preview. The preview opens the same editable template. Other templates keep their order. A tool without a cover shows its first template or default output. Catalog validation rejects two covers for the same gallery theme.

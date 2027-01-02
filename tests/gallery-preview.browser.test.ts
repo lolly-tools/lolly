@@ -176,6 +176,8 @@ test('gallery renders branded templates, preserves their framing, and invalidate
     for (const key of ['lolly-welcome-dismissed', 'lolly-tips-dismissed', 'lolly-privacy-ack', 'lolly-capture-neutral']) localStorage.setItem(key, '1');
   });
   try {
+    // Test live output even on profiles that also ship a prepared WebP.
+    await page.route('**/catalog/previews/covers.json*', route => route.fulfill({ status: 404 }));
     await page.goto(`${origin}/#/`, { waitUntil: 'networkidle' }); await shellSettled(page);
     const design = page.locator('.gtile[data-tool-id="design"]');
     await design.locator('.gcar-slide.is-loaded').first().waitFor({ timeout: 60_000 });
@@ -188,7 +190,7 @@ test('gallery renders branded templates, preserves their framing, and invalidate
     assert.ok(previewText.outlines > 0, 'the SVG image carries the brand font outlines');
     assert.equal(previewText.editableText, 0, 'an image cannot inherit fonts installed in the app');
     assert.equal(await design.locator('.gcar-open').first().getAttribute('href'), '#/tool/design?template=brand-starter');
-    assert.deepEqual(await cover.evaluate(i => [(i as HTMLImageElement).naturalWidth, (i as HTMLImageElement).naturalHeight]), [1920, 1080]);
+    assert.deepEqual(await cover.evaluate(i => [(i as HTMLImageElement).naturalWidth, (i as HTMLImageElement).naturalHeight]), [1600, 1200]);
     await page.locator('.ftile[data-tool="design"] .ftile-img.is-active').first().waitFor({ timeout: 60_000 });
     assert.deepEqual(artworkRequests, [], 'gallery never fetches artwork generated for another palette');
     // Run the real renderer twice with an edited primary token and the SAME brand ID,
@@ -202,7 +204,10 @@ test('gallery renders branded templates, preserves their framing, and invalidate
       const hostTokensColors = host.tokens.colors.bind(host.tokens);
       let primary = '#b83a74';
       const resolve = (ref: string) => ref.replace(/[{}]/g, '') === 'color.semantic.primary' ? primary : original.resolve(ref);
-      const records = new Map();
+      const cachePath = '/src/lib/featured-render.ts';
+      const { previewSeams, lookRecipe } = await import(cachePath);
+      const store = previewSeams.store;
+      const watched = new Set<string>();
       let writes = 0;
       host.tokens = {
         ...host.tokens,
@@ -211,16 +216,23 @@ test('gallery renders branded templates, preserves their framing, and invalidate
         resolve: async (ref: string) => resolve(ref),
         colors: async () => (await hostTokensColors()).map((color: { ref?: string }) => color.ref === '{color.semantic.primary}' ? { ...color, value: primary, faces: undefined } : color),
       };
-      host.previews = {
-        get: async (key: string) => records.get(key) ?? null,
-        put: async (key: string, record: unknown) => { records.set(key, record); writes++; },
-      };
+      // The carousel's top corner is no longer a primary swatch. Draw a
+      // known frame so palette checks do not depend on a poster's art direction.
       const tool = { id: 'design', version: 'browser-test', formats: ['svg'] };
-      const look = { templateId: 'carousel', values: {} };
-      const first = await renderGalleryLook(host, tool, 0, look);
+      const look = { values: { boxes: [{ id: 'page', kind: 'frame', shape: 'rect', x: 0, y: 0, w: 320, h: 240, rot: 0, bg: 'var(--brand-primary, #abcdef)' }] } };
+      const draw = async () => {
+        watched.add((await lookRecipe(host, tool.id, look.values)).key);
+        return renderGalleryLook(host, tool, 0, look);
+      };
+      previewSeams.store = (key: string, picture: unknown) => {
+        if (watched.has(key)) writes++;
+        return store(key, picture);
+      };
+      const first = await draw();
       primary = '#1b7c91';
-      const second = await renderGalleryLook(host, tool, 0, look);
-      const cached = await renderGalleryLook(host, tool, 0, look);
+      const second = await draw();
+      const cached = await draw();
+      previewSeams.store = store;
       const pixel = async (src: string) => {
         const img = new Image(); img.src = src; await img.decode();
         const canvas = document.createElement('canvas'); canvas.width = img.naturalWidth; canvas.height = img.naturalHeight;

@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2027-01-02T06:06:52.108Z",
+  "generatedAt": "2027-01-02T09:46:02.659Z",
   "tools": [
     {
       "id": "countdown-timer",
@@ -5493,7 +5493,7 @@
           "id": "subtitles",
           "name": "Subtitles",
           "category": "Captions",
-          "description": "Broadcast-style subtitles across the foot of the frame, two lines at most.",
+          "description": "A single line across the foot of the frame.",
           "galleryCover": true
         }
       ],
@@ -11791,7 +11791,7 @@
       "id": "timezone",
       "name": "Timezone",
       "description": "Turn places and timezones into artwork. Rotate a vector atlas or a WebGL globe, then export artwork, a camera tour or structured schedules.",
-      "version": "1.3.1",
+      "version": "1.3.2",
       "status": "official",
       "category": "event",
       "tags": [
@@ -12391,7 +12391,8 @@
           "name": "Noosa Heads sunset",
           "category": "Landscapes",
           "description": "Low golden sun behind the hoop-pine headland with slide film colour.",
-          "thumb": "/tools/3d-studio/thumbs/noosa-golden-shore.webp"
+          "thumb": "/tools/3d-studio/thumbs/noosa-golden-shore.webp",
+          "galleryCover": true
         },
         {
           "id": "north-sea-monochrome",
@@ -12438,8 +12439,7 @@
           "id": "studio-object",
           "name": "Object on transparency",
           "category": "Stills",
-          "description": "An object with its soft shadow and no background, ready to place on anything.",
-          "galleryCover": true
+          "description": "An object with its soft shadow and no background, ready to place on anything."
         },
         {
           "id": "tape-room-afternoon",

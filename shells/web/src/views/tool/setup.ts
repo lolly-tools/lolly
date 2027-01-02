@@ -584,6 +584,10 @@ export async function templatePick(tview: ToolViewCtx): Promise<void> {
         const { blankTemplateSeed } = await import('../../lib/template-source.ts');
         await applyTemplateSeed(blankTemplateSeed(tview.tool.manifest.inputs));
         startSeeded = true;
+      } else if (tview.tool.manifest.startInEditor) {
+        // The product of a fresh open is already editable. Explicit requests for
+        // the chooser and the user's saved starting point still take precedence.
+        startSeeded = true;
       }
     }
     // The chooser opens on a blank fresh open (no resume, no seed, no link) when the tool
@@ -1512,8 +1516,11 @@ export function wireBulkRows(tview: ToolViewCtx): void {
   // the ones without a Save button that this hook exists to cover.
   (
     globalThis as { __lollyCaptureThumb?: (fmt?: string) => Promise<string | null> }
-  ).__lollyCaptureThumb = (fmt = 'svg') =>
-    captureThumbnail(tview.tool.manifest, contentEl, runtime, tview.exporting.exportUnscaled, fmt);
+  ).__lollyCaptureThumb = (fmt = 'svg') => {
+    // A mounted editor can replace the template with a sibling workspace.
+    const surface = contentEl?.parentElement?.querySelector<HTMLElement>(':scope > [data-preview-surface]');
+    return captureThumbnail(tview.tool.manifest, surface ?? contentEl, runtime, tview.exporting.exportUnscaled, fmt);
+  };
 
   // Canvas → input setter for THIS mounted tool. A template/canvas script can drive
   // any declared input by id - including custom controls (sliders, colour fields)

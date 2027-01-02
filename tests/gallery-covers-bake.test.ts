@@ -17,7 +17,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { catalogFile, contentRoots, readBrandAssetIndex } from '../packages/node-shell/src/content-roots.ts';
+import { catalogFile, contentRoots, contentUrlFileExact, readBrandAssetIndex } from '../packages/node-shell/src/content-roots.ts';
 import { coverSourceFingerprint } from '../scripts/lib/cover-source.ts';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -43,6 +43,32 @@ for (const [name, profile] of Object.entries(profiles)) {
   const manifestPath = catalogFile('previews/covers.json', roots);
   if (!existsSync(manifestPath)) continue;
   const baked = JSON.parse(readFileSync(manifestPath, 'utf8')) as Baked;
+
+  test(`${name}: visible tools have working catalogue links and a first picture in both themes`, () => {
+    const { defaultHiddenTools = [] } = JSON.parse(readFileSync(catalogFile('assets/index.json', roots), 'utf8'));
+    const { tools } = JSON.parse(readFileSync(catalogFile('tools/index.json', roots), 'utf8'));
+    for (const tool of tools) {
+      if (tool.listed === false || tool.templateId || tool.category === 'utility' || defaultHiddenTools.includes(tool.id)) continue;
+      const preview = contentUrlFileExact(tool.preview, roots);
+      assert.ok(preview && existsSync(preview), tool.preview);
+      const entry = baked.covers?.[tool.id];
+      assert.equal(entry?.version, tool.version, tool.id);
+      for (const theme of ['light', 'dark']) {
+        const art = entry?.[theme] as { file: string; templateId?: string } | undefined;
+        assert.ok(art, tool.id + ' ' + theme);
+        const file = contentUrlFileExact(art.file, roots);
+        assert.ok(file && existsSync(file), art.file);
+        const selected = tool.templates?.filter(
+          (t: { galleryCover?: boolean; galleryTheme?: string }) => t.galleryCover && (!t.galleryTheme || t.galleryTheme === theme),
+        );
+        if (selected?.length) {
+          assert.deepEqual(selected.map((t: { id: string }) => t.id), [art.templateId], tool.id + ' ' + theme);
+        } else if (art.templateId) {
+          assert.ok(tool.templates?.some((t: { id: string }) => t.id === art.templateId), tool.id + '/' + art.templateId);
+        }
+      }
+    }
+  });
 
   test(`${name}: the covers were baked from the tokens the profile ships`, (t) => {
     if (baked.source?.fingerprint === undefined) {

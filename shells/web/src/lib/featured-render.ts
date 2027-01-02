@@ -47,7 +47,7 @@ export const previewSeams = {
   },
 };
 
-/** Whether the preview store held no look at all when the gallery last mounted. */
+/** Skip cold reads until the first write or the next gallery mount. */
 let storeEmpty: Promise<boolean> = Promise.resolve(false);
 
 /**
@@ -60,7 +60,7 @@ export function checkLookStore(): void {
   storeEmpty = previewSeams.empty().catch(() => false);
 }
 
-/** The answer checkLookStore found (false until it has asked). */
+/** The last cold check, invalidated as soon as a render supplies a picture. */
 export function lookStoreEmpty(): Promise<boolean> {
   return storeEmpty;
 }
@@ -149,7 +149,9 @@ export async function renderFeaturedVariant(
     // The brand changed while this rendered: the picture belongs to the old one.
     const { previewContextDigest } = await import('./preview-recipe.ts');
     if (context !== await previewContextDigest(host) || epoch !== previewGeneration()) throw new Error('Preview brand changed during rendering');
-    return previewSeams.store(key, picture);
+    const src = await previewSeams.store(key, picture);
+    storeEmpty = Promise.resolve(false);
+    return src;
   })();
   inflight.set(request, job);
   try { return await job; } finally { inflight.delete(request); }
@@ -249,6 +251,7 @@ export async function renderFeaturedPages(
     const key = await previewRecipeKey({ tool: toolId, version, values: {}, context, frame: page });
     if (epoch !== previewGeneration()) throw new Error('Preview cleared');
     out.push(await previewSeams.store(key, picture));
+    storeEmpty = Promise.resolve(false);
   }
   if (epoch !== previewGeneration()) throw new Error('Preview cleared');
   await storePageCount(countKey, out.length);

@@ -47,6 +47,9 @@ import '../styles/template-chooser.css'; // async CSS chunk (lazy view - not on 
 import { t, tRaw } from '../i18n.ts';
 import { escapeHtml } from '../lib/html.ts';
 import { instancePath } from '../lib/instance.ts';
+import { previewDeadline } from '../lib/preview-deadline.ts';
+import { previewGeneration } from '../lib/preview-scope.ts';
+import { retainPreviewUrl } from '../lib/preview-urls.ts';
 import { mountModal, type ModalHandle } from '../components/modal.ts';
 import { icon } from '../lib/icons.ts';
 import type { InputValue } from '../../../../engine/src/inputs.ts';
@@ -865,16 +868,14 @@ export function openTemplateChooser(opts: ChooserOpts): Promise<Record<string, I
     }
 
     // ── Live visual previews (fire-and-forget) ──────────────────────────────────
-    // Each template tile fetches its external values seed and live-renders a vector-first
-    // thumbnail via the SAME off-screen engine path an export takes (renderFeaturedVariant,
-    // memoised under `template:<toolId>:<tid>:<fmt>` - a namespace that never collides with
-    // the featured/example `featured:` records). Rendered SERIALLY, and each render waits
-    // for an idle gap first (whenIdle), so opening the chooser never stampedes the engine
-    // and never starves the tool mount running underneath it. A still poster-frame is fine
-    // for an animated template (v1). With no host / formats - or an authored `thumb` - the
-    // glyph/thumb placeholder stays. Results are memoised in host.previews, so this whole
-    // block is a FIRST-open cost: a second open resolves every tile from cache.
-    if (opts.host && opts.formats && opts.formats.length && typeof IntersectionObserver !== 'undefined') {
+    // Probe saved pictures before drawing misses. A slow first template must
+    // not hide a whole screenful of already completed pictures behind it.
+    if (opts.host && opts.formats && opts.formats.length) {
+      const epoch = previewGeneration();
+      const stale = () => settled || previewGeneration() !== epoch;
+      const draws: string[] = [];
+      const brokenThumbs = new Set<string>();
+      const fresh = new Set<string>();
       const host = opts.host;
       const formats = opts.formats;
       const queue: string[] = [];
@@ -892,6 +893,8 @@ export function openTemplateChooser(opts: ChooserOpts): Promise<Record<string, I
           .filter(id => id && id !== BLANK_ID);
       const requeueAll = (): void => {
         queue.length = 0;
+        draws.length = 0;
+        fresh.clear();
         queued.clear();
         for (const id of renderedIds()) enqueue(id);
       };
@@ -902,54 +905,71 @@ export function openTemplateChooser(opts: ChooserOpts): Promise<Record<string, I
         if (draining) return;
         draining = true;
         try {
-          // Yield before the render-engine chunk is even requested: the tool is mounting
-          // underneath this modal right now and its own lazy chunks are in flight.
-          await whenIdle();
-          const { coverFormats, renderFeaturedVariant } = await import('../lib/featured-render.ts');
+          await whenIdle(80);
+          if (stale()) return;
+          const { coverFormats, renderFeaturedVariant, storedFeaturedVariant } = await import('../lib/featured-render.ts');
           const previewFormats = coverFormats({ formats, galleryArt: opts.galleryArt });
-          while (queue.length && !settled) {
-            const id = queue.shift()!;
-            const values = await getValues(id).catch(() => null);
-            if (!values || settled) continue;
-            // Re-read the brand scope per render, not once on open: the tool is mounting
-            // underneath and applyBrandVars writes its slots asynchronously, so the first
-            // tile can easily be queued before the canvas has them. Cheap - a walk up one
-            // inline style chain (C12; see brandScopeVars above).
-            syncBrandScope();
-            const renderedBrandTag = brandTagApplied;
+          const bridge = host as Parameters<typeof renderFeaturedVariant>[0];
+          while ((queue.length || draws.length) && !stale()) {
+            const drawing = !queue.length;
+            const id = (drawing ? draws : queue).shift()!;
+            const values = await previewDeadline(getValues(id)).catch(() => null);
+            if (!values || stale()) continue;
+            // The canvas can acquire its brand slots during the initial mount.
+            if (syncBrandScope()) { requeueAll(); continue; }
+            const tag = brandTagApplied;
+            const poster = byId.get(id)?.motion?.posterMs;
             try {
-              const src = await renderFeaturedVariant(
-                host as Parameters<typeof renderFeaturedVariant>[0],
-                opts.toolId, previewFormats, id, values as Record<string, unknown>, previewNs, byId.get(id)?.motion?.posterMs,
-              );
+              const src = await previewDeadline(drawing
+                ? renderFeaturedVariant(bridge, opts.toolId, previewFormats, id, values, previewNs, poster, fresh.has(id))
+                : storedFeaturedVariant(bridge, opts.toolId, previewFormats, values, previewNs, poster));
               refreshBrand();
-              if (settled || !src || renderedBrandTag !== brandTagApplied) continue;
-              const media = root.querySelector<HTMLElement>(
-                `.tmpl-chooser-tile[data-template-id="${CSS.escape(id)}"] .tmpl-chooser-tile-media`,
-              );
-              if (media) {
+              if (stale() || tag !== brandTagApplied) continue;
+              if (!src) {
+                if (!drawing) draws.push(id);
+              } else {
                 const img = document.createElement('img');
                 img.className = 'tmpl-chooser-tile-thumb';
                 img.alt = '';
-                img.src = src;
-                media.querySelectorAll('.tmpl-chooser-tile-thumb, .tmpl-chooser-tile-icon').forEach(el => { el.remove(); });
-                media.prepend(img);
+                const release = retainPreviewUrl(src);
+                try {
+                  img.src = src;
+                  if (img.decode) await previewDeadline(img.decode());
+                  if (stale() || tag !== brandTagApplied) continue;
+                  const media = root.querySelector<HTMLElement>(
+                    `.tmpl-chooser-tile[data-template-id="${CSS.escape(id)}"] .tmpl-chooser-tile-media`,
+                  );
+                  media?.querySelectorAll('.tmpl-chooser-tile-thumb, .tmpl-chooser-tile-icon').forEach(el => { el.remove(); });
+                  media?.prepend(img);
+                } finally { release(); }
               }
-            } catch { /* leave the glyph placeholder for this tile */ }
-            // …and between renders, so a tile click (or the mount) can land in the gap
-            // rather than queueing behind every remaining preview.
-            if (queue.length && !settled) await whenIdle();
+            } catch {
+              // A revoked or undecodable hit gets one fresh draw.
+              if (!drawing && tag === brandTagApplied) { fresh.add(id); draws.push(id); }
+            }
+            if (!stale() && (queue.length || draws.length)) await whenIdle(queue.length ? 80 : 1000);
           }
         } finally {
           draining = false;
         }
       };
       const enqueue = (id: string): void => {
-        if (queued.has(id) || byId.get(id)?.thumb) return; // authored thumb already shows art
+        if (queued.has(id) || (byId.get(id)?.thumb && !brokenThumbs.has(id))) return;
         queued.add(id);
         queue.push(id);
         void drain();
       };
+
+      const failedThumb = (event: Event): void => {
+        const img = event.target as HTMLElement | null;
+        if (!img?.classList.contains('tmpl-chooser-tile-thumb')) return;
+        const id = img.closest<HTMLElement>('[data-template-id]')?.dataset.templateId;
+        if (id && byId.get(id)?.thumb && !brokenThumbs.has(id)) {
+          brokenThumbs.add(id);
+          enqueue(id);
+        }
+      };
+      root.addEventListener('error', failedThumb, true);
 
       // Eager: enqueue every renderable template on open so previews render even if the
       // IntersectionObserver never delivers an intersecting entry (a false-negative on the
@@ -965,7 +985,7 @@ export function openTemplateChooser(opts: ChooserOpts): Promise<Record<string, I
       // `queued`). Root to the real scroll container (the body panel; see template-chooser.css
       // `.tmpl-chooser-body { overflow-y: auto }`), falling back to the viewport - the modal is
       // a fixed overlay filling it - so a missing body never means a dead observer.
-      const io = new IntersectionObserver((entries, obs) => {
+      const io = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver((entries, obs) => {
         for (const en of entries) {
           if (!en.isIntersecting) continue;
           obs.unobserve(en.target);
@@ -975,7 +995,7 @@ export function openTemplateChooser(opts: ChooserOpts): Promise<Record<string, I
       }, { root: bodyEl, rootMargin: '200px' });
       const observeTiles = (): void => {
         for (const tile of root.querySelectorAll<HTMLElement>('.tmpl-chooser-tile')) {
-          if (tile.dataset.templateId !== BLANK_ID) io.observe(tile);
+          if (tile.dataset.templateId !== BLANK_ID) io?.observe(tile);
         }
       };
       observeTiles();
@@ -998,7 +1018,8 @@ export function openTemplateChooser(opts: ChooserOpts): Promise<Record<string, I
         brandObserver?.observe(node, { attributes: true, attributeFilter: ['style'] });
       }
       disposeOpenObservers = (): void => {
-        io.disconnect();
+        root.removeEventListener('error', failedThumb, true);
+        io?.disconnect();
         brandObserver?.disconnect();
       };
     }

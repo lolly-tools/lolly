@@ -110,7 +110,7 @@ export function contextDigestComputations(): number { return digestComputations;
  * `coverContextHash(previewContextSignature(host))` gives, computed once per token
  * set and theme rather than once per tile.
  */
-export async function previewContextDigest(host: Pick<HostV1, 'tokens' | 'profile'>, compareTheme?: string): Promise<string> {
+export async function previewContextDigest(host: Partial<Pick<HostV1, 'tokens' | 'profile'>>, compareTheme?: string): Promise<string> {
   const [set, active, profile, colors] = await Promise.all([
     host.tokens?.get(), host.tokens?.active?.(), host.profile?.get(), host.tokens?.colors?.(),
   ]);

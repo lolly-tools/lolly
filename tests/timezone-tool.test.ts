@@ -7,6 +7,7 @@ import { describe, it } from 'node:test';
 import { parseDelimited } from '../engine/src/batch.ts';
 import { loadTool } from '../engine/src/loader.ts';
 import { createRuntime } from '../engine/src/runtime.ts';
+import { createNodeHookExecutor } from '../packages/node-shell/src/hook-worker.ts';
 import { baseHost } from './helpers/host.ts';
 
 const root = join(import.meta.dirname, '../community');
@@ -391,6 +392,32 @@ describe('Timezone tool', () => {
       assert.equal(withTokens.svg, without.svg, theme);
       assert.match(withTokens.svg, /#ef4444/, theme);
     }
+  });
+  it('exports the worker globe and refreshes its schedule without accepting invalid changes', async () => {
+    const { values } = JSON.parse(await readFile(join(root, 'timezone/templates/brand-starter.json'), 'utf8'));
+    const captured: string[] = [];
+    const host = baseHost({
+      export: {
+        render: async (_node: unknown, format: string, opts: any) => {
+          captured.push(format === 'svg' ? format : opts.dataText);
+          return new Blob();
+        },
+      },
+    });
+    const runtime = await createRuntime(tool, host, values, {
+      hookExecutor: createNodeHookExecutor({ allowInRealmFallback: false, frozenNow: 0 }),
+    });
+    try {
+      assert.match(runtime.getHydratedText('{{{_artwork}}}'), /<svg/);
+      await runtime.export({}, 'svg', { thumbnail: true });
+      assert.equal(captured[0], 'svg');
+      const now = Date.now();
+      await runtime.export({}, 'json');
+      assert.ok(Date.parse(JSON.parse(captured[1]!).instant) >= now);
+      await runtime.setInput('referenceZone', 'Nowhereville');
+      await assert.rejects(() => runtime.export({}, 'ics'));
+      assert.equal(captured.length, 2);
+    } finally { runtime.destroy(); }
   });
   it('exports computed data through the real engine export entry point', async () => {
     const captured: any[] = [];

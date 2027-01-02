@@ -69,7 +69,7 @@ import { isProgrammeMember } from '../lib/workspace-templates.ts';
 import { bakedCoverSet } from '../lib/gallery-covers.ts';
 import { pruneGalleryLoads, currentPoster, createLookQueue, loadGalleryLook, lookTask, placeBakedCovers, readStoredLook, slideFinished, withHeldLook } from './gallery-look-loader.ts';
 import { hydratePaged } from './gallery-paged-deck.ts';
-import { renderFeaturedVariant, coverFormats, displayFormatOf } from '../lib/featured-render.ts';
+import { coverFormats, displayFormatOf } from '../lib/featured-render.ts';
 import { observeGalleryTheme } from './gallery-theme.ts';
 import { currentTheme } from '../theme.ts';
 import { prefersReducedMotion } from '../lib/a11y-prefs.ts';
@@ -709,7 +709,7 @@ function createGalleryPosters(ctx: {
 
   const distant = new WeakSet<Element>();
   let carouselObserver: IntersectionObserver | null = null;
-  let baked = captureNeutralPinned() ? null : bakedCoverSet(host);
+  let baked = captureNeutralPinned() ? null : bakedCoverSet(host, true);
   function placeNearby(nearby: HTMLElement[], restoreOnly = false): void {
     const observer = carouselObserver;
     const requested = baked;
@@ -755,7 +755,7 @@ function createGalleryPosters(ctx: {
 
   function patchTheme(): void {
     if (!ctx.active()) return;
-    baked = captureNeutralPinned() ? null : bakedCoverSet(host);
+    baked = captureNeutralPinned() ? null : bakedCoverSet(host, true);
     ctx.refreshFeaturedTheme();
     for (const [id, tile] of tileById) {
       const tool = toolById.get(id);
@@ -2493,7 +2493,7 @@ function showInfoDialog(tool: GalleryTool | undefined, host: GalleryHost, darkTh
     `<button type="button" class="meta-look-start" data-start-ref="${escape(ref)}" aria-pressed="false"></button>`;
   const lookTile = (opts: { attr: string; id: string; ref: string; href: string; name: string; description?: string; glyph: string }): string =>
     `<li class="meta-look-item"><a class="meta-look" ${opts.attr}="${escape(opts.id)}" href="${opts.href}">
-            <span class="meta-look-thumb"><span class="meta-look-glyph" aria-hidden="true">${opts.glyph}</span><img class="meta-look-img" alt="" decoding="async"></span>
+            <span class="meta-look-thumb"><span class="meta-look-glyph" aria-hidden="true">${opts.glyph}</span><img class="meta-look-img" data-tpl-preview="${escape(opts.ref)}" alt="" decoding="async"></span>
             <span class="meta-look-name">${escape(opts.name)}</span>
             ${opts.description ? `<span class="meta-look-desc">${escape(opts.description)}</span>` : ''}
           </a>${startChip(opts.ref)}
@@ -2584,7 +2584,8 @@ function showInfoDialog(tool: GalleryTool | undefined, host: GalleryHost, darkTh
       </div>
     </div>`;
   playSfx('whisper'); // airy elevation as the tool details rise in
-  const modal = mountModal(content, { className: `tool-meta-dialog${wide ? ' tool-meta-dialog--wide' : ''}`, onClose: dismissUrl });
+  let stopPictures: (() => void) | undefined;
+  const modal = mountModal(content, { className: `tool-meta-dialog${wide ? ' tool-meta-dialog--wide' : ''}`, onClose: () => { stopPictures?.(); dismissUrl(); } });
   modal.el.setAttribute('aria-labelledby', 'tool-info-title');
   modal.el.querySelectorAll('.meta-dialog-close').forEach(b => b.addEventListener('click', () => modal.close()));
   modal.el.querySelector('.meta-dialog-open')?.addEventListener('click', () => modal.close());
@@ -2632,46 +2633,15 @@ function showInfoDialog(tool: GalleryTool | undefined, host: GalleryHost, darkTh
   syncStart();
   void fillDefaultsList(modal.el, tool.id);
   void hydrateInfoPresets(modal.el, host, tool, looks);
-  void hydrateInfoTemplates(modal.el, host, tool, templates, mine);
-}
-
-/** Live-render the template tiles (plans/142 WP-2), serially, through the SAME
- *  template:<toolId>:<tid> cache the in-tool Start chooser uses - a template the
- *  chooser already rendered resolves instantly, and vice versa. Values are fetched
- *  per template (the index is metadata-only); a failure leaves the glyph. */
-async function hydrateInfoTemplates(
-  dialog: HTMLElement,
-  host: GalleryHost,
-  tool: GalleryTool,
-  metas: NonNullable<GalleryTool['templates']>,
-  mine: readonly UserTemplate[] = [],
-): Promise<void> {
-  if (!metas.length && !mine.length) return;
-  const esc = cssEscape;
-  const { fetchTemplateValues } = await import('./template-chooser.ts');
-  for (const tp of metas) {
-    if (!dialog.isConnected) return;
-    const img = dialog.querySelector<HTMLImageElement>(`.meta-look[data-tpl="${esc(tp.id)}"] .meta-look-img`);
-    if (!img || img.getAttribute('src')) continue;
-    try {
-      const values = await fetchTemplateValues(tool.id, tp.id);
-      if (!values || !dialog.isConnected) continue;
-      const thumb = await renderFeaturedVariant(host, tool.id, coverFormats(tool), tp.id, values as Record<string, unknown>, 'template', tp.motion?.posterMs);
-      if (!dialog.isConnected || !thumb) continue;
-      img.src = thumb;   // the [src] CSS reveals it; the glyph sits behind
-    } catch { /* leave the glyph */ }
-  }
-  // The person's own carry their values inline (they ride the profile), so there is
-  // nothing to fetch - only the render, through the same cache under their own id.
-  for (const ut of mine) {
-    if (!dialog.isConnected) return;
-    const img = dialog.querySelector<HTMLImageElement>(`.meta-look[data-utpl="${esc(ut.id)}"] .meta-look-img`);
-    if (!img || img.getAttribute('src')) continue;
-    try {
-      const thumb = await renderFeaturedVariant(host, tool.id, coverFormats(tool), ut.id, ut.values, 'template');
-      if (!dialog.isConnected || !thumb) continue;
-      img.src = thumb;
-    } catch { /* leave the glyph */ }
+  if (templates.length || mine.length) {
+    void import('../lib/template-thumbnails.ts').then(({ hydrateTemplatePreviews }) => {
+      if (!modal.el.isConnected) return;
+      const info = { toolId: tool.id, formats: tool.formats, galleryArt: tool.galleryArt };
+      stopPictures = hydrateTemplatePreviews(modal.el, host, [
+        ...templates.map(tp => ({ ...info, id: tp.id, ref: shippedTemplateRef(tool.id, tp.id), own: false, thumb: tp.thumb, posterMs: tp.motion?.posterMs })),
+        ...mine.map(tp => ({ ...info, id: tp.id, ref: userTemplateRef(tp.id), own: true, values: tp.values })),
+      ]);
+    });
   }
 }
 

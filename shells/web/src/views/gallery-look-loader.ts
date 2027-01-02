@@ -277,6 +277,46 @@ export function placeBakedCover(
   return true;
 }
 
+// Use the normal file pool, but never take the live render's slot. The two
+// reads race. A decoded personal or held picture always wins, in either order.
+const pendingStandIns = new WeakSet<HTMLImageElement>();
+function placeStandIn(gcar: HTMLElement, slide: HTMLElement, url: string, href: Promise<string>): boolean {
+  const img = slide.querySelector<HTMLImageElement>('.gcar-img');
+  const current = currentPoster(gcar, slide);
+  if (!img || targetSlide(slide) !== slide || pendingStandIns.has(img)) return false;
+  const valid = () => current() && img.isConnected && !pendingBaked.has(img) && !img.getAttribute('src');
+  if (!valid()) return false;
+  const pool = poolFor(gcar.ownerDocument);
+  const cancel = () => { pendingStandIns.delete(img); };
+  const highPriority = img.getAttribute('fetchpriority') === 'high';
+  const start = (): boolean => {
+    if (!valid()) { cancel(); return false; }
+    const candidate = gcar.ownerDocument.createElement('img');
+    candidate.className = 'gcar-img';
+    candidate.alt = '';
+    candidate.dataset.held = '';
+    candidate.decoding = 'async';
+    const request = Symbol();
+    imageRequest.set(candidate, request);
+    const cleanup = () => { pool.active.delete(request); cancel(); };
+    pool.active.set(request, { valid, img: candidate, cleanup });
+    void previewDeadline(Promise.all([href, decodeInstanceImage(candidate, url)])).then(([target]) => {
+      if (!valid() || !pool.active.has(request)) return;
+      commitPoster(slide, candidate, target);
+      markLookReady(gcar, slide);
+    }).catch(() => { /* The regular read and draw are already queued. */ }).finally(() => {
+      if (!pool.active.has(request)) return;
+      cleanup();
+      drainBakedPool(pool);
+    });
+    return true;
+  };
+  pendingStandIns.add(img);
+  enqueueBakedLoad(pool, { card: gcar, cancel, valid, highPriority, start });
+  drainBakedPool(pool);
+  return true;
+}
+
 /** What the baked pass reads from one card: its tool, and the look its first slide shows. */
 export interface CoverTarget { tool: { id: string; version?: string }; look: { templateId?: string }; index: number }
 
@@ -312,6 +352,10 @@ export function placeBakedCovers<T extends CoverTarget>(
     const slide = gcar.isConnected ? gcar.querySelector<HTMLElement>('.gcar-slide--ex') : null;
     const target = slide ? targetOf(gcar, slide) : null;
     const url = target ? baked.fileFor(target.tool, target.index, target.look.templateId) : null;
+    if (baked.standIn) {
+      if (!restoreOnly && slide && target && url && placeStandIn(gcar, slide, url, hrefOf(target))) placed += 1;
+      continue;
+    }
     if (slide && target && url && placeBakedCover(gcar, slide, url, hrefOf(target), () => {
       // A queued read may have already returned while the baked file was pending.
       scheduled.delete(targetSlide(slide));

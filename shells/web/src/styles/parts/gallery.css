@@ -2557,12 +2557,25 @@ html[data-a11y-motion="reduce"] .gtile-music-cover .music-cover-levels { animati
 .gcar-motion-layer[data-motion-ready="true"] {
   opacity: 1;
 }
+/* A transparent clip replaces the still only once its first frame is ready.
+   Keep the image in layout so the card keeps its size through playback. */
+.gcar-open:has(> .gcar-motion-layer[data-motion-ready="true"]) > .gcar-img {
+  opacity: 0;
+}
 .gcar-motion-video,
 .gcar-motion-raster {
   width: 100%;
   height: 100%;
   object-fit: contain;
   display: block;
+}
+.gcar :is(.gcar-motion-play, .gcar-motion-btn, .gcar-motion-open) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  padding: 0;
+  aspect-ratio: 1;
 }
 .gcar-motion-play {
   position: absolute;
@@ -2575,9 +2588,7 @@ html[data-a11y-motion="reduce"] .gtile-music-cover .music-cover-levels { animati
   color: var(--ui-color-text-default);
   box-shadow: var(--ui-edge-default), var(--ui-elevation-control);
 }
-.gcar-motion-play[hidden],
-.gcar-motion-controls[hidden],
-.gcar-motion-btn[hidden] {
+.gcar :is(.gcar-motion-play, .gcar-motion-controls, .gcar-motion-btn)[hidden] {
   display: none;
 }
 .gcar-motion-label {
@@ -2638,6 +2649,7 @@ html[data-a11y-motion="reduce"] .gtile-music-cover .music-cover-levels { animati
   .gcar-motion-btn,
   .gcar-motion-open {
     min-height: 44px;
+    width: 44px;
   }
 }
 html[data-motion-previews="off"] :is(.gcar-motion-play, .gcar-motion-controls, .gcar-motion-progress, .gcar-motion-layer) {

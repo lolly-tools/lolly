@@ -1327,7 +1327,7 @@ export function mountFeaturedRow(
         reconcileStage(stage, queued.has(id));
       }
     }
-    const addVariantImage = async (job: VariantJob, src: string): Promise<void> => {
+    const addVariantImage = async (job: VariantJob, src: string, standIn = false): Promise<void> => {
       if (stale() || present(job)) return;
       const release = retainPreviewUrl(src);
       try {
@@ -1338,16 +1338,20 @@ export function mountFeaturedRow(
           img.alt = '';
           img.setAttribute('aria-hidden', 'true');
           img.draggable = false;
-          img.dataset.look = String(job.index);
+          // A temporary cover is outside the rotation. The first real look
+          // replaces it atomically through reconcileStage.
+          if (standIn) img.dataset.outgoing = '';
+          else img.dataset.look = String(job.index);
           img.dataset.seedhref = href;
           if (job.look?.label) img.title = job.look.label;
-          if (isManifestLook(src)) lookJob.set(img, job);
+          if (!standIn && isManifestLook(src)) lookJob.set(img, job);
           await decodeInstanceImage(img, src);
           return { stage, img };
         }));
         if (stale()) return;
         for (const { stage, img } of prepared) {
           if (!stage.isConnected || stage.querySelector(`[data-look="${job.index}"]`)) continue;
+          if (standIn && stage.querySelector('.ftile-img.is-active')) continue;
           if (!stage.querySelector('.ftile-img.is-active')) img.classList.add('is-active');
           stage.append(img);
           retainPreviewImage(img);
@@ -1486,12 +1490,14 @@ export function mountFeaturedRow(
       // wait its turn in the queue (which is held behind the welcome and runs on idle).
       // A capture keeps its live renders, so its baselines hold.
       if (!captureNeutralPinned()) {
-        void bakedCoverSet(host).then((baked) => {
+        void bakedCoverSet(host, true).then((baked) => {
           if (!baked || stale() || perfUiOn()) return;
           for (const job of coverJobs) {
-            if (job.tool?.galleryPreview && job.look && baked.fileFor(job.tool, job.index, job.look.templateId)) {
-              void readJob(job).then(ok => { if (ok) started.add(job); });
-            }
+            if (!job.tool?.galleryPreview || !job.look) continue;
+            const src = baked.fileFor(job.tool, job.index, job.look.templateId);
+            if (!src) continue;
+            if (baked.standIn) void addVariantImage(job, src, true).catch(() => {});
+            else void readJob(job).then(ok => { if (ok) started.add(job); });
           }
         });
       }

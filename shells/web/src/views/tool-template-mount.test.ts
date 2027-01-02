@@ -150,9 +150,11 @@ test('the chooser yields the main thread around every preview render', () => {
   // this change exists to let through, and hold a tile click behind the whole queue.
   assert.match(CHOOSER, /function whenIdle\(/, 'the yield helper exists');
   const drain = bodyAfter(CHOOSER, 'const drain = async ()');
-  assert.match(drain, /await whenIdle\(\)[\s\S]*await import\('\.\.\/lib\/featured-render\.ts'\)/,
+  assert.match(drain, /await whenIdle\(80\)[\s\S]*await import\('\.\.\/lib\/featured-render\.ts'\)/,
     'yield BEFORE the render-engine chunk is even requested');
-  assert.equal((drain.match(/await whenIdle\(\)/g) ?? []).length, 2,
+  assert.match(drain, /await whenIdle\(queue\.length \? 80 : 1000\)/,
+    'cache reads get a short idle gap and live renders keep the full idle gap');
+  assert.equal((drain.match(/await whenIdle\(/g) ?? []).length, 2,
     'exactly two yields: once before the chunk, once between renders');
 });
 
@@ -281,6 +283,15 @@ test('an empty `?template=` still asks, whatever the "Start with" says', () => {
     + 'is the gallery "+ New" button and must reach the chooser with the setting untouched');
   const startAt = branch.indexOf('loadTemplateStart(');
   assert.ok(gate < startAt, 'the setting is only read once the ask has been ruled out');
+});
+
+test('opening straight into an editor respects a saved start and an explicit chooser request', () => {
+  const branch = ladderBranch();
+  const gate = branch.indexOf("if (templateParam !== '') {");
+  const saved = branch.indexOf('loadTemplateStart(');
+  const direct = branch.indexOf('else if (tview.tool.manifest.startInEditor)');
+  assert.ok(gate >= 0 && gate < saved && saved < direct && direct < branch.indexOf('let hasUserTemplates'));
+  assert.match(branch.slice(direct).split('}')[0]!, /startSeeded = true/);
 });
 
 test('a `?template=` link re-reads Design\'s intent from the template category, as the chooser does', () => {

@@ -288,7 +288,7 @@ export function cardMarkup(
           : '';
       const playLabel = v.label ? tRaw('Play preview: {name}', { name: v.label }) : tRaw('Play preview: {name}', { name: tool.name });
       const motionBtn = (hasTemplateMotion || hasClipMotion)
-        ? `<button type="button" class="btn btn--sm gcar-motion-play" data-motion-play aria-pressed="false" aria-label="${escapeHtml(playLabel)}">${escapeHtml(t('Play preview'))}</button>`
+        ? `<button type="button" class="btn btn--sm gcar-motion-play" data-motion-play aria-pressed="false" aria-label="${escapeHtml(playLabel)}" title="${escapeHtml(t('Play preview'))}">${icon('play', { size: 17 })}<span class="visually-hidden">${escapeHtml(t('Play preview'))}</span></button>`
         : '';
       const motionLabel = hasTemplateMotion ? `<span class="gcar-motion-label">${escapeHtml(v.label ?? '')}</span>` : '';
       return `<li class="gcar-slide gcar-slide--ex" data-ex-index="${i}"${v.theme ? ' data-ink' : ''}${exampleLooks.length === 1 ? ' data-look-pending' : ''}${motionAttrs}>
