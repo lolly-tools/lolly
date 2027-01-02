@@ -3,8 +3,13 @@
 /**
  * Diff a generated sitemap.xml and submit changed canonical URLs to IndexNow.
  *
- * IndexNow notifies Bing, Yandex, Seznam, Naver and Yep. Google Search does
- * not support IndexNow and relies on sitemap.xml and Search Console instead.
+ * IndexNow partners (Bing, Seznam, Naver, Yep and Yandex) automatically share
+ * every submitted URL across all participating engines, whichever endpoint
+ * receives the POST. Because Yandex is included in that co-sharing, keep
+ * --execute strictly opt-in until you want active submission to every partner.
+ * DuckDuckGo, Ecosia, Qwant, Yahoo! Japan and Startpage read Bing/Google/open
+ * crawls directly via sitemap.xml, hreflang and og:locale without IndexNow.
+ * Google Search does not support IndexNow.
  *
  * Usage:
  *   node scripts/submit-indexnow.ts --sitemap shells/web/public/info/sitemap.xml --dry-run
