@@ -18535,10 +18535,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:generic/libopenmpt-wasm@0.8.10",
+      "bom-ref": "pkg:generic/libopenmpt-wasm@0.8.11",
       "name": "libopenmpt-wasm",
-      "version": "0.8.10",
-      "purl": "pkg:generic/libopenmpt-wasm@0.8.10",
+      "version": "0.8.11",
+      "purl": "pkg:generic/libopenmpt-wasm@0.8.11",
       "scope": "required",
       "licenses": [
         {
@@ -18550,7 +18550,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "43b00b85466d3ebe5cb6693f87810f42487cc4b921d623cec8f5e665054a8e24"
+          "content": "f66e401fc7cf91f6aaccdbd8f493211c4099254fc4a1e07541cbce803e6d9b29"
         }
       ],
       "externalReferences": [
@@ -18560,7 +18560,7 @@
         },
         {
           "type": "distribution",
-          "url": "https://lib.openmpt.org/files/libopenmpt/src/libopenmpt-0.8.10+release.makefile.tar.gz"
+          "url": "https://lib.openmpt.org/files/libopenmpt/src/libopenmpt-0.8.11+release.makefile.tar.gz"
         }
       ],
       "properties": [

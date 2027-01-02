@@ -1,6 +1,6 @@
 # Vendored libopenmpt (WebAssembly)
 
-`libopenmpt.mjs` is a self-contained Emscripten build of **libopenmpt 0.8.10** used to decode
+`libopenmpt.mjs` is a self-contained Emscripten build of **libopenmpt 0.8.11** used to decode
 tracker modules (`.mod`, `.xm`, `.s3m`, `.it`, `.stm`, `.mtm`, …) to PCM for the Neurospicy
 player and for baking module music into video exports. It is driven headlessly (bytes → PCM)
 by `shells/web/src/lib/mod-worker.ts`; there is no live-player wrapper.
@@ -12,12 +12,13 @@ scripts/build-libopenmpt-wasm.sh
 ```
 
 ## Provenance
-- libopenmpt **0.8.10** - makefile-flavour release tarball from lib.openmpt.org. The release
-  page publishes no checksum, so the pinned SHA-256 was taken from two downloads that agreed, and
-  the files carrying the security fixes (`soundlib/SampleFormats.cpp`, `WAVTools.cpp`,
-  `tuning.cpp`, `Load_symmod.cpp`, `Snd_fx.cpp`) match the `libopenmpt-0.8.10` tag of the
-  OpenMPT Git mirror.
-- 0.8.9 and 0.8.10 are security releases. 0.8.9 fixes a possible heap out-of-bounds write while
+- libopenmpt **0.8.11** - makefile-flavour release tarball from lib.openmpt.org (released 2026-12-20).
+  The release page publishes no checksum, so the pinned SHA-256 was taken from two downloads that
+  agreed (`ae4066f3b1d2d1dd7989d6cefd94a01a3b4c4ef486a534e4bdb3a70eaad755ca`).
+- 0.8.11 is a security release fixing potential out-of-bounds reads/writes in MED arpeggio handling,
+  the SymMOD Echo DSP plugin, and the DMO Echo DSP plugin, a division by zero on extreme MPTM
+  ticks-per-row values, and MO3/libvorbis edge cases (the WASM build uses `stb_vorbis`).
+- 0.8.9 and 0.8.10 were earlier security releases. 0.8.9 fixes a possible heap out-of-bounds write while
   loading SymMOD files with IMA ADPCM WAV samples (GHSA-fxf7-wc37-p2cx) and a possible heap
   out-of-bounds read while loading custom tunings from MPTM files. 0.8.10 fixes a possible
   division by zero for an embedded IMA ADPCM WAV sample that claims 0 channels and an oversized
