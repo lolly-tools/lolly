@@ -273,6 +273,46 @@ test('motion is opt-in and only moving maps offer video', { skip: SKIP }, async 
   }
 });
 
+test('cutting water and isolating land do not erase the original map settings', { skip: SKIP }, async () => {
+  const original = { frame: 'poster', showParks: true, showBuildings: true, showRail: true,
+    showWater: true, transparentBg: true, view: '2,0,0', waterColor: '#123456' };
+  const rt = await mount(original);
+  assert.equal(cfgOf(rt).cutWater, false);
+  await rt.setInput('mapStyle', 'cutout');
+  const cut = cfgOf(rt);
+  assert.ok(cut.cutWater && !cut.landOnly && cut.showParks && cut.showBuildings);
+  assert.equal(cut.showWater, false);
+  assert.equal(cut.transparentBg, false);
+  assert.equal(cut.frame, 'poster');
+  await rt.setInput('mapStyle', 'land');
+  const land = cfgOf(rt);
+  assert.ok(land.cutWater && land.landOnly && land.showCredit);
+  assert.equal(land.frame, 'bleed');
+  assert.ok(!land.showParks && !land.showBuildings && !land.showRail);
+  await rt.setInput('mapStyle', 'full');
+  for (const [name, v] of Object.entries(original)) assert.equal(cfgOf(rt)[name], v);
+});
+
+test('a coastline joins overlapping tiles, keeps islands and trims the park and building paths', { skip: SKIP }, () => {
+  const window = vm.runInNewContext(readFileSync(join(TOOL_DIR, 'lib/cutout.min.js'), 'utf8') + '\n({ LollyMapCutout })');
+  vm.runInNewContext(MAP_JS, { window });
+  const { cutLand } = window.__smMap.parts;
+  const page = { ox: 0, oy: 0, W: 10, H: 10 };
+  const box = (x: number, y: number, w: number, h: number) =>
+    [{ x, y }, { x: x + w, y }, { x: x + w, y: y + h }, { x, y: y + h }];
+  const paths = cutLand(page, {
+    6: [box(500, -100, 650, 650), box(500, 450, 650, 650), box(600, 100, 100, 100).reverse()],
+    10: [box(200, 20, 700, 380)],
+    9: [box(600, 300, 100, 50)],
+  });
+  const corners = (path: string) => path.match(/[\d.]+,[\d.]+/g)?.sort();
+  assert.deepEqual(corners(paths.land), ['0,0', '0,10', '5,0', '5,10', '6,1', '6,2', '7,1', '7,2']);
+  assert.deepEqual(corners(paths[10]), ['2,0.2', '2,4', '5,0.2', '5,4', '6,1', '6,2', '7,1', '7,2']);
+  assert.equal(paths[9], '');
+  assert.equal(cutLand(page, { 6: [box(0, 0, 1000, 1000)] }).land, '');
+  assert.deepEqual(corners(cutLand(page, {}).land), ['0,0', '0,10', '10,0', '10,10']);
+});
+
 test('formatCoords and niceScale helpers compute deterministic output', { skip: SKIP }, () => {
   const { formatCoords, niceScale } = mapParts();
 

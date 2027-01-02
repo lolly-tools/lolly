@@ -12,20 +12,20 @@
   ],
   "files": {
     "SKILL.md": {
-      "sha256": "31233e76dd6a1f74fa67bd092ad700592924ea0a99c2e4fc65dd02271a9bd27b",
-      "bytes": 2395
+      "sha256": "18647f3f4f153c79d0ff267b9d7357c19e97f473872d127a44303733fc2821ef",
+      "bytes": 2541
     },
     "reference/inputs.json": {
-      "sha256": "6f30edd6ba17b880fe79989908b74ff3b5055eb30ddac03b1c7b22ccfff1e9ed",
-      "bytes": 8992
+      "sha256": "3a0646250e033a060b1c1f8269e1ed906439b1635e6734f49fd9f0e99598fcfc",
+      "bytes": 11355
     },
     "reference/examples.json": {
       "sha256": "eca112e49af9bcd4f23b076cbcfdde6ea4d1a1746c9ed9e282e844c522acfe23",
       "bytes": 2520
     },
     "skill/workflow.md": {
-      "sha256": "2b7f3316be7a8c77a5b8b450891a2b438628ee7850030fc0fb8df511ce221f3e",
-      "bytes": 5130
+      "sha256": "0a14265981ebe1d22ba649aae711dcda14fe91e91aa85f61a1864a68533ccd5a",
+      "bytes": 5769
     }
   }
 }

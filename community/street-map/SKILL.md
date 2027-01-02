@@ -29,6 +29,8 @@ defaults.
   Paris, São Paulo, Singapore, Sydney, Tokyo.
 - The **Noosa coast** poster also ships offline, including parks. Keep its
   saved view. Entering Noosa alone opens a closer view that needs other tiles.
+- Choose `mapStyle: "cutout"` for transparent water with streets or
+  `mapStyle: "land"` for one editable land path. Use SVG to keep the vectors.
 - **Network and privacy**: other cities, coordinates, zoomed-out views, or
   enabling `showBuildings`, `showParks`, or `showRail` download tiles from
   `https://tiles.openfreemap.org` (which sees the requested area and IP).

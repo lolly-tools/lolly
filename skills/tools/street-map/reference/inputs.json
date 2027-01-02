@@ -10,6 +10,29 @@
     "notice": "Twelve city centres and the Noosa coast poster work offline. Other views download once from openfreemap.org, which sees the map area and your IP address."
   },
   {
+    "id": "mapStyle",
+    "section": "Place",
+    "label": "Style",
+    "type": "select",
+    "display": "segmented",
+    "default": "full",
+    "options": [
+      {
+        "value": "full",
+        "label": "Full map"
+      },
+      {
+        "value": "cutout",
+        "label": "Cut water"
+      },
+      {
+        "value": "land",
+        "label": "Land only"
+      }
+    ],
+    "help": "Cut water makes seas, lakes and wide rivers transparent. Land only gives you an editable silhouette. Export SVG for paths or PNG for transparency."
+  },
+  {
     "id": "useColourway",
     "section": "Place",
     "label": "Use colourway",
@@ -101,17 +124,29 @@
   {
     "id": "background",
     "section": "Map style",
-    "label": "Background",
-    "showIf": {
-      "useColourway": false,
-      "transparentBg": false
-    },
+    "label": "Land colour",
+    "showIf": [
+      {
+        "useColourway": false,
+        "transparentBg": false
+      },
+      {
+        "useColourway": false,
+        "mapStyle": [
+          "cutout",
+          "land"
+        ]
+      }
+    ],
     "type": "color",
     "default": "transparent",
-    "help": "Leave empty to use the theme's default."
+    "help": "Cut water and Land only use the theme's land colour if you leave this transparent."
   },
   {
     "id": "transparentBg",
+    "showIf": {
+      "mapStyle": "full"
+    },
     "section": "Map style",
     "label": "Transparent background",
     "type": "boolean",
@@ -120,6 +155,12 @@
   },
   {
     "id": "frame",
+    "showIf": {
+      "mapStyle": [
+        "full",
+        "cutout"
+      ]
+    },
     "section": "Frame & title",
     "label": "Frame",
     "type": "select",
@@ -145,6 +186,12 @@
   },
   {
     "id": "heading",
+    "showIf": {
+      "mapStyle": [
+        "full",
+        "cutout"
+      ]
+    },
     "section": "Frame & title",
     "label": "Title",
     "type": "text",
@@ -154,6 +201,12 @@
   },
   {
     "id": "subheading",
+    "showIf": {
+      "mapStyle": [
+        "full",
+        "cutout"
+      ]
+    },
     "section": "Frame & title",
     "label": "Subtitle",
     "type": "text",
@@ -163,6 +216,12 @@
   },
   {
     "id": "showTitle",
+    "showIf": {
+      "mapStyle": [
+        "full",
+        "cutout"
+      ]
+    },
     "section": "Frame & title",
     "label": "Show title",
     "type": "boolean",
@@ -171,6 +230,12 @@
   },
   {
     "id": "showCoordinates",
+    "showIf": {
+      "mapStyle": [
+        "full",
+        "cutout"
+      ]
+    },
     "section": "Frame & title",
     "label": "Show coordinates",
     "type": "boolean",
@@ -179,6 +244,12 @@
   },
   {
     "id": "showScale",
+    "showIf": {
+      "mapStyle": [
+        "full",
+        "cutout"
+      ]
+    },
     "section": "Frame & title",
     "label": "Show scale bar",
     "type": "boolean",
@@ -187,6 +258,12 @@
   },
   {
     "id": "showCompass",
+    "showIf": {
+      "mapStyle": [
+        "full",
+        "cutout"
+      ]
+    },
     "section": "Frame & title",
     "label": "Show compass",
     "type": "boolean",
@@ -212,6 +289,12 @@
   },
   {
     "id": "majorRoadWeight",
+    "showIf": {
+      "mapStyle": [
+        "full",
+        "cutout"
+      ]
+    },
     "section": "Roads & water",
     "label": "Main road width",
     "type": "number",
@@ -224,6 +307,12 @@
   },
   {
     "id": "minorRoadWeight",
+    "showIf": {
+      "mapStyle": [
+        "full",
+        "cutout"
+      ]
+    },
     "section": "Roads & water",
     "label": "Small street width",
     "type": "number",
@@ -239,6 +328,10 @@
     "section": "Roads & water",
     "label": "Road colour",
     "showIf": {
+      "mapStyle": [
+        "full",
+        "cutout"
+      ],
       "useColourway": false
     },
     "type": "color",
@@ -247,6 +340,9 @@
   },
   {
     "id": "showWater",
+    "showIf": {
+      "mapStyle": "full"
+    },
     "section": "Roads & water",
     "label": "Show water",
     "type": "boolean",
@@ -264,6 +360,7 @@
     "step": 0.01,
     "help": "How thick rivers and streams are drawn.",
     "showIf": {
+      "mapStyle": "full",
       "showWater": true
     }
   },
@@ -275,12 +372,19 @@
     "default": "{color.semantic.secondary}",
     "help": "Leave empty to use the theme's default.",
     "showIf": {
+      "mapStyle": "full",
       "showWater": true,
       "useColourway": false
     }
   },
   {
     "id": "showBuildings",
+    "showIf": {
+      "mapStyle": [
+        "full",
+        "cutout"
+      ]
+    },
     "section": "Buildings, parks & railways",
     "label": "Show buildings",
     "type": "boolean",
@@ -295,12 +399,22 @@
     "default": "",
     "help": "Leave empty to use the theme's default.",
     "showIf": {
+      "mapStyle": [
+        "full",
+        "cutout"
+      ],
       "showBuildings": true,
       "useColourway": false
     }
   },
   {
     "id": "showParks",
+    "showIf": {
+      "mapStyle": [
+        "full",
+        "cutout"
+      ]
+    },
     "section": "Buildings, parks & railways",
     "label": "Show parks and woods",
     "type": "boolean",
@@ -314,12 +428,22 @@
     "default": "",
     "help": "Leave empty to use the theme's default.",
     "showIf": {
+      "mapStyle": [
+        "full",
+        "cutout"
+      ],
       "showParks": true,
       "useColourway": false
     }
   },
   {
     "id": "showRail",
+    "showIf": {
+      "mapStyle": [
+        "full",
+        "cutout"
+      ]
+    },
     "section": "Buildings, parks & railways",
     "label": "Show railways",
     "type": "boolean",
@@ -333,12 +457,22 @@
     "default": "",
     "help": "Leave empty to use the theme's default.",
     "showIf": {
+      "mapStyle": [
+        "full",
+        "cutout"
+      ],
       "showRail": true,
       "useColourway": false
     }
   },
   {
     "id": "route",
+    "showIf": {
+      "mapStyle": [
+        "full",
+        "cutout"
+      ]
+    },
     "section": "Route",
     "label": "Route (GPX)",
     "type": "longtext",
@@ -355,6 +489,10 @@
     "section": "Route",
     "label": "Route colour",
     "showIf": {
+      "mapStyle": [
+        "full",
+        "cutout"
+      ],
       "useColourway": false
     },
     "type": "color",
@@ -363,6 +501,12 @@
   },
   {
     "id": "routeWidth",
+    "showIf": {
+      "mapStyle": [
+        "full",
+        "cutout"
+      ]
+    },
     "section": "Route",
     "label": "Route width",
     "type": "number",

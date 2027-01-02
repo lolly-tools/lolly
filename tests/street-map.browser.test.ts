@@ -40,7 +40,8 @@ test('a fresh Lolly Demo pin opens the editable coast after an offline reload', 
     await credit(page, /OpenFreeMap © OpenMapTiles © OpenStreetMap contributors/);
     assert.equal(await value(page, 'city'), 'Noosa');
     const colours = await paints(page);
-    assert.ok(colours.includes('#f39dbd') && colours.includes('#fdec9e'));
+    for (const ink of ['#f39dbd', '#da1889', '#ace1ad', '#f9f7ef']) assert.ok(colours.includes(ink), ink);
+    assert.equal(await value(page, 'mapStyle'), 'cutout');
     await page.locator('[data-kit-action="view-zoom-in"]').first().click();
     await page.waitForFunction(() => {
       const canvas = document.getElementById('tool-canvas') as CanvasCommitEl;
@@ -143,6 +144,37 @@ test('Street Map draws bundled cities offline, downloads others once and keeps t
       assert.equal(await value(page, 'view'), view);
     }
     assert.deepEqual(service.asked, [], 'motion stays inside the saved coast');
+    const map = page.locator('#tool-canvas .sm-map-wrap svg');
+    for (const style of ['cutout', 'land', 'full']) {
+      await page.locator(`[role="radio"][data-badge-value="${style}"]`).click();
+      await page.waitForFunction(mode => {
+        const g = document.querySelector('#tool-canvas .sm-map-g');
+        if (!g?.querySelector('path')) return false;
+        return mode === 'full' ? !g.querySelector('.sm-land') :
+          !!g.querySelector('.sm-land') && (g.children.length === 1) === (mode === 'land');
+      }, style);
+      if (style === 'land') {
+        assert.equal(await map.locator('path').count(), 1);
+        assert.equal(await map.locator('image, mask, clipPath, rect').count(), 0);
+        await credit(page, /OpenStreetMap contributors/);
+      }
+      if (style === 'full') {
+        assert.deepEqual(await paints(page), colours);
+        continue;
+      }
+      const alpha = await map.evaluate(async svg => {
+        const image = new Image(900, 900);
+        image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg));
+        await image.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 900;
+        const ctx = canvas.getContext('2d')!;
+        ctx.drawImage(image, 0, 0, 900, 900);
+        return [ctx.getImageData(850, 100, 1, 1).data[3], ctx.getImageData(70, 170, 1, 1).data[3]];
+      });
+      assert.deepEqual(alpha, [0, 255], 'open sea is transparent and the land is solid');
+    }
+    assert.deepEqual(service.asked, [], 'style changes reuse the saved coast');
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     service.down = false;
 

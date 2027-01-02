@@ -595,18 +595,64 @@
     return closed ? d + 'Z' : d;
   }
 
+  /* Use the same hundredths of a pixel as linePath. Subtract the combined
+     water from the page once. Nonzero winding keeps islands and joins the
+     overlapping margins of neighbouring tiles without cutting seams. */
+  function cutLand(frame, rings) {
+    var clip = window.LollyMapCutout;
+    function combine(subject, mask, op) {
+      var cutter = new clip.Clipper64(), result = [];
+      cutter.preserveCollinear = false;
+      cutter.addSubject(subject);
+      cutter.addClip(mask);
+      if (!cutter.execute(op, clip.FillRule.NonZero, result)) throw new Error('Could not cut the coastline.');
+      return result;
+    }
+    var x = Math.round(frame.ox * 100), y = Math.round(frame.oy * 100);
+    var right = Math.round((frame.ox + frame.W) * 100), bottom = Math.round((frame.oy + frame.H) * 100);
+    var page = [[{ x: x, y: y }, { x: right, y: y }, { x: right, y: bottom }, { x: x, y: bottom }]];
+    var land = combine(page, rings[WATER] || [], clip.ClipType.Difference);
+    function path(polygons) {
+      return polygons.map(function (ring) {
+        return ring.map(function (p, i) { return (i ? 'L' : 'M') + p.x / 100 + ',' + p.y / 100; }).join('') + 'Z';
+      }).join('');
+    }
+    var fills = { land: path(land) };
+    [GREEN, BUILDING].forEach(function (kind) {
+      if (rings[kind] && land.length) fills[kind] = path(combine(rings[kind], land, clip.ClipType.Intersection));
+    });
+    return fills;
+  }
+
   /** One path per kind, holding only the shapes near the canvas. */
-  function pathsFor(sources, frame, view) {
-    var box = viewBox(frame, view, frame.W * 0.12), paths = [];
+  function pathsFor(sources, frame, view, cfg) {
+    var box = viewBox(frame, view, frame.W * 0.12), paths = [], rings = [];
     sources.forEach(function (source) {
       source.shapes.forEach(function (s) {
         var b = s.box, dx = source.shift || 0;
         if (b[2] + dx < box[0] || b[0] + dx > box[2] || b[3] < box[1] || b[1] > box[3]) return;
         var closed = s.kind === WATER || s.kind === BUILDING || s.kind === GREEN;
+        if (cfg.landOnly && s.kind !== WATER) return;
+        if ((s.kind === GREEN && !cfg.showParks) || (s.kind === BUILDING && !cfg.showBuildings)) return;
+        if (s.kind === WATERWAY && !cfg.showWater) return;
+        if (cfg.cutWater && closed) {
+          var polygons = rings[s.kind] || (rings[s.kind] = []);
+          s.lines.forEach(function (line) {
+            var points = [];
+            for (var j = 0; j < line.length; j += 2) {
+              var p = project(frame, view, line[j] + dx, line[j + 1]);
+              points.push({ x: Math.round((p[0] + frame.ox) * 100), y: Math.round((p[1] + frame.oy) * 100) });
+            }
+            polygons.push(points);
+          });
+          return;
+        }
         for (var i = 0; i < s.lines.length; i++) (paths[s.kind] = paths[s.kind] || []).push(linePath(frame, view, s.lines[i], dx, closed));
       });
     });
-    return paths.map(function (list) { return list.join(''); });
+    var result = paths.map(function (list) { return list.join(''); });
+    if (cfg.cutWater) Object.assign(result, cutLand(frame, rings));
+    return result;
   }
 
   /* Move one group of vectors inside the existing opening. The scale follows
@@ -697,11 +743,37 @@
     var svg = el('svg', { viewBox: '0 0 ' + frame.canvasW + ' ' + frame.canvasH, preserveAspectRatio: 'xMidYMid meet' });
     var framed = cfg.frame !== 'bleed', inside = svg;
     /* First, so every export format carries the background. */
-    el('rect', { x: 0, y: 0, width: frame.canvasW, height: frame.canvasH, fill: framed ? pal.mat : pal.bg }, svg);
+    if (!cfg.cutWater) el('rect', { x: 0, y: 0, width: frame.canvasW, height: frame.canvasH, fill: framed ? pal.mat : pal.bg }, svg);
+    else if (framed) {
+      var r = frame.W / 2, x = frame.ox, y = frame.oy;
+      var hole = cfg.frame === 'medallion'
+        ? 'M' + x + ',' + (y + r) + 'a' + r + ',' + r + ' 0 1 0 ' + frame.W + ',0a' + r + ',' + r + ' 0 1 0 ' + (-frame.W) + ',0Z'
+        : 'M' + x + ',' + y + 'h' + frame.W + 'v' + frame.H + 'H' + x + 'Z';
+      el('path', { d: 'M0,0H' + frame.canvasW + 'V' + frame.canvasH + 'H0Z' + hole, 'fill-rule': 'evenodd', fill: pal.mat }, svg);
+    }
     if (framed) inside = opening(svg, cfg, pal, frame);
-    if (pal.grid) grid(inside, pal, frame);
+    if (pal.grid && !cfg.cutWater) grid(inside, pal, frame);
     map.plate = cfg.motion && cfg.motion !== 'still' ? el('g', { class: 'sm-plate' }, inside) : null;
-    var g = el('g', { class: 'sm-map-g' }, map.plate || inside), paths = pathsFor(map.sources, frame, view);
+    var paths;
+    try {
+      paths = pathsFor(map.sources, frame, view, cfg);
+    } catch (e) {
+      if (!cfg.cutWater) throw e;
+      console.error('[street-map] cutout:', e);
+      var problem = 'Could not cut the coastline. Try a different zoom or choose Full map.';
+      status(map, problem, true);
+      finish(map, problem);
+      return;
+    }
+    var g = el('g', { class: 'sm-map-g' }, map.plate || inside);
+    if (paths.land) {
+      el('path', { class: 'sm-land', d: paths.land, fill: pal.solid, 'fill-rule': 'nonzero' }, g);
+      if (pal.grid && !cfg.landOnly) {
+        var id = 'sm-grid-' + (++openings);
+        el('path', { d: paths.land }, el('clipPath', { id: id }, el('defs', {}, svg)));
+        grid(el('g', { 'clip-path': 'url(#' + id + ')' }, g), pal, frame);
+      }
+    }
 
     function fill(kind, colour) { if (paths[kind]) el('path', { d: paths[kind], fill: colour, stroke: 'none', 'fill-rule': 'nonzero' }, g); }
     function stroke(d, colour, width, extra) {
@@ -735,8 +807,9 @@
       dot(lastLine[lastLine.length - 1], cfg.routeWidth * 1.7, pal.solid, pal.route);
     }
 
-    drawSurround(map, svg);
-    if (cfg.showCredit && map.sources.length) credit(svg, frame, framed ? { ink: pal.muted, edge: pal.mat } : { ink: pal.road, edge: pal.solid }, map.fromTiles ? CREDIT_TILES : CREDIT_OSM);
+    if (!cfg.landOnly) drawSurround(map, svg);
+    var creditColours = cfg.cutWater ? { ink: pal.ink, edge: pal.mat } : framed ? { ink: pal.muted, edge: pal.mat } : { ink: pal.road, edge: pal.solid };
+    if (cfg.showCredit && map.sources.length) credit(svg, frame, creditColours, map.fromTiles ? CREDIT_TILES : CREDIT_OSM);
     if (map.svg) map.svg.replaceWith(svg); else { map.el.textContent = ''; map.el.appendChild(svg); }
     map.svg = svg; map.g = g;
     map.drawn = { k: view.k, x: view.x, y: view.y };
@@ -765,7 +838,7 @@
     if (cfg.frame === 'medallion') el('circle', { cx: frame.ox + frame.W / 2, cy: frame.oy + frame.H / 2, r: frame.W / 2 }, clip);
     else el('rect', box, clip);
     var g = el('g', { class: 'sm-frame-clip', 'clip-path': 'url(#' + id + ')' }, svg);
-    el('rect', Object.assign({ fill: cfg.transparentBg ? 'transparent' : (pal.bg === 'transparent' ? pal.solid : pal.bg) }, box), g);
+    if (!cfg.cutWater) el('rect', Object.assign({ fill: cfg.transparentBg ? 'transparent' : (pal.bg === 'transparent' ? pal.solid : pal.bg) }, box), g);
     return g;
   }
 
@@ -1240,6 +1313,7 @@
     } else {
       root.style.removeProperty('--sm-bg');
     }
+    if (cfg.cutWater) root.style.setProperty('--sm-bg', 'transparent');
     if (cfg.roadColor) pal.road = cfg.roadColor;
     if (cfg.waterColor) pal.water = pal.waterLine = cfg.waterColor;
     if (cfg.background) pal.bg = cfg.background;
@@ -1268,7 +1342,7 @@
     mount: mount,
     /* The parts with an answer to check, for tests/street-map.test.ts. */
     parts: {
-      REGIONS: REGIONS, regionTiles: regionTiles,
+      REGIONS: REGIONS, regionTiles: regionTiles, cutLand: cutLand,
       STARTERS: STARTERS, PALETTES: PALETTES, parsePlaces: parsePlaces, matchPlaces: matchPlaces, suggestPlaces: suggestPlaces,
       parseCoordinates: parseCoordinates, decodePack: decodePack, decodeTile: decodeTile, toWorld: toWorld, frameFor: frameFor,
       project: project, tilesFor: tilesFor, starterCovers: starterCovers, encodeView: encodeView, decodeView: decodeView, fitRoute: fitRoute,

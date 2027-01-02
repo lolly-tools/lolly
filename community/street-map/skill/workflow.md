@@ -4,6 +4,16 @@ For a branded map, set `useColourway: true`. The active colourway supplies
 the paper, ink, water, parks and route. Set it to false to return to your
 theme and individual colours without losing the saved view.
 
+Choose **Full map** (`mapStyle: "full"`) for coloured water. **Cut water**
+(`"cutout"`) cuts seas, lakes and rivers with mapped banks out of the land,
+parks and buildings. Bridges and routes can still cross the water. Thin
+streams recorded as lines are omitted. **Land only** (`"land"`) gives you
+one compound path, including islands, without the frame or streets. The
+credit stays separate. Keep the credit on or place attribution beside the map.
+Choose **Land colour** (`background`) for the fill. Both cut styles use
+the theme's land colour if the fill is transparent. Use SVG to edit the
+coastline or PNG to place the cutout over a photo.
+
 For motion, choose `motion: "glide"` to travel across the saved area or
 `motion: "layers"` to reveal the inks in order. One loop fills the clip
 (six seconds by default). Export MP4, WebM, GIF, APNG or animated WebP.
@@ -96,7 +106,7 @@ GPX tracks (such as home-anchored running routes) in public URL query strings.
    4 parallel requests, max 64 tiles per view).
 2. **Network failures**: unrecognized `city` values or unreachable tiles emit
    `tool:failed` rather than silently substituting another city.
-3. **`transparentBg` behavior**: `transparentBg` defaults to `false`. Turning
+3. **Full map background**: `transparentBg` defaults to `false`. Turning
    the toggle on (`transparentBg: true`) overrides `background` and clears the
    map opening, outer mat (`matted`, `poster`, `medallion`), and root
    background so alpha-supporting formats (SVG, PNG, WebP) keep transparency,
