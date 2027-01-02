@@ -1620,7 +1620,7 @@
     {
       "version": 1,
       "toolId": "street-map",
-      "toolVersion": "0.8.0",
+      "toolVersion": "0.8.1",
       "toolVersionRange": "^0.8.0",
       "skillRevision": "1.0.0",
       "origin": "authored",
@@ -1631,20 +1631,20 @@
       ],
       "files": {
         "SKILL.md": {
-          "sha256": "3db373ec765f3d65344493e1e128094069164e44ee67d9f56704e9ba77bd5068",
-          "bytes": 2058
+          "sha256": "beb65b81e56ef639ad1c81cda950fa2e0f2a9c3c34abee9b0865e41d3d8518f0",
+          "bytes": 2212
         },
         "reference/inputs.json": {
-          "sha256": "0bb47d747a5ed2bb4f111d75cf1cb20d70b0e5994c844f03dd940238beb9dd16",
-          "bytes": 7691
+          "sha256": "02db674a7332b038b14a88df05a23f411e1f60a05e9dbf9c21fc1999c413054f",
+          "bytes": 7642
         },
         "reference/examples.json": {
           "sha256": "eca112e49af9bcd4f23b076cbcfdde6ea4d1a1746c9ed9e282e844c522acfe23",
           "bytes": 2520
         },
         "skill/workflow.md": {
-          "sha256": "d290694b7937fab1b03b1b7b8107e5c2e09f84ff64a982dc3683c7e4dbf62f50",
-          "bytes": 4441
+          "sha256": "71aaa02899d63f0f99d2048b1da5ed93760583447c729d586c8538366de83a24",
+          "bytes": 4587
         }
       },
       "path": "street-map/SKILL.md"

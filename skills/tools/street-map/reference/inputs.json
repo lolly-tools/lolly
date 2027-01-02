@@ -7,7 +7,7 @@
     "default": "Nuremberg",
     "placeholder": "Any city, or 48.8584, 2.2945",
     "help": "Type a city name in any language. Add the region or country if several share a name, or paste a latitude and longitude for anywhere else.",
-    "notice": "Twelve cities work offline. Others download from openfreemap.org the first time you view them, then stay on this device. That service sees the map area and your IP address."
+    "notice": "Twelve city centres and the Noosa coast poster work offline. Other views download once from openfreemap.org, which sees the map area and your IP address."
   },
   {
     "id": "view",
@@ -229,7 +229,7 @@
     "label": "Show buildings",
     "type": "boolean",
     "default": false,
-    "help": "Buildings, parks and railways download for every city, including the twelve that work offline."
+    "help": "Extra layers can download map data even in offline city centres."
   },
   {
     "id": "buildingColor",
