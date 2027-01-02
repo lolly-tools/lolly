@@ -31,8 +31,29 @@ jobs:
         run: node scripts/check-discovery-routes.ts https://lolly.tools
       - name: Check domain routing table, canonical, JSON-LD and hreflang
         run: node scripts/check-domains.ts
+
+  search-health:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '^26.15.1'
+          package-manager-cache: false
       - name: Optional aggregate search health report
         env:
+          GSC_WIF_PROVIDER: ${{ vars.GSC_WIF_PROVIDER }}
+          GSC_SERVICE_ACCOUNT: ${{ vars.GSC_SERVICE_ACCOUNT }}
+          GSC_SITE_URL: ${{ vars.GSC_SITE_URL || 'sc-domain:lolly.tools' }}
           GSC_ACCESS_TOKEN: ${{ secrets.GSC_ACCESS_TOKEN }}
           BING_WEBMASTER_API_KEY: ${{ secrets.BING_WEBMASTER_API_KEY }}
+          BING_SITE_URL: ${{ vars.BING_SITE_URL || 'https://lolly.tools/' }}
         run: node scripts/check-search-health.ts
