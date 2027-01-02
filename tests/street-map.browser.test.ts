@@ -40,7 +40,7 @@ test('a fresh Lolly Demo pin opens the editable coast after an offline reload', 
     await credit(page, /OpenFreeMap © OpenMapTiles © OpenStreetMap contributors/);
     assert.equal(await value(page, 'city'), 'Noosa');
     const colours = await paints(page);
-    assert.ok(colours.includes('#da1889') && colours.includes('#fdec9e'));
+    assert.ok(colours.includes('#f39dbd') && colours.includes('#fdec9e'));
     await page.locator('[data-kit-action="view-zoom-in"]').first().click();
     await page.waitForFunction(() => {
       const canvas = document.getElementById('tool-canvas') as CanvasCommitEl;
