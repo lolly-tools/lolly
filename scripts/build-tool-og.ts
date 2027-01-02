@@ -65,6 +65,8 @@ interface ToolEntry {
   id?: string;
   name?: string;
   description?: string;
+  category?: string;
+  formats?: string[];
   icon?: string;
   preview?: string;
 }
@@ -131,8 +133,8 @@ const esc = (s: unknown): string => String(s)
 // `sized` declares the 1200×630 dimensions - true for our generated card and the
 // og.png fallback (both 1200×630), false for an author override of unknown size.
 function stubHtml(
-  { id, name, description, image, sized }:
-  { id: string; name: string; description?: string; image: string; sized: boolean },
+  { id, name, description, category, formats, image, sized }:
+  { id: string; name: string; description?: string; category?: string; formats?: string[]; image: string; sized: boolean },
 ): string {
   const title = `${name} - Lolly`;
   const url   = `${SITE_URL}/t/${id}`;
@@ -141,6 +143,34 @@ function stubHtml(
   const desc  = description || FALLBACK_DESC;
   const dims  = sized
     ? `\n<meta property="og:image:width" content="1200" />\n<meta property="og:image:height" content="630" />`
+    : '';
+  const fmtList = Array.isArray(formats) ? formats.filter((f): f is string => typeof f === 'string' && f.length > 0) : [];
+  const imageNode: Record<string, unknown> = {
+    '@type': 'ImageObject',
+    '@id': `${canonical}#preview`,
+    url: image,
+    caption: `${name} preview card`,
+    ...(sized ? { width: 1200, height: 630 } : {}),
+  };
+  const appNode: Record<string, unknown> = {
+    '@type': 'WebApplication',
+    '@id': `${canonical}#tool`,
+    name,
+    url: canonical,
+    description: desc,
+    applicationCategory: category === 'developer' ? 'DeveloperApplication' : 'DesignApplication',
+    operatingSystem: 'Web, Windows, macOS, Linux, iOS, Android',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    image: { '@id': `${canonical}#preview` },
+    isPartOf: { '@id': `${DEFAULT_SITE_URL}/#software` },
+    publisher: { '@id': `${DEFAULT_SITE_URL}/#organization` },
+    ...(fmtList.length ? { featureList: fmtList.map((f) => `${f.toUpperCase()} export`) } : {}),
+  };
+  const ldJson = JSON.stringify({ '@context': 'https://schema.org', '@graph': [appNode, imageNode] })
+    .replace(/</g, '\\u003c');
+  const formatLine = fmtList.length
+    ? `\n  <p>Export formats: ${esc(fmtList.map((f) => f.toUpperCase()).join(', '))}</p>`
     : '';
   return `<!DOCTYPE html>
 <html lang="en">
@@ -163,6 +193,7 @@ function stubHtml(
 <meta name="twitter:description" content="${esc(desc)}" />
 <meta name="twitter:image" content="${esc(image)}" />
 <link rel="icon" href="/favicon.ico" sizes="any" />
+<script type="application/ld+json">${ldJson}</script>
 <script>
   // A human who followed a shared link lands here → boot the app at the tool route,
   // carrying any shared params. Crawlers don't run this; they just read the tags above.
@@ -177,9 +208,12 @@ function stubHtml(
 </script>
 </head>
 <body>
-<p style="font-family:system-ui,-apple-system,sans-serif;padding:2rem;color:#1c4a2e">
-  Opening ${esc(name)} in Lolly… <a href="/#/tool/${id}">Continue</a>
-</p>
+<main style="font-family:system-ui,-apple-system,sans-serif;max-width:44rem;padding:2rem;color:#1c4a2e">
+  <h1>${esc(name)}</h1>
+  <p>${esc(desc)}</p>${formatLine}
+  <p>CLI: <code>lolly ${id} --help</code></p>
+  <p>Opening ${esc(name)} in Lolly… <a href="/#/tool/${id}">Continue</a></p>
+</main>
 </body>
 </html>
 `;
@@ -300,7 +334,9 @@ async function main(): Promise<void> {
       }
     }
 
-    writeFileSync(resolve(STUB_DIR, `${t.id}.html`), stubHtml({ id: t.id, name: t.name, description: t.description, image, sized }));
+    writeFileSync(resolve(STUB_DIR, `${t.id}.html`), stubHtml({
+      id: t.id, name: t.name, description: t.description, category: t.category, formats: t.formats, image, sized,
+    }));
     stubs++;
   }
 

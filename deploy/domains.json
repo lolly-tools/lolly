@@ -1,0 +1,79 @@
+{
+  "canonicalOrigin": "https://lolly.tools",
+  "domains": [
+    {
+      "host": "lolly.tools",
+      "role": "canonical",
+      "expectedStatus": [200],
+      "expectedCanonical": "https://lolly.tools/",
+      "requiredJsonLdTypes": ["Organization", "WebSite", "WebApplication", "SoftwareSourceCode"],
+      "checkSitemapHreflang": true,
+      "notes": "Primary public hub: web app, /info/ documentation, /t/ tool pages, sitemaps, and public MCP endpoint."
+    },
+    {
+      "host": "www.lolly.tools",
+      "role": "redirect",
+      "expectedStatus": [301, 308],
+      "expectedLocation": "https://lolly.tools/",
+      "notes": "Permanent redirect to apex canonical origin (vercel.json + index.html canonical-origin guard)."
+    },
+    {
+      "host": "lolly.work",
+      "role": "redirect",
+      "expectedStatus": [301, 308],
+      "expectedLocation": "https://lolly.tools/info/start/what-lolly-work-does-today.html",
+      "notes": "Intent-specific permanent redirect to the Lolly Work guide (prefer single-hop; current live host hops via www.lolly.work with 302)."
+    },
+    {
+      "host": "www.lolly.work",
+      "role": "redirect",
+      "expectedStatus": [301, 308],
+      "expectedLocation": "https://lolly.tools/info/start/what-lolly-work-does-today.html",
+      "notes": "Permanent redirect to the Lolly Work guide on lolly.tools."
+    },
+    {
+      "host": "lolly.art",
+      "role": "redirect",
+      "expectedStatus": [301, 308],
+      "expectedLocation": "https://lolly.tools/",
+      "notes": "Parked alias redirecting permanently to lolly.tools while preserving request paths."
+    },
+    {
+      "host": "lolly.ad",
+      "role": "demo",
+      "expectedStatus": [200],
+      "expectedBacklink": "https://lolly.tools",
+      "notes": "Standalone showcase gallery linking back to lolly.tools/info; not a cloned marketing site."
+    },
+    {
+      "host": "lolly.is",
+      "role": "demo",
+      "expectedStatus": [200],
+      "expectedBacklink": "https://lolly.tools",
+      "notes": "Standalone minimal signpost page linking back to lolly.tools."
+    },
+    {
+      "host": "lolly.ing",
+      "role": "instance",
+      "expectedStatus": [200],
+      "notes": "Private hosted Lolly Work instance; must never redirect to lolly.tools or appear in public sitemaps."
+    }
+  ],
+  "parkedAliasTlds": [
+    "ad",
+    "art",
+    "bot",
+    "codes",
+    "design",
+    "free",
+    "gallery",
+    "graphics",
+    "ink",
+    "is",
+    "media",
+    "sh",
+    "style",
+    "to",
+    "work"
+  ]
+}

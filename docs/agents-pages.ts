@@ -55,6 +55,8 @@ export const AGENT_FILES = {
   agents: 'agents.md',
   openapi: 'openapi.json',
   wellKnown: 'well-known-lolly.json',
+  mcpServerCard: 'mcp-server-card.json',
+  agentCard: 'agent-card.json',
   instructions: 'agent-instructions.md',
 } as const;
 
@@ -65,6 +67,9 @@ export const ROOT_ALIASES: ReadonlyArray<{ source: string; destination: string }
   { source: '/llms-full.txt', destination: `/info/${AGENT_FILES.llmsFull}` },
   { source: '/openapi.json', destination: `/info/${AGENT_FILES.openapi}` },
   { source: '/.well-known/lolly.json', destination: `/info/${AGENT_FILES.wellKnown}` },
+  { source: '/.well-known/mcp/server-card.json', destination: `/info/${AGENT_FILES.mcpServerCard}` },
+  { source: '/.well-known/agent-card.json', destination: `/info/${AGENT_FILES.agentCard}` },
+  { source: '/.well-known/agent.json', destination: `/info/${AGENT_FILES.agentCard}` },
 ];
 
 const MCP_FULL_DEFAULT = 'https://mcp.lolly.tools/mcp';
@@ -232,6 +237,9 @@ and every page there has a markdown twin at the same path with \`.md\` in place 
 | Docs index (llms.txt) | ${u}/llms.txt |
 | Every docs page in one file | ${u}/llms-full.txt |
 | Discovery record (JSON) | ${u}/.well-known/lolly.json |
+| MCP server card (JSON) | ${u}/.well-known/mcp/server-card.json |
+| A2A agent card (JSON) | ${u}/.well-known/agent-card.json |
+| Legacy A2A agent card alias | ${u}/.well-known/agent.json |
 | Agent skill (SKILL.md) | ${u}/info/skills/lolly/SKILL.md |
 | HTTP surface (OpenAPI 3.1) | ${u}/openapi.json |
 | Lolly Work overview and evaluation | ${twinUrl(o, 'work-status')} |
@@ -501,6 +509,9 @@ export function buildWellKnown(o: AgentDocsOpts): Record<string, unknown> {
     llms: `${u}/llms.txt`,
     llms_full: `${u}/llms-full.txt`,
     openapi: `${u}/openapi.json`,
+    mcp_server_card: `${u}/.well-known/mcp/server-card.json`,
+    agent_card: `${u}/.well-known/agent-card.json`,
+    agent_card_legacy: `${u}/.well-known/agent.json`,
     work_overview: `${u}/info/${pagePath(o, 'work-status')}.html`,
     work_api_docs: `${u}/info/build/work-api.md`,
     helm_values_schema: HELM_SCHEMAS.tools,
@@ -616,6 +627,78 @@ When a chat client cannot connect to MCP (such as a Gemini Gem on a locked-down 
 `;
 }
 
+/** Machine-readable MCP Server Card served at /.well-known/mcp/server-card.json. */
+export function buildMcpServerCard(o: AgentDocsOpts): Record<string, unknown> {
+  const u = o.url;
+  return {
+    serverInfo: {
+      name: 'io.github.lolly-tools/lolly',
+      title: 'Lolly',
+      version: o.engineVersion,
+      description: o.description,
+      websiteUrl: `${u}/info/build/mcp.html`,
+    },
+    transport: {
+      type: 'streamable-http',
+      url: `${u}/api/mcp`,
+      authentication: 'none',
+    },
+    capabilities: {
+      tools: [...MCP_TOOLS],
+      resources: [...MCP_RESOURCES],
+      prompts: [],
+    },
+    documentation: `${u}/info/build/mcp.html`,
+    skill: `${u}/info/skills/lolly/SKILL.md`,
+    discovery: `${u}/.well-known/lolly.json`,
+  };
+}
+
+/** Machine-readable A2A Agent Card served at /.well-known/agent-card.json and /.well-known/agent.json. */
+export function buildAgentCard(o: AgentDocsOpts): Record<string, unknown> {
+  const u = o.url;
+  return {
+    name: 'Lolly',
+    description: o.description,
+    url: `${u}/api/mcp`,
+    documentationUrl: `${u}/info/build/ai-agents.html`,
+    version: o.engineVersion,
+    provider: {
+      organization: 'Lolly Tools',
+      url: `${u}/info/`,
+    },
+    capabilities: {
+      streaming: false,
+      pushNotifications: false,
+      stateTransitionHistory: false,
+    },
+    authentication: {
+      schemes: ['none'],
+    },
+    defaultInputModes: ['text/plain', 'application/json'],
+    defaultOutputModes: ['image/svg+xml', 'image/png', 'application/json', 'text/plain'],
+    skills: [
+      {
+        id: 'render-brand-asset',
+        name: 'Render deterministic brand asset',
+        description: 'List tools, inspect schemas, validate inputs and render editable brand assets over MCP or direct URLs.',
+        tags: ['design', 'svg', 'qr-code', 'charts', 'mcp', 'deterministic'],
+        examples: [
+          'Render a brand QR code SVG for https://lolly.tools',
+          'Describe the chart tool inputs and validate a dataset',
+        ],
+      },
+    ],
+    links: {
+      mcpServerCard: `${u}/.well-known/mcp/server-card.json`,
+      discovery: `${u}/.well-known/lolly.json`,
+      llmsTxt: `${u}/llms.txt`,
+      agentsGuide: `${u}/agents.md`,
+      skill: `${u}/info/skills/lolly/SKILL.md`,
+    },
+  };
+}
+
 /** Every agent file, filename → text, ready to write under /info/. */
 export function buildAgentDocs(o: AgentDocsOpts): Record<string, string> {
   return {
@@ -623,6 +706,8 @@ export function buildAgentDocs(o: AgentDocsOpts): Record<string, string> {
     [AGENT_FILES.agents]: buildAgentsMd(o),
     [AGENT_FILES.openapi]: JSON.stringify(buildOpenApi(o), null, 2) + '\n',
     [AGENT_FILES.wellKnown]: JSON.stringify(buildWellKnown(o), null, 2) + '\n',
+    [AGENT_FILES.mcpServerCard]: JSON.stringify(buildMcpServerCard(o), null, 2) + '\n',
+    [AGENT_FILES.agentCard]: JSON.stringify(buildAgentCard(o), null, 2) + '\n',
     [AGENT_FILES.instructions]: buildAgentInstructions({ url: o.url, mcpFull: o.mcpFull, mcpDoc: twinUrl(o, 'mcp'), cliDoc: twinUrl(o, 'cli') }),
   };
 }

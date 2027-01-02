@@ -109,33 +109,63 @@
   <meta name="twitter:description" content="Generate production-ready assets from simple inputs. Works offline." />
   <meta name="twitter:image" content="https://lolly.tools/og.png" />
 
-  <!-- Brand-SERP structured data -->
+  <!-- Brand-SERP and entity-disambiguation structured data -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "@id": "https://lolly.tools/#software",
-    "alternateName": "Lolly Tools",
-    "sameAs": ["https://github.com/lolly-tools/lolly"],
-    "license": "https://www.mozilla.org/en-US/MPL/2.0/",
-    "subjectOf": { "@type": "WebPage", "url": "https://lolly.tools/info/" },
-    "name": "Lolly",
-    "url": "https://lolly.tools/info/",
-    "applicationCategory": "DesignApplication",
-    "operatingSystem": "Web, Windows, macOS, Linux, iOS, Android",
-    "description": "Generate production-ready assets - QR codes, charts, graphics, PDFs and more - from simple inputs.",
-    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
-  }
-  </script>
-  <!-- The site's name in search results. Search engines read this from the home page only. -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    "@id": "https://lolly.tools/#website",
-    "name": "Lolly Tools",
-    "alternateName": ["Lolly", "lolly.tools"],
-    "url": "https://lolly.tools/"
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://lolly.tools/#organization",
+        "name": "Lolly Tools",
+        "url": "https://lolly.tools/info/",
+        "logo": "https://lolly.tools/icons/icon-512.png",
+        "sameAs": [
+          "https://github.com/lolly-tools",
+          "https://github.com/lolly-tools/lolly",
+          "https://apps.apple.com/app/id6836763603",
+          "https://registry.modelcontextprotocol.io/v0/servers?search=io.github.lolly-tools/lolly",
+          "https://glama.ai/mcp/connectors/io.github.lolly-tools/lolly"
+        ]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://lolly.tools/#website",
+        "name": "Lolly Tools",
+        "alternateName": ["Lolly", "lolly.tools"],
+        "url": "https://lolly.tools/",
+        "publisher": { "@id": "https://lolly.tools/#organization" }
+      },
+      {
+        "@type": "WebApplication",
+        "@id": "https://lolly.tools/#software",
+        "alternateName": "Lolly Tools",
+        "sameAs": [
+          "https://github.com/lolly-tools/lolly",
+          "https://apps.apple.com/app/id6836763603",
+          "https://registry.modelcontextprotocol.io/v0/servers?search=io.github.lolly-tools/lolly",
+          "https://glama.ai/mcp/connectors/io.github.lolly-tools/lolly"
+        ],
+        "license": "https://www.mozilla.org/en-US/MPL/2.0/",
+        "subjectOf": { "@type": "WebPage", "url": "https://lolly.tools/info/" },
+        "name": "Lolly",
+        "url": "https://lolly.tools/info/",
+        "applicationCategory": "DesignApplication",
+        "operatingSystem": "Web, Windows, macOS, Linux, iOS, Android",
+        "description": "Generate production-ready assets - QR codes, charts, graphics, PDFs and more - from simple inputs.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "publisher": { "@id": "https://lolly.tools/#organization" }
+      },
+      {
+        "@type": "SoftwareSourceCode",
+        "@id": "https://lolly.tools/#source",
+        "name": "Lolly",
+        "codeRepository": "https://github.com/lolly-tools/lolly",
+        "license": "https://www.mozilla.org/en-US/MPL/2.0/",
+        "programmingLanguage": "TypeScript",
+        "targetProduct": { "@id": "https://lolly.tools/#software" }
+      }
+    ]
   }
   </script>
 
