@@ -24,8 +24,7 @@ import { assetBaseId, loadFavouriteAssets, loadHiddenAssets } from '../../lib/as
 import { icon } from '../../lib/icons.ts';
 import { menuItemHtml } from '../../lib/context-menu.ts';
 import { shareFile } from '../../lib/share-file.ts';
-import { audioThumbPool, audioThumbLeads } from '../../lib/audio-thumb-colour.ts';
-import type { ThumbTheme } from '../../lib/audio-thumb-colour.ts';
+import { audioThumbPool, audioThumbLeads, audioThumbTheme } from '../../lib/audio-thumb-colour.ts';
 import { loadAudioCovers } from '../../lib/audio-covers.ts';
 import { categoryGlyph } from '../../lib/category-icons.ts';
 import { livePalette } from '../../lib/live-palette.ts';
@@ -215,7 +214,7 @@ export async function reload(cat: CatCtx): Promise<void> {
   // distinct "couldn't load" state (with a Retry) rather than the identical-looking empty
   // catalogue. The other two loads degrade quietly (uploads/profile are best-effort).
   let failed = false;
-  const coverTheme = (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light') as ThumbTheme;
+  const coverTheme = audioThumbTheme(document.body);
   // The design system's own material plus what is shared, unless this viewer asked for
   // everything. A catalog with no scope lists the same rows either way.
   const everySystem = cat.allSystems && typeof host.assets._queryEverySystem === 'function';

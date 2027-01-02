@@ -42,6 +42,7 @@ import { isAccountScopeAuthorised, onAccountScopeChange } from '../lib/account-s
 import { galleryTemplates, templateChip, templateSearchTerms, templateMotionPreviews, infoTemplates, NO_INFO_TEMPLATES, type InfoTemplates } from './gallery-templates.ts';
 import { CAR_WANTED_ATTR, activeExampleIndex, markLookFailed, stripCarouselNav, wantLooks, wireCarousel, wireLookInterest } from './gallery-carousel.ts';
 import { cardMarkup, catLabel, fmtLabel, galleryExampleLooks, statusLabel, viewCardMarkup, viewFavKey, type SavedEntry } from './gallery-tiles.ts';
+import { tintMusicCover } from './music-cover.ts';
 import { registerGalleryUpgrader, upgradeMountedGallery } from './gallery-upgrade.ts';
 export { upgradeMountedGallery };
 import { compareGalleryTools, copyGalleryTileLink, galleryPillsHtml, gallerySortKeys, hasSavedLauncherOrder, matchesGalleryFilter, mountGalleryLauncher, openGalleryCopiesDialog, readGallerySort, resolveGalleryLauncherItemMeta, runGalleryPinSelection, syncUtilityViewCards, toggleOneGalleryPin, type GalleryLauncherController, type GallerySortKey } from './gallery-filter.ts';
@@ -69,6 +70,7 @@ import { bakedCoverSet } from '../lib/gallery-covers.ts';
 import { pruneGalleryLoads, currentPoster, createLookQueue, loadGalleryLook, lookTask, placeBakedCovers, readStoredLook, slideFinished, withHeldLook } from './gallery-look-loader.ts';
 import { hydratePaged } from './gallery-paged-deck.ts';
 import { renderFeaturedVariant, coverFormats, displayFormatOf } from '../lib/featured-render.ts';
+import { observeGalleryTheme } from './gallery-theme.ts';
 import { currentTheme } from '../theme.ts';
 import { prefersReducedMotion } from '../lib/a11y-prefs.ts';
 import { wireStripMenu } from './gallery-strip-menu.ts';
@@ -423,19 +425,6 @@ export interface GalleryMountOpts {
   params?: string;
 }
 
-function observeGalleryTheme(theme: { dark: boolean }, patch: () => void): () => void {
-  let appearance = currentTheme();
-  const observer = new MutationObserver(() => {
-    const next = currentTheme();
-    if (appearance === next) return;
-    appearance = next;
-    theme.dark = next !== 'light';
-    patch();
-  });
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  return () => observer.disconnect();
-}
-
 function createGalleryLifecycle(viewEl: HTMLElement) {
   // Cleanup registry - main.js's navigate() calls viewEl._cleanup on unmount. Both
   // the featured row (timers + drift loop) and the preview queue below
@@ -454,6 +443,17 @@ function createGalleryLifecycle(viewEl: HTMLElement) {
     for (const fn of cleanups.splice(0)) { try { fn(); } catch { /* best-effort teardown */ } }
   };
   return { cleanups, previewQueue };
+}
+
+function wireGalleryRetry(viewEl: HTMLElement, host: GalleryHost): void {
+  // Empty catalog: re-sync, then remount through navigate() ('lolly:remount'), which cleans up and keeps the WebGPU guard.
+  viewEl.querySelector('.gallery-retry')?.addEventListener('click', async (e) => {
+    const btn = e.currentTarget as HTMLButtonElement;
+    btn.disabled = true;
+    btn.textContent = t('Retrying…');
+    await syncCatalog(host as unknown as Parameters<typeof syncCatalog>[0]);
+    if (btn.isConnected) window.dispatchEvent(new Event('lolly:remount'));
+  });
 }
 
 /** The gallery with nothing to show: the tool index failed to load, or every category
@@ -1202,17 +1202,15 @@ export async function mountGallery(viewEl: HTMLElement, host: GalleryHost, opts:
   // The cast is erased: the concrete web host carries the picker's upload surface.
   void import('../lib/drop-router.ts').then((m) => m.attachDropRouter(viewEl, host as unknown as PickerHost));
 
-  // Empty catalog: re-sync, then remount through navigate() ('lolly:remount'), which cleans up and keeps the WebGPU guard.
-  viewEl.querySelector('.gallery-retry')?.addEventListener('click', async (e) => {
-    const btn = e.currentTarget as HTMLButtonElement;
-    btn.disabled = true;
-    btn.textContent = t('Retrying…');
-    await syncCatalog(host as unknown as Parameters<typeof syncCatalog>[0]);
-    if (btn.isConnected) window.dispatchEvent(new Event('lolly:remount'));
-  });
+  wireGalleryRetry(viewEl, host);
 
   const pillbar    = viewEl.querySelector<HTMLElement>('.filter-pop-pills'); // category pills now live in the filter popover
   const masonry    = viewEl.querySelector<HTMLElement>('.tool-masonry');
+  if (masonry && galleryViews.some(view => view.id === 'music')) {
+    void host.tokens?.colors().then(colours => {
+      tintMusicCover(masonry, colours.map(c => c.value));
+    }).catch(() => { /* Keep the theme inks when the token document is unavailable. */ });
+  }
   const gallery = masonry?.closest<HTMLElement>('.gallery');
 
   const { cleanups, previewQueue } = createGalleryLifecycle(viewEl);

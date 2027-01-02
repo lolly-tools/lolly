@@ -2428,9 +2428,29 @@ html[data-a11y-motion="reduce"] .mobile-brand-logo-img { transition: none; }
    row would otherwise leave the tile short, so it stretches instead. */
 .gtile--view { justify-content: center; }
 .gtile-music-cover {
+  --music-cover-beat: calc(var(--ui-motion-stage) * 2);
   padding: 0;
   color: var(--ui-color-text-default);
-  background: color-mix(in srgb, hsl(var(--primary)) 30%, var(--ui-color-surface-raised));
+  background: transparent;
+}
+.gtile-music-cover > svg { display: block; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .gtile-music-cover .music-cover-head {
+    animation: music-cover-travel calc(var(--music-cover-beat) * 5) linear;
+  }
+  .gtile-music-cover .music-cover-levels {
+    transform-box: fill-box;
+    transform-origin: bottom;
+    animation: music-cover-pulse var(--music-cover-beat) ease-in-out 5;
+  }
+}
+html[data-a11y-motion="reduce"] .gtile-music-cover .music-cover-head,
+html[data-a11y-motion="reduce"] .gtile-music-cover .music-cover-levels { animation: none; }
+@keyframes music-cover-travel { from { transform: translateX(-64px); } }
+@keyframes music-cover-pulse {
+  24% { transform: scaleY(.62); }
+  48% { transform: scaleY(.93); }
+  68% { transform: scaleY(.76); }
 }
 .gtile--view .gtile-body { cursor: pointer; }
 .gtile--view .gtile-name { font-size: inherit; }

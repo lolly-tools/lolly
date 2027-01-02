@@ -50,7 +50,7 @@ import { showUndoToast, flushUndoToasts } from '../lib/undo-toast.ts';
 import { livePalette } from '../lib/live-palette.ts';
 import { MULTI_EDIT_MIN, MULTI_EDIT_MAX } from '../lib/multi-edit-limits.ts';
 import {
-  actionTile, assetPicture, sessionTile, imageTile, FOLDER_ICON, MENU_ICON,
+  actionTile, assetPicture, sessionTile, FOLDER_ICON, MENU_ICON,
   isBatchSlot, BATCH_SLOT_PREFIX, fmtBytes, installTileErrorFallback,
   type MemberPreview, type FolderTileOpts,
 } from '../folder-tiles.ts';
@@ -100,7 +100,7 @@ import type { ProjectAssetHost } from './projects-drop-assets.ts';
 import { chooseFiles } from '../lib/drop-file-picker.ts';
 import { LIBRARY_UPLOAD_ACCEPT } from '../lib/upload-types.ts';
 import { importIntoFolder, type ProjectsDropContext, projectsDropDoor, settleFolder, wireProjectFolderTargets, wireProjectDragSources } from './projects-drop.ts';
-import { buildFolderCoverDataUrl, collectFolderMosaicPreviews, resolveFolderImages, resolveVisualMemberPreview } from './projects-folder-previews.ts';
+import { mountProjectAudio, projectFileTiles, buildFolderCoverDataUrl, collectFolderMosaicPreviews, resolveFolderImages, resolveVisualMemberPreview } from './projects-folder-previews.ts';
 import { showDuplicatedSessionToast, showProjectMoveToast, showProjectOutputsToast, snapshotMoveOrigins } from './projects-move-toast.ts';
 import { onTeamMoveClick, promptMoveLocalItemsToTeam, teamMoveButtonHtml, wireLocalTeamDrops, type LocalProjectItem, type TeamTransferDeps } from './projects-team-transfer.ts';
 import { applyTileStates, approvalInfoRows, readSessionApprovals } from './projects-tile-state.ts';
@@ -117,7 +117,7 @@ import type { BatchFile } from '../pro/batch.ts';
 interface ProjectsHost extends HostV1 {
   state: WebStateAPI;
   assets: HostV1['assets'] & {
-    _listUserAssets(): Promise<readonly AssetRef[]>;
+    _listUserAssets(prefix?: 'user/tune/'): Promise<readonly AssetRef[]>;
     _deleteUserAsset(id: string): Promise<void>;
   };
   profile: HostV1['profile'] & { set(profile: object): Promise<unknown> };
@@ -520,6 +520,7 @@ export async function mountProjects(
   // ── render ───────────────────────────────────────────────────────────────
   let disposeAssetPreview: (() => void) | undefined;
   let clearRootToolbar: (() => void) | undefined;
+  let audioThumbs: { destroy(): void } | undefined;
   function render(): void {
     clearRootToolbar?.(); clearRootToolbar = undefined;
     disposeAssetPreview?.(); disposeAssetPreview = undefined;
@@ -532,6 +533,7 @@ export async function mountProjects(
     shared.beforeRender();
     const titleName = setProjectViewTitle(folderId, folders, sharedFolder ? t('Team project') : folderId === UNCAT ? t('Uncategorised') : folderId === TEMPLATES ? t('Templates') : undefined);
     featuredHandle?.destroy(); featuredHandle = null;  // stop the prior ribbon's rAF loop + listeners before its DOM is wiped
+    audioThumbs?.destroy(); audioThumbs = undefined;
     searchCache = null;   // recompute matches once for this render (sort/data may have changed); the two callers below then share it
     pruneSelection();     // forget refs that vanished since the last render
     viewEl.innerHTML = sharedFolder ? shell(titleName, 'projects', '<div data-shared-folder></div>', { inFolder: true }) : folderId == null ? rootHtml() : folderId === TEMPLATES ? shell(t('Templates'), 'projects', tpl.html(query), { inFolder: true }) : folderHtml(folderId);
@@ -560,7 +562,7 @@ export async function mountProjects(
     // drag-into-folder, select, rename, render, and open all work by delegation
     // (see wire()/wireDrag()). Newest first (the default sort) so a fresh add lands top-left.
     const looseTiles = loose.map(e => sessionTile(e, sessionTileOpts(e))).join('');
-    const looseFiles = projectImageTiles(looseProjectAssets, null);
+    const looseFiles = projectFileTiles(looseProjectAssets, null, imageRefs, isSelected);
     const nothingSaved = !topFolders.length && !loose.length && !looseFiles;
     const invite = nothingSaved
       ? `<p class="projects-empty">${t('Add files or save a creation to see your projects here.')}</p>`
@@ -639,16 +641,6 @@ export async function mountProjects(
 
   const listCreateBtns = (isUncat = false): string => createButtonsHtml(isUncat, templates.length > 0, !!currentFolderTarget());
 
-  function projectImageTiles(refs: string[], parent: string | null): string {
-    return refs.map(id => {
-      const a = imageRefs.get(id);
-      return a ? imageTile(a, {
-        selectable: true, selected: isSelected(id), href: localProjectAssetHref(parent, id),
-        sub: id.startsWith('user/') ? t('Image') : t('Catalog image'),
-      }) : '';
-    }).join('');
-  }
-
   function folderHtml(id: string): string {
     const isUncat = id === UNCAT;
     const folder = isUncat ? null : folders.find(f => f.id === id);
@@ -702,7 +694,7 @@ export async function mountProjects(
     const tiles = [
       ...subfolders.map(f => shared.folderTile(f, folderTileOpts(f))),
       ...sessions.map(e => sessionTile(e, sessionTileOpts(e))),
-      projectImageTiles(images, id),
+      projectFileTiles(images, id, imageRefs, isSelected),
     ].join('');
 
     // While a search is active the folder's own actions (rename / render whole folder)
@@ -1136,6 +1128,7 @@ export async function mountProjects(
     if (folderId === TEMPLATES) tpl.wire(root, query);   // chips, the Hidden reveal, lazy previews
     mountUncatRibbon(root);
     mountFavStrip(root);
+    if (!sharedFolder) audioThumbs = mountProjectAudio(root, host as ProjectsHost, imageRefs, entryMap, () => mounted);
     syncBulkBar();   // reflect a selection that survived this re-render
     applyTileStates(root, sessionApprovals);
     tileSelect.syncRoving();   // one Tab stop for the grid (WP-13)
@@ -2692,7 +2685,7 @@ export async function mountProjects(
     render();
   });
   (viewEl as HTMLElement & { _cleanup?: () => void })._cleanup = () => { mounted = false; attachDrops.stop(); stopWatching?.(); clearRootToolbar?.(); disposeAssetPreview?.(); shared.dispose(); window.removeEventListener('lolly:trash-changed', onTrashChanged); scenePreviews.destroy(); flushUndoToasts(); cancelArrivalAah(); tileSelect.destroy(); tileMenu.destroy(); unwireEscape(); featuredHandle?.destroy(); featuredHandle = null; tpl.destroy(); closeMenu(); closeConfirmDialogs(); closeNewFile?.();
-    overlayModal?.close(); releaseSearch?.(); };
+    audioThumbs?.destroy(); overlayModal?.close(); releaseSearch?.(); };
   await initialLoad;
   if (!mounted) return;
   void sweepTrash();   // age out trash entries past the 30-day retention (silent)

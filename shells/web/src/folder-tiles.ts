@@ -20,6 +20,7 @@ export { BATCH_SLOT_PREFIX, isBatchSlot } from './lib/batch-slots.ts';
 // Local binding for isBatchSlot used below (a re-export creates no in-scope name).
 import { isBatchSlot, isMusicSlot } from './lib/batch-slots.ts';
 import { hasPicture, previewImg } from './components/preview-image.ts';
+import { songCover } from './components/song-cover.ts';
 import type { SessionPreviewRef } from '../../../engine/src/session-preview.ts';
 
 /** A host.state.list() row as the tiles read it. */
@@ -59,6 +60,7 @@ export interface SessionTileMeta {
 
 /** One cell of a folder tile's 2×2 mosaic, resolved by the caller. */
 export interface MemberPreview {
+  audioId?: string;
   thumb?: string | null;
   preview?: SessionPreviewRef | null;
   slot?: string;
@@ -185,6 +187,7 @@ export function sessionTile(entry: SessionEntry, { toolName = '', sizeBytes = 0,
 
   const cover = batch
     ? `<span class="tile-cover tile-cover--batch" aria-hidden="true">${PACKAGE_ICON}</span>`
+    : !shared && isMusicSlot(entry.slot) ? songCover(entry.slot, 'tile-cover')
     : hasPicture(entry)
       ? previewImg({ ...entry, toolId: entry.toolId }, 'class="tile-cover" alt="" loading="lazy" decoding="async"', 'tile-cover tile-cover--empty')
       : `<span class="tile-cover tile-cover--empty" aria-hidden="true"></span>`;
@@ -253,6 +256,7 @@ export function imageTile(ref: ImageTileRef, { selectable = false, selected = fa
   const picture = assetPicture(ref);
   const cover = picture
     ? `<img class="tile-cover" src="${escape(picture)}" alt="" loading="lazy" decoding="async">`
+    : !shared && ref.type === 'audio' ? songCover(ref.id, 'tile-cover')
     : ref.type ? `<span class="tile-cover tile-cover--batch" aria-hidden="true">${icon(TYPE_GLYPH[ref.type] ?? 'document', { size: 34 })}</span>`
     : `<span class="tile-cover tile-cover--empty" aria-hidden="true"></span>`;
   return tileShell({
@@ -295,8 +299,9 @@ export interface FolderTileOpts {
  */
 export function folderTile(folder: { id: string; name: string; items?: readonly unknown[]; color?: string; emoji?: string; updatedAt?: string }, { memberPreviews = [], count, selectable = false, selected = false, starred = false, href, shared }: FolderTileOpts = {}): string {
   count = count ?? folder.items?.length ?? 0;
-  const visual = memberPreviews.filter((p) => p.batch || hasPicture(p)).slice(0, 4);
+  const visual = memberPreviews.filter((p) => p.batch || p.audioId || hasPicture(p)).slice(0, 4);
   const cells = visual.map(p => {
+    if (p.audioId) return songCover(p.audioId, 'folder-cell');
     if (p.batch) return `<span class="folder-cell folder-cell--batch" aria-hidden="true">${PACKAGE_ICON}</span>`;
     return previewImg(p, 'class="folder-cell" alt="" loading="lazy" decoding="async"', 'folder-cell folder-cell--empty');
   }).join('');

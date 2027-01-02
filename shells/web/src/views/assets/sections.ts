@@ -23,7 +23,7 @@ import { mountUploadDropzone } from '../../lib/upload-dropzone.ts';
 import { fitLabels } from '../../lib/fit-labels.ts';
 import { mountActionToolbar } from '../../components/action-button.ts';
 import { bulkBarHtml as buildBulkBar } from '../../lib/bulk-bar.ts';
-import { mountAudioThumbs } from '../picker.ts';
+import { mountAudioThumbs } from '../audio-thumbs.ts';
 import type { PickerHost } from '../picker.ts';
 import { mountTextThumbs } from '../../lib/text-thumbs.ts';
 import { isTextKind } from '../../lib/text-kinds.ts';

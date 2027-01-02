@@ -1,13 +1,27 @@
 // SPDX-License-Identifier: MPL-2.0
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { audioThumbPool, audioThumbInk, audioThumbInkStyle, audioThumbLeads } from './audio-thumb-colour.ts';
+import { JSDOM } from 'jsdom';
+import { audioThumbPool, audioThumbInk, audioThumbInkStyle, audioThumbLeads, audioThumbTheme } from './audio-thumb-colour.ts';
 import { audioThumbShape } from './audio-thumb.ts';
 import { makeColorApi } from '@lolly/engine';
 
 /** The real engine colour API, so the legibility and distinctness guards are tested
  *  against the maths that actually ships rather than a stub that always agrees. */
 const host = { color: makeColorApi() };
+
+test('a transparent song tile takes its contrast from its surrounding theme', () => {
+  const { window } = new JSDOM('<html data-theme="brand"><body style="background: white"><main style="background:transparent"></main></body></html>');
+  try {
+    const { document } = window;
+    const tile = document.querySelector('main')!;
+    assert.equal(audioThumbTheme(tile), 'light');
+    document.body.style.background = '#101419';
+    assert.equal(audioThumbTheme(tile), 'dark');
+    document.documentElement.dataset.theme = 'light';
+    assert.equal(audioThumbTheme(tile), 'light');
+  } finally { window.close(); }
+});
 
 const SUSE = [
   { hex: '#30ba78' }, { hex: '#0c322c' }, { hex: '#efefef' },

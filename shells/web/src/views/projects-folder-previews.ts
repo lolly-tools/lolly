@@ -5,12 +5,51 @@
  * never paint blank grey cells, and falls back to descendant subfolder items when
  * a parent campaign folder organizes its artwork inside child folders.
  */
-import type { AssetRef } from '@lolly-tools/core/host-v1';
+import { t } from '../i18n.ts';
+import { deferredHandle } from '../lib/deferred-handle.ts';
+import { localProjectAssetHref } from './projects-asset-view.ts';
+import type { AssetRef, HostV1 } from '@lolly-tools/core/host-v1';
 import { hasPicture } from '../components/preview-image.ts';
+import { isMusicSlot } from '../lib/batch-slots.ts';
 import { descendantFolderIds, type Folder } from '../folders.ts';
-import { assetPicture, isBatchSlot, type MemberPreview, type SessionEntry } from '../folder-tiles.ts';
+import { assetPicture, imageTile, isBatchSlot, type MemberPreview, type SessionEntry } from '../folder-tiles.ts';
 import { svgDataUrl } from '../lib/format.ts';
 import { embeddablePictureSrc } from '../lib/session-picture.ts';
+
+type SongHost = HostV1 & {
+  assets: { _listUserAssets(prefix: 'user/tune/'): Promise<readonly AssetRef[]> };
+};
+
+/** Share one recipe lookup across the folder, its tiles and the ribbon.
+ *  Ordinary audio files can load without the music generator. */
+export function mountProjectAudio(
+  root: HTMLElement, host: SongHost, assets: ReadonlyMap<string, AssetRef>,
+  sessions: ReadonlyMap<string, SessionEntry>, mounted: () => boolean,
+): { destroy(): void } | undefined {
+  if (!root.querySelector('.song-cover')) return;
+  const current = () => mounted() && root.isConnected;
+  let songs: Promise<(slot: string) => Promise<AssetRef | undefined>> | undefined;
+  async function resolveSong(slot: string): Promise<AssetRef | undefined> {
+    if (!current() || !sessions.has(slot)) return;
+    songs ??= import('./projects-audio.ts').then(({ projectSongs }) => projectSongs({
+      load: key => host.state.load(key),
+      tunes: async () => host.assets._listUserAssets('user/tune/'),
+    }));
+    return (await songs)(slot);
+  }
+  return deferredHandle(import('./audio-thumbs.ts').then(({ mountAudioThumbs }) =>
+    mountAudioThumbs(root, host, id => assets.get(id), current, resolveSong)));
+}
+
+export function projectFileTiles(refs: readonly string[], parent: string | null, imageRefs: ReadonlyMap<string, AssetRef>, isSelected: (id: string) => boolean): string {
+  return refs.map(id => {
+    const a = imageRefs.get(id);
+    return a ? imageTile(a, {
+      selectable: true, selected: isSelected(id), href: localProjectAssetHref(parent, id),
+      sub: a.type === 'audio' ? t('Audio') : id.startsWith('user/') ? t('Image') : t('Catalog image'),
+    }) : '';
+  }).join('');
+}
 
 /** Resolve one item ref to a visual mosaic cell, or null when it carries no visual artwork. */
 export function resolveVisualMemberPreview(
@@ -21,11 +60,13 @@ export function resolveVisualMemberPreview(
   const e = entryMap.get(ref);
   if (e) {
     if (isBatchSlot(e.slot)) return { batch: true };
+    if (isMusicSlot(e.slot)) return { audioId: e.slot };
     if (hasPicture(e)) return { thumb: e.thumb || null, preview: e.preview ?? null, slot: e.slot };
     return null;
   }
   const img = imageRefs.get(ref);
   const url = img && assetPicture(img);
+  if (!url && img?.type === 'audio') return { audioId: img.id };
   return url ? { url } : null;
 }
 
