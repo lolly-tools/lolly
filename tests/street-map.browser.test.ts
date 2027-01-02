@@ -40,7 +40,7 @@ test('a fresh Lolly Demo pin opens the editable coast after an offline reload', 
     await credit(page, /OpenFreeMap © OpenMapTiles © OpenStreetMap contributors/);
     assert.equal(await value(page, 'city'), 'Noosa');
     const colours = await paints(page);
-    assert.ok(colours.includes('#25c2c2') && colours.includes('#ace1ad'));
+    assert.ok(colours.includes('#da1889') && colours.includes('#fdec9e'));
     await page.locator('[data-kit-action="view-zoom-in"]').first().click();
     await page.waitForFunction(() => {
       const canvas = document.getElementById('tool-canvas') as CanvasCommitEl;
@@ -109,6 +109,41 @@ test('Street Map draws bundled cities offline, downloads others once and keeps t
     const colours = await paints(page);
     for (const paint of ['#112233', '#445566', '#aabbcc']) assert.ok(colours.includes(paint));
     assert.deepEqual(service.asked, [], 'the poster with custom colours needs no index or tile download');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    for (const motion of ['glide', 'layers']) {
+      await page.locator(`[role="radio"][data-badge-value="${motion}"]`).click();
+      await page.locator('[data-kit-action="view-play"]').first().waitFor();
+      await page.waitForFunction((mode) => document.querySelector(`[data-badge-value="${mode}"][aria-checked="true"]`) &&
+        !!(document.querySelector('.sm-clock') as HTMLCanvasElement & {
+        __lollyFrameRender?: unknown;
+      })?.__lollyFrameRender, motion);
+      const poses = await page.evaluate(() => {
+        const clock = document.querySelector('.sm-clock') as HTMLCanvasElement & {
+          __lollyFrameRender(t: number, seconds?: number): void;
+          __lollyFrameDriven: boolean;
+        };
+        const plate = document.querySelector('.sm-plate')!;
+        const pose = () => [plate.getAttribute('transform'), ...Array.from(plate.querySelectorAll('path'), p => p.getAttribute('opacity'))];
+        const initial = pose();
+        clock.__lollyFrameDriven = true;
+        clock.__lollyFrameRender(0.32, 6);
+        const middle = pose();
+        clock.__lollyFrameRender(0.6, 6);
+        clock.__lollyFrameRender(0.32, 6);
+        const repeat = pose();
+        clock.__lollyFrameRender(0);
+        clock.__lollyFrameDriven = false;
+        return { initial, middle, repeat, still: pose(), creditMoves: !!plate.querySelector('.sm-credit') };
+      });
+      assert.ok(poses.initial.every(v => v == null), 'reduced motion leaves the poster at rest');
+      assert.notDeepEqual(poses.middle, poses.initial);
+      assert.deepEqual(poses.repeat, poses.middle, 'seeking to the same time restores the same inks and camera');
+      assert.deepEqual(poses.still, poses.initial);
+      assert.equal(poses.creditMoves, false);
+      assert.equal(await value(page, 'view'), view);
+    }
+    assert.deepEqual(service.asked, [], 'motion stays inside the saved coast');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
     service.down = false;
 
     await open(`city=Kyoto&${look}&showBuildings=true&showParks=true&showRail=true`);

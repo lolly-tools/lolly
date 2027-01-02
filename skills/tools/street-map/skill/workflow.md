@@ -1,5 +1,15 @@
 # Street Map workflow
 
+For a branded map, set `useColourway: true`. The active colourway supplies
+the paper, ink, water, parks and route. Set it to false to return to your
+theme and individual colours without losing the saved view.
+
+For motion, choose `motion: "glide"` to travel across the saved area or
+`motion: "layers"` to reveal the inks in order. One loop fills the clip
+(six seconds by default). Export MP4, WebM, GIF, APNG or animated WebP.
+`"still"` is the default. SVG, PDF and still images always show the finished
+map. Motion needs no additional tiles.
+
 ## 1. Via MCP (`lolly_render`)
 
 Offline starter city with built-in theme palette:

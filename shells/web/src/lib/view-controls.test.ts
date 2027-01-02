@@ -54,6 +54,14 @@ test('zoom, pan and reset ask the tool, so a map can be moved without a drag or 
   assert.ok(Math.abs((h.calls.at(-1)![1] as number) * 1.6 - 1) < 1e-9, 'out undoes in');
 });
 
+test('only moving views offer a replay button', () => {
+  let plays = 0;
+  assert.ok(!mount().drawn().includes('view-play'));
+  const player = mount({}, { playMotion: () => { plays++; } });
+  player.press('view-play');
+  assert.equal(plays, 1);
+});
+
 test('a location is read only on a press, and rounded before the tool sees it', () => {
   let asked = 0;
   const service = at(-27.469771, 153.025124);

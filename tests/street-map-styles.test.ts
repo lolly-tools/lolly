@@ -93,8 +93,8 @@ function cfgOf(rt: { getHydratedString(s: string): unknown }): Record<string, an
   return JSON.parse(decodeURIComponent(String(rt.getHydratedString('{{_cfg}}'))));
 }
 
-test('version 0.8.1 keeps the progressive disclosure hints', { skip: SKIP }, () => {
-  assert.equal(tool.manifest.version, '0.8.1');
+test('version 0.9.0 keeps the progressive disclosure hints', { skip: SKIP }, () => {
+  assert.equal(tool.manifest.version, '0.9.0');
   const render = tool.manifest.render as {
     sectionIcons?: Record<string, string>;
     denseSections?: string[];
@@ -235,6 +235,42 @@ test('blueprint and poster derive contrast-checked palettes from brand tokens', 
   // Themes with colours of their own take none from the brand.
   const lt = await mount({ theme: 'light' }, hostTokens);
   assert.equal(cfgOf(lt).brand, null);
+});
+
+test('a colourway repaints the whole map and preserves the custom inks for the return trip', { skip: SKIP }, async () => {
+  const raw = { background: '#efe4ce', roadColor: '#123456', parkColor: '#95bd77', waterColor: '#e33986', view: '2,0,0' };
+  for (const [surface, primary, secondary, text] of [
+    ['#ffffff', '#da1889', '#818e44', '#09141a'],
+    ['#09141a', '#25c2c2', '#d8b890', '#ffffff'],
+    ['#787878', '#787878', '#787878', '#787878'],
+  ]) {
+    const tokens: Record<string, string | undefined> = { primary, secondary, surface, text };
+    const rt = await mount({ ...raw, useColourway: true }, {
+      tokens: { resolve: async (ref: string) => tokens[ref.replace(/^\{color\.semantic\.|\}$/g, '')] },
+    });
+    const cfg = cfgOf(rt);
+    assert.equal(cfg.view, raw.view);
+    assert.equal(cfg.brand.mat, surface);
+    assert.ok(contrast(cfg.brand.road, cfg.brand.bg) >= 4.5);
+    assert.ok(contrast(cfg.brand.water, cfg.brand.bg) >= 2);
+    assert.equal(cfg.waterColor, '');
+    await rt.setInput('useColourway', false);
+    for (const [name, original] of Object.entries(raw)) assert.equal(cfgOf(rt)[name], original);
+  }
+});
+
+test('motion is opt-in and only moving maps offer video', { skip: SKIP }, async () => {
+  const still = await mount({});
+  assert.equal(cfgOf(still).motion, 'still');
+  assert.doesNotMatch(still.getHydrated(), /sm-clock/);
+  const choices = inputById('motion').options as Array<{value: string; formats?: string[]}>;
+  assert.ok(!choices.find(o => o.value === 'still')?.formats?.includes('mp4'));
+  for (const motion of ['glide', 'layers']) {
+    const rt = await mount({ motion });
+    assert.equal(cfgOf(rt).motion, motion);
+    assert.match(rt.getHydrated(), /sm-clock/);
+    assert.ok(tool.manifest.render.formats.includes('mp4'));
+  }
 });
 
 test('formatCoords and niceScale helpers compute deterministic output', { skip: SKIP }, () => {

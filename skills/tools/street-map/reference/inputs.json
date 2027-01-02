@@ -10,18 +10,57 @@
     "notice": "Twelve city centres and the Noosa coast poster work offline. Other views download once from openfreemap.org, which sees the map area and your IP address."
   },
   {
-    "id": "view",
+    "id": "useColourway",
     "section": "Place",
-    "label": "Saved view",
-    "type": "text",
-    "default": "",
-    "placeholder": "Pan or zoom to set",
-    "help": "Where you moved the map and how far you zoomed. Clear it to go back to the start."
+    "label": "Use colourway",
+    "type": "boolean",
+    "default": false,
+    "help": "Pick a colourway in Design system to recolour the map. Switch off to return to your own colours."
+  },
+  {
+    "id": "motion",
+    "section": "Place",
+    "label": "Motion",
+    "type": "select",
+    "display": "segmented",
+    "default": "still",
+    "options": [
+      {
+        "value": "still",
+        "label": "Still",
+        "formats": [
+          "svg",
+          "penpot",
+          "emf",
+          "dxf",
+          "pdf",
+          "pdf-cmyk",
+          "png",
+          "jpg",
+          "webp",
+          "avif",
+          "tiff",
+          "eps"
+        ]
+      },
+      {
+        "value": "glide",
+        "label": "Glide"
+      },
+      {
+        "value": "layers",
+        "label": "Layers"
+      }
+    ],
+    "help": "Glide across the map or build up the print one layer at a time. Export a movie or GIF for motion. Stills keep the full map."
   },
   {
     "id": "theme",
     "section": "Map style",
     "label": "Theme",
+    "showIf": {
+      "useColourway": false
+    },
     "type": "select",
     "default": "light",
     "options": [
@@ -63,6 +102,10 @@
     "id": "background",
     "section": "Map style",
     "label": "Background",
+    "showIf": {
+      "useColourway": false,
+      "transparentBg": false
+    },
     "type": "color",
     "default": "transparent",
     "help": "Leave empty to use the theme's default."
@@ -159,6 +202,15 @@
     "help": "OpenStreetMap's licence asks for this credit wherever the map is shown. Turn it off only if you credit OpenStreetMap beside the map."
   },
   {
+    "id": "view",
+    "section": "Frame & title",
+    "label": "Saved view",
+    "type": "text",
+    "default": "",
+    "placeholder": "Pan or zoom to set",
+    "help": "Pan or zoom on the map to save the framing. Clear to start again."
+  },
+  {
     "id": "majorRoadWeight",
     "section": "Roads & water",
     "label": "Main road width",
@@ -186,6 +238,9 @@
     "id": "roadColor",
     "section": "Roads & water",
     "label": "Road colour",
+    "showIf": {
+      "useColourway": false
+    },
     "type": "color",
     "default": "{color.semantic.primary}",
     "help": "Leave empty to use the theme's default."
@@ -220,7 +275,8 @@
     "default": "{color.semantic.secondary}",
     "help": "Leave empty to use the theme's default.",
     "showIf": {
-      "showWater": true
+      "showWater": true,
+      "useColourway": false
     }
   },
   {
@@ -239,7 +295,8 @@
     "default": "",
     "help": "Leave empty to use the theme's default.",
     "showIf": {
-      "showBuildings": true
+      "showBuildings": true,
+      "useColourway": false
     }
   },
   {
@@ -257,7 +314,8 @@
     "default": "",
     "help": "Leave empty to use the theme's default.",
     "showIf": {
-      "showParks": true
+      "showParks": true,
+      "useColourway": false
     }
   },
   {
@@ -275,7 +333,8 @@
     "default": "",
     "help": "Leave empty to use the theme's default.",
     "showIf": {
-      "showRail": true
+      "showRail": true,
+      "useColourway": false
     }
   },
   {
@@ -295,6 +354,9 @@
     "id": "routeColor",
     "section": "Route",
     "label": "Route colour",
+    "showIf": {
+      "useColourway": false
+    },
     "type": "color",
     "default": "",
     "help": "The track line and its start and end dots. Leave empty for the theme route colour, which stands out from the roads."

@@ -6,6 +6,10 @@
     <button class="sm-zoom-btn" id="sm-zr" type="button" aria-label="Reset view">&#8962;</button>
   </div>
   <p class="sm-route-warn" role="status" data-export-hide>{{routeWarning}}</p>
+  {{#if hasMotion}}
+    <canvas class="sm-clock" width="0" height="0" hidden aria-hidden="true"></canvas>
+    <button class="sm-play" type="button" data-export-hide hidden>Play motion</button>
+  {{/if}}
 </div>
 
 <script>

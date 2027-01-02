@@ -609,6 +609,89 @@
     return paths.map(function (list) { return list.join(''); });
   }
 
+  /* Move one group of vectors inside the existing opening. The scale follows
+     the camera, while the title, attribution and saved centre stay put. */
+  function pose(map, t) {
+    var f = map.frame, plate = map.plate;
+    if (!plate) return;
+    if (map.cfg.motion === 'glide') {
+      var phase = 2 * Math.PI * t, progress = 0.5 - 0.5 * Math.cos(phase);
+      if (!progress) {
+        plate.removeAttribute('transform');
+        drawScale(map);
+        return;
+      }
+      /* Stay inside the saved bounds so every frame uses the same tiles. */
+      var zoom = 1 + 0.32 * progress;
+      var dx = (1 - zoom) * f.W * (0.52 + 0.24 * Math.sin(phase));
+      var dy = (1 - zoom) * f.H * (0.46 - 0.23 * Math.cos(phase));
+      plate.setAttribute('transform', 'translate(' + (dx + f.ox * (1 - zoom)) + ',' + (dy + f.oy * (1 - zoom)) + ') scale(' + zoom + ')');
+      drawScale(map, { k: map.view.k * zoom, x: map.view.x * zoom + dx, y: map.view.y * zoom + dy });
+    } else {
+      /* Print the inks in order. Hold the finished piece, then lift the
+         plates in reverse for a loop. Each ink keeps its original path. */
+      var layers = map.g.children, step = Math.min(t / 0.64, (1 - t) / 0.18);
+      for (var i = 0; i < layers.length; i++) {
+        var layer = layers[i], start = 0.62 * Math.min(i, 10) / Math.max(1, Math.min(layers.length - 1, 10));
+        var p = Math.max(0, Math.min(1, (step - start) / 0.38));
+        if (p === 1) layer.removeAttribute('opacity');
+        else layer.setAttribute('opacity', String(0.18 + 0.82 * p * p * (3 - 2 * p)));
+      }
+    }
+  }
+
+  function reducedMotion() {
+    return (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) ||
+      document.documentElement.getAttribute('data-a11y-motion') === 'reduce';
+  }
+
+  function wireMotion(map) {
+    var clock = map.root.querySelector('.sm-clock'), button = map.root.querySelector('.sm-play');
+    var changed = map.store.__smMotion !== map.cfg.motion;
+    map.store.__smMotion = map.cfg.motion;
+    if (!clock || !button) return;
+    var rest = map.cfg.motion === 'glide' ? 0 : 0.75, tick, release;
+    function stop() {
+      cancelAnimationFrame(tick);
+      clearTimeout(release);
+      pose(map, rest);
+      button.hidden = false;
+    }
+    function preview() {
+      if (clock.__lollyFrameDriven || !map.alive()) return;
+      cancelAnimationFrame(tick);
+      clearTimeout(release);
+      button.hidden = true;
+      var start = performance.now();
+      tick = requestAnimationFrame(function frame(now) {
+        if (!map.alive() || clock.__lollyFrameDriven) return;
+        var t = Math.max(0, (now - start) / 6000);
+        if (t >= (map.cfg.motion === 'glide' ? 1 : rest)) { stop(); return; }
+        pose(map, t);
+        tick = requestAnimationFrame(frame);
+      });
+    }
+    map.stopMotion = stop;
+    map.playMotion = preview;
+    button.style.setProperty('--sm-paper', map.pal.solid);
+    button.style.color = map.pal.ink;
+    button.hidden = false;
+    button.onclick = preview;
+    clock.__lollyFrameRender = function (t, clipSec) {
+      if (!map.alive()) return;
+      cancelAnimationFrame(tick);
+      clearTimeout(release);
+      pose(map, clipSec > 0 ? Math.max(0, Math.min(t, 1)) : rest);
+      release = setTimeout(function check() {
+        if (!map.alive()) return;
+        if (clock.__lollyFrameDriven) release = setTimeout(check, 200);
+        else stop();
+      }, 200);
+    };
+    clock.__lollyFrameRender.stillPose = true;
+    if (changed && map.root.closest('#tool-canvas, #tool-content') && !reducedMotion()) preview();
+  }
+
   function draw(map) {
     var cfg = map.cfg, pal = map.pal, frame = map.frame, view = map.view, f = strokeScale(view.k);
     var svg = el('svg', { viewBox: '0 0 ' + frame.canvasW + ' ' + frame.canvasH, preserveAspectRatio: 'xMidYMid meet' });
@@ -617,7 +700,8 @@
     el('rect', { x: 0, y: 0, width: frame.canvasW, height: frame.canvasH, fill: framed ? pal.mat : pal.bg }, svg);
     if (framed) inside = opening(svg, cfg, pal, frame);
     if (pal.grid) grid(inside, pal, frame);
-    var g = el('g', { class: 'sm-map-g' }, inside), paths = pathsFor(map.sources, frame, view);
+    map.plate = cfg.motion && cfg.motion !== 'still' ? el('g', { class: 'sm-plate' }, inside) : null;
+    var g = el('g', { class: 'sm-map-g' }, map.plate || inside), paths = pathsFor(map.sources, frame, view);
 
     function fill(kind, colour) { if (paths[kind]) el('path', { d: paths[kind], fill: colour, stroke: 'none', 'fill-rule': 'nonzero' }, g); }
     function stroke(d, colour, width, extra) {
@@ -776,8 +860,8 @@
   }
 
   /** The scale bar, true at the middle of the view. It follows a gesture as it happens. */
-  function drawScale(map) {
-    var g = map.scaleBar, pal = map.pal, frame = map.frame, view = map.view;
+  function drawScale(map, camera) {
+    var g = map.scaleBar, pal = map.pal, frame = map.frame, view = camera || map.view;
     if (!g) return;
     var box = viewBox(frame, view, 0), tilt = Math.PI * (1 - (box[1] + box[3]));
     var bar = niceScale(EQUATOR_M / Math.cosh(tilt) / (frame.size * view.k)), w = Math.round(bar.px);
@@ -794,6 +878,7 @@
   /* ── Pan and zoom ───────────────────────────────────────────────────────────── */
 
   function setView(map, next) {
+    if (map.stopMotion) map.stopMotion();
     var k = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, next.k));
     map.view = { k: k, x: next.x, y: next.y };
     map.store.__smView = map.view;
@@ -846,6 +931,7 @@
     });
     svg.addEventListener('pointerdown', function (e) {
       if (e.button || fingers.size > 1) return;
+      if (map.stopMotion) map.stopMotion();
       e.stopPropagation();
       cancelAnimationFrame(map.glide);
       if (!fingers.size) map.dragged = false;
@@ -897,7 +983,7 @@
     cancelAnimationFrame(map.glide);
     var from = map.view, W = map.frame.W, H = map.frame.H, t0 = 0;
     k = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, k));
-    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { at(1); return; }
+    if (reducedMotion()) { at(1); return; }
     function at(p) {
       var zoom = from.k * Math.pow(k / from.k, p), r = zoom / from.k;
       setView(map, { k: zoom, x: W / 2 - (W / 2 - from.x) * r - dx * W * p, y: H / 2 - (H / 2 - from.y) * r - dy * H * p });
@@ -918,6 +1004,7 @@
   function wireButtons(map) {
     var canvas = map.root.closest('[data-lolly-canvas]'), offer = canvas && canvas.__lollyViewControls;
     map.root.classList.toggle('sm-shell-controls', !!offer && offer({
+      playMotion: map.root.querySelector('.sm-clock') ? function () { if (map.playMotion) map.playMotion(); } : undefined,
       zoom: function (factor) { if (map.svg) glide(map, map.view.k * factor, 0, 0); },
       pan: function (x, y) { if (map.svg) glide(map, map.view.k, x, y); },
       reset: function () { if (map.svg) reset(map); },
@@ -1009,6 +1096,7 @@
   function finish(map, problem) {
     if (map.settled) return;
     map.settled = true;
+    if (map.svg && !problem) wireMotion(map);
     delete window.__toolHasReadySignal;
     document.dispatchEvent(problem
       ? new CustomEvent('tool:failed', { detail: { message: problem } })
