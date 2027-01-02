@@ -39,6 +39,9 @@
 		rewrite /llms-full.txt /info/llms-full.txt
 		rewrite /openapi.json /info/openapi.json
 		rewrite /.well-known/lolly.json /info/well-known-lolly.json
+		rewrite /.well-known/mcp/server-card.json /info/mcp-server-card.json
+		rewrite /.well-known/agent-card.json /info/agent-card.json
+		rewrite /.well-known/agent.json /info/agent-card.json
 		rewrite /robots.txt /robots-lolly-tools.txt
 		@docs_markdown path_regexp docs_markdown ^/info/.*\.md$
 		header @docs_markdown {

@@ -42,6 +42,9 @@
 		rewrite /llms-full.txt /info/llms-full.txt
 		rewrite /openapi.json /info/openapi.json
 		rewrite /.well-known/lolly.json /info/well-known-lolly.json
+		rewrite /.well-known/mcp/server-card.json /info/mcp-server-card.json
+		rewrite /.well-known/agent-card.json /info/agent-card.json
+		rewrite /.well-known/agent.json /info/agent-card.json
 		{{- if eq .Values.public.host "lolly.tools" }}
 		@mcp_registry_auth path /.well-known/mcp-registry-auth
 		handle @mcp_registry_auth {
