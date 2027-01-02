@@ -112,6 +112,10 @@ var init_tool_schema = __esm({
           type: "string",
           description: "Shown in the tool gallery."
         },
+        startInEditor: {
+          type: "boolean",
+          description: "Open the editor with the tool defaults on a fresh start. A saved starting point, an explicit template request or a managed template policy takes precedence."
+        },
         galleryArt: {
           type: "string",
           enum: [
@@ -60637,7 +60641,7 @@ async function createRuntime(tool, host, initialState = {}, opts = {}) {
       const beforeExport = hooks?.beforeExport;
       if (beforeExport) {
         try {
-          await runHook("beforeExport", () => beforeExport({ model: modelForHooks(model2), lang: hookLang, canvasSize, node: renderedNode, format, opts: opts2, host }));
+          await runHook("beforeExport", () => beforeExport({ model: modelForHooks(model2), extras: { ...extras }, lang: hookLang, canvasSize, node: renderedNode, format, opts: opts2, host }));
         } catch (error2) {
           throw new ExportHookError(error2);
         }

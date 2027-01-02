@@ -18,7 +18,7 @@ import { isCatalogResourceURL, verifiedResourceURL } from '../catalog/tool-bytes
 import { decodeInstanceImage } from '../lib/instance-image.ts';
 import { subscribePerfUi } from '../feature-flags.ts';
 import { t, tRaw } from '../i18n.ts';
-import { icon } from '../lib/icons.ts';
+import { iconNode } from '../lib/icon-node.ts';
 import {
   canAutoPlayMotion,
   canExplicitPlayMotion,
@@ -213,11 +213,11 @@ function motionSourceOf(card: HTMLElement):
 
 function labelAction(el: HTMLElement, glyph: 'play' | 'pause' | 'rotateCw' | 'arrowRight', label: string): void {
   el.title = label;
-  el.innerHTML = icon(glyph, { size: 17 });
+  const symbol = iconNode(glyph, el.ownerDocument, { size: 17 });
   const name = el.ownerDocument.createElement('span');
   name.className = 'visually-hidden';
   name.textContent = label;
-  el.append(name);
+  el.replaceChildren(...(symbol ? [symbol, name] : [name]));
 }
 
 function mediaHostOf(card: HTMLElement): HTMLElement {
