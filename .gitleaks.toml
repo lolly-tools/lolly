@@ -109,3 +109,12 @@ targetRules = ["generic-api-key"]
 paths = ['''^api/mcp/\[\.\.\.path\]\.js$''']
 regexTarget = "secret"
 regexes = ['''^desc\d*\.keyColumn$''']
+
+[[allowlists]]
+description = "IndexNow's mocked verification and rejection tests use the same dummy key"
+condition = "AND"
+targetRules = ["generic-api-key"]
+paths = ['''^tests/submit-indexnow\.test\.ts$''']
+commits = ["313c93a0f9851fabecd30ce03d384f5d9d917ce3"]
+regexTarget = "secret"
+regexes = ['''^abcd1234efgh5678$''']
