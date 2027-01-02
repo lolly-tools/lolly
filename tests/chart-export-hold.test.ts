@@ -132,3 +132,34 @@ test('a chart animated by a frame column still exports its SMIL flipbook as an a
   assert.equal((svg.match(/<animate\b/g) ?? []).length, 60, 'every frame of the flipbook keeps its animation');
   assert.equal((svg.match(/<rect\b/g) ?? []).length, 313, 'and its drawing');
 });
+
+test('blank values stay absent while real zeros and accounting losses keep their labels', async () => {
+  for (const chartType of ['bar', 'bar-horizontal', 'line', 'area']) {
+    const { stage } = await mount({
+      chartType, data: 'Region;Actual;Plan\nNorth;1.250,50;300,00\nWest;(95,75);150,00\nSouth;;400,00\nEast;0,00;10,00',
+      delimiter: 'semicolon', numberFormat: 'decimal2', showValues: true, showPoints: true, stackMode: 'grouped',
+    }, async () => new Blob());
+    const labels = Array.from(stage.querySelectorAll('text[data-canvas-input="showValues"]'), el => el.textContent?.replace('−', '-'));
+    assert.deepEqual(labels.sort(), ['1,250.50', '300.00', '-95.75', '150.00', '400.00', '0.00', '10.00'].sort(), chartType);
+  }
+});
+
+test('grouped bar labels share space at auto size and respect explicit sizing', async () => {
+  const data = ['Region;Actual;Plan', ...Array.from({ length: 8 }, (_, i) => 'R' + i + ';1250,50;1300,00')].join('\n');
+  for (const valueSize of [0, 23]) {
+    const { stage } = await mount({
+      chartType: 'bar', data, delimiter: 'semicolon', numberFormat: 'decimal2', showValues: true,
+      width: 1200, height: 675, labelSize: 22, valueSize, stackMode: 'grouped',
+    }, async () => new Blob());
+    const labels = Array.from(stage.querySelectorAll('text[data-canvas-input="showValues"]'));
+    assert.equal(labels.length, 16);
+    const size = Number(labels[0]!.getAttribute('font-size'));
+    assert.ok(labels.every(el => Number(el.getAttribute('font-size')) === size));
+    if (valueSize) assert.equal(size, valueSize);
+    else {
+      assert.ok(size >= 12 && size < 22);
+      const x = labels.map(el => Number(el.getAttribute('x')));
+      for (let i = 1; i < x.length; i++) assert.ok(x[i]! - x[i - 1]! > size * 0.54 * 8);
+    }
+  }
+});

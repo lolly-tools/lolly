@@ -119,7 +119,7 @@
    }
   },
   "chart": {
-   "version": "1.33.0",
+   "version": "1.33.1",
    "light": {
     "templateId": "brand-bars",
     "file": "/catalog/previews/covers/chart.light.svg"

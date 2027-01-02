@@ -714,7 +714,7 @@
       if (!annotEnabled) return sel;
       if (sel && key != null) sel.attr('data-annot', String(key));
       var a = annotations[key]; if (!a || (!a.i && !a.t)) return sel;
-      var lsz = clamp(cfg.labelSize, 9, 30), w = measureText(String(text), lsz, 600);
+      var lsz = +sel.attr('font-size') || clamp(cfg.labelSize, 9, 30), w = measureText(String(text), lsz, cfg.valueWeight || 600);
       var endX = (anchor === 'end') ? x : (anchor === 'middle') ? x + w / 2 : x + w;
       drawAnnotInline(root, endX + 8, baselineY, a, clamp(cfg.labelSize, 12, 24), ink);
       return sel;
@@ -1354,7 +1354,7 @@
   }
   function regress(xs, ys, type) {
     var X = [], Y = [], i;
-    for (i = 0; i < xs.length; i++) if (isFinite(xs[i]) && isFinite(ys[i])) { X.push(+xs[i]); Y.push(+ys[i]); }
+    for (i = 0; i < xs.length; i++) if (Number.isFinite(xs[i]) && Number.isFinite(ys[i])) { X.push(+xs[i]); Y.push(+ys[i]); }
     if (X.length < 2) return null;
     var predict;
     if (type === 'linear') {
@@ -1386,7 +1386,7 @@
       var pts = [], win = Math.max(2, Math.round(xdata.length / 6));
       for (var i = 0; i < xdata.length; i++) {
         var lo = Math.max(0, i - (win >> 1)), hi = Math.min(xdata.length - 1, lo + win - 1), s = 0, m = 0;
-        for (var j = lo; j <= hi; j++) if (isFinite(ydata[j])) { s += +ydata[j]; m++; }
+        for (var j = lo; j <= hi; j++) if (Number.isFinite(ydata[j])) { s += +ydata[j]; m++; }
         if (!m || !isFinite(xdata[i])) continue;
         var pxm = xScale(xdata[i]), pym = yScale(s / m); if (isFinite(pxm) && isFinite(pym)) pts.push([pxm, pym]);
       }
@@ -1416,7 +1416,7 @@
     if (!errs || !errs.length) return;
     var g = api.root.append('g').attr('class', 'errbars'), cap = 4;
     for (var i = 0; i < values.length; i++) {
-      var e = errs[i], v = values[i]; if (e == null || !isFinite(e) || e <= 0 || !isFinite(v)) continue;
+      var e = errs[i], v = values[i]; if (e == null || !isFinite(e) || e <= 0 || !Number.isFinite(v)) continue;
       var c = centers[i]; if (!isFinite(c)) continue;
       var p1 = scale(v - e), p2 = scale(v + e); if (!isFinite(p1) || !isFinite(p2)) continue;
       var whisk = function (x1, y1, x2, y2) { g.append('line').attr('x1', x1).attr('y1', y1).attr('x2', x2).attr('y2', y2).attr('stroke', col).attr('stroke-width', 1.5).attr('opacity', 0.85); };
@@ -1573,6 +1573,22 @@
     return over > 0 ? { x: plot.x, y: plot.y, w: Math.max(20, plot.w - over), h: plot.h } : plot;
   }
 
+  // Reserve one slot per series only when the default labels would collide.
+  // Keep one font size across the chart and respect explicit type sizes.
+  function groupedLabelFit(api, band, inner, series) {
+    var cfg = api.cfg;
+    if (!cfg.showValues || cfg.valueSize > 0 || series.length < 2 || cfg.animExtent) return null;
+    var size = clamp(cfg.labelSize, 9, 30), widest = 0;
+    series.forEach(function (s) {
+      s.values.forEach(function (v) {
+        if (Number.isFinite(v)) widest = Math.max(widest, measureText(api.fmt(v), size, cfg.valueWeight || 600));
+      });
+    });
+    if (!widest || widest + 5 <= inner.step()) return null;
+    var slot = band.step() / series.length;
+    return { slot: slot, size: Math.min(size, Math.max(12, Math.floor((slot - 5) * size / widest))) };
+  }
+
   function layoutGroupedBars(api, plot, horizontal, cats, series, dom, colorFor, rx, stroke) {
     var d3 = api.d3, cfg = api.cfg;
     if (horizontal) plot = fitOutsideValueLabels(api, plot, series, dom);
@@ -1582,16 +1598,17 @@
     drawValueAxis(api, plot, val, horizontal ? 'x' : 'y');
     drawCategoryAxis(api, plot, band, horizontal);
     var base = baselinePx(val, cfg.yScaleType);
+    var fit = horizontal ? null : groupedLabelFit(api, band, inner, series);
     var g = api.root.append('g');
     cats.forEach(function (c, ci) {
       series.forEach(function (s, si) {
-        var raw = s.values[ci], v = +raw;
+        var raw = s.values[ci], v = typeof raw === 'number' ? raw : NaN;
+        // The table stores a missing amount as null. Coercing it would print zero.
+        if (raw == null || raw === '' || !isFinite(v)) return;
         /* While animating, drop a bar (and its label) for a category a frame has no
            data for - absent (null) or ~empty - so blanks don't clutter as '0 0 0 0'.
            Gated on animExtent so a static chart's genuine zeros are unaffected. */
-        if (cfg.animExtent) { var eps = Math.max(1e-9, (cfg.animExtent[1] - cfg.animExtent[0]) * 0.002); if (raw == null || !isFinite(v) || Math.abs(v) < eps) return; }
-        /* Missing/blank cells arrive as null or ''; never let +null coerce them to a plotted 0. */
-        if (raw == null || raw === '' || !isFinite(v)) return;
+        if (cfg.animExtent) { var eps = Math.max(1e-9, (cfg.animExtent[1] - cfg.animExtent[0]) * 0.002); if (Math.abs(v) < eps) return; }
         var pv = val(v); if (!isFinite(pv)) return;               // log(≤0) etc.
         var texIdx = api.barByCat ? ci : si;
         var col = api.override(c, legible(colorFor(si, ci), api.guardBg));
@@ -1609,7 +1626,10 @@
           var y0 = Math.min(base, pv), y1 = Math.max(base, pv), hh = Math.max(0, y1 - y0);
           api.markShadow(api.tagMark(cfg.bar3d ? bar3d(g, x, y0, w, hh, col, barDepth(cfg, w)) : rect(g, x, y0, w, hh, col, Math.min(rx, w/2), stroke), c), col);
           api.overlayRect(g, x, y0, w, hh, cfg.bar3d ? 0 : Math.min(rx, w/2), texIdx, col);
-          if (cfg.showValues) valueLabel(api, x + w/2, y0 - 6 - cfg.valueOffset - (cfg.bar3d ? barDepth(cfg, w) * 0.52 : 0), api.fmt(v), 'middle', api.ink, 0.75, akey);
+          if (cfg.showValues) {
+            var labelX = fit ? band(c) + band.bandwidth()/2 + (si - (series.length - 1)/2) * fit.slot : x + w/2;
+            valueLabel(api, labelX, y0 - 6 - cfg.valueOffset - (cfg.bar3d ? barDepth(cfg, w) * 0.52 : 0), api.fmt(v), 'middle', api.ink, 0.75, akey, fit && fit.size);
+          }
         }
       });
     });
@@ -1726,8 +1746,8 @@
       if (cfg.animExtent && !pct) { maxT = cfg.animExtent[1]; minB = cfg.animExtent[0]; }   // fixed axis while animating
       dom = [pct ? 0 : Math.min(0, minB), pct ? 1 : (cfg.yMax > 0 ? cfg.yMax : maxT)];
     } else {
-      var maxV = d3.max(series, function (s){ return d3.max(s.values, function (v){ return isFinite(v) ? +v : -Infinity; }); }) || 1;
-      var minV = d3.min(series, function (s){ return d3.min(s.values, function (v){ return isFinite(v) ? +v : Infinity; }); });
+      var maxV = d3.max(series, function (s){ return d3.max(s.values); }) || 1;
+      var minV = d3.min(series, function (s){ return d3.min(s.values); });
       minV = isFinite(minV) ? minV : 0;
       if (cfg.animExtent) { maxV = cfg.animExtent[1]; minV = cfg.animExtent[0]; }   // fixed axis while animating
       dom = [cfg.yZero ? Math.min(0, minV) : minV, cfg.yMax > 0 ? cfg.yMax : maxV];
@@ -1773,7 +1793,7 @@
         var pts = s.values.map(function (v, i){ return { c: cats[i], v: v, xp: pos[i] }; });
         /* Also require a finite scaled y so a non-positive value under a log scale
            becomes a bridged GAP rather than an invalid (NaN) path coordinate. */
-        var defined = function (d){ return isFinite(d.v) && isFinite(y(d.v)) && isFinite(d.xp); };
+        var defined = function (d){ return Number.isFinite(d.v) && isFinite(y(d.v)) && isFinite(d.xp); };
         if (isArea) {
           var area = d3.area().defined(defined).x(function (d){ return d.xp; }).y0(y(dom[0] < 0 ? 0 : dom[0])).y1(function (d){ return y(d.v); }).curve(curve);
           g.append('path').attr('d', area(pts)).attr('fill', col).attr('fill-opacity', clamp(fo, 0.08, 1)).attr('stroke', 'none');
@@ -1782,7 +1802,7 @@
         api.markShadow(g.append('path').attr('d', line(pts)).attr('fill', 'none').attr('stroke', col)
           .attr('stroke-width', cfg.lineWidth).attr('stroke-linejoin', 'round').attr('stroke-linecap', 'round'), col);
         if (cfg.showPoints) pts.forEach(function (d) {
-          if (!isFinite(d.v) || !isFinite(y(d.v)) || !isFinite(d.xp)) return;
+          if (!defined(d)) return;
           g.append('circle').attr('cx', d.xp).attr('cy', y(d.v)).attr('r', clamp(cfg.pointSize/2, 2, 20))
             .attr('fill', col).attr('stroke', api.guardBg).attr('stroke-width', 1.5);
           if (cfg.showValues) valueLabel(api, d.xp, y(d.v) - clamp(cfg.pointSize/2,2,20) - 6 - cfg.valueOffset, api.fmt(d.v), 'middle', api.ink, 0.8, series.length > 1 ? d.c + ' · ' + s.name : d.c);
@@ -2874,12 +2894,12 @@
     if (stroke && stroke.w > 0) r.attr('stroke', stroke.s).attr('stroke-width', stroke.w);
     return r;
   }
-  function valueLabel(api, x, y, text, anchor, fill, opacity, annotKey) {
+  function valueLabel(api, x, y, text, anchor, fill, opacity, annotKey, fittedSize) {
     var cfg = api.cfg;
     /* Data-label styling: own size (0 = auto, follows the label text size), weight and
        colour (blank = the auto-contrast fill the caller computed). Distance from the mark
        is applied at the call sites (it's directional). */
-    var sz = cfg.valueSize > 0 ? clamp(cfg.valueSize, 6, 80) : clamp(cfg.labelSize, 9, 30);
+    var sz = fittedSize || (cfg.valueSize > 0 ? clamp(cfg.valueSize, 6, 80) : clamp(cfg.labelSize, 9, 30));
     var col = isHex(cfg.valueColor) ? cfg.valueColor : fill;
     var sel = api.root.append('text').attr('x', x).attr('y', y).attr('text-anchor', anchor || 'middle').attr('data-canvas-input', 'showValues')
       .attr('font-size', sz).attr('font-weight', cfg.valueWeight || 600).attr('fill', col).attr('opacity', opacity == null ? 1 : opacity).text(text);
