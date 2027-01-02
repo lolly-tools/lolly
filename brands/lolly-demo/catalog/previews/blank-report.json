@@ -210,6 +210,46 @@
       "sparse": false
     },
     {
+      "file": "card-deck.svg",
+      "bytes": 141463,
+      "sha": "0fc514ec4f1f6b1e",
+      "stddev": 42.942,
+      "inkRatio": 0.31229,
+      "ground": "black",
+      "grounds": {
+        "white": {
+          "stddev": 42.934,
+          "inkRatio": 0.30538
+        },
+        "black": {
+          "stddev": 42.942,
+          "inkRatio": 0.31229
+        }
+      },
+      "blank": false,
+      "sparse": false
+    },
+    {
+      "file": "card.svg",
+      "bytes": 63654,
+      "sha": "5898f10d1787e346",
+      "stddev": 69.671,
+      "inkRatio": 0.49332,
+      "ground": "white",
+      "grounds": {
+        "white": {
+          "stddev": 69.671,
+          "inkRatio": 0.49332
+        },
+        "black": {
+          "stddev": 69.671,
+          "inkRatio": 0.49332
+        }
+      },
+      "blank": false,
+      "sparse": false
+    },
+    {
       "file": "certificate.svg",
       "bytes": 7508,
       "sha": "f1d695e16ec56691",
@@ -330,6 +370,26 @@
       "sparse": false
     },
     {
+      "file": "deck-builder.webp",
+      "bytes": 9608,
+      "sha": "6bdcecbc2afcc596",
+      "stddev": 107.664,
+      "inkRatio": 0.29655,
+      "ground": "white",
+      "grounds": {
+        "white": {
+          "stddev": 107.664,
+          "inkRatio": 0.29655
+        },
+        "black": {
+          "stddev": 107.664,
+          "inkRatio": 0.29655
+        }
+      },
+      "blank": false,
+      "sparse": false
+    },
+    {
       "file": "deck-studio.svg",
       "bytes": 16758,
       "sha": "af3fdee460a01c83",
@@ -410,6 +470,26 @@
       "sparse": false
     },
     {
+      "file": "dynamic-layout.svg",
+      "bytes": 30201,
+      "sha": "e602f041a28eb6ee",
+      "stddev": 102.046,
+      "inkRatio": 0.45772,
+      "ground": "white",
+      "grounds": {
+        "white": {
+          "stddev": 102.046,
+          "inkRatio": 0.45772
+        },
+        "black": {
+          "stddev": 102.165,
+          "inkRatio": 0.45126
+        }
+      },
+      "blank": false,
+      "sparse": false
+    },
+    {
       "file": "email.svg",
       "bytes": 5736,
       "sha": "76291b8bb55c28bd",
@@ -424,6 +504,26 @@
         "black": {
           "stddev": 23.286,
           "inkRatio": 0.06758
+        }
+      },
+      "blank": false,
+      "sparse": false
+    },
+    {
+      "file": "event-name-badge.svg",
+      "bytes": 15398,
+      "sha": "2ed654d010f26887",
+      "stddev": 77.921,
+      "inkRatio": 0.2394,
+      "ground": "white",
+      "grounds": {
+        "white": {
+          "stddev": 77.921,
+          "inkRatio": 0.2394
+        },
+        "black": {
+          "stddev": 77.781,
+          "inkRatio": 0.2394
         }
       },
       "blank": false,
@@ -604,6 +704,26 @@
         "black": {
           "stddev": 86.879,
           "inkRatio": 0.36506
+        }
+      },
+      "blank": false,
+      "sparse": false
+    },
+    {
+      "file": "logo-motion.svg",
+      "bytes": 2840,
+      "sha": "ee6aaa1e8a80d5d7",
+      "stddev": 116.277,
+      "inkRatio": 0.34128,
+      "ground": "white",
+      "grounds": {
+        "white": {
+          "stddev": 116.277,
+          "inkRatio": 0.34128
+        },
+        "black": {
+          "stddev": 116.277,
+          "inkRatio": 0.34128
         }
       },
       "blank": false,

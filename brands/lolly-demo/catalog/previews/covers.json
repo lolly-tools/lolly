@@ -436,6 +436,17 @@
     "templateId": "brand-starter",
     "file": "/catalog/previews/covers/work-avatar.dark.webp"
    }
+  },
+  "timezone": {
+   "version": "1.3.2",
+   "light": {
+    "templateId": "brand-starter",
+    "file": "/catalog/previews/covers/timezone.light.svg"
+   },
+   "dark": {
+    "templateId": "brand-starter",
+    "file": "/catalog/previews/covers/timezone.dark.svg"
+   }
   }
  }
 }

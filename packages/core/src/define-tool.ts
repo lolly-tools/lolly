@@ -94,6 +94,8 @@ export interface ExportHookContext {
    * caller that never set the canvas size).
    */
   canvasSize?: CanvasSize;
+  /** Computed template values supplied to beforeExport, including worker results. */
+  extras?: Readonly<Record<string, unknown>>;
   /** The render target (a DOM node in shells that have one). */
   node: unknown;
   format: string;

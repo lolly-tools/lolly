@@ -210,6 +210,46 @@
       "sparse": false
     },
     {
+      "file": "card-deck.svg",
+      "bytes": 141868,
+      "sha": "84df9244fe40cff7",
+      "stddev": 38.556,
+      "inkRatio": 0.25961,
+      "ground": "black",
+      "grounds": {
+        "white": {
+          "stddev": 38.541,
+          "inkRatio": 0.25236
+        },
+        "black": {
+          "stddev": 38.556,
+          "inkRatio": 0.25961
+        }
+      },
+      "blank": false,
+      "sparse": false
+    },
+    {
+      "file": "card.svg",
+      "bytes": 91896,
+      "sha": "52d3eb278eb0eb97",
+      "stddev": 106.906,
+      "inkRatio": 0.44091,
+      "ground": "white",
+      "grounds": {
+        "white": {
+          "stddev": 106.906,
+          "inkRatio": 0.44091
+        },
+        "black": {
+          "stddev": 107.063,
+          "inkRatio": 0.43654
+        }
+      },
+      "blank": false,
+      "sparse": false
+    },
+    {
       "file": "certificate.svg",
       "bytes": 19226,
       "sha": "a5a4298f9e4d0c84",
@@ -431,6 +471,26 @@
       "sparse": false
     },
     {
+      "file": "dynamic-layout.svg",
+      "bytes": 67107,
+      "sha": "22c6e35bb4f98919",
+      "stddev": 44.3,
+      "inkRatio": 0.0924,
+      "ground": "white",
+      "grounds": {
+        "white": {
+          "stddev": 44.3,
+          "inkRatio": 0.0924
+        },
+        "black": {
+          "stddev": 44.313,
+          "inkRatio": 0.08538
+        }
+      },
+      "blank": false,
+      "sparse": false
+    },
+    {
       "file": "email.svg",
       "bytes": 5728,
       "sha": "fa9abacb9b7a06ee",
@@ -445,6 +505,26 @@
         "black": {
           "stddev": 20.457,
           "inkRatio": 0.0645
+        }
+      },
+      "blank": false,
+      "sparse": false
+    },
+    {
+      "file": "event-name-badge.svg",
+      "bytes": 22176,
+      "sha": "41460e545897d52a",
+      "stddev": 103.088,
+      "inkRatio": 0.43177,
+      "ground": "black",
+      "grounds": {
+        "white": {
+          "stddev": 103.279,
+          "inkRatio": 0.4235
+        },
+        "black": {
+          "stddev": 103.088,
+          "inkRatio": 0.43177
         }
       },
       "blank": false,
@@ -611,6 +691,26 @@
       "sparse": false
     },
     {
+      "file": "logo-motion.svg",
+      "bytes": 12462,
+      "sha": "09ee6c47272d0c82",
+      "stddev": 91.405,
+      "inkRatio": 0.31947,
+      "ground": "white",
+      "grounds": {
+        "white": {
+          "stddev": 91.405,
+          "inkRatio": 0.31947
+        },
+        "black": {
+          "stddev": 91.405,
+          "inkRatio": 0.31947
+        }
+      },
+      "blank": false,
+      "sparse": false
+    },
+    {
       "file": "logo-wall.svg",
       "bytes": 32264,
       "sha": "7457842ab371ed9b",
@@ -766,6 +866,26 @@
         "black": {
           "stddev": 102.305,
           "inkRatio": 0.28767
+        }
+      },
+      "blank": false,
+      "sparse": false
+    },
+    {
+      "file": "quote-card.svg",
+      "bytes": 100361,
+      "sha": "a8a4c9a59e99e541",
+      "stddev": 37.16,
+      "inkRatio": 0.47762,
+      "ground": "white",
+      "grounds": {
+        "white": {
+          "stddev": 37.16,
+          "inkRatio": 0.47762
+        },
+        "black": {
+          "stddev": 37.16,
+          "inkRatio": 0.47762
         }
       },
       "blank": false,

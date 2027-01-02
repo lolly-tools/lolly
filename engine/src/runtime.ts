@@ -319,7 +319,7 @@ type OnInputHook = (ctx: HookContext & { id: string; value: InputValue }) => unk
 type OnFrameHook = (ctx: HookContext & { frame: MediaFrame }) => unknown;
 type OnLevelHook = (ctx: HookContext & { level: AudioLevel }) => unknown;
 type ExportLifecycleHook =
-  (ctx: { lang?: string; canvasSize?: CanvasSize; model: InputModelItem[]; node: unknown; format: string; opts: RuntimeExportOpts; host: HostV1 }) => unknown;
+  (ctx: { lang?: string; canvasSize?: CanvasSize; extras?: Readonly<Record<string, unknown>>; model: InputModelItem[]; node: unknown; format: string; opts: RuntimeExportOpts; host: HostV1 }) => unknown;
 type ExportFileHook = (ctx: HookContext & { opts: Record<string, unknown> }) => unknown;
 type ExportStillHook = ExportLifecycleHook; // same ctx as beforeExport; returns ExportStillResult | null
 
@@ -2529,7 +2529,10 @@ export async function createRuntime(
         // raise user-facing preconditions (e.g. url-shot's "enter a URL"), and
         // exporting an unstaged canvas silently would be worse than failing.
         try {
-          await runHook('beforeExport', () => beforeExport({ model: modelForHooks(model), lang: hookLang, canvasSize, node: renderedNode, format, opts, host }));
+          // Interactive hooks can run in a worker. Give the export hook the
+          // computed values that actually reached this render, including the
+          // nested data used by sibling text templates, across that boundary.
+          await runHook('beforeExport', () => beforeExport({ model: modelForHooks(model), extras: { ...extras }, lang: hookLang, canvasSize, node: renderedNode, format, opts, host }));
         } catch (error) {
           throw new ExportHookError(error);
         }

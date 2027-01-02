@@ -966,6 +966,8 @@ const RASTER_PREVIEW_CHANGES: Record<string, { drop: Record<string, string>; add
       'prompt-card.webp': "Lolly Demo ships no generated illustration, so this pack's prompt card is plain text and stays SVG.",
     },
     add: {
+      'deck-builder.webp':
+        'Deck exports slides, documents and movies. Its gallery frame is a 9,608 B WebP from the slide renderer, which has no standalone SVG export.',
       '3d-studio.webp':
         'The studio is a WebGL scene: lights, shadows and depth of field are rendered by three.js into a <canvas> and read back as pixels, the frame the shared 3d-studio.svg entry describes, encoded as WebP (19,872 B).',
     },
