@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: MPL-2.0
+# Weekly, cookie-free discoverability health check for lolly.tools and sibling domains.
+# Verifies redirects, rel="canonical", JSON-LD @graph types, sitemap hreflang pairs,
+# and optional aggregate Search Console / Bing Webmaster query totals.
+name: Discovery health
+
+on:
+  schedule:
+    - cron: '0 7 * * 1'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            deploy
+            scripts
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '^26.15.1'
+          package-manager-cache: false
+      - name: Check discovery routes on lolly.tools
+        run: node scripts/check-discovery-routes.ts https://lolly.tools
+      - name: Check domain routing table, canonical, JSON-LD and hreflang
+        run: node scripts/check-domains.ts
+      - name: Optional aggregate search health report
+        env:
+          GSC_ACCESS_TOKEN: ${{ secrets.GSC_ACCESS_TOKEN }}
+          BING_WEBMASTER_API_KEY: ${{ secrets.BING_WEBMASTER_API_KEY }}
+        run: node scripts/check-search-health.ts

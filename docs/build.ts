@@ -3020,6 +3020,14 @@ ${coversScript()}`;
 // register descriptions stay English (the register says so, and the formats
 // dialog already renders them English-only).
 
+const PUBLIC_ENTITY_SAME_AS = [
+  'https://github.com/lolly-tools',
+  REPO_URL,
+  'https://apps.apple.com/app/id6836763603',
+  'https://registry.modelcontextprotocol.io/v0/servers?search=io.github.lolly-tools/lolly',
+  'https://glama.ai/mcp/connectors/io.github.lolly-tools/lolly',
+];
+
 /** Shared Schema.org Organization block disambiguating Lolly Tools across its official properties. */
 function organizationLd(): Record<string, unknown> {
   return {
@@ -3028,7 +3036,7 @@ function organizationLd(): Record<string, unknown> {
     name: 'Lolly Tools',
     url: publicPageUrl('en', 'index'),
     logo: `${SITE_URL}/icons/icon-512.png`,
-    sameAs: ['https://github.com/lolly-tools'],
+    sameAs: PUBLIC_ENTITY_SAME_AS,
   };
 }
 
@@ -3051,7 +3059,7 @@ function sideDoorJsonLd(opts: { name: string; description: string; appDescriptio
     '@id': `${SITE_URL}/#software`,
     name: 'Lolly',
     alternateName: 'Lolly Tools',
-    sameAs: [REPO_URL],
+    sameAs: PUBLIC_ENTITY_SAME_AS.slice(1),
     isRelatedTo: workApplicationLd(),
     applicationCategory: 'DesignApplication',
     operatingSystem: 'Web, Windows, macOS, Linux, iOS, Android',
@@ -3073,6 +3081,14 @@ function sideDoorJsonLd(opts: { name: string; description: string; appDescriptio
   const data = {
     '@context': 'https://schema.org',
     '@graph': [organizationLd(), app, {
+      '@type': 'SoftwareSourceCode',
+      '@id': `${SITE_URL}/#source`,
+      name: 'Lolly',
+      codeRepository: REPO_URL,
+      license: CODE_LICENSE_URL,
+      programmingLanguage: 'TypeScript',
+      targetProduct: { '@id': app['@id'] },
+    }, {
       '@type': 'WebPage', url: opts.url, name: opts.name, description: opts.description,
       ...(opts.images?.length ? { primaryImageOfPage: opts.images[0] } : {}),
       about: { '@id': app['@id'] },
@@ -8011,7 +8027,35 @@ async function build() {
       return `  <url>\n    <loc>${esc(url)}</loc>\n${date ? `    <lastmod>${date}</lastmod>\n` : ''}${art}${alternates}\n  </url>`;
     }).join('\n');
   }).join('\n');
-  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n  <url><loc>${SITE_URL}/</loc></url>\n${urlEntries}\n</urlset>\n`;
+  // Public web-app views and listed /t/<id> tool utility pages from the public
+  // lolly-demo catalog (never private brand packs such as brands/suse).
+  const appEntries: string[] = [];
+  if (PREVIEW_URL === SITE_URL && !process.env.LOLLY_INFO_LOCALES) {
+    for (const viewPath of ['/tools', '/utilities', '/brand']) {
+      appEntries.push(`  <url><loc>${SITE_URL}${viewPath}</loc></url>`);
+    }
+    const demoCatalog = resolve(repoRoot, 'brands/lolly-demo/catalog');
+    const publicIndex = resolve(demoCatalog, 'tools/index.json');
+    if (existsSync(publicIndex)) {
+      const parsed = JSON.parse(readFileSync(publicIndex, 'utf-8')) as {
+        tools?: Array<{ id?: string; listed?: boolean; added?: string }>;
+      };
+      const today = new Date().toISOString().slice(0, 10);
+      for (const tool of parsed.tools ?? []) {
+        if (!tool.id || tool.listed === false || !/^[a-z0-9-]+$/.test(tool.id)) continue;
+        const ogExists = existsSync(resolve(demoCatalog, 'og', `${tool.id}.png`));
+        const lastmod = tool.added && /^\d{4}-\d{2}-\d{2}$/.test(tool.added) && tool.added <= today
+          ? `\n    <lastmod>${tool.added}</lastmod>`
+          : '';
+        const imgTag = ogExists
+          ? `\n    <image:image><image:loc>${SITE_URL}/catalog/og/${tool.id}.png</image:loc></image:image>`
+          : '';
+        appEntries.push(`  <url>\n    <loc>${SITE_URL}/t/${tool.id}</loc>${lastmod}${imgTag}\n  </url>`);
+      }
+    }
+  }
+  const extraBlock = appEntries.length ? `\n${appEntries.join('\n')}` : '';
+  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n  <url><loc>${SITE_URL}/</loc></url>\n${urlEntries}${extraBlock}\n</urlset>\n`;
   writeFileSync(resolve(outDir, 'sitemap.xml'), sitemap, 'utf-8');
   console.log(`✓  /info/sitemap.xml (${sitemap.match(/<loc>/g)?.length} canonical URLs)`);
 
