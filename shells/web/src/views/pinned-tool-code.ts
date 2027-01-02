@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
+import type { HookInitMsg, HookWorkerOut } from '../bridge/hook-worker.worker.ts';
+
 /** A gallery pin may be the first and only visit before going offline. Wait
  *  for the same lazy modules as opening the tool, without mounting a canvas. */
 export async function warmPinnedTool(layout?: string, isolated = false): Promise<void> {
@@ -22,6 +24,11 @@ export async function warmPinnedTool(layout?: string, isolated = false): Promise
     import('../lib/instance.ts'),
     import('../lib/send-targets-builtin.ts').then(m => m.ensureBuiltinSendTargets()),
     import('../bridge/identity.ts'),
+    // The first edit writes a recovery draft and later a checkpoint. Wait
+    // for both writers and their feedback before promising an offline pin.
+    import('../bridge/revision-recovery-write.ts'),
+    import('../bridge/revision-commit.ts'),
+    import('../lib/undo-toast.ts'),
     import('../bridge/asset-checksum.ts'),
     import('../bridge/page-fallback-fonts.ts'),
     import('../bridge/geometry-host.ts').then(m => m.loadDefaultWebGeometryHost()),
@@ -75,11 +82,33 @@ async function cacheBootCode(): Promise<void> {
   }));
 }
 
-/** Ask the controlling service worker to cache the same compiled worker URL
- *  that a new isolated tool will request. No tool code runs during a pin. */
-async function cacheHookWorker(): Promise<void> {
+// The worker build has its own geometry imports. Fetching the entry script
+// alone misses those chunks. Initialise once with no tool source or host APIs.
+let workerReady: Promise<void> | undefined;
+function cacheHookWorker(): Promise<void> {
+  workerReady ??= warmWorker().catch(error => { workerReady = undefined; throw error; });
+  return workerReady;
+}
+
+async function warmWorker(): Promise<void> {
   const { default: url } = await import('../bridge/hook-worker.worker.ts?worker&url');
-  const response = await fetch(url);
-  if (!response.ok) throw new Error('Could not save the tool worker');
-  await response.arrayBuffer();
+  const worker = new Worker(url, { type: 'module', name: 'wasm-portable:default' });
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const fail = () => reject(new Error('Could not save the tool worker'));
+      timer = setTimeout(fail, 15_000);
+      worker.onerror = fail;
+      worker.onmessage = ({ data }: MessageEvent<HookWorkerOut>) => {
+        if (data.t === 'init-done') data.compileError ? fail() : resolve();
+      };
+      worker.postMessage({
+        t: 'init', runId: 1, hooksSource: '', tokenDoc: null, tokenExcluded: [],
+        hostShape: {}, seeds: {}, shell: 'web', capabilities: [],
+      } satisfies HookInitMsg);
+    });
+  } finally {
+    clearTimeout(timer);
+    worker.terminate();
+  }
 }
