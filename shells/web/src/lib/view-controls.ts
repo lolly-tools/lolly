@@ -20,6 +20,8 @@ export interface ViewVerbs {
   /** Move the view by a share of its own size: (0.25, 0) looks a quarter further right. */
   pan(x: number, y: number): void;
   reset(): void;
+  /** Replay a moving view at the saved framing. */
+  playMotion?(): void;
   /** Go to a place, in degrees rounded to `PLACE_DECIMALS`. */
   goTo?(latitude: number, longitude: number): void;
 }
@@ -85,6 +87,10 @@ export function showViewControls(kit: StageKitPort, verbs: ViewVerbs, opts: View
           showViewControls(kit, verbs, opts);
         },
       }],
+    },
+    {
+      id: 'motion', label: t('Motion'), hidden: !verbs.playMotion, icons: true,
+      items: [{ id: 'view-play', icon: 'play', label: t('Play'), onPress: press(() => verbs.playMotion?.()) }],
     },
     {
       id: 'zoom', label: t('Zoom'), collapse: 2,

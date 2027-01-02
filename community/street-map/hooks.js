@@ -140,17 +140,34 @@ async function resolveBrandToken(ref) {
 }
 
 async function deriveBrandPalette(theme) {
-  if (theme !== 'blueprint' && theme !== 'poster') return null;
+  if (theme !== 'colourway' && theme !== 'blueprint' && theme !== 'poster') return null;
   const primary = await resolveBrandToken('{color.semantic.primary}');
   const secondary = await resolveBrandToken('{color.semantic.secondary}');
   const surface = await resolveBrandToken('{color.semantic.surface}');
   const text = await resolveBrandToken('{color.semantic.text}');
-  if (!primary && !secondary && !surface && !text) return null;
+  if (!primary && !secondary && !surface && !text && theme !== 'colourway') return null;
 
   const p = primary || '#335577';
   const s = secondary || p;
   const surf = surface && relLum(surface) > 0.6 ? surface : '#f4f1ea';
   const ink = text && relLum(text) < 0.25 ? text : '#111827';
+
+  if (theme === 'colourway') {
+    const ground = surface || surf;
+    const dark = '#000000', light = '#ffffff';
+    const paper = mixHex(ground, p, 0.08);
+    const type = ensureContrast(text || ink, paper, 7, dark, light);
+    const road = ensureContrast(mixHex(type, p, 0.24), paper, 7, dark, light);
+    const sea = ensureContrast(mixHex(paper, p, 0.72), paper, 2.1, dark, light);
+    const park = mixHex(paper, s, 0.36);
+    const accent = ensureContrast(s, paper, 3.5, dark, light);
+    return {
+      bg: paper, road, water: sea, waterLine: ensureContrast(sea, paper, 3, dark, light),
+      green: park, building: mixHex(paper, road, 0.2), rail: mixHex(road, paper, 0.28),
+      route: accent, ink: type, muted: ensureContrast(mixHex(type, paper, 0.2), ground, 4.5, dark, light),
+      rule: mixHex(type, paper, 0.4), mat: ground, band: road, bandInk: paper, grid: '',
+    };
+  }
 
   if (theme === 'blueprint') {
     const bpBase = '#0b1e33';
@@ -332,14 +349,21 @@ function atLeast(min, value, fallback) {
 
 async function compute(inputs) {
   const theme = THEMES.includes(text(inputs.theme)) ? text(inputs.theme) : 'light';
+  const linked = on(inputs.useColourway, false);
+  const motion = ['glide', 'layers'].includes(inputs.motion) ? inputs.motion : 'still';
+  const landOnly = inputs.mapStyle === 'land';
+  const cutWater = landOnly || inputs.mapStyle === 'cutout';
   const frame = FRAMES.includes(text(inputs.frame)) ? text(inputs.frame) : 'bleed';
   const view = text(inputs.view);
-  const route = gpxFor(typeof inputs.route === 'string' ? inputs.route : '');
+  const route = gpxFor(!landOnly && typeof inputs.route === 'string' ? inputs.route : '');
   const cfg = {
     city: text(inputs.city),
     theme,
-    frame,
-    brand: await deriveBrandPalette(theme),
+    frame: landOnly ? 'bleed' : frame,
+    landOnly,
+    cutWater,
+    brand: await deriveBrandPalette(linked ? 'colourway' : theme),
+    motion,
     view,
     heading: text(inputs.heading),
     subheading: text(inputs.subheading),
@@ -350,19 +374,19 @@ async function compute(inputs) {
     minorWeight: atLeast(0.1, inputs.minorRoadWeight, 1),
     majorWeight: atLeast(0.1, inputs.majorRoadWeight, 1),
     waterWeight: atLeast(0.1, inputs.waterWeight, 1),
-    showWater: on(inputs.showWater, true),
-    showBuildings: on(inputs.showBuildings, false),
-    showParks: on(inputs.showParks, false),
-    showRail: on(inputs.showRail, false),
+    showWater: !cutWater && on(inputs.showWater, true),
+    showBuildings: !landOnly && on(inputs.showBuildings, false),
+    showParks: !landOnly && on(inputs.showParks, false),
+    showRail: !landOnly && on(inputs.showRail, false),
     showCredit: on(inputs.showCredit, true),
-    roadColor: text(inputs.roadColor),
-    waterColor: text(inputs.waterColor),
-    buildingColor: text(inputs.buildingColor),
-    parkColor: text(inputs.parkColor),
-    railColor: text(inputs.railColor),
-    background: text(inputs.background),
-    transparentBg: on(inputs.transparentBg, false),
-    routeColor: text(inputs.routeColor),
+    roadColor: linked ? '' : text(inputs.roadColor),
+    waterColor: linked ? '' : text(inputs.waterColor),
+    buildingColor: linked ? '' : text(inputs.buildingColor),
+    parkColor: linked ? '' : text(inputs.parkColor),
+    railColor: linked ? '' : text(inputs.railColor),
+    background: linked ? '' : text(inputs.background),
+    transparentBg: !cutWater && on(inputs.transparentBg, false),
+    routeColor: linked ? '' : text(inputs.routeColor),
     routeWidth: atLeast(0.2, inputs.routeWidth, 3),
     routeLines: route.lines,
     routeDots: route.dots,
@@ -374,6 +398,7 @@ async function compute(inputs) {
   return {
     theme,
     frame,
+    hasMotion: motion !== 'still',
     // Route report - plain extras, so the template can show them as text.
     routeWarning: routeWarning(route),
     routePoints: route.points,

@@ -76,6 +76,9 @@ importers:
       '@webgpu/types':
         specifier: 0.1.74
         version: 0.1.74
+      clipper2-ts:
+        specifier: 3.0.1
+        version: 3.0.1
       d3-geo:
         specifier: ^3.1.2
         version: 3.1.2
@@ -1846,6 +1849,10 @@ packages:
   cli-truncate@6.2.1:
     resolution: {integrity: sha512-9XyA3V3uYEqGN+KxWsa5fFnE6ONab9+nkyhUzJNRDMxZc13FHooOQYoJ41U/g2rlQoeHoOEGgk2qh0VRKR99TA==}
     engines: {node: '>=22'}
+
+  clipper2-ts@3.0.1:
+    resolution: {integrity: sha512-rNtb8/Qa9UXYM2PYaVrWSvpdwyVC30b0/cDjHv5/TbXtV/gf9L7NAuPELjMjqRgtfTErJGqYCZS1m95qyPh5ew==}
+    engines: {node: '>=14.0.0'}
 
   code-excerpt@4.0.0:
     resolution: {integrity: sha512-xxodCmBen3iy2i0WtAK8FlFNrRzjUqjRsMfho58xT/wvZU1YTM3fCnRjcy1gJPMepaRlgm/0e6w8SpWHpn3/cA==}
@@ -4065,6 +4072,8 @@ snapshots:
       slice-ansi: 10.0.1
       string-width: 8.3.0
       strip-ansi: 7.2.0
+
+  clipper2-ts@3.0.1: {}
 
   code-excerpt@4.0.0:
     dependencies:

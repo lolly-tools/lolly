@@ -29,6 +29,8 @@ defaults.
   Paris, São Paulo, Singapore, Sydney, Tokyo.
 - The **Noosa coast** poster also ships offline, including parks. Keep its
   saved view. Entering Noosa alone opens a closer view that needs other tiles.
+- Choose `mapStyle: "cutout"` for transparent water with streets or
+  `mapStyle: "land"` for one editable land path. Use SVG to keep the vectors.
 - **Network and privacy**: other cities, coordinates, zoomed-out views, or
   enabling `showBuildings`, `showParks`, or `showRail` download tiles from
   `https://tiles.openfreemap.org` (which sees the requested area and IP).
@@ -36,8 +38,11 @@ defaults.
   waits for the `tool:ready` signal.
 - Keep `showCredit: true` so exports carry required OpenStreetMap attribution;
   turn it off only when crediting OpenStreetMap beside the map.
-- `roadColor` and `waterColor` default to design-system tokens; pass `""` to
-  both (and `background: ""`) when you want a theme's native palette.
+- Set `useColourway: true` to recolour all layers from the active design
+  system. Switch off to restore custom colours. To use the theme alone,
+  clear `roadColor`, `waterColor` and `background`.
+- Choose `motion: "glide"` or `"layers"` for a video or animated image.
+  Still exports keep the complete map and the saved framing.
 - `transparentBg: true` overrides `background` and clears the map opening,
   outer mat (`matted`, `poster`, `medallion`), and root background while
   keeping the poster title band, compass, scale bar, and label cards opaque.

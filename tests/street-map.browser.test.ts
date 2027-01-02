@@ -44,7 +44,8 @@ test('a fresh Lolly Demo pin opens the editable coast after an offline reload', 
     await credit(page, /OpenFreeMap © OpenMapTiles © OpenStreetMap contributors/);
     assert.equal(await value(page, 'city'), 'Noosa');
     const colours = await paints(page);
-    assert.ok(colours.includes('#25c2c2') && colours.includes('#ace1ad'));
+    for (const ink of ['#f39dbd', '#da1889', '#ace1ad', '#f9f7ef']) assert.ok(colours.includes(ink), ink);
+    assert.equal(await value(page, 'mapStyle'), 'cutout');
     await page.locator('[data-kit-action="view-zoom-in"]').first().click();
     await page.waitForFunction(() => {
       const canvas = document.getElementById('tool-canvas') as CanvasCommitEl;
@@ -113,6 +114,72 @@ test('Street Map draws bundled cities offline, downloads others once and keeps t
     const colours = await paints(page);
     for (const paint of ['#112233', '#445566', '#aabbcc']) assert.ok(colours.includes(paint));
     assert.deepEqual(service.asked, [], 'the poster with custom colours needs no index or tile download');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    for (const motion of ['glide', 'layers']) {
+      await page.locator(`[role="radio"][data-badge-value="${motion}"]`).click();
+      await page.locator('[data-kit-action="view-play"]').first().waitFor();
+      await page.waitForFunction((mode) => document.querySelector(`[data-badge-value="${mode}"][aria-checked="true"]`) &&
+        !!(document.querySelector('.sm-clock') as HTMLCanvasElement & {
+        __lollyFrameRender?: unknown;
+      })?.__lollyFrameRender, motion);
+      const poses = await page.evaluate(() => {
+        const clock = document.querySelector('.sm-clock') as HTMLCanvasElement & {
+          __lollyFrameRender(t: number, seconds?: number): void;
+          __lollyFrameDriven: boolean;
+        };
+        const plate = document.querySelector('.sm-plate')!;
+        const pose = () => [plate.getAttribute('transform'), ...Array.from(plate.querySelectorAll('path'), p => p.getAttribute('opacity'))];
+        const initial = pose();
+        clock.__lollyFrameDriven = true;
+        clock.__lollyFrameRender(0.32, 6);
+        const middle = pose();
+        clock.__lollyFrameRender(0.6, 6);
+        clock.__lollyFrameRender(0.32, 6);
+        const repeat = pose();
+        clock.__lollyFrameRender(0);
+        clock.__lollyFrameDriven = false;
+        return { initial, middle, repeat, still: pose(), creditMoves: !!plate.querySelector('.sm-credit') };
+      });
+      assert.ok(poses.initial.every(v => v == null), 'reduced motion leaves the poster at rest');
+      assert.notDeepEqual(poses.middle, poses.initial);
+      assert.deepEqual(poses.repeat, poses.middle, 'seeking to the same time restores the same inks and camera');
+      assert.deepEqual(poses.still, poses.initial);
+      assert.equal(poses.creditMoves, false);
+      assert.equal(await value(page, 'view'), view);
+    }
+    assert.deepEqual(service.asked, [], 'motion stays inside the saved coast');
+    const map = page.locator('#tool-canvas .sm-map-wrap svg');
+    for (const style of ['cutout', 'land', 'full']) {
+      await page.locator(`[role="radio"][data-badge-value="${style}"]`).click();
+      await page.waitForFunction(mode => {
+        const g = document.querySelector('#tool-canvas .sm-map-g');
+        if (!g?.querySelector('path')) return false;
+        return mode === 'full' ? !g.querySelector('.sm-land') :
+          !!g.querySelector('.sm-land') && (g.children.length === 1) === (mode === 'land');
+      }, style);
+      if (style === 'land') {
+        assert.equal(await map.locator('path').count(), 1);
+        assert.equal(await map.locator('image, mask, clipPath, rect').count(), 0);
+        await credit(page, /OpenStreetMap contributors/);
+      }
+      if (style === 'full') {
+        assert.deepEqual(await paints(page), colours);
+        continue;
+      }
+      const alpha = await map.evaluate(async svg => {
+        const image = new Image(900, 900);
+        image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg));
+        await image.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 900;
+        const ctx = canvas.getContext('2d')!;
+        ctx.drawImage(image, 0, 0, 900, 900);
+        return [ctx.getImageData(850, 100, 1, 1).data[3], ctx.getImageData(70, 170, 1, 1).data[3]];
+      });
+      assert.deepEqual(alpha, [0, 255], 'open sea is transparent and the land is solid');
+    }
+    assert.deepEqual(service.asked, [], 'style changes reuse the saved coast');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
     service.down = false;
 
     await open(`city=Kyoto&${look}&showBuildings=true&showParks=true&showRail=true`);
@@ -182,7 +249,7 @@ test('Street Map finds a city as it is typed, and saves the framing', { skip, ti
 test('on a phone the map is explored with full size buttons and a finger, and no keyboard opens', { skip, timeout: 180_000 }, async () => {
   const browser = await getBrowser({ graphics: 'auto' });
   const context = await browser.newContext({
-    serviceWorkers: 'block', viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true,
+    serviceWorkers: 'block', viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true,
     geolocation: { latitude: 41.890213, longitude: 12.492231 }, permissions: ['geolocation'],
   });
   try {
@@ -190,6 +257,16 @@ test('on a phone the map is explored with full size buttons and a finger, and no
     const page = await context.newPage(); page.setDefaultTimeout(30_000);
     await page.goto(`${origin}/#/tool/street-map?city=Paris`);
     await credit(page, /^© OpenStreetMap contributors$/);
+    await page.locator('dialog.view-loading[open]').waitFor({ state: 'hidden' });
+    for (const style of ['full', 'cutout', 'land']) {
+      const choice = page.locator(`[role="radio"][data-badge-value="${style}"]`);
+      await choice.waitFor();
+      assert.ok(await choice.evaluate(el => {
+        const box = el.getBoundingClientRect();
+        return box.height >= 44 && el.contains(document.elementFromPoint(box.x + box.width / 2, box.bottom - 3));
+      }), `${style} is reachable above the sheet handle without scrolling`);
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
     const button = (id: string) => page.locator(`[data-kit-action="${id}"]`);
     const view = (start: string) => page.waitForFunction((text) => String((document.getElementById('tool-canvas') as CanvasCommitEl).__lollyModel!().find(input => input.id === 'view')!.value).startsWith(text), start);
     for (const id of ['view-panel', 'view-zoom-out', 'view-zoom-in', 'view-locate', 'view-reset']) {

@@ -6,6 +6,10 @@
     <button class="sm-zoom-btn" id="sm-zr" type="button" aria-label="Reset view">&#8962;</button>
   </div>
   <p class="sm-route-warn" role="status" data-export-hide>{{routeWarning}}</p>
+  {{#if hasMotion}}
+    <canvas class="sm-clock" width="0" height="0" hidden aria-hidden="true"></canvas>
+    <button class="sm-play" type="button" data-export-hide hidden>Play motion</button>
+  {{/if}}
 </div>
 
 <script>
@@ -29,16 +33,20 @@
      /tools/street-map/lib/starters/nuremberg.bin.gz /tools/street-map/lib/starters/paris.bin.gz
      /tools/street-map/lib/starters/saopaulo.bin.gz /tools/street-map/lib/starters/singapore.bin.gz
      /tools/street-map/lib/starters/sydney.bin.gz /tools/street-map/lib/starters/tokyo.bin.gz */
-  var src = '/tools/street-map/lib/map.js';
-  if (window.__smMap) { window.__smMap.mount(root, cfg); return; }
+  if (window.__smMap && (!cfg.cutWater || window.LollyMapCutout)) { window.__smMap.mount(root, cfg); return; }
   window.__toolHasReadySignal = true;
-  window.__smLoading = window.__smLoading || new Promise(function (resolve, reject) {
-    var s = document.createElement('script');
-    s.src = src; s.onload = resolve;
-    s.onerror = function () { window.__smLoading = null; reject(new Error('Failed: ' + src)); };
-    document.head.appendChild(s);
-  });
-  window.__smLoading.then(function () { if (document.contains(root)) window.__smMap.mount(root, cfg); }, function (e) {
+  function load(key, src) {
+    return window[key] = window[key] || new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = src; s.onload = resolve;
+      s.onerror = function () { window[key] = null; reject(new Error('Failed: ' + src)); };
+      document.head.appendChild(s);
+    });
+  }
+  var scripts = [load('__smLoading', '/tools/street-map/lib/map.js')];
+  if (cfg.cutWater) scripts.push(load('__smCutoutLoading', '/tools/street-map/lib/cutout.min.js'));
+  Promise.all(scripts).then(function () { if (document.contains(root)) window.__smMap.mount(root, cfg); }, function (e) {
+    if (!document.contains(root)) return;
     console.error('[street-map] load error:', e);
     var message = document.createElement('div');
     message.className = 'sm-msg';

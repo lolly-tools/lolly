@@ -54,6 +54,23 @@
   touch-action: none;
 }
 .sm-map-wrap svg:active { cursor: grabbing; }
+.sm-play {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  transform: scale(var(--sm-ui, 1));
+  transform-origin: bottom left;
+  padding: 0 14px;
+  min-height: 40px;
+  font: 600 13px var(--font-brand, sans-serif);
+  color: var(--sm-ink);
+  background: var(--sm-paper, white);
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.sm-play::before { content: '▶'; margin-right: 7px; }
+.sm-shell-controls .sm-play { display: none; }
 
 /* Zoom controls - hidden in exports, revealed on hover over the map. */
 .sm-zoom-controls {

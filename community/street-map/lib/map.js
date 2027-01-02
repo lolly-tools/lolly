@@ -595,18 +595,147 @@
     return closed ? d + 'Z' : d;
   }
 
+  /* Use the same hundredths of a pixel as linePath. Subtract the combined
+     water from the page once. Nonzero winding keeps islands and joins the
+     overlapping margins of neighbouring tiles without cutting seams. */
+  function cutLand(frame, rings) {
+    var clip = window.LollyMapCutout;
+    function combine(subject, mask, op) {
+      var cutter = new clip.Clipper64(), result = [];
+      cutter.preserveCollinear = false;
+      cutter.addSubject(subject);
+      cutter.addClip(mask);
+      if (!cutter.execute(op, clip.FillRule.NonZero, result)) throw new Error('Could not cut the coastline.');
+      return result;
+    }
+    var x = Math.round(frame.ox * 100), y = Math.round(frame.oy * 100);
+    var right = Math.round((frame.ox + frame.W) * 100), bottom = Math.round((frame.oy + frame.H) * 100);
+    var page = [[{ x: x, y: y }, { x: right, y: y }, { x: right, y: bottom }, { x: x, y: bottom }]];
+    var land = combine(page, rings[WATER] || [], clip.ClipType.Difference);
+    function path(polygons) {
+      return polygons.map(function (ring) {
+        return ring.map(function (p, i) { return (i ? 'L' : 'M') + p.x / 100 + ',' + p.y / 100; }).join('') + 'Z';
+      }).join('');
+    }
+    var fills = { land: path(land) };
+    [GREEN, BUILDING].forEach(function (kind) {
+      if (rings[kind] && land.length) fills[kind] = path(combine(rings[kind], land, clip.ClipType.Intersection));
+    });
+    return fills;
+  }
+
   /** One path per kind, holding only the shapes near the canvas. */
-  function pathsFor(sources, frame, view) {
-    var box = viewBox(frame, view, frame.W * 0.12), paths = [];
+  function pathsFor(sources, frame, view, cfg) {
+    var box = viewBox(frame, view, frame.W * 0.12), paths = [], rings = [];
     sources.forEach(function (source) {
       source.shapes.forEach(function (s) {
         var b = s.box, dx = source.shift || 0;
         if (b[2] + dx < box[0] || b[0] + dx > box[2] || b[3] < box[1] || b[1] > box[3]) return;
         var closed = s.kind === WATER || s.kind === BUILDING || s.kind === GREEN;
+        if (cfg.landOnly && s.kind !== WATER) return;
+        if ((s.kind === GREEN && !cfg.showParks) || (s.kind === BUILDING && !cfg.showBuildings)) return;
+        if (s.kind === WATERWAY && !cfg.showWater) return;
+        if (cfg.cutWater && closed) {
+          var polygons = rings[s.kind] || (rings[s.kind] = []);
+          s.lines.forEach(function (line) {
+            var points = [];
+            for (var j = 0; j < line.length; j += 2) {
+              var p = project(frame, view, line[j] + dx, line[j + 1]);
+              points.push({ x: Math.round((p[0] + frame.ox) * 100), y: Math.round((p[1] + frame.oy) * 100) });
+            }
+            polygons.push(points);
+          });
+          return;
+        }
         for (var i = 0; i < s.lines.length; i++) (paths[s.kind] = paths[s.kind] || []).push(linePath(frame, view, s.lines[i], dx, closed));
       });
     });
-    return paths.map(function (list) { return list.join(''); });
+    var result = paths.map(function (list) { return list.join(''); });
+    if (cfg.cutWater) Object.assign(result, cutLand(frame, rings));
+    return result;
+  }
+
+  /* Move one group of vectors inside the existing opening. The scale follows
+     the camera, while the title, attribution and saved centre stay put. */
+  function pose(map, t) {
+    var f = map.frame, plate = map.plate;
+    if (!plate) return;
+    if (map.cfg.motion === 'glide') {
+      var phase = 2 * Math.PI * t, progress = 0.5 - 0.5 * Math.cos(phase);
+      if (!progress) {
+        plate.removeAttribute('transform');
+        drawScale(map);
+        return;
+      }
+      /* Stay inside the saved bounds so every frame uses the same tiles. */
+      var zoom = 1 + 0.32 * progress;
+      var dx = (1 - zoom) * f.W * (0.52 + 0.24 * Math.sin(phase));
+      var dy = (1 - zoom) * f.H * (0.46 - 0.23 * Math.cos(phase));
+      plate.setAttribute('transform', 'translate(' + (dx + f.ox * (1 - zoom)) + ',' + (dy + f.oy * (1 - zoom)) + ') scale(' + zoom + ')');
+      drawScale(map, { k: map.view.k * zoom, x: map.view.x * zoom + dx, y: map.view.y * zoom + dy });
+    } else {
+      /* Print the inks in order. Hold the finished piece, then lift the
+         plates in reverse for a loop. Each ink keeps its original path. */
+      var layers = map.g.children, step = Math.min(t / 0.64, (1 - t) / 0.18);
+      for (var i = 0; i < layers.length; i++) {
+        var layer = layers[i], start = 0.62 * Math.min(i, 10) / Math.max(1, Math.min(layers.length - 1, 10));
+        var p = Math.max(0, Math.min(1, (step - start) / 0.38));
+        if (p === 1) layer.removeAttribute('opacity');
+        else layer.setAttribute('opacity', String(0.18 + 0.82 * p * p * (3 - 2 * p)));
+      }
+    }
+  }
+
+  function reducedMotion() {
+    return (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) ||
+      document.documentElement.getAttribute('data-a11y-motion') === 'reduce';
+  }
+
+  function wireMotion(map) {
+    var clock = map.root.querySelector('.sm-clock'), button = map.root.querySelector('.sm-play');
+    var changed = map.store.__smMotion !== map.cfg.motion;
+    map.store.__smMotion = map.cfg.motion;
+    if (!clock || !button) return;
+    var rest = map.cfg.motion === 'glide' ? 0 : 0.75, tick, release;
+    function stop() {
+      cancelAnimationFrame(tick);
+      clearTimeout(release);
+      pose(map, rest);
+      button.hidden = false;
+    }
+    function preview() {
+      if (clock.__lollyFrameDriven || !map.alive()) return;
+      cancelAnimationFrame(tick);
+      clearTimeout(release);
+      button.hidden = true;
+      var start = performance.now();
+      tick = requestAnimationFrame(function frame(now) {
+        if (!map.alive() || clock.__lollyFrameDriven) return;
+        var t = Math.max(0, (now - start) / 6000);
+        if (t >= (map.cfg.motion === 'glide' ? 1 : rest)) { stop(); return; }
+        pose(map, t);
+        tick = requestAnimationFrame(frame);
+      });
+    }
+    map.stopMotion = stop;
+    map.playMotion = preview;
+    button.style.setProperty('--sm-paper', map.pal.solid);
+    button.style.color = map.pal.ink;
+    button.hidden = false;
+    button.onclick = preview;
+    clock.__lollyFrameRender = function (t, clipSec) {
+      if (!map.alive()) return;
+      cancelAnimationFrame(tick);
+      clearTimeout(release);
+      pose(map, clipSec > 0 ? Math.max(0, Math.min(t, 1)) : rest);
+      release = setTimeout(function check() {
+        if (!map.alive()) return;
+        if (clock.__lollyFrameDriven) release = setTimeout(check, 200);
+        else stop();
+      }, 200);
+    };
+    clock.__lollyFrameRender.stillPose = true;
+    if (changed && map.root.closest('#tool-canvas, #tool-content') && !reducedMotion()) preview();
   }
 
   function draw(map) {
@@ -614,10 +743,37 @@
     var svg = el('svg', { viewBox: '0 0 ' + frame.canvasW + ' ' + frame.canvasH, preserveAspectRatio: 'xMidYMid meet' });
     var framed = cfg.frame !== 'bleed', inside = svg;
     /* First, so every export format carries the background. */
-    el('rect', { x: 0, y: 0, width: frame.canvasW, height: frame.canvasH, fill: framed ? pal.mat : pal.bg }, svg);
+    if (!cfg.cutWater) el('rect', { x: 0, y: 0, width: frame.canvasW, height: frame.canvasH, fill: framed ? pal.mat : pal.bg }, svg);
+    else if (framed) {
+      var r = frame.W / 2, x = frame.ox, y = frame.oy;
+      var hole = cfg.frame === 'medallion'
+        ? 'M' + x + ',' + (y + r) + 'a' + r + ',' + r + ' 0 1 0 ' + frame.W + ',0a' + r + ',' + r + ' 0 1 0 ' + (-frame.W) + ',0Z'
+        : 'M' + x + ',' + y + 'h' + frame.W + 'v' + frame.H + 'H' + x + 'Z';
+      el('path', { d: 'M0,0H' + frame.canvasW + 'V' + frame.canvasH + 'H0Z' + hole, 'fill-rule': 'evenodd', fill: pal.mat }, svg);
+    }
     if (framed) inside = opening(svg, cfg, pal, frame);
-    if (pal.grid) grid(inside, pal, frame);
-    var g = el('g', { class: 'sm-map-g' }, inside), paths = pathsFor(map.sources, frame, view);
+    if (pal.grid && !cfg.cutWater) grid(inside, pal, frame);
+    map.plate = cfg.motion && cfg.motion !== 'still' ? el('g', { class: 'sm-plate' }, inside) : null;
+    var paths;
+    try {
+      paths = pathsFor(map.sources, frame, view, cfg);
+    } catch (e) {
+      if (!cfg.cutWater) throw e;
+      console.error('[street-map] cutout:', e);
+      var problem = 'Could not cut the coastline. Try a different zoom or choose Full map.';
+      status(map, problem, true);
+      finish(map, problem);
+      return;
+    }
+    var g = el('g', { class: 'sm-map-g' }, map.plate || inside);
+    if (paths.land) {
+      el('path', { class: 'sm-land', d: paths.land, fill: pal.solid, 'fill-rule': 'nonzero' }, g);
+      if (pal.grid && !cfg.landOnly) {
+        var id = 'sm-grid-' + (++openings);
+        el('path', { d: paths.land }, el('clipPath', { id: id }, el('defs', {}, svg)));
+        grid(el('g', { 'clip-path': 'url(#' + id + ')' }, g), pal, frame);
+      }
+    }
 
     function fill(kind, colour) { if (paths[kind]) el('path', { d: paths[kind], fill: colour, stroke: 'none', 'fill-rule': 'nonzero' }, g); }
     function stroke(d, colour, width, extra) {
@@ -651,8 +807,9 @@
       dot(lastLine[lastLine.length - 1], cfg.routeWidth * 1.7, pal.solid, pal.route);
     }
 
-    drawSurround(map, svg);
-    if (cfg.showCredit && map.sources.length) credit(svg, frame, framed ? { ink: pal.muted, edge: pal.mat } : { ink: pal.road, edge: pal.solid }, map.fromTiles ? CREDIT_TILES : CREDIT_OSM);
+    if (!cfg.landOnly) drawSurround(map, svg);
+    var creditColours = cfg.cutWater ? { ink: pal.ink, edge: pal.mat } : framed ? { ink: pal.muted, edge: pal.mat } : { ink: pal.road, edge: pal.solid };
+    if (cfg.showCredit && map.sources.length) credit(svg, frame, creditColours, map.fromTiles ? CREDIT_TILES : CREDIT_OSM);
     if (map.svg) map.svg.replaceWith(svg); else { map.el.textContent = ''; map.el.appendChild(svg); }
     map.svg = svg; map.g = g;
     map.drawn = { k: view.k, x: view.x, y: view.y };
@@ -681,7 +838,7 @@
     if (cfg.frame === 'medallion') el('circle', { cx: frame.ox + frame.W / 2, cy: frame.oy + frame.H / 2, r: frame.W / 2 }, clip);
     else el('rect', box, clip);
     var g = el('g', { class: 'sm-frame-clip', 'clip-path': 'url(#' + id + ')' }, svg);
-    el('rect', Object.assign({ fill: cfg.transparentBg ? 'transparent' : (pal.bg === 'transparent' ? pal.solid : pal.bg) }, box), g);
+    if (!cfg.cutWater) el('rect', Object.assign({ fill: cfg.transparentBg ? 'transparent' : (pal.bg === 'transparent' ? pal.solid : pal.bg) }, box), g);
     return g;
   }
 
@@ -776,8 +933,8 @@
   }
 
   /** The scale bar, true at the middle of the view. It follows a gesture as it happens. */
-  function drawScale(map) {
-    var g = map.scaleBar, pal = map.pal, frame = map.frame, view = map.view;
+  function drawScale(map, camera) {
+    var g = map.scaleBar, pal = map.pal, frame = map.frame, view = camera || map.view;
     if (!g) return;
     var box = viewBox(frame, view, 0), tilt = Math.PI * (1 - (box[1] + box[3]));
     var bar = niceScale(EQUATOR_M / Math.cosh(tilt) / (frame.size * view.k)), w = Math.round(bar.px);
@@ -794,6 +951,7 @@
   /* ── Pan and zoom ───────────────────────────────────────────────────────────── */
 
   function setView(map, next) {
+    if (map.stopMotion) map.stopMotion();
     var k = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, next.k));
     map.view = { k: k, x: next.x, y: next.y };
     map.store.__smView = map.view;
@@ -846,6 +1004,7 @@
     });
     svg.addEventListener('pointerdown', function (e) {
       if (e.button || fingers.size > 1) return;
+      if (map.stopMotion) map.stopMotion();
       e.stopPropagation();
       cancelAnimationFrame(map.glide);
       if (!fingers.size) map.dragged = false;
@@ -897,7 +1056,7 @@
     cancelAnimationFrame(map.glide);
     var from = map.view, W = map.frame.W, H = map.frame.H, t0 = 0;
     k = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, k));
-    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { at(1); return; }
+    if (reducedMotion()) { at(1); return; }
     function at(p) {
       var zoom = from.k * Math.pow(k / from.k, p), r = zoom / from.k;
       setView(map, { k: zoom, x: W / 2 - (W / 2 - from.x) * r - dx * W * p, y: H / 2 - (H / 2 - from.y) * r - dy * H * p });
@@ -918,6 +1077,7 @@
   function wireButtons(map) {
     var canvas = map.root.closest('[data-lolly-canvas]'), offer = canvas && canvas.__lollyViewControls;
     map.root.classList.toggle('sm-shell-controls', !!offer && offer({
+      playMotion: map.root.querySelector('.sm-clock') ? function () { if (map.playMotion) map.playMotion(); } : undefined,
       zoom: function (factor) { if (map.svg) glide(map, map.view.k * factor, 0, 0); },
       pan: function (x, y) { if (map.svg) glide(map, map.view.k, x, y); },
       reset: function () { if (map.svg) reset(map); },
@@ -1009,6 +1169,7 @@
   function finish(map, problem) {
     if (map.settled) return;
     map.settled = true;
+    if (map.svg && !problem) wireMotion(map);
     delete window.__toolHasReadySignal;
     document.dispatchEvent(problem
       ? new CustomEvent('tool:failed', { detail: { message: problem } })
@@ -1152,6 +1313,7 @@
     } else {
       root.style.removeProperty('--sm-bg');
     }
+    if (cfg.cutWater) root.style.setProperty('--sm-bg', 'transparent');
     if (cfg.roadColor) pal.road = cfg.roadColor;
     if (cfg.waterColor) pal.water = pal.waterLine = cfg.waterColor;
     if (cfg.background) pal.bg = cfg.background;
@@ -1180,7 +1342,7 @@
     mount: mount,
     /* The parts with an answer to check, for tests/street-map.test.ts. */
     parts: {
-      REGIONS: REGIONS, regionTiles: regionTiles,
+      REGIONS: REGIONS, regionTiles: regionTiles, cutLand: cutLand,
       STARTERS: STARTERS, PALETTES: PALETTES, parsePlaces: parsePlaces, matchPlaces: matchPlaces, suggestPlaces: suggestPlaces,
       parseCoordinates: parseCoordinates, decodePack: decodePack, decodeTile: decodeTile, toWorld: toWorld, frameFor: frameFor,
       project: project, tilesFor: tilesFor, starterCovers: starterCovers, encodeView: encodeView, decodeView: decodeView, fitRoute: fitRoute,

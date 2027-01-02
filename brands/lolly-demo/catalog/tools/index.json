@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "generatedAt": "2027-01-01T23:43:13.962Z",
+  "generatedAt": "2027-01-02T03:00:49.626Z",
   "tools": [
     {
       "id": "3d-studio",
@@ -10486,7 +10486,7 @@
       "id": "street-map",
       "name": "Street Map",
       "description": "Clean vector maps of any city, from a few streets to a whole region. Viewed areas stay saved for offline use.",
-      "version": "0.8.1",
+      "version": "0.9.0",
       "status": "official",
       "category": "designer",
       "tags": [
@@ -10512,7 +10512,12 @@
         "webp",
         "avif",
         "tiff",
-        "eps"
+        "eps",
+        "mp4",
+        "webm",
+        "gif",
+        "apng",
+        "webp-anim"
       ],
       "width": 900,
       "height": 900,

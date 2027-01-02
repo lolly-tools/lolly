@@ -733,6 +733,16 @@ const MANIFEST: {
       where: 'web',
     },
     {
+      name: 'clipper2-ts',
+      version: '3.0.1',
+      spdx: 'BSL-1.0',
+      copyright: 'Copyright Angus Johnson 2010-2025',
+      files: 'tools/street-map/lib/cutout.min.js',
+      text: 'Copyright Angus Johnson 2010-2025\n\n' + readFileSync(join(ROOT, 'node_modules/clipper2-ts/LICENSE'), 'utf8').trim(),
+      note: 'Street Map loads polygon operations for Cut water and Land only. Rebuild with scripts/build-map-cutout.ts.',
+      where: 'web',
+    },
+    {
       name: 'd3-geo and d3-array (Timezone bundles)',
       version: 'd3-geo 3.1.1, d3-array 3.2.4',
       spdx: 'ISC',

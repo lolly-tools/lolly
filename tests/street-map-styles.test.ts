@@ -93,8 +93,8 @@ function cfgOf(rt: { getHydratedString(s: string): unknown }): Record<string, an
   return JSON.parse(decodeURIComponent(String(rt.getHydratedString('{{_cfg}}'))));
 }
 
-test('version 0.8.1 keeps the progressive disclosure hints', { skip: SKIP }, () => {
-  assert.equal(tool.manifest.version, '0.8.1');
+test('version 0.9.0 keeps the progressive disclosure hints', { skip: SKIP }, () => {
+  assert.equal(tool.manifest.version, '0.9.0');
   const render = tool.manifest.render as {
     sectionIcons?: Record<string, string>;
     denseSections?: string[];
@@ -235,6 +235,82 @@ test('blueprint and poster derive contrast-checked palettes from brand tokens', 
   // Themes with colours of their own take none from the brand.
   const lt = await mount({ theme: 'light' }, hostTokens);
   assert.equal(cfgOf(lt).brand, null);
+});
+
+test('a colourway repaints the whole map and preserves the custom inks for the return trip', { skip: SKIP }, async () => {
+  const raw = { background: '#efe4ce', roadColor: '#123456', parkColor: '#95bd77', waterColor: '#e33986', view: '2,0,0' };
+  for (const [surface, primary, secondary, text] of [
+    ['#ffffff', '#da1889', '#818e44', '#09141a'],
+    ['#09141a', '#25c2c2', '#d8b890', '#ffffff'],
+    ['#787878', '#787878', '#787878', '#787878'],
+  ]) {
+    const tokens: Record<string, string | undefined> = { primary, secondary, surface, text };
+    const rt = await mount({ ...raw, useColourway: true }, {
+      tokens: { resolve: async (ref: string) => tokens[ref.replace(/^\{color\.semantic\.|\}$/g, '')] },
+    });
+    const cfg = cfgOf(rt);
+    assert.equal(cfg.view, raw.view);
+    assert.equal(cfg.brand.mat, surface);
+    assert.ok(contrast(cfg.brand.road, cfg.brand.bg) >= 4.5);
+    assert.ok(contrast(cfg.brand.water, cfg.brand.bg) >= 2);
+    assert.equal(cfg.waterColor, '');
+    await rt.setInput('useColourway', false);
+    for (const [name, original] of Object.entries(raw)) assert.equal(cfgOf(rt)[name], original);
+  }
+});
+
+test('motion is opt-in and only moving maps offer video', { skip: SKIP }, async () => {
+  const still = await mount({});
+  assert.equal(cfgOf(still).motion, 'still');
+  assert.doesNotMatch(still.getHydrated(), /sm-clock/);
+  const choices = inputById('motion').options as Array<{value: string; formats?: string[]}>;
+  assert.ok(!choices.find(o => o.value === 'still')?.formats?.includes('mp4'));
+  for (const motion of ['glide', 'layers']) {
+    const rt = await mount({ motion });
+    assert.equal(cfgOf(rt).motion, motion);
+    assert.match(rt.getHydrated(), /sm-clock/);
+    assert.ok(tool.manifest.render.formats.includes('mp4'));
+  }
+});
+
+test('cutting water and isolating land do not erase the original map settings', { skip: SKIP }, async () => {
+  const original = { frame: 'poster', showParks: true, showBuildings: true, showRail: true,
+    showWater: true, transparentBg: true, view: '2,0,0', waterColor: '#123456' };
+  const rt = await mount(original);
+  assert.equal(cfgOf(rt).cutWater, false);
+  await rt.setInput('mapStyle', 'cutout');
+  const cut = cfgOf(rt);
+  assert.ok(cut.cutWater && !cut.landOnly && cut.showParks && cut.showBuildings);
+  assert.equal(cut.showWater, false);
+  assert.equal(cut.transparentBg, false);
+  assert.equal(cut.frame, 'poster');
+  await rt.setInput('mapStyle', 'land');
+  const land = cfgOf(rt);
+  assert.ok(land.cutWater && land.landOnly && land.showCredit);
+  assert.equal(land.frame, 'bleed');
+  assert.ok(!land.showParks && !land.showBuildings && !land.showRail);
+  await rt.setInput('mapStyle', 'full');
+  for (const [name, v] of Object.entries(original)) assert.equal(cfgOf(rt)[name], v);
+});
+
+test('a coastline joins overlapping tiles, keeps islands and trims the park and building paths', { skip: SKIP }, () => {
+  const window = vm.runInNewContext(readFileSync(join(TOOL_DIR, 'lib/cutout.min.js'), 'utf8') + '\n({ LollyMapCutout })');
+  vm.runInNewContext(MAP_JS, { window });
+  const { cutLand } = window.__smMap.parts;
+  const page = { ox: 0, oy: 0, W: 10, H: 10 };
+  const box = (x: number, y: number, w: number, h: number) =>
+    [{ x, y }, { x: x + w, y }, { x: x + w, y: y + h }, { x, y: y + h }];
+  const paths = cutLand(page, {
+    6: [box(500, -100, 650, 650), box(500, 450, 650, 650), box(600, 100, 100, 100).reverse()],
+    10: [box(200, 20, 700, 380)],
+    9: [box(600, 300, 100, 50)],
+  });
+  const corners = (path: string) => path.match(/[\d.]+,[\d.]+/g)?.sort();
+  assert.deepEqual(corners(paths.land), ['0,0', '0,10', '5,0', '5,10', '6,1', '6,2', '7,1', '7,2']);
+  assert.deepEqual(corners(paths[10]), ['2,0.2', '2,4', '5,0.2', '5,4', '6,1', '6,2', '7,1', '7,2']);
+  assert.equal(paths[9], '');
+  assert.equal(cutLand(page, { 6: [box(0, 0, 1000, 1000)] }).land, '');
+  assert.deepEqual(corners(cutLand(page, {}).land), ['0,0', '0,10', '10,0', '10,10']);
 });
 
 test('formatCoords and niceScale helpers compute deterministic output', { skip: SKIP }, () => {
@@ -403,11 +479,11 @@ test('transparentBg forwards through hooks and clears root, mat, and opening fil
   bpOnRes.dom.window.close();
 });
 
-test('every setting sits in a named section, the place first', { skip: SKIP }, () => {
+test('place and style come first, with fine adjustments in named sections', { skip: SKIP }, () => {
   const inputs = tool.manifest.inputs as Array<{ id: string; section?: string }>;
-  assert.deepEqual(inputs.filter((i) => !i.section).map((i) => i.id), []);
-  const sections = [...new Set(inputs.map((i) => i.section))];
-  assert.deepEqual(sections, ['Place', 'Map style', 'Frame & title', 'Roads & water', 'Buildings, parks & railways', 'Route']);
+  assert.deepEqual(inputs.filter((i) => !i.section).map((i) => i.id), ['city', 'mapStyle', 'useColourway', 'motion']);
+  const sections = [...new Set(inputs.map((i) => i.section).filter(Boolean))];
+  assert.deepEqual(sections, ['Map style', 'Frame & title', 'Roads & water', 'Buildings, parks & railways', 'Route']);
   // A section is one run of inputs: a name that came back later would be drawn twice.
   assert.equal(inputs.filter((i, n) => i.section !== inputs[n - 1]?.section).length, sections.length);
   assert.equal(inputs[0]?.id, 'city');
