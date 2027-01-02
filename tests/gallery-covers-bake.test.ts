@@ -58,7 +58,12 @@ for (const [name, profile] of Object.entries(profiles)) {
         assert.ok(art, tool.id + ' ' + theme);
         const file = contentUrlFileExact(art.file, roots);
         assert.ok(file && existsSync(file), art.file);
-        if (art.templateId) {
+        const selected = tool.templates?.filter(
+          (t: { galleryCover?: boolean; galleryTheme?: string }) => t.galleryCover && (!t.galleryTheme || t.galleryTheme === theme),
+        );
+        if (selected?.length) {
+          assert.deepEqual(selected.map((t: { id: string }) => t.id), [art.templateId], tool.id + ' ' + theme);
+        } else if (art.templateId) {
           assert.ok(tool.templates?.some((t: { id: string }) => t.id === art.templateId), tool.id + '/' + art.templateId);
         }
       }

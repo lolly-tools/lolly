@@ -447,6 +447,8 @@ export interface ToolManifest {
   listed?: boolean;
   /** Use an icon when personal media or a capture is needed before a useful output exists. */
   galleryArt?: 'render' | 'icon';
+  /** Open directly on a fresh start while keeping New from template available. */
+  startInEditor?: boolean;
   /** The tool assumes it is the ONLY instance on the page - it parks a mutable handle
    *  on `window` and disposes the previous instance when a new one mounts, and/or holds
    *  a WebGL context (capped ~16/tab), so N live copies can't coexist. Multi-edit renders

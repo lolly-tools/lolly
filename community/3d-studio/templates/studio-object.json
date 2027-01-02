@@ -16,6 +16,5 @@
     "motion": "still",
     "cameraMotion": "still",
     "lightMotion": "still"
-  },
-  "galleryCover": true
+  }
 }

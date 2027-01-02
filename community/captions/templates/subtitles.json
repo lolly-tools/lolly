@@ -2,20 +2,21 @@
   "id": "subtitles",
   "name": "Subtitles",
   "category": "Captions",
-  "description": "Broadcast-style subtitles across the foot of the frame, two lines at most.",
+  "description": "A single line across the foot of the frame.",
   "values": {
     "style": "bar",
     "position": "bottom",
-    "fontSize": 54,
+    "fontSize": 112,
     "color": "{color.semantic.on-primary}",
     "background": "{color.semantic.primary}",
-    "maxLines": 2,
+    "maxLines": 1,
     "showTimecodes": false,
     "burnIn": true,
-    "time": 0,
+    "time": 1,
     "media": {
-      "id": "lolly/demo/sample-landscape"
-    }
+      "id": "lolly/demo/lolly-spin"
+    },
+    "transcript": "1\n00:00:00,000 --> 00:00:02,400\nAround we go.\n\n2\n00:00:02,500 --> 00:00:05,000\nOne more turn."
   },
   "presets": [
     {

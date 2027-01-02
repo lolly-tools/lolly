@@ -21,7 +21,7 @@ function recipe(url: string) {
 }
 
 test('both themes open the demo template behind each mascot cover', async () => {
-  for (const id of ['design', 'work-avatar', 'filter', 'fauna-mascots', 'quote-card', 'record']) {
+  for (const id of ['design', 'work-avatar', 'filter', 'fauna-mascots', 'quote-card', 'record', 'captions', '3d-studio']) {
     const cover = covers[id];
     const template = JSON.parse(await read(`${id}/templates/${cover.light.templateId}.json`));
     assert.equal(template.galleryCover, true);
@@ -96,4 +96,26 @@ test('the quote and tea pages keep their live vector inputs', async () => {
     box.image ? [recipe(box.image.id).animal] : []);
   assert.deepEqual(drawings, ['quoll', 'quoll', 'quoll']);
   assert.equal(recipe(quote.values.headshot.id).animal, 'ibis');
+});
+
+test('the clay ibis fits its frame and Tako can move from Fauna into Captions', async () => {
+  const lead = covers['fauna-mascots'].light.templateId;
+  const ibis = JSON.parse(await read(`fauna-mascots/templates/${lead}.json`)).values;
+  assert.equal(ibis.animal, 'ibis');
+  assert.equal(ibis.medium, 'clay');
+  assert.equal(ibis.framing, 'full');
+  const tako = JSON.parse(await read('fauna-mascots/templates/tako-on-call.json')).values;
+  const subtitles = JSON.parse(await read('captions/templates/subtitles.json')).values;
+  const presenter = recipe(subtitles.media.id);
+  assert.equal(tako.animal, 'tako');
+  assert.equal(tako.motion, 'talk');
+  for (const key of ['animal', 'pose', 'wear', 'motion', 'expression', 'loop']) {
+    assert.equal(presenter[key], tako[key], key);
+  }
+  assert.equal(subtitles.maxLines, 1);
+  for (const theme of ['light', 'dark']) {
+    const file = covers.captions[theme].file.replace(/^\/catalog\//, '');
+    const svg = readFileSync(catalogFile(file, roots), 'utf8');
+    assert.match(svg, /<animateTransform\b/);
+  }
 });

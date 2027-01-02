@@ -4,6 +4,7 @@
   "category": "Landscapes",
   "description": "Low golden sun behind the hoop-pine headland with slide film colour.",
   "thumb": "/tools/3d-studio/thumbs/noosa-golden-shore.webp",
+  "galleryCover": true,
   "values": {
     "source": "scenery",
     "landscape": "noosa",

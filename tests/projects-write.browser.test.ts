@@ -138,6 +138,14 @@ test('Projects creates Write files and Text saves the latest editor contents int
     await shellSettled(page);
     await page.getByText('Tool loaded', { exact: true }).waitFor();
     await page.locator('[data-mode="text"]').click();
+    // Text mounts alongside the hidden template. The gallery must photograph
+    // the editor, or a successful SVG export can contain no artwork at all.
+    const textPreview = await page.evaluate(async () => {
+      const capture = (globalThis as { __lollyCaptureThumb?: (fmt: string) => Promise<string | null> }).__lollyCaptureThumb;
+      return decodeURIComponent(await capture?.('svg') ?? '');
+    });
+    assert.match(textPreview, /^data:image\/svg\+xml,/);
+    assert.match(textPreview, /<path\b/);
     await page.locator('[data-editor] textarea').fill('The final keystrokes stay with this project.');
     await page.locator('[data-save-project]').click();
     await save.waitFor();

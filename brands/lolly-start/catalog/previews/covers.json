@@ -11,11 +11,11 @@
   "3d-studio": {
    "version": "0.18.0",
    "light": {
-    "templateId": "studio-object",
+    "templateId": "noosa-golden-shore",
     "file": "/catalog/previews/covers/3d-studio.light.webp"
    },
    "dark": {
-    "templateId": "studio-object",
+    "templateId": "noosa-golden-shore",
     "file": "/catalog/previews/covers/3d-studio.dark.webp"
    }
   },
@@ -78,11 +78,11 @@
    "version": "1.1.1",
    "light": {
     "templateId": "subtitles",
-    "file": "/catalog/previews/covers/captions.light.webp"
+    "file": "/catalog/previews/covers/captions.light.svg"
    },
    "dark": {
     "templateId": "subtitles",
-    "file": "/catalog/previews/covers/captions.dark.webp"
+    "file": "/catalog/previews/covers/captions.dark.svg"
    }
   },
   "card": {

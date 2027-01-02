@@ -664,6 +664,11 @@ test('keyboard focus never autoplays; explicit Play shows Pause, Replay, and Ope
   assert.equal(pauseBtn.textContent, 'Pause');
   assert.equal(replayBtn.textContent, 'Replay');
   assert.equal(openLink.textContent, 'Open this example');
+  for (const action of [pauseBtn, replayBtn, openLink]) {
+    assert.ok(action.querySelector('svg'));
+    assert.equal(action.title, action.textContent);
+    assert.ok(action.querySelector('.visually-hidden'));
+  }
 
   // Advance playback halfway, then Pause, Replay, and check Escape + focusout.
   clock.step(600);

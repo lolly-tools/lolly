@@ -6,17 +6,13 @@
     "pose": "proud",
     "wear": "cap",
     "expression": "cheeky",
-    "backdropStyle": "tint",
-    "framing": "portrait",
+    "backdropStyle": "transparent",
+    "framing": "full",
     "medium": "clay",
     "light": "soft",
     "orbit": 30,
-    "elevation": 4,
-    "figure": {
-      "scale": 1.09,
-      "x": 0,
-      "y": -7
-    }
+    "elevation": 4
   },
-  "name": "Bin day"
+  "name": "Bin day",
+  "galleryCover": true
 }

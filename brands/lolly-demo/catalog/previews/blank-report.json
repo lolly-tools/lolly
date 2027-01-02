@@ -11,19 +11,19 @@
   "rows": [
     {
       "file": "3d-studio.webp",
-      "bytes": 19872,
-      "sha": "52204abb94d1edb4",
-      "stddev": 62.151,
-      "inkRatio": 0.17183,
+      "bytes": 24642,
+      "sha": "d18c3431cdce7ea1",
+      "stddev": 65.359,
+      "inkRatio": 0.93523,
       "ground": "white",
       "grounds": {
         "white": {
-          "stddev": 62.151,
-          "inkRatio": 0.17183
+          "stddev": 65.359,
+          "inkRatio": 0.93523
         },
         "black": {
-          "stddev": 59.691,
-          "inkRatio": 0.14732
+          "stddev": 65.359,
+          "inkRatio": 0.93523
         }
       },
       "blank": false,
@@ -191,19 +191,19 @@
     },
     {
       "file": "captions.svg",
-      "bytes": 3602,
-      "sha": "8eb3d27805015f32",
-      "stddev": 88.68,
-      "inkRatio": 0.16667,
+      "bytes": 54584,
+      "sha": "187ebee871ae86b4",
+      "stddev": 99.199,
+      "inkRatio": 0.4659,
       "ground": "white",
       "grounds": {
         "white": {
-          "stddev": 88.68,
-          "inkRatio": 0.16667
+          "stddev": 99.199,
+          "inkRatio": 0.4659
         },
         "black": {
-          "stddev": 88.68,
-          "inkRatio": 0.16667
+          "stddev": 99.199,
+          "inkRatio": 0.4659
         }
       },
       "blank": false,
@@ -531,19 +531,19 @@
     },
     {
       "file": "fauna-mascots.svg",
-      "bytes": 30127,
-      "sha": "e30938881aacc1d0",
-      "stddev": 59.235,
-      "inkRatio": 0.42838,
-      "ground": "white",
+      "bytes": 37580,
+      "sha": "e7aa58637a1fd63d",
+      "stddev": 69.907,
+      "inkRatio": 0.18018,
+      "ground": "black",
       "grounds": {
         "white": {
-          "stddev": 59.235,
-          "inkRatio": 0.42838
+          "stddev": 59.27,
+          "inkRatio": 0.13889
         },
         "black": {
-          "stddev": 91.432,
-          "inkRatio": 0.41957
+          "stddev": 69.907,
+          "inkRatio": 0.18018
         }
       },
       "blank": false,
@@ -1092,24 +1092,23 @@
     },
     {
       "file": "text-helper.svg",
-      "bytes": 90,
-      "sha": "18b8c9fb7ac46c94",
-      "stddev": 0,
-      "inkRatio": 0,
-      "ground": "white",
+      "bytes": 108679,
+      "sha": "7e559dbf05f73810",
+      "stddev": 111.088,
+      "inkRatio": 0.44728,
+      "ground": "black",
       "grounds": {
         "white": {
-          "stddev": 0,
-          "inkRatio": 0
+          "stddev": 19.627,
+          "inkRatio": 0.44045
         },
         "black": {
-          "stddev": 0,
-          "inkRatio": 0
+          "stddev": 111.088,
+          "inkRatio": 0.44728
         }
       },
-      "blank": true,
-      "sparse": false,
-      "reason": "flat on every ground: no pixel variation"
+      "blank": false,
+      "sparse": false
     },
     {
       "file": "timezone.svg",

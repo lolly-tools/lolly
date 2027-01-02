@@ -1,0 +1,15 @@
+{
+  "id": "tako-on-call",
+  "name": "Tako on call",
+  "category": "Characters",
+  "values": {
+    "animal": "tako",
+    "medium": "vector",
+    "pose": "phone",
+    "wear": "headphones",
+    "expression": "happy",
+    "backdropStyle": "transparent",
+    "motion": "talk",
+    "loop": 4
+  }
+}

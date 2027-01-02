@@ -283,6 +283,15 @@ test('an empty `?template=` still asks, whatever the "Start with" says', () => {
   assert.ok(gate < startAt, 'the setting is only read once the ask has been ruled out');
 });
 
+test('opening straight into an editor respects a saved start and an explicit chooser request', () => {
+  const branch = ladderBranch();
+  const gate = branch.indexOf("if (templateParam !== '') {");
+  const saved = branch.indexOf('loadTemplateStart(');
+  const direct = branch.indexOf('else if (tview.tool.manifest.startInEditor)');
+  assert.ok(gate >= 0 && gate < saved && saved < direct && direct < branch.indexOf('let hasUserTemplates'));
+  assert.match(branch.slice(direct).split('}')[0]!, /startSeeded = true/);
+});
+
 test('a `?template=` link re-reads Design\'s intent from the template category, as the chooser does', () => {
   // The first intent guess (guardNetworkAndSeed) runs before the template is read, so a
   // Video template opened by link came up in the plain Design layout with its timeline

@@ -11,19 +11,19 @@
   "rows": [
     {
       "file": "3d-studio.svg",
-      "bytes": 85843,
-      "sha": "1813e234e9b87090",
-      "stddev": 51.063,
-      "inkRatio": 0.17094,
+      "bytes": 48295,
+      "sha": "0deec344d1d0e530",
+      "stddev": 65.231,
+      "inkRatio": 0.93362,
       "ground": "white",
       "grounds": {
         "white": {
-          "stddev": 51.063,
-          "inkRatio": 0.17094
+          "stddev": 65.231,
+          "inkRatio": 0.93362
         },
         "black": {
-          "stddev": 43.625,
-          "inkRatio": 0.14542
+          "stddev": 65.231,
+          "inkRatio": 0.93362
         }
       },
       "blank": false,
@@ -191,19 +191,19 @@
     },
     {
       "file": "captions.svg",
-      "bytes": 14169,
-      "sha": "f42dd59350f73cca",
-      "stddev": 79.53,
-      "inkRatio": 0.16664,
+      "bytes": 22585,
+      "sha": "17bab960cad2fbd6",
+      "stddev": 101.612,
+      "inkRatio": 0.77981,
       "ground": "white",
       "grounds": {
         "white": {
-          "stddev": 79.53,
-          "inkRatio": 0.16664
+          "stddev": 101.612,
+          "inkRatio": 0.77981
         },
         "black": {
-          "stddev": 79.53,
-          "inkRatio": 0.16664
+          "stddev": 101.612,
+          "inkRatio": 0.77981
         }
       },
       "blank": false,

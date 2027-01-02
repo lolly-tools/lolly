@@ -18,6 +18,7 @@ import { isCatalogResourceURL, verifiedResourceURL } from '../catalog/tool-bytes
 import { decodeInstanceImage } from '../lib/instance-image.ts';
 import { subscribePerfUi } from '../feature-flags.ts';
 import { t, tRaw } from '../i18n.ts';
+import { icon } from '../lib/icons.ts';
 import {
   canAutoPlayMotion,
   canExplicitPlayMotion,
@@ -210,6 +211,15 @@ function motionSourceOf(card: HTMLElement):
   };
 }
 
+function labelAction(el: HTMLElement, glyph: 'play' | 'pause' | 'rotateCw' | 'arrowRight', label: string): void {
+  el.title = label;
+  el.innerHTML = icon(glyph, { size: 17 });
+  const name = el.ownerDocument.createElement('span');
+  name.className = 'visually-hidden';
+  name.textContent = label;
+  el.append(name);
+}
+
 function mediaHostOf(card: HTMLElement): HTMLElement {
   return card.querySelector<HTMLElement>('.gcar-open')
     ?? card.querySelector<HTMLElement>('.gtile-hero')
@@ -340,7 +350,7 @@ export function armGalleryMotion(root: HTMLElement, opts: GalleryMotionOptions =
     if (!activeUi || !activeCard) return;
     const isPlayingOrLoading = state === 'playing' || state === 'loading';
     activeUi.toggleBtn.dataset.motionAction = isPlayingOrLoading ? 'pause' : 'play';
-    activeUi.toggleBtn.textContent = isPlayingOrLoading ? t('Pause') : t('Play preview');
+    labelAction(activeUi.toggleBtn, isPlayingOrLoading ? 'pause' : 'play', isPlayingOrLoading ? t('Pause') : t('Play preview'));
     activeUi.toggleBtn.setAttribute('aria-pressed', String(isPlayingOrLoading));
     activeUi.replayBtn.hidden = state === 'loading';
     activeUi.openLink.href = openHrefOf(activeCard);
@@ -384,13 +394,13 @@ export function armGalleryMotion(root: HTMLElement, opts: GalleryMotionOptions =
     replayBtn.type = 'button';
     replayBtn.className = 'btn btn--sm gcar-motion-btn';
     replayBtn.dataset.motionAction = 'replay';
-    replayBtn.textContent = t('Replay');
+    labelAction(replayBtn, 'rotateCw', t('Replay'));
 
     const openLink = doc.createElement('a');
     openLink.className = 'btn btn--sm gcar-motion-open';
     openLink.dataset.motionAction = 'open';
     openLink.href = openHrefOf(card);
-    openLink.textContent = t('Open this example');
+    labelAction(openLink, 'arrowRight', t('Open this example'));
 
     controls.append(toggleBtn, replayBtn, openLink);
     card.append(progress, controls);
@@ -444,7 +454,6 @@ export function armGalleryMotion(root: HTMLElement, opts: GalleryMotionOptions =
       if (restBtn) {
         restBtn.hidden = false;
         restBtn.setAttribute('aria-pressed', 'false');
-        restBtn.textContent = t('Play preview');
         if (focusInsideControls) restBtn.focus({ preventScroll: true });
       }
     }
@@ -484,7 +493,7 @@ export function armGalleryMotion(root: HTMLElement, opts: GalleryMotionOptions =
       btn.setAttribute('aria-pressed', 'false');
       const label = exampleLabelOf(card);
       btn.setAttribute('aria-label', label ? tRaw('Play preview: {name}', { name: label }) : t('Play preview'));
-      btn.textContent = t('Play preview');
+      labelAction(btn, 'play', t('Play preview'));
       container.append(btn);
       injectedButtons.add(btn);
     }
