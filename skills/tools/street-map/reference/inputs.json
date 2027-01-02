@@ -1,17 +1,15 @@
 [
   {
     "id": "city",
-    "section": "Place",
     "label": "City",
     "type": "text",
     "default": "Nuremberg",
     "placeholder": "Any city, or 48.8584, 2.2945",
     "help": "Type a city name in any language. Add the region or country if several share a name, or paste a latitude and longitude for anywhere else.",
-    "notice": "Twelve city centres and the Noosa coast poster work offline. Other views download once from openfreemap.org, which sees the map area and your IP address."
+    "notice": "12 city centres and the Noosa poster work offline. New views share your IP and map area with openfreemap.org."
   },
   {
     "id": "mapStyle",
-    "section": "Place",
     "label": "Style",
     "type": "select",
     "display": "segmented",
@@ -34,7 +32,6 @@
   },
   {
     "id": "useColourway",
-    "section": "Place",
     "label": "Use colourway",
     "type": "boolean",
     "default": false,
@@ -42,7 +39,6 @@
   },
   {
     "id": "motion",
-    "section": "Place",
     "label": "Motion",
     "type": "select",
     "display": "segmented",

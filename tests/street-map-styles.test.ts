@@ -479,11 +479,11 @@ test('transparentBg forwards through hooks and clears root, mat, and opening fil
   bpOnRes.dom.window.close();
 });
 
-test('every setting sits in a named section, the place first', { skip: SKIP }, () => {
+test('place and style come first, with fine adjustments in named sections', { skip: SKIP }, () => {
   const inputs = tool.manifest.inputs as Array<{ id: string; section?: string }>;
-  assert.deepEqual(inputs.filter((i) => !i.section).map((i) => i.id), []);
-  const sections = [...new Set(inputs.map((i) => i.section))];
-  assert.deepEqual(sections, ['Place', 'Map style', 'Frame & title', 'Roads & water', 'Buildings, parks & railways', 'Route']);
+  assert.deepEqual(inputs.filter((i) => !i.section).map((i) => i.id), ['city', 'mapStyle', 'useColourway', 'motion']);
+  const sections = [...new Set(inputs.map((i) => i.section).filter(Boolean))];
+  assert.deepEqual(sections, ['Map style', 'Frame & title', 'Roads & water', 'Buildings, parks & railways', 'Route']);
   // A section is one run of inputs: a name that came back later would be drawn twice.
   assert.equal(inputs.filter((i, n) => i.section !== inputs[n - 1]?.section).length, sections.length);
   assert.equal(inputs[0]?.id, 'city');

@@ -245,7 +245,7 @@ test('Street Map finds a city as it is typed, and saves the framing', { skip, ti
 test('on a phone the map is explored with full size buttons and a finger, and no keyboard opens', { skip, timeout: 180_000 }, async () => {
   const browser = await getBrowser({ graphics: 'auto' });
   const context = await browser.newContext({
-    serviceWorkers: 'block', viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true,
+    serviceWorkers: 'block', viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true,
     geolocation: { latitude: 41.890213, longitude: 12.492231 }, permissions: ['geolocation'],
   });
   try {
@@ -253,6 +253,16 @@ test('on a phone the map is explored with full size buttons and a finger, and no
     const page = await context.newPage(); page.setDefaultTimeout(30_000);
     await page.goto(`${origin}/#/tool/street-map?city=Paris`);
     await credit(page, /^© OpenStreetMap contributors$/);
+    await page.locator('dialog.view-loading[open]').waitFor({ state: 'hidden' });
+    for (const style of ['full', 'cutout', 'land']) {
+      const choice = page.locator(`[role="radio"][data-badge-value="${style}"]`);
+      await choice.waitFor();
+      assert.ok(await choice.evaluate(el => {
+        const box = el.getBoundingClientRect();
+        return box.height >= 44 && el.contains(document.elementFromPoint(box.x + box.width / 2, box.bottom - 3));
+      }), `${style} is reachable above the sheet handle without scrolling`);
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
     const button = (id: string) => page.locator(`[data-kit-action="${id}"]`);
     const view = (start: string) => page.waitForFunction((text) => String((document.getElementById('tool-canvas') as CanvasCommitEl).__lollyModel!().find(input => input.id === 'view')!.value).startsWith(text), start);
     for (const id of ['view-panel', 'view-zoom-out', 'view-zoom-in', 'view-locate', 'view-reset']) {
