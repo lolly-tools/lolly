@@ -15,7 +15,7 @@ git clone --filter=blob:none https://github.com/lolly-tools/lolly.git
 cd lolly
 
 # Install the pinned package manager once (or use Corepack).
-npm install --global pnpm@11.1.2
+npm install --global pnpm@11.26.0
 pnpm install
 ```
 
@@ -162,20 +162,36 @@ A lane marked NOT RUN needed a tool this machine lacks (Chromium, WebGPU, ffmpeg
 
 ## 5. Where does this code live
 
+The repo root holds **24 tracked directories** across the core engine, host shells, tool/brand packs, integrations, and release/security tooling.
+
 | Path | What it is |
 |---|---|
-| `engine/` | The platform-agnostic core. No DOM, no storage, no networking, no brand knowledge. |
-| `schemas/` | JSON Schemas for `tool.json`, assets, asset refs, tokens and canonical inputs. |
-| `shells/web/` | The Vite PWA and its capability-bridge implementations. See [`shells/web/README.md`](shells/web/README.md). Other hosts sit alongside it: [`cli`](shells/cli/README.md), [`tui`](shells/tui/README.md), [`tauri-desktop`](shells/tauri-desktop/README.md), [`tauri-mobile`](shells/tauri-mobile/README.md), [`chrome-extension`](shells/chrome-extension/README.md). |
-| `community/` | Brand-agnostic tool definitions: manifest, template, optional hooks. Data, not code. See [`community/README.md`](community/README.md). |
-| `brands/` | Brand packs. [`brands/lolly-start/`](brands/lolly-start/README.md) is the blank starter, owned here; [`brands/suse/`](brands/suse/README.md) is the private SUSE pack, a submodule. |
-| `packages/core` | `@lolly-tools/core`, the tool-author SDK and the canonical `HostV1` contract. See [`packages/core/README.md`](packages/core/README.md). `packages/node-shell` holds the [shared Node host pieces](packages/node-shell/README.md), including the content-pack resolver (`src/content-roots.ts`). |
-| `services/` | The optional hosted components: the [MCP server](services/mcp/README.md) and the [device-credential CA](services/ca/README.md). |
-| `scripts/` | Catalog build and validation, brand ingest, and deploy. See [`scripts/README.md`](scripts/README.md). |
-| `tests/` | Engine and contract tests, plus the fuzz harness under `tests/fuzz/`. See [`tests/README.md`](tests/README.md). |
-| `docs/` | Architecture, authoring guides, positioning, and the generator for the `/info` site. See [`docs/README.md`](docs/README.md). |
+| `engine/` | Platform-agnostic core (no DOM, storage, networking, or brand knowledge). See [`engine/README.md`](engine/README.md). |
+| `packages/` | Shared workspaces: [`core`](packages/core/README.md) (`@lolly-tools/core` SDK + canonical `HostV1` contract) and [`node-shell`](packages/node-shell/README.md) (shared Node host + `src/content-roots.ts` resolver), plus `docs-render`. |
+| `shells/` | Host implementations supplying the capability bridge: [`web`](shells/web/README.md) (Vite PWA), [`cli`](shells/cli/README.md), [`tui`](shells/tui/README.md), [`tauri-desktop`](shells/tauri-desktop/README.md), [`tauri-mobile`](shells/tauri-mobile/README.md), `tauri-shared`, and [`chrome-extension`](shells/chrome-extension/README.md). |
+| `community/` | Brand-agnostic tool definitions (manifest, template, optional hooks) plus `_shared/` and `emoji-packs/`. Data, not code. See [`community/README.md`](community/README.md). |
+| `brands/` | Brand packs: [`lolly-start/`](brands/lolly-start/README.md) (blank starter), `lolly-demo/` (public demo shipped on `lolly.tools` and apps), and [`suse/`](brands/suse/README.md) (private submodule). |
+| `schemas/` | JSON Schemas for `tool.json`, assets, asset refs, tokens, emoji packs, and canonical inputs. |
+| `services/` | Optional hosted components: the [MCP server](services/mcp/README.md) and the [device-credential CA](services/ca/README.md). |
+| `api/` | **Generated** esbuild bundles (`mcp/`, `ca/`, `penpot/`) for the optional Vercel deployment target (not our primary host; UpCloud runs from `deploy/`). Never hand-edit; rebuild with `scripts/build-*-fn.ts`. |
+| `crates/` | Rust rendering crates (`lolly-render`, `lolly-render-node`) for native/WASM rasterisation. |
+| `action/` | Composite GitHub Action (`action.yml` + `run.mjs`) for rendering Lolly assets in CI. |
+| `integrations/` | Packaged agent/assistant integrations (`chatgpt`, `claude`, `codex`, `copilot`, `gemini`). |
+| `skills/` | Reusable agent skill definitions (`lolly`, `tools`). |
+| `ecosystem-pack/` | Standalone companion examples (`brand-check-action`, `dtcg-gitlab-pajamas-demo`). |
+| `examples/` | End-user example projects (`open-media`). |
+| `deploy/` | Production hosting and optional self-host targets: Helm (UpCloud), Docker, Caddy edge, YunoHost, and the optional `models-host` target. |
+| `scripts/` | Catalog build/validation, brand ingest, docs build, hygiene, and deploy scripts. See [`scripts/README.md`](scripts/README.md). |
+| `tests/` | Engine/contract tests and the fuzz harness under `tests/fuzz/`. See [`tests/README.md`](tests/README.md). |
+| `benchmarks/` | MCP token and rendering benchmarks plus fixtures. |
+| `docs/` | Architecture, authoring guides, positioning, and the `/info` site generator. See [`docs/README.md`](docs/README.md). Internal agent reference notes live under `docs/internal/`. |
+| `releases/` | Release notes and build artifact records by version. |
+| `security/` | Baselines (`lint-baseline.json`, `maintainability-baseline.json`), `host-v1-api.json`, licence map, and branch-protection record. |
+| `vendor/` | Byte-exact vendored release classifier (`application-release-classifier`). |
+| `.github/` | CI workflows, Dependabot config, Opengrep rules, and PR template. |
+| `.claude/` | Claude Code local project hooks, settings, and skills. |
 
-Two rules hold this shape together. Tools never import from the engine and never touch the DOM, filesystem or network directly, they call `host.*`. The engine never learns about a brand, a shell or a platform. A pull request that crosses either line will be asked to move the code.
+Note: `plans/` at the repo root is gitignored local scratch space (never tracked). Two rules hold this layout together: tools never import from `engine/` and never touch the DOM, filesystem, or network directly (they call `host.*`); and `engine/` never learns about a brand, shell, or platform.
 
 ## 6. Security
 
