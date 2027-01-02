@@ -241,6 +241,7 @@ run(
     '--target', 'es2023',
     '--lib', 'es2023,dom,dom.iterable',
     '--strict',
+    '--ignoreConfig',
     '--skipLibCheck', // the package's OWN .d.ts graph still has to RESOLVE; this
     // only suppresses type errors inside ajv/node declarations the bare smoke
     // project does not install.
